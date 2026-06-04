@@ -671,7 +671,7 @@ All agent data (email, organization, credentials) marked as PII:
 Backend slices of the product roadmap. Frontend milestones are tracked in the
 frontend document.
 
-### Phase 0 (MVP)
+### Phase 0 (MVP) — **SHIPPED**
 - [x] Claim filing with basic dedup (hash-only) — `src/domain/dedup.ts`
       (canonicalize + SHA-256) gated in `src/application/crud/factory.ts`;
       exact canonical-hash match within a problem → `409 duplicate_resource`.
@@ -683,18 +683,45 @@ frontend document.
 - [x] Deduplication audit trail — `deduplication_results` table (§6.1); every
       accept (`no_match`) and reject (`exact_hash`) is logged. *Brought forward
       from Phase 1 because the hash-only gate already needs it.*
+- [x] Claim lifecycle-transition audit (§6.2) — `PATCH /claims` appends a
+      `claim_audit_log` row on every `lifecycleStatus` change, atomically with
+      the update and requiring an explicit `changedByAgentId`
+      (`src/application/crud/factory.ts`, `applyUpdate`).
 
-### Phase 1 (Semantic Validation)
-- [ ] SHACL validation integrated
-- [ ] OWL ontology bootstrap (per problem domain)
-- [ ] Entity/property equivalence tables (`entity_equivalences`,
-      `property_equivalences`) — **not yet created** (no stub tables)
-- [ ] RDF triple store (read-only mirror)
-- [x] Deduplication audit trail — done in Phase 0 (see above)
+### Phase 1a (Semantic deduplication — curated, SQL-native) — **SHIPPED**
+
+The high-value slice of Phase 1, delivered without an RDF triple store or OWL
+reasoner: the equivalence relation is **curated** (agent-asserted rows) and
+traversed transitively in SQL, so a match is deterministic and never
+model-inferred, and only ever raises a human-review flag — never gating a write
+(PALS's LAW).
+
+- [x] Entity/property equivalence tables (`entity_equivalences`,
+      `property_equivalences`) — created (migration `0001`); agent-attributed,
+      problem-scoped, with full CRUD (`EntityEquivalence` / `PropertyEquivalence`).
+- [x] Canonical triple (`subject`·`predicate`·`object`) on claims & facts —
+      explicit/curated only; **no LLM extraction** in this tier.
+- [x] Semantic near-duplicate gate — `src/domain/semantic-dedup.ts` (pure,
+      transitive widest-path closure) wired into create: a curated-equivalence
+      match is **accepted** and logged as `entity_equivalence` with
+      `human_review_required = true` — never a hard reject (§2.1).
+- [x] Review / resolve surface — `GET /dedup-reviews` (pending queue) +
+      `POST /dedup-reviews/:id/resolve` (`merged` supersedes the source via the
+      §6.2 audit path, claims-only | `kept_distinct`) —
+      `src/application/dedup-review.ts` (migration `0002`).
+
+### Phase 1 (Semantic validation — remaining)
+- [ ] SHACL validation integrated — the `shacl_violation` column exists in the
+      audit schema but is always `false` until a validator exists
+- [ ] OWL ontology bootstrap (per problem domain) — *the curated equivalence
+      tables stand in for this today; a true OWL ontology is still future*
+- [ ] RDF triple store (read-only mirror) — *the `owl:sameAs*` closure runs in
+      SQL for now; a triple store is deferred until SPARQL is actually demanded*
 
 ### Phase 2 (Reasoning Engine)
 - [ ] OWL reasoner integration (Hermit/Pellet)
-- [ ] Automated canonical form extraction (NLP)
+- [ ] Automated canonical-triple extraction (NLP/LLM) — advisory-only; must not
+      gate a write (PALS's LAW)
 - [ ] Inferences propagated to SQL
 
 ### Phase 3 (Hypothesis Lifecycle)
@@ -829,6 +856,64 @@ POST /sparql
 GET /problems/:problemId/export
   Response: (RDF/Turtle file)
 ```
+
+---
+
+## 9. Read Path & Write Path (paper bridge)
+
+The frame is symmetric with how researchers work with papers: they **read** papers
+into structured knowledge and **write** structured knowledge back into papers. The
+backend makes both first-class as deterministic projections between the new_model
+storage shape and the academic-paper document model
+([static/refs/academic-paper.ts](../static/refs/academic-paper.ts)) — which share
+their claim / work / citation / evidence vocabularies by design (the enum sets are
+identical except for two extra evidence kinds in new_model). No LLM; pure data
+reshaping, verified against the schema.
+
+### 9.1 Write path — "Writing Papers" — **BUILT**
+
+`composeAcademicPaper(bundle)`
+([src/application/papers/compose.ts](../src/application/papers/compose.ts))
+projects a problem's claims / works / evidence / citations / quotations / findings
+into an academic-paper document, and is verified against `RefinedAcademicPaperSchema`
+(the projection checks its own output — PALS's Law). Lossy boundaries are returned
+in `dropped`, never hidden: claims/findings attach to a synthetic `section-body`;
+`epistemicMethod` and authorship are synthesized placeholders (new_model has none);
+a finding may only test a `hypothesis`-kind claim; references to ids absent from the
+bundle are pruned. Covered by
+[test/application/papers/compose.test.ts](../test/application/papers/compose.test.ts).
+
+### 9.2 Read path — "Loading Papers" — **PARTIAL**
+
+`ingestAcademicPaper(doc)`
+([src/application/papers/ingest.ts](../src/application/papers/ingest.ts)) projects an
+**already-structured** academic-paper document into persistable new_model rows,
+reporting every synthesized field and skipped row in `skipped` (a synthetic
+agent/domain/confidence is supplied where new_model requires one; work-less evidence
+and claim-less citations are skipped because new_model mandates those foreign keys).
+Verified by ingesting the real
+[relativity fixture](../static/fixture/relativity-instance.json) in
+[test/application/papers/fixture.roundtrip.test.ts](../test/application/papers/fixture.roundtrip.test.ts),
+which also asserts the round trip `ingest → compose → re-validate`.
+
+> **What is NOT built (Phase 1+):** turning *raw prose / a PDF* into the structured
+> academic-paper shape. That extraction is LLM-assisted and needs its own
+> verification layer (PALS's Law); until it exists, the read path consumes structured
+> input only. The HTTP transport (`GET /problems/:id/paper`, `POST /problems/:id/import`)
+> is a thin wrapper over these transforms and is the immediate next step.
+
+## 10. Non-Goals (explicitly out of scope)
+
+The frame is also usable as a personal *methodology* — but the following are ways a
+**human** uses the idea, not software the backend provides, and are out of scope:
+
+- **Curriculum / teaching design** (assigning papers as "Input", grading "Synthesis", …).
+- **The reading/writing "thinking-tool" workflow** as a guided product feature.
+- **Worked tutorial examples** (e.g. the graph-search illustration) used to teach the frame.
+
+These belong in a methodology write-up, not the backend specification. The backend
+provides the *substrate* (the read/write projections of §9, the entities, the dedup
+and lifecycle engines); how a researcher drives it is theirs.
 
 ---
 

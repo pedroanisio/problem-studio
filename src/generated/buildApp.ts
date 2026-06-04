@@ -28,6 +28,7 @@ import { pool } from "./db.js";
 // (real Drizzle persistence). Lives in the human-owned src/application zone.
 import { registerCrudRoutes } from "../application/crud/register.js";
 import { registerDedupReviewRoutes } from "../application/dedup-review.js";
+import { registerPaperRoutes } from "../application/papers/routes.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -126,6 +127,8 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerCrudRoutes(app);
   // FRAME Phase 1a review/resolve surface for semantic dedup verdicts.
   registerDedupReviewRoutes(app);
+  // Paper read/write paths: GET /problems/:id/paper, POST /problems/:id/import.
+  registerPaperRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the
