@@ -9,9 +9,34 @@ services:
       # auth middleware verifies HMAC "local.<payload>.<sig>" bearer tokens
       # signed with this key. Override in any real deployment.
       AUTH_ACCESS_TOKEN_SECRET: ${AUTH_ACCESS_TOKEN_SECRET:-local-dev-secret-change-me}
+      # FRAME Phase 1 RDF triple store (Apache Jena Fuseki). When FUSEKI_URL is
+      # set the backend mirrors each problem's RDF into a named graph and serves
+      # SPARQL; unset it to run SQL-only (the triple-store routes return 503).
+      FUSEKI_URL: http://fuseki:3030
+      FUSEKI_DATASET: frame
+      FUSEKI_PASSWORD: ${FUSEKI_PASSWORD:-admin}
     depends_on:
       db:
         condition: service_healthy
+      fuseki:
+        condition: service_healthy
+  # FRAME Phase 1 — RDF triple store. SPARQL 1.1 (incl. property paths for the
+  # owl:sameAs* equivalence closure), Graph Store Protocol load, SHACL.
+  fuseki:
+    image: stain/jena-fuseki:latest
+    environment:
+      ADMIN_PASSWORD: ${FUSEKI_PASSWORD:-admin}
+      # Auto-create a persistent TDB2 dataset named "frame" on first boot.
+      FUSEKI_DATASET_1: frame
+    ports:
+      - "3030:3030"
+    volumes:
+      - fuseki_data:/fuseki
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3030/$$/ping || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
   db:
     image: postgres:16
     environment:
@@ -25,3 +50,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+volumes:
+  fuseki_data:
