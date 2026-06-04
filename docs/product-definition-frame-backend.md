@@ -710,16 +710,33 @@ model-inferred, and only ever raises a human-review flag — never gating a writ
       §6.2 audit path, claims-only | `kept_distinct`) —
       `src/application/dedup-review.ts` (migration `0002`).
 
-### Phase 1 (Semantic validation — remaining)
-- [ ] SHACL validation integrated — the `shacl_violation` column exists in the
-      audit schema but is always `false` until a validator exists
-- [ ] OWL ontology bootstrap (per problem domain) — *the curated equivalence
-      tables stand in for this today; a true OWL ontology is still future*
-- [ ] RDF triple store (read-only mirror) — *the `owl:sameAs*` closure runs in
-      SQL for now; a triple store is deferred until SPARQL is actually demanded*
+### Phase 1 (Semantic validation) — **SHIPPED** (Docker: Apache Jena Fuseki)
+
+Per operator directive the external dependency is containerized: one Fuseki
+service (docker-compose `fuseki`, `stain/jena-fuseki`) provides the RDF mirror,
+SPARQL 1.1 and SHACL. Every triple-store route is config-gated (`FUSEKI_URL`) and
+degrades to `501` when the store is absent, so the SQL backend never hard-depends
+on it (PALS's LAW: writes stay independent). Verified live against a real Fuseki
+container (`FUSEKI_URL`-gated integration tests in `test/integration/`).
+
+- [x] RDF triple store (read-only mirror) — a Fuseki named graph per problem.
+      `POST /problems/:id/sync` loads it from the deterministic Turtle projection
+      (`src/application/rdf/export.ts`); `GET /problems/:id/export` serves the
+      same Turtle straight from SQL. Client: `src/infrastructure/triplestore.ts`.
+- [x] SPARQL query surface — `POST /sparql` (Appendix B) proxied to Fuseki;
+      transitive equivalence closure (`owl:sameAs*`) answered by SPARQL property
+      paths, so **no OWL reasoner container is required**.
+- [x] SHACL validation integrated — `GET /problems/:id/validate` evaluates the
+      §3.2 ClaimShape as SHACL-SPARQL constraints against the problem graph
+      (`src/application/rdf/shacl.ts`); runs off the write path by design.
+- [x] OWL ontology (per problem domain) — curated equivalences are emitted as
+      `owl:sameAs` / `owl:equivalentProperty` in the export and queried via
+      property paths. A full OWL *reasoner* (subclass/range inference) remains
+      Phase 2.
 
 ### Phase 2 (Reasoning Engine)
-- [ ] OWL reasoner integration (Hermit/Pellet)
+- [ ] OWL reasoner integration (Hermit/Pellet) — for inference beyond the
+      equivalence closure already covered by SPARQL property paths
 - [ ] Automated canonical-triple extraction (NLP/LLM) — advisory-only; must not
       gate a write (PALS's LAW)
 - [ ] Inferences propagated to SQL
