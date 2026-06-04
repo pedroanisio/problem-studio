@@ -26,6 +26,7 @@ import {
   correctionKind,
   disputeOutcome,
   disputes,
+  entityEquivalences,
   evidence,
   evidenceKind,
   factRelationships,
@@ -35,6 +36,7 @@ import {
   findingOutcome,
   findings,
   problems,
+  propertyEquivalences,
   provenanceSourceType,
   quotations,
   verifications,
@@ -91,6 +93,16 @@ export interface EntityDef {
     auditTable: PgTableWithColumns<any>;
     refField: string;
   };
+  /**
+   * FRAME Phase 1a semantic near-duplicate detection. When set, after the
+   * exact-hash gate misses, the factory compares the candidate's
+   * (subjectField, predicateField) triple against existing rows in the same
+   * `scopeField` under the curated entity/property equivalence tables. A match
+   * does NOT reject — it accepts the row and records an `entity_equivalence`
+   * audit verdict flagged for human review (product-definition §2.1). The table
+   * MUST carry the `subject` / `predicate` triple columns.
+   */
+  semanticDedup?: { subjectField: string; predicateField: string; scopeField: string };
 }
 
 // Helper: build {create, update} from a base shape + optional cross-field rule.
@@ -155,6 +167,7 @@ export const ENTITIES: EntityDef[] = [
     table: claims,
     dedup: { textField: "statement", scopeField: "problemId" },
     lifecycleAudit: { stateField: "lifecycleStatus", auditTable: claimAuditLog, refField: "claimId" },
+    semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
     ...schemas(
       {
         problemId: reqText,
@@ -163,6 +176,9 @@ export const ENTITIES: EntityDef[] = [
         formalExpression: optText,
         domainContext: reqText,
         kind: enumOf(claimKind),
+        subject: optText,
+        predicate: optText,
+        object: optText,
         confidenceLevel: enumOf(confidenceLevel).optional(),
         confidenceScore: score01.optional(),
         confidenceRationale: optText,
@@ -322,6 +338,7 @@ export const ENTITIES: EntityDef[] = [
     resource: "facts",
     table: facts,
     dedup: { textField: "statement", scopeField: "problemId" },
+    semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
     ...schemas({
       problemId: reqText,
       claimId: optText,
@@ -332,6 +349,9 @@ export const ENTITIES: EntityDef[] = [
       truthValue: enumOf(factTruthValue).optional(),
       authority: optText,
       sourceDescription: optText,
+      subject: optText,
+      predicate: optText,
+      object: optText,
     }),
   },
   {
@@ -429,5 +449,47 @@ export const ENTITIES: EntityDef[] = [
       reason: optText,
       metadata: jsonOpt,
     }),
+  },
+  {
+    // FRAME Phase 1a — curated entity equivalence (entityA ≡ entityB within a
+    // problem). Consumed by the semantic dedup gate's transitive closure.
+    name: "EntityEquivalence",
+    resource: "entity-equivalences",
+    table: entityEquivalences,
+    ...schemas(
+      {
+        problemId: reqText,
+        entityA: reqText,
+        entityB: reqText,
+        confidence: score01.optional(),
+        rationale: optText,
+        assertedByAgentId: reqText,
+      },
+      (data, ctx) => {
+        if (data.entityA === data.entityB) {
+          ctx.addIssue({ code: "custom", message: "entityA and entityB must differ", path: ["entityB"] });
+        }
+      },
+    ),
+  },
+  {
+    name: "PropertyEquivalence",
+    resource: "property-equivalences",
+    table: propertyEquivalences,
+    ...schemas(
+      {
+        problemId: reqText,
+        propertyA: reqText,
+        propertyB: reqText,
+        confidence: score01.optional(),
+        rationale: optText,
+        assertedByAgentId: reqText,
+      },
+      (data, ctx) => {
+        if (data.propertyA === data.propertyB) {
+          ctx.addIssue({ code: "custom", message: "propertyA and propertyB must differ", path: ["propertyB"] });
+        }
+      },
+    ),
   },
 ];

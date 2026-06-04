@@ -14,15 +14,20 @@
 
 import { randomUUID } from "node:crypto";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../generated/db.js";
-import { deduplicationResults } from "../../generated/db/schema.js";
+import {
+  deduplicationResults,
+  entityEquivalences,
+  propertyEquivalences,
+} from "../../generated/db/schema.js";
 import { DomainError } from "../../generated/errors.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { CANONICALIZATION_METHOD, computeDedupKey } from "../../domain/dedup.js";
+import { findSemanticMatch, type SemanticMatch } from "../../domain/semantic-dedup.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import {
   failOnConflict,
@@ -73,9 +78,14 @@ async function writeDedupAudit(fields: {
   sourceTable: string;
   sourceId: string;
   targetId: string | null;
-  matchType: "no_match" | "exact_hash";
+  matchType: "no_match" | "exact_hash" | "entity_equivalence";
   humanReviewRequired: boolean;
   metadata: Record<string, unknown>;
+  /** Defaults to 1.00 (exact hash / no match). Semantic matches pass the link confidence. */
+  confidence?: string;
+  /** Defaults to the hash method. Semantic matches identify their own method. */
+  checkedByMethod?: string;
+  violationMessage?: string | null;
 }): Promise<void> {
   await ANY(db.insert(deduplicationResults)).values({
     id: randomUUID(),
@@ -83,13 +93,74 @@ async function writeDedupAudit(fields: {
     sourceId: fields.sourceId,
     targetId: fields.targetId,
     matchType: fields.matchType,
-    confidence: "1.00", // hash match is exact (1.0) or absent (recorded as no_match)
+    confidence: fields.confidence ?? "1.00",
     checkedAt: new Date(),
-    checkedByMethod: CANONICALIZATION_METHOD,
+    checkedByMethod: fields.checkedByMethod ?? CANONICALIZATION_METHOD,
     shaclViolation: false, // SHACL is Phase 1+ (not implemented)
+    violationMessage: fields.violationMessage ?? null,
     humanReviewRequired: fields.humanReviewRequired,
     metadata: fields.metadata,
   });
+}
+
+export const SEMANTIC_DEDUP_METHOD = "semantic_equivalence_v1" as const;
+
+/**
+ * FRAME Phase 1a semantic near-duplicate check, run AFTER the exact-hash gate
+ * misses and the row is inserted. Compares the candidate's (subject, predicate)
+ * against every other triple-bearing row in the same scope, under the curated
+ * entity/property equivalence tables (transitive closure in the pure matcher).
+ *
+ * Returns the best match, or null. By design it NEVER throws and NEVER rejects:
+ * a hit is recorded as a human-review flag, not a 409 (product-definition §2.1;
+ * PALS's LAW — a curated, deterministic signal informs review, it does not gate
+ * the write). Skipped entirely when the candidate carries no subject/predicate.
+ */
+async function semanticDedupCheck(
+  entity: EntityDef,
+  data: Record<string, unknown>,
+  insertedId: string,
+): Promise<SemanticMatch | null> {
+  const cfg = entity.semanticDedup!;
+  const subject = data[cfg.subjectField];
+  const predicate = data[cfg.predicateField];
+  if (typeof subject !== "string" || subject === "" || typeof predicate !== "string" || predicate === "") {
+    return null;
+  }
+  const scopeVal = data[cfg.scopeField];
+  const table = ANY(entity.table);
+
+  const existing = await ANY(
+    db
+      .select({ id: table.id, subject: table[cfg.subjectField], predicate: table[cfg.predicateField] })
+      .from(entity.table),
+  ).where(and(eq(table[cfg.scopeField], scopeVal), ne(table.id, insertedId)));
+
+  const eRows = await ANY(db.select().from(entityEquivalences)).where(
+    eq(entityEquivalences.problemId, scopeVal as string),
+  );
+  const pRows = await ANY(db.select().from(propertyEquivalences)).where(
+    eq(propertyEquivalences.problemId, scopeVal as string),
+  );
+
+  const num = (v: unknown): number | null => (v == null ? null : Number(v));
+  const entityPairs = (eRows as Array<Record<string, unknown>>).map((r) => ({
+    a: String(r.entityA),
+    b: String(r.entityB),
+    confidence: num(r.confidence),
+  }));
+  const propertyPairs = (pRows as Array<Record<string, unknown>>).map((r) => ({
+    a: String(r.propertyA),
+    b: String(r.propertyB),
+    confidence: num(r.confidence),
+  }));
+
+  return findSemanticMatch(
+    { subject, predicate },
+    existing as Array<{ id: string; subject: string | null; predicate: string | null }>,
+    entityPairs,
+    propertyPairs,
+  );
 }
 
 /**
@@ -274,14 +345,42 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       const inserted = await ANY(db.insert(table)).values(row).returning();
       if (entity.dedup) {
-        await writeDedupAudit({
-          sourceTable: entity.resource,
-          sourceId: id,
-          targetId: null,
-          matchType: "no_match",
-          humanReviewRequired: false,
-          metadata: { canonicalHashValue: dedupCols.canonicalHashValue },
-        });
+        // Exact hash already missed (else we'd have 409'd). Now the FRAME
+        // Phase 1a semantic tier: a curated-equivalence match is recorded as a
+        // human-review flag — the row stays accepted (never a hard reject).
+        const match = entity.semanticDedup ? await semanticDedupCheck(entity, data, id) : null;
+        if (match) {
+          const conf = match.confidence.toFixed(2);
+          await writeDedupAudit({
+            sourceTable: entity.resource,
+            sourceId: id,
+            targetId: match.targetId,
+            matchType: "entity_equivalence",
+            confidence: conf,
+            checkedByMethod: SEMANTIC_DEDUP_METHOD,
+            humanReviewRequired: true,
+            violationMessage:
+              `potential duplicate of ${entity.name} ${match.targetId} via curated equivalence ` +
+              `(entity ${match.viaEntityEquivalence ? "≈" : "="}, property ${match.viaPropertyEquivalence ? "≈" : "="}); ` +
+              `confidence ${conf} — human review required`,
+            metadata: {
+              canonicalHashValue: dedupCols.canonicalHashValue,
+              subject: data[entity.semanticDedup!.subjectField] ?? null,
+              predicate: data[entity.semanticDedup!.predicateField] ?? null,
+              viaEntityEquivalence: match.viaEntityEquivalence,
+              viaPropertyEquivalence: match.viaPropertyEquivalence,
+            },
+          });
+        } else {
+          await writeDedupAudit({
+            sourceTable: entity.resource,
+            sourceId: id,
+            targetId: null,
+            matchType: "no_match",
+            humanReviewRequired: false,
+            metadata: { canonicalHashValue: dedupCols.canonicalHashValue },
+          });
+        }
       }
       const payload = serializeRow(inserted[0]);
       await enqueueEvent(`${entity.name}Created`, payload, req.tenant?.tenantId ?? null);
