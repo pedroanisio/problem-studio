@@ -1,8 +1,32 @@
+---
+disclaimer:
+  notice: >-
+    No information within this document should be taken for granted.
+    Any statement or premise not backed by a real logical definition
+    or verifiable reference may be invalid, erroneous, or a hallucination.
+  generated_by: "Claude Opus 4.8 via Claude Code (system-architect skill)"
+  date: "2026-06-04"
+---
+
 # Phase 2 Reasoning Layer Specification
 
-Status: draft implementation spec  
+Status: revised implementation spec — architectural review incorporated  
 Applies to: Problem Studio backend Phase 2  
 Last updated: 2026-06-04  
+
+> **Revision note (2026-06-04).** This revision folds in an architectural review.
+> Three changes are load-bearing and supersede the prior text: (1) external-service
+> failure semantics are now **decided**, not deferred (§15); (2) candidate
+> extraction is required to be **idempotent / de-duplicated** (§7.1); (3)
+> accepted-candidate materialization must use **optimistic concurrency and write
+> the prior value to history** (§7.2). The current implementation does not yet do
+> (2) and (3) — those are flagged inline as known defects with a required target,
+> so the spec does not drift from the code in the other direction. A new
+> stakeholders map (§1.1), quality-attribute scenarios (§14.1), and a prompt-
+> injection threat entry (§14.2) make the safety model defensible rather than
+> implied. The completeness gaps (§18) are re-prioritized: most are deferrable
+> polish; three are P0 because they stand between a *documented* safety model and
+> an *enforced* one.
 Primary implementation paths:
 
 - `src/application/reasoning/routes.ts`
@@ -31,6 +55,24 @@ The layer has two coordinated responsibilities:
 Both responsibilities are advisory by design. Generated outputs are persisted
 as pending records, reviewed explicitly, and only then materialized into SQL
 tables that the rest of the system treats as authoritative.
+
+## 1.1 Stakeholders and concerns
+
+The safety story of this layer rests on a single act — review — so the people who
+defend it must be named. A concern with no stakeholder will not be defended.
+
+| Stakeholder | Primary concern | Where addressed |
+|---|---|---|
+| Researcher (writer) | Useful candidates, low noise | §7.1 idempotency/dedup |
+| **Reviewer** | The review gate stays trustworthy at volume | §14.1 scenarios; §16 observability; §18 P0 |
+| Operator | Bounded latency/cost; graceful external failure | §15 (decided); §17 limits; §18 #7 |
+| Security | Untrusted-text blast radius into authoritative writes | §14.2 threat model |
+| Safety / eval owner | Extractor quality drift over time | §18 #4 (eval harness, P0) |
+| Business owner | Cost per unit of reasoning when external models are on | §17; §18 #7 |
+
+The reviewer and the eval owner are the load-bearing stakeholders the AI-agent
+dimension introduces; both were implicit in the prior draft and are made explicit
+here.
 
 ## 2. Current State
 
@@ -287,6 +329,19 @@ Behavior:
 - Returns `201`.
 - Does not mutate claims, facts, equivalences, or ontology axioms.
 
+Idempotency requirement (REQUIRED; not yet implemented):
+
+- Extraction must be de-duplicated. Re-POSTing the same statement, or an external
+  extractor returning the same triple across stochastic calls, MUST NOT create a
+  second `pending` row for an existing `(problem_id, source_table, source_id,
+  subject, predicate, object)`. Without this, the review queue — the system's only
+  safety gate and its bottleneck — fills with duplicates.
+- Enforce with a uniqueness constraint or content-hash on that tuple, and
+  upsert-on-extract (return the existing pending row instead of inserting).
+- **Current gap:** `canonical_triple_candidates` carries no uniqueness (unlike
+  `ontology_axioms` and `reasoning_inferences`, which do), and the handler inserts
+  unconditionally. This is a P0 fix (§18).
+
 ### 7.2 Resolve Canonical Triple Candidate
 
 Endpoint:
@@ -328,6 +383,22 @@ Behavior:
   fact's `subject`, `predicate`, and `object`.
 - If outcome is `accepted` for another `sourceTable`, records acceptance but
   does not materialize into a source table.
+
+Concurrency and history requirements (REQUIRED; partially implemented):
+
+- The materializing update MUST be an optimistic-concurrency compare-and-set: it
+  reads the source row's `version`, applies the triple only if the version is
+  unchanged, and bumps it — so two candidates accepted concurrently against the
+  same claim cannot silently lose-update. On a version mismatch, return
+  `version_conflict` (409) and leave the candidate `pending`.
+- Materialization overwrites authoritative `subject`/`predicate`/`object`. The
+  **prior** values MUST be written to history (`claim_audit_log`, with the
+  reviewing agent and the candidate id) before they are overwritten. A provenance
+  system may not discard authoritative state without a trail.
+- **Current gap:** the update *blind-increments* `version` (`version = version + 1`)
+  rather than compare-and-set, and writes no history — the candidate is auditable
+  but the claim's previous triple is lost. Both are P0 fixes (§18) and are the
+  thing a behavioral test must pin down.
 
 ### 7.3 Run Reasoning Inference
 
@@ -849,6 +920,46 @@ Safety invariants:
 - Materialized output records where possible maintain a link back through
   candidate or inference review metadata.
 
+### 14.1 Quality-attribute scenarios
+
+Vague NFRs ("must be safe", "must be reliable") are not engineering inputs. The
+two attributes most at risk get concrete scenarios (SEI template):
+
+**External extractor failure (availability ↔ correctness).**
+Source: external NLP service · Stimulus: returns 5xx / times out · Environment:
+production, provider degraded · Artifact: extract endpoint · Response: fails closed
+with a typed error, OR falls back only if the caller opted in (labeled), and a
+failed-attempt record is persisted · **Measure:** 100% of failures are either
+fail-closed or explicitly-opted-in; p99 added latency from a hung provider ≤ the
+configured timeout (target: ≤ 5 s), never unbounded.
+
+**Review under load (safety/correctness ↔ throughput).**
+Source: bulk extraction run · Stimulus: many candidates queued in one problem ·
+Environment: peak · Artifact: review queue + candidate table · Response: duplicates
+suppressed; reviewer sees a deduped, confidence-ranked queue · **Measure:**
+duplicate `pending` candidates = 0; per-reviewer accept-rate and confidence-band
+distribution are observable (§16) so rubber-stamping is detectable.
+
+### 14.2 Prompt-injection threat model
+
+This is a genuinely new vulnerability class for this layer (indirect prompt
+injection; cf. Greshake et al., 2023 — *verify independently*), because the
+extractor ingests untrusted research text and an accepted candidate **overwrites**
+an authoritative claim/fact triple.
+
+- **Untrusted input:** the `statement` text sent to extraction (and anything an
+  external extractor returns).
+- **Blast radius:** a crafted source statement can manufacture a plausible
+  candidate that, if accepted, mutates an authoritative record. The human review
+  gate is the *only* containment — which is exactly why review-quality controls
+  (§14.1, §16) are safety controls, not nice-to-haves.
+- **Containment / limits of authority:** external services can never write storage
+  (already enforced); candidate text and `sourceSpan` MUST be carried to the review
+  UI as tainted (provenance highlighting, diff against the claim's current triple
+  per §7.2 history); high-impact materializations SHOULD require more than a single
+  rushed accept. Confidence thresholds MAY gate what surfaces, but confidence is
+  extraction certainty, not truth (§8.5) — it is a triage aid, not a safety control.
+
 ## 15. Error Handling
 
 Expected errors:
@@ -861,16 +972,65 @@ Expected errors:
 - External extractor non-2xx response: extractor failure.
 - External reasoner non-2xx response: reasoner failure.
 
-Current behavior throws on external service failure. A production hardening pass
-should decide whether to:
+### 15.1 External-service failure semantics (DECIDED)
 
-- Fail the request.
-- Fall back to deterministic local behavior.
-- Persist a failed extraction or inference attempt.
-- Retry with bounded backoff.
+The prior draft left this open. It is now decided (see ADR-0001 below), because an
+undecided failure mode on a write path is itself the defect.
 
-The recommended production behavior is fail-closed for external model failures
-unless the caller explicitly requests fallback.
+**Decision:** on an external extractor/reasoner failure (non-2xx, timeout, or
+transport error):
+
+1. **Fail closed by default** — return a typed failure; do not silently downgrade
+   to the deterministic extractor, because a silent recall collapse is
+   indistinguishable from "the text supported no relation" and corrodes the eval
+   signal.
+2. **Caller-opt-in fallback** — a per-request flag (e.g. `allowDeterministicFallback: true`)
+   may downgrade to `deterministic_pattern_v1` / `local_owl_fragment_v1`. When it
+   does, the persisted `extractionMethod` / `reasoner` MUST record the fallback so
+   reviewers and metrics can tell strong from weak extraction.
+3. **Always persist a failed-attempt record** so failures are auditable and
+   observable (§16), not just thrown.
+4. Every external call MUST be wrapped in a **bounded timeout + circuit breaker**
+   and the input/output bounds of §17 — a slow or flapping provider must not block
+   the request thread unboundedly (§18 #7).
+
+**Current behavior:** throws on external failure (i.e. fails closed) but without
+the opt-in fallback, the failed-attempt record, or the timeout/breaker. The
+fail-closed default is therefore already correct; items 2–4 are the gap.
+
+```markdown
+# ADR-0001: External reasoning-service failure semantics
+- Status: accepted
+- Date: 2026-06-04
+
+## Context
+§15 left external extractor/reasoner failure handling undecided on a write path
+whose value depends on output trustworthiness. Quality attributes in tension:
+availability vs correctness/safety vs operability.
+
+## Options considered
+- A. Fail-closed (throw). Pros: no silent quality drop; simplest. Cons: writes
+     fail during a provider outage. Cost: low.
+- B. Auto-fallback to deterministic. Pros: stays available. Cons: silent recall
+     collapse; reviewers cannot tell strong from weak; poisons the eval signal.
+- C. Persist failed attempt + bounded retry. Pros: auditable, available-ish.
+     Cons: more moving parts.
+
+## Decision
+Fail-closed by default (A), with explicit per-request opt-in fallback (B) that is
+labeled on the persisted record, and always persist a failed-attempt record (C),
+behind a bounded timeout + circuit breaker.
+
+## Consequences
+- Positive: default never degrades quality silently; fallback is a visible,
+  caller-owned choice; failures are observable.
+- Negative: callers must handle a failure status; one extra config surface.
+- Neutral: depends on the timeout/breaker work (backlog #7).
+
+## Compliance / verification
+A test asserts: provider 5xx → typed failure by default; opt-in flag → labeled
+deterministic candidates; a failed-attempt record exists in both cases.
+```
 
 ## 16. Observability Requirements
 
@@ -909,7 +1069,22 @@ credentials to external extraction or reasoner services.
 ## 18. Completeness Gaps
 
 The current implementation is a sound scaffold, but a complete production system
-needs these additions:
+needs these additions. **Not all are equal.** Three are **P0** because they stand
+between a *documented* safety model and an *enforced* one — until they land, the
+core invariants of §7/§13/§14 are asserted only by this document, not by the
+running system:
+
+- **P0 — #5 (behavioral tests):** the review pipeline's actual behavior is the
+  safety model; it is currently tested only at registration/RBAC/OpenAPI level.
+- **P0 — #13 (materialization OCC + history):** today's accept blind-increments
+  `version` and overwrites the prior triple with no audit trail (§7.2).
+- **P0 — #14 (candidate idempotency):** duplicate `pending` candidates flood the
+  one safety gate (§7.1).
+- **P1 — #4 (eval harness):** without it, stochastic-extractor quality drift is
+  invisible; required before the external extractor is enabled.
+- **P1 — #7 (operational controls) + #1/#2 (external services):** required before
+  any hosted model is wired (§15).
+- **P2 — #3, #6, #8, #9, #10, #11, #12:** real, but deferrable polish.
 
 1. External extractor service implementation:
    Build and deploy an NLP/LLM extraction service that satisfies the contract in
@@ -944,6 +1119,14 @@ needs these additions:
    Expose accepted triples, ontology axioms, and reviewed inferences as inputs
    to generativeness scoring, child hypothesis identification, and the Next
    Researcher brief.
+13. Materialization concurrency + history (P0):
+   Make the accept→source-update an optimistic compare-and-set on the source
+   `version` (return `version_conflict` on mismatch), and write the prior
+   `subject`/`predicate`/`object` to `claim_audit_log` before overwriting (§7.2).
+14. Candidate idempotency (P0):
+   Add a uniqueness/content-hash on `(problem_id, source_table, source_id,
+   subject, predicate, object)` for `canonical_triple_candidates` and
+   upsert-on-extract so re-extraction does not flood the review queue (§7.1).
 
 ## 19. Acceptance Criteria
 
@@ -960,6 +1143,11 @@ The Phase 2 layer is complete when:
 - All generated artifacts are auditable and review-gated.
 - Invalid external extractor candidates are rejected or filtered.
 - Duplicate reasoning inferences are not persisted.
+- **Duplicate canonical-triple candidates are not persisted (§7.1).**
+- **Accepting a candidate uses optimistic concurrency on the source `version` and
+  writes the prior triple to history before overwriting (§7.2).**
+- **External-service failure follows §15: fail-closed by default, labeled opt-in
+  fallback, failed-attempt record persisted, bounded by timeout + breaker.**
 - Confidence constraints are enforced.
 - Build and focused backend tests pass.
 - Database-backed route behavior tests pass in an environment with a real
