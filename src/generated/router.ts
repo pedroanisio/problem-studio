@@ -21,6 +21,13 @@ import { handleGetProblem } from "./handlers/queries/GetProblem.js";
 import { handleGetClaim } from "./handlers/queries/GetClaim.js";
 import { handleListClaimsForProblem } from "./handlers/queries/ListClaimsForProblem.js";
 import { handleListStudiosForProblem } from "./handlers/queries/ListStudiosForProblem.js";
+// Spec-extension handlers: Fact & Source HTTP surface.
+import { handleCreateFact } from "./handlers/commands/CreateFact.js";
+import { handleGetFact } from "./handlers/queries/GetFact.js";
+import { handleListFactsForProblem } from "./handlers/queries/ListFactsForProblem.js";
+import { handleCreateSource } from "./handlers/commands/CreateSource.js";
+import { handleGetSource } from "./handlers/queries/GetSource.js";
+import { handleListSourcesForProblem } from "./handlers/queries/ListSourcesForProblem.js";
 import { openapi } from "./openapi.js";
 
 export function registerRoutes(app: FastifyInstance<any, any, any, any, any>) {
@@ -41,6 +48,13 @@ export function registerRoutes(app: FastifyInstance<any, any, any, any, any>) {
   app.get("/claims/:id", handleGetClaim);
   app.get("/problems/:problemId/claims", handleListClaimsForProblem);
   app.get("/problems/:problemId/studios", handleListStudiosForProblem);
+  // Spec-extension routes: Fact & Source.
+  app.post("/facts", handleCreateFact);
+  app.get("/facts/:id", handleGetFact);
+  app.get("/problems/:problemId/facts", handleListFactsForProblem);
+  app.post("/sources", handleCreateSource);
+  app.get("/sources/:id", handleGetSource);
+  app.get("/problems/:problemId/sources", handleListSourcesForProblem);
 }
 
 /** Non-HTTP bindings declared in the spec. Materialized by the kafka / subscription consumers under the event_driven profile; unmaterialized under mvp / production. */

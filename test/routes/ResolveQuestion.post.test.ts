@@ -13,7 +13,8 @@ describe("ResolveQuestion route", () => {
       headers: { "x-tenant": "tenant-A", "authorization": "Bearer " + __jwt },
       payload: {},
     });
-    expect(res.statusCode, res.body).toBe(400);
+    // Spec error_taxonomy maps validation_failed -> 422 (see src/generated/errors.ts).
+    expect(res.statusCode, res.body).toBe(422);
     expect(res.json().title).toBe("validation_failed");
   });
 });

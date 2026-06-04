@@ -7,6 +7,90 @@ export const openapi = {
     "description": "Six-axis backend spec for the Problem Studio epistemic reasoning service."
   },
   "paths": {
+    "/facts": {
+      "post": {
+        "operationId": "CreateFact",
+        "summary": "CreateFact (command, spec extension)",
+        "tags": ["commands"],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateFactCommand" } } } },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Fact" } } } },
+          "401": { "description": "unauthorized", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "403": { "description": "forbidden", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "409": { "description": "idempotency_conflict", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "422": { "description": "validation_failed", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } }
+        }
+      }
+    },
+    "/facts/{id}": {
+      "get": {
+        "operationId": "GetFact",
+        "summary": "GetFact (query, spec extension)",
+        "tags": ["queries"],
+          "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Fact" } } } },
+          "401": { "description": "unauthorized", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "403": { "description": "forbidden", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "404": { "description": "not_found", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } }
+        }
+      }
+    },
+    "/problems/{problemId}/facts": {
+      "get": {
+        "operationId": "ListFactsForProblem",
+        "summary": "ListFactsForProblem (query, spec extension)",
+        "tags": ["queries"],
+          "parameters": [ { "name": "problemId", "in": "path", "required": true, "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Fact" } }, "nextCursor": { "type": ["string", "null"] } }, "required": ["items"] } } } },
+          "401": { "description": "unauthorized", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "403": { "description": "forbidden", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } }
+        }
+      }
+    },
+    "/sources": {
+      "post": {
+        "operationId": "CreateSource",
+        "summary": "CreateSource (command, spec extension)",
+        "tags": ["commands"],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateSourceCommand" } } } },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Source" } } } },
+          "401": { "description": "unauthorized", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "403": { "description": "forbidden", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "409": { "description": "idempotency_conflict", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "422": { "description": "validation_failed", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } }
+        }
+      }
+    },
+    "/sources/{id}": {
+      "get": {
+        "operationId": "GetSource",
+        "summary": "GetSource (query, spec extension)",
+        "tags": ["queries"],
+          "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Source" } } } },
+          "401": { "description": "unauthorized", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "403": { "description": "forbidden", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "404": { "description": "not_found", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } }
+        }
+      }
+    },
+    "/problems/{problemId}/sources": {
+      "get": {
+        "operationId": "ListSourcesForProblem",
+        "summary": "ListSourcesForProblem (query, spec extension)",
+        "tags": ["queries"],
+          "parameters": [ { "name": "problemId", "in": "path", "required": true, "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Source" } }, "nextCursor": { "type": ["string", "null"] } }, "required": ["items"] } } } },
+          "401": { "description": "unauthorized", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "403": { "description": "forbidden", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } }
+        }
+      }
+    },
     "/problems": {
       "post": {
         "operationId": "CreateProblem",
@@ -40,7 +124,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -50,7 +134,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -60,7 +144,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -70,7 +154,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -116,7 +200,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -126,7 +210,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -136,7 +220,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -146,7 +230,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -211,7 +295,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -221,7 +305,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -231,7 +315,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -241,7 +325,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -287,7 +371,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -297,7 +381,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -307,7 +391,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -317,7 +401,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -373,7 +457,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -383,7 +467,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -393,7 +477,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -403,7 +487,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -413,7 +497,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -423,7 +507,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -479,7 +563,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -489,7 +573,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -499,7 +583,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -509,7 +593,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -519,7 +603,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -529,7 +613,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -585,7 +669,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -595,7 +679,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -605,7 +689,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -615,7 +699,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -625,7 +709,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -635,7 +719,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -691,7 +775,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -701,7 +785,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -711,7 +795,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -721,7 +805,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -731,7 +815,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -741,7 +825,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -797,7 +881,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -807,7 +891,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -817,7 +901,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -827,7 +911,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -837,7 +921,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -847,7 +931,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -903,7 +987,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -913,7 +997,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -923,7 +1007,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -933,7 +1017,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -943,7 +1027,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -953,7 +1037,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -999,7 +1083,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1009,7 +1093,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1019,7 +1103,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1029,7 +1113,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1085,7 +1169,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1095,7 +1179,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1105,7 +1189,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1115,7 +1199,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1125,7 +1209,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1135,7 +1219,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1181,7 +1265,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1191,7 +1275,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1201,7 +1285,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1211,7 +1295,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1257,7 +1341,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1267,7 +1351,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1277,7 +1361,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1287,7 +1371,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1374,7 +1458,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1384,7 +1468,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1394,7 +1478,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1481,7 +1565,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1491,7 +1575,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1501,7 +1585,7 @@ export const openapi = {
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Problem"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1517,10 +1601,54 @@ export const openapi = {
   },
   "components": {
     "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "type": { "type": "string", "format": "uri", "description": "URI reference identifying the error class." },
+          "title": { "type": "string", "description": "Stable, human-readable error class (matches the error taxonomy key)." },
+          "status": { "type": "integer", "description": "HTTP status code." },
+          "detail": { "type": "string", "description": "Human-readable explanation specific to this occurrence." }
+        },
+        "required": ["type", "title", "status"],
+        "description": "RFC 7807 problem+json error envelope returned by all 4xx/5xx responses."
+      },
+      "CreateFactCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "problemId": { "type": "string" },
+          "kind": { "$ref": "#/components/schemas/FactKind" },
+          "statement": { "type": "string" },
+          "formalExpression": { "type": "string" },
+          "domainContext": { "type": "string", "maxLength": 300 },
+          "sourceDescription": { "type": "string" }
+        },
+        "required": ["problemId", "kind", "statement", "domainContext"],
+        "description": "CreateFact command input (spec extension)."
+      },
+      "CreateSourceCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "problemId": { "type": "string" },
+          "kind": { "$ref": "#/components/schemas/SourceKind" },
+          "citation": { "type": "string" },
+          "identifier": { "type": "string", "maxLength": 300 },
+          "reliability": { "$ref": "#/components/schemas/SourceReliability" },
+          "note": { "type": "string" }
+        },
+        "required": ["problemId", "kind", "citation", "reliability"],
+        "description": "CreateSource command input (spec extension)."
+      },
       "Problem": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Server-generated surrogate identifier."
+          },
           "title": {
             "type": "string"
           },
@@ -1544,6 +1672,7 @@ export const openapi = {
           }
         },
         "required": [
+          "id",
           "title",
           "domain",
           "target",
@@ -1715,6 +1844,10 @@ export const openapi = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Server-generated surrogate identifier."
+          },
           "problemId": {
             "type": "string",
             "format": "ProblemId"
@@ -1807,6 +1940,10 @@ export const openapi = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Server-generated surrogate identifier."
+          },
           "problemId": {
             "type": "string",
             "format": "ProblemId"
@@ -1840,6 +1977,7 @@ export const openapi = {
           }
         },
         "required": [
+          "id",
           "problemId",
           "kind",
           "statement",
@@ -1854,6 +1992,10 @@ export const openapi = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Server-generated surrogate identifier."
+          },
           "problemId": {
             "type": "string",
             "format": "ProblemId"
@@ -1883,6 +2025,7 @@ export const openapi = {
           }
         },
         "required": [
+          "id",
           "problemId",
           "kind",
           "citation",
@@ -1896,6 +2039,10 @@ export const openapi = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Server-generated surrogate identifier."
+          },
           "problemId": {
             "type": "string",
             "format": "ProblemId"
@@ -1958,6 +2105,10 @@ export const openapi = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Server-generated surrogate identifier."
+          },
           "problemId": {
             "type": "string",
             "format": "ProblemId"
@@ -2001,13 +2152,27 @@ export const openapi = {
       "CreateProblemCommand": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "title": { "type": "string", "maxLength": 300 },
+          "domain": { "type": "string", "maxLength": 300 },
+          "target": { "type": "string" }
+        },
+        "required": ["title", "domain", "target"],
         "description": "CreateProblem command input."
       },
       "CreateStudioCommand": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "problemId": { "type": "string" },
+          "name": { "type": "string", "maxLength": 300 },
+          "goal": { "type": "string" },
+          "strategy": { "type": "string", "maxLength": 300 },
+          "defaultModel": { "type": "string", "maxLength": 300 },
+          "defaultBudget": { "type": "integer" },
+          "status": { "type": "string", "maxLength": 300, "default": "active" }
+        },
+        "required": ["problemId", "name", "goal"],
         "description": "CreateStudio command input."
       },
       "CommitSessionCommand": {
@@ -2031,7 +2196,16 @@ export const openapi = {
       "ProposeClaimCommand": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "problemId": { "type": "string" },
+          "statement": { "type": "string" },
+          "formalExpression": { "type": "string" },
+          "domainContext": { "type": "string", "maxLength": 300 },
+          "kind": { "$ref": "#/components/schemas/ClaimKind" },
+          "confidence": { "$ref": "#/components/schemas/ConfidenceLevel" },
+          "lifecycleState": { "$ref": "#/components/schemas/LifecycleState", "default": "proposed" }
+        },
+        "required": ["problemId", "statement", "domainContext", "kind", "confidence"],
         "description": "ProposeClaim command input."
       },
       "SubmitClaimForVerificationCommand": {
@@ -2073,7 +2247,14 @@ export const openapi = {
       "AskQuestionCommand": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "problemId": { "type": "string" },
+          "question": { "type": "string" },
+          "priority": { "$ref": "#/components/schemas/QuestionPriority" },
+          "status": { "$ref": "#/components/schemas/QuestionStatus", "default": "open" },
+          "suggestedApproach": { "type": "string" }
+        },
+        "required": ["problemId", "question", "priority"],
         "description": "AskQuestion command input."
       },
       "ResolveQuestionCommand": {

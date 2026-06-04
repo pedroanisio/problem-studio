@@ -13,6 +13,8 @@ import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, pr
 import { RUNTIME_CONFIG } from "../../config.js";
 import { DomainError } from "../../errors.js";
 import { enqueueEvent } from "../../outbox.js";
+import { randomUUID } from "node:crypto";
+import { insertQuestion } from "../../repos/index.js";
 
 export async function handleAskQuestion(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -49,7 +51,14 @@ export async function handleAskQuestion(req: FastifyRequest, reply: FastifyReply
   const cmd = parsed.data;
 
 
-  const result = cmd;
+  // Spec: Question.createdAt / updatedAt are Timestamp, cardinality 1 (required)
+  // and absent from the command schema — i.e. server-injected. Inject them here
+  // so the created entity satisfies its declared shape and the response carries
+  // the required temporal fields instead of silently omitting them.
+  const result = { id: randomUUID(), ...cmd, "createdAt": new Date(), "updatedAt": new Date(), version: 1 };
+
+  // Persist the aggregate; a write failure surfaces as 500, not silent success.
+  await insertQuestion(result);
   const responsePayload = {
     ...(result as Record<string, unknown>),
     "createdAt": (result as Record<string, unknown>)["createdAt"] instanceof Date ? ((result as Record<string, unknown>)["createdAt"] as Date).toISOString() : (result as Record<string, unknown>)["createdAt"],

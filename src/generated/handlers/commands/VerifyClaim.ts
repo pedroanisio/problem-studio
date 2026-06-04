@@ -13,6 +13,8 @@ import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, pr
 import { RUNTIME_CONFIG } from "../../config.js";
 import { DomainError } from "../../errors.js";
 import { enqueueEvent } from "../../outbox.js";
+import { applyClaimTransition } from "./_claimLifecycle.js";
+import { serializeRow } from "../../repos/index.js";
 
 export async function handleVerifyClaim(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -57,15 +59,15 @@ export async function handleVerifyClaim(req: FastifyRequest, reply: FastifyReply
   authorize(req, "VerifyClaim");
   const cmd = parsed.data;
 
-
-  await enqueueEvent("ClaimVerified", cmd as unknown as Record<string, unknown>, req.tenant?.tenantId ?? null);
-
-  const result = cmd;
-  const responsePayload = {
-    ...(result as Record<string, unknown>),
-    "createdAt": (result as Record<string, unknown>)["createdAt"] instanceof Date ? ((result as Record<string, unknown>)["createdAt"] as Date).toISOString() : (result as Record<string, unknown>)["createdAt"],
-    "updatedAt": (result as Record<string, unknown>)["updatedAt"] instanceof Date ? ((result as Record<string, unknown>)["updatedAt"] as Date).toISOString() : (result as Record<string, unknown>)["updatedAt"],
-  };
+  // Spec transition: from [under_verification] -> verified.
+  const updated = await applyClaimTransition(req, {
+    op: "VerifyClaim",
+    fromStates: ["under_verification"],
+    toState: "verified",
+    verification: { force: "sufficient", outcome: "pass" },
+    emit: "ClaimVerified",
+  });
+  const responsePayload = serializeRow(updated as unknown as Record<string, unknown>);
 
   // G11: validate the response shape against the declared successKind so a
   // hand-edited handler that drifts from the spec produces a loud 500 instead

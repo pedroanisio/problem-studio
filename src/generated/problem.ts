@@ -23,6 +23,19 @@ export function handleError(req: FastifyRequest, reply: FastifyReply, err: unkno
   if (err instanceof DomainError) {
     return sendProblem(reply, err.status, "https://errors.example/" + err.errorClass, err.errorClass, err.message);
   }
+  // Framework / client errors (e.g. Fastify's content-type and body-parser
+  // errors: FST_ERR_CTP_INVALID_MEDIA_TYPE -> 415, FST_ERR_CTP_EMPTY_JSON_BODY
+  // -> 400) carry their own 4xx statusCode. Honor it instead of masking every
+  // non-DomainError as 500 — a client mistake must not read as a server fault.
+  if (err && typeof err === "object") {
+    const sc = (err as { statusCode?: unknown }).statusCode;
+    if (typeof sc === "number" && sc >= 400 && sc < 500) {
+      const code = (err as { code?: unknown }).code;
+      const title = typeof code === "string" && code.length > 0 ? code : "bad_request";
+      const detail = err instanceof Error ? err.message : String(err);
+      return sendProblem(reply, sc, "https://errors.example/" + title, title, detail);
+    }
+  }
   if (err instanceof Error) {
     return sendProblem(reply, 500, "https://errors.example/internal", "internal_error", err.message);
   }

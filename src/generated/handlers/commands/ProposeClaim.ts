@@ -13,6 +13,8 @@ import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, pr
 import { RUNTIME_CONFIG } from "../../config.js";
 import { DomainError } from "../../errors.js";
 import { enqueueEvent } from "../../outbox.js";
+import { randomUUID } from "node:crypto";
+import { insertClaim } from "../../repos/index.js";
 
 export async function handleProposeClaim(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -49,9 +51,16 @@ export async function handleProposeClaim(req: FastifyRequest, reply: FastifyRepl
   const cmd = parsed.data;
 
 
-  await enqueueEvent("ClaimProposed", cmd as unknown as Record<string, unknown>, req.tenant?.tenantId ?? null);
+  // Spec: Claim.createdAt / updatedAt are Timestamp, cardinality 1 (required)
+  // and absent from the command schema — i.e. server-injected. Inject them here
+  // so the created entity satisfies its declared shape and the event / response
+  // carry the required temporal fields instead of silently omitting them.
+  const result = { id: randomUUID(), ...cmd, "createdAt": new Date(), "updatedAt": new Date(), version: 1 };
 
-  const result = cmd;
+  // Persist the aggregate; a write failure surfaces as 500, not silent success.
+  await insertClaim(result);
+
+  await enqueueEvent("ClaimProposed", result as unknown as Record<string, unknown>, req.tenant?.tenantId ?? null);
   const responsePayload = {
     ...(result as Record<string, unknown>),
     "createdAt": (result as Record<string, unknown>)["createdAt"] instanceof Date ? ((result as Record<string, unknown>)["createdAt"] as Date).toISOString() : (result as Record<string, unknown>)["createdAt"],

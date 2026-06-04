@@ -25,7 +25,25 @@ export const POLICIES: Record<string, AuthPolicy> = {
   "GetClaim": { schemes: ["bearerAuth"], combinator: "one_of" },
   "ListClaimsForProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
   "ListStudiosForProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
+  // Spec-extension operations: Fact & Source.
+  "CreateFact": { schemes: ["bearerAuth"], combinator: "one_of" },
+  "GetFact": { schemes: ["bearerAuth"], combinator: "one_of" },
+  "ListFactsForProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
+  "CreateSource": { schemes: ["bearerAuth"], combinator: "one_of" },
+  "GetSource": { schemes: ["bearerAuth"], combinator: "one_of" },
+  "ListSourcesForProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
 };
+
+/**
+ * Helper for the spec-extension Fact/Source predicates. Mirrors the CEL the
+ * generator emits for the analogous Claim operations: writes require
+ * researcher|admin; reads also admit viewer.
+ */
+function __rolesInclude(ctx: Record<string, unknown>, allowed: string[]): boolean {
+  const subject = ctx["subject"] as { roles?: unknown } | undefined;
+  const roles = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];
+  return allowed.some((r) => roles.includes(r));
+}
 
 /**
  * G7: per-operation authorization predicates compiled from CEL.
@@ -34,6 +52,13 @@ export const POLICIES: Record<string, AuthPolicy> = {
  * rarely need it but the signature mirrors the invariants compiler.
  */
 export const ROLE_PREDICATES: Record<string, (ctx: Record<string, unknown>, oldCtx?: Record<string, unknown>) => boolean> = {
+  // Spec-extension predicates (Fact/Source). Writes: researcher|admin; reads also admit viewer.
+  "CreateFact": (ctx) => __rolesInclude(ctx, ["researcher", "admin"]),
+  "GetFact": (ctx) => __rolesInclude(ctx, ["viewer", "researcher", "admin"]),
+  "ListFactsForProblem": (ctx) => __rolesInclude(ctx, ["viewer", "researcher", "admin"]),
+  "CreateSource": (ctx) => __rolesInclude(ctx, ["researcher", "admin"]),
+  "GetSource": (ctx) => __rolesInclude(ctx, ["viewer", "researcher", "admin"]),
+  "ListSourcesForProblem": (ctx) => __rolesInclude(ctx, ["viewer", "researcher", "admin"]),
   "CreateProblem": function(ctx: Record<string, unknown>, oldCtx?: Record<string, unknown>): boolean {
     void oldCtx;
     function __get(o: any, k: any) { return (o == null) ? undefined : o[k]; }

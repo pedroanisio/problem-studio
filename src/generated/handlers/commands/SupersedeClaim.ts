@@ -13,6 +13,8 @@ import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, pr
 import { RUNTIME_CONFIG } from "../../config.js";
 import { DomainError } from "../../errors.js";
 import { enqueueEvent } from "../../outbox.js";
+import { applyClaimTransition } from "./_claimLifecycle.js";
+import { serializeRow } from "../../repos/index.js";
 
 export async function handleSupersedeClaim(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -57,15 +59,14 @@ export async function handleSupersedeClaim(req: FastifyRequest, reply: FastifyRe
   authorize(req, "SupersedeClaim");
   const cmd = parsed.data;
 
-
-  await enqueueEvent("ClaimSuperseded", cmd as unknown as Record<string, unknown>, req.tenant?.tenantId ?? null);
-
-  const result = cmd;
-  const responsePayload = {
-    ...(result as Record<string, unknown>),
-    "createdAt": (result as Record<string, unknown>)["createdAt"] instanceof Date ? ((result as Record<string, unknown>)["createdAt"] as Date).toISOString() : (result as Record<string, unknown>)["createdAt"],
-    "updatedAt": (result as Record<string, unknown>)["updatedAt"] instanceof Date ? ((result as Record<string, unknown>)["updatedAt"] as Date).toISOString() : (result as Record<string, unknown>)["updatedAt"],
-  };
+  // Spec transition: from [proposed, under_verification, supported, verified, contested] -> superseded.
+  const updated = await applyClaimTransition(req, {
+    op: "SupersedeClaim",
+    fromStates: ["proposed","under_verification","supported","verified","contested"],
+    toState: "superseded",
+    emit: "ClaimSuperseded",
+  });
+  const responsePayload = serializeRow(updated as unknown as Record<string, unknown>);
 
   // G11: validate the response shape against the declared successKind so a
   // hand-edited handler that drifts from the spec produces a loud 500 instead

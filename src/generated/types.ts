@@ -43,6 +43,7 @@ export const VerificationRecordSchema = z.object({
 export type VerificationRecord = z.infer<typeof VerificationRecordSchema>;
 
 export const ProblemSchema = z.object({
+  id: z.string().min(1),
   title: z.string().max(300),
   domain: z.string().max(300),
   target: z.string(),
@@ -61,6 +62,7 @@ export const ProblemFragmentSchema = z.object({
 export type ProblemFragment = z.infer<typeof ProblemFragmentSchema>;
 
 export const StudioSchema = z.object({
+  id: z.string().min(1),
   problemId: z.string().min(1),
   name: z.string().max(300),
   goal: z.string(),
@@ -87,6 +89,7 @@ export const SessionSchema = z.object({
 export type Session = z.infer<typeof SessionSchema>;
 
 export const FactSchema = z.object({
+  id: z.string().min(1),
   problemId: z.string().min(1),
   kind: FactKindEnum,
   statement: z.string(),
@@ -100,6 +103,7 @@ export const FactSchema = z.object({
 export type Fact = z.infer<typeof FactSchema>;
 
 export const SourceSchema = z.object({
+  id: z.string().min(1),
   problemId: z.string().min(1),
   kind: SourceKindEnum,
   citation: z.string(),
@@ -112,6 +116,7 @@ export const SourceSchema = z.object({
 export type Source = z.infer<typeof SourceSchema>;
 
 export const ClaimSchema = z.object({
+  id: z.string().min(1),
   problemId: z.string().min(1),
   statement: z.string(),
   formalExpression: z.string().optional(),
@@ -128,6 +133,7 @@ export const ClaimSchema = z.object({
 export type Claim = z.infer<typeof ClaimSchema>;
 
 export const QuestionSchema = z.object({
+  id: z.string().min(1),
   problemId: z.string().min(1),
   question: z.string(),
   priority: QuestionPriorityEnum,
@@ -139,16 +145,26 @@ export const QuestionSchema = z.object({
 });
 export type Question = z.infer<typeof QuestionSchema>;
 
+// Input fields = Problem entity minus server-managed (id/createdAt/updatedAt/version).
 export const CreateProblemCommandSchema = z.object({
-
-});
+  title: z.string().min(1).max(300),
+  domain: z.string().min(1).max(300),
+  target: z.string().min(1),
+}).strict();
 export type CreateProblemCommand = z.infer<typeof CreateProblemCommandSchema>;
 export const CreateProblemResponseSchema = ProblemSchema.partial();
 export type CreateProblemResponse = z.infer<typeof CreateProblemResponseSchema>;
 
+// Input fields = Studio entity minus server-managed; `status` defaults to "active".
 export const CreateStudioCommandSchema = z.object({
-
-});
+  problemId: z.string().min(1),
+  name: z.string().min(1).max(300),
+  goal: z.string().min(1),
+  strategy: z.string().max(300).optional(),
+  defaultModel: z.string().max(300).optional(),
+  defaultBudget: z.coerce.number().int().optional(),
+  status: z.string().max(300).default("active"),
+}).strict();
 export type CreateStudioCommand = z.infer<typeof CreateStudioCommandSchema>;
 export const CreateStudioResponseSchema = StudioSchema.partial();
 export type CreateStudioResponse = z.infer<typeof CreateStudioResponseSchema>;
@@ -161,9 +177,17 @@ export type CommitSessionCommand = z.infer<typeof CommitSessionCommandSchema>;
 export const CommitSessionResponseSchema = z.object({ studioId: z.string().min(1) }).strict();
 export type CommitSessionResponse = z.infer<typeof CommitSessionResponseSchema>;
 
+// Input fields = Claim entity minus server-managed; lifecycleState defaults to
+// "proposed" (the entry state of a freshly proposed claim).
 export const ProposeClaimCommandSchema = z.object({
-
-});
+  problemId: z.string().min(1),
+  statement: z.string().min(1),
+  formalExpression: z.string().optional(),
+  domainContext: z.string().min(1).max(300),
+  kind: ClaimKindEnum,
+  confidence: ConfidenceLevelEnum,
+  lifecycleState: LifecycleStateEnum.default("proposed"),
+}).strict();
 export type ProposeClaimCommand = z.infer<typeof ProposeClaimCommandSchema>;
 export const ProposeClaimResponseSchema = ClaimSchema.partial();
 export type ProposeClaimResponse = z.infer<typeof ProposeClaimResponseSchema>;
@@ -210,9 +234,14 @@ export type RetractClaimCommand = z.infer<typeof RetractClaimCommandSchema>;
 export const RetractClaimResponseSchema = ClaimSchema.partial();
 export type RetractClaimResponse = z.infer<typeof RetractClaimResponseSchema>;
 
+// Input fields = Question entity minus server-managed; status defaults to "open".
 export const AskQuestionCommandSchema = z.object({
-
-});
+  problemId: z.string().min(1),
+  question: z.string().min(1),
+  priority: QuestionPriorityEnum,
+  status: QuestionStatusEnum.default("open"),
+  suggestedApproach: z.string().optional(),
+}).strict();
 export type AskQuestionCommand = z.infer<typeof AskQuestionCommandSchema>;
 export const AskQuestionResponseSchema = QuestionSchema.partial();
 export type AskQuestionResponse = z.infer<typeof AskQuestionResponseSchema>;
@@ -225,12 +254,12 @@ export const ResolveQuestionResponseSchema = QuestionSchema.partial();
 export type ResolveQuestionResponse = z.infer<typeof ResolveQuestionResponseSchema>;
 
 export const GetProblemQuerySchema = z.object({
-
+  id: z.string().min(1),
 });
 export type GetProblemQuery = z.infer<typeof GetProblemQuerySchema>;
 
 export const GetClaimQuerySchema = z.object({
-
+  id: z.string().min(1),
 });
 export type GetClaimQuery = z.infer<typeof GetClaimQuerySchema>;
 
@@ -247,3 +276,57 @@ export const ListStudiosForProblemQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional(),
 });
 export type ListStudiosForProblemQuery = z.infer<typeof ListStudiosForProblemQuerySchema>;
+
+// ─────────────────────────────────────────────────────────────────────────
+// SPEC EXTENSION: Fact and Source HTTP operations.
+// The spec defines Fact and Source as first-class entities (data_model.entities)
+// with a problemId foreign key, but declares no operations for them. These
+// command/query schemas add create/get/list surface, derived from the entity
+// fields exactly as the generator does for Claim, so the entities are
+// addressable over HTTP. Server-managed fields (id/createdAt/updatedAt/version)
+// are excluded from the create input.
+// ─────────────────────────────────────────────────────────────────────────
+
+export const CreateFactCommandSchema = z.object({
+  problemId: z.string().min(1),
+  kind: FactKindEnum,
+  statement: z.string().min(1),
+  formalExpression: z.string().optional(),
+  domainContext: z.string().min(1).max(300),
+  sourceDescription: z.string().optional(),
+}).strict();
+export type CreateFactCommand = z.infer<typeof CreateFactCommandSchema>;
+export const CreateFactResponseSchema = FactSchema.partial();
+export type CreateFactResponse = z.infer<typeof CreateFactResponseSchema>;
+
+export const GetFactQuerySchema = z.object({ id: z.string().min(1) });
+export type GetFactQuery = z.infer<typeof GetFactQuerySchema>;
+
+export const ListFactsForProblemQuerySchema = z.object({
+  problemId: z.string().min(1),
+  cursor: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(200).optional(),
+});
+export type ListFactsForProblemQuery = z.infer<typeof ListFactsForProblemQuerySchema>;
+
+export const CreateSourceCommandSchema = z.object({
+  problemId: z.string().min(1),
+  kind: SourceKindEnum,
+  citation: z.string().min(1),
+  identifier: z.string().max(300).optional(),
+  reliability: SourceReliabilityEnum,
+  note: z.string().optional(),
+}).strict();
+export type CreateSourceCommand = z.infer<typeof CreateSourceCommandSchema>;
+export const CreateSourceResponseSchema = SourceSchema.partial();
+export type CreateSourceResponse = z.infer<typeof CreateSourceResponseSchema>;
+
+export const GetSourceQuerySchema = z.object({ id: z.string().min(1) });
+export type GetSourceQuery = z.infer<typeof GetSourceQuerySchema>;
+
+export const ListSourcesForProblemQuerySchema = z.object({
+  problemId: z.string().min(1),
+  cursor: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(200).optional(),
+});
+export type ListSourcesForProblemQuery = z.infer<typeof ListSourcesForProblemQuerySchema>;

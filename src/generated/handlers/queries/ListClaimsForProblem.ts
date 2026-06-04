@@ -10,6 +10,7 @@ import { authorize } from "../../middleware/rbac.js";
 import { attachTenant } from "../../middleware/tenant.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
 import { DomainError } from "../../errors.js";
+import { listClaimsByProblem, serializeRow } from "../../repos/index.js";
 
 export async function handleListClaimsForProblem(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -22,5 +23,6 @@ export async function handleListClaimsForProblem(req: FastifyRequest, reply: Fas
   const parsed = ListClaimsForProblemQuerySchema.safeParse(__queryInput);
   if (!parsed.success) throw new DomainError("validation_failed", parsed.error?.message ?? "invalid request");
   authorize(req, "ListClaimsForProblem");
-  throw new DomainError("not_implemented", "query target 'Claim' is not repository-backed; extend the generator or the repo to handle it");
+  const rows = await listClaimsByProblem(parsed.data.problemId, parsed.data.limit ?? 200);
+  return { items: rows.map((r) => serializeRow(r as unknown as Record<string, unknown>)), nextCursor: null };
 }

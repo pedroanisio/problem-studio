@@ -12,6 +12,7 @@ import { rateLimit } from "../../middleware/rateLimit.js";
 import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, principalScope } from "../../middleware/idempotency.js";
 import { RUNTIME_CONFIG } from "../../config.js";
 import { DomainError } from "../../errors.js";
+import { getQuestionById, updateQuestion, serializeRow } from "../../repos/index.js";
 import { enqueueEvent } from "../../outbox.js";
 
 export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyReply) {
@@ -58,12 +59,27 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
   const cmd = parsed.data;
 
 
-  const result = cmd;
-  const responsePayload = {
-    ...(result as Record<string, unknown>),
-    "createdAt": (result as Record<string, unknown>)["createdAt"] instanceof Date ? ((result as Record<string, unknown>)["createdAt"] as Date).toISOString() : (result as Record<string, unknown>)["createdAt"],
-    "updatedAt": (result as Record<string, unknown>)["updatedAt"] instanceof Date ? ((result as Record<string, unknown>)["updatedAt"] as Date).toISOString() : (result as Record<string, unknown>)["updatedAt"],
-  };
+  // Spec effect: modify Question -> status "resolved" (op: modify).
+  const questionId = (cmd as Record<string, unknown>)["questionId"] as string;
+  const question = await getQuestionById(questionId);
+  if (!question) throw new DomainError("not_found", "Question '" + questionId + "' not found");
+
+  // Optional optimistic concurrency: an If-Match header pins the expected version.
+  const __ifMatch = req.headers["if-match"];
+  if (typeof __ifMatch === "string" && __ifMatch.length > 0) {
+    const expected = Number(__ifMatch.replace(/^W\//, "").replace(/"/g, "").trim());
+    if (Number.isInteger(expected) && expected !== question.version) {
+      throw new DomainError("version_conflict", "If-Match version " + expected + " does not match current version " + question.version);
+    }
+  }
+
+  const updated = await updateQuestion(questionId, question.version, {
+    status: "resolved",
+    updatedAt: new Date(),
+    version: question.version + 1,
+  });
+  if (!updated) throw new DomainError("version_conflict", "question '" + questionId + "' was modified concurrently");
+  const responsePayload = serializeRow(updated as unknown as Record<string, unknown>);
 
   // G11: validate the response shape against the declared successKind so a
   // hand-edited handler that drifts from the spec produces a loud 500 instead

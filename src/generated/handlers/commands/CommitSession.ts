@@ -13,6 +13,8 @@ import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, pr
 import { RUNTIME_CONFIG } from "../../config.js";
 import { DomainError } from "../../errors.js";
 import { enqueueEvent } from "../../outbox.js";
+import { randomUUID } from "node:crypto";
+import { getStudioById, insertSession } from "../../repos/index.js";
 
 export async function handleCommitSession(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -58,9 +60,22 @@ export async function handleCommitSession(req: FastifyRequest, reply: FastifyRep
   const cmd = parsed.data;
 
 
-  await enqueueEvent("SessionCommitted", cmd as unknown as Record<string, unknown>, req.tenant?.tenantId ?? null);
+  // Append a Session to the target Studio (spec effect: append member Session).
+  const studioId = (cmd as Record<string, unknown>)["studioId"] as string;
+  const studio = await getStudioById(studioId);
+  if (!studio) throw new DomainError("not_found", "Studio '" + studioId + "' not found");
 
-  const result = { studioId: (cmd as Record<string, unknown>)["studioId"] };
+  const session = {
+    id: randomUUID(),
+    studioId,
+    sessionFile: (cmd as Record<string, unknown>)["sessionFile"] as string,
+    createdAt: new Date(),
+  };
+  await insertSession(session);
+  await enqueueEvent("SessionCommitted", session as unknown as Record<string, unknown>, req.tenant?.tenantId ?? null);
+
+  // Spec success_result kind=id_only; the response schema is the strict { studioId } envelope.
+  const result = { studioId };
   const responsePayload = result;
 
   // G11: validate the response shape against the declared successKind so a
