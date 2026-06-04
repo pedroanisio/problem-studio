@@ -723,6 +723,77 @@ export const deduplicationResults = pgTable(
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
+// FRAME PHASE 1a — curated semantic-equivalence tables. These realize the
+// product-definition §3.1 `entity_equivalences` / `property_equivalences`
+// without an OWL reasoner: each row is an EXPLICIT, agent-attributed assertion
+// that two entities (or two properties) are equivalent within a problem domain.
+// The semantic dedup gate treats the relation as undirected and transitive
+// (owl:sameAs* / owl:equivalentProperty*) via a SQL closure at match time.
+// PALS's LAW: the relation is curated (provenance-backed), never model-inferred,
+// so a match is a deterministic fact — it only ever RAISES a human-review flag,
+// it never hard-rejects a write.
+// ═══════════════════════════════════════════════════════════════════════════
+export const entityEquivalences = pgTable(
+  "entity_equivalences",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    entityA: text("entity_a").notNull(),
+    entityB: text("entity_b").notNull(),
+    confidence: numeric("confidence", { precision: 3, scale: 2 }),
+    rationale: text("rationale"),
+    assertedByAgentId: text("asserted_by_agent_id")
+      .notNull()
+      .references(() => agents.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("entity_equiv_problem_idx").on(t.problemId),
+    byEntityA: index("entity_equiv_entity_a_idx").on(t.problemId, t.entityA),
+    byEntityB: index("entity_equiv_entity_b_idx").on(t.problemId, t.entityB),
+    uniqPair: uniqueIndex("entity_equiv_pair_uniq").on(t.problemId, t.entityA, t.entityB),
+    noSelf: check("entity_equiv_no_self", sql`${t.entityA} <> ${t.entityB}`),
+    confidenceRange: check(
+      "entity_equiv_confidence_range",
+      sql`${t.confidence} IS NULL OR (${t.confidence} >= 0 AND ${t.confidence} <= 1)`,
+    ),
+  }),
+);
+
+export const propertyEquivalences = pgTable(
+  "property_equivalences",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    propertyA: text("property_a").notNull(),
+    propertyB: text("property_b").notNull(),
+    confidence: numeric("confidence", { precision: 3, scale: 2 }),
+    rationale: text("rationale"),
+    assertedByAgentId: text("asserted_by_agent_id")
+      .notNull()
+      .references(() => agents.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("property_equiv_problem_idx").on(t.problemId),
+    byPropertyA: index("property_equiv_property_a_idx").on(t.problemId, t.propertyA),
+    byPropertyB: index("property_equiv_property_b_idx").on(t.problemId, t.propertyB),
+    uniqPair: uniqueIndex("property_equiv_pair_uniq").on(t.problemId, t.propertyA, t.propertyB),
+    noSelf: check("property_equiv_no_self", sql`${t.propertyA} <> ${t.propertyB}`),
+    confidenceRange: check(
+      "property_equiv_confidence_range",
+      sql`${t.confidence} IS NULL OR (${t.confidence} >= 0 AND ${t.confidence} <= 1)`,
+    ),
+  }),
+);
+
+// ═══════════════════════════════════════════════════════════════════════════
 // KEPT-ALONGSIDE — spec workflow tables (operator decision: keep alongside).
 // Unchanged shape (camelCase DB columns, app-level integrity) so the spec
 // endpoints (CreateStudio, CommitSession, AskQuestion, …) keep working.
