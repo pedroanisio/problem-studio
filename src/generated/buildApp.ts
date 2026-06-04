@@ -27,6 +27,7 @@ import { pool } from "./db.js";
 // new_model reconciliation: uniform CRUD surface for the new_model.sql domain
 // (real Drizzle persistence). Lives in the human-owned src/application zone.
 import { registerCrudRoutes } from "../application/crud/register.js";
+import { registerDedupReviewRoutes } from "../application/dedup-review.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -123,6 +124,8 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // problems/claims/facts. Registered after registerRoutes so the CRUD layer
   // owns the plain /problems, /claims, /facts create/get paths.
   registerCrudRoutes(app);
+  // FRAME Phase 1a review/resolve surface for semantic dedup verdicts.
+  registerDedupReviewRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the

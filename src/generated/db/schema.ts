@@ -178,6 +178,10 @@ export const dedupMatchType = pgEnum("dedup_match_type", [
   "entity_equivalence",
 ]);
 
+/** Outcome of a human review of an entity_equivalence verdict (FRAME Phase 1a):
+ *  `merged` supersedes the source by the target; `kept_distinct` clears the flag. */
+export const dedupReviewOutcome = pgEnum("dedup_review_outcome", ["merged", "kept_distinct"]);
+
 // ═══════════════════════════════════════════════════════════════════════════
 // CORE DOMAIN — new_model.sql (canonical). RESHAPED from the spec.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -714,11 +718,18 @@ export const deduplicationResults = pgTable(
     violationMessage: text("violation_message"),
     humanReviewRequired: boolean("human_review_required").notNull().default(false),
     metadata: jsonb("metadata"),
+    // FRAME Phase 1a review/resolve — null until a human resolves the verdict.
+    reviewOutcome: dedupReviewOutcome("review_outcome"),
+    reviewedByAgentId: text("reviewed_by_agent_id").references(() => agents.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewNote: text("review_note"),
   },
   (t) => ({
     bySource: index("dedup_results_source_idx").on(t.sourceTable, t.sourceId),
     byTarget: index("dedup_results_target_idx").on(t.targetId),
     byMatchType: index("dedup_results_match_type_idx").on(t.matchType),
+    // pending-review queue: flagged AND not yet resolved.
+    pending: index("dedup_results_pending_idx").on(t.humanReviewRequired, t.reviewOutcome),
   }),
 );
 

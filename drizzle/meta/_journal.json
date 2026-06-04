@@ -15,6 +15,13 @@
       "when": 1780581619372,
       "tag": "0001_freezing_william_stryker",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1780607709838,
+      "tag": "0002_numerous_wendigo",
+      "breakpoints": true
     }
   ]
 }
