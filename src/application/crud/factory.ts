@@ -14,12 +14,15 @@
 
 import { randomUUID } from "node:crypto";
 
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../generated/db.js";
+import { deduplicationResults } from "../../generated/db/schema.js";
 import { DomainError } from "../../generated/errors.js";
+import { enqueueEvent } from "../../generated/outbox.js";
+import { CANONICALIZATION_METHOD, computeDedupKey } from "../../domain/dedup.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import {
   failOnConflict,
@@ -60,6 +63,84 @@ function columnInfo(entity: EntityDef): ColumnInfo {
     hasCreatedAt: keys.has("createdAt"),
     hasUpdatedAt: keys.has("updatedAt"),
     hasVersion: keys.has("version"),
+  };
+}
+
+/** Persist one row to the deduplication audit trail (product-definition §7.1).
+ *  Best-effort relative to the request outcome: the verdict has already been
+ *  decided; this records *why*. */
+async function writeDedupAudit(fields: {
+  sourceTable: string;
+  sourceId: string;
+  targetId: string | null;
+  matchType: "no_match" | "exact_hash";
+  humanReviewRequired: boolean;
+  metadata: Record<string, unknown>;
+}): Promise<void> {
+  await ANY(db.insert(deduplicationResults)).values({
+    id: randomUUID(),
+    sourceTable: fields.sourceTable,
+    sourceId: fields.sourceId,
+    targetId: fields.targetId,
+    matchType: fields.matchType,
+    confidence: "1.00", // hash match is exact (1.0) or absent (recorded as no_match)
+    checkedAt: new Date(),
+    checkedByMethod: CANONICALIZATION_METHOD,
+    shaclViolation: false, // SHACL is Phase 1+ (not implemented)
+    humanReviewRequired: fields.humanReviewRequired,
+    metadata: fields.metadata,
+  });
+}
+
+/**
+ * PALS Phase 0 dedup gate for create. Computes the canonical form + hash of the
+ * entity's text field and looks for an existing row with the same hash in the
+ * same scope (e.g. problemId). On a hit it writes an `exact_hash` audit row and
+ * throws `duplicate_resource` (409) naming the existing row. On a miss it
+ * returns the dedup columns to stamp onto the new row; the caller writes the
+ * `no_match` audit row after the insert (so sourceId references a real row).
+ *
+ * Hash-only by design — see src/domain/dedup.ts. Semantic (OWL/SHACL) matching
+ * is Phase 1+ and is not represented here.
+ */
+async function dedupCreateGate(
+  entity: EntityDef,
+  data: Record<string, unknown>,
+  candidateId: string,
+): Promise<Record<string, unknown>> {
+  const cfg = entity.dedup!;
+  const statement = String(data[cfg.textField] ?? "");
+  const scopeVal = data[cfg.scopeField];
+  const { canonicalForm, canonicalHashValue } = computeDedupKey(statement);
+
+  const table = ANY(entity.table);
+  const existing = await ANY(db.select().from(entity.table))
+    .where(and(eq(table[cfg.scopeField], scopeVal), eq(table.canonicalHashValue, canonicalHashValue)))
+    .limit(1);
+
+  if (existing.length) {
+    const targetId = String(existing[0].id);
+    await writeDedupAudit({
+      sourceTable: entity.resource,
+      sourceId: candidateId,
+      targetId,
+      matchType: "exact_hash",
+      humanReviewRequired: false,
+      metadata: { canonicalHashValue, [cfg.scopeField]: scopeVal },
+    });
+    throw new DomainError(
+      "duplicate_resource",
+      `duplicate of ${entity.name} ${targetId}: identical canonical form within ${cfg.scopeField} '${String(
+        scopeVal,
+      )}' (canonical hash ${canonicalHashValue.slice(0, 12)}…)`,
+    );
+  }
+
+  return {
+    canonicalForm,
+    canonicalHashValue,
+    deduplicationConfidence: "1.00",
+    deduplicatedAt: new Date(),
   };
 }
 
@@ -118,16 +199,31 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         throw new DomainError("validation_failed", parsed.error.message);
       }
       const now = new Date();
-      const row: Record<string, unknown> = {
-        id: randomUUID(),
-        ...(parsed.data as Record<string, unknown>),
-      };
+      const id = randomUUID();
+      const data = parsed.data as Record<string, unknown>;
+
+      // PALS Phase 0: reject an exact canonical-hash duplicate within scope
+      // before the row is written; stamp the dedup columns onto the row on a miss.
+      const dedupCols = entity.dedup ? await dedupCreateGate(entity, data, id) : {};
+
+      const row: Record<string, unknown> = { id, ...data, ...dedupCols };
       if (cols.hasCreatedAt && row.createdAt === undefined) row.createdAt = now;
       if (cols.hasUpdatedAt && row.updatedAt === undefined) row.updatedAt = now;
       if (cols.hasVersion && row.version === undefined) row.version = 1;
 
       const inserted = await ANY(db.insert(table)).values(row).returning();
+      if (entity.dedup) {
+        await writeDedupAudit({
+          sourceTable: entity.resource,
+          sourceId: id,
+          targetId: null,
+          matchType: "no_match",
+          humanReviewRequired: false,
+          metadata: { canonicalHashValue: dedupCols.canonicalHashValue },
+        });
+      }
       const payload = serializeRow(inserted[0]);
+      await enqueueEvent(`${entity.name}Created`, payload, req.tenant?.tenantId ?? null);
       reply.code(201);
       if (pre.idem) {
         await rememberOutcome(
@@ -174,12 +270,24 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       const patch: Record<string, unknown> = { ...(parsed.data as Record<string, unknown>) };
       delete patch.id; // identity is immutable (Rule 24)
+      // PALS Phase 0: keep the canonical form/hash consistent when the dedup
+      // text field is edited. No collision check on update (the create gate owns
+      // rejection); this only prevents a stale hash. Documented limitation: a
+      // PATCH can move a row onto another's hash — the partial unique index is
+      // the backstop in real Postgres.
+      if (entity.dedup && typeof patch[entity.dedup.textField] === "string") {
+        const { canonicalForm, canonicalHashValue } = computeDedupKey(patch[entity.dedup.textField] as string);
+        patch.canonicalForm = canonicalForm;
+        patch.canonicalHashValue = canonicalHashValue;
+        patch.deduplicatedAt = new Date();
+      }
       if (cols.hasUpdatedAt) patch.updatedAt = new Date();
       if (cols.hasVersion) patch.version = sql`${ANY(table).version} + 1`;
 
       const updated = await ANY(db.update(table)).set(patch).where(eq(idCol, id)).returning();
       if (!updated.length) throw new DomainError("not_found", `${entity.name} not found`);
       const payload = serializeRow(updated[0]);
+      await enqueueEvent(`${entity.name}Updated`, payload, req.tenant?.tenantId ?? null);
       reply.code(200);
       if (pre.idem) {
         await rememberOutcome(
@@ -202,6 +310,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const id = (req.params as { id: string }).id;
       const deleted = await ANY(db.delete(table)).where(eq(idCol, id)).returning();
       if (!deleted.length) throw new DomainError("not_found", `${entity.name} not found`);
+      await enqueueEvent(`${entity.name}Deleted`, { id }, req.tenant?.tenantId ?? null);
       if (pre.idem) {
         await rememberOutcome(
           req.tenant!.tenantId,

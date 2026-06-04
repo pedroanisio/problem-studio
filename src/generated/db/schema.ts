@@ -163,6 +163,14 @@ export const disputeOutcome = pgEnum("dispute_outcome", [
   "partially_resolved",
   "inconclusive",
 ]);
+// PALS Phase 0 deduplication. The MVP performs hash-only matching, so the
+// match-type vocabulary is intentionally minimal: `no_match` (the canonical
+// hash is unique within the problem) and `exact_hash` (a row with the same
+// canonical hash already exists). The OWL/SHACL match types from the product
+// roadmap (entity_equivalence, property_equivalence, shacl_violation) are
+// deferred to Phase 1+ and are NOT enumerated here — adding unused labels would
+// imply a capability that does not exist (PALS's LAW: no unverifiable surface).
+export const dedupMatchType = pgEnum("dedup_match_type", ["no_match", "exact_hash"]);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CORE DOMAIN — new_model.sql (canonical). RESHAPED from the spec.
@@ -256,6 +264,13 @@ export const claims = pgTable(
     supersededBy: text("superseded_by").references((): AnyPgColumn => claims.id),
     supersededAt: timestamp("superseded_at", { withTimezone: true }),
     supersessionReason: text("supersession_reason"),
+    // PALS Phase 0 deduplication (hash-only). canonicalForm is the normalized
+    // statement; canonicalHashValue is its SHA-256. Both are server-computed
+    // (see src/domain/dedup.ts) — never accepted from the request body.
+    canonicalForm: text("canonical_form"),
+    canonicalHashValue: text("canonical_hash_value"),
+    deduplicationConfidence: numeric("deduplication_confidence", { precision: 3, scale: 2 }),
+    deduplicatedAt: timestamp("deduplicated_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -266,6 +281,12 @@ export const claims = pgTable(
     byLifecycle: index("claims_lifecycle_status_idx").on(t.lifecycleStatus),
     byKind: index("claims_kind_idx").on(t.kind),
     bySuperseded: index("claims_superseded_by_idx").on(t.supersededBy),
+    // DB-level dedup guard: at most one claim per (problem, canonical hash).
+    // Partial — legacy rows with a NULL hash are exempt. App-level check in the
+    // CRUD factory is the primary enforcement; this is defense in depth.
+    uniqCanonical: uniqueIndex("claims_problem_canonical_hash_uniq")
+      .on(t.problemId, t.canonicalHashValue)
+      .where(sql`${t.canonicalHashValue} IS NOT NULL`),
     // new_model constraints (reinstated).
     supersededRequiresReplacement: check(
       "lifecycle_superseded_requires_replacement",
@@ -499,6 +520,11 @@ export const facts = pgTable(
     truthValue: factTruthValue("truth_value").notNull().default("unknown"), // reinstated
     authority: text("authority"),
     sourceDescription: text("source_description"),
+    // PALS Phase 0 deduplication (hash-only) — server-computed, see claims above.
+    canonicalForm: text("canonical_form"),
+    canonicalHashValue: text("canonical_hash_value"),
+    deduplicationConfidence: numeric("deduplication_confidence", { precision: 3, scale: 2 }),
+    deduplicatedAt: timestamp("deduplicated_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -507,6 +533,9 @@ export const facts = pgTable(
     byProblem: index("facts_problem_id_idx").on(t.problemId),
     byClaim: index("facts_claim_id_idx").on(t.claimId),
     byTruthValue: index("facts_truth_value_idx").on(t.truthValue),
+    uniqCanonical: uniqueIndex("facts_problem_canonical_hash_uniq")
+      .on(t.problemId, t.canonicalHashValue)
+      .where(sql`${t.canonicalHashValue} IS NOT NULL`),
   }),
 );
 
@@ -647,6 +676,36 @@ export const claimAuditLog = pgTable(
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
+// PALS PHASE 0 — deduplication audit trail (product-definition §7.1). Every
+// accept/reject decision is logged here so "why is this row a duplicate?" is
+// queryable. Hash-only for the MVP; the OWL/SHACL equivalence tables
+// (entity_equivalences, property_equivalences) are deferred to Phase 1+ and are
+// intentionally NOT created yet (no stub tables — PALS's LAW).
+// ═══════════════════════════════════════════════════════════════════════════
+export const deduplicationResults = pgTable(
+  "deduplication_results",
+  {
+    id: text("id").primaryKey(),
+    sourceTable: text("source_table").notNull(), // "claims" | "facts"
+    sourceId: text("source_id").notNull(),
+    targetId: text("target_id"), // matched existing row id; null when no match
+    matchType: dedupMatchType("match_type").notNull(),
+    confidence: numeric("confidence", { precision: 3, scale: 2 }).notNull(),
+    checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
+    checkedByMethod: text("checked_by_method").notNull(), // e.g. "hash_v1"
+    shaclViolation: boolean("shacl_violation").notNull().default(false),
+    violationMessage: text("violation_message"),
+    humanReviewRequired: boolean("human_review_required").notNull().default(false),
+    metadata: jsonb("metadata"),
+  },
+  (t) => ({
+    bySource: index("dedup_results_source_idx").on(t.sourceTable, t.sourceId),
+    byTarget: index("dedup_results_target_idx").on(t.targetId),
+    byMatchType: index("dedup_results_match_type_idx").on(t.matchType),
+  }),
+);
+
+// ═══════════════════════════════════════════════════════════════════════════
 // KEPT-ALONGSIDE — spec workflow tables (operator decision: keep alongside).
 // Unchanged shape (camelCase DB columns, app-level integrity) so the spec
 // endpoints (CreateStudio, CommitSession, AskQuestion, …) keep working.
@@ -756,5 +815,75 @@ export const idempotencyKeys = pgTable(
   },
   (t) => ({
     pk: primaryKey({ columns: [t.tenant_id, t.principal_scope, t.key] }),
+  }),
+);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EVENT RELAY — durable transactional outbox + webhook delivery.
+// Replaces the former logger-only outbox stub and the no-op webhook worker:
+// enqueueEvent() persists here, and the webhook worker reads pending rows,
+// signs + POSTs them to active subscriptions, and records each delivery.
+// ═══════════════════════════════════════════════════════════════════════════
+export const outboxStatus = pgEnum("outbox_status", ["pending", "published", "failed"]);
+
+export const eventsOutbox = pgTable(
+  "events_outbox",
+  {
+    id: text("id").primaryKey(),
+    eventName: text("event_name").notNull(),
+    payload: jsonb("payload").notNull(),
+    tenantId: text("tenant_id"),
+    status: outboxStatus("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(5),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+  },
+  (t) => ({
+    byStatus: index("events_outbox_status_idx").on(t.status),
+    byCreated: index("events_outbox_created_idx").on(t.createdAt),
+  }),
+);
+
+export const webhookSubscriptions = pgTable(
+  "webhook_subscriptions",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    url: text("url").notNull(),
+    secret: text("secret").notNull(),
+    events: text("events").array().notNull(),
+    signatureScheme: text("signature_scheme").notNull().default("hmac_sha256"),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (t) => ({
+    byName: uniqueIndex("webhook_subscriptions_name_uq").on(t.name),
+    byActive: index("webhook_subscriptions_active_idx").on(t.active),
+  }),
+);
+
+export const webhookDeliveries = pgTable(
+  "webhook_deliveries",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => eventsOutbox.id, { onDelete: "cascade" }),
+    subscriptionId: text("subscription_id")
+      .notNull()
+      .references(() => webhookSubscriptions.id, { onDelete: "cascade" }),
+    status: text("status").notNull(), // "delivered" | "failed"
+    statusCode: integer("status_code"),
+    attempts: integer("attempts").notNull().default(1),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  },
+  (t) => ({
+    byEvent: index("webhook_deliveries_event_idx").on(t.eventId),
+    bySubscription: index("webhook_deliveries_subscription_idx").on(t.subscriptionId),
   }),
 );

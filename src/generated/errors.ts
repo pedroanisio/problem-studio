@@ -1,10 +1,13 @@
-export type ErrorClass = "validation_failed" | "not_found" | "version_conflict" | "idempotency_conflict" | "precondition_failed" | "unauthorized" | "forbidden" | "rate_limited" | "not_implemented" | "internal_error" | "invalid_state_transition";
+export type ErrorClass = "validation_failed" | "not_found" | "version_conflict" | "idempotency_conflict" | "precondition_failed" | "unauthorized" | "forbidden" | "rate_limited" | "not_implemented" | "internal_error" | "invalid_state_transition" | "duplicate_resource";
 
 export const ERROR_TAXONOMY: Record<string, { status: number; retryable: boolean }> = {
   validation_failed: { status: 422, retryable: false },
   not_found: { status: 404, retryable: false },
   version_conflict: { status: 409, retryable: true },
   idempotency_conflict: { status: 409, retryable: false },
+  // PALS Phase 0 dedup: a row with the same canonical hash already exists in the
+  // problem. Not retryable — retrying the identical body reproduces the conflict.
+  duplicate_resource: { status: 409, retryable: false },
   precondition_failed: { status: 412, retryable: false },
   unauthorized: { status: 401, retryable: false },
   forbidden: { status: 403, retryable: false },

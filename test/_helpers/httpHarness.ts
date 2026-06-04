@@ -11,6 +11,9 @@ import http from "node:http";
 import path from "node:path";
 import { newDb } from "pg-mem";
 import { generateKeyPair, exportJWK, SignJWT, type KeyLike } from "jose";
+import { getTableColumns, getTableName, is } from "drizzle-orm";
+import { PgTable } from "drizzle-orm/pg-core";
+import * as schema from "../../src/generated/db/schema.js";
 
 
 /**
@@ -55,53 +58,64 @@ async function startJwksServer(): Promise<{
 
 let __cachedHarness: Promise<{ app: any; pool: any; signTestJwt: (claims?: Record<string, unknown>) => Promise<string> }> | null = null;
 
-function parseColumns(block: string): Array<{ name: string; sqlType: string }> {
-  const out: Array<{ name: string; sqlType: string }> = [];
-  const lineRe = /(\w+):\s*(text|integer|bigint|numeric|boolean|date|timestamp|uuid|jsonb)\("(\w+)"/g;
-  let m: RegExpExecArray | null;
-  while ((m = lineRe.exec(block))) {
-    const builder = m[2];
-    const dbName = m[3];
-    const sqlType =
-      builder === "integer" ? "INTEGER" :
-      builder === "bigint" ? "BIGINT" :
-      builder === "numeric" ? "NUMERIC" :
-      builder === "boolean" ? "BOOLEAN" :
-      builder === "date" ? "DATE" :
-      builder === "timestamp" ? "TIMESTAMPTZ" :
-      builder === "jsonb" ? "JSONB" :
-      "TEXT";
-    out.push({ name: dbName, sqlType });
-  }
-  return out;
+// Map a Drizzle SQL type to a pg-mem-friendly column type. pg-mem has no native
+// enum type, so pgEnum columns (whose getSQLType() returns the enum name) and
+// anything unrecognized bootstrap as TEXT; values round-trip as strings.
+function mapSqlType(t: string): string {
+  const lower = t.toLowerCase();
+  const isArray = lower.endsWith("[]");
+  const base = (isArray ? lower.slice(0, -2) : lower).trim();
+  let s: string;
+  if (base.startsWith("text") || base.startsWith("varchar") || base.startsWith("char") || base === "uuid") s = "TEXT";
+  else if (base.startsWith("int") || base === "serial" || base === "bigserial" || base === "smallint") s = "INTEGER";
+  else if (base.startsWith("numeric") || base.startsWith("decimal") || base.startsWith("real") || base.startsWith("double")) s = "NUMERIC";
+  else if (base.startsWith("bool")) s = "BOOLEAN";
+  else if (base.startsWith("timestamp")) s = "TIMESTAMPTZ";
+  else if (base.startsWith("date")) s = "DATE";
+  else if (base.startsWith("json")) s = "JSONB";
+  else s = "TEXT";
+  return isArray ? `${s}[]` : s;
 }
 
-function bootstrapPgMem(schemaSource: string) {
+// Honor simple literal column defaults so Drizzle's `default` keyword (emitted
+// for omitted has-default columns, e.g. claims.lifecycleStatus → "asserted")
+// resolves to the right value in pg-mem. SQL defaults (defaultNow) and absent
+// defaults fall back to NULL — columns are created nullable so omitted inserts
+// never fail on a NOT NULL we did not model.
+function literalDefault(col: { default?: unknown }): string {
+  const d = col.default;
+  if (typeof d === "string") return ` DEFAULT '${d.replace(/'/g, "''")}'`;
+  if (typeof d === "number") return ` DEFAULT ${d}`;
+  if (typeof d === "boolean") return ` DEFAULT ${d ? "TRUE" : "FALSE"}`;
+  return " DEFAULT NULL";
+}
+
+// Build the pg-mem schema directly from the Drizzle table metadata. This is
+// robust to pgEnum / numeric(p,s) / array / timestamptz columns and to literal
+// defaults — the prior regex bootstrap silently dropped enum columns (→ "missing
+// column" 500s) and lost array-ness and defaults. FK/CHECK constraints are
+// intentionally NOT modeled: pg-mem need not enforce referential integrity for
+// route tests, and omitting them lets cross-table fixtures insert freely.
+function buildTablesFromSchema() {
   const mem = newDb({ autoCreateForeignKeyIndices: true });
   const tables: Array<{ name: string; cols: Array<{ name: string; sqlType: string }> }> = [];
-  const headRe = /export const \w+ = pgTable\("(\w+)",\s*\{/g;
-  let head: RegExpExecArray | null;
-  while ((head = headRe.exec(schemaSource))) {
-    const dbName = head[1];
-    const start = head.index + head[0].length;
-    let depth = 1;
-    let i = start;
-    while (i < schemaSource.length && depth > 0) {
-      const ch = schemaSource[i];
-      if (ch === "{") depth++;
-      else if (ch === "}") depth--;
-      i++;
+  for (const value of Object.values(schema as Record<string, unknown>)) {
+    if (!is(value, PgTable)) continue;
+    const name = getTableName(value);
+    const columns = getTableColumns(value);
+    const cols: Array<{ name: string; sqlType: string }> = [];
+    const defs: string[] = [];
+    for (const col of Object.values(columns) as Array<{ name: string; getSQLType: () => string; default?: unknown }>) {
+      const sqlType = mapSqlType(col.getSQLType());
+      cols.push({ name: col.name, sqlType });
+      defs.push(`"${col.name}" ${sqlType}${literalDefault(col)}`);
     }
-    if (depth !== 0) continue;
-    const columnsBlock = schemaSource.slice(start, i - 1);
-    const cols = parseColumns(columnsBlock);
     if (cols.length === 0) continue;
-    const sql = `CREATE TABLE "${dbName}" (${cols.map((c) => `"${c.name}" ${c.sqlType} DEFAULT NULL`).join(", ")});`;
     try {
-      mem.public.none(sql);
-      tables.push({ name: dbName, cols });
+      mem.public.none(`CREATE TABLE "${name}" (${defs.join(", ")});`);
+      tables.push({ name, cols });
     } catch {
-      // best-effort bootstrap; unsupported tables are skipped
+      // best-effort; skip tables pg-mem cannot model
     }
   }
   return { mem, tables };
@@ -197,8 +211,7 @@ export async function getRouteHarness(): Promise<{
         // need per-region env vars at all.
       }
 
-      const schemaSource = fs.readFileSync(path.resolve(process.cwd(), "src/generated/db/schema.ts"), "utf8");
-      const { mem, tables } = bootstrapPgMem(schemaSource);
+      const { mem, tables } = buildTablesFromSchema();
       // CR32 (rc5 N5-2 + N5-3): seed one row per table so route tests
       // that assert `not 404` (or `toBe(400) validation_failed` after the
       // M-5 path/body merge) actually find data instead of hitting an

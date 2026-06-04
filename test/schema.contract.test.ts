@@ -12,18 +12,11 @@ describe("generated schema contracts", () => {
 });
 
 describe("generated create-handler timestamp injection", () => {
-  it("CreateProblem injects required temporal fields", () => {
-    const handlerSource = fs.readFileSync(path.resolve(process.cwd(), "src/generated/handlers/commands/CreateProblem.ts"), "utf8");
-    expect(handlerSource).toContain("\"createdAt\": new Date()");
-    expect(handlerSource).toContain("\"updatedAt\": new Date()");
-  });
+  // CreateProblem and ProposeClaim were removed in the new_model reconciliation
+  // (their create/get moved to the uniform CRUD layer). The kept-alongside
+  // workflow command handlers below still inject temporal fields.
   it("CreateStudio injects required temporal fields", () => {
     const handlerSource = fs.readFileSync(path.resolve(process.cwd(), "src/generated/handlers/commands/CreateStudio.ts"), "utf8");
-    expect(handlerSource).toContain("\"createdAt\": new Date()");
-    expect(handlerSource).toContain("\"updatedAt\": new Date()");
-  });
-  it("ProposeClaim injects required temporal fields", () => {
-    const handlerSource = fs.readFileSync(path.resolve(process.cwd(), "src/generated/handlers/commands/ProposeClaim.ts"), "utf8");
     expect(handlerSource).toContain("\"createdAt\": new Date()");
     expect(handlerSource).toContain("\"updatedAt\": new Date()");
   });

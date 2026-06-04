@@ -20,6 +20,9 @@ ENV PORT=8080
 COPY --from=build /app/package*.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+# Ship the migration files so the runtime migrator (drizzle-orm, not drizzle-kit)
+# can apply them on boot — see src/generated/server.ts.
+COPY --from=build /app/drizzle ./drizzle
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

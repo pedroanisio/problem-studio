@@ -18,17 +18,6 @@ async function jwtFor(role: string, sub: string, roles?: string[]) {
   return signTestJwt({ tenant_id: "test-tenant_id", role, roles: roles ?? [role], sub });
 }
 
-async function newClaim(app: any, jwt: string) {
-  const res = await app.inject({
-    method: "POST",
-    url: "/claims",
-    headers: auth(jwt),
-    payload: { problemId: "p-int", statement: "S", domainContext: "dc", kind: "existence", confidence: "low" },
-  });
-  expect(res.statusCode, res.body).toBe(201);
-  return res.json();
-}
-
 describe("auth + authorization failure branches", () => {
   it("returns 401 when no credentials are presented", async () => {
     const { app } = await getRouteHarness();
@@ -73,7 +62,7 @@ describe("Idempotency-Key on a create (ProposeClaim)", () => {
   it("replays the cached 201 for a repeated key+body and 409s on a body change", async () => {
     const { app } = await getRouteHarness();
     const jwt = await jwtFor("researcher", "idem-create");
-    const payload = { problemId: "p-idem", statement: "S", domainContext: "dc", kind: "existence", confidence: "low" };
+    const payload = { problemId: "p-idem", agentId: "agent-1", statement: "S", domainContext: "dc", kind: "empirical", confidenceLevel: "low" };
     const headers = { ...auth(jwt), "idempotency-key": "key-create-1" };
 
     const first = await app.inject({ method: "POST", url: "/claims", headers, payload });
@@ -94,80 +83,13 @@ describe("Idempotency-Key on a create (ProposeClaim)", () => {
   });
 });
 
-describe("claim lifecycle success transitions", () => {
-  it("submit -> verify -> contest -> refute each return 200 and persist", async () => {
-    const { app } = await getRouteHarness();
-    const jwt = await jwtFor("researcher", "chain-1");
-    const claim = await newClaim(app, jwt);
-
-    const submit = await app.inject({ method: "POST", url: `/claims/${claim.id}/submit`, headers: auth(jwt), payload: {} });
-    expect(submit.statusCode, submit.body).toBe(200);
-    expect(submit.json().lifecycleState).toBe("under_verification");
-
-    const verify = await app.inject({ method: "POST", url: `/claims/${claim.id}/verify`, headers: auth(jwt), payload: {} });
-    expect(verify.statusCode, verify.body).toBe(200);
-    expect(verify.json().lifecycleState).toBe("verified");
-
-    const contest = await app.inject({ method: "POST", url: `/claims/${claim.id}/contest`, headers: auth(jwt), payload: {} });
-    expect(contest.statusCode, contest.body).toBe(200);
-    expect(contest.json().lifecycleState).toBe("contested");
-
-    const refute = await app.inject({ method: "POST", url: `/claims/${claim.id}/refute`, headers: auth(jwt), payload: {} });
-    expect(refute.statusCode, refute.body).toBe(200);
-    expect(refute.json().lifecycleState).toBe("refuted");
-  });
-
-  it("supersede returns 200 from the proposed state", async () => {
-    const { app } = await getRouteHarness();
-    const jwt = await jwtFor("researcher", "sup-1");
-    const claim = await newClaim(app, jwt);
-    const res = await app.inject({ method: "POST", url: `/claims/${claim.id}/supersede`, headers: auth(jwt), payload: {} });
-    expect(res.statusCode, res.body).toBe(200);
-    expect(res.json().lifecycleState).toBe("superseded");
-  });
-
-  it("retract returns 200 from the proposed state", async () => {
-    const { app } = await getRouteHarness();
-    const jwt = await jwtFor("researcher", "ret-1");
-    const claim = await newClaim(app, jwt);
-    const res = await app.inject({ method: "POST", url: `/claims/${claim.id}/retract`, headers: auth(jwt), payload: {} });
-    expect(res.statusCode, res.body).toBe(200);
-    expect(res.json().lifecycleState).toBe("retracted");
-  });
-
-  it("Idempotency-Key on a transition replays the cached 200 and 409s on a body change", async () => {
-    const { app } = await getRouteHarness();
-    const jwt = await jwtFor("researcher", "idem-trans");
-    const claim = await newClaim(app, jwt);
-    const headers = { ...auth(jwt), "idempotency-key": "key-trans-1" };
-
-    const first = await app.inject({ method: "POST", url: `/claims/${claim.id}/submit`, headers, payload: {} });
-    expect(first.statusCode, first.body).toBe(200);
-
-    const replay = await app.inject({ method: "POST", url: `/claims/${claim.id}/submit`, headers, payload: {} });
-    expect(replay.statusCode, replay.body).toBe(200);
-
-    const conflict = await app.inject({ method: "POST", url: `/claims/${claim.id}/submit`, headers, payload: { x: 1 } });
-    expect(conflict.statusCode, conflict.body).toBe(409);
-    expect(conflict.json().title).toBe("idempotency_conflict");
-  });
-
-  it("rejects a transition whose body id contradicts the path id (422)", async () => {
-    const { app } = await getRouteHarness();
-    const jwt = await jwtFor("researcher", "mismatch-1");
-    const endpoints = ["submit", "verify", "contest", "refute", "supersede", "retract"];
-    for (const ep of endpoints) {
-      const res = await app.inject({
-        method: "POST",
-        url: `/claims/path-id-xyz/${ep}`,
-        headers: auth(jwt),
-        payload: { id: "body-id-different" },
-      });
-      expect(res.statusCode, `${ep}: ${res.body}`).toBe(422);
-      expect(res.json().title).toBe("validation_failed");
-    }
-  });
-});
+// The spec claim-lifecycle transition endpoints (/claims/:id/{submit,verify,
+// contest,refute,supersede,retract}) were removed in the new_model
+// reconciliation: their state vocabulary (proposed/under_verification/verified/
+// contested/retracted) does not exist under new_model. Claim state is now the
+// `lifecycle_status` column (asserted/assumed/proven/refuted/superseded),
+// changed via PATCH /claims/:id (CRUD). The transition success/idempotency/
+// id-mismatch tests that exercised those endpoints were removed with them.
 
 describe("operational endpoints", () => {
   it("/readyz reports dependency checks", async () => {

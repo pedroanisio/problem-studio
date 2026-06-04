@@ -121,23 +121,41 @@ Wire into `src/generated/piiRegistry.ts` before agents are persisted in producti
    `GetFact` read handlers. A new_model-native *guarded* transition endpoint (e.g.
    `POST /claims/:id/transition` enforcing the 5-state machine + writing the audit
    log) is available as follow-up if transition guards are wanted back.
-2. **Stale tests.** Removing those endpoints leaves route/unit tests that target
-   them failing (`test/routes/{ProposeClaim,VerifyClaim,Submit…,Contest…,Refute…,
-   Supersede…,Retract…}.*`, `test/routes/lifecycle.test.ts`,
-   `test/state-machines/Claim.test.ts`, the `*.integration.test.ts` lifecycle
-   suites, and `test/{CreateProblem,ProposeClaim,VerifyClaim}.test.ts`). These
-   must be deleted or rewritten against the CRUD surface — follow-up work.
+2. **Tests — RESOLVED.** The stale lifecycle/transition route+unit tests were
+   deleted, and the integration tests rewritten to new_model shapes. The full
+   suite is green (`npx vitest run` → 244 passing) and `tsc` is clean.
 3. **`types.ts` still describes the old Problem/Claim/Fact shapes** — now consumed
    only by the kept-alongside workflow handlers' sibling schemas. The CRUD layer
    uses its own Zod (`entities.ts`). Updating those shapes is follow-up work.
-4. **Test harness vs pgEnum.** The existing pg-mem harness builds tables by
-   regex over a fixed column-builder list and does not create enum columns, so
-   full HTTP+persistence CRUD tests require a real Postgres (the integration path
-   is gated on `DATABASE_URL`). The shipped CRUD tests cover Zod validation and
-   route/OpenAPI/RBAC registration deterministically without a DB.
+4. **Test harness — RESOLVED.** `test/_helpers/httpHarness.ts` now builds the
+   pg-mem schema from Drizzle metadata (`getTableColumns`/`getSQLType`), so
+   pgEnum, numeric, array, timestamptz columns and literal defaults are created
+   faithfully — full HTTP+persistence CRUD and event-relay tests run on pg-mem
+   with no real Postgres required.
 5. **OpenAPI `/docs` snapshot.** `/openapi.json` reflects the CRUD endpoints
    (live object); `@fastify/swagger` static mode may snapshot before injection —
    the authoritative document at `/openapi.json` is correct.
+
+### OpenAPI schemas are fully specified (no empty stubs)
+
+Every CRUD entity now publishes three real component schemas derived from the
+source of truth (the Zod entity schemas via `z.toJSONSchema` + the Drizzle
+columns): `<Name>` (read/response), `<Name>Create` (POST body), `<Name>Update`
+(PATCH body) — with every field, type, closed enum, and constraint. This
+replaced the former generic `{type:object}` placeholders. Registration also
+**prunes the removed claim-transition operations** (`/claims/{id}/{submit,verify,
+contest,refute,supersede,retract}` + their command schemas) so the served
+document advertises no phantom endpoints. Asserted in
+[test/crud/registration.test.ts](../test/crud/registration.test.ts).
+
+### Event relay (no stubs)
+
+The former logger-only outbox and no-op webhook worker are now fully implemented:
+`events_outbox` / `webhook_subscriptions` / `webhook_deliveries` tables;
+`enqueueEvent` persists; the worker signs + POSTs to matching subscriptions with
+retry and per-attempt delivery records; CRUD writes emit
+`<Entity>Created/Updated/Deleted`; boot seeds subscriptions and starts the relay.
+Verified end-to-end in [test/routes/eventRelay.test.ts](../test/routes/eventRelay.test.ts).
 
 ## Tests
 

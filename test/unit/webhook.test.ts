@@ -1,7 +1,7 @@
-// Unit tests for webhook signature helpers and the stub worker/seed surface.
+// Unit tests for webhook signature helpers and the relay worker/seed surface.
 import { describe, it, expect } from "vitest";
 import { signPayload, verifySignature } from "../../src/generated/webhooks/signer.js";
-import { startWebhookWorker, SUPPORTED_WEBHOOK_SUBSCRIPTIONS } from "../../src/generated/webhooks/worker.js";
+import { startWebhookWorker, stopWebhookWorker } from "../../src/generated/webhooks/worker.js";
 import { seedWebhookSubscriptions, DECLARED_WEBHOOK_SUBSCRIPTIONS } from "../../src/generated/webhooks/seed.js";
 
 const SECRET = "whsec_test";
@@ -52,15 +52,17 @@ describe("verifySignature", () => {
   });
 });
 
-describe("webhook stub surface", () => {
-  it("declares an empty subscription set in the stub profile", () => {
-    expect(SUPPORTED_WEBHOOK_SUBSCRIPTIONS).toEqual([]);
+describe("webhook relay surface", () => {
+  it("declares the spec subscription set (currently empty — configured at runtime)", () => {
     expect(DECLARED_WEBHOOK_SUBSCRIPTIONS).toEqual([]);
   });
-  it("startWebhookWorker resolves without side effects", async () => {
-    await expect(startWebhookWorker()).resolves.toBeUndefined();
+  it("startWebhookWorker starts an unref'd loop, is idempotent, and stops cleanly", async () => {
+    // Long interval so the loop never fires during the test; we stop it immediately.
+    await expect(startWebhookWorker(3_600_000)).resolves.toBeUndefined();
+    await expect(startWebhookWorker(3_600_000)).resolves.toBeUndefined();
+    stopWebhookWorker();
   });
-  it("seedWebhookSubscriptions resolves without side effects", async () => {
+  it("seedWebhookSubscriptions is a no-op when no subscriptions are declared", async () => {
     await expect(seedWebhookSubscriptions()).resolves.toBeUndefined();
   });
 });

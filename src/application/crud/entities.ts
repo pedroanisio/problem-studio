@@ -71,6 +71,13 @@ export interface EntityDef {
   create: z.ZodTypeAny;
   /** Body schema for PATCH (all fields optional; OCC bumps version). */
   update: z.ZodTypeAny;
+  /**
+   * PALS Phase 0 deduplication (hash-only). When set, the CRUD factory
+   * canonicalizes `textField`, hashes it, and rejects a create whose hash
+   * already exists within the same `scopeField` value (see src/domain/dedup.ts).
+   * The table MUST carry `canonical_form` / `canonical_hash_value` columns.
+   */
+  dedup?: { textField: string; scopeField: string };
 }
 
 // Helper: build {create, update} from a base shape + optional cross-field rule.
@@ -133,6 +140,7 @@ export const ENTITIES: EntityDef[] = [
     name: "Claim",
     resource: "claims",
     table: claims,
+    dedup: { textField: "statement", scopeField: "problemId" },
     ...schemas(
       {
         problemId: reqText,
@@ -299,6 +307,7 @@ export const ENTITIES: EntityDef[] = [
     name: "Fact",
     resource: "facts",
     table: facts,
+    dedup: { textField: "statement", scopeField: "problemId" },
     ...schemas({
       problemId: reqText,
       claimId: optText,

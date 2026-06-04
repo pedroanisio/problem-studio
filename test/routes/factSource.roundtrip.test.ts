@@ -20,12 +20,12 @@ describe("Fact endpoints (spec extension)", () => {
       method: "POST",
       url: "/facts",
       headers: auth(jwt),
-      payload: { problemId: problem.id, kind: "given", statement: "2+2=4", domainContext: "arithmetic" },
+      payload: { problemId: problem.id, kind: "empirical", statement: "2+2=4", domainContext: "arithmetic" },
     });
     expect(created.statusCode, created.body).toBe(201);
     const fact = created.json();
     expect(fact.id).toBeTruthy();
-    expect(fact.kind).toBe("given");
+    expect(fact.kind).toBe("empirical");
     expect(fact.version).toBe(1);
 
     const got = await app.inject({ method: "GET", url: `/facts/${fact.id}`, headers: auth(jwt) });

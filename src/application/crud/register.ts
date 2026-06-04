@@ -10,7 +10,9 @@
 //
 // Called from buildApp() AFTER registerRoutes() (see buildApp.ts).
 
+import { getTableColumns } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 
 import { openapi } from "../../generated/openapi.js";
 import { POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
@@ -49,24 +51,92 @@ const errorRefs = (...classes: Array<[string, string]>) =>
 const writeErrors = errorRefs(
   ["401", "unauthorized"],
   ["403", "forbidden"],
-  ["409", "idempotency_conflict"],
+  ["409", "conflict — idempotency_conflict or duplicate_resource (PALS dedup)"],
   ["422", "validation_failed"],
 );
 const readErrors = errorRefs(["401", "unauthorized"], ["403", "forbidden"]);
-const objectSchema = { type: "object", additionalProperties: true };
+
+type JsonSchema = Record<string, unknown>;
+
+/** Zod → JSON Schema (OpenAPI 3.1). `unrepresentable: "any"` lets transform
+ *  fields (e.g. numeric coercion) degrade to `{}` instead of throwing. */
+function toJsonSchema(schema: z.ZodTypeAny): JsonSchema {
+  const js = z.toJSONSchema(schema, { unrepresentable: "any" }) as JsonSchema;
+  delete js.$schema;
+  return js;
+}
+
+/**
+ * Build the three component schemas for an entity from the SOURCE OF TRUTH
+ * (its Zod create/update schemas + the Drizzle table columns):
+ *   - `<Name>`        — the read/response shape (create fields + server-managed
+ *                       id/createdAt/updatedAt/version that the table actually has)
+ *   - `<Name>Create`  — POST request body
+ *   - `<Name>Update`  — PATCH request body (all fields optional)
+ * This replaces the former generic `{type:object}` placeholders so the served
+ * OpenAPI describes every field, type, enum, and constraint.
+ */
+function entityComponentSchemas(entity: EntityDef): {
+  read: JsonSchema;
+  create: JsonSchema;
+  update: JsonSchema;
+} {
+  const create = toJsonSchema(entity.create);
+  const update = toJsonSchema(entity.update);
+  const colKeys = new Set(Object.keys(getTableColumns(entity.table)));
+
+  const props: Record<string, unknown> = {
+    id: { type: "string", description: "Opaque identifier (UUID)." },
+    ...((create.properties as Record<string, unknown>) ?? {}),
+  };
+  const required: string[] = ["id", ...((create.required as string[]) ?? [])];
+  if (colKeys.has("createdAt")) {
+    props.createdAt = { type: "string", format: "date-time" };
+    required.push("createdAt");
+  }
+  if (colKeys.has("updatedAt")) {
+    props.updatedAt = { type: "string", format: "date-time" };
+    required.push("updatedAt");
+  }
+  if (colKeys.has("version")) {
+    props.version = { type: "integer", minimum: 1 };
+    required.push("version");
+  }
+  const read: JsonSchema = {
+    type: "object",
+    title: entity.name,
+    properties: props,
+    required,
+    additionalProperties: false,
+  };
+  return { read, create, update };
+}
+
+function registerComponentSchemas(entity: EntityDef): void {
+  const oa = openapi as unknown as { components?: { schemas?: Record<string, unknown> } };
+  oa.components ??= {};
+  oa.components.schemas ??= {};
+  const { read, create, update } = entityComponentSchemas(entity);
+  oa.components.schemas[entity.name] = read;
+  oa.components.schemas[`${entity.name}Create`] = create;
+  oa.components.schemas[`${entity.name}Update`] = update;
+}
 
 function injectOpenApi(entity: EntityDef): void {
   const paths = openapi.paths as Record<string, unknown>;
   const base = `/${entity.resource}`;
   const idParam = [{ name: "id", in: "path", required: true, schema: { type: "string" } }];
+  const readRef = { $ref: `#/components/schemas/${entity.name}` };
+  const createRef = { $ref: `#/components/schemas/${entity.name}Create` };
+  const updateRef = { $ref: `#/components/schemas/${entity.name}Update` };
   paths[base] = {
     post: {
       operationId: `Create${entity.name}`,
       summary: `Create ${entity.name} (new_model CRUD)`,
       tags: ["new_model"],
-      requestBody: { required: true, content: { "application/json": { schema: objectSchema } } },
+      requestBody: { required: true, content: { "application/json": { schema: createRef } } },
       responses: {
-        "201": { description: "Created", content: { "application/json": { schema: objectSchema } } },
+        "201": { description: "Created", content: { "application/json": { schema: readRef } } },
         ...writeErrors,
       },
     },
@@ -86,7 +156,7 @@ function injectOpenApi(entity: EntityDef): void {
               schema: {
                 type: "object",
                 properties: {
-                  items: { type: "array", items: objectSchema },
+                  items: { type: "array", items: readRef },
                   nextCursor: { type: ["string", "null"] },
                 },
                 required: ["items"],
@@ -105,7 +175,7 @@ function injectOpenApi(entity: EntityDef): void {
       tags: ["new_model"],
       parameters: idParam,
       responses: {
-        "200": { description: "Success", content: { "application/json": { schema: objectSchema } } },
+        "200": { description: "Success", content: { "application/json": { schema: readRef } } },
         ...errorRefs(["401", "unauthorized"], ["403", "forbidden"], ["404", "not_found"]),
       },
     },
@@ -114,9 +184,9 @@ function injectOpenApi(entity: EntityDef): void {
       summary: `Update ${entity.name} (new_model CRUD)`,
       tags: ["new_model"],
       parameters: idParam,
-      requestBody: { required: true, content: { "application/json": { schema: objectSchema } } },
+      requestBody: { required: true, content: { "application/json": { schema: updateRef } } },
       responses: {
-        "200": { description: "Updated", content: { "application/json": { schema: objectSchema } } },
+        "200": { description: "Updated", content: { "application/json": { schema: readRef } } },
         ...errorRefs(
           ["401", "unauthorized"],
           ["403", "forbidden"],
@@ -138,6 +208,41 @@ function injectOpenApi(entity: EntityDef): void {
   };
 }
 
+// OpenAPI paths + component schemas for the removed claim-lifecycle transition
+// commands. They are no longer routed (see router.ts / the new_model
+// reconciliation), so leaving them in the served document would advertise
+// phantom endpoints — surface without substance. Pruned at registration time.
+const REMOVED_PATHS = [
+  "/claims/{id}/submit",
+  "/claims/{id}/verify",
+  "/claims/{id}/contest",
+  "/claims/{id}/refute",
+  "/claims/{id}/supersede",
+  "/claims/{id}/retract",
+];
+const REMOVED_SCHEMAS = [
+  "SubmitClaimForVerificationCommand",
+  "VerifyClaimCommand",
+  "ContestClaimCommand",
+  "RefuteClaimCommand",
+  "SupersedeClaimCommand",
+  "RetractClaimCommand",
+  "ProposeClaimCommand",
+  "CreateProblemCommand",
+  "CreateFactCommand",
+  "GetClaimQuery",
+  "GetProblemQuery",
+  "GetFactQuery",
+];
+
+function pruneRemovedOperations(): void {
+  const paths = openapi.paths as Record<string, unknown>;
+  for (const p of REMOVED_PATHS) delete paths[p];
+  const schemas = (openapi as unknown as { components?: { schemas?: Record<string, unknown> } })
+    .components?.schemas;
+  if (schemas) for (const s of REMOVED_SCHEMAS) delete schemas[s];
+}
+
 /** Register full CRUD for every new_model entity. Idempotent per app instance. */
 export function registerCrudRoutes(app: FastifyInstance<any, any, any, any, any>): void {
   for (const entity of ENTITIES) {
@@ -156,8 +261,10 @@ export function registerCrudRoutes(app: FastifyInstance<any, any, any, any, any>
     app.patch(`${base}/:id`, h.update);
     app.delete(`${base}/:id`, h.remove);
 
+    registerComponentSchemas(entity);
     injectOpenApi(entity);
   }
+  pruneRemovedOperations();
 }
 
 /** Resource paths owned by the CRUD layer — used to assert no route collisions. */

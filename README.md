@@ -60,13 +60,22 @@ For local iteration, use `npm run dev`. `npm start` is a production-mode entrypo
 | Idempotency middleware | yes | yes | yes |
 | Optimistic concurrency (`If-Match` / ETag) | no | yes | yes |
 | Rate limiting | no | yes | yes |
-| Outbox implementation | stub (logger-only) | stub (logger-only) | db-backed |
+| Outbox implementation | db-backed | db-backed | db-backed |
+| Webhook delivery relay | yes | yes | yes |
 | Kafka publisher | no | no | yes |
 | Subscription consumer | no | no | no |
 
-Production-profile note:
-- Under `production`, `src/generated/outbox.ts` is still a logger-only stub and `src/generated/webhooks/worker.ts` is still a stub dispatcher. Durable outbox persistence plus webhook delivery are only materialized under `event_driven`.
-- SSE subscribers can still receive in-process events published through `enqueueEvent(...)`; the limitation is durability and relay ownership, not the in-process publish path.
+Event relay (no stubs):
+- `enqueueEvent(...)` ([src/generated/outbox.ts](src/generated/outbox.ts)) persists a row to the
+  `events_outbox` table (transactional — pass the active tx for an atomic enqueue).
+  Every CRUD write emits `<Entity>Created/Updated/Deleted`.
+- The webhook worker ([src/generated/webhooks/worker.ts](src/generated/webhooks/worker.ts))
+  drains pending outbox rows, signs each (HMAC, [signer.ts](src/generated/webhooks/signer.ts)),
+  POSTs to active `webhook_subscriptions` whose event filter matches, records a
+  `webhook_deliveries` row per attempt, and marks the event `published` / `failed`
+  (with retry up to `maxAttempts`). Started on boot ([server.ts](src/generated/server.ts));
+  subscriptions are seeded from config via [webhooks/seed.ts](src/generated/webhooks/seed.ts).
+- `event_driven` additionally fans out to Kafka (publisher) — not enabled here.
 
 ## Code layout
 

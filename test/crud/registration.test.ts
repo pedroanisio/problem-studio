@@ -76,3 +76,47 @@ describe("OpenAPI document reflects the new tables", () => {
     }
   });
 });
+
+describe("OpenAPI component schemas are fully specified (no empty stubs)", () => {
+  it("every entity exposes read/Create/Update schemas with real properties", () => {
+    registerCrudRoutes(Fastify());
+    const schemas = (openapi as any).components.schemas;
+    for (const e of ENTITIES) {
+      const read = schemas[e.name];
+      const create = schemas[`${e.name}Create`];
+      const update = schemas[`${e.name}Update`];
+      expect(read, e.name).toBeDefined();
+      expect(create, `${e.name}Create`).toBeDefined();
+      expect(update, `${e.name}Update`).toBeDefined();
+      // Read shape carries id + the domain fields — never an empty object.
+      expect(Object.keys(read.properties ?? {}).length, `${e.name} read props`).toBeGreaterThan(1);
+      expect(Object.keys(create.properties ?? {}).length, `${e.name} create props`).toBeGreaterThan(0);
+      expect(read.properties.id, `${e.name}.id`).toBeDefined();
+    }
+  });
+
+  it("a representative entity (Agent) surfaces its real fields and closed enums", () => {
+    registerCrudRoutes(Fastify());
+    const agent = (openapi as any).components.schemas.Agent;
+    expect(Object.keys(agent.properties)).toEqual(
+      expect.arrayContaining(["id", "type", "name", "status", "email", "createdAt", "version"]),
+    );
+    // pgEnum surfaced as a closed JSON-Schema enum, not a bare string.
+    expect(agent.properties.type.enum).toEqual(["human", "ai_model"]);
+  });
+
+  it("does not advertise the removed claim-transition endpoints (no phantom surface)", () => {
+    registerCrudRoutes(Fastify());
+    const paths = (openapi as any).paths;
+    for (const p of [
+      "/claims/{id}/submit",
+      "/claims/{id}/verify",
+      "/claims/{id}/contest",
+      "/claims/{id}/refute",
+      "/claims/{id}/supersede",
+      "/claims/{id}/retract",
+    ]) {
+      expect(paths[p], p).toBeUndefined();
+    }
+  });
+});
