@@ -1,0 +1,1020 @@
+# Phase 2 Reasoning Layer Specification
+
+Status: draft implementation spec  
+Applies to: Problem Studio backend Phase 2  
+Last updated: 2026-06-04  
+Primary implementation paths:
+
+- `src/application/reasoning/routes.ts`
+- `src/domain/canonical-triples.ts`
+- `src/infrastructure/canonical-extractor.ts`
+- `src/infrastructure/owl-reasoner.ts`
+- `src/generated/db/schema.ts`
+- `drizzle/0003_phase2_reasoning_engine.sql`
+
+## 1. Purpose
+
+The Phase 2 reasoning layer turns unstructured or semi-structured research text
+and curated ontology assertions into reviewable reasoning artifacts. It exists
+to help Problem Studio move from exact/hash and curated semantic matching toward
+machine-assisted hypothesis work without allowing model output to mutate
+authoritative records without review.
+
+The layer has two coordinated responsibilities:
+
+1. Canonical-triple extraction:
+   Convert text into candidate `subject`, `predicate`, `object` triples.
+2. OWL-style inference:
+   Convert ontology axioms and curated equivalences into candidate reasoning
+   inferences.
+
+Both responsibilities are advisory by design. Generated outputs are persisted
+as pending records, reviewed explicitly, and only then materialized into SQL
+tables that the rest of the system treats as authoritative.
+
+## 2. Current State
+
+The current backend does not embed a neural NLP model, hosted LLM client,
+embedding model, prompt chain, or provider SDK. Instead it implements:
+
+- A deterministic local extractor named `deterministic_pattern_v1`.
+- An external NLP/LLM extractor hook controlled by `CANONICAL_EXTRACTOR_URL`.
+- A deterministic local OWL-style reasoner named `local_owl_fragment_v1`.
+- An external OWL reasoner hook controlled by `OWL_REASONER_URL`.
+- SQL persistence for pending extraction candidates and reasoning inferences.
+- Review endpoints that accept or reject generated artifacts.
+- Materialization logic that propagates accepted outputs into authoritative SQL.
+
+This is a deliberately conservative architecture. It enables production
+deployments to attach stronger NLP/LLM and OWL services without making the core
+backend depend on a specific model vendor or allowing unverifiable model output
+to become authoritative automatically.
+
+## 3. Goals
+
+The complete Phase 2 system must satisfy these goals:
+
+- Preserve the product invariant that automated output never gates or performs
+  authoritative writes without explicit review.
+- Support deterministic local operation for development, tests, and degraded
+  deployments.
+- Support stronger external NLP/LLM extractors through a stable HTTP contract.
+- Support stronger external OWL reasoners through a stable HTTP contract.
+- Persist all generated candidates and inferences with provenance, confidence,
+  source context, review state, and materialization state.
+- Keep extraction, reasoning, review, and materialization separable so each can
+  be tested and audited independently.
+- Make accepted outputs reusable by Phase 3 hypothesis lifecycle features.
+
+## 4. Non-Goals
+
+The Phase 2 layer does not attempt to:
+
+- Parse raw PDFs directly into full academic paper structures.
+- Trust model output as fact.
+- Replace human or agent review of claims, facts, equivalences, or ontology
+  axioms.
+- Provide a general-purpose ontology authoring UI.
+- Implement a complete OWL 2 DL reasoner in TypeScript.
+- Choose a single mandatory LLM or NLP provider.
+- Generate Phase 3 hypothesis briefs. Phase 2 produces inputs for that work.
+
+## 5. Architectural Overview
+
+The architecture is a review pipeline:
+
+```text
+Text source
+  |
+  v
+POST /problems/{problemId}/reasoning/extract
+  |
+  +-- external NLP/LLM extractor if CANONICAL_EXTRACTOR_URL is set
+  |
+  +-- deterministic_pattern_v1 fallback otherwise
+  |
+  v
+canonical_triple_candidates(status = pending)
+  |
+  v
+POST /canonical-triple-candidates/{id}/resolve
+  |
+  +-- rejected: remain auditable, no source mutation
+  |
+  +-- accepted: materialize subject/predicate/object to claim or fact source row
+```
+
+```text
+ontology_axioms + entity_equivalences + property_equivalences
+  |
+  v
+POST /problems/{problemId}/reasoning/infer
+  |
+  +-- external OWL reasoner if OWL_REASONER_URL is set
+  |
+  +-- local_owl_fragment_v1 fallback otherwise
+  |
+  v
+reasoning_inferences(status = pending)
+  |
+  v
+POST /reasoning-inferences/{id}/resolve
+  |
+  +-- rejected: remain auditable, no propagation
+  |
+  +-- accepted equivalence: materialize to entity/property equivalence table
+  |
+  +-- accepted subsumption/domain/range: materialize to ontology_axioms
+```
+
+The backend owns persistence, authorization, review state transitions, and final
+SQL materialization. External services own only candidate generation.
+
+## 6. Component Boundaries
+
+### 6.1 Application Layer
+
+File: `src/application/reasoning/routes.ts`
+
+Responsibilities:
+
+- Register the four Phase 2 HTTP endpoints.
+- Apply authentication, rate limiting, tenancy attachment, and RBAC.
+- Validate request bodies with Zod.
+- Call extractor and reasoner infrastructure ports.
+- Insert generated records into pending tables.
+- Enforce valid state transitions during resolve operations.
+- Materialize accepted outputs into authoritative SQL tables.
+- Inject OpenAPI path declarations for the reasoning endpoints.
+
+The application layer must not contain provider-specific NLP or OWL logic.
+
+### 6.2 Domain Extraction Layer
+
+File: `src/domain/canonical-triples.ts`
+
+Responsibilities:
+
+- Define the canonical triple candidate shape.
+- Provide the deterministic fallback extractor.
+- Normalize predicates through canonicalization.
+- Return no candidates when no supported relation marker exists.
+
+The deterministic extractor exists for safety and testability. It is not
+expected to match the recall of a production NLP/LLM extractor.
+
+### 6.3 NLP/LLM Extractor Infrastructure Port
+
+File: `src/infrastructure/canonical-extractor.ts`
+
+Responsibilities:
+
+- Read `CANONICAL_EXTRACTOR_URL`.
+- Detect whether an external extractor is configured.
+- POST text to the configured external extractor.
+- Filter returned candidates through the candidate contract.
+- Fall back to `deterministic_pattern_v1` when no external extractor is set.
+
+This file is the integration boundary for any LLM, NLP pipeline, or model
+server. The backend does not know whether the external service is OpenAI,
+Anthropic, a local transformer, spaCy, a rules engine, or a hybrid pipeline.
+
+### 6.4 OWL Reasoner Infrastructure Port
+
+File: `src/infrastructure/owl-reasoner.ts`
+
+Responsibilities:
+
+- Read `OWL_REASONER_URL`.
+- Detect whether an external OWL reasoner is configured.
+- POST ontology axioms to the configured reasoner.
+- Fall back to `local_owl_fragment_v1` when no external reasoner is set.
+
+The local reasoner supports:
+
+- Transitive entity subsumption.
+- Transitive property subsumption.
+- Longer closure chains.
+- Mutual-subsumption equivalence.
+- Domain propagation through subproperties.
+- Range propagation through subproperties.
+
+The local reasoner is not a complete replacement for HermiT, Pellet, ELK, or a
+similar OWL reasoner.
+
+### 6.5 Persistence Layer
+
+Files:
+
+- `src/generated/db/schema.ts`
+- `drizzle/0003_phase2_reasoning_engine.sql`
+
+Responsibilities:
+
+- Store asserted ontology axioms.
+- Store pending, accepted, and rejected canonical triple candidates.
+- Store pending, accepted, and rejected reasoning inferences.
+- Enforce confidence ranges.
+- Enforce uniqueness for ontology axioms and reasoning inferences.
+- Maintain indexes for problem, source, type, subject, and review status.
+
+## 7. Public HTTP API
+
+All Phase 2 endpoints require authenticated write access. The allowed roles are
+`researcher` and `admin`.
+
+### 7.1 Extract Canonical Triples
+
+Endpoint:
+
+```http
+POST /problems/{problemId}/reasoning/extract
+```
+
+Operation ID:
+
+```text
+ExtractCanonicalTriples
+```
+
+Request body:
+
+```json
+{
+  "sourceTable": "claims",
+  "sourceId": "claim_123",
+  "statement": "General relativity explains Mercury perihelion precession.",
+  "extractionMethod": "optional_override"
+}
+```
+
+Fields:
+
+- `sourceTable`: optional, defaults to `raw_text`.
+- `sourceId`: optional source row identifier.
+- `statement`: required source text.
+- `extractionMethod`: optional override for persisted method label.
+
+Response:
+
+```json
+{
+  "items": [
+    {
+      "id": "candidate_id",
+      "problemId": "problem_id",
+      "sourceTable": "claims",
+      "sourceId": "claim_123",
+      "statement": "General relativity explains Mercury perihelion precession.",
+      "subject": "General relativity",
+      "predicate": "explains",
+      "object": "Mercury perihelion precession",
+      "confidence": "0.76",
+      "extractionMethod": "deterministic_pattern_v1",
+      "rationale": "explicit relation verb",
+      "sourceSpan": "General relativity explains Mercury perihelion precession.",
+      "status": "pending"
+    }
+  ],
+  "count": 1
+}
+```
+
+Behavior:
+
+- Calls `extractCanonicalTriples(statement)`.
+- Inserts one `canonical_triple_candidates` row per valid candidate.
+- Returns `201`.
+- Does not mutate claims, facts, equivalences, or ontology axioms.
+
+### 7.2 Resolve Canonical Triple Candidate
+
+Endpoint:
+
+```http
+POST /canonical-triple-candidates/{id}/resolve
+```
+
+Operation ID:
+
+```text
+ResolveCanonicalTripleCandidate
+```
+
+Request body:
+
+```json
+{
+  "outcome": "accepted",
+  "reviewedByAgentId": "agent_123",
+  "note": "Looks correct."
+}
+```
+
+Allowed outcomes:
+
+- `accepted`
+- `rejected`
+
+Behavior:
+
+- Loads the candidate by ID.
+- Requires the candidate to be `pending`.
+- Records reviewer, review time, outcome, and optional note.
+- If outcome is `rejected`, no source row is changed.
+- If outcome is `accepted` and `sourceTable` is `claims`, updates the source
+  claim's `subject`, `predicate`, and `object`.
+- If outcome is `accepted` and `sourceTable` is `facts`, updates the source
+  fact's `subject`, `predicate`, and `object`.
+- If outcome is `accepted` for another `sourceTable`, records acceptance but
+  does not materialize into a source table.
+
+### 7.3 Run Reasoning Inference
+
+Endpoint:
+
+```http
+POST /problems/{problemId}/reasoning/infer
+```
+
+Operation ID:
+
+```text
+RunReasoningInference
+```
+
+Behavior:
+
+- Loads `ontology_axioms` for the problem.
+- Loads curated `entity_equivalences` for the problem and maps them into
+  `entity_equivalence` axiom inputs.
+- Loads curated `property_equivalences` for the problem and maps them into
+  `property_equivalence` axiom inputs.
+- Calls `runOwlReasoner(axioms)`.
+- Inserts non-duplicate pending rows into `reasoning_inferences`.
+- Returns `201` with inserted inferences.
+
+Response:
+
+```json
+{
+  "reasoner": "local_owl_fragment_v1",
+  "items": [
+    {
+      "id": "inference_id",
+      "problemId": "problem_id",
+      "inferenceType": "entity_subsumption",
+      "subject": "Mercury",
+      "predicate": "subclass_of",
+      "object": "Body",
+      "confidence": "0.80",
+      "reasoner": "local_owl_fragment_v1",
+      "explanation": "Mercury subclass_of Planet; Planet subclass_of Body",
+      "supportingAxiomIds": ["a1", "a2"],
+      "status": "pending"
+    }
+  ],
+  "count": 1
+}
+```
+
+### 7.4 Resolve Reasoning Inference
+
+Endpoint:
+
+```http
+POST /reasoning-inferences/{id}/resolve
+```
+
+Operation ID:
+
+```text
+ResolveReasoningInference
+```
+
+Request body:
+
+```json
+{
+  "outcome": "accepted",
+  "reviewedByAgentId": "agent_123",
+  "note": "Supported by the listed axioms."
+}
+```
+
+Behavior:
+
+- Loads the inference by ID.
+- Requires the inference to be `pending`.
+- Records reviewer, review time, outcome, and optional note.
+- If rejected, does not propagate.
+- If accepted and type is `entity_equivalence`, creates an
+  `entity_equivalences` row.
+- If accepted and type is `property_equivalence`, creates a
+  `property_equivalences` row.
+- If accepted and type is any non-`shacl_violation` ontology inference, creates
+  an `ontology_axioms` row.
+- Records `propagatedToTable` and `propagatedToId` when propagation occurs.
+
+## 8. External NLP/LLM Extractor Contract
+
+The backend calls the external extractor only when `CANONICAL_EXTRACTOR_URL` is
+set.
+
+### 8.1 Request
+
+```http
+POST {CANONICAL_EXTRACTOR_URL}
+Content-Type: application/json
+Accept: application/json
+```
+
+Body:
+
+```json
+{
+  "statement": "General relativity explains Mercury perihelion precession."
+}
+```
+
+### 8.2 Response
+
+```json
+{
+  "candidates": [
+    {
+      "subject": "General relativity",
+      "predicate": "explains",
+      "object": "Mercury perihelion precession",
+      "confidence": 0.91,
+      "rationale": "The sentence explicitly states an explanatory relation.",
+      "sourceSpan": "General relativity explains Mercury perihelion precession."
+    }
+  ]
+}
+```
+
+Candidate rules:
+
+- `subject` is required and must be a non-empty string.
+- `predicate` is required and must be a non-empty string.
+- `object` is optional and, when present, must be a string.
+- `confidence` is required and must be between `0` and `1`.
+- `rationale` is required and must be a string.
+- `sourceSpan` is required and must be a string.
+
+Invalid candidates are filtered out by the backend. A partially invalid response
+can still produce valid persisted candidates if at least one candidate satisfies
+the contract.
+
+### 8.3 Extractor Quality Requirements
+
+A production NLP/LLM extractor should:
+
+- Prefer precision over recall.
+- Produce no candidate when the text does not support a relation.
+- Preserve source wording in `sourceSpan`.
+- Use stable predicate names where possible.
+- Avoid collapsing speculative claims into facts.
+- Preserve hedging and uncertainty in `rationale`.
+- Assign lower confidence to ambiguous or long-distance relations.
+- Avoid inventing entities that do not appear in or directly follow from the
+  source statement.
+
+### 8.4 Suggested Provider Architecture
+
+The external extractor service should be a small, independently deployable HTTP
+service with this internal structure:
+
+```text
+HTTP adapter
+  |
+  v
+request validator
+  |
+  v
+source text segmenter
+  |
+  v
+provider adapter or local model adapter
+  |
+  v
+candidate normalizer
+  |
+  v
+contract validator
+  |
+  v
+JSON response
+```
+
+Provider adapters may include:
+
+- Hosted LLM adapter.
+- Local transformer adapter.
+- Traditional NLP parser adapter.
+- Hybrid rules-plus-model adapter.
+
+The adapter must hide provider-specific prompts, credentials, rate limits, and
+retry behavior from the Problem Studio backend.
+
+### 8.5 Suggested Prompt Contract
+
+If the external service uses an LLM, its prompt should enforce:
+
+- Output JSON only.
+- Use the exact response schema.
+- Extract only relations directly supported by the input.
+- Return an empty `candidates` array when uncertain.
+- Include a short rationale for each candidate.
+- Quote or copy the relevant source span.
+- Keep confidence calibrated to extraction certainty, not truth certainty.
+
+Truth is not decided by extraction. The candidate only says that the text
+appears to assert a relation.
+
+## 9. Deterministic Extractor
+
+Name:
+
+```text
+deterministic_pattern_v1
+```
+
+Supported patterns:
+
+| Pattern | Predicate | Rationale |
+|---------|-----------|-----------|
+| `X is a Y`, `X is an Y`, `X are the Y` | `is_a` | copular type assertion |
+| `X is Y`, `X are Y` | `is` | copular assertion |
+| `X causes Y` | `causes` | explicit relation verb |
+| `X caused by Y` | `caused_by` | explicit relation verb |
+| `X supports Y` | `supports` | explicit relation verb |
+| `X refutes Y` | `refutes` | explicit relation verb |
+| `X implies Y` | `implies` | explicit relation verb |
+| `X depends on Y` | `depends_on` | explicit relation verb |
+| `X contradicts Y` | `contradicts` | explicit relation verb |
+| `X extends Y` | `extends` | explicit relation verb |
+| `X confirms Y` | `confirms` | explicit relation verb |
+| `X explains Y` | `explains` | explicit relation verb |
+| `X has Y`, `X have Y`, `X had Y` | `has` | possession/property assertion |
+
+Confidence values are hard-coded by pattern family:
+
+- `is_a`: `0.72`
+- `is`: `0.68`
+- explicit relation verb: `0.76`
+- `has`: `0.66`
+
+Unsupported prose returns no candidates.
+
+## 10. External OWL Reasoner Contract
+
+The backend calls the external reasoner only when `OWL_REASONER_URL` is set.
+
+### 10.1 Request
+
+```http
+POST {OWL_REASONER_URL}
+Content-Type: application/json
+Accept: application/json
+```
+
+Body:
+
+```json
+{
+  "axioms": [
+    {
+      "id": "a1",
+      "axiomType": "entity_subsumption",
+      "subject": "Mercury",
+      "predicate": "subclass_of",
+      "object": "Planet",
+      "confidence": 0.9
+    }
+  ]
+}
+```
+
+Allowed axiom types:
+
+- `entity_equivalence`
+- `property_equivalence`
+- `entity_subsumption`
+- `property_subsumption`
+- `domain`
+- `range`
+- `disjoint_with`
+
+### 10.2 Response
+
+```json
+{
+  "inferences": [
+    {
+      "inferenceType": "entity_subsumption",
+      "subject": "Mercury",
+      "predicate": "subclass_of",
+      "object": "Body",
+      "confidence": 0.8,
+      "explanation": "Mercury subclass_of Planet; Planet subclass_of Body",
+      "supportingAxiomIds": ["a1", "a2"]
+    }
+  ]
+}
+```
+
+Allowed inference types:
+
+- `entity_equivalence`
+- `property_equivalence`
+- `entity_subsumption`
+- `property_subsumption`
+- `domain`
+- `range`
+- `shacl_violation`
+
+External reasoners should return only inferences not already asserted when they
+can determine that from the input. The backend also deduplicates persisted
+inferences by `(problem_id, inference_type, subject, predicate, object)`.
+
+## 11. Local OWL Fragment
+
+Name:
+
+```text
+local_owl_fragment_v1
+```
+
+The local fragment supports a bounded, deterministic inference set:
+
+### 11.1 Entity Subsumption Closure
+
+Given:
+
+```text
+A subclass_of B
+B subclass_of C
+```
+
+Infer:
+
+```text
+A subclass_of C
+```
+
+The implementation computes longer chains, not only two-hop paths.
+
+### 11.2 Property Subsumption Closure
+
+Given:
+
+```text
+p subproperty_of q
+q subproperty_of r
+```
+
+Infer:
+
+```text
+p subproperty_of r
+```
+
+### 11.3 Mutual Subsumption Equivalence
+
+Given:
+
+```text
+A subclass_of B
+B subclass_of A
+```
+
+Infer:
+
+```text
+A same_as B
+```
+
+The same pattern applies to properties using `equivalent_property`.
+
+### 11.4 Domain and Range Propagation
+
+Given:
+
+```text
+p subproperty_of q
+q domain C
+```
+
+Infer:
+
+```text
+p domain C
+```
+
+The same pattern applies to range constraints.
+
+## 12. Data Model
+
+### 12.1 `ontology_axioms`
+
+Stores asserted or accepted ontology assertions.
+
+Important columns:
+
+- `id`
+- `problem_id`
+- `axiom_type`
+- `subject`
+- `predicate`
+- `object`
+- `confidence`
+- `rationale`
+- `asserted_by_agent_id`
+- `created_at`
+- `version`
+
+Uniqueness:
+
+```text
+(problem_id, axiom_type, subject, predicate, object)
+```
+
+### 12.2 `canonical_triple_candidates`
+
+Stores advisory extraction outputs.
+
+Important columns:
+
+- `id`
+- `problem_id`
+- `source_table`
+- `source_id`
+- `statement`
+- `subject`
+- `predicate`
+- `object`
+- `confidence`
+- `extraction_method`
+- `rationale`
+- `source_span`
+- `status`
+- `reviewed_by_agent_id`
+- `reviewed_at`
+- `review_note`
+- `applied_at`
+- `created_at`
+- `version`
+
+Review statuses:
+
+- `pending`
+- `accepted`
+- `rejected`
+
+### 12.3 `reasoning_inferences`
+
+Stores advisory reasoner outputs.
+
+Important columns:
+
+- `id`
+- `problem_id`
+- `inference_type`
+- `subject`
+- `predicate`
+- `object`
+- `confidence`
+- `reasoner`
+- `explanation`
+- `supporting_axiom_ids`
+- `status`
+- `propagated_to_table`
+- `propagated_to_id`
+- `reviewed_by_agent_id`
+- `reviewed_at`
+- `review_note`
+- `created_at`
+- `version`
+
+Uniqueness:
+
+```text
+(problem_id, inference_type, subject, predicate, object)
+```
+
+## 13. Review and State Transitions
+
+Generated artifacts must follow this lifecycle:
+
+```text
+pending -> accepted
+pending -> rejected
+```
+
+No other transition is valid.
+
+Accepted extraction candidates may materialize only to supported source tables:
+
+- `claims`
+- `facts`
+
+Accepted inferences may materialize to:
+
+- `entity_equivalences`
+- `property_equivalences`
+- `ontology_axioms`
+
+Rejected artifacts remain in their candidate or inference table for audit.
+
+## 14. Authorization and Safety
+
+All Phase 2 operations are write operations. They require:
+
+- Authentication.
+- Rate limiting.
+- Tenant attachment.
+- RBAC authorization.
+- Role `researcher` or `admin`.
+
+Safety invariants:
+
+- External services cannot write directly to Problem Studio storage.
+- Extractor output is schema-filtered before persistence.
+- Reasoner output is persisted as pending before propagation.
+- Review endpoints reject already-resolved records.
+- Confidence values must be in `[0, 1]`.
+- Accepted output records who reviewed the artifact.
+- Materialized output records where possible maintain a link back through
+  candidate or inference review metadata.
+
+## 15. Error Handling
+
+Expected errors:
+
+- Invalid request body: `validation_failed`.
+- Missing candidate or inference: `not_found`.
+- Resolving non-pending candidate or inference: `invalid_state_transition`.
+- Missing source claim or fact during accepted candidate materialization:
+  `not_found`.
+- External extractor non-2xx response: extractor failure.
+- External reasoner non-2xx response: reasoner failure.
+
+Current behavior throws on external service failure. A production hardening pass
+should decide whether to:
+
+- Fail the request.
+- Fall back to deterministic local behavior.
+- Persist a failed extraction or inference attempt.
+- Retry with bounded backoff.
+
+The recommended production behavior is fail-closed for external model failures
+unless the caller explicitly requests fallback.
+
+## 16. Observability Requirements
+
+A complete production layer should add structured observability for:
+
+- Extract requests by problem, source table, method, and candidate count.
+- External extractor latency, failures, and filtered candidate count.
+- Inference requests by problem, reasoner, axiom count, and inference count.
+- External reasoner latency and failures.
+- Review decisions by reviewer, outcome, artifact type, and confidence band.
+- Materialization success and failure.
+- Duplicate inference suppression count.
+
+Metrics should not log raw statements by default. Raw source text may contain
+sensitive or unpublished research content.
+
+## 17. Security and Privacy Requirements
+
+External NLP/LLM extractors and reasoners must be treated as data processors.
+
+Production deployments must define:
+
+- Which statements may be sent to external services.
+- Whether source text contains confidential or unpublished work.
+- Provider retention and training policies.
+- Request timeout limits.
+- Maximum statement size.
+- Maximum candidates per statement.
+- Maximum axioms per reasoner request.
+- Audit logging policy.
+- Secrets management for provider credentials.
+
+The backend should never pass bearer tokens, tenant internals, or database
+credentials to external extraction or reasoner services.
+
+## 18. Completeness Gaps
+
+The current implementation is a sound scaffold, but a complete production system
+needs these additions:
+
+1. External extractor service implementation:
+   Build and deploy an NLP/LLM extraction service that satisfies the contract in
+   section 8.
+2. External reasoner service implementation:
+   Build and deploy a HermiT, Pellet, ELK, or equivalent wrapper that satisfies
+   the contract in section 10.
+3. Provider-level test fixtures:
+   Add golden extraction fixtures for representative scientific prose.
+4. Prompt and calibration tests:
+   If an LLM is used, test JSON validity, hallucination resistance, empty-output
+   behavior, confidence calibration, and source-span faithfulness.
+5. Route behavior integration tests:
+   Add database-backed tests for extraction, resolve, inference, and propagation
+   behavior outside the sandbox environment that blocks loopback listeners.
+6. OpenAPI schema specificity:
+   Replace loose `additionalProperties` OpenAPI request/response schemas with
+   explicit schemas for candidate and inference operations.
+7. Operational controls:
+   Add timeouts, circuit breakers, maximum input sizes, and maximum output sizes.
+8. Observability:
+   Add metrics and structured logs for the events listed in section 16.
+9. Drift checks:
+   Add a check that verifies Drizzle schema, SQL migration, OpenAPI paths, and
+   docs remain aligned.
+10. Review UI:
+   Add frontend affordances for reviewing candidates and inferences.
+11. Provenance strengthening:
+   Link materialized records back to their source candidate or inference more
+   explicitly where downstream APIs need traceability.
+12. Phase 3 bridge:
+   Expose accepted triples, ontology axioms, and reviewed inferences as inputs
+   to generativeness scoring, child hypothesis identification, and the Next
+   Researcher brief.
+
+## 19. Acceptance Criteria
+
+The Phase 2 layer is complete when:
+
+- `POST /problems/{problemId}/reasoning/extract` can use both deterministic and
+  external extractor modes.
+- `POST /canonical-triple-candidates/{id}/resolve` correctly accepts, rejects,
+  and materializes supported source rows.
+- `POST /problems/{problemId}/reasoning/infer` can use both local and external
+  reasoner modes.
+- `POST /reasoning-inferences/{id}/resolve` correctly accepts, rejects, and
+  propagates supported inference types.
+- All generated artifacts are auditable and review-gated.
+- Invalid external extractor candidates are rejected or filtered.
+- Duplicate reasoning inferences are not persisted.
+- Confidence constraints are enforced.
+- Build and focused backend tests pass.
+- Database-backed route behavior tests pass in an environment with a real
+  Postgres-compatible database.
+- OpenAPI documents the concrete request and response shapes.
+- Operational limits and observability are in place for external services.
+
+## 20. Verification Commands
+
+Focused verification currently used for this layer:
+
+```bash
+npm run build
+```
+
+```bash
+npx vitest run \
+  test/unit/canonical-triples.test.ts \
+  test/unit/canonical-extractor.test.ts \
+  test/unit/owl-reasoner.test.ts \
+  test/crud/entities.zod.test.ts \
+  test/crud/registration.test.ts \
+  test/routes/reasoning.routes.test.ts
+```
+
+Whitespace and patch hygiene:
+
+```bash
+git diff --check
+```
+
+The full `npm test` route harness may require execution outside restricted
+sandboxes if the test environment needs to bind loopback ports.
+
+## 21. Implementation Backlog
+
+Recommended next implementation order:
+
+1. Add explicit OpenAPI schemas for the four reasoning endpoints.
+2. Add request size and output count limits to extractor and reasoner calls.
+3. Add configurable external service timeouts.
+4. Add integration tests against a real database for all four routes.
+5. Build the external extractor service with deterministic golden tests.
+6. Build the external OWL reasoner wrapper.
+7. Add observability for extraction, inference, review, and propagation.
+8. Add frontend review surfaces.
+9. Feed accepted artifacts into Phase 3 hypothesis lifecycle features.
+
+## 22. Design Principle
+
+The core rule for this layer is:
+
+```text
+Models and reasoners may propose. Reviewers decide. SQL records what happened.
+```
+
+Any future implementation that bypasses this rule is outside the Phase 2 safety
+model and must be treated as a separate product decision.
