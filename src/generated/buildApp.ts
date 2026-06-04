@@ -29,6 +29,7 @@ import { pool } from "./db.js";
 import { registerCrudRoutes } from "../application/crud/register.js";
 import { registerDedupReviewRoutes } from "../application/dedup-review.js";
 import { registerPaperRoutes } from "../application/papers/routes.js";
+import { registerRdfExportRoutes } from "../application/rdf/export.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -129,6 +130,8 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerDedupReviewRoutes(app);
   // Paper read/write paths: GET /problems/:id/paper, POST /problems/:id/import.
   registerPaperRoutes(app);
+  // FRAME Phase 1 read-only RDF mirror: GET /problems/:id/export (Turtle).
+  registerRdfExportRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the

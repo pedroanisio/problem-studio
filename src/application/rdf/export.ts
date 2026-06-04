@@ -1,0 +1,256 @@
+// HUMAN-OWNED (src/application extension zone).
+// FRAME Phase 1 — RDF read-only mirror. A DETERMINISTIC projection of a
+// problem's new_model rows into RDF/Turtle (product-definition §3.2 + Appendix
+// A), exposed read-only at GET /problems/:id/export.
+//
+// This is the SQL-native realization of the roadmap's "RDF triple store
+// (read-only mirror)": rather than standing up Virtuoso/RDF4J, the SQL store
+// stays the source of truth and this module serializes it to RDF on demand. The
+// curated entity/property equivalences are emitted as owl:sameAs /
+// owl:equivalentProperty, so the export also carries the per-problem ontology.
+//
+// ARCHITECTURAL CONTRACT (PALS's LAW): pure data reshaping, no model calls. The
+// output is a deterministic function of the rows; nothing is inferred.
+
+import { and, eq, inArray } from "drizzle-orm";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+
+import { db } from "../../generated/db.js";
+import { DomainError } from "../../generated/errors.js";
+import { authenticate } from "../../generated/middleware/auth.js";
+import { rateLimit } from "../../generated/middleware/rateLimit.js";
+import { attachTenant } from "../../generated/middleware/tenant.js";
+import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
+import { openapi } from "../../generated/openapi.js";
+import { canonicalize } from "../../domain/dedup.js";
+import {
+  citations,
+  claims,
+  entityEquivalences,
+  evidence,
+  facts,
+  findings,
+  problems,
+  propertyEquivalences,
+  works,
+} from "../../generated/db/schema.js";
+
+const ANY = (x: unknown) => x as any;
+const READ_ROLES = ["viewer", "researcher", "admin"];
+const BASE = "https://frame.local";
+
+// ── RDF bundle (the serializer's pure input) ─────────────────────────────────
+export interface RdfBundle {
+  problem: { id: string; title: string; domain: string; target: string; description?: string | null };
+  claims: Array<{
+    id: string; statement: string; kind: string; lifecycleStatus: string;
+    subject?: string | null; predicate?: string | null; object?: string | null;
+    agentId?: string | null; canonicalForm?: string | null;
+  }>;
+  facts: Array<{ id: string; statement: string; kind: string; truthValue: string; subject?: string | null; predicate?: string | null; object?: string | null }>;
+  works: Array<{ id: string; kind: string; title: string; year?: number | null; doi?: string | null }>;
+  citations: Array<{ id: string; citingClaimId: string; citedWorkId: string; kind: string; rationale?: string | null }>;
+  evidence: Array<{ id: string; claimId: string; workId: string; supports: boolean; kind: string }>;
+  findings: Array<{ id: string; statement: string; testsHypothesisId?: string | null; outcome?: string | null }>;
+  entityEquivalences: Array<{ entityA: string; entityB: string; confidence?: string | number | null }>;
+  propertyEquivalences: Array<{ propertyA: string; propertyB: string; confidence?: string | number | null }>;
+}
+
+// ── Turtle helpers ───────────────────────────────────────────────────────────
+/** Escape a Turtle string literal body (RDF 1.1 §6.4). */
+function lit(s: string): string {
+  return '"' + s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t") + '"';
+}
+/** A path-safe IRI segment (no spaces / IRI-reserved chars). */
+const seg = (s: string): string => encodeURIComponent(s);
+const iri = (kind: string, id: string): string => `<${BASE}/${kind}/${seg(id)}>`;
+/** Ontology IRIs are minted from the CANONICAL label so ap:about lines up with
+ *  the owl:sameAs assertions (same normalization as the dedup matcher). */
+const entIri = (label: string): string => `<${BASE}/entity/${seg(canonicalize(label))}>`;
+const propIri = (label: string): string => `<${BASE}/property/${seg(canonicalize(label))}>`;
+
+/**
+ * Serialize a problem bundle to RDF/Turtle. Pure and deterministic: the same
+ * bundle always yields byte-identical output (rows are emitted in array order).
+ */
+export function toTurtle(b: RdfBundle): string {
+  const L: string[] = [];
+  L.push("@prefix ap:  <https://example.org/academic-paper/> .");
+  L.push("@prefix owl: <http://www.w3.org/2002/07/owl#> .");
+  L.push("@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .");
+  L.push("");
+
+  // Problem
+  L.push(`${iri("problem", b.problem.id)} a ap:Problem ;`);
+  L.push(`  ap:title ${lit(b.problem.title)} ;`);
+  L.push(`  ap:domain ${lit(b.problem.domain)} ;`);
+  L.push(`  ap:target ${lit(b.problem.target)}${b.problem.description ? " ;" : " ."}`);
+  if (b.problem.description) L.push(`  ap:description ${lit(b.problem.description)} .`);
+  L.push("");
+
+  // Claims
+  for (const c of b.claims) {
+    const lines = [`${iri("claim", c.id)} a ap:Claim ;`];
+    lines.push(`  ap:statement ${lit(c.statement)} ;`);
+    lines.push(`  ap:kind ${lit(c.kind)} ;`);
+    lines.push(`  ap:lifecycleStatus ${lit(c.lifecycleStatus)} ;`);
+    if (c.agentId) lines.push(`  ap:assertedBy ${iri("agent", c.agentId)} ;`);
+    if (c.subject) lines.push(`  ap:about ${entIri(c.subject)} ;`);
+    if (c.predicate) lines.push(`  ap:measuredProperty ${propIri(c.predicate)} ;`);
+    if (c.object) lines.push(`  ap:object ${lit(c.object)} ;`);
+    lines.push(`  ap:inProblem ${iri("problem", b.problem.id)} .`);
+    L.push(lines.join("\n"));
+    L.push("");
+  }
+
+  // Facts
+  for (const f of b.facts) {
+    const lines = [`${iri("fact", f.id)} a ap:Fact ;`];
+    lines.push(`  ap:statement ${lit(f.statement)} ;`);
+    lines.push(`  ap:kind ${lit(f.kind)} ;`);
+    lines.push(`  ap:truthValue ${lit(f.truthValue)} ;`);
+    if (f.subject) lines.push(`  ap:about ${entIri(f.subject)} ;`);
+    if (f.predicate) lines.push(`  ap:measuredProperty ${propIri(f.predicate)} ;`);
+    lines.push(`  ap:inProblem ${iri("problem", b.problem.id)} .`);
+    L.push(lines.join("\n"));
+    L.push("");
+  }
+
+  // Works
+  for (const w of b.works) {
+    const lines = [`${iri("work", w.id)} a ap:Work ;`];
+    lines.push(`  ap:title ${lit(w.title)} ;`);
+    lines.push(`  ap:workKind ${lit(w.kind)}${w.year != null || w.doi ? " ;" : " ."}`);
+    if (w.year != null) lines.push(`  ap:year "${w.year}"^^xsd:integer${w.doi ? " ;" : " ."}`);
+    if (w.doi) lines.push(`  ap:doi ${lit(w.doi)} .`);
+    L.push(lines.join("\n"));
+    L.push("");
+  }
+
+  // Citations (CiTO-typed claim → work)
+  for (const c of b.citations) {
+    const lines = [`${iri("citation", c.id)} a ap:Citation ;`];
+    lines.push(`  ap:citingClaimId ${iri("claim", c.citingClaimId)} ;`);
+    lines.push(`  ap:citedWorkId ${iri("work", c.citedWorkId)} ;`);
+    lines.push(`  ap:kind ${lit(c.kind)}${c.rationale ? " ;" : " ."}`);
+    if (c.rationale) lines.push(`  ap:rationale ${lit(c.rationale)} .`);
+    L.push(lines.join("\n"));
+    L.push("");
+  }
+
+  // Evidence
+  for (const e of b.evidence) {
+    L.push(
+      [
+        `${iri("evidence", e.id)} a ap:Evidence ;`,
+        `  ap:claimId ${iri("claim", e.claimId)} ;`,
+        `  ap:workId ${iri("work", e.workId)} ;`,
+        `  ap:supports ${e.supports ? "true" : "false"} ;`,
+        `  ap:kind ${lit(e.kind)} .`,
+      ].join("\n"),
+    );
+    L.push("");
+  }
+
+  // Findings
+  for (const f of b.findings) {
+    const lines = [`${iri("finding", f.id)} a ap:Finding ;`];
+    lines.push(`  ap:statement ${lit(f.statement)}${f.testsHypothesisId || f.outcome ? " ;" : " ."}`);
+    if (f.testsHypothesisId) lines.push(`  ap:testsHypothesisId ${iri("claim", f.testsHypothesisId)}${f.outcome ? " ;" : " ."}`);
+    if (f.outcome) lines.push(`  ap:outcome ${lit(f.outcome)} .`);
+    L.push(lines.join("\n"));
+    L.push("");
+  }
+
+  // Ontology (curated equivalences → OWL)
+  if (b.entityEquivalences.length || b.propertyEquivalences.length) {
+    L.push("# Ontology — curated equivalences (FRAME Phase 1a)");
+    for (const e of b.entityEquivalences) L.push(`${entIri(e.entityA)} owl:sameAs ${entIri(e.entityB)} .`);
+    for (const p of b.propertyEquivalences) L.push(`${propIri(p.propertyA)} owl:equivalentProperty ${propIri(p.propertyB)} .`);
+    L.push("");
+  }
+
+  return L.join("\n");
+}
+
+// ── DB → bundle ──────────────────────────────────────────────────────────────
+async function buildBundle(problemId: string): Promise<RdfBundle | null> {
+  const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  if (!prob.length) return null;
+
+  const [claimRows, factRows, citationRows, evidenceRows, findingRows, entEq, propEq] = await Promise.all([
+    ANY(db.select().from(claims)).where(eq(claims.problemId, problemId)),
+    ANY(db.select().from(facts)).where(eq(facts.problemId, problemId)),
+    ANY(db.select().from(citations)).where(eq(citations.problemId, problemId)),
+    ANY(db.select().from(evidence)).where(eq(evidence.problemId, problemId)),
+    ANY(db.select().from(findings)).where(eq(findings.problemId, problemId)),
+    ANY(db.select().from(entityEquivalences)).where(eq(entityEquivalences.problemId, problemId)),
+    ANY(db.select().from(propertyEquivalences)).where(eq(propertyEquivalences.problemId, problemId)),
+  ]);
+
+  const workIds = Array.from(
+    new Set<string>([
+      ...citationRows.map((c: any) => c.citedWorkId),
+      ...evidenceRows.map((e: any) => e.workId),
+    ].filter(Boolean)),
+  );
+  const workRows = workIds.length
+    ? await ANY(db.select().from(works)).where(inArray(works.id, workIds))
+    : [];
+
+  return {
+    problem: prob[0],
+    claims: claimRows,
+    facts: factRows,
+    works: workRows,
+    citations: citationRows,
+    evidence: evidenceRows,
+    findings: findingRows,
+    entityEquivalences: entEq,
+    propertyEquivalences: propEq,
+  } as RdfBundle;
+}
+
+async function exportProblem(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
+  await authenticate(req, ["bearerAuth"]);
+  rateLimit(req, reply);
+  attachTenant(req);
+  authorize(req, "ExportProblemRdf");
+
+  const id = (req.params as { problemId: string }).problemId;
+  const bundle = await buildBundle(id);
+  if (!bundle) throw new DomainError("not_found", "problem not found");
+  reply.code(200).header("Content-Type", "text/turtle; charset=utf-8");
+  return toTurtle(bundle);
+}
+
+function injectOpenApi(): void {
+  const paths = openapi.paths as Record<string, unknown>;
+  const problem = { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } };
+  paths["/problems/{problemId}/export"] = {
+    get: {
+      operationId: "ExportProblemRdf",
+      summary: "Export a problem as RDF/Turtle (read-only RDF mirror — FRAME Phase 1)",
+      tags: ["rdf"],
+      parameters: [{ name: "problemId", in: "path", required: true, schema: { type: "string" } }],
+      responses: {
+        "200": { description: "RDF/Turtle", content: { "text/turtle": { schema: { type: "string" } } } },
+        "401": { description: "unauthorized", content: problem },
+        "403": { description: "forbidden", content: problem },
+        "404": { description: "not_found", content: problem },
+      },
+    },
+  };
+}
+
+/** Register the read-only RDF mirror route + its RBAC policy. */
+export function registerRdfExportRoutes(app: FastifyInstance<any, any, any, any, any>): void {
+  POLICIES["ExportProblemRdf"] = { schemes: ["bearerAuth"], combinator: "one_of" };
+  ROLE_PREDICATES["ExportProblemRdf"] = (ctx) => {
+    const subject = ctx["subject"] as { roles?: unknown } | undefined;
+    const roles = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];
+    return READ_ROLES.some((r) => roles.includes(r));
+  };
+  app.get("/problems/:problemId/export", exportProblem);
+  injectOpenApi();
+}
