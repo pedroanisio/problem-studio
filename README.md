@@ -121,7 +121,7 @@ Resources (15): `problems`, `agents`, `claims`, `works`, `quotations`,
 (authenticate → rate-limit → tenant → idempotency → Zod validation → RBAC →
 persist). Writes require role `researcher`/`admin`; reads also admit `viewer`.
 
-### Deduplication (PALS Phase 0 — hash-only)
+### Deduplication (FRAME Phase 0 — hash-only)
 
 `POST /claims` and `POST /facts` run a deduplication gate before persisting
 ([src/domain/dedup.ts](./src/domain/dedup.ts), wired in
@@ -142,7 +142,7 @@ restatements, **not** semantic equivalence. OWL/SHACL semantic matching, the
 `entity_equivalences`/`property_equivalences` tables, the RDF triple store, and
 SPARQL are later roadmap phases and are deliberately **not** present — adding
 them as stubs would violate PALS's LAW. See
-[docs/product-definition-pals.md](./docs/product-definition-pals.md) §10 and the
+[docs/product-definition-frame.md](./docs/product-definition-frame.md) §10 and the
 roadmap (§8) for the phase boundary.
 
 ### Kept-alongside (spec workflow — persist via the repo layer)

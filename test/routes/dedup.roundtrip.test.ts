@@ -1,4 +1,4 @@
-// Integration tests for PALS Phase 0 deduplication over real HTTP + persistence.
+// Integration tests for FRAME Phase 0 deduplication over real HTTP + persistence.
 // Verifies the gate end-to-end (PALS's LAW — the 409 is not trusted until the
 // audit trail and the persisted canonical columns are read back):
 //   • first create stamps canonical_form/hash and writes a `no_match` audit row
@@ -27,7 +27,7 @@ const claimPayload = (problemId: string, statement: string) => ({
   confidenceLevel: "high",
 });
 
-describe("PALS Phase 0 deduplication", () => {
+describe("FRAME Phase 0 deduplication", () => {
   it("first create stamps canonical columns and logs a no_match audit row", async () => {
     const { app, pool, jwt, newProblem } = await ctx();
     const problem = await newProblem();

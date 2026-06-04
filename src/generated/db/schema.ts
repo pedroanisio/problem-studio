@@ -163,14 +163,20 @@ export const disputeOutcome = pgEnum("dispute_outcome", [
   "partially_resolved",
   "inconclusive",
 ]);
-// PALS Phase 0 deduplication. The MVP performs hash-only matching, so the
+// FRAME Phase 0 deduplication. The MVP performs hash-only matching, so the
 // match-type vocabulary is intentionally minimal: `no_match` (the canonical
 // hash is unique within the problem) and `exact_hash` (a row with the same
 // canonical hash already exists). The OWL/SHACL match types from the product
 // roadmap (entity_equivalence, property_equivalence, shacl_violation) are
 // deferred to Phase 1+ and are NOT enumerated here — adding unused labels would
 // imply a capability that does not exist (PALS's LAW: no unverifiable surface).
-export const dedupMatchType = pgEnum("dedup_match_type", ["no_match", "exact_hash"]);
+export const dedupMatchType = pgEnum("dedup_match_type", [
+  "no_match",
+  "exact_hash",
+  // FRAME Phase 1a — flagged via curated entity/property equivalence (never a
+  // hard reject; the row is accepted and routed to human review).
+  "entity_equivalence",
+]);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CORE DOMAIN — new_model.sql (canonical). RESHAPED from the spec.
@@ -264,13 +270,20 @@ export const claims = pgTable(
     supersededBy: text("superseded_by").references((): AnyPgColumn => claims.id),
     supersededAt: timestamp("superseded_at", { withTimezone: true }),
     supersessionReason: text("supersession_reason"),
-    // PALS Phase 0 deduplication (hash-only). canonicalForm is the normalized
+    // FRAME Phase 0 deduplication (hash-only). canonicalForm is the normalized
     // statement; canonicalHashValue is its SHA-256. Both are server-computed
     // (see src/domain/dedup.ts) — never accepted from the request body.
     canonicalForm: text("canonical_form"),
     canonicalHashValue: text("canonical_hash_value"),
     deduplicationConfidence: numeric("deduplication_confidence", { precision: 3, scale: 2 }),
     deduplicatedAt: timestamp("deduplicated_at", { withTimezone: true }),
+    // FRAME Phase 1a semantic dedup — explicit canonical triple (subject·
+    // predicate·object). Curated/explicit only (no LLM extraction in this tier);
+    // consumed by the semantic near-duplicate gate together with the
+    // entity_equivalences / property_equivalences tables below.
+    subject: text("subject"),
+    predicate: text("predicate"),
+    object: text("object"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -520,11 +533,15 @@ export const facts = pgTable(
     truthValue: factTruthValue("truth_value").notNull().default("unknown"), // reinstated
     authority: text("authority"),
     sourceDescription: text("source_description"),
-    // PALS Phase 0 deduplication (hash-only) — server-computed, see claims above.
+    // FRAME Phase 0 deduplication (hash-only) — server-computed, see claims above.
     canonicalForm: text("canonical_form"),
     canonicalHashValue: text("canonical_hash_value"),
     deduplicationConfidence: numeric("deduplication_confidence", { precision: 3, scale: 2 }),
     deduplicatedAt: timestamp("deduplicated_at", { withTimezone: true }),
+    // FRAME Phase 1a semantic dedup — explicit canonical triple (see claims above).
+    subject: text("subject"),
+    predicate: text("predicate"),
+    object: text("object"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -676,7 +693,7 @@ export const claimAuditLog = pgTable(
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
-// PALS PHASE 0 — deduplication audit trail (product-definition §7.1). Every
+// FRAME PHASE 0 — deduplication audit trail (product-definition §7.1). Every
 // accept/reject decision is logged here so "why is this row a duplicate?" is
 // queryable. Hash-only for the MVP; the OWL/SHACL equivalence tables
 // (entity_equivalences, property_equivalences) are deferred to Phase 1+ and are

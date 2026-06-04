@@ -51,7 +51,7 @@ const errorRefs = (...classes: Array<[string, string]>) =>
 const writeErrors = errorRefs(
   ["401", "unauthorized"],
   ["403", "forbidden"],
-  ["409", "conflict — idempotency_conflict or duplicate_resource (PALS dedup)"],
+  ["409", "conflict — idempotency_conflict or duplicate_resource (FRAME dedup)"],
   ["422", "validation_failed"],
 );
 const readErrors = errorRefs(["401", "unauthorized"], ["403", "forbidden"]);

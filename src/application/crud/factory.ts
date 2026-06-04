@@ -93,7 +93,7 @@ async function writeDedupAudit(fields: {
 }
 
 /**
- * PALS Phase 0 dedup gate for create. Computes the canonical form + hash of the
+ * FRAME Phase 0 dedup gate for create. Computes the canonical form + hash of the
  * entity's text field and looks for an existing row with the same hash in the
  * same scope (e.g. problemId). On a hit it writes an `exact_hash` audit row and
  * throws `duplicate_resource` (409) naming the existing row. On a miss it
@@ -263,7 +263,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const id = randomUUID();
       const data = parsed.data as Record<string, unknown>;
 
-      // PALS Phase 0: reject an exact canonical-hash duplicate within scope
+      // FRAME Phase 0: reject an exact canonical-hash duplicate within scope
       // before the row is written; stamp the dedup columns onto the row on a miss.
       const dedupCols = entity.dedup ? await dedupCreateGate(entity, data, id) : {};
 
@@ -344,7 +344,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       const patch: Record<string, unknown> = { ...(parsed.data as Record<string, unknown>) };
       delete patch.id; // identity is immutable (Rule 24)
-      // PALS Phase 0: keep the canonical form/hash consistent when the dedup
+      // FRAME Phase 0: keep the canonical form/hash consistent when the dedup
       // text field is edited. No collision check on update (the create gate owns
       // rejection); this only prevents a stale hash. Documented limitation: a
       // PATCH can move a row onto another's hash — the partial unique index is

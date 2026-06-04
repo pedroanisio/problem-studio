@@ -8,9 +8,9 @@ disclaimer:
   date: "2026-06-04"
 ---
 
-# Product Definition — PALS Frontend
+# Product Definition — FRAME Frontend
 
-**Working Title:** PALS (Problem-Assertion-Lifecycle System) — **Frontend / Experience**
+**Working Title:** FRAME (Formulate · Research · Attack · Merge · Evaluate) — **Frontend / Experience**
 **Thesis:** The researcher-facing surface that makes structured claims, deduplication verdicts, evidence chains, and the five-phase lifecycle visible and actionable.
 
 > **Scope.** This document defines the **frontend / user experience** only — the
@@ -18,16 +18,16 @@ disclaimer:
 > **It is out of scope for this repository, which is backend-only.** The
 > server-side substrate it consumes (data model, dedup engine, API,
 > RDF/SPARQL, scoring) is defined in
-> [product-definition-pals-backend.md](./product-definition-pals-backend.md).
+> [product-definition-frame-backend.md](./product-definition-frame-backend.md).
 > Product-level vision and philosophy live in
-> [product-definition-pals.md](./product-definition-pals.md).
+> [product-definition-frame.md](./product-definition-frame.md).
 
 ---
 
 ## 1. User Experience (North Star)
 
 > A researcher says: *"Time dilation occurs at high speeds."*
-> PALS responds: *"This is semantically equivalent to claim #4729 filed 3 months ago with 87% confidence. Would you like to:*
+> FRAME responds: *"This is semantically equivalent to claim #4729 filed 3 months ago with 87% confidence. Would you like to:*
 > - *Review the existing claim and add new evidence?*
 > - *File this as a distinct variant (e.g., for a different domain)?*
 > - *Merge your evidence with the existing claim?"*
@@ -350,5 +350,5 @@ backend document.
 
 ---
 
-**Related:** [Backend definition](./product-definition-pals-backend.md) ·
-[Product overview & philosophy](./product-definition-pals.md)
+**Related:** [Backend definition](./product-definition-frame-backend.md) ·
+[Product overview & philosophy](./product-definition-frame.md)

@@ -8,19 +8,19 @@ disclaimer:
   date: "2026-06-04"
 ---
 
-# Product Definition — PALS Backend
+# Product Definition — FRAME Backend
 
-**Working Title:** PALS (Problem-Assertion-Lifecycle System) — **Backend**
-**Thesis:** The server-side substrate where every claim and fact is structured, deduplicated via RDF/OWL semantics, persisted with full provenance, and traced through a five-phase hypothesis validation cycle.
+**Working Title:** FRAME (Formulate · Research · Attack · Merge · Evaluate) — **Backend**
+**Thesis:** The server-side substrate where every claim and fact is structured, deduplicated by semantic equivalence, persisted with full provenance, and traced through a five-phase hypothesis validation cycle.
 
 > **Scope.** This document defines the **backend** only — the data model, the
 > deduplication / semantic-validation engine, the RDF/SPARQL layer, the
 > lifecycle and generativeness computation, governance, and the HTTP API. It is
 > the specification this repository is measured against. The user-facing
 > experience (UI, dashboards, visualizations, journeys) lives in
-> [product-definition-pals-frontend.md](./product-definition-pals-frontend.md).
+> [product-definition-frame-frontend.md](./product-definition-frame-frontend.md).
 > Product-level vision and philosophy live in
-> [product-definition-pals.md](./product-definition-pals.md).
+> [product-definition-frame.md](./product-definition-frame.md).
 
 ---
 
@@ -832,5 +832,5 @@ GET /problems/:problemId/export
 
 ---
 
-**Related:** [Frontend definition](./product-definition-pals-frontend.md) ·
-[Product overview & philosophy](./product-definition-pals.md)
+**Related:** [Frontend definition](./product-definition-frame-frontend.md) ·
+[Product overview & philosophy](./product-definition-frame.md)

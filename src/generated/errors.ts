@@ -5,7 +5,7 @@ export const ERROR_TAXONOMY: Record<string, { status: number; retryable: boolean
   not_found: { status: 404, retryable: false },
   version_conflict: { status: 409, retryable: true },
   idempotency_conflict: { status: 409, retryable: false },
-  // PALS Phase 0 dedup: a row with the same canonical hash already exists in the
+  // FRAME Phase 0 dedup: a row with the same canonical hash already exists in the
   // problem. Not retryable — retrying the identical body reproduces the conflict.
   duplicate_resource: { status: 409, retryable: false },
   precondition_failed: { status: 412, retryable: false },

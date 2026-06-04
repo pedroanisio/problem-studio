@@ -1,7 +1,7 @@
-// src/domain extension zone — PALS Phase 0 deduplication (hash-only).
+// src/domain extension zone — FRAME Phase 0 deduplication (hash-only).
 //
 // This module is the deterministic core of the deduplication pipeline described
-// in docs/product-definition-pals.md §2.1 and the roadmap's Phase 0 item
+// in docs/product-definition-frame.md §2.1 and the roadmap's Phase 0 item
 // ("Claim filing with basic dedup (hash-only)"). It contains ZERO model calls:
 // canonicalization is pure string normalization and the hash is a SHA-256 of the
 // canonical form. Given the same input it always produces the same output, which

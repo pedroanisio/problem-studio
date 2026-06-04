@@ -158,9 +158,9 @@ retry and per-attempt delivery records; CRUD writes emit
 `<Entity>Created/Updated/Deleted`; boot seeds subscriptions and starts the relay.
 Verified end-to-end in [test/routes/eventRelay.test.ts](../test/routes/eventRelay.test.ts).
 
-### PALS Phase 0 deduplication (hash-only) — NEW
+### FRAME Phase 0 deduplication (hash-only) — NEW
 
-Implements the Phase 0 item of [product-definition-pals-backend.md](./product-definition-pals-backend.md)
+Implements the Phase 0 item of [product-definition-frame-backend.md](./product-definition-frame-backend.md)
 (§2.1, §6.1, §7). Scope is deliberately **hash-only** — no OWL/SHACL/RDF/SPARQL,
 no NLP triple extraction (those are Phase 1+ and are absent, not stubbed).
 

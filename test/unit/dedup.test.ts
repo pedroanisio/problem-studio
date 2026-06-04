@@ -1,4 +1,4 @@
-// Unit tests for the PALS Phase 0 deduplication core (src/domain/dedup.ts).
+// Unit tests for the FRAME Phase 0 deduplication core (src/domain/dedup.ts).
 // These verify the deterministic normalization contract the dedup gate relies
 // on: whitespace/case/punctuation variants collapse to one key; meaning-bearing
 // differences do not.

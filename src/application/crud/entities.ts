@@ -72,7 +72,7 @@ export interface EntityDef {
   /** Body schema for PATCH (all fields optional; OCC bumps version). */
   update: z.ZodTypeAny;
   /**
-   * PALS Phase 0 deduplication (hash-only). When set, the CRUD factory
+   * FRAME Phase 0 deduplication (hash-only). When set, the CRUD factory
    * canonicalizes `textField`, hashes it, and rejects a create whose hash
    * already exists within the same `scopeField` value (see src/domain/dedup.ts).
    * The table MUST carry `canonical_form` / `canonical_hash_value` columns.
