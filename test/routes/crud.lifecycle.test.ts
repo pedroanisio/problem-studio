@@ -3,8 +3,14 @@
 // (the create path is covered by dedup.roundtrip + persistence.roundtrip), plus
 // the dedup re-canonicalization branch on PATCH. PALS's LAW: each mutation is
 // read back through a subsequent request rather than trusted from its own reply.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
+
+// Each test shares one process-wide token bucket (test JWTs carry no `sub`, so
+// the limiter falls back to a single ip: key). Reset between tests so request
+// counts don't entangle — same hook test/unit/rateLimit.test.ts uses.
+beforeEach(() => __resetRateLimit());
 
 const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
 
@@ -60,6 +66,79 @@ describe("CRUD verb roundtrip (agents — no dedup)", () => {
     expect(patch.statusCode, patch.body).toBe(404);
     const del = await app.inject({ method: "DELETE", url: "/agents/nope", headers: auth(jwt) });
     expect(del.statusCode, del.body).toBe(404);
+  });
+});
+
+describe("CRUD PATCH audits a claim lifecycle transition (§6.2)", () => {
+  async function newClaim(app: any, jwt: string) {
+    const problem = (await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "P", domain: "d", target: "t" } })).json();
+    return (await app.inject({
+      method: "POST",
+      url: "/claims",
+      headers: auth(jwt),
+      payload: { problemId: problem.id, agentId: "agent-1", statement: "Audit me.", domainContext: "dc", kind: "empirical", confidenceLevel: "low" },
+    })).json();
+  }
+
+  const auditRowsFor = async (app: any, jwt: string, claimId: string) => {
+    const res = await app.inject({ method: "GET", url: "/claim-audit-log?limit=200", headers: auth(jwt) });
+    expect(res.statusCode, res.body).toBe(200);
+    return res.json().items.filter((r: { claimId: string }) => r.claimId === claimId);
+  };
+
+  it("transition with changedByAgentId appends an append-only audit row", async () => {
+    const { app, jwt } = await ctx();
+    const claim = await newClaim(app, jwt);
+    expect(claim.lifecycleStatus).toBe("asserted");
+
+    const patched = await app.inject({
+      method: "PATCH",
+      url: `/claims/${claim.id}`,
+      headers: auth(jwt),
+      payload: { lifecycleStatus: "proven", changedByAgentId: "agent-1", changeReason: "evidence confirmed" },
+    });
+    expect(patched.statusCode, patched.body).toBe(200);
+    expect(patched.json().lifecycleStatus).toBe("proven");
+
+    const rows = await auditRowsFor(app, jwt, claim.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].previousState).toBe("asserted");
+    expect(rows[0].newState).toBe("proven");
+    expect(rows[0].changedByAgentId).toBe("agent-1");
+    expect(rows[0].reason).toBe("evidence confirmed");
+  });
+
+  it("transition WITHOUT changedByAgentId is rejected 422 and nothing is written (atomic)", async () => {
+    const { app, jwt } = await ctx();
+    const claim = await newClaim(app, jwt);
+
+    const patched = await app.inject({
+      method: "PATCH",
+      url: `/claims/${claim.id}`,
+      headers: auth(jwt),
+      payload: { lifecycleStatus: "proven" },
+    });
+    expect(patched.statusCode, patched.body).toBe(422);
+
+    // State unchanged …
+    const got = await app.inject({ method: "GET", url: `/claims/${claim.id}`, headers: auth(jwt) });
+    expect(got.json().lifecycleStatus).toBe("asserted");
+    // … and no audit row written.
+    expect(await auditRowsFor(app, jwt, claim.id)).toHaveLength(0);
+  });
+
+  it("a non-transition PATCH (statement only) writes no audit row", async () => {
+    const { app, jwt } = await ctx();
+    const claim = await newClaim(app, jwt);
+
+    const patched = await app.inject({
+      method: "PATCH",
+      url: `/claims/${claim.id}`,
+      headers: auth(jwt),
+      payload: { statement: "Edited but same lifecycle." },
+    });
+    expect(patched.statusCode, patched.body).toBe(200);
+    expect(await auditRowsFor(app, jwt, claim.id)).toHaveLength(0);
   });
 });
 

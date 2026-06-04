@@ -144,6 +144,67 @@ async function dedupCreateGate(
   };
 }
 
+/**
+ * Apply a PATCH and, for entities with a `lifecycleAudit` config, append a
+ * state-transition row to the audit table — atomically (product-definition
+ * §6.2: "every state transition logged"). A transition (old state ≠ new state)
+ * is rejected unless the request carried an explicit `changedByAgentId`:
+ * provenance is declared, never inferred from the auth principal (Rule 2).
+ *
+ * Returns the updated row, or throws `not_found` (unknown id) / `validation_failed`
+ * (transition without an actor). On any throw inside the transaction nothing is
+ * written — the row update and its audit entry commit or roll back together.
+ */
+async function applyUpdate(
+  entity: EntityDef,
+  id: string,
+  patch: Record<string, unknown>,
+  control: { changedByAgentId?: unknown; changeReason?: unknown },
+): Promise<Record<string, unknown>> {
+  const table = ANY(entity.table);
+  const idCol = table.id;
+  const audit = entity.lifecycleAudit;
+
+  // No audit configured, or the PATCH does not touch the state field → plain update.
+  if (!audit || patch[audit.stateField] === undefined) {
+    const updated = await ANY(db.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
+    if (!updated.length) throw new DomainError("not_found", `${entity.name} not found`);
+    return updated[0];
+  }
+
+  return db.transaction(async (tx) => {
+    const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
+    if (!existing.length) throw new DomainError("not_found", `${entity.name} not found`);
+
+    const previousState = existing[0][audit.stateField] ?? null;
+    const newState = patch[audit.stateField];
+    const transitions = previousState !== newState;
+
+    if (transitions && (control.changedByAgentId == null || control.changedByAgentId === "")) {
+      throw new DomainError(
+        "validation_failed",
+        `changing ${audit.stateField} requires an explicit changedByAgentId (state-transition provenance is not inferred)`,
+      );
+    }
+
+    const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
+
+    if (transitions) {
+      await ANY(tx.insert(audit.auditTable)).values({
+        id: randomUUID(),
+        [audit.refField]: id,
+        previousState,
+        newState,
+        changedByAgentId: control.changedByAgentId,
+        changedAt: new Date(),
+        reason: control.changeReason ?? null,
+        metadata: null,
+      });
+    }
+    return updated[0];
+  });
+}
+
 /** Run the standard write-side preamble; returns idempotency bookkeeping. */
 async function writePreamble(
   req: FastifyRequest,
@@ -264,7 +325,20 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (pre.replay !== undefined) return pre.replay;
 
       const id = (req.params as { id: string }).id;
-      const parsed = entity.update.safeParse(req.body ?? {});
+
+      // Lifecycle-audit control fields (changedByAgentId, changeReason) are not
+      // entity columns; peel them off before schema validation (the update
+      // schema is .strict() and would otherwise reject them).
+      const rawBody = (req.body ?? {}) as Record<string, unknown>;
+      let control: { changedByAgentId?: unknown; changeReason?: unknown } = {};
+      let bodyForParse: unknown = rawBody;
+      if (entity.lifecycleAudit) {
+        const { changedByAgentId, changeReason, ...rest } = rawBody;
+        control = { changedByAgentId, changeReason };
+        bodyForParse = rest;
+      }
+
+      const parsed = entity.update.safeParse(bodyForParse);
       if (!parsed.success) {
         throw new DomainError("validation_failed", parsed.error.message);
       }
@@ -284,9 +358,8 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasUpdatedAt) patch.updatedAt = new Date();
       if (cols.hasVersion) patch.version = sql`${ANY(table).version} + 1`;
 
-      const updated = await ANY(db.update(table)).set(patch).where(eq(idCol, id)).returning();
-      if (!updated.length) throw new DomainError("not_found", `${entity.name} not found`);
-      const payload = serializeRow(updated[0]);
+      const updatedRow = await applyUpdate(entity, id, patch, control);
+      const payload = serializeRow(updatedRow);
       await enqueueEvent(`${entity.name}Updated`, payload, req.tenant?.tenantId ?? null);
       reply.code(200);
       if (pre.idem) {

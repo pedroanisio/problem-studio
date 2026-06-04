@@ -78,6 +78,19 @@ export interface EntityDef {
    * The table MUST carry `canonical_form` / `canonical_hash_value` columns.
    */
   dedup?: { textField: string; scopeField: string };
+  /**
+   * Lifecycle-transition audit (product-definition §6.2). When set, any PATCH
+   * that changes `stateField` to a NEW value appends a row to `auditTable`
+   * (linked via `refField` → the entity id), atomically with the update. The
+   * transition is rejected (422) unless the body carries an explicit
+   * `changedByAgentId`, because provenance is never inferred (CLAUDE.md Rule 2).
+   * An optional `changeReason` is stored on the audit row.
+   */
+  lifecycleAudit?: {
+    stateField: string;
+    auditTable: PgTableWithColumns<any>;
+    refField: string;
+  };
 }
 
 // Helper: build {create, update} from a base shape + optional cross-field rule.
@@ -141,6 +154,7 @@ export const ENTITIES: EntityDef[] = [
     resource: "claims",
     table: claims,
     dedup: { textField: "statement", scopeField: "problemId" },
+    lifecycleAudit: { stateField: "lifecycleStatus", auditTable: claimAuditLog, refField: "claimId" },
     ...schemas(
       {
         problemId: reqText,
