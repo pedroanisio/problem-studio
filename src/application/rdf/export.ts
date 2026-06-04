@@ -211,6 +211,13 @@ async function buildBundle(problemId: string): Promise<RdfBundle | null> {
   } as RdfBundle;
 }
 
+/** Serialize a problem's RDF mirror to Turtle, or null if the problem is absent.
+ *  Shared by the export route and the triple-store sync route. */
+export async function serializeProblem(problemId: string): Promise<string | null> {
+  const bundle = await buildBundle(problemId);
+  return bundle ? toTurtle(bundle) : null;
+}
+
 async function exportProblem(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
   await authenticate(req, ["bearerAuth"]);
   rateLimit(req, reply);

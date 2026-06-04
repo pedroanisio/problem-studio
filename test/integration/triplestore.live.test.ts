@@ -12,8 +12,10 @@
 // (owl:sameAs*) is answerable by SPARQL property paths — no OWL reasoner needed.
 import { describe, it, expect } from "vitest";
 import { loadProblemGraph, sparqlQuery } from "../../src/infrastructure/triplestore.js";
+import { getRouteHarness } from "../_helpers/httpHarness.js";
 
 const live = process.env.FUSEKI_URL ? describe : describe.skip;
+const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
 
 live("Fuseki live round-trip", () => {
   it("loads a problem graph and resolves owl:sameAs* transitively via a property path", async () => {
@@ -37,5 +39,25 @@ live("Fuseki live round-trip", () => {
     );
     const found = res.results.bindings.map((b) => b.e.value);
     expect(found).toContain("https://frame.local/entity/lichtgeschwindigkeit");
+  });
+
+  it("full HTTP round-trip: create → POST /sync → POST /sparql finds the claim", async () => {
+    const { app, signTestJwt } = await getRouteHarness();
+    const jwt = await signTestJwt({ tenant_id: "test-tenant_id", role: "researcher", roles: ["researcher", "admin"] });
+    const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, headers: auth(jwt), payload });
+
+    const p = (await post("/problems", { title: "Relativity", domain: "physics", target: "t" })).json();
+    await post("/claims", { problemId: p.id, agentId: "agent-1", statement: "Light is constant.", domainContext: "physics", kind: "postulate", confidenceLevel: "high", subject: "light", predicate: "velocity" });
+
+    const synced = await post(`/problems/${p.id}/sync`);
+    expect(synced.statusCode, synced.body).toBe(200);
+    expect(synced.json().synced).toBe(true);
+
+    const q = await post("/sparql", {
+      query: `PREFIX ap: <https://example.org/academic-paper/>
+              SELECT ?s WHERE { GRAPH ?g { ?s a ap:Claim ; ap:statement "Light is constant." } }`,
+    });
+    expect(q.statusCode, q.body).toBe(200);
+    expect(q.json().results.bindings.length).toBeGreaterThanOrEqual(1);
   });
 });
