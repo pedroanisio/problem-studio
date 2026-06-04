@@ -121,6 +121,30 @@ Resources (15): `problems`, `agents`, `claims`, `works`, `quotations`,
 (authenticate → rate-limit → tenant → idempotency → Zod validation → RBAC →
 persist). Writes require role `researcher`/`admin`; reads also admit `viewer`.
 
+### Deduplication (PALS Phase 0 — hash-only)
+
+`POST /claims` and `POST /facts` run a deduplication gate before persisting
+([src/domain/dedup.ts](./src/domain/dedup.ts), wired in
+[src/application/crud/factory.ts](./src/application/crud/factory.ts)):
+
+1. The `statement` is **canonicalized** — Unicode NFKC, lowercased, whitespace
+   collapsed, trailing sentence punctuation stripped — and **SHA-256 hashed**.
+2. If a row with the same hash already exists **within the same problem**, the
+   create is rejected with **`409 duplicate_resource`** whose `detail` names the
+   existing row. Otherwise the row is stamped with `canonicalForm`,
+   `canonicalHashValue`, `deduplicationConfidence`, `deduplicatedAt`.
+3. Every decision (accept or reject) is logged to the `deduplication_results`
+   audit table (product-definition §7.1). A `PATCH` that edits `statement`
+   re-canonicalizes the hash.
+
+This is **hash-only**: it catches verbatim and whitespace/case/punctuation
+restatements, **not** semantic equivalence. OWL/SHACL semantic matching, the
+`entity_equivalences`/`property_equivalences` tables, the RDF triple store, and
+SPARQL are later roadmap phases and are deliberately **not** present — adding
+them as stubs would violate PALS's LAW. See
+[docs/product-definition-pals.md](./docs/product-definition-pals.md) §10 and the
+roadmap (§8) for the phase boundary.
+
 ### Kept-alongside (spec workflow — persist via the repo layer)
 
 - Studio/session: `POST /studios`, `POST /studios/{id}/sessions`

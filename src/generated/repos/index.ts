@@ -40,17 +40,12 @@ export type SessionRow = InferSelectModel<typeof sessions>;
 export type FactRow = InferSelectModel<typeof facts>;
 export type SourceRow = InferSelectModel<typeof sources>;
 
-// ---- Problem ---------------------------------------------------------------
-
-export async function insertProblem(row: InferInsertModel<typeof problems>): Promise<ProblemRow> {
-  await db.insert(problems).values(row);
-  return row as ProblemRow;
-}
-
-export async function getProblemById(id: string): Promise<ProblemRow | null> {
-  const rows = await db.select().from(problems).where(eq(problems.id, id)).limit(1);
-  return rows[0] ?? null;
-}
+// NOTE: Problem/Claim/Fact create+get+update moved to the uniform CRUD layer
+// (src/application/crud) in the new_model reconciliation. Their former repo
+// functions (insertProblem/getProblemById, insertClaim/getClaimById/updateClaim,
+// insertFact/getFactById) were removed as dead code. The list-by-problem
+// queries below are kept — they back the nested GET /problems/:id/{claims,facts}
+// endpoints that remain on the repo layer.
 
 // ---- Studio ----------------------------------------------------------------
 
@@ -80,17 +75,7 @@ export async function listStudiosByProblem(problemId: string, limit = 100): Prom
     .limit(limit);
 }
 
-// ---- Claim -----------------------------------------------------------------
-
-export async function insertClaim(row: InferInsertModel<typeof claims>): Promise<ClaimRow> {
-  await db.insert(claims).values(row);
-  return row as ClaimRow;
-}
-
-export async function getClaimById(id: string): Promise<ClaimRow | null> {
-  const rows = await db.select().from(claims).where(eq(claims.id, id)).limit(1);
-  return rows[0] ?? null;
-}
+// ---- Claim (nested list only; create/get/update live in the CRUD layer) ----
 
 export async function listClaimsByProblem(problemId: string, limit = 200): Promise<ClaimRow[]> {
   return db
@@ -99,23 +84,6 @@ export async function listClaimsByProblem(problemId: string, limit = 200): Promi
     .where(eq(claims.problemId, problemId))
     .orderBy(desc(claims.createdAt))
     .limit(limit);
-}
-
-/**
- * Optimistic-concurrency update: applies `patch` only if the row's current
- * `version` still equals `expectVersion`. Returns the updated row, or `null`
- * if the guard did not match (a concurrent writer changed the row) — the caller
- * maps `null` to a version_conflict. `patch.version` must be `expectVersion + 1`.
- */
-export async function updateClaim(
-  id: string,
-  expectVersion: number,
-  patch: Partial<InferInsertModel<typeof claims>>,
-): Promise<ClaimRow | null> {
-  await db.update(claims).set(patch).where(and(eq(claims.id, id), eq(claims.version, expectVersion)));
-  const row = await getClaimById(id);
-  if (!row || row.version !== expectVersion + 1) return null;
-  return row;
 }
 
 // ---- Question --------------------------------------------------------------
@@ -142,17 +110,7 @@ export async function updateQuestion(
   return row;
 }
 
-// ---- Fact (spec extension) -------------------------------------------------
-
-export async function insertFact(row: InferInsertModel<typeof facts>): Promise<FactRow> {
-  await db.insert(facts).values(row);
-  return row as FactRow;
-}
-
-export async function getFactById(id: string): Promise<FactRow | null> {
-  const rows = await db.select().from(facts).where(eq(facts.id, id)).limit(1);
-  return rows[0] ?? null;
-}
+// ---- Fact (nested list only; create/get live in the CRUD layer) ------------
 
 export async function listFactsByProblem(problemId: string, limit = 200): Promise<FactRow[]> {
   return db.select().from(facts).where(eq(facts.problemId, problemId)).orderBy(desc(facts.createdAt)).limit(limit);

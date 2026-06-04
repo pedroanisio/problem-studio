@@ -123,7 +123,8 @@ Wire into `src/generated/piiRegistry.ts` before agents are persisted in producti
    log) is available as follow-up if transition guards are wanted back.
 2. **Tests — RESOLVED.** The stale lifecycle/transition route+unit tests were
    deleted, and the integration tests rewritten to new_model shapes. The full
-   suite is green (`npx vitest run` → 244 passing) and `tsc` is clean.
+   suite is green (`npx vitest run` → 264 passing), `tsc` is clean, and the
+   coverage gate passes.
 3. **`types.ts` still describes the old Problem/Claim/Fact shapes** — now consumed
    only by the kept-alongside workflow handlers' sibling schemas. The CRUD layer
    uses its own Zod (`entities.ts`). Updating those shapes is follow-up work.
@@ -157,6 +158,38 @@ retry and per-attempt delivery records; CRUD writes emit
 `<Entity>Created/Updated/Deleted`; boot seeds subscriptions and starts the relay.
 Verified end-to-end in [test/routes/eventRelay.test.ts](../test/routes/eventRelay.test.ts).
 
+### PALS Phase 0 deduplication (hash-only) — NEW
+
+Implements the Phase 0 item of [product-definition-pals-backend.md](./product-definition-pals-backend.md)
+(§2.1, §6.1, §7). Scope is deliberately **hash-only** — no OWL/SHACL/RDF/SPARQL,
+no NLP triple extraction (those are Phase 1+ and are absent, not stubbed).
+
+- **Schema:** `claims` and `facts` gain `canonical_form`, `canonical_hash_value`,
+  `deduplication_confidence`, `deduplicated_at` (all server-computed) + a partial
+  unique index on `(problem_id, canonical_hash_value)`. New `deduplication_results`
+  audit table + `dedup_match_type` enum (`no_match` | `exact_hash`).
+- **Logic:** [src/domain/dedup.ts](../src/domain/dedup.ts) — pure, deterministic
+  `canonicalize` (NFKC → lowercase → whitespace-collapse → strip trailing `.!?`)
+  and SHA-256 `semanticHash`. Zero model calls; fully unit-tested.
+- **Gate:** the CRUD factory ([factory.ts](../src/application/crud/factory.ts))
+  computes the key on create, rejects an exact match within the same problem with
+  `409 duplicate_resource` (new error class in [errors.ts](../src/generated/errors.ts))
+  naming the existing row, writes a `deduplication_results` row on every
+  accept/reject, and re-canonicalizes on a `PATCH` that edits the statement.
+- **Tests:** [test/unit/dedup.test.ts](../test/unit/dedup.test.ts),
+  [test/routes/dedup.roundtrip.test.ts](../test/routes/dedup.roundtrip.test.ts),
+  [test/routes/crud.lifecycle.test.ts](../test/routes/crud.lifecycle.test.ts).
+
+### Dead-code removal & coverage
+
+The repo functions for problems/claims/facts create/get/update
+(`insertProblem`/`getProblemById`/`insertClaim`/`getClaimById`/`updateClaim`/
+`insertFact`/`getFactById`) were deleted — superseded by the CRUD layer and
+unreferenced. The declarative Drizzle schema (`db/schema.ts`) is excluded from
+coverage (its `index()`/`check()` callbacks run only at migration-generation
+time; counting them as untested functions is meaningless). The 90/90/90 + 80%
+gate passes (~97 / 83 / 99 / 97).
+
 ## Tests
 
 - [test/crud/entities.zod.test.ts](../test/crud/entities.zod.test.ts) — validation
@@ -165,4 +198,5 @@ Verified end-to-end in [test/routes/eventRelay.test.ts](../test/routes/eventRela
 - [test/crud/registration.test.ts](../test/crud/registration.test.ts) — asserts all
   5 verbs × 15 entities are routed, RBAC-gated, and present in the OpenAPI document.
 
-Run: `npm install && npm test` (deps required; not yet executed in this environment).
+Run: `npm install && npm test` (264 passing) and `npm run test:coverage`
+(90/90/90 + 80% branches gate passes).

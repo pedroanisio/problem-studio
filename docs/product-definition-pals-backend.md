@@ -672,16 +672,25 @@ Backend slices of the product roadmap. Frontend milestones are tracked in the
 frontend document.
 
 ### Phase 0 (MVP)
-- [ ] Claim filing with basic dedup (hash-only)
-- [ ] Evidence + citation linking
-- [ ] PostgreSQL backend
+- [x] Claim filing with basic dedup (hash-only) — `src/domain/dedup.ts`
+      (canonicalize + SHA-256) gated in `src/application/crud/factory.ts`;
+      exact canonical-hash match within a problem → `409 duplicate_resource`.
+      Applies to both `POST /claims` and `POST /facts`.
+- [x] Evidence + citation linking — `evidence` and `citations` CRUD resources
+      with real Drizzle persistence (`src/application/crud`).
+- [x] PostgreSQL backend — `src/generated/db/schema.ts` is the source of truth;
+      migration baseline regenerated under `drizzle/`.
+- [x] Deduplication audit trail — `deduplication_results` table (§6.1); every
+      accept (`no_match`) and reject (`exact_hash`) is logged. *Brought forward
+      from Phase 1 because the hash-only gate already needs it.*
 
 ### Phase 1 (Semantic Validation)
 - [ ] SHACL validation integrated
 - [ ] OWL ontology bootstrap (per problem domain)
-- [ ] Entity/property equivalence tables
+- [ ] Entity/property equivalence tables (`entity_equivalences`,
+      `property_equivalences`) — **not yet created** (no stub tables)
 - [ ] RDF triple store (read-only mirror)
-- [ ] Deduplication audit trail
+- [x] Deduplication audit trail — done in Phase 0 (see above)
 
 ### Phase 2 (Reasoning Engine)
 - [ ] OWL reasoner integration (Hermit/Pellet)

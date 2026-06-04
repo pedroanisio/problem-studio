@@ -17,6 +17,13 @@ export default defineConfig({
         // by deployment, not unit tests. buildApp() (its testable core) is
         // covered via the HTTP harness.
         "src/generated/server.ts",
+        // Declarative Drizzle schema: pgTable/pgEnum definitions plus index() and
+        // check() callbacks that the ORM only invokes during migration
+        // generation, never at runtime. v8 counts each callback as an uncovered
+        // function, which is meaningless for a data-definition file (it has no
+        // testable logic). Its correctness is enforced by drizzle-kit + the
+        // round-trip route tests, not by unit coverage.
+        "src/generated/db/schema.ts",
       ],
       thresholds: {
         // Statements / lines / functions hold the operator-mandated 90% floor
