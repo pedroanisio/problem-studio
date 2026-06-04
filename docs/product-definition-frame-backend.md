@@ -734,12 +734,22 @@ container (`FUSEKI_URL`-gated integration tests in `test/integration/`).
       property paths. A full OWL *reasoner* (subclass/range inference) remains
       Phase 2.
 
-### Phase 2 (Reasoning Engine)
-- [ ] OWL reasoner integration (Hermit/Pellet) — for inference beyond the
-      equivalence closure already covered by SPARQL property paths
-- [ ] Automated canonical-triple extraction (NLP/LLM) — advisory-only; must not
-      gate a write (PALS's LAW)
-- [ ] Inferences propagated to SQL
+### Phase 2 (Reasoning Engine) — **SHIPPED**
+- [x] OWL reasoner integration — `src/infrastructure/owl-reasoner.ts` provides
+      a config-gated external reasoner hook (`OWL_REASONER_URL`) for HermiT/Pellet
+      wrappers, with a deterministic local OWL fragment for transitive
+      entity/property subsumption, mutual-subsumption equivalence, and
+      domain/range propagation. Outputs are stored as `reasoning_inferences`.
+- [x] Automated canonical-triple extraction — `POST
+      /problems/:id/reasoning/extract` writes advisory
+      `canonical_triple_candidates`; deployments can set
+      `CANONICAL_EXTRACTOR_URL` for an NLP/LLM extractor, otherwise the backend
+      uses `deterministic_pattern_v1`. Extraction never gates a write.
+- [x] Inferences propagated to SQL — `POST
+      /canonical-triple-candidates/:id/resolve` materializes accepted claim/fact
+      triples; `POST /reasoning-inferences/:id/resolve` materializes accepted
+      equivalences into `entity_equivalences` / `property_equivalences` and
+      accepted subsumption/domain/range inferences into `ontology_axioms`.
 
 ### Phase 3 (Hypothesis Lifecycle)
 - [ ] Generativeness scoring engine
@@ -913,11 +923,12 @@ Verified by ingesting the real
 [test/application/papers/fixture.roundtrip.test.ts](../test/application/papers/fixture.roundtrip.test.ts),
 which also asserts the round trip `ingest → compose → re-validate`.
 
-> **What is NOT built (Phase 1+):** turning *raw prose / a PDF* into the structured
-> academic-paper shape. That extraction is LLM-assisted and needs its own
-> verification layer (PALS's Law); until it exists, the read path consumes structured
-> input only. The HTTP transport (`GET /problems/:id/paper`, `POST /problems/:id/import`)
-> is a thin wrapper over these transforms and is the immediate next step.
+> **Phase 2 boundary:** turning raw prose into reviewed canonical-triple candidates
+> is now built through `POST /problems/:id/reasoning/extract`, with an optional
+> `CANONICAL_EXTRACTOR_URL` NLP/LLM hook and deterministic fallback. Turning a raw
+> PDF file directly into a full structured academic-paper document remains out of
+> scope for this backend slice; PDF parsing should feed extracted text into the
+> advisory candidate path, then require review before materialization.
 
 ## 10. Non-Goals (explicitly out of scope)
 

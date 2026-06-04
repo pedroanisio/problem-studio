@@ -32,6 +32,7 @@ import { registerPaperRoutes } from "../application/papers/routes.js";
 import { registerRdfExportRoutes } from "../application/rdf/export.js";
 import { registerTripleStoreRoutes } from "../application/rdf/triplestore-routes.js";
 import { registerShaclRoutes } from "../application/rdf/shacl.js";
+import { registerReasoningRoutes } from "../application/reasoning/routes.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -138,6 +139,9 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerTripleStoreRoutes(app);
   // FRAME Phase 1 SHACL validation: GET /problems/:id/validate.
   registerShaclRoutes(app);
+  // FRAME Phase 2 reasoning engine: advisory extraction, OWL-style inference,
+  // and explicit SQL materialization after review.
+  registerReasoningRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the

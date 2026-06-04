@@ -51,6 +51,8 @@ module and its migration were removed).
 - **Kept alongside (spec, unchanged):** `studios`, `sessions`, `problem_fragments`,
   `questions`, `sources`.
 - **Preserved infrastructure:** `idempotency_keys`.
+- **Added Phase 2 reasoning tables:** `ontology_axioms`,
+  `canonical_triple_candidates`, and `reasoning_inferences`.
 - New tables use DB-level integrity (FK + CHECK + pgEnum); kept-spec tables retain
   their app-level integrity to avoid breaking live endpoints. Naming: camelCase
   Drizzle property → snake_case DB column (wire/Zod stay camelCase).
@@ -179,6 +181,24 @@ no NLP triple extraction (those are Phase 1+ and are absent, not stubbed).
 - **Tests:** [test/unit/dedup.test.ts](../test/unit/dedup.test.ts),
   [test/routes/dedup.roundtrip.test.ts](../test/routes/dedup.roundtrip.test.ts),
   [test/routes/crud.lifecycle.test.ts](../test/routes/crud.lifecycle.test.ts).
+
+### FRAME Phase 2 reasoning engine — NEW
+
+Phase 2 adds advisory reasoning surfaces without making automated output
+authoritative:
+
+- **Canonical-triple extraction:** `POST /problems/:id/reasoning/extract` writes
+  `canonical_triple_candidates`. `CANONICAL_EXTRACTOR_URL` can point to an
+  NLP/LLM extractor; otherwise `deterministic_pattern_v1` is used. Candidates
+  stay pending until `POST /canonical-triple-candidates/:id/resolve`.
+- **OWL-style inference:** `POST /problems/:id/reasoning/infer` reads
+  `ontology_axioms` and curated equivalence tables, runs either an external
+  `OWL_REASONER_URL` service or the local deterministic OWL fragment, and writes
+  pending `reasoning_inferences`.
+- **SQL propagation:** accepted triple candidates update `claims`/`facts`.
+  Accepted equivalence inferences materialize into `entity_equivalences` /
+  `property_equivalences`; accepted subsumption/domain/range inferences
+  materialize into `ontology_axioms`. Rejected outputs remain auditable.
 
 ### Dead-code removal & coverage
 

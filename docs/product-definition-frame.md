@@ -120,13 +120,15 @@ gap is stated plainly rather than implied (PALS's Law — no unverifiable surfac
 
 - **Shipped (Phase 0):** structured claims/facts with explicit lifecycle and
   provenance, an evidence chain, and **hash-only deduplication** — exact
-  canonical-hash matching within a problem, with an audit trail. This catches
-  verbatim and whitespace/case/punctuation restatements.
-- **Target (Phase 1+), not yet built:** *semantic* deduplication via SHACL + OWL
-  reasoning over an RDF mirror, SPARQL querying, and LLM-assisted canonical-triple
-  extraction. Until then, "semantically equivalent" in the North Star above is
-  the destination, not current behavior — the engine resolves exact restatements,
-  not yet paraphrases.
+  canonical-hash matching within a problem, with an audit trail.
+- **Shipped (Phase 1):** curated semantic deduplication, RDF/Turtle export,
+  Fuseki-backed SPARQL, and SHACL validation. Semantic matches are review-only
+  signals, not write gates.
+- **Shipped (Phase 2):** advisory canonical-triple extraction and OWL-style
+  reasoning. External NLP/LLM extractors (`CANONICAL_EXTRACTOR_URL`) and external
+  OWL reasoners (`OWL_REASONER_URL`) can be plugged in, but their outputs are
+  persisted as candidates/inferences and require explicit acceptance before they
+  mutate claims, facts, equivalences, or ontology axioms.
 
 The authoritative phase-by-phase status lives in the
 [backend roadmap](./product-definition-frame-backend.md#7-backend-roadmap).

@@ -90,6 +90,7 @@ Event relay (no stubs):
 | `src/generated/middleware/*` | Auth, tenancy, idempotency, concurrency, observability |
 | `src/generated/outbox.ts` | Logger-only stub under `mvp` / `production`, DB-backed outbox under `event_driven` |
 | `src/application/crud/*` | Uniform CRUD surface for the `new_model.sql` domain — Zod schemas (`entities.ts`), real-persistence handlers (`factory.ts`), route/RBAC/OpenAPI registration (`register.ts`) |
+| `src/application/reasoning/routes.ts` | FRAME Phase 2 reasoning API: advisory canonical-triple extraction, OWL-style inference, and reviewed SQL propagation |
 | `src/domain`, `src/infrastructure` | Reserved extension zones for additional code |
 | `docs/new-model-reconciliation.md` | Source of truth, reconciliation decisions, migrations, PII, known limitations |
 
@@ -114,10 +115,12 @@ POST   /{resource}          GET  /{resource}        (list; ?limit&offset)
 GET    /{resource}/{id}      PATCH /{resource}/{id}   DELETE /{resource}/{id}
 ```
 
-Resources (15): `problems`, `agents`, `claims`, `works`, `quotations`,
+Resources (20): `problems`, `agents`, `claims`, `works`, `quotations`,
 `evidence`, `citations`, `verifications`, `findings`, `facts`,
 `claim-resolutions`, `fact-relationships`, `disputes`, `claim-corrections`,
-`claim-audit-log`. Each operation runs the production middleware chain
+`claim-audit-log`, `entity-equivalences`, `property-equivalences`,
+`ontology-axioms`, `canonical-triple-candidates`, `reasoning-inferences`.
+Each operation runs the production middleware chain
 (authenticate → rate-limit → tenant → idempotency → Zod validation → RBAC →
 persist). Writes require role `researcher`/`admin`; reads also admit `viewer`.
 
@@ -137,13 +140,30 @@ persist). Writes require role `researcher`/`admin`; reads also admit `viewer`.
    audit table (product-definition §7.1). A `PATCH` that edits `statement`
    re-canonicalizes the hash.
 
-This is **hash-only**: it catches verbatim and whitespace/case/punctuation
-restatements, **not** semantic equivalence. OWL/SHACL semantic matching, the
-`entity_equivalences`/`property_equivalences` tables, the RDF triple store, and
-SPARQL are later roadmap phases and are deliberately **not** present — adding
-them as stubs would violate PALS's LAW. See
-[docs/product-definition-frame.md](./docs/product-definition-frame.md) §10 and the
-roadmap (§8) for the phase boundary.
+This exact gate is **hash-only**: it catches verbatim and whitespace/case/
+punctuation restatements. Semantic work is layered after it: curated
+entity/property equivalences raise review-only duplicate signals, the RDF/SPARQL
+surface is available through the Phase 1 routes, and Phase 2 extraction/inference
+outputs are stored as advisory candidates until explicitly accepted.
+
+### Reasoning Engine (FRAME Phase 2 — advisory)
+
+- `POST /problems/{problemId}/reasoning/extract` creates
+  `canonical_triple_candidates` from raw text. Set `CANONICAL_EXTRACTOR_URL` to
+  use an external NLP/LLM extractor; otherwise the backend uses the deterministic
+  pattern extractor. No extractor output directly mutates claims/facts.
+- `POST /canonical-triple-candidates/{id}/resolve` accepts or rejects a candidate.
+  Accepted candidates targeting `claims` or `facts` materialize
+  `subject`/`predicate`/`object` onto the source row.
+- `POST /problems/{problemId}/reasoning/infer` runs OWL-style inference over
+  `ontology_axioms` plus curated equivalences and writes `reasoning_inferences`.
+  Set `OWL_REASONER_URL` to use an external HermiT/Pellet wrapper; otherwise the
+  local deterministic fragment handles transitive subsumption, mutual-subsumption
+  equivalence, and domain/range propagation.
+- `POST /reasoning-inferences/{id}/resolve` accepts or rejects an inference.
+  Accepted equivalences materialize into `entity_equivalences` /
+  `property_equivalences`; accepted subsumption/domain/range inferences
+  materialize into `ontology_axioms`.
 
 ### Kept-alongside (spec workflow — persist via the repo layer)
 

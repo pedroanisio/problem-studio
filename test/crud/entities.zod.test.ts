@@ -11,8 +11,8 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 17 new_model entities with create + update schemas", () => {
-    expect(ENTITIES).toHaveLength(17);
+  it("registers all 20 new_model/FRAME entities with create + update schemas", () => {
+    expect(ENTITIES).toHaveLength(20);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
       expect(e.update, e.name).toBeDefined();
@@ -154,5 +154,61 @@ describe("update schemas are partial", () => {
   it("Claim update does not require the confidence invariant", () => {
     const { update } = entity("Claim");
     expect(update.safeParse({ statement: "tweaked" }).success).toBe(true);
+  });
+});
+
+describe("Phase 2 reasoning schemas", () => {
+  it("accepts ontology axioms with bounded confidence", () => {
+    const { create } = entity("OntologyAxiom");
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        axiomType: "entity_subsumption",
+        subject: "Mercury",
+        predicate: "subclass_of",
+        object: "Planet",
+        confidence: 0.8,
+        assertedByAgentId: "agent-1",
+      }).success,
+    ).toBe(true);
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        axiomType: "entity_subsumption",
+        subject: "Mercury",
+        predicate: "subclass_of",
+        object: "Planet",
+        confidence: 1.5,
+        assertedByAgentId: "agent-1",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("keeps extraction and inference review status closed", () => {
+    const candidate = entity("CanonicalTripleCandidate").create.safeParse({
+      problemId: "p1",
+      sourceTable: "claims",
+      statement: "Mercury is a planet.",
+      subject: "Mercury",
+      predicate: "is_a",
+      object: "planet",
+      confidence: 0.72,
+      extractionMethod: "deterministic_pattern_v1",
+      status: "pending",
+    });
+    expect(candidate.success).toBe(true);
+
+    const inference = entity("ReasoningInference").create.safeParse({
+      problemId: "p1",
+      inferenceType: "entity_subsumption",
+      subject: "Mercury",
+      predicate: "subclass_of",
+      object: "Body",
+      confidence: 0.8,
+      reasoner: "local_owl_fragment_v1",
+      explanation: "transitive subsumption",
+      status: "auto_applied",
+    });
+    expect(inference.success).toBe(false);
   });
 });

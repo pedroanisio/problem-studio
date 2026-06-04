@@ -181,6 +181,25 @@ export const dedupMatchType = pgEnum("dedup_match_type", [
 /** Outcome of a human review of an entity_equivalence verdict (FRAME Phase 1a):
  *  `merged` supersedes the source by the target; `kept_distinct` clears the flag. */
 export const dedupReviewOutcome = pgEnum("dedup_review_outcome", ["merged", "kept_distinct"]);
+export const reviewStatus = pgEnum("review_status", ["pending", "accepted", "rejected"]);
+export const ontologyAxiomType = pgEnum("ontology_axiom_type", [
+  "entity_equivalence",
+  "property_equivalence",
+  "entity_subsumption",
+  "property_subsumption",
+  "domain",
+  "range",
+  "disjoint_with",
+]);
+export const reasoningInferenceType = pgEnum("reasoning_inference_type", [
+  "entity_equivalence",
+  "property_equivalence",
+  "entity_subsumption",
+  "property_subsumption",
+  "domain",
+  "range",
+  "shacl_violation",
+]);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CORE DOMAIN — new_model.sql (canonical). RESHAPED from the spec.
@@ -800,6 +819,121 @@ export const propertyEquivalences = pgTable(
     confidenceRange: check(
       "property_equiv_confidence_range",
       sql`${t.confidence} IS NULL OR (${t.confidence} >= 0 AND ${t.confidence} <= 1)`,
+    ),
+  }),
+);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FRAME PHASE 2 — reasoning engine artifacts. These tables make automated
+// extraction and OWL-style inference advisory and auditable: model/reasoner
+// output is stored as pending candidates first, then explicitly accepted or
+// rejected before it can mutate claims/facts or curated equivalence tables.
+// ═══════════════════════════════════════════════════════════════════════════
+export const ontologyAxioms = pgTable(
+  "ontology_axioms",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    axiomType: ontologyAxiomType("axiom_type").notNull(),
+    subject: text("subject").notNull(),
+    predicate: text("predicate").notNull(),
+    object: text("object").notNull(),
+    confidence: numeric("confidence", { precision: 3, scale: 2 }),
+    rationale: text("rationale"),
+    assertedByAgentId: text("asserted_by_agent_id")
+      .notNull()
+      .references(() => agents.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("ontology_axioms_problem_idx").on(t.problemId),
+    byType: index("ontology_axioms_type_idx").on(t.problemId, t.axiomType),
+    bySubject: index("ontology_axioms_subject_idx").on(t.problemId, t.subject),
+    uniqAxiom: uniqueIndex("ontology_axioms_uniq").on(t.problemId, t.axiomType, t.subject, t.predicate, t.object),
+    confidenceRange: check(
+      "ontology_axioms_confidence_range",
+      sql`${t.confidence} IS NULL OR (${t.confidence} >= 0 AND ${t.confidence} <= 1)`,
+    ),
+  }),
+);
+
+export const canonicalTripleCandidates = pgTable(
+  "canonical_triple_candidates",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    sourceTable: text("source_table").notNull(), // "claims" | "facts" | "papers" | ...
+    sourceId: text("source_id"),
+    statement: text("statement").notNull(),
+    subject: text("subject").notNull(),
+    predicate: text("predicate").notNull(),
+    object: text("object"),
+    confidence: numeric("confidence", { precision: 3, scale: 2 }).notNull(),
+    extractionMethod: text("extraction_method").notNull(),
+    rationale: text("rationale"),
+    sourceSpan: text("source_span"),
+    status: reviewStatus("status").notNull().default("pending"),
+    reviewedByAgentId: text("reviewed_by_agent_id").references(() => agents.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewNote: text("review_note"),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("canonical_triple_candidates_problem_idx").on(t.problemId),
+    bySource: index("canonical_triple_candidates_source_idx").on(t.sourceTable, t.sourceId),
+    byStatus: index("canonical_triple_candidates_status_idx").on(t.problemId, t.status),
+    confidenceRange: check(
+      "canonical_triple_candidates_confidence_range",
+      sql`${t.confidence} >= 0 AND ${t.confidence} <= 1`,
+    ),
+  }),
+);
+
+export const reasoningInferences = pgTable(
+  "reasoning_inferences",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    inferenceType: reasoningInferenceType("inference_type").notNull(),
+    subject: text("subject").notNull(),
+    predicate: text("predicate").notNull(),
+    object: text("object").notNull(),
+    confidence: numeric("confidence", { precision: 3, scale: 2 }).notNull(),
+    reasoner: text("reasoner").notNull(),
+    explanation: text("explanation").notNull(),
+    supportingAxiomIds: text("supporting_axiom_ids").array(),
+    status: reviewStatus("status").notNull().default("pending"),
+    propagatedToTable: text("propagated_to_table"),
+    propagatedToId: text("propagated_to_id"),
+    reviewedByAgentId: text("reviewed_by_agent_id").references(() => agents.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewNote: text("review_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("reasoning_inferences_problem_idx").on(t.problemId),
+    byType: index("reasoning_inferences_type_idx").on(t.problemId, t.inferenceType),
+    byStatus: index("reasoning_inferences_status_idx").on(t.problemId, t.status),
+    uniqInference: uniqueIndex("reasoning_inferences_uniq").on(
+      t.problemId,
+      t.inferenceType,
+      t.subject,
+      t.predicate,
+      t.object,
+    ),
+    confidenceRange: check(
+      "reasoning_inferences_confidence_range",
+      sql`${t.confidence} >= 0 AND ${t.confidence} <= 1`,
     ),
   }),
 );
