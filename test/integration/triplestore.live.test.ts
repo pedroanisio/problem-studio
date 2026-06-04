@@ -10,10 +10,12 @@
 // It proves the two things the SQL-native design relies on: (1) the RDF mirror
 // loads via the Graph Store Protocol, and (2) transitive equivalence closure
 // (owl:sameAs*) is answerable by SPARQL property paths — no OWL reasoner needed.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { loadProblemGraph, sparqlQuery } from "../../src/infrastructure/triplestore.js";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
+beforeEach(() => __resetRateLimit());
 const live = process.env.FUSEKI_URL ? describe : describe.skip;
 const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
 
@@ -59,5 +61,27 @@ live("Fuseki live round-trip", () => {
     });
     expect(q.statusCode, q.body).toBe(200);
     expect(q.json().results.bindings.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("SHACL validate: a complete-triple claim conforms; a half-triple claim violates", async () => {
+    const { app, signTestJwt } = await getRouteHarness();
+    const jwt = await signTestJwt({ tenant_id: "test-tenant_id", role: "researcher", roles: ["researcher", "admin"] });
+    const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, headers: auth(jwt), payload });
+    const get = (url: string) => app.inject({ method: "GET", url, headers: auth(jwt) });
+
+    // clean problem: a claim with a full subject·predicate triple → conforms
+    const p1 = (await post("/problems", { title: "Clean", domain: "d", target: "t" })).json();
+    await post("/claims", { problemId: p1.id, agentId: "a1", statement: "Full triple.", domainContext: "d", kind: "empirical", confidenceLevel: "low", subject: "s", predicate: "p" });
+    const v1 = await get(`/problems/${p1.id}/validate`);
+    expect(v1.statusCode, v1.body).toBe(200);
+    expect(v1.json().conforms).toBe(true);
+
+    // half-triple: subject but no predicate → ClaimAboutRequiresProperty violation
+    const p2 = (await post("/problems", { title: "Half", domain: "d", target: "t" })).json();
+    await post("/claims", { problemId: p2.id, agentId: "a1", statement: "Half triple.", domainContext: "d", kind: "empirical", confidenceLevel: "low", subject: "s" });
+    const v2 = await get(`/problems/${p2.id}/validate`);
+    expect(v2.statusCode, v2.body).toBe(200);
+    expect(v2.json().conforms).toBe(false);
+    expect(v2.json().violations.map((x: { shape: string }) => x.shape)).toContain("ClaimAboutRequiresProperty");
   });
 });
