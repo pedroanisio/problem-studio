@@ -1,0 +1,280 @@
+{
+  "project": "Problem Studio Backend Specification",
+  "spec_version": "1.0.0",
+  "spec_hash": "f89cdcb35e7488c2",
+  "generator_version": "0.0.0",
+  "profile": "production",
+  "stack": "typescript-fastify-drizzle-postgres-jwt-rbac-idempotency",
+  "capabilities": {
+    "auth": true,
+    "rbac": true,
+    "idempotency": true,
+    "occ": true,
+    "rate_limit": true,
+    "outbox": "stub (logger-only)",
+    "kafka_publisher": false,
+    "subscription_consumer": false,
+    "webhook_dispatcher": "stub"
+  },
+  "generated_at": "2026-06-04T00:01:10.353Z",
+  "files_generated": 86,
+  "tests_generated": 73,
+  "blocking_validation_errors": 0,
+  "warnings": 1,
+  "warnings_detail": [
+    {
+      "code": "capability.outbox_stub",
+      "message": "Profile 'production' emits a logger-only outbox stub: enqueueEvent() writes a structured log line and does not persist events. Choose profile=event_driven for a transactional events_outbox table with a Kafka publisher.",
+      "detail": {
+        "profile": "production",
+        "outbox": "stub (logger-only)"
+      }
+    }
+  ],
+  "pii_summary": {
+    "total_field_count": 0,
+    "entities": {},
+    "commands": {},
+    "queries": {},
+    "events": {}
+  },
+  "runtime_config": {
+    "idempotency_ttl_s": 86400,
+    "rate_limit_rps": 20
+  },
+  "ir_version": "1.1.0",
+  "bytes": 280745,
+  "trace": [
+    {
+      "spec_path": "/spec_meta",
+      "spec_label": "spec_meta",
+      "files": [
+        "package.json",
+        "README.md"
+      ]
+    },
+    {
+      "spec_path": "/non_functional/configuration/env_vars",
+      "spec_label": "non_functional.configuration.env_vars",
+      "files": [
+        ".env.example"
+      ]
+    },
+    {
+      "spec_path": "/data_model",
+      "spec_label": "data_model + operations",
+      "files": [
+        "src/generated/types.ts"
+      ]
+    },
+    {
+      "spec_path": "/interface/error_taxonomy",
+      "spec_label": "interface.error_taxonomy",
+      "files": [
+        "src/generated/errors.ts"
+      ]
+    },
+    {
+      "spec_path": "/cross_cutting/tenancy_enforcement",
+      "spec_label": "cross_cutting.tenancy_enforcement",
+      "files": [
+        "src/generated/middleware/tenant.ts"
+      ]
+    },
+    {
+      "spec_path": "/interface/auth_schemes",
+      "spec_label": "interface.auth_schemes",
+      "files": [
+        "src/generated/middleware/auth.ts"
+      ]
+    },
+    {
+      "spec_path": "/cross_cutting/authorization",
+      "spec_label": "cross_cutting.authorization",
+      "files": [
+        "src/generated/middleware/rbac.ts"
+      ]
+    },
+    {
+      "spec_path": "/non_functional/runtime",
+      "spec_label": "non_functional.runtime",
+      "files": [
+        "src/generated/middleware/rateLimit.ts"
+      ]
+    },
+    {
+      "spec_path": "/data_model/classifications",
+      "spec_label": "data_model.classifications",
+      "files": [
+        "src/generated/piiRegistry.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/webhooks",
+      "spec_label": "operations.webhooks",
+      "files": [
+        "src/generated/webhooks/signer.ts",
+        "src/generated/webhooks/seed.ts",
+        "src/generated/webhooks/worker.ts"
+      ]
+    },
+    {
+      "spec_path": "/non_functional/configuration",
+      "spec_label": "non_functional.configuration",
+      "files": [
+        "src/generated/config.ts"
+      ]
+    },
+    {
+      "spec_path": "/data_model/entities",
+      "spec_label": "data_model.entities",
+      "files": [
+        "src/generated/db/schema.ts"
+      ]
+    },
+    {
+      "spec_path": "/interface/operation_bindings",
+      "spec_label": "interface.operation_bindings",
+      "files": [
+        "src/generated/openapi.ts",
+        "src/generated/router.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/CreateProblem",
+      "spec_label": "operations.commands.CreateProblem",
+      "files": [
+        "src/generated/handlers/commands/CreateProblem.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/CreateStudio",
+      "spec_label": "operations.commands.CreateStudio",
+      "files": [
+        "src/generated/handlers/commands/CreateStudio.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/CommitSession",
+      "spec_label": "operations.commands.CommitSession",
+      "files": [
+        "src/generated/handlers/commands/CommitSession.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/ProposeClaim",
+      "spec_label": "operations.commands.ProposeClaim",
+      "files": [
+        "src/generated/handlers/commands/ProposeClaim.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/SubmitClaimForVerification",
+      "spec_label": "operations.commands.SubmitClaimForVerification",
+      "files": [
+        "src/generated/handlers/commands/SubmitClaimForVerification.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/VerifyClaim",
+      "spec_label": "operations.commands.VerifyClaim",
+      "files": [
+        "src/generated/handlers/commands/VerifyClaim.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/ContestClaim",
+      "spec_label": "operations.commands.ContestClaim",
+      "files": [
+        "src/generated/handlers/commands/ContestClaim.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/RefuteClaim",
+      "spec_label": "operations.commands.RefuteClaim",
+      "files": [
+        "src/generated/handlers/commands/RefuteClaim.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/SupersedeClaim",
+      "spec_label": "operations.commands.SupersedeClaim",
+      "files": [
+        "src/generated/handlers/commands/SupersedeClaim.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/RetractClaim",
+      "spec_label": "operations.commands.RetractClaim",
+      "files": [
+        "src/generated/handlers/commands/RetractClaim.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/AskQuestion",
+      "spec_label": "operations.commands.AskQuestion",
+      "files": [
+        "src/generated/handlers/commands/AskQuestion.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/commands/ResolveQuestion",
+      "spec_label": "operations.commands.ResolveQuestion",
+      "files": [
+        "src/generated/handlers/commands/ResolveQuestion.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/queries/GetProblem",
+      "spec_label": "operations.queries.GetProblem",
+      "files": [
+        "src/generated/handlers/queries/GetProblem.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/queries/GetClaim",
+      "spec_label": "operations.queries.GetClaim",
+      "files": [
+        "src/generated/handlers/queries/GetClaim.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/queries/ListClaimsForProblem",
+      "spec_label": "operations.queries.ListClaimsForProblem",
+      "files": [
+        "src/generated/handlers/queries/ListClaimsForProblem.ts"
+      ]
+    },
+    {
+      "spec_path": "/operations/queries/ListStudiosForProblem",
+      "spec_label": "operations.queries.ListStudiosForProblem",
+      "files": [
+        "src/generated/handlers/queries/ListStudiosForProblem.ts"
+      ]
+    },
+    {
+      "spec_path": "/data_model/references",
+      "spec_label": "data_model.references",
+      "files": [
+        "test/schema.contract.test.ts"
+      ]
+    },
+    {
+      "spec_path": "/behavior/state_machines/Claim",
+      "spec_label": "behavior.state_machines.Claim",
+      "files": [
+        "test/state-machines/Claim.test.ts"
+      ]
+    },
+    {
+      "spec_path": "/behavior/invariants",
+      "spec_label": "behavior.invariants",
+      "files": [
+        "test/invariants.test.ts"
+      ]
+    }
+  ],
+  "readiness_scores": {
+    "status": "unaudited"
+  }
+}

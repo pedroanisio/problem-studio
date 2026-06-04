@@ -1,0 +1,1 @@
+// SPECFORGE:GENERATED — repository barrel

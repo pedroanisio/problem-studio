@@ -1,0 +1,137 @@
+// SPECFORGE:GENERATED
+// Source: non_functional
+// Spec path: /non_functional
+// Server bootstrap
+
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
+import { handleError } from "./problem.js";
+import { registerRoutes } from "./router.js";
+import { openapi as __openapi } from "./openapi.js";
+import fastifySwagger from "@fastify/swagger";
+import fastifySwaggerUi from "@fastify/swagger-ui";
+import fastifyStatic from "@fastify/static";
+import { dirname as __dirname1 } from "node:path";
+import { createRequire as __createRequire } from "node:module";
+// CR9: rateLimit is no longer registered as an onRequest hook because the
+// hook fires before any handler authenticates the request, which is where
+// req.auth.subject (the bucket key) is populated. Each emitted handler now
+// calls rateLimit() inline after authenticate so per-tenant / per-principal
+// rate limiting actually works. The middleware is imported per-handler.
+//
+// CR16 (rc3 B-7): /readyz still needs throttling — it runs unauthenticated
+// DB + outbound JWKS work and would otherwise be a DoS amplification
+// vector. We call rateLimit() at the top of the /readyz handler so the
+// per-IP fallback (req.auth is unset) caps probes.
+import { rateLimit } from "./middleware/rateLimit.js";
+import { log, instrumentRequests, mountMetricsEndpoint } from "./middleware/observability.js";
+import { pool } from "./db.js";
+
+export interface BuildAppDeps {
+  log?: any;
+  db?: any;
+  pool?: any;
+  onRoute?: (route: any) => void;
+}
+
+export async function buildApp(deps: BuildAppDeps = {}) {
+  // N5-8 (rc5 boot blocker): Fastify v5 requires `loggerInstance` for a
+  // pre-built pino instance; `logger` is reserved for a config object.
+  // Pre-fix the emitter passed `{ logger: <pino instance> }` against
+  // fastify ^5.x and the server failed to boot with FST_ERR_LOG_INVALID_LOGGER_CONFIG.
+  // The harness can still pass `{ log: false }` to disable logging entirely
+  // — that maps to fastify's `logger: false` shape.
+  const logSource = deps.log ?? log;
+  const fastifyOpts = logSource === false
+    ? { logger: false as const }
+    : { loggerInstance: logSource };
+  const app = Fastify(fastifyOpts);
+
+  if (deps.onRoute) app.addHook("onRoute", deps.onRoute);
+
+  await app.register(helmet);
+  // Persist8: CORS policy derived from the spec's non_functional.cors.
+  // Falls back to permissive { origin: true } only when the spec omits the
+  // allow_origins list — an explicit empty array means "no origins allowed".
+  await app.register(cors, { origin: true });
+
+  // Swagger UI at /docs. `mode: "static"` feeds the same
+  // `openapi` constant the /openapi.json route uses, so the rendered
+  // UI and the served document never diverge.
+  await app.register(fastifySwagger, { mode: "static", specification: { document: __openapi as any } });
+  await app.register(fastifySwaggerUi, { routePrefix: "/docs" });
+  // Redoc at /redoc. Bundled locally via @fastify/static — no CDN.
+  const __require = __createRequire(import.meta.url);
+  const __redocBundle = __require.resolve("redoc/bundles/redoc.standalone.js");
+  await app.register(fastifyStatic, {
+    root: __dirname1(__redocBundle),
+    prefix: "/redoc/",
+    decorateReply: false,
+  });
+  const __redocHtml = "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>Problem Studio Backend Specification — API Reference</title>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>\n<body><redoc spec-url=\"/openapi.json\"></redoc>\n<script src=\"/redoc/redoc.standalone.js\"></script>\n</body></html>";
+  app.get("/redoc", async (_req, reply) => {
+    reply.type("text/html").send(__redocHtml);
+  });
+
+  // G13: per-request metrics (counter + duration histogram) flow through
+  // Fastify's onRequest/onResponse hooks. /metrics exposes the Prometheus
+  // text format (https://prometheus.io/docs/instrumenting/exposition_formats/).
+  instrumentRequests(app);
+  mountMetricsEndpoint(app, "/metrics");
+
+  // CR9: rate limiting is performed inside each handler (after authenticate)
+  // so the bucket key has access to req.auth.subject. Health and metrics
+  // endpoints have no handler that calls authenticate, so they are
+  // automatically excluded — no special case needed here.
+
+  app.get("/healthz", async () => ({ ok: true }));
+  // Persist9: readiness probe checks actual dependencies instead of lying.
+  // Liveness stays unconditional (process is alive); readiness confirms the
+  // service can handle traffic (DB reachable, critical env vars present).
+  app.get("/readyz", async (req, reply) => {
+    // CR16 (rc3 B-7): rate-limit the readiness probe per source IP. The probe
+    // runs DB + outbound HTTP work; without throttling a scraper can drive
+    // arbitrary backend load through it. The bucket key falls through to
+    // ip:<addr> because req.auth is not set on this route.
+    rateLimit(req, reply);
+    const checks: Record<string, "ok" | "fail"> = {};
+    try { await (pool as any).query("SELECT 1"); checks.database = "ok"; }
+    catch { checks.database = "fail"; }
+    // P-READY: JWKS reachability — only checked when JWT-bearing schemes exist.
+    const __jwksUri = process.env.JWKS_URI;
+    if (__jwksUri) {
+      try {
+        const { get } = await import(__jwksUri.startsWith("https") ? "https" : "http");
+        await new Promise<void>((resolve, reject) => {
+          const jwksReq = get(__jwksUri, (res: any) => { res.resume(); resolve(); });
+          jwksReq.on("error", reject);
+          jwksReq.setTimeout(3000, () => { jwksReq.destroy(); reject(new Error("timeout")); });
+        });
+        checks.jwks = "ok";
+      } catch { checks.jwks = "fail"; }
+    }
+    const allOk = Object.values(checks).every((v) => v === "ok");
+    reply.code(allOk ? 200 : 503);
+    return { ok: allOk, checks };
+  });
+
+  registerRoutes(app);
+
+
+
+  app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
+  // G6: align Fastify's catch-all 404 with the problem+json envelope so the
+  // real backend and the IR sandbox produce equivalent body shapes for
+  // unknown routes (Fastify's default emits { error, message, statusCode }).
+  app.setNotFoundHandler((req, reply) => {
+    reply.code(404).header("Content-Type", "application/problem+json").send({
+      type: "https://errors.example/not_found",
+      title: "not_found",
+      status: 404,
+      detail: req.method + " " + (req.url || ""),
+    });
+  });
+
+  return app;
+}
