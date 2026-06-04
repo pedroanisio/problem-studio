@@ -1,5 +1,4 @@
-// SPECFORGE:GENERATED (hand-added: spec-extension Source create handler)
-// Source: data_model.entities.Source (no spec operation; extension)
+// hand-added: spec-extension Source create handler
 // Generated-style command handler. Source has no `version` column.
 
 import type { FastifyReply, FastifyRequest } from "fastify";

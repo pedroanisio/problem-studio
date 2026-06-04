@@ -1,0 +1,97 @@
+// Unit tests for the local-bearer fallback path of authenticate() and the
+// unauthorized rejection. The JWKS/jose happy path is covered through the HTTP
+// harness (which mints RS256 tokens); here we drive the HMAC "local.<b64>.<sig>"
+// scheme by setting AUTH_ACCESS_TOKEN_SECRET and ensuring no JWKS verifier is
+// configured, so the bearer loop falls through to readLocalBearer.
+import { describe, it, expect, beforeAll } from "vitest";
+import crypto from "node:crypto";
+
+const SECRET = "unit-auth-secret";
+
+// Configure the module's load-time env BEFORE importing it.
+process.env.AUTH_ACCESS_TOKEN_SECRET = SECRET;
+delete process.env.JWKS_URI;
+delete process.env.OAUTH_AUDIENCE;
+delete process.env.OIDC_ISSUER_URL;
+
+let authenticate: (req: any, allowed: string[]) => Promise<void>;
+
+beforeAll(async () => {
+  ({ authenticate } = await import("../../src/generated/middleware/auth.js"));
+});
+
+function localToken(payload: Record<string, unknown>): string {
+  const enc = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = crypto.createHmac("sha256", SECRET).update("local." + enc).digest("hex");
+  return "local." + enc + "." + sig;
+}
+
+const future = () => Math.floor(Date.now() / 1000) + 600;
+
+function req(authorization?: string): any {
+  return { headers: authorization === undefined ? {} : { authorization } };
+}
+
+describe("authenticate — local bearer", () => {
+  it("verifies a well-formed local token and populates req.auth", async () => {
+    const r = req("Bearer " + localToken({
+      sub: "u1", tenant_id: "t1", role: "researcher", scope: "read write", exp: future(),
+    }));
+    await authenticate(r, ["bearerAuth"]);
+    expect(r.auth.scheme).toBe("bearerAuth");
+    expect(r.auth.schemes).toEqual(["bearerAuth"]);
+    expect(r.auth.subject).toBe("u1");
+    expect(r.auth.tenantId).toBe("t1");
+    expect(r.auth.role).toBe("researcher");
+    expect(r.auth.roles).toEqual(["researcher"]); // derived from single role claim
+    expect(r.auth.scopes).toEqual(["read", "write"]);
+  });
+
+  it("derives id from uid and accepts a scopes[] array and roles[]", async () => {
+    const r = req("Bearer " + localToken({
+      uid: "user-9", roles: ["admin", "researcher"], scopes: ["a", "b"], exp: future(),
+    }));
+    await authenticate(r, ["bearerAuth"]);
+    expect(r.auth.id).toBe("user-9");
+    expect(r.auth.role).toBe("admin"); // role derived from roles[0]
+    expect(r.auth.roles).toEqual(["admin", "researcher"]);
+    expect(r.auth.scopes).toEqual(["a", "b"]);
+  });
+
+  it("rejects an expired local token (unauthorized)", async () => {
+    const r = req("Bearer " + localToken({ sub: "u1", exp: Math.floor(Date.now() / 1000) - 5 }));
+    await expect(authenticate(r, ["bearerAuth"])).rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+
+  it("rejects a token whose scope prefix is not 'local'", async () => {
+    const enc = Buffer.from(JSON.stringify({ sub: "u", exp: future() })).toString("base64url");
+    const sig = crypto.createHmac("sha256", SECRET).update("remote." + enc).digest("hex");
+    await expect(authenticate(req("Bearer remote." + enc + "." + sig), ["bearerAuth"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+
+  it("rejects a token with a bad signature", async () => {
+    const enc = Buffer.from(JSON.stringify({ sub: "u", exp: future() })).toString("base64url");
+    await expect(authenticate(req("Bearer local." + enc + ".deadbeef"), ["bearerAuth"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+
+  it("rejects a structurally malformed bearer token (not 3 parts)", async () => {
+    await expect(authenticate(req("Bearer not.two"), ["bearerAuth"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+
+  it("rejects when no Authorization header is present", async () => {
+    await expect(authenticate(req(), ["bearerAuth"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+
+  it("rejects a correctly-signed local token whose payload is not valid JSON", async () => {
+    // Exercises the JSON.parse catch in readLocalBearer: the signature is
+    // valid, but the base64url payload decodes to a non-JSON string.
+    const enc = Buffer.from("this is not json {", "utf8").toString("base64url");
+    const sig = crypto.createHmac("sha256", SECRET).update("local." + enc).digest("hex");
+    await expect(authenticate(req("Bearer local." + enc + "." + sig), ["bearerAuth"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+});

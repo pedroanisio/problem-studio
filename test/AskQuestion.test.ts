@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — AskQuestion command schema test
+// AskQuestion command schema test
 // Updated: the create command now carries the Question entity's client-supplied
 // fields (problemId/question/priority required; status defaults to "open").
 import { describe, it, expect } from "vitest";

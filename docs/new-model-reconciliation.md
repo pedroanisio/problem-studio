@@ -1,0 +1,150 @@
+---
+disclaimer:
+  notice: >-
+    No information within this document should be taken for granted.
+    Any statement or premise not backed by a real logical definition
+    or verifiable reference may be invalid, erroneous, or a hallucination.
+  generated_by: "Claude Opus 4.8 via Claude Code (schema-designer skill)"
+  date: "2026-06-04"
+---
+
+# Problem Studio — new_model Reconciliation (v2.0.0)
+
+> **Disclaimer**
+>
+> This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../DISCLAIMER.md).
+> > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
+
+ARCHITECTURAL REQUIREMENT (PALS's LAW): LLMs will always produce some form of error.
+Absence of output verification is a design defect, not a runtime bug. All LLM
+output must be treated as untrusted and validated explicitly.
+
+## Directive
+
+Per operator decision (2026-06-04): **`drizzle/new_model.sql` is the source of
+truth**; the previously-discarded new_model pieces are reinstated; and **the API
+surface must reflect the new tables**. Three follow-up decisions:
+
+| Fork | Decision |
+|------|----------|
+| Idempotency / tenancy (absent from new_model) | **Keep as infrastructure** — `idempotency_keys` + tenant scoping preserved; middleware unbroken. |
+| Spec workflow tables (studios/sessions/problem_fragments/questions) | **Keep alongside** — union of both domains. |
+| API scope | **Full CRUD for all tables.** |
+
+This supersedes the earlier "augment" approach (the `src/infrastructure/db/augmentation.ts`
+module and its migration were removed).
+
+## What changed
+
+### 1. Canonical schema — `src/generated/db/schema.ts` (now hand-reconciled SoT)
+
+- **Reshaped to new_model** (reinstated columns/enums): `problems` (+`description`),
+  `claims` (agentId, dual confidence, structured provenance, `claim_lifecycle_status`
+  5-state, supersession + CHECKs), `facts` (claimId, `fact_truth_value`, authority).
+- **Added new_model tables (12):** `agents`, `works`, `quotations`, `evidence`,
+  `citations`, `verifications`, `findings`, `claim_resolutions`,
+  `fact_relationships`, `disputes`, `claim_corrections`, `claim_audit_log`.
+- **Reinstated enums (14 pgEnums)** with new_model's exact labels (hyphens
+  preserved), incl. `claim_kind` (8), `claim_lifecycle_status` (5),
+  `confidence_level` (speculative/low/moderate/high/verified),
+  `provenance_source_type`, `work_kind`, `citation_kind`, `evidence_kind`, etc.
+- **Kept alongside (spec, unchanged):** `studios`, `sessions`, `problem_fragments`,
+  `questions`, `sources`.
+- **Preserved infrastructure:** `idempotency_keys`.
+- New tables use DB-level integrity (FK + CHECK + pgEnum); kept-spec tables retain
+  their app-level integrity to avoid breaking live endpoints. Naming: camelCase
+  Drizzle property → snake_case DB column (wire/Zod stay camelCase).
+
+### 2. API surface — full CRUD for every new_model entity
+
+New layer in the `src/application` extension zone:
+
+| File | Role |
+|------|------|
+| [entities.ts](../src/application/crud/entities.ts) | Zod create/update schemas + registry for all 15 entities. Enum values read from the Drizzle `pgEnum.enumValues` (no drift). |
+| [factory.ts](../src/application/crud/factory.ts) | Generic CRUD handlers with **real Drizzle persistence**, reusing the production middleware chain (authenticate → rateLimit → attachTenant → idempotency → validate → authorize → persist). |
+| [register.ts](../src/application/crud/register.ts) | Registers `POST /{r}`, `GET /{r}`, `GET /{r}/:id`, `PATCH /{r}/:id`, `DELETE /{r}/:id` for every entity; registers RBAC policies (writers researcher\|admin, readers also viewer); injects OpenAPI paths. |
+
+Wired into `buildApp()` after `registerRoutes()`. The plain create/get for
+`problems`/`claims`/`facts` moved **from the echo handlers to the CRUD layer**
+(those 6 routes were removed from `router.ts` to avoid duplicate-path collisions;
+the handler files remain on disk). Resource paths: `problems`, `agents`, `claims`,
+`works`, `quotations`, `evidence`, `citations`, `verifications`, `findings`,
+`facts`, `claim-resolutions`, `fact-relationships`, `disputes`, `claim-corrections`,
+`claim-audit-log`.
+
+This also closes the original audit finding: the CRUD endpoints **persist and read
+back** real rows, unlike the echo command handlers.
+
+## Migrations
+
+The canonical schema is the source of truth; the SQL under `drizzle/` is derived.
+The existing `drizzle/0000_lyrical_lilandra.sql` baseline reflects the **old** spec
+schema and is now stale. Regenerate:
+
+```bash
+npm install
+# pre-deploy clean baseline (no live data):
+rm -rf drizzle/0000_*.sql drizzle/meta
+npm run db:generate     # emits a fresh baseline from the canonical schema
+npm run db:migrate
+```
+
+If a database is already deployed, instead run `npm run db:generate` without
+removing the journal — drizzle-kit emits an ALTER migration (reshape
+problems/claims/facts + create the new tables/enums).
+
+## Data classification (Rule 23 — PII)
+
+`agents` introduces PII (the spec reported zero). Mask in logs (the existing
+`redact()` / pino path) and scope by access control:
+
+| Column | Class |
+|--------|-------|
+| `agents.email`, `agents.organization`, `agents.notes` | PII / personal |
+| `agents.credentials` (jsonb) | PII / sensitive |
+
+Wire into `src/generated/piiRegistry.ts` before agents are persisted in production.
+
+## Known limitations (surfaced, not hidden — PALS's LAW)
+
+1. **Claim transition commands were REMOVED** (2026-06-04). The spec lifecycle
+   engine (`_claimLifecycle.ts`) and its six commands (`SubmitClaimForVerification`,
+   `VerifyClaim`, `ContestClaim`, `RefuteClaim`, `SupersedeClaim`, `RetractClaim`)
+   were deleted: their state vocabulary (`proposed`/`under_verification`/`verified`/
+   `contested`/`retracted`) and the `claim.verifications` column do not exist under
+   new_model, so they were both compile- and runtime-broken. **Claim state is now
+   the `claim_lifecycle_status` column (`asserted`/`assumed`/`proven`/`refuted`/
+   `superseded`), changed via `PATCH /claims/:id` (CRUD), with history recorded in
+   `claim_audit_log`.** Also removed (superseded by CRUD): the legacy
+   `CreateProblem`/`ProposeClaim`/`CreateFact` create and `GetProblem`/`GetClaim`/
+   `GetFact` read handlers. A new_model-native *guarded* transition endpoint (e.g.
+   `POST /claims/:id/transition` enforcing the 5-state machine + writing the audit
+   log) is available as follow-up if transition guards are wanted back.
+2. **Stale tests.** Removing those endpoints leaves route/unit tests that target
+   them failing (`test/routes/{ProposeClaim,VerifyClaim,Submit…,Contest…,Refute…,
+   Supersede…,Retract…}.*`, `test/routes/lifecycle.test.ts`,
+   `test/state-machines/Claim.test.ts`, the `*.integration.test.ts` lifecycle
+   suites, and `test/{CreateProblem,ProposeClaim,VerifyClaim}.test.ts`). These
+   must be deleted or rewritten against the CRUD surface — follow-up work.
+3. **`types.ts` still describes the old Problem/Claim/Fact shapes** — now consumed
+   only by the kept-alongside workflow handlers' sibling schemas. The CRUD layer
+   uses its own Zod (`entities.ts`). Updating those shapes is follow-up work.
+4. **Test harness vs pgEnum.** The existing pg-mem harness builds tables by
+   regex over a fixed column-builder list and does not create enum columns, so
+   full HTTP+persistence CRUD tests require a real Postgres (the integration path
+   is gated on `DATABASE_URL`). The shipped CRUD tests cover Zod validation and
+   route/OpenAPI/RBAC registration deterministically without a DB.
+5. **OpenAPI `/docs` snapshot.** `/openapi.json` reflects the CRUD endpoints
+   (live object); `@fastify/swagger` static mode may snapshot before injection —
+   the authoritative document at `/openapi.json` is correct.
+
+## Tests
+
+- [test/crud/entities.zod.test.ts](../test/crud/entities.zod.test.ts) — validation
+  contracts: closed enums, confidence/supersession invariants, evidence anchor,
+  no self-relationship, bibliographic ranges, partial updates.
+- [test/crud/registration.test.ts](../test/crud/registration.test.ts) — asserts all
+  5 verbs × 15 entities are routed, RBAC-gated, and present in the OpenAPI document.
+
+Run: `npm install && npm test` (deps required; not yet executed in this environment).

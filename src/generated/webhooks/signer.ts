@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — webhook signature helpers
+// webhook signature helpers
 import crypto from "node:crypto";
 
 export type WebhookSignatureScheme = "hmac_sha256" | "hmac_sha512";

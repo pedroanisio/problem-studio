@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — VerifyClaim command schema test
+// VerifyClaim command schema test
 import { describe, it, expect } from "vitest";
 import { VerifyClaimCommandSchema } from "../src/generated/types.js";
 

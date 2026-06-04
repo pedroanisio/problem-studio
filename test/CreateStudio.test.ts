@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — CreateStudio command schema test
+// CreateStudio command schema test
 // Updated: the create command now carries the Studio entity's client-supplied
 // fields (problemId/name/goal required; status defaults to "active").
 import { describe, it, expect } from "vitest";

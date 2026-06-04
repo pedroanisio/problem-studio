@@ -1,8 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: operations.commands.CommitSession
-// Spec path: /operations/commands/CommitSession
-// Generated command handler
-
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { CommitSessionCommandSchema, CommitSessionResponseSchema } from "../../types.js";
 import { authenticate } from "../../middleware/auth.js";

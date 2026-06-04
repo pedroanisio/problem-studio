@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — webhook seed stub
+// webhook seed stub
 export interface DeclaredWebhookSubscription {
   readonly name: string;
   readonly events: readonly string[];

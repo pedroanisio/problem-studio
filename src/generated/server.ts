@@ -1,6 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: non_functional
-// Spec path: /non_functional
 // Server entrypoint
 
 import { buildApp } from "./buildApp.js";

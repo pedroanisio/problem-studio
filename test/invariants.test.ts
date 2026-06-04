@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — invariants compiled from behavior.invariants.
+// invariants compiled from behavior.invariants.
 // Each test fuzzes the predicate over the paths it reads and asserts the
 // rule is non-degenerate (has both witnesses and counterexamples). Parse
 // failures surface as failing tests, never as silent passes.

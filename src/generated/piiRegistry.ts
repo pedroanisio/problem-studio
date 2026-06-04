@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — PII registry (data_model field classifications).
+// PII registry (data_model field classifications).
 //
 // This module is the authoritative source for which field names carry the
 // classification `pii` per spec. Three downstream concerns consume it:

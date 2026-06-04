@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — OpenAPI 3.1 document derived from spec entities, commands, queries, error_taxonomy, and auth_schemes.
+// OpenAPI 3.1 document derived from spec entities, commands, queries, error_taxonomy, and auth_schemes.
 export const openapi = {
   "openapi": "3.1.0",
   "info": {

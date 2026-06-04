@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — observability: PII-redacted logger + Prometheus
+// observability: PII-redacted logger + Prometheus
 // metrics + OpenTelemetry-compatible tracer surface.
 //
 // G13 closure: the prior emitter only produced a pino logger and a string

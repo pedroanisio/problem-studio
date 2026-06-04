@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — Optimistic concurrency: row_version + If-Match.
+// Optimistic concurrency: row_version + If-Match.
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { DomainError } from "../errors.js";
 

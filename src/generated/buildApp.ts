@@ -1,6 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: non_functional
-// Spec path: /non_functional
 // Server bootstrap
 
 import Fastify from "fastify";
@@ -27,6 +24,9 @@ import { createRequire as __createRequire } from "node:module";
 import { rateLimit } from "./middleware/rateLimit.js";
 import { log, instrumentRequests, mountMetricsEndpoint } from "./middleware/observability.js";
 import { pool } from "./db.js";
+// new_model reconciliation: uniform CRUD surface for the new_model.sql domain
+// (real Drizzle persistence). Lives in the human-owned src/application zone.
+import { registerCrudRoutes } from "../application/crud/register.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -117,8 +117,12 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   });
 
   registerRoutes(app);
-
-
+  // Full CRUD for every new_model entity (agents, works, quotations, evidence,
+  // citations, verifications, findings, claim-resolutions, fact-relationships,
+  // disputes, claim-corrections, claim-audit-log) plus the reshaped
+  // problems/claims/facts. Registered after registerRoutes so the CRUD layer
+  // owns the plain /problems, /claims, /facts create/get paths.
+  registerCrudRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the

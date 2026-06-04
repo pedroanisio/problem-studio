@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED (hand-added: spec-extension Source get handler)
+// hand-added: spec-extension Source get handler
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { GetSourceQuerySchema } from "../../types.js";
 import { authenticate } from "../../middleware/auth.js";

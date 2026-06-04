@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — shared HTTP test harness (boots emitted buildApp atop pg-mem)
+// shared HTTP test harness (boots emitted buildApp atop pg-mem)
 //
 // CR22 (rc4 N-1): the harness spins up an in-process JWKS server, mints
 // an RS256 keypair, and exposes `signTestJwt(claims)` so route tests can

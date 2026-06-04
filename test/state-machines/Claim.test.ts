@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — state machine Claim.lifecycleState
+// state machine Claim.lifecycleState
 import { describe, it, expect } from "vitest";
 
 // Runtime guards: SubmitClaimForVerification, VerifyClaim, ContestClaim, RefuteClaim, SupersedeClaim, RetractClaim enforce fromStates at handler level (L8 transition guard).

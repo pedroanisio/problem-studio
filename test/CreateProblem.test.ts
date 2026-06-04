@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — CreateProblem command schema test
+// CreateProblem command schema test
 // Updated: the create command now carries the Problem entity's client-supplied
 // fields (title/domain/target) instead of an empty body, so empty input is
 // correctly rejected and a complete payload is accepted.

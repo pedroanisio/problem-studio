@@ -1,8 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: operations.queries.ListClaimsForProblem
-// Spec path: /operations/queries/ListClaimsForProblem
-// Generated query handler
-
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { ListClaimsForProblemQuerySchema } from "../../types.js";
 import { authenticate } from "../../middleware/auth.js";

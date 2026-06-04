@@ -1,0 +1,410 @@
+// src/application extension zone.
+// Zod request schemas + entity registry for the new_model.sql domain, exposed
+// as a uniform CRUD surface. Enum value sets are read directly from the Drizzle
+// pgEnum objects (`.enumValues`) so the wire contract can never drift from the
+// DB (Rule 15 / Rule 28).
+//
+// ARCHITECTURAL REQUIREMENT (PALS's LAW): LLM output is untrusted. Every field
+// below is validated; the factory rejects anything these schemas do not accept.
+
+import { z } from "zod";
+import type { PgTableWithColumns } from "drizzle-orm/pg-core";
+
+import {
+  agents,
+  agentStatus,
+  agentType,
+  citationKind,
+  citations,
+  claimCorrections,
+  claimKind,
+  claimLifecycleStatus,
+  claimResolutions,
+  claims,
+  claimAuditLog,
+  confidenceLevel,
+  correctionKind,
+  disputeOutcome,
+  disputes,
+  evidence,
+  evidenceKind,
+  factRelationships,
+  factRelationshipType,
+  facts,
+  factTruthValue,
+  findingOutcome,
+  findings,
+  problems,
+  provenanceSourceType,
+  quotations,
+  verifications,
+  works,
+  workKind,
+} from "../../generated/db/schema.js";
+
+// ── Field builders ──────────────────────────────────────────────────────────
+const enumOf = (e: { enumValues: readonly string[] }) =>
+  z.enum(e.enumValues as [string, ...string[]]);
+const reqText = z.string().min(1);
+const optText = z.string().min(1).optional();
+const longText = z.string();
+/** numeric(3,2) in [0,1]; parsed as number, stored as PG numeric string. */
+const score01 = z.coerce.number().min(0).max(1).transform((n) => n.toString());
+const intOpt = z.coerce.number().int().optional();
+const tsReq = z.coerce.date();
+const tsOpt = z.coerce.date().optional();
+const iso639 = z
+  .string()
+  .regex(/^[a-z]{2}$/, "must be a 2-letter ISO 639-1 code")
+  .optional();
+const jsonOpt = z.record(z.string(), z.unknown()).optional();
+const strArrayOpt = z.array(z.string()).optional();
+
+/** A CRUD entity: its table, REST resource name, and request schemas. */
+export interface EntityDef {
+  /** Singular PascalCase name (OpenAPI operationId stem, RBAC op stem). */
+  name: string;
+  /** Plural kebab/lower resource path segment. */
+  resource: string;
+  table: PgTableWithColumns<any>;
+  /** Body schema for POST (server sets id/createdAt/updatedAt/version). */
+  create: z.ZodTypeAny;
+  /** Body schema for PATCH (all fields optional; OCC bumps version). */
+  update: z.ZodTypeAny;
+}
+
+// Helper: build {create, update} from a base shape + optional cross-field rule.
+function schemas(
+  shape: z.ZodRawShape,
+  refine?: (data: any, ctx: any) => void,
+): { create: z.ZodTypeAny; update: z.ZodTypeAny } {
+  const base = z.object(shape).strict();
+  const create = refine ? base.superRefine(refine) : base;
+  // PATCH: every field optional, no required-field cross checks (a partial
+  // update cannot re-assert presence invariants the row already satisfies).
+  const update = z.object(shape).strict().partial();
+  return { create, update };
+}
+
+// ── ENTITY REGISTRY ──────────────────────────────────────────────────────────
+export const ENTITIES: EntityDef[] = [
+  {
+    name: "Problem",
+    resource: "problems",
+    table: problems,
+    ...schemas({
+      title: z.string().min(1).max(300),
+      domain: z.string().min(1).max(300),
+      target: reqText,
+      description: optText,
+    }),
+  },
+  {
+    name: "Agent",
+    resource: "agents",
+    table: agents,
+    ...schemas({
+      type: enumOf(agentType),
+      name: reqText,
+      status: enumOf(agentStatus).optional(),
+      email: z.string().email().optional(),
+      organization: optText,
+      role: optText,
+      expertise: strArrayOpt,
+      credentials: jsonOpt,
+      modelProvider: optText,
+      modelVersion: optText,
+      modelFamily: optText,
+      systemPrompt: optText,
+      temperature: z.coerce.number().min(0).max(2).transform((n) => n.toString()).optional(),
+      maxTokens: z.coerce.number().int().positive().optional(),
+      trustScore: score01.optional(),
+      totalAssertions: intOpt,
+      confirmedAssertions: intOpt,
+      refutedAssertions: intOpt,
+      disputedAssertions: intOpt,
+      firstSeen: tsReq,
+      lastSeen: tsReq,
+      retiredAt: tsOpt,
+      notes: optText,
+    }),
+  },
+  {
+    name: "Claim",
+    resource: "claims",
+    table: claims,
+    ...schemas(
+      {
+        problemId: reqText,
+        agentId: reqText,
+        statement: longText.min(1),
+        formalExpression: optText,
+        domainContext: reqText,
+        kind: enumOf(claimKind),
+        confidenceLevel: enumOf(confidenceLevel).optional(),
+        confidenceScore: score01.optional(),
+        confidenceRationale: optText,
+        provenanceSourceType: enumOf(provenanceSourceType).optional(),
+        provenanceSourceLabel: optText,
+        provenanceSourceUrl: optText,
+        provenanceRetrievedAt: tsOpt,
+        lifecycleStatus: enumOf(claimLifecycleStatus).optional(),
+        claimedAt: tsOpt,
+        supersededBy: optText,
+        supersededAt: tsOpt,
+        supersessionReason: optText,
+      },
+      (data, ctx) => {
+        // CHECK at_least_one_confidence (DB also enforces it).
+        if (data.confidenceLevel == null && data.confidenceScore == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "at least one of confidenceLevel or confidenceScore is required",
+            path: ["confidenceLevel"],
+          });
+        }
+        // CHECK lifecycle_superseded_requires_replacement.
+        if (data.lifecycleStatus === "superseded" && data.supersededBy == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "lifecycleStatus 'superseded' requires supersededBy",
+            path: ["supersededBy"],
+          });
+        }
+      },
+    ),
+  },
+  {
+    name: "Work",
+    resource: "works",
+    table: works,
+    ...schemas({
+      kind: enumOf(workKind),
+      title: reqText,
+      authorsFreeText: strArrayOpt,
+      year: z.coerce.number().int().min(0).max(2100).optional(),
+      venue: optText,
+      publisher: optText,
+      doi: optText,
+      isbn: optText,
+      issn: optText,
+      url: z.string().url().optional(),
+      language: iso639,
+      pageCount: z.coerce.number().int().positive().optional(),
+      translationOf: optText,
+      editionOf: optText,
+      authority: optText,
+    }),
+  },
+  {
+    name: "Quotation",
+    resource: "quotations",
+    table: quotations,
+    ...schemas({
+      problemId: reqText,
+      workId: reqText,
+      locator: reqText,
+      body: longText.min(1),
+      bodyLanguage: z.string().regex(/^[a-z]{2}$/, "must be a 2-letter ISO 639-1 code"),
+      emphasis: optText,
+      omissionsPresent: z.boolean().optional(),
+      translatedFrom: optText,
+    }),
+  },
+  {
+    name: "Evidence",
+    resource: "evidence",
+    table: evidence,
+    ...schemas(
+      {
+        problemId: reqText,
+        claimId: reqText,
+        workId: reqText,
+        quotationId: optText,
+        locator: optText,
+        supports: z.boolean(),
+        relevanceScore: score01.optional(),
+        kind: enumOf(evidenceKind),
+        extractedText: optText,
+        addedByAgentId: reqText,
+        addedAt: tsReq,
+        note: optText,
+      },
+      (data, ctx) => {
+        if (data.quotationId == null && data.locator == null && data.extractedText == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "one of quotationId, locator, or extractedText is required",
+            path: ["locator"],
+          });
+        }
+      },
+    ),
+  },
+  {
+    name: "Citation",
+    resource: "citations",
+    table: citations,
+    ...schemas({
+      problemId: reqText,
+      citingClaimId: reqText,
+      citedWorkId: reqText,
+      citedQuotationId: optText,
+      kind: enumOf(citationKind),
+      rationale: optText,
+      citingSection: optText,
+      citingLocator: optText,
+    }),
+  },
+  {
+    name: "Verification",
+    resource: "verifications",
+    table: verifications,
+    ...schemas({
+      claimId: reqText,
+      verifiedByAgentId: reqText,
+      verifiedAt: tsReq,
+      verificationMethod: reqText,
+      result: z.boolean(),
+      confidenceFromVerification: enumOf(confidenceLevel),
+      reproducible: z.boolean().optional(),
+      reproducibilityNotes: optText,
+      notes: optText,
+    }),
+  },
+  {
+    name: "Finding",
+    resource: "findings",
+    table: findings,
+    ...schemas(
+      {
+        problemId: reqText,
+        statement: longText.min(1),
+        testsHypothesisId: optText,
+        outcome: enumOf(findingOutcome).optional(),
+        supportedByEvidence: strArrayOpt,
+      },
+      (data, ctx) => {
+        if (data.outcome != null && data.testsHypothesisId == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "outcome requires testsHypothesisId",
+            path: ["testsHypothesisId"],
+          });
+        }
+      },
+    ),
+  },
+  {
+    name: "Fact",
+    resource: "facts",
+    table: facts,
+    ...schemas({
+      problemId: reqText,
+      claimId: optText,
+      statement: longText.min(1),
+      formalExpression: optText,
+      domainContext: reqText,
+      kind: enumOf(claimKind),
+      truthValue: enumOf(factTruthValue).optional(),
+      authority: optText,
+      sourceDescription: optText,
+    }),
+  },
+  {
+    name: "ClaimResolution",
+    resource: "claim-resolutions",
+    table: claimResolutions,
+    ...schemas({
+      claimId: reqText,
+      factId: optText,
+      resolvedByAgentId: reqText,
+      resolvedAt: tsReq,
+      outcome: enumOf(claimLifecycleStatus),
+      reasoning: optText,
+      evidenceConsidered: jsonOpt,
+      confidenceLevel: enumOf(confidenceLevel).optional(),
+    }),
+  },
+  {
+    name: "FactRelationship",
+    resource: "fact-relationships",
+    table: factRelationships,
+    ...schemas(
+      {
+        factId1: reqText,
+        factId2: reqText,
+        relationshipType: enumOf(factRelationshipType),
+        description: optText,
+        strength: score01.optional(),
+      },
+      (data, ctx) => {
+        if (data.factId1 === data.factId2) {
+          ctx.addIssue({
+            code: "custom",
+            message: "factId1 and factId2 must differ (no self-relationship)",
+            path: ["factId2"],
+          });
+        }
+      },
+    ),
+  },
+  {
+    name: "Dispute",
+    resource: "disputes",
+    table: disputes,
+    ...schemas(
+      {
+        claimId1: reqText,
+        claimId2: reqText,
+        description: optText,
+        openedByAgentId: reqText,
+        openedAt: tsReq,
+        outcome: enumOf(disputeOutcome).optional(),
+        outcomeReasoning: optText,
+        resolvedAt: tsOpt,
+        resolvedByAgentId: optText,
+        preferredClaimId: optText,
+      },
+      (data, ctx) => {
+        if (data.claimId1 === data.claimId2) {
+          ctx.addIssue({
+            code: "custom",
+            message: "claimId1 and claimId2 must differ (no self-dispute)",
+            path: ["claimId2"],
+          });
+        }
+      },
+    ),
+  },
+  {
+    name: "ClaimCorrection",
+    resource: "claim-corrections",
+    table: claimCorrections,
+    ...schemas({
+      problemId: reqText,
+      originalClaimId: reqText,
+      kind: enumOf(correctionKind),
+      title: reqText,
+      body: longText.min(1),
+      issuedDate: tsOpt,
+      noticeUrl: z.string().url().optional(),
+      reason: optText,
+      issuedByAgentId: optText,
+    }),
+  },
+  {
+    name: "ClaimAuditLog",
+    resource: "claim-audit-log",
+    table: claimAuditLog,
+    ...schemas({
+      claimId: reqText,
+      previousState: enumOf(claimLifecycleStatus).optional(),
+      newState: enumOf(claimLifecycleStatus),
+      changedByAgentId: reqText,
+      changedAt: tsReq,
+      reason: optText,
+      metadata: jsonOpt,
+    }),
+  },
+];

@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — HTTP route reachability test for ListStudiosForProblem
+// HTTP route reachability test for ListStudiosForProblem
 import { describe, it, expect } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 

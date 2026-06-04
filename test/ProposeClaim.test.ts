@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — ProposeClaim command schema test
+// ProposeClaim command schema test
 // Updated: the create command now carries the Claim entity's client-supplied
 // fields; lifecycleState defaults to "proposed".
 import { describe, it, expect } from "vitest";

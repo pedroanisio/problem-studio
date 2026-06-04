@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — SupersedeClaim command schema test
+// SupersedeClaim command schema test
 import { describe, it, expect } from "vitest";
 import { SupersedeClaimCommandSchema } from "../src/generated/types.js";
 

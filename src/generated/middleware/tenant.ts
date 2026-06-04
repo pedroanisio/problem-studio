@@ -1,6 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: cross_cutting.tenancy_enforcement
-// Spec path: /cross_cutting/tenancy_enforcement
 // Tenant context middleware
 
 import type { FastifyRequest } from "fastify";

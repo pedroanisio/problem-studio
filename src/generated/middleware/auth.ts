@@ -1,6 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: interface.auth_schemes
-// Spec path: /interface/auth_schemes
 // Auth middleware — scheme verifiers derived from spec
 
 import type { FastifyRequest } from "fastify";

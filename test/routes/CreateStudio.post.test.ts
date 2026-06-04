@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — HTTP route reachability test for CreateStudio
+// HTTP route reachability test for CreateStudio
 import { describe, it, expect } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 

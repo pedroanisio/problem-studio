@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — HTTP route reachability test for CommitSession
+// HTTP route reachability test for CommitSession
 import { describe, it, expect } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 

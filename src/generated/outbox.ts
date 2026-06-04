@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — outbox stub (production profile)
+// outbox stub (production profile)
 // The production profile does not provision an events_outbox table; this stub keeps
 // the import contract stable so handlers compile, and logs the would-be event.
 // G4: payloads are redacted against the PII registry before logging — pino's

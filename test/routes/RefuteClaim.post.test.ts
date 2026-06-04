@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — HTTP route reachability test for RefuteClaim
+// HTTP route reachability test for RefuteClaim
 import { describe, it, expect } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 

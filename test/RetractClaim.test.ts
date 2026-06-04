@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — RetractClaim command schema test
+// RetractClaim command schema test
 import { describe, it, expect } from "vitest";
 import { RetractClaimCommandSchema } from "../src/generated/types.js";
 

@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — HTTP route reachability test for AskQuestion
+// HTTP route reachability test for AskQuestion
 import { describe, it, expect } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 

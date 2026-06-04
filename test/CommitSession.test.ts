@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — CommitSession command schema test
+// CommitSession command schema test
 import { describe, it, expect } from "vitest";
 import { CommitSessionCommandSchema } from "../src/generated/types.js";
 

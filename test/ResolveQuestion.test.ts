@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — ResolveQuestion command schema test
+// ResolveQuestion command schema test
 import { describe, it, expect } from "vitest";
 import { ResolveQuestionCommandSchema } from "../src/generated/types.js";
 

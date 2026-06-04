@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — OpenAPI 3.1 self-test
+// OpenAPI 3.1 self-test
 import { describe, it, expect } from "vitest";
 import { openapi } from "../src/generated/openapi.js";
 

@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — ContestClaim command schema test
+// ContestClaim command schema test
 import { describe, it, expect } from "vitest";
 import { ContestClaimCommandSchema } from "../src/generated/types.js";
 

@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED (hand-extended: repository layer)
+// hand-extended: repository layer
 //
 // Persistence for the aggregates that have HTTP create/read bindings. The
 // generated baseline shipped command handlers that never touched the database

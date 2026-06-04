@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — HTTP route reachability test for ContestClaim
+// HTTP route reachability test for ContestClaim
 import { describe, it, expect } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 

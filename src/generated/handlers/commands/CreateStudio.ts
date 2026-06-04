@@ -1,8 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: operations.commands.CreateStudio
-// Spec path: /operations/commands/CreateStudio
-// Generated command handler
-
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { CreateStudioCommandSchema, CreateStudioResponseSchema } from "../../types.js";
 import { authenticate } from "../../middleware/auth.js";

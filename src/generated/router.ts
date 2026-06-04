@@ -1,29 +1,25 @@
-// SPECFORGE:GENERATED
-// Source: interface.operation_bindings
-// Spec path: /interface/operation_bindings
 // HTTP route registration
 
 
 import type { FastifyInstance } from "fastify";
-import { handleCreateProblem } from "./handlers/commands/CreateProblem.js";
+// NOTE (new_model reconciliation, 2026-06-04):
+//   • Plain create/get for problems/claims/facts are owned by the uniform
+//     new_model CRUD layer (src/application/crud) — real persistence.
+//   • The spec claim-lifecycle transition commands (submit/verify/contest/
+//     refute/supersede/retract) were REMOVED: their state vocabulary
+//     (proposed/under_verification/verified/contested/retracted) and the
+//     claim.verifications column do not exist under new_model. Claim state is
+//     now the `claim_lifecycle_status` column (asserted/assumed/proven/refuted/
+//     superseded), changed via PATCH /claims/:id, with history in
+//     `claim_audit_log`. See docs/new-model-reconciliation.md.
+//   • Studio/session/question/source workflow endpoints are KEPT ALONGSIDE.
 import { handleCreateStudio } from "./handlers/commands/CreateStudio.js";
 import { handleCommitSession } from "./handlers/commands/CommitSession.js";
-import { handleProposeClaim } from "./handlers/commands/ProposeClaim.js";
-import { handleSubmitClaimForVerification } from "./handlers/commands/SubmitClaimForVerification.js";
-import { handleVerifyClaim } from "./handlers/commands/VerifyClaim.js";
-import { handleContestClaim } from "./handlers/commands/ContestClaim.js";
-import { handleRefuteClaim } from "./handlers/commands/RefuteClaim.js";
-import { handleSupersedeClaim } from "./handlers/commands/SupersedeClaim.js";
-import { handleRetractClaim } from "./handlers/commands/RetractClaim.js";
 import { handleAskQuestion } from "./handlers/commands/AskQuestion.js";
 import { handleResolveQuestion } from "./handlers/commands/ResolveQuestion.js";
-import { handleGetProblem } from "./handlers/queries/GetProblem.js";
-import { handleGetClaim } from "./handlers/queries/GetClaim.js";
 import { handleListClaimsForProblem } from "./handlers/queries/ListClaimsForProblem.js";
 import { handleListStudiosForProblem } from "./handlers/queries/ListStudiosForProblem.js";
-// Spec-extension handlers: Fact & Source HTTP surface.
-import { handleCreateFact } from "./handlers/commands/CreateFact.js";
-import { handleGetFact } from "./handlers/queries/GetFact.js";
+// Spec-extension handlers: Fact & Source list surface (create/get moved to CRUD).
 import { handleListFactsForProblem } from "./handlers/queries/ListFactsForProblem.js";
 import { handleCreateSource } from "./handlers/commands/CreateSource.js";
 import { handleGetSource } from "./handlers/queries/GetSource.js";
@@ -32,26 +28,18 @@ import { openapi } from "./openapi.js";
 
 export function registerRoutes(app: FastifyInstance<any, any, any, any, any>) {
   app.get("/openapi.json", async () => openapi);
-  app.post("/problems", handleCreateProblem);
+  // Studio / session workflow (kept alongside).
   app.post("/studios", handleCreateStudio);
   app.post("/studios/:id/sessions", handleCommitSession);
-  app.post("/claims", handleProposeClaim);
-  app.post("/claims/:id/submit", handleSubmitClaimForVerification);
-  app.post("/claims/:id/verify", handleVerifyClaim);
-  app.post("/claims/:id/contest", handleContestClaim);
-  app.post("/claims/:id/refute", handleRefuteClaim);
-  app.post("/claims/:id/supersede", handleSupersedeClaim);
-  app.post("/claims/:id/retract", handleRetractClaim);
+  // Question workflow (kept alongside).
   app.post("/questions", handleAskQuestion);
   app.post("/questions/:id/resolve", handleResolveQuestion);
-  app.get("/problems/:id", handleGetProblem);
-  app.get("/claims/:id", handleGetClaim);
+  // Nested list queries (kept alongside; distinct paths from CRUD list).
   app.get("/problems/:problemId/claims", handleListClaimsForProblem);
   app.get("/problems/:problemId/studios", handleListStudiosForProblem);
-  // Spec-extension routes: Fact & Source.
-  app.post("/facts", handleCreateFact);
-  app.get("/facts/:id", handleGetFact);
   app.get("/problems/:problemId/facts", handleListFactsForProblem);
+  // Source workflow (kept alongside; new_model normalizes sources into
+  // works/quotations/citations, but the operator chose to keep these).
   app.post("/sources", handleCreateSource);
   app.get("/sources/:id", handleGetSource);
   app.get("/problems/:problemId/sources", handleListSourcesForProblem);

@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED (hand-added: spec-extension Fact list handler)
+// hand-added: spec-extension Fact list handler
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { ListFactsForProblemQuerySchema } from "../../types.js";
 import { authenticate } from "../../middleware/auth.js";

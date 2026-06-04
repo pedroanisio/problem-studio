@@ -1,8 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: operations.commands.ResolveQuestion
-// Spec path: /operations/commands/ResolveQuestion
-// Generated command handler
-
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { ResolveQuestionCommandSchema, ResolveQuestionResponseSchema } from "../../types.js";
 import { authenticate } from "../../middleware/auth.js";

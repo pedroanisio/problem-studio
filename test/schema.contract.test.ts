@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — schema/handler contract test
+// schema/handler contract test
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it, expect } from "vitest";

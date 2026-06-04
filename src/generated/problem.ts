@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — problem+json (RFC 9457) error envelope
+// problem+json (RFC 9457) error envelope
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { DomainError, ERROR_TAXONOMY } from "./errors.js";
 

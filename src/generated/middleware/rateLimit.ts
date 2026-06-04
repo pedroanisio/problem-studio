@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — rate limit middleware (production profile, G5).
+// rate limit middleware (production profile, G5).
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { DomainError } from "../errors.js";
 import { RUNTIME_CONFIG } from "../config.js";

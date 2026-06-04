@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — Drizzle pool wiring (Postgres)
+// Drizzle pool wiring (Postgres)
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 

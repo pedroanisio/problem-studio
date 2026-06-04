@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — runtime configuration (env-driven)
+// runtime configuration (env-driven)
 export const CONFIG = {
   databaseUrl: process.env.DATABASE_URL ?? undefined,
   jwtJwksUri: process.env.JWT_JWKS_URI ?? undefined,

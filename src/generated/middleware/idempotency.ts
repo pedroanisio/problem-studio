@@ -1,4 +1,4 @@
-// SPECFORGE:GENERATED — Idempotency-Key dedup (Postgres-backed).
+// Idempotency-Key dedup (Postgres-backed).
 // Persist3: durable across replicas and restarts. Uses the idempotency_keys
 // table declared in db/schema.ts. Expired rows are cleaned lazily on read.
 import type { FastifyRequest } from "fastify";

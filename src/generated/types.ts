@@ -1,9 +1,3 @@
-// SPECFORGE:GENERATED
-// Source: data_model.entities + enumerations + composite_types
-// Spec path: /data_model
-// Generated Zod and TS types
-
-
 import { z } from "zod";
 
 export const FactKindEnum = z.enum(["given", "definitional", "constraint", "derived"] as const);
