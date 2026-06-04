@@ -1,0 +1,1624 @@
+{
+  "paper": {
+    "id": "paper-relativity-1920",
+    "title": "Relativity: The Special and General Theory",
+    "subtitle": "A Popular Exposition",
+    "abstract": "A non-technical exposition of the special and general theories of relativity, developed from two postulates — the principle of relativity and the constancy of the velocity of light — through the Lorentz transformation and its kinematic consequences, to the general principle of relativity grounded in the equality of inertial and gravitational mass, and finally to cosmological considerations on a finite yet unbounded universe.",
+    "language": "en",
+    "epistemicMethod": "theoretical",
+    "format": "monograph",
+    "publisher": "Methuen & Co. Ltd.",
+    "year": 1920,
+    "publicationDate": "1920-01-01",
+    "license": "GFDL-1.3-only",
+    "pageCount": 115,
+    "keywords": [
+      "special relativity",
+      "general relativity",
+      "Lorentz transformation",
+      "equivalence principle",
+      "spacetime",
+      "gravitation"
+    ]
+  },
+  "authors": [
+    {
+      "id": "author-einstein",
+      "paper": "paper-relativity-1920",
+      "fullName": "Albert Einstein",
+      "familyName": "Einstein",
+      "givenNames": "Albert",
+      "role": "lead",
+      "position": "first",
+      "affiliations": [
+        "affil-berlin",
+        "affil-prussian-academy"
+      ],
+      "contributions": [
+        "conceptualization",
+        "methodology",
+        "formal-analysis",
+        "writing-original-draft"
+      ]
+    },
+    {
+      "id": "author-lawson",
+      "paper": "paper-relativity-1920",
+      "fullName": "Robert W. Lawson",
+      "familyName": "Lawson",
+      "givenNames": "Robert William",
+      "role": "translator",
+      "position": "last",
+      "affiliations": [
+        "affil-sheffield"
+      ],
+      "contributions": [
+        "writing-review-editing"
+      ]
+    }
+  ],
+  "affiliations": [
+    {
+      "id": "affil-berlin",
+      "institution": "University of Berlin",
+      "department": "Physics",
+      "country": "DE",
+      "rorId": "https://ror.org/01hcx6912"
+    },
+    {
+      "id": "affil-prussian-academy",
+      "institution": "Royal Prussian Academy of Sciences",
+      "country": "DE"
+    },
+    {
+      "id": "affil-sheffield",
+      "institution": "University of Sheffield",
+      "department": "Physics",
+      "country": "GB",
+      "rorId": "https://ror.org/05krs5044"
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-preface",
+      "paper": "paper-relativity-1920",
+      "label": "Preface",
+      "title": "Preface",
+      "order": 0,
+      "role": "preface",
+      "bodyText": "Intended to give an exact insight into the theory of relativity to readers interested from a scientific and philosophical point of view but not conversant with the mathematical apparatus of theoretical physics."
+    },
+    {
+      "id": "section-part-1",
+      "paper": "paper-relativity-1920",
+      "label": "Part I",
+      "title": "The Special Theory of Relativity",
+      "order": 1,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-01",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 1",
+      "title": "Physical Meaning of Geometrical Propositions",
+      "order": 2,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-02",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 2",
+      "title": "The System of Co-ordinates",
+      "order": 3,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-03",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 3",
+      "title": "Space and Time in Classical Mechanics",
+      "order": 4,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-04",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 4",
+      "title": "The Galileian System of Co-ordinates",
+      "order": 5,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-05",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 5",
+      "title": "The Principle of Relativity (in the Restricted Sense)",
+      "order": 6,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-06",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 6",
+      "title": "The Theorem of the Addition of Velocities employed in Classical Mechanics",
+      "order": 7,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-07",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 7",
+      "title": "The Apparent Incompatability of the Law of Propagation of Light with the Principle of Relativity",
+      "order": 8,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-08",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 8",
+      "title": "On the Idea of Time in Physics",
+      "order": 9,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-09",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 9",
+      "title": "The Relativity of Simultaneity",
+      "order": 10,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-10",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 10",
+      "title": "On the Relativity of the Conception of Distance",
+      "order": 11,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-11",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 11",
+      "title": "The Lorentz Transformation",
+      "order": 12,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-12",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 12",
+      "title": "The Behaviour of Measuring-Rods and Clocks in Motion",
+      "order": 13,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-13",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 13",
+      "title": "Theorem of the Addition of Velocities. The Experiment of Fizeau",
+      "order": 14,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-14",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 14",
+      "title": "The Hueristic Value of the Theory of Relativity",
+      "order": 15,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-15",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 15",
+      "title": "General Results of the Theory",
+      "order": 16,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-16",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 16",
+      "title": "Experience and the Special Theory of Relativity",
+      "order": 17,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-17",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-1",
+      "label": "Chapter 17",
+      "title": "Minkowski's Four-dimensial Space",
+      "order": 18,
+      "role": "body"
+    },
+    {
+      "id": "section-part-2",
+      "paper": "paper-relativity-1920",
+      "label": "Part II",
+      "title": "The General Theory of Relativity",
+      "order": 19,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-18",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 18",
+      "title": "Special and General Principle of Relativity",
+      "order": 20,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-19",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 19",
+      "title": "The Gravitational Field",
+      "order": 21,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-20",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 20",
+      "title": "The Equality of Inertial and Gravitational Mass as an Argument for the General Postulate of Relativity",
+      "order": 22,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-21",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 21",
+      "title": "In What Respects are the Foundations of Classical Mechanics and of the Special Theory of Relativity Unsatisfactory?",
+      "order": 23,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-22",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 22",
+      "title": "A Few Inferences from the General Principle of Relativity",
+      "order": 24,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-23",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 23",
+      "title": "Behaviour of Clocks and Measuring-Rods on a Rotating Body of Reference",
+      "order": 25,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-24",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 24",
+      "title": "Euclidean and non-Euclidean Continuum",
+      "order": 26,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-25",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 25",
+      "title": "Gaussian Co-ordinates",
+      "order": 27,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-26",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 26",
+      "title": "The Space-Time Continuum of the Speical Theory of Relativity Considered as a Euclidean Continuum",
+      "order": 28,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-27",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 27",
+      "title": "The Space-Time Continuum of the General Theory of Realtivity is Not a Euclidean Continuum",
+      "order": 29,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-28",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 28",
+      "title": "Exact Formulation of the General Principle of Relativity",
+      "order": 30,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-29",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-2",
+      "label": "Chapter 29",
+      "title": "The Solution of the Problem of Gravitation on the Basis of the General Principle of Relativity",
+      "order": 31,
+      "role": "body"
+    },
+    {
+      "id": "section-part-3",
+      "paper": "paper-relativity-1920",
+      "label": "Part III",
+      "title": "Considerations on the Universe as a Whole",
+      "order": 32,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-30",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-3",
+      "label": "Chapter 30",
+      "title": "Cosmological Difficulties of Newton's Theory",
+      "order": 33,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-31",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-3",
+      "label": "Chapter 31",
+      "title": "The Possibility of a \"Finite\" and yet \"Unbounded\" Universe",
+      "order": 34,
+      "role": "body"
+    },
+    {
+      "id": "section-ch-32",
+      "paper": "paper-relativity-1920",
+      "parent": "section-part-3",
+      "label": "Chapter 32",
+      "title": "The Structure of Space According to the General Theory of Relativity",
+      "order": 35,
+      "role": "body"
+    },
+    {
+      "id": "section-appendices",
+      "paper": "paper-relativity-1920",
+      "label": "Appendices",
+      "title": "Appendices",
+      "order": 36,
+      "role": "appendix"
+    },
+    {
+      "id": "section-app-01",
+      "paper": "paper-relativity-1920",
+      "parent": "section-appendices",
+      "label": "Appendix 1",
+      "title": "Simple Derivation of the Lorentz Transformation",
+      "order": 37,
+      "role": "appendix"
+    },
+    {
+      "id": "section-app-02",
+      "paper": "paper-relativity-1920",
+      "parent": "section-appendices",
+      "label": "Appendix 2",
+      "title": "Minkowski's Four-Dimensional Space (\"World\")",
+      "order": 38,
+      "role": "appendix"
+    },
+    {
+      "id": "section-app-03",
+      "paper": "paper-relativity-1920",
+      "parent": "section-appendices",
+      "label": "Appendix 3",
+      "title": "The Experimental Confirmation of the General Theory of Relativity",
+      "order": 39,
+      "role": "appendix"
+    },
+    {
+      "id": "section-app-04",
+      "paper": "paper-relativity-1920",
+      "parent": "section-appendices",
+      "label": "Appendix 4",
+      "title": "The Structure of Space According to the General Theory of Relativity",
+      "order": 40,
+      "role": "appendix"
+    },
+    {
+      "id": "section-app-05",
+      "paper": "paper-relativity-1920",
+      "parent": "section-appendices",
+      "label": "Appendix 5",
+      "title": "Relativity and the Problem of Space",
+      "order": 41,
+      "role": "appendix"
+    },
+    {
+      "id": "section-bibliography",
+      "paper": "paper-relativity-1920",
+      "label": "References",
+      "title": "References",
+      "order": 42,
+      "role": "bibliography"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-postulate-relativity",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-05",
+      "kind": "postulate",
+      "statement": "The laws of physics take the same form in all inertial (Galileian) reference-bodies moving uniformly relative to one another.",
+      "derivesFrom": [],
+      "counterReads": [],
+      "confidence": {
+        "level": "high"
+      },
+      "lifecycleStatus": "assumed"
+    },
+    {
+      "id": "claim-postulate-light",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-07",
+      "kind": "postulate",
+      "statement": "Light is propagated in vacuo with a definite velocity c that is independent of the state of motion of the emitting body.",
+      "derivesFrom": [],
+      "counterReads": [],
+      "confidence": {
+        "level": "high"
+      },
+      "lifecycleStatus": "assumed"
+    },
+    {
+      "id": "claim-postulate-general",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-18",
+      "kind": "postulate",
+      "statement": "The laws of physics must hold for reference-bodies in any state of motion (the general principle of relativity).",
+      "derivesFrom": [],
+      "counterReads": [],
+      "lifecycleStatus": "assumed"
+    },
+    {
+      "id": "claim-equivalence",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-20",
+      "kind": "postulate",
+      "statement": "Inertial mass and gravitational mass are equal, so a gravitational field is locally indistinguishable from an accelerated frame.",
+      "derivesFrom": [],
+      "counterReads": [],
+      "confidence": {
+        "level": "high",
+        "score": 0.97
+      },
+      "lifecycleStatus": "assumed"
+    },
+    {
+      "id": "claim-aether-required",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-16",
+      "kind": "interpretive",
+      "statement": "A material luminiferous aether is required as the carrier of light propagation.",
+      "derivesFrom": [],
+      "counterReads": [],
+      "lifecycleStatus": "superseded",
+      "supersededBy": "claim-postulate-light"
+    },
+    {
+      "id": "claim-simultaneity-relative",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-09",
+      "kind": "interpretive",
+      "statement": "Simultaneity of spatially separated events is relative to the reference-body; events simultaneous in one frame are not simultaneous in another.",
+      "derivesFrom": [
+        "claim-postulate-light"
+      ],
+      "counterReads": [],
+      "confidence": {
+        "level": "verified"
+      },
+      "lifecycleStatus": "proven"
+    },
+    {
+      "id": "claim-time-dilation",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-12",
+      "kind": "interpretive",
+      "statement": "A moving clock runs slow relative to a frame in which it is in motion, by the Lorentz factor.",
+      "derivesFrom": [
+        "claim-postulate-relativity",
+        "claim-postulate-light"
+      ],
+      "counterReads": [],
+      "lifecycleStatus": "proven"
+    },
+    {
+      "id": "claim-length-contraction",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-12",
+      "kind": "interpretive",
+      "statement": "A rigid rod moving along its length is shorter than at rest, by the Lorentz factor; c is a limiting velocity.",
+      "derivesFrom": [
+        "claim-postulate-relativity",
+        "claim-postulate-light"
+      ],
+      "counterReads": [],
+      "lifecycleStatus": "proven"
+    },
+    {
+      "id": "claim-mass-energy",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-15",
+      "kind": "empirical",
+      "statement": "The inertia of a body depends on its energy content: a body giving off energy E loses mass E/c^2.",
+      "derivesFrom": [
+        "claim-postulate-relativity"
+      ],
+      "counterReads": [],
+      "lifecycleStatus": "proven"
+    },
+    {
+      "id": "claim-newton-absolute-space",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-30",
+      "kind": "interpretive",
+      "statement": "Newton's conception of absolute space as a physically privileged frame is untenable.",
+      "derivesFrom": [],
+      "counterReads": [
+        "claim-postulate-general"
+      ],
+      "lifecycleStatus": "refuted"
+    },
+    {
+      "id": "claim-finite-unbounded",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-31",
+      "kind": "interpretive",
+      "statement": "Space may be finite in extent yet unbounded, with a positive mean curvature determined by the distribution of matter.",
+      "derivesFrom": [],
+      "counterReads": [],
+      "confidence": {
+        "level": "moderate"
+      },
+      "lifecycleStatus": "asserted"
+    },
+    {
+      "id": "claim-hyp-light-bending",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-22",
+      "kind": "hypothesis",
+      "statement": "Rays of light passing near a massive body are deflected by its gravitational field.",
+      "derivesFrom": [],
+      "counterReads": [],
+      "confidence": {
+        "level": "moderate"
+      }
+    },
+    {
+      "id": "claim-hyp-perihelion",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-22",
+      "kind": "hypothesis",
+      "statement": "The perihelion of Mercury's orbit advances by about 43 seconds of arc per century beyond the Newtonian prediction.",
+      "derivesFrom": [],
+      "counterReads": [],
+      "confidence": {
+        "level": "moderate"
+      }
+    },
+    {
+      "id": "claim-hyp-redshift",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-22",
+      "kind": "hypothesis",
+      "statement": "Spectral lines of light reaching us from large masses are displaced toward the red.",
+      "derivesFrom": [],
+      "counterReads": [],
+      "confidence": {
+        "level": "low"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence-eclipse",
+      "paper": "paper-relativity-1920",
+      "supports": [
+        "claim-hyp-light-bending"
+      ],
+      "kind": "data",
+      "summary": "The 1919 solar-eclipse expeditions measured a deflection of starlight grazing the Sun consistent with the predicted 1.7 seconds of arc.",
+      "work": "work-eddington",
+      "locator": "Appendix III",
+      "provenance": [
+        {
+          "sourceType": "observation",
+          "sourceLabel": "Sobral & Príncipe eclipse plates",
+          "retrievedAt": "1919-05-29"
+        }
+      ]
+    },
+    {
+      "id": "evidence-mercury",
+      "paper": "paper-relativity-1920",
+      "supports": [
+        "claim-hyp-perihelion"
+      ],
+      "kind": "data",
+      "summary": "The anomalous advance of Mercury's perihelion, about 43 arc-seconds per century, matches the general-relativistic prediction.",
+      "work": "work-leverrier",
+      "locator": "Appendix III",
+      "provenance": [
+        {
+          "sourceType": "dataset",
+          "sourceLabel": "Paris Observatory ephemerides"
+        }
+      ]
+    },
+    {
+      "id": "evidence-fizeau",
+      "paper": "paper-relativity-1920",
+      "supports": [
+        "claim-postulate-light"
+      ],
+      "kind": "observation",
+      "summary": "Fizeau's measurement of the speed of light in moving water agrees with the relativistic velocity-addition theorem, not the classical one.",
+      "work": "work-fizeau",
+      "locator": "Chapter 13",
+      "provenance": []
+    },
+    {
+      "id": "evidence-lorentz-derivation",
+      "paper": "paper-relativity-1920",
+      "supports": [
+        "claim-time-dilation",
+        "claim-length-contraction"
+      ],
+      "kind": "derivation",
+      "summary": "Time dilation and length contraction follow algebraically from the Lorentz transformation.",
+      "locator": "Chapter 12",
+      "provenance": []
+    },
+    {
+      "id": "evidence-train-exemplar",
+      "paper": "paper-relativity-1920",
+      "supports": [
+        "claim-simultaneity-relative"
+      ],
+      "kind": "exemplar",
+      "summary": "The embankment-and-train illustration shows two observers disagreeing on the simultaneity of two lightning strikes.",
+      "locator": "Chapter 9",
+      "provenance": []
+    },
+    {
+      "id": "evidence-minkowski-passage",
+      "paper": "paper-relativity-1920",
+      "supports": [
+        "claim-time-dilation"
+      ],
+      "kind": "textual-passage",
+      "summary": "Minkowski's geometric reading recasts the kinematic effects as features of a four-dimensional continuum.",
+      "quotation": "quote-minkowski",
+      "work": "work-minkowski",
+      "locator": "p. 75",
+      "provenance": []
+    },
+    {
+      "id": "evidence-simultaneity-gedanken",
+      "paper": "paper-relativity-1920",
+      "supports": [
+        "claim-simultaneity-relative"
+      ],
+      "kind": "thought-experiment",
+      "summary": "A thought-experiment with synchronised clocks and light signals demonstrates that simultaneity cannot be absolute.",
+      "locator": "Chapter 9",
+      "provenance": []
+    },
+    {
+      "id": "evidence-newton-citation",
+      "paper": "paper-relativity-1920",
+      "supports": [
+        "claim-newton-absolute-space"
+      ],
+      "kind": "citation",
+      "summary": "Newton's Scholium defines absolute space, the conception the general theory dispenses with.",
+      "work": "work-newton",
+      "locator": "Principia, Scholium",
+      "provenance": []
+    }
+  ],
+  "quotations": [
+    {
+      "id": "quote-boltzmann",
+      "paper": "paper-relativity-1920",
+      "section": "section-preface",
+      "quotesFrom": "work-boltzmann",
+      "locator": "Preface",
+      "body": "matters of elegance ought to be left to the tailor and to the cobbler",
+      "bodyLanguage": "en",
+      "emphasis": "none"
+    },
+    {
+      "id": "quote-minkowski",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-17",
+      "quotesFrom": "work-minkowski",
+      "locator": "p. 75",
+      "body": "space by itself, and time by itself, are doomed to fade away",
+      "bodyLanguage": "en"
+    },
+    {
+      "id": "quote-newton-latin",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-30",
+      "quotesFrom": "work-newton",
+      "locator": "Scholium",
+      "body": "Spatium absolutum, natura sua sine relatione ad externum quodvis, semper manet similare et immobile",
+      "bodyLanguage": "la",
+      "emphasis": "original"
+    },
+    {
+      "id": "quote-newton-en",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-30",
+      "quotesFrom": "work-newton",
+      "locator": "Scholium",
+      "body": "Absolute space, in its own nature, without relation to anything external, remains always similar and immovable",
+      "bodyLanguage": "en",
+      "translatedFrom": "quote-newton-latin"
+    },
+    {
+      "id": "quote-einstein-preface",
+      "paper": "paper-relativity-1920",
+      "section": "section-preface",
+      "quotesFrom": "work-german-1916",
+      "locator": "Preface",
+      "body": "The present book is intended [...] to give an exact insight into the theory of Relativity",
+      "bodyLanguage": "en",
+      "omissionsPresent": true
+    }
+  ],
+  "works": [
+    {
+      "id": "work-german-1916",
+      "kind": "book",
+      "title": "Über die spezielle und die allgemeine Relativitätstheorie (Gemeinverständlich)",
+      "authorsFreeText": [
+        "Albert Einstein"
+      ],
+      "year": 1916,
+      "publisher": "Vieweg",
+      "language": "de"
+    },
+    {
+      "id": "work-german-1917",
+      "kind": "book",
+      "title": "Über die spezielle und die allgemeine Relativitätstheorie, 2. Auflage",
+      "authorsFreeText": [
+        "Albert Einstein"
+      ],
+      "year": 1917,
+      "publisher": "Vieweg",
+      "language": "de",
+      "editionOf": "work-german-1916"
+    },
+    {
+      "id": "work-english-1920",
+      "kind": "book",
+      "title": "Relativity: The Special and General Theory",
+      "authorsFreeText": [
+        "Albert Einstein",
+        "Robert W. Lawson (tr.)"
+      ],
+      "year": 1920,
+      "publisher": "Methuen & Co.",
+      "language": "en",
+      "translationOf": "work-german-1916"
+    },
+    {
+      "id": "work-boltzmann",
+      "kind": "book",
+      "title": "Vorlesungen über Gastheorie",
+      "authorsFreeText": [
+        "Ludwig Boltzmann"
+      ],
+      "year": 1896,
+      "language": "de"
+    },
+    {
+      "id": "work-minkowski",
+      "kind": "journal-article",
+      "title": "Raum und Zeit",
+      "authorsFreeText": [
+        "Hermann Minkowski"
+      ],
+      "year": 1909,
+      "venue": "Physikalische Zeitschrift",
+      "language": "de"
+    },
+    {
+      "id": "work-newton",
+      "kind": "book",
+      "title": "Philosophiae Naturalis Principia Mathematica",
+      "authorsFreeText": [
+        "Isaac Newton"
+      ],
+      "year": 1687,
+      "language": "la"
+    },
+    {
+      "id": "work-lorentz",
+      "kind": "journal-article",
+      "title": "Electromagnetic phenomena in a system moving with any velocity smaller than that of light",
+      "authorsFreeText": [
+        "H. A. Lorentz"
+      ],
+      "year": 1904,
+      "venue": "Proc. K. Ned. Akad. Wet."
+    },
+    {
+      "id": "work-maxwell",
+      "kind": "book",
+      "title": "A Treatise on Electricity and Magnetism",
+      "authorsFreeText": [
+        "James Clerk Maxwell"
+      ],
+      "year": 1873,
+      "publisher": "Clarendon Press"
+    },
+    {
+      "id": "work-gauss",
+      "kind": "book",
+      "title": "Disquisitiones generales circa superficies curvas",
+      "authorsFreeText": [
+        "Carl Friedrich Gauss"
+      ],
+      "year": 1828,
+      "language": "la"
+    },
+    {
+      "id": "work-riemann",
+      "kind": "journal-article",
+      "title": "Über die Hypothesen, welche der Geometrie zu Grunde liegen",
+      "authorsFreeText": [
+        "Bernhard Riemann"
+      ],
+      "year": 1868,
+      "language": "de"
+    },
+    {
+      "id": "work-euclid",
+      "kind": "book",
+      "title": "Elements",
+      "authorsFreeText": [
+        "Euclid"
+      ]
+    },
+    {
+      "id": "work-galileo",
+      "kind": "book",
+      "title": "Dialogo sopra i due massimi sistemi del mondo",
+      "authorsFreeText": [
+        "Galileo Galilei"
+      ],
+      "year": 1632,
+      "language": "it"
+    },
+    {
+      "id": "work-fizeau",
+      "kind": "journal-article",
+      "title": "Sur les hypothèses relatives à l'éther lumineux",
+      "authorsFreeText": [
+        "Hippolyte Fizeau"
+      ],
+      "year": 1851,
+      "venue": "Comptes Rendus",
+      "language": "fr"
+    },
+    {
+      "id": "work-eddington",
+      "kind": "report",
+      "title": "Report on the Relativity Theory of Gravitation",
+      "authorsFreeText": [
+        "Arthur Stanley Eddington"
+      ],
+      "year": 1918,
+      "publisher": "Physical Society of London"
+    },
+    {
+      "id": "work-leverrier",
+      "kind": "journal-article",
+      "title": "Théorie du mouvement de Mercure",
+      "authorsFreeText": [
+        "Urbain Le Verrier"
+      ],
+      "year": 1859,
+      "venue": "Annales de l'Observatoire de Paris",
+      "language": "fr"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "concept-inertial-frame",
+      "label": "Galileian system of co-ordinates",
+      "domain": "physics",
+      "closeMatch": [],
+      "borrowsFrom": [],
+      "extends": []
+    },
+    {
+      "id": "concept-relativity-principle",
+      "label": "principle of relativity",
+      "domain": "physics",
+      "closeMatch": [],
+      "borrowsFrom": [],
+      "extends": []
+    },
+    {
+      "id": "concept-light-postulate",
+      "label": "constancy of the velocity of light",
+      "domain": "physics",
+      "closeMatch": [],
+      "borrowsFrom": [],
+      "extends": []
+    },
+    {
+      "id": "concept-simultaneity",
+      "label": "relativity of simultaneity",
+      "domain": "physics",
+      "closeMatch": [],
+      "borrowsFrom": [],
+      "extends": []
+    },
+    {
+      "id": "concept-equivalence-principle",
+      "label": "equivalence principle",
+      "domain": "physics",
+      "closeMatch": [],
+      "borrowsFrom": [],
+      "extends": [
+        "concept-relativity-principle"
+      ]
+    },
+    {
+      "id": "concept-mass-energy",
+      "label": "mass–energy equivalence",
+      "domain": "physics",
+      "closeMatch": [],
+      "borrowsFrom": [],
+      "extends": []
+    },
+    {
+      "id": "concept-lorentz-transformation",
+      "label": "Lorentz transformation",
+      "domain": "physics",
+      "closeMatch": [
+        "https://en.wikipedia.org/wiki/Lorentz_transformation"
+      ],
+      "borrowsFrom": [
+        "theorist-lorentz"
+      ],
+      "extends": []
+    },
+    {
+      "id": "concept-spacetime",
+      "label": "space-time continuum",
+      "domain": "physics",
+      "wikidataId": "Q44528",
+      "closeMatch": [
+        "https://en.wikipedia.org/wiki/Spacetime"
+      ],
+      "borrowsFrom": [
+        "theorist-minkowski"
+      ],
+      "extends": [
+        "concept-simultaneity"
+      ]
+    },
+    {
+      "id": "concept-gaussian-coords",
+      "label": "Gaussian co-ordinates",
+      "domain": "mathematics",
+      "closeMatch": [],
+      "borrowsFrom": [
+        "theorist-gauss"
+      ],
+      "extends": []
+    },
+    {
+      "id": "concept-curvature",
+      "label": "curvature of space",
+      "domain": "mathematics",
+      "closeMatch": [],
+      "borrowsFrom": [
+        "theorist-riemann"
+      ],
+      "extends": []
+    }
+  ],
+  "definitions": [
+    {
+      "id": "defn-inertial-frame",
+      "paper": "paper-relativity-1920",
+      "concept": "concept-inertial-frame",
+      "section": "section-ch-04",
+      "body": "A reference-body relative to which the Galilean law of inertia holds: a free body moves uniformly in a straight line.",
+      "provenance": "borrowed",
+      "citedFrom": "work-galileo"
+    },
+    {
+      "id": "defn-relativity-principle",
+      "paper": "paper-relativity-1920",
+      "concept": "concept-relativity-principle",
+      "section": "section-ch-05",
+      "body": "The requirement that the general laws of nature be identical for all inertial reference-bodies.",
+      "provenance": "stipulated"
+    },
+    {
+      "id": "defn-light-postulate",
+      "paper": "paper-relativity-1920",
+      "concept": "concept-light-postulate",
+      "section": "section-ch-07",
+      "body": "The assumption that light always propagates in empty space with the same speed c, independent of the source's motion.",
+      "provenance": "stipulated"
+    },
+    {
+      "id": "defn-simultaneity",
+      "paper": "paper-relativity-1920",
+      "concept": "concept-simultaneity",
+      "section": "section-ch-09",
+      "body": "Two events are simultaneous in a frame if light signals from them meet at the spatial midpoint of that frame.",
+      "provenance": "derived"
+    },
+    {
+      "id": "defn-equivalence-principle",
+      "paper": "paper-relativity-1920",
+      "concept": "concept-equivalence-principle",
+      "section": "section-ch-20",
+      "body": "The principle that the effects of a homogeneous gravitational field are equivalent to those of a uniformly accelerated reference-body.",
+      "provenance": "stipulated"
+    },
+    {
+      "id": "defn-mass-energy",
+      "paper": "paper-relativity-1920",
+      "concept": "concept-mass-energy",
+      "section": "section-ch-15",
+      "body": "The identification of a body's energy content with an inertial mass equal to E/c^2.",
+      "provenance": "derived"
+    }
+  ],
+  "theorists": [
+    {
+      "id": "theorist-newton",
+      "fullName": "Isaac Newton",
+      "familyName": "Newton",
+      "birthYear": 1643,
+      "deathYear": 1727,
+      "notableTheories": [
+        "theory-classical-mechanics"
+      ]
+    },
+    {
+      "id": "theorist-maxwell",
+      "fullName": "James Clerk Maxwell",
+      "familyName": "Maxwell",
+      "birthYear": 1831,
+      "deathYear": 1879,
+      "notableTheories": [
+        "theory-electrodynamics"
+      ]
+    },
+    {
+      "id": "theorist-lorentz",
+      "fullName": "Hendrik Antoon Lorentz",
+      "familyName": "Lorentz",
+      "birthYear": 1853,
+      "deathYear": 1928,
+      "notableTheories": [
+        "theory-electrodynamics"
+      ]
+    },
+    {
+      "id": "theorist-minkowski",
+      "fullName": "Hermann Minkowski",
+      "familyName": "Minkowski",
+      "birthYear": 1864,
+      "deathYear": 1909,
+      "notableTheories": [
+        "theory-special-relativity"
+      ]
+    },
+    {
+      "id": "theorist-gauss",
+      "fullName": "Carl Friedrich Gauss",
+      "familyName": "Gauss",
+      "birthYear": 1777,
+      "deathYear": 1855,
+      "notableTheories": [
+        "theory-differential-geometry"
+      ]
+    },
+    {
+      "id": "theorist-riemann",
+      "fullName": "Bernhard Riemann",
+      "familyName": "Riemann",
+      "birthYear": 1826,
+      "deathYear": 1866,
+      "notableTheories": [
+        "theory-differential-geometry"
+      ]
+    },
+    {
+      "id": "theorist-euclid",
+      "fullName": "Euclid of Alexandria",
+      "familyName": "Euclid",
+      "notableTheories": [
+        "theory-euclidean-geometry"
+      ]
+    },
+    {
+      "id": "theorist-galileo",
+      "fullName": "Galileo Galilei",
+      "familyName": "Galilei",
+      "birthYear": 1564,
+      "deathYear": 1642,
+      "notableTheories": [
+        "theory-classical-mechanics"
+      ]
+    },
+    {
+      "id": "theorist-einstein",
+      "fullName": "Albert Einstein",
+      "familyName": "Einstein",
+      "birthYear": 1879,
+      "deathYear": 1955,
+      "viafId": "75121530",
+      "notableTheories": [
+        "theory-special-relativity",
+        "theory-general-relativity"
+      ]
+    },
+    {
+      "id": "theorist-boltzmann",
+      "fullName": "Ludwig Boltzmann",
+      "familyName": "Boltzmann",
+      "birthYear": 1844,
+      "deathYear": 1906,
+      "notableTheories": []
+    },
+    {
+      "id": "theorist-fizeau",
+      "fullName": "Hippolyte Fizeau",
+      "familyName": "Fizeau",
+      "birthYear": 1819,
+      "deathYear": 1896,
+      "notableTheories": []
+    },
+    {
+      "id": "theorist-mach",
+      "fullName": "Ernst Mach",
+      "familyName": "Mach",
+      "birthYear": 1838,
+      "deathYear": 1916,
+      "notableTheories": []
+    }
+  ],
+  "theories": [
+    {
+      "id": "theory-euclidean-geometry",
+      "name": "Euclidean geometry",
+      "primaryTheorist": "theorist-euclid",
+      "extendsTheory": [],
+      "respondsTo": []
+    },
+    {
+      "id": "theory-classical-mechanics",
+      "name": "Classical (Newtonian) mechanics",
+      "primaryTheorist": "theorist-newton",
+      "extendsTheory": [],
+      "respondsTo": []
+    },
+    {
+      "id": "theory-electrodynamics",
+      "name": "Maxwell–Lorentz electrodynamics",
+      "primaryTheorist": "theorist-maxwell",
+      "extendsTheory": [],
+      "respondsTo": []
+    },
+    {
+      "id": "theory-differential-geometry",
+      "name": "Differential geometry of curved manifolds",
+      "primaryTheorist": "theorist-gauss",
+      "extendsTheory": [
+        "theory-euclidean-geometry"
+      ],
+      "respondsTo": []
+    },
+    {
+      "id": "theory-special-relativity",
+      "name": "Special theory of relativity",
+      "primaryTheorist": "theorist-einstein",
+      "extendsTheory": [],
+      "respondsTo": [
+        "theory-classical-mechanics",
+        "theory-electrodynamics"
+      ]
+    },
+    {
+      "id": "theory-general-relativity",
+      "name": "General theory of relativity",
+      "primaryTheorist": "theorist-einstein",
+      "extendsTheory": [
+        "theory-special-relativity"
+      ],
+      "respondsTo": [
+        "theory-classical-mechanics"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "method-axiomatic-deductive",
+      "paper": "paper-relativity-1920",
+      "name": "Axiomatic-deductive reasoning",
+      "kind": "theoretical",
+      "procedure": "Postulates are stated and their kinematic and dynamical consequences derived."
+    },
+    {
+      "id": "method-thought-experiment",
+      "paper": "paper-relativity-1920",
+      "name": "Thought-experiment (Gedanken)",
+      "kind": "theoretical"
+    },
+    {
+      "id": "method-geometric",
+      "paper": "paper-relativity-1920",
+      "name": "Geometric / four-dimensional reasoning",
+      "kind": "theoretical"
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding-light-deflection",
+      "paper": "paper-relativity-1920",
+      "section": "section-app-03",
+      "statement": "Gravitational light deflection is confirmed at the predicted magnitude.",
+      "supportedBy": [
+        "evidence-eclipse"
+      ],
+      "testsHypothesis": "claim-hyp-light-bending",
+      "outcome": "supports"
+    },
+    {
+      "id": "finding-perihelion",
+      "paper": "paper-relativity-1920",
+      "section": "section-app-03",
+      "statement": "The general theory accounts exactly for the residual perihelion advance of Mercury.",
+      "supportedBy": [
+        "evidence-mercury"
+      ],
+      "testsHypothesis": "claim-hyp-perihelion",
+      "outcome": "supports"
+    },
+    {
+      "id": "finding-redshift",
+      "paper": "paper-relativity-1920",
+      "section": "section-app-03",
+      "statement": "The predicted gravitational red-shift is not yet established by available observations.",
+      "supportedBy": [],
+      "testsHypothesis": "claim-hyp-redshift",
+      "outcome": "inconclusive"
+    }
+  ],
+  "limitations": [
+    {
+      "id": "limit-empirical-stepmotherly",
+      "paper": "paper-relativity-1920",
+      "statement": "The empirical physical foundations are treated in a 'step-motherly' fashion, by the author's own account.",
+      "scope": "empirical"
+    },
+    {
+      "id": "limit-math-prerequisite",
+      "paper": "paper-relativity-1920",
+      "statement": "The exposition presumes only a university matriculation standard and deliberately minimises the mathematical apparatus.",
+      "scope": "applicability"
+    },
+    {
+      "id": "limit-appendix5-omitted",
+      "paper": "paper-relativity-1920",
+      "statement": "The fifth appendix is unavailable in this edition owing to copyright restrictions.",
+      "scope": "applicability"
+    }
+  ],
+  "footnotes": [
+    {
+      "id": "note-lorentz-derivation",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-11",
+      "label": "1",
+      "body": "A simple derivation of the Lorentz transformation is given in Appendix I."
+    },
+    {
+      "id": "note-boltzmann",
+      "paper": "paper-relativity-1920",
+      "section": "section-preface",
+      "label": "*",
+      "body": "The maxim is attributed to L. Boltzmann."
+    },
+    {
+      "id": "note-eclipse",
+      "paper": "paper-relativity-1920",
+      "section": "section-app-03",
+      "label": "2",
+      "body": "The deflection was measured during the total solar eclipse of 29 May 1919."
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-galilean",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-06",
+      "label": "Galilei",
+      "tex": "x' = x - v\\,t,\\quad t' = t",
+      "role": "transformation",
+      "derivesFrom": [],
+      "fromPostulates": []
+    },
+    {
+      "id": "eq-lorentz-x",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-11",
+      "label": "Lorentz (x)",
+      "tex": "x' = \\frac{x - v\\,t}{\\sqrt{1 - v^{2}/c^{2}}}",
+      "role": "transformation",
+      "derivesFrom": [],
+      "fromPostulates": [
+        "claim-postulate-relativity",
+        "claim-postulate-light"
+      ]
+    },
+    {
+      "id": "eq-lorentz-t",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-11",
+      "label": "Lorentz (t)",
+      "tex": "t' = \\frac{t - v\\,x/c^{2}}{\\sqrt{1 - v^{2}/c^{2}}}",
+      "role": "transformation",
+      "derivesFrom": [
+        "eq-lorentz-x"
+      ],
+      "fromPostulates": [
+        "claim-postulate-relativity",
+        "claim-postulate-light"
+      ]
+    },
+    {
+      "id": "eq-time-dilation",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-12",
+      "label": "Time dilation",
+      "tex": "\\Delta t = \\frac{\\Delta\\tau}{\\sqrt{1 - v^{2}/c^{2}}}",
+      "role": "derived",
+      "derivesFrom": [
+        "eq-lorentz-t"
+      ],
+      "fromPostulates": []
+    },
+    {
+      "id": "eq-length-contraction",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-12",
+      "label": "Length contraction",
+      "tex": "L = L_{0}\\,\\sqrt{1 - v^{2}/c^{2}}",
+      "role": "derived",
+      "derivesFrom": [
+        "eq-lorentz-x"
+      ],
+      "fromPostulates": []
+    },
+    {
+      "id": "eq-velocity-addition",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-13",
+      "label": "Velocity addition",
+      "tex": "w = \\frac{u + v}{1 + u\\,v/c^{2}}",
+      "role": "derived",
+      "derivesFrom": [
+        "eq-lorentz-x",
+        "eq-lorentz-t"
+      ],
+      "fromPostulates": []
+    },
+    {
+      "id": "eq-mass-energy",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-15",
+      "label": "Mass–energy",
+      "tex": "E_{0} = m\\,c^{2}",
+      "role": "empirical-law",
+      "derivesFrom": [],
+      "fromPostulates": [
+        "claim-postulate-relativity"
+      ]
+    },
+    {
+      "id": "eq-field",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-29",
+      "label": "Field equations",
+      "tex": "R_{\\mu\\nu} - \\tfrac{1}{2} R\\,g_{\\mu\\nu} = \\frac{8\\pi G}{c^{4}} T_{\\mu\\nu}",
+      "role": "derived",
+      "derivesFrom": [],
+      "fromPostulates": [
+        "claim-postulate-general",
+        "claim-equivalence"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "id": "fig-train-embankment",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-09",
+      "label": "Fig. 1",
+      "caption": "Embankment and train: the thought-experiment for the relativity of simultaneity.",
+      "altText": "A railway embankment with a moving train and two lightning strikes at points A and B."
+    },
+    {
+      "id": "fig-rotating-disc",
+      "paper": "paper-relativity-1920",
+      "section": "section-ch-23",
+      "label": "Fig. 2",
+      "caption": "A rotating disc, used to show that Euclidean geometry fails on a rotating reference-body.",
+      "altText": "A disc rotating about its centre with marked radius and circumference."
+    }
+  ],
+  "citations": [
+    {
+      "id": "citation-extends-lorentz",
+      "paper": "paper-relativity-1920",
+      "citingClaim": "claim-time-dilation",
+      "citingSection": "section-ch-11",
+      "citedWork": "work-lorentz",
+      "kind": "extends",
+      "rationale": "Builds on Lorentz's transformation equations."
+    },
+    {
+      "id": "citation-refutes-newton",
+      "paper": "paper-relativity-1920",
+      "citingClaim": "claim-newton-absolute-space",
+      "citingSection": "section-ch-30",
+      "citedWork": "work-newton",
+      "kind": "refutes"
+    },
+    {
+      "id": "citation-background-maxwell",
+      "paper": "paper-relativity-1920",
+      "citingSection": "section-ch-07",
+      "citedWork": "work-maxwell",
+      "kind": "obtains-background-from"
+    },
+    {
+      "id": "citation-method-gauss",
+      "paper": "paper-relativity-1920",
+      "citingSection": "section-ch-25",
+      "citedWork": "work-gauss",
+      "kind": "uses-method-of"
+    },
+    {
+      "id": "citation-data-eddington",
+      "paper": "paper-relativity-1920",
+      "citingFinding": "finding-light-deflection",
+      "citingSection": "section-app-03",
+      "citedWork": "work-eddington",
+      "kind": "cites-as-data-source"
+    },
+    {
+      "id": "citation-evidence-leverrier",
+      "paper": "paper-relativity-1920",
+      "citingFinding": "finding-perihelion",
+      "citedWork": "work-leverrier",
+      "kind": "cites-as-evidence"
+    },
+    {
+      "id": "citation-extends-minkowski",
+      "paper": "paper-relativity-1920",
+      "citingSection": "section-ch-17",
+      "citedWork": "work-minkowski",
+      "kind": "extends",
+      "citedQuotation": "quote-minkowski"
+    },
+    {
+      "id": "citation-agrees-galileo",
+      "paper": "paper-relativity-1920",
+      "citingSection": "section-ch-04",
+      "citedWork": "work-galileo",
+      "kind": "agrees-with"
+    },
+    {
+      "id": "citation-authority-riemann",
+      "paper": "paper-relativity-1920",
+      "citingSection": "section-ch-24",
+      "citedWork": "work-riemann",
+      "kind": "cites-as-authority"
+    }
+  ],
+  "fundings": [
+    {
+      "id": "funding-academy",
+      "paper": "paper-relativity-1920",
+      "funder": "funder-prussian-academy",
+      "awardTitle": "Academy professorship and research salary",
+      "recipients": [
+        "author-einstein"
+      ]
+    }
+  ],
+  "funders": [
+    {
+      "id": "funder-prussian-academy",
+      "name": "Royal Prussian Academy of Sciences"
+    }
+  ],
+  "tables": [
+    {
+      "id": "table-classical-tests",
+      "paper": "paper-relativity-1920",
+      "section": "section-app-03",
+      "label": "Table 1",
+      "caption": "The three classical tests of the general theory and their status at the time of writing.",
+      "altText": "Three rows listing test, prediction, and status.",
+      "contentRef": "table:classical-tests",
+      "rowCount": 4,
+      "columnCount": 3,
+      "headerRows": 1
+    }
+  ],
+  "paperRelations": [
+    {
+      "id": "prel-translation-of-german",
+      "paper": "paper-relativity-1920",
+      "relatedWork": "work-german-1916",
+      "kind": "translation-of",
+      "rationale": "Authorised English translation by R. W. Lawson of the German original."
+    }
+  ],
+  "errata": [
+    {
+      "id": "erratum-ch07-spelling",
+      "paper": "paper-relativity-1920",
+      "kind": "correction",
+      "title": "Chapter 7 heading spelling",
+      "body": "The heading reads 'Incompatability'; the correct spelling is 'Incompatibility'.",
+      "correctsSection": "section-ch-07"
+    },
+    {
+      "id": "erratum-appendix5",
+      "paper": "paper-relativity-1920",
+      "kind": "addendum",
+      "title": "Fifth appendix",
+      "body": "The fifth appendix, 'Relativity and the Problem of Space', was added by the author at the fifteenth reprinting and is omitted here under copyright.",
+      "correctsSection": "section-appendices"
+    }
+  ]
+}
