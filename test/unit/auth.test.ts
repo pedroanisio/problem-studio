@@ -5,6 +5,7 @@
 // configured, so the bearer loop falls through to readLocalBearer.
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import crypto from "node:crypto";
+import { createPgMemHarness } from "../_helpers/httpHarness.js";
 
 const SECRET = "unit-auth-secret";
 
@@ -168,6 +169,62 @@ describe("authenticate — local bearer", () => {
     const enc = Buffer.from("this is not json {", "utf8").toString("base64url");
     const sig = crypto.createHmac("sha256", SECRET).update("local." + enc).digest("hex");
     await expect(authenticate(req("Bearer local." + enc + "." + sig), ["bearerAuth"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+});
+
+describe("authenticate — tenant API keys", () => {
+  afterAll(async () => {
+    delete (globalThis as { __SPECFORGE_POOL__?: unknown }).__SPECFORGE_POOL__;
+    vi.resetModules();
+    ({ authenticate } = await import("../../src/generated/middleware/auth.js"));
+  });
+
+  function apiKeyHash(key: string): string {
+    return crypto.createHash("sha256").update(key).digest("hex");
+  }
+
+  async function isolatedApiKeyAuthenticate() {
+    vi.resetModules();
+    const { pool } = createPgMemHarness({ seed: false });
+    (globalThis as { __SPECFORGE_POOL__?: unknown }).__SPECFORGE_POOL__ = pool;
+    const isolated = await import("../../src/generated/middleware/auth.js");
+    await pool.query(
+      'INSERT INTO "tenants" ("id","name","status","plan","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6)',
+      ["tenant-api", "Tenant API", "active", "test", new Date(), new Date()],
+    );
+    return { pool, authenticate: isolated.authenticate };
+  }
+
+  it("verifies a stored unrevoked x-api-key and binds it to the tenant", async () => {
+    const { pool, authenticate: isolatedAuthenticate } = await isolatedApiKeyAuthenticate();
+    await pool.query(
+      'INSERT INTO "api_keys" ("id","tenant_id","hash","created_at","revoked_at") VALUES ($1,$2,$3,$4,$5)',
+      ["key-1", "tenant-api", apiKeyHash("psk_live_valid"), new Date(), null],
+    );
+
+    const r = { headers: { "x-api-key": "psk_live_valid" } };
+    await isolatedAuthenticate(r as any, ["apiKeyAuth"]);
+
+    expect((r as any).auth).toMatchObject({
+      scheme: "apiKeyAuth",
+      schemes: ["apiKeyAuth"],
+      apiKeyId: "key-1",
+      subject: "api_key:key-1",
+      tenantId: "tenant-api",
+      role: "researcher",
+      roles: ["researcher"],
+    });
+  });
+
+  it("rejects a revoked x-api-key", async () => {
+    const { pool, authenticate: isolatedAuthenticate } = await isolatedApiKeyAuthenticate();
+    await pool.query(
+      'INSERT INTO "api_keys" ("id","tenant_id","hash","created_at","revoked_at") VALUES ($1,$2,$3,$4,$5)',
+      ["key-revoked", "tenant-api", apiKeyHash("psk_live_revoked"), new Date(), new Date()],
+    );
+
+    await expect(isolatedAuthenticate({ headers: { "x-api-key": "psk_live_revoked" } } as any, ["apiKeyAuth"]))
       .rejects.toMatchObject({ errorClass: "unauthorized" });
   });
 });

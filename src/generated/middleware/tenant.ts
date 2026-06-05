@@ -48,6 +48,10 @@ async function resolveTenantAccess(req: FastifyRequest): Promise<void> {
   if (status !== "active") throw Errors.forbidden("tenant is not active");
 
   const userId = req.auth?.id ?? req.auth?.subject;
+  if (req.auth?.apiKeyId) {
+    setRequestRole(req, req.auth.role ?? "researcher");
+    return;
+  }
   if (!userId) throw Errors.forbidden("tenant membership is required");
   const membershipRows = await currentDb()
     .select({ role: memberships.role })

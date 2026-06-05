@@ -59,7 +59,7 @@ import {
   type QualityStatus,
 } from "../../domain/frame-core.js";
 import { findSemanticMatch, type SemanticMatch } from "../../domain/semantic-dedup.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
 import {
   failOnConflict,
   hashBody,
@@ -717,7 +717,7 @@ async function applyUpdate(
 
 /** Authenticate, rate-limit, and attach the tenant before entering withRequestTenant. */
 async function requestPreamble(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, APPLICATION_AUTH_SCHEMES);
   rateLimit(req, reply);
   attachTenant(req);
 }

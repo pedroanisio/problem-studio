@@ -2,7 +2,7 @@
 
 import type { FastifyRequest } from "fastify";
 import { jwtVerify, createRemoteJWKSet } from "jose";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { Errors } from "../../application/errors/factories.js";
 
 // scheme: bearerAuth (http_bearer)
@@ -25,6 +25,8 @@ const SCHEME_JWKS: Record<string, ReturnType<typeof createRemoteJWKSet> | null> 
   }),
 );
 const localAuthTokenSecret = process.env.AUTH_ACCESS_TOKEN_SECRET || "";
+export const APPLICATION_AUTH_SCHEMES = ["bearerAuth", "apiKeyAuth"] as const;
+const API_KEY_ROLE = "researcher";
 
 function readRequiredAuthSecret(name: string): string {
   const value = process.env[name];
@@ -54,6 +56,31 @@ function readLocalBearer(token: string): Record<string, unknown> | null {
   }
 }
 
+function readApiKey(req: FastifyRequest): string | null {
+  const value = req.headers["x-api-key"];
+  if (typeof value !== "string" || value.length === 0) return null;
+  return value;
+}
+
+function hashApiKey(key: string): string {
+  return createHash("sha256").update(key).digest("hex");
+}
+
+async function lookupApiKey(rawKey: string): Promise<{ id: string; tenantId: string } | null> {
+  const [{ and, eq, isNull }, { currentDb }, { apiKeys }] = await Promise.all([
+    import("drizzle-orm"),
+    import("../db.js"),
+    import("../db/schema.js"),
+  ]);
+  const rows = await currentDb()
+    .select({ id: apiKeys.id, tenantId: apiKeys.tenantId })
+    .from(apiKeys)
+    .where(and(eq(apiKeys.hash, hashApiKey(rawKey)), isNull(apiKeys.revokedAt)))
+    .limit(1);
+  const row = rows[0];
+  return row ? { id: row.id, tenantId: row.tenantId } : null;
+}
+
 
 export interface AuthContext {
   /** Primary scheme that established the auth context. */
@@ -67,6 +94,7 @@ export interface AuthContext {
   schemes: string[];
   subject?: string;
   id?: string;
+  apiKeyId?: string;
   tenantId?: string;
   role?: string;
   roles: string[];
@@ -85,11 +113,12 @@ declare module "fastify" {
  * from ir.authSchemes: api_key schemes match a header against an env-var
  * secret; http_bearer schemes verify a JWT via JWKS.
  */
-export async function authenticate(req: FastifyRequest, allowed: string[]) {
+export async function authenticate(req: FastifyRequest, allowed: readonly string[]) {
   const verified: string[] = [];
   let primary: string = "none";
   let subject: string | undefined;
   let id: string | undefined;
+  let apiKeyId: string | undefined;
   let tenantId: string | undefined;
   let role: string | undefined;
   let roles: string[] = [];
@@ -160,8 +189,24 @@ export async function authenticate(req: FastifyRequest, allowed: string[]) {
       }
     }
   }
+  if (allowed.includes("apiKeyAuth")) {
+    const rawApiKey = readApiKey(req);
+    if (rawApiKey) {
+      const apiKey = await lookupApiKey(rawApiKey);
+      if (apiKey) {
+        verified.push("apiKeyAuth");
+        if (primary === "none") primary = "apiKeyAuth";
+        apiKeyId = apiKey.id;
+        subject = subject || `api_key:${apiKey.id}`;
+        id = id || `api_key:${apiKey.id}`;
+        tenantId = tenantId || apiKey.tenantId;
+        role = role || API_KEY_ROLE;
+        if (roles.length === 0) roles = [API_KEY_ROLE];
+      }
+    }
+  }
   if (verified.length === 0) {
     throw Errors.unauthorized("no acceptable credentials presented");
   }
-  req.auth = { scheme: primary, schemes: verified, subject, id, tenantId, role, roles, scopes };
+  req.auth = { scheme: primary, schemes: verified, subject, id, apiKeyId, tenantId, role, roles, scopes };
 }

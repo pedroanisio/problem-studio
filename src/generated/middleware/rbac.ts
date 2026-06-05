@@ -9,33 +9,34 @@
 
 import type { FastifyRequest } from "fastify";
 import { Errors } from "../../application/errors/factories.js";
+import { APPLICATION_AUTH_SCHEMES } from "./auth.js";
 
 export type AuthCombinator = "one_of" | "all_of";
 export interface AuthPolicy { schemes: string[]; combinator: AuthCombinator }
 export const POLICIES: Record<string, AuthPolicy> = {
-  "CreateProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "VerifyClaim": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "GetProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "CreateStudio": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "CommitSession": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "ProposeClaim": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "SubmitClaimForVerification": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "ContestClaim": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "RefuteClaim": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "SupersedeClaim": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "RetractClaim": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "AskQuestion": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "ResolveQuestion": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "GetClaim": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "ListClaimsForProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "ListStudiosForProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
+  "CreateProblem": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "VerifyClaim": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "GetProblem": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "CreateStudio": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "CommitSession": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "ProposeClaim": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "SubmitClaimForVerification": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "ContestClaim": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "RefuteClaim": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "SupersedeClaim": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "RetractClaim": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "AskQuestion": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "ResolveQuestion": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "GetClaim": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "ListClaimsForProblem": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "ListStudiosForProblem": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
   // Spec-extension operations: Fact & Source.
-  "CreateFact": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "GetFact": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "ListFactsForProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "CreateSource": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "GetSource": { schemes: ["bearerAuth"], combinator: "one_of" },
-  "ListSourcesForProblem": { schemes: ["bearerAuth"], combinator: "one_of" },
+  "CreateFact": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "GetFact": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "ListFactsForProblem": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "CreateSource": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "GetSource": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
+  "ListSourcesForProblem": { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" },
 };
 
 // ---------------------------------------------------------------------------

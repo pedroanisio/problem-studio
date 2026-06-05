@@ -2347,12 +2347,21 @@ export const openapi = {
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "description": "Bearer JWT token"
+      },
+      "apiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Tenant-scoped API key"
       }
     }
   },
   "security": [
     {
       "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
     }
   ]
 } as const;

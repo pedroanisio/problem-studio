@@ -16,6 +16,7 @@ import { z } from "zod";
 
 import { ERROR_REGISTRY, type ErrorClass } from "../../generated/errors.js";
 import { openapi } from "../../generated/openapi.js";
+import { APPLICATION_AUTH_SCHEMES } from "../../generated/middleware/auth.js";
 import { POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
 import { makeCrudHandlers } from "./factory.js";
@@ -30,7 +31,7 @@ function rolesInclude(ctx: Record<string, unknown>, allowed: string[]): boolean 
 }
 
 function registerPolicies(op: string, roles: string[]): void {
-  POLICIES[op] = { schemes: ["bearerAuth"], combinator: "one_of" };
+  POLICIES[op] = { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" };
   ROLE_PREDICATES[op] = (ctx) => rolesInclude(ctx, roles);
 }
 

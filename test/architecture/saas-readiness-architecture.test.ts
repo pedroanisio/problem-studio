@@ -79,4 +79,18 @@ describe("SaaS readiness architecture", () => {
     expect(tenantMiddleware).toContain("tenant membership is required");
     expect(tenantMiddleware).toContain("setRequestRole(req, membership.role)");
   });
+
+  it("makes the api_keys control-plane table an enforceable auth scheme", () => {
+    const authMiddleware = readFileSync("src/generated/middleware/auth.ts", "utf8");
+    const crudFactory = readFileSync("src/application/crud/factory.ts", "utf8");
+    const crudRegister = readFileSync("src/application/crud/register.ts", "utf8");
+    const openapi = readFileSync("src/generated/openapi.ts", "utf8");
+
+    expect(authMiddleware).toContain("apiKeys");
+    expect(authMiddleware).toContain("x-api-key");
+    expect(authMiddleware).toContain("apiKeyId");
+    expect(crudFactory).toContain("APPLICATION_AUTH_SCHEMES");
+    expect(crudRegister).toContain("APPLICATION_AUTH_SCHEMES");
+    expect(openapi).toContain("apiKeyAuth");
+  });
 });
