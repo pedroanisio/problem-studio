@@ -34,6 +34,7 @@ import { registerTripleStoreRoutes } from "../application/rdf/triplestore-routes
 import { registerShaclRoutes } from "../application/rdf/shacl.js";
 import { registerReasoningRoutes } from "../application/reasoning/routes.js";
 import { registerFrontierRoutes } from "../application/frontier.js";
+import { registerEvaluationRoutes } from "../application/evaluation/generativeness.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -146,6 +147,8 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // FRAME DM-4: derived frontier over structural knowledge. Read-only by
   // design: frontier entries are computed from constructions/obstructions.
   registerFrontierRoutes(app);
+  // FRAME Phase 3 (Evaluate): GET /problems/:id/generativeness scorecard.
+  registerEvaluationRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the
