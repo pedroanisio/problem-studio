@@ -21,6 +21,21 @@ async function ctx() {
   return { app, jwt };
 }
 
+async function createDirection(app: any, jwt: string, problemId: string) {
+  const res = await app.inject({
+    method: "POST",
+    url: "/directions",
+    headers: auth(jwt),
+    payload: {
+      problemId,
+      directionId: "D-open-residue",
+      status: "FR:UNT",
+      label: "Open residue",
+    },
+  });
+  expect(res.statusCode, res.body).toBe(201);
+}
+
 function baseProposal(problemId: string, overrides: Record<string, unknown> = {}) {
   return {
     problemId,
@@ -44,6 +59,7 @@ describe("proposed-trial supersession", () => {
     const problem = (
       await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "P", domain: "d", target: "t" } })
     ).json();
+    await createDirection(app, jwt, problem.id);
 
     const res = await app.inject({ method: "POST", url: "/proposed-trials", headers: auth(jwt), payload: baseProposal(problem.id) });
     expect(res.statusCode, res.body).toBe(201);
@@ -56,6 +72,7 @@ describe("proposed-trial supersession", () => {
     const problem = (
       await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "P", domain: "d", target: "t" } })
     ).json();
+    await createDirection(app, jwt, problem.id);
 
     const res = await app.inject({
       method: "POST",
@@ -83,6 +100,7 @@ describe("proposed-trial supersession", () => {
     const problem = (
       await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "P", domain: "d", target: "t" } })
     ).json();
+    await createDirection(app, jwt, problem.id);
 
     const res = await app.inject({
       method: "POST",

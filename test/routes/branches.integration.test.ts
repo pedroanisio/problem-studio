@@ -193,6 +193,18 @@ describe("frontier route branches", () => {
         },
       })
     ).json();
+    const direction = await app.inject({
+      method: "POST",
+      url: "/directions",
+      headers: auth(jwt),
+      payload: {
+        problemId: problem.id,
+        directionId: construction.id,
+        status: "FR:PRM",
+        label: "Open construction",
+      },
+    });
+    expect(direction.statusCode, direction.body).toBe(201);
     const trial = await app.inject({
       method: "POST",
       url: "/trials",

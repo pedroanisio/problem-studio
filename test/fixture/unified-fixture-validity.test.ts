@@ -51,3 +51,36 @@ describe("unified fixture — trial strategy shape (defect: stray strategy.front
     }
   });
 });
+
+describe("unified fixture — reference & taxonomy defects (load-blocking)", () => {
+  const f = fixture as unknown as {
+    claims: Array<{ id: string }>;
+    evidence: Array<Record<string, unknown>>;
+    gateRecords: Array<Record<string, unknown>>;
+    structuralScan: Record<string, unknown>;
+  };
+  const claimIds = new Set(f.claims.map((c) => c.id));
+
+  it("every evidence.claimId resolves to a claim (not an obstruction/other entity)", () => {
+    for (const e of f.evidence) {
+      expect(claimIds.has(e.claimId as string), `evidence.claimId ${e.claimId} is not a claim`).toBe(true);
+    }
+  });
+
+  it("no evidence is internally inconsistent: kind 'computation' is never typed E:WIT", () => {
+    for (const e of f.evidence) {
+      expect(!(e.kind === "computation" && e.evidenceType === "E:WIT")).toBe(true);
+    }
+  });
+
+  it("every gate-record carries problemId + a GT-* gate (the schema requires both)", () => {
+    for (const g of f.gateRecords) {
+      expect(typeof g.problemId).toBe("string");
+      expect(["GT-1", "GT-2", "GT-3", "GT-4", "GT-5"]).toContain(g.gate);
+    }
+  });
+
+  it("structuralScan carries no dangling sessionId (the fixture has no frame-sessions)", () => {
+    expect(f.structuralScan.sessionId ?? null).toBeNull();
+  });
+});

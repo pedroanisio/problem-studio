@@ -10,6 +10,7 @@ import { DomainError } from "../../errors.js";
 import { enqueueEvent } from "../../outbox.js";
 import { randomUUID } from "node:crypto";
 import { getStudioById, insertSession } from "../../repos/index.js";
+import { Errors } from "../../../application/errors/factories.js";
 
 export async function handleCommitSession(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -58,7 +59,7 @@ export async function handleCommitSession(req: FastifyRequest, reply: FastifyRep
   // Append a Session to the target Studio (spec effect: append member Session).
   const studioId = (cmd as Record<string, unknown>)["studioId"] as string;
   const studio = await getStudioById(studioId);
-  if (!studio) throw new DomainError("not_found", "Studio '" + studioId + "' not found");
+  if (!studio) throw Errors.referenceNotFound({ field: "studioId", value: studioId, target: "studios" });
 
   const session = {
     id: randomUUID(),

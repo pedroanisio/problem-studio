@@ -80,9 +80,17 @@ The core insight that resolves the tension: **references are not homogeneous.**
 Some must be strict and same-scoped; some are advisory by design. Enforcing all
 identically is wrong in both directions. Hence the first decision is a taxonomy.
 
-## 4. Architectural decisions (ADRs)
+## 4. Architectural decisions
 
-### ADR-0001: Classify every reference by an explicit enforcement policy
+> **Numbering.** These are **document-scoped** decisions, labelled `RI-1…RI-5` to
+> avoid collision with the repository ADR registry under
+> [`docs/adr/`](./adr/) (`ADR-0001`, `ADR-0002`, …). The `reference_not_found`
+> error introduced by RI-3 is the same wire class as **`ER:REF`** in
+> [`docs/adr/0001-agent-actionable-error-envelope.md`](./adr/0001-agent-actionable-error-envelope.md);
+> the operator-ownership premise is established by
+> [`docs/adr/0002-operator-owned-codebase.md`](./adr/0002-operator-owned-codebase.md).
+
+### RI-1: Classify every reference by an explicit enforcement policy
 
 - Status: accepted
 - Date: 2026-06-05
@@ -132,7 +140,7 @@ classification (to be reviewed by the data steward — the policy is the contrac
 - Compliance: a test asserts every `*Id`-shaped field in the registry is either
   classified or explicitly waived — no unclassified reference may merge.
 
-### ADR-0002: Enforce in the application layer; back STRICT refs with DB constraints
+### RI-2: Enforce in the application layer; back STRICT refs with DB constraints
 
 - Status: accepted
 - Date: 2026-06-05
@@ -154,7 +162,7 @@ Two enforcement loci exist: the database (FK constraints) and the application
 
 #### Decision
 Adopt **C**. The factory runs a **reference-existence gate** before insert/update
-(see ADR-0003 mechanism); STRICT scalar refs that have a unique target also get a
+(see RI-3 mechanism); STRICT scalar refs that have a unique target also get a
 DB FK; the factory catches SQLSTATE `23503` and maps it to `reference_not_found`.
 
 #### Consequences
@@ -163,9 +171,9 @@ DB FK; the factory catches SQLSTATE `23503` and maps it to `reference_not_found`
 - Negative: extra reads per write (mitigated: one batched `IN`-query per target
   table, STRICT-only, inside the write transaction — see QAS-1).
 - Compliance: every write path proven to reject a fabricated STRICT reference
-  with `reference_not_found`, in tests that **model FKs** (ADR-0005).
+  with `reference_not_found`, in tests that **model FKs** (RI-5).
 
-### ADR-0003: Add `reference_not_found` to the error taxonomy + a reference resolver helper
+### RI-3: Add `reference_not_found` to the error taxonomy + a reference resolver helper
 
 - Status: accepted
 - Date: 2026-06-05
@@ -177,7 +185,12 @@ sole existence check (`ClauseStatusUpdate`) is bespoke.
 #### Decision
 1. Add `DomainError` code **`reference_not_found`** (HTTP 422; or 409 if you
    prefer "conflict with current state" — 422 chosen: the *request body* names a
-   non-existent referent, which is invalid input).
+   non-existent referent, which is invalid input). This is wire class **`ER:REF`**
+   in the error registry — see
+   [`docs/adr/0001-agent-actionable-error-envelope.md`](./adr/0001-agent-actionable-error-envelope.md)
+   §2.2 and Appendix A.2, which is the single source of truth for the class,
+   `retryable`, and the `create_referent` remediation. RI-3 supplies the
+   domain-layer *gate* that raises it.
 2. Add a domain helper `assertReferencesExist(entity, data, tx)` that reads the
    entity's `references` descriptors, batches existence checks per target table
    (STRICT only), and throws `reference_not_found` naming `{field, value, target}`.
@@ -191,7 +204,7 @@ sole existence check (`ClauseStatusUpdate`) is bespoke.
 - Compliance: OpenAPI `422` responses list `reference_not_found`; a contract test
   asserts the code is emitted, not `internal_error`.
 
-### ADR-0004: De-island the `Direction` entity with a composite business-key FK
+### RI-4: De-island the `Direction` entity with a composite business-key FK
 
 - Status: accepted
 - Date: 2026-06-05
@@ -206,7 +219,7 @@ inspection) could never be enforced.
 #### Decision
 Add composite FKs `(problemId, directionId) → directions(problemId, directionId)`
 for `proposed_trials` and (nullable, `ON DELETE SET NULL`) for `trials.discharges`.
-This is the DB backstop for the STRICT classification in ADR-0001.
+This is the DB backstop for the STRICT classification in RI-1.
 
 #### Consequences
 - Positive: the trial→avenue→frontier chain becomes a real, enforced edge; the
@@ -216,7 +229,7 @@ This is the DB backstop for the STRICT classification in ADR-0001.
 - Compliance: a test inserts a trial with an unknown `discharges` and asserts
   `reference_not_found` (gate) and, at the DB, a constraint violation.
 
-### ADR-0005: The test harness must model FK constraints
+### RI-5: The test harness must model FK constraints
 
 - Status: accepted
 - Date: 2026-06-05
@@ -302,7 +315,7 @@ the load-bearing fixes; 3–6 harden and de-risk.
   change to live writes yet. **Depends on:** nothing.
 
 ### Tier 1 — Classify references (the contract) *(complexity: M)*
-**Goal:** ADR-0001 taxonomy populated and guarded.
+**Goal:** RI-1 taxonomy populated and guarded.
 - Curate `references` for all 36 entities (STRICT/ADVISORY/EXTERNAL).
 - Add a registry test: every `*Id`/`*Ids`-shaped field is classified or waived.
 - **Exit criteria:** 100% of reference fields classified; the "unclassified
@@ -325,14 +338,14 @@ the load-bearing fixes; 3–6 harden and de-risk.
   `reference_not_found` naming the element. **Depends on:** Tier 2.
 
 ### Tier 4 — DB backstop + de-island Direction *(complexity: M)*
-**Goal:** ADR-0004 composite FKs; hard guarantee under the gate.
+**Goal:** RI-4 composite FKs; hard guarantee under the gate.
 - Migration: composite FK `proposed_trials(problemId,directionId)` and nullable
   `trials.discharges` → `directions`; reconcile/registry-check existing rows first.
 - **Exit criteria:** DB rejects a dangling `discharges`; gate already did so with
   a clean error. **Depends on:** Tier 2; data reconciliation.
 
 ### Tier 5 — Harness models FKs + regression suite *(complexity: L)*
-**Goal:** ADR-0005 — make the class visible in CI.
+**Goal:** RI-5 — make the class visible in CI.
 - Add an opt-in FK-modeling mode to the pg-mem harness; migrate seed rows that
   rely on FK-leniency; author the referential-integrity regression suite.
 - **Exit criteria:** referential suite is a required gate; a deliberately
@@ -365,7 +378,7 @@ graph LR
 | Gate adds write latency on bulk loads | Med | Batch one `IN`-query per target table (QAS-1), STRICT-only; not per-reference |
 | Existing live/test data has dangling STRICT refs | High | Tier 1 registry + a one-off audit query before Tier 4 migration; reconcile or downgrade to ADVISORY with recorded reason |
 | Misclassifying a forward ref as STRICT breaks ingestion | Med | Default ambiguous refs to ADVISORY; promote to STRICT only with steward sign-off |
-| pg-mem cannot model all FK semantics | Med | Incremental FK modeling scoped to tables under test (ADR-0005), not global |
+| pg-mem cannot model all FK semantics | Med | Incremental FK modeling scoped to tables under test (RI-5), not global |
 | Historical `src/generated` path mistaken for automation ownership | Med | Treat `src/generated/db/schema.ts` as the operator-maintained canonical schema; automated tooling must read from it or produce reviewed patches, not overwrite it |
 | Race: referent deleted between gate check and insert | Low | DB FK backstop (Tier 4) closes the window for STRICT refs with a unique target |
 

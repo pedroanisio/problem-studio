@@ -221,7 +221,7 @@ The Substrate side records what is *known*; these record how it is *attacked*.
 - **Verification Law, enforced (C2):** `assertClaimEvidenceConsistency` rejects a `VRF` claim without evidence in {`E:PRF`, `E:CMP`, `E:ENM`, `E:REF`}, an `RFT` without `E:CTR`, or a `DRV` without a derivation. A cited result is `RCL` (recalled), not `VRF`; only in-session proof/computation reaches `VRF`.
 - **Acyclic claim DAG (C5):** `assertClaimDagAcyclic` forbids cycles over `implies`/`depends_on`.
 - **Provenance & merge (C6):** every `Trial` carries `provenance` (its source file/session) and source-namespaced ids; session-scoped records (`GateRecord`, `ClauseStatusUpdate`) are namespaced by session. Merging two sources into one problem relies on the Substrate dedup engine (hash + curated-semantic) over content, with `provenance` as the tie-break — so the same trial appearing in two artifacts collapses rather than duplicates.
-- **Agent-actionable errors, enforced (C7) — _proposed_:** every rejected write returns one **Error** envelope (§12), carrying an `ER:*` `code` and a machine-readable `remediation` — never prose alone. PALS's Law at the write boundary: an *untrusted producer* (a human or an LLM) must be told **what to fix, in machine terms**, so it can self-correct deterministically. An error that an agent can only act on by parsing `detail` is a contract defect, not a message.
+- **Agent-actionable errors, enforced (C7):** every rejected write returns one **Error** envelope (§12), carrying an `ER:*` `code` and a machine-readable `remediation` — never prose alone. PALS's Law at the write boundary: an *untrusted producer* (a human or an LLM) must be told **what to fix, in machine terms**, so it can self-correct deterministically. An error that an agent can only act on by parsing `detail` is a contract defect, not a message.
 
 ## 11. Provenance traceability
 
@@ -236,11 +236,12 @@ The Substrate side records what is *known*; these record how it is *attacked*.
 | problem tuple | KTREE-SPEC §8.1 | inference rules `R` → `Ru` |
 | Obstruction, Construction, Reduction, ClaimRelationship, FormalModel, progressMetric | — (gaps surfaced by the H(668) instance) | added A1–A5: obstructions/constructions/reductions made first-class; claim DAG restored; `[R]` layer un-deferred as an opaque attachment |
 | ProposedTrial, Clause/ClauseStatusUpdate, GateRecord, StructuralScan, Session, ToolClass | SPARC v0.1.0 (gaps surfaced by the attack-session instance) | added B1–B5: the forward plan, clause/gate audit trails, the persisted scan, and the session container — FRAME now records attacks, not only knowledge |
-| Error envelope `ER:*` (C7) | — (gap surfaced by the unified-fixture load: opaque `500`s and silently dangling references) | _proposed_: added C7 — a machine-actionable failure contract so an untrusted producer (human or LLM) self-corrects without parsing prose |
+| Error envelope `ER:*` (C7) | — (gap surfaced by the unified-fixture load: opaque `500`s and silently dangling references) | added C7 — a machine-actionable failure contract so an untrusted producer (human or LLM) self-corrects without parsing prose |
 
-## 12. Errors — the agent-actionable failure envelope (`ER:*`, C7) — _proposed_
+## 12. Errors — the agent-actionable failure envelope (`ER:*`, C7)
 
-> Status: **proposed** (pending adoption; the rest of this document is `accepted`).
+> Status: **accepted**. The code registry, serializer, OpenAPI projection, and
+> vocabulary table are kept in sync by drift tests.
 > Motivation: the unified-fixture load returned opaque `500 internal_error` for
 > broken foreign keys and **silently accepted** dangling soft references — an
 > agent could neither detect nor repair the failure. C7 makes every rejection a

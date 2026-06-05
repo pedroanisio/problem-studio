@@ -557,6 +557,7 @@ export const ENTITIES: EntityDef[] = [
     name: "WatchCondition",
     resource: "watch-conditions",
     table: watchConditions,
+    references: [{ field: "problemId", target: "problems", policy: "STRICT" }],
     ...schemas({
       problemId: reqText,
       watching: reqText,
@@ -574,6 +575,11 @@ export const ENTITIES: EntityDef[] = [
     name: "Observation",
     resource: "observations",
     table: observations,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "watchId", target: "watch-conditions", policy: "STRICT" },
+      { field: "workId", target: "works", policy: "ADVISORY" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -598,6 +604,11 @@ export const ENTITIES: EntityDef[] = [
     name: "ClaimRelationship",
     resource: "claim-relationships",
     table: claimRelationships,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "fromClaimId", target: "claims", policy: "STRICT" },
+      { field: "toClaimId", target: "claims", policy: "STRICT" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -617,6 +628,10 @@ export const ENTITIES: EntityDef[] = [
     name: "Clause",
     resource: "clauses",
     table: clauses,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "claimId", target: "claims", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       claimId: optText,
@@ -633,6 +648,10 @@ export const ENTITIES: EntityDef[] = [
     name: "ClauseStatusUpdate",
     resource: "clause-status-updates",
     table: clauseStatusUpdates,
+    references: [
+      { field: "clauseId", target: "clauses", policy: "STRICT" },
+      { field: "toolRef", target: "external", policy: "EXTERNAL" },
+    ],
     ...schemas({
       clauseId: reqText,
       previousStatus: enumOf(clauseStatus).optional(),
@@ -647,6 +666,10 @@ export const ENTITIES: EntityDef[] = [
     name: "Construction",
     resource: "constructions",
     table: constructions,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "referenceIds", target: "works", cardinality: "array", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       name: reqText,
@@ -663,6 +686,11 @@ export const ENTITIES: EntityDef[] = [
     name: "Obstruction",
     resource: "obstructions",
     table: obstructions,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "claimId", target: "claims", policy: "ADVISORY" },
+      { field: "verifiedBy", target: "trials", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       claimId: optText,
@@ -680,6 +708,10 @@ export const ENTITIES: EntityDef[] = [
     name: "Reduction",
     resource: "reductions",
     table: reductions,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "referenceWorkId", target: "works", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       from: reqText,
@@ -693,6 +725,7 @@ export const ENTITIES: EntityDef[] = [
     name: "FormalModel",
     resource: "formal-models",
     table: formalModels,
+    references: [{ field: "problemId", target: "problems", policy: "STRICT" }],
     ...schemas({
       problemId: reqText,
       modelType: enumOf(formalModelType),
@@ -707,6 +740,11 @@ export const ENTITIES: EntityDef[] = [
     name: "FrameSession",
     resource: "frame-sessions",
     table: frameSessions,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "agentId", target: "agents", policy: "STRICT" },
+      { field: "resumptionId", target: "resumptions", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       agentId: reqText,
@@ -726,6 +764,14 @@ export const ENTITIES: EntityDef[] = [
     name: "ProposedTrial",
     resource: "proposed-trials",
     table: proposedTrials,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "sessionId", target: "frame-sessions", policy: "ADVISORY" },
+      { field: "directionId", target: "directions", targetKey: "directionId", scopeField: "problemId", policy: "STRICT" },
+      { field: "targetClauses", target: "clauses", cardinality: "array", policy: "STRICT" },
+      { field: "dependsOn", target: "proposed-trials", cardinality: "array", policy: "ADVISORY" },
+      { field: "supersededBy", target: "proposed-trials", policy: "ADVISORY" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -773,6 +819,7 @@ export const ENTITIES: EntityDef[] = [
     name: "StatusCorrection",
     resource: "status-corrections",
     table: statusCorrections,
+    references: [{ field: "problemId", target: "problems", policy: "STRICT" }],
     ...schemas({
       problemId: reqText,
       statement: reqText,
@@ -787,6 +834,7 @@ export const ENTITIES: EntityDef[] = [
     name: "Direction",
     resource: "directions",
     table: directions,
+    references: [{ field: "problemId", target: "problems", policy: "STRICT" }],
     ...schemas({
       problemId: reqText,
       directionId: reqText,
@@ -800,6 +848,7 @@ export const ENTITIES: EntityDef[] = [
     name: "Resumption",
     resource: "resumptions",
     table: resumptions,
+    references: [{ field: "problemId", target: "problems", policy: "STRICT" }],
     ...schemas({
       problemId: reqText,
       dead: strArrayOpt,
@@ -815,6 +864,7 @@ export const ENTITIES: EntityDef[] = [
     name: "AttackPlan",
     resource: "attack-plans",
     table: attackPlans,
+    references: [{ field: "problemId", target: "problems", policy: "STRICT" }],
     ...schemas({
       problemId: reqText,
       status: reqText,
@@ -829,6 +879,7 @@ export const ENTITIES: EntityDef[] = [
     name: "ReviewPatch",
     resource: "review-patches",
     table: reviewPatches,
+    references: [{ field: "problemId", target: "problems", policy: "STRICT" }],
     ...schemas({
       problemId: reqText,
       status: reqText,
@@ -841,6 +892,11 @@ export const ENTITIES: EntityDef[] = [
     name: "ToolingUpdate",
     resource: "tooling-updates",
     table: toolingUpdates,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "addedByAgentId", target: "agents", policy: "ADVISORY" },
+      { field: "artifact", target: "external", policy: "EXTERNAL" },
+    ],
     ...schemas({
       problemId: reqText,
       status: reqText,
@@ -856,6 +912,10 @@ export const ENTITIES: EntityDef[] = [
     name: "ArchivedRecord",
     resource: "archived-records",
     table: archivedRecords,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "originalId", target: "external", policy: "EXTERNAL" },
+    ],
     ...schemas({
       problemId: reqText,
       fromCollection: reqText,
@@ -869,6 +929,18 @@ export const ENTITIES: EntityDef[] = [
     name: "Trial",
     resource: "trials",
     table: trials,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "frameSessionId", target: "frame-sessions", policy: "ADVISORY" },
+      { field: "studioId", target: "studios", policy: "ADVISORY" },
+      { field: "parent", target: "trials", policy: "ADVISORY" },
+      { field: "agentId", target: "agents", policy: "STRICT" },
+      { field: "targets", target: "claims", cardinality: "array", policy: "ADVISORY" },
+      { field: "discharges", target: "directions", targetKey: "directionId", scopeField: "problemId", policy: "STRICT" },
+      { field: "proposalId", target: "proposed-trials", policy: "ADVISORY" },
+      { field: "supersedes", target: "trials", policy: "ADVISORY" },
+      { field: "blockedBy", target: "trials", cardinality: "array", policy: "ADVISORY" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -940,6 +1012,11 @@ export const ENTITIES: EntityDef[] = [
     name: "GateRecord",
     resource: "gate-records",
     table: gateRecords,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "sessionId", target: "frame-sessions", policy: "ADVISORY" },
+      { field: "clauseId", target: "clauses", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       sessionId: optText,
@@ -955,6 +1032,10 @@ export const ENTITIES: EntityDef[] = [
     name: "StructuralScan",
     resource: "structural-scans",
     table: structuralScans,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "sessionId", target: "frame-sessions", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       sessionId: optText,
@@ -968,6 +1049,10 @@ export const ENTITIES: EntityDef[] = [
     name: "FactRelationship",
     resource: "fact-relationships",
     table: factRelationships,
+    references: [
+      { field: "factId1", target: "facts", policy: "STRICT" },
+      { field: "factId2", target: "facts", policy: "STRICT" },
+    ],
     ...schemas(
       {
         factId1: reqText,
@@ -991,6 +1076,13 @@ export const ENTITIES: EntityDef[] = [
     name: "Dispute",
     resource: "disputes",
     table: disputes,
+    references: [
+      { field: "claimId1", target: "claims", policy: "STRICT" },
+      { field: "claimId2", target: "claims", policy: "STRICT" },
+      { field: "openedByAgentId", target: "agents", policy: "STRICT" },
+      { field: "resolvedByAgentId", target: "agents", policy: "ADVISORY" },
+      { field: "preferredClaimId", target: "claims", policy: "ADVISORY" },
+    ],
     ...schemas(
       {
         claimId1: reqText,
@@ -1019,6 +1111,11 @@ export const ENTITIES: EntityDef[] = [
     name: "ClaimCorrection",
     resource: "claim-corrections",
     table: claimCorrections,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "originalClaimId", target: "claims", policy: "STRICT" },
+      { field: "issuedByAgentId", target: "agents", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       originalClaimId: reqText,
@@ -1035,6 +1132,10 @@ export const ENTITIES: EntityDef[] = [
     name: "ClaimAuditLog",
     resource: "claim-audit-log",
     table: claimAuditLog,
+    references: [
+      { field: "claimId", target: "claims", policy: "STRICT" },
+      { field: "changedByAgentId", target: "agents", policy: "STRICT" },
+    ],
     ...schemas({
       claimId: reqText,
       previousState: enumOf(claimLifecycleStatus).optional(),
@@ -1051,6 +1152,10 @@ export const ENTITIES: EntityDef[] = [
     name: "EntityEquivalence",
     resource: "entity-equivalences",
     table: entityEquivalences,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "assertedByAgentId", target: "agents", policy: "STRICT" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -1071,6 +1176,10 @@ export const ENTITIES: EntityDef[] = [
     name: "PropertyEquivalence",
     resource: "property-equivalences",
     table: propertyEquivalences,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "assertedByAgentId", target: "agents", policy: "STRICT" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -1091,6 +1200,10 @@ export const ENTITIES: EntityDef[] = [
     name: "OntologyAxiom",
     resource: "ontology-axioms",
     table: ontologyAxioms,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "assertedByAgentId", target: "agents", policy: "STRICT" },
+    ],
     ...schemas({
       problemId: reqText,
       axiomType: enumOf(ontologyAxiomType),
@@ -1106,6 +1219,11 @@ export const ENTITIES: EntityDef[] = [
     name: "CanonicalTripleCandidate",
     resource: "canonical-triple-candidates",
     table: canonicalTripleCandidates,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "sourceId", target: "external", policy: "EXTERNAL" },
+      { field: "reviewedByAgentId", target: "agents", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       sourceTable: reqText,
@@ -1129,6 +1247,12 @@ export const ENTITIES: EntityDef[] = [
     name: "ReasoningInference",
     resource: "reasoning-inferences",
     table: reasoningInferences,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "supportingAxiomIds", target: "ontology-axioms", cardinality: "array", policy: "ADVISORY" },
+      { field: "propagatedToId", target: "external", policy: "EXTERNAL" },
+      { field: "reviewedByAgentId", target: "agents", policy: "ADVISORY" },
+    ],
     ...schemas({
       problemId: reqText,
       inferenceType: enumOf(reasoningInferenceType),
@@ -1152,6 +1276,11 @@ export const ENTITIES: EntityDef[] = [
     name: "Limitation",
     resource: "limitations",
     table: limitations,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "hypothesisId", target: "claims", policy: "ADVISORY" },
+      { field: "createdByAgentId", target: "agents", policy: "STRICT" },
+    ],
     ...schemas({
       problemId: reqText,
       hypothesisId: optText,

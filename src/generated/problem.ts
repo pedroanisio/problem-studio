@@ -51,9 +51,9 @@ export function handleError(req: FastifyRequest, reply: FastifyReply, err: unkno
     }
   }
   if (err instanceof Error) {
-    return sendProblem(reply, 500, "https://errors.example/internal", "internal_error", err.message);
+    return handleError(req, reply, new DomainError("internal_error", err.message));
   }
-  return sendProblem(reply, 500, "https://errors.example/internal", "internal_error", String(err));
+  return handleError(req, reply, new DomainError("internal_error", String(err)));
 }
 
 export { ERROR_TAXONOMY };

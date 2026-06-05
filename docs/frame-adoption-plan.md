@@ -18,7 +18,7 @@ status: executed
 > implemented, committed, and green (migrations `0004`–`0008`; the H(668)
 > round-trip in `test/application/frame-archive.hadamard.test.ts` passes). The
 > sections below are retained as the **record of what was built and why** — the
-> sequencing rationale and ADR-0001 remain the authoritative account of the
+> sequencing rationale and ADP-1 remain the authoritative account of the
 > decisions. Forward-looking "we will" phrasing should be read as "we did".
 
 ## 0. Naming (decided, applied)
@@ -115,7 +115,7 @@ Order by **irreducibility and safety**, not entity count:
    (vocab §10) — proof the model is complete, not merely large.
 
 Each milestone is independently shippable, keeps the suite green, and preserves
-the public 5-name lifecycle API for back-compat (it becomes a derived view, ADR-0001).
+the public 5-name lifecycle API for back-compat (it becomes a derived view, ADP-1).
 
 ## 3. Milestones
 
@@ -159,10 +159,10 @@ the public 5-name lifecycle API for back-compat (it becomes a derived view, ADR-
 - **Deliverables:** ingest of the `s6-hadamard-668` studio export (`problem-studio-v3`) into the now-FRAME `frame_core`, with a round-trip test proving no loss — mirroring the academic-paper bridge in `src/application/papers`.
 - **Exit:** the H(668) fixture ingests, the frontier/verdict derive correctly, and re-export matches. This is the definition of "the FRAME data model is complete."
 
-## 4. ADR-0001 — store the 2-D state, derive the public 5-name lifecycle
+## 4. ADP-1 — store the 2-D state, derive the public 5-name lifecycle
 
 ```markdown
-# ADR-0001: Claim state representation
+# ADP-1: Claim state representation
 - Status: proposed
 - Date: 2026-06-04
 
@@ -203,7 +203,7 @@ canonical mapping, and that quality/lifecycle are the only stored state.
   `frame_core` already has (axis 1, Phases 0/1a). Extend it to the new entities;
   do not rebuild it.
 - **Two derived-view layers must not collide.** The product's 5-name lifecycle
-  (paper bridge, CRUD) becomes a *derived view* of the 2-D state (ADR-0001). Keep
+  (paper bridge, CRUD) becomes a *derived view* of the 2-D state (ADP-1). Keep
   the public shape stable so the already-shipped paper bridge and reasoning
   materialization paths keep working.
 - **Three data shapes, one target.** `frame_core` (implementation),

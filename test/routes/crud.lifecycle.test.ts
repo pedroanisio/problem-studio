@@ -403,6 +403,7 @@ describe("FRAME invariant branches in the CRUD factory", () => {
       headers: auth(jwt),
       payload: { clauseId: "clause:nope", status: "CS:SAT", at: iso },
     });
-    expect(res.statusCode, res.body).toBe(404);
+    expect(res.statusCode, res.body).toBe(422);
+    expect(res.json()).toMatchObject({ title: "reference_not_found", code: "ER:REF" });
   });
 });

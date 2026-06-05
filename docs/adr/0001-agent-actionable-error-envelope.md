@@ -179,10 +179,12 @@ hand-restated in ≥5 places that must be kept in lockstep by eye:
   codes per route;
 - the `ER:*` table in vocabulary §12.
 
-> **Ownership note.** `problem-studio` is **fully operator-maintained**; `src/generated/**`
-> is ordinary hand-owned source with no generator cycle and no `spec.json` source
-> of truth. The fix is therefore *consolidation in code*, not "edit a spec and
-> regenerate." Edits to these files are durable.
+> **Ownership note.** `problem-studio` is **fully operator-maintained** (see
+> [ADR-0002](0002-operator-owned-codebase.md)); `src/generated/**` is a historical
+> path name, not a generator boundary — ordinary hand-owned source with no
+> regeneration cycle and no `spec.json` source of truth. The fix is therefore
+> *consolidation in code*, not "edit a spec and regenerate." Edits to these files
+> are durable.
 
 **Decision: one registry record per error class is the single source of truth;
 every other representation is a projection of it.** This is the architecture that
@@ -420,10 +422,11 @@ after** the additions above land. Audited boundaries:
   gate from [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md);
   this ADR lands with or after that work.
 
-> **Note — ADR numbering.** This file is `docs/adr/0001`. The companion
-> referential-integrity plan also numbers its internal decisions `ADR-0001…0005`
-> (document-local). When that plan's decisions are promoted to the `docs/adr/`
-> registry, renumber them to avoid collision with this record.
+> **Note — ADR numbering.** This file is the registry ADR `docs/adr/0001`
+> (`docs/adr/0002` is operator ownership). The companion referential-integrity
+> plan's internal decisions are scoped as `RI-1…RI-5` (not `ADR-000N`) precisely
+> to avoid collision with this registry. If any RI-decision is promoted to the
+> `docs/adr/` registry, give it the next free registry number.
 
 ---
 

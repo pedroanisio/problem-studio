@@ -38,4 +38,27 @@ describe("referential integrity gate", () => {
       remediation: { action: "create_referent", resource: "claims", businessKey: "missing-claim", then: "retry" },
     });
   });
+
+  it("rejects a command write with a dangling command reference as ER:REF", async () => {
+    const { app } = await getRouteHarness();
+    const jwt = await researcherJwt();
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/studios/missing-studio/sessions",
+      headers: auth(jwt),
+      payload: {
+        studioId: "missing-studio",
+        sessionFile: "sessions/missing.md",
+      },
+    });
+
+    expect(res.statusCode, res.body).toBe(422);
+    expect(res.json()).toMatchObject({
+      title: "reference_not_found",
+      code: "ER:REF",
+      violations: [{ path: "/studioId", value: "missing-studio", expected: "studios", policy: "STRICT" }],
+      remediation: { action: "create_referent", resource: "studios", businessKey: "missing-studio", then: "retry" },
+    });
+  });
 });

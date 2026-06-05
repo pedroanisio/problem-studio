@@ -85,4 +85,22 @@ describe("ADR-0001 error envelope", () => {
     expect(state.body.title).toBe("FST_ERR_CTP_INVALID_MEDIA_TYPE");
     expect(state.body).not.toHaveProperty("code");
   });
+
+  it("serializes unexpected server errors as ER:INT envelopes", () => {
+    const { reply, state } = fakeReply();
+
+    handleError({ id: "req-bare" } as any, reply, new Error("boom"));
+
+    expect(state.status).toBe(500);
+    expect(state.body).toMatchObject({
+      type: "https://errors.example/internal_error",
+      title: "internal_error",
+      status: 500,
+      detail: "boom",
+      instance: "req-bare",
+      code: "ER:INT",
+      retryable: false,
+      remediation: { action: "escalate" },
+    });
+  });
 });

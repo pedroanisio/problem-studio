@@ -26,7 +26,7 @@ describe("FRAME build-2 vocabulary constants", () => {
   it("accepts code artifacts as evidence without making them proof-grade by themselves", () => {
     expect(EVIDENCE_TYPES).toContain("E:COD");
     expect(assertClaimEvidenceConsistency({ qualityStatus: "VRF" }, [{ evidenceType: "E:COD" }])).toEqual([
-      "VRF requires evidence in {E:PRF,E:CMP,E:ENM,E:REF}",
+      "VRF requires evidence of strength ≥ medium ({E:PRF,E:CMP,E:ENM,E:REF,E:DRV,E:WIT})",
     ]);
   });
 
@@ -229,12 +229,17 @@ describe("FRAME DM-6 monitor", () => {
 });
 
 describe("FRAME verification law", () => {
-  it("requires proof/computation/enumeration/reference evidence for verified claims", () => {
+  it("requires evidence of strength ≥ medium for verified claims (frame-vocabulary §2)", () => {
+    // weak (< medium) is rejected
     expect(assertClaimEvidenceConsistency({ qualityStatus: "VRF" }, [{ evidenceType: "E:HEU" }])).toEqual([
-      "VRF requires evidence in {E:PRF,E:CMP,E:ENM,E:REF}",
+      "VRF requires evidence of strength ≥ medium ({E:PRF,E:CMP,E:ENM,E:REF,E:DRV,E:WIT})",
     ]);
+    // strongest/strong/medium-strong qualify
     expect(assertClaimEvidenceConsistency({ qualityStatus: "VRF" }, [{ evidenceType: "E:CMP" }])).toEqual([]);
     expect(assertClaimEvidenceConsistency({ qualityStatus: "VRF" }, [{ evidenceType: "E:REF" }])).toEqual([]);
+    // the two "medium" types — E:DRV and E:WIT — now qualify, matching the vocabulary
+    expect(assertClaimEvidenceConsistency({ qualityStatus: "VRF" }, [{ evidenceType: "E:DRV" }])).toEqual([]);
+    expect(assertClaimEvidenceConsistency({ qualityStatus: "VRF" }, [{ evidenceType: "E:WIT" }])).toEqual([]);
   });
 
   it("requires counter-evidence for refuted claims and derivation evidence for derived claims", () => {

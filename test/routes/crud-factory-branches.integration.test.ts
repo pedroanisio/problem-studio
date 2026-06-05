@@ -121,7 +121,8 @@ describe("generic CRUD factory branch behavior", () => {
       evidence: "E:PRF",
       at: "2026-01-01T00:00:00.000Z",
     });
-    expect(missingUpdate.statusCode, missingUpdate.body).toBe(404);
+    expect(missingUpdate.statusCode, missingUpdate.body).toBe(422);
+    expect(missingUpdate.json()).toMatchObject({ title: "reference_not_found", code: "ER:REF" });
 
     const update = await post("/clause-status-updates", {
       clauseId: clause.json().id,

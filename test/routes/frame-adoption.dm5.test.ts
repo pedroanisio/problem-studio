@@ -41,6 +41,12 @@ describe("FRAME DM-5 attack history", () => {
       confidence: 0.5,
       terminationReason: "TM-2",
     });
+    await post(app, jwt, "/directions", {
+      problemId: problem.id,
+      directionId: construction.id,
+      status: "FR:UNT",
+      label: "Bounded search",
+    });
     const proposed = await post(app, jwt, "/proposed-trials", {
       problemId: problem.id,
       sessionId: frameSession.id,

@@ -158,7 +158,7 @@ authoring time):
 | **Tenant root** | `problems` (+ kept-alongside `studios`/`sessions`/`questions`/`sources`/`problem_fragments`, which use a camelCase `problemId`) | few | `tenant_id` **stored directly** (FK → `tenants`) |
 | **Problem-scoped** | `claims`, `facts`, `evidence`, `citations`, `quotations`, `findings`, `limitations`, equivalences, ontology/reasoning rows… | **26** (via `problem_id`) | inherit tenant via `problem_id`; **denormalize** `tenant_id` (stamped at insert) for RLS |
 | **Parent-scoped** | `verifications`/`disputes`/`claim_resolutions`/`claim_audit_log` → `claims`; `fact_relationships` → `facts`; `deduplication_results` → source row; `clause_status_updates` → `clause` | several | 2-hop FK to the root; also denormalize `tenant_id` |
-| **Unscoped — needs a decision** | **`agents`**, **`works`** | 2 | *no* `problem_id` today → **explicitly choose** shared-reference vs tenant-owned (see ADR-0001) |
+| **Unscoped — needs a decision** | **`agents`**, **`works`** | 2 | *no* `problem_id` today → **explicitly choose** shared-reference vs tenant-owned (see SAAS-1) |
 
 **Why denormalize `tenant_id` rather than RLS-by-join:** an RLS policy that joins
 to `problems` to find the tenant is both slower (a join per row check) and harder
@@ -249,7 +249,11 @@ Response measure: verifiable zero residual rows for tenant_id; documented backup
 
 ## 7. Architecture Decision Records
 
-### ADR-0001: Tenant isolation model
+> **Numbering.** Document-scoped decisions, labelled `SAAS-1…SAAS-4` to avoid
+> collision with the repository ADR registry under [`docs/adr/`](./adr/)
+> (`ADR-0001` = error envelope, `ADR-0002` = operator ownership).
+
+### SAAS-1: Tenant isolation model
 
 - Status: proposed
 - Date: 2026-06-05
@@ -334,7 +338,7 @@ isolation/residency → trigger the Bridge path.
 
 ---
 
-### ADR-0002: Control plane — identity, tenancy lifecycle, authorization
+### SAAS-2: Control plane — identity, tenancy lifecycle, authorization
 
 - Status: proposed
 - Date: 2026-06-05
@@ -357,7 +361,7 @@ global, not tenant-scoped.
 already supports this), keep **`tenants`, `memberships(tenant_id, user_id, role)`,
 `api_keys`** first-party, and make **roles tenant-scoped** (a user is `admin` *in
 a tenant*, not globally). Authorization becomes two-factor: (1) RBAC op check
-(exists), (2) **row tenant == context tenant** (new, via ADR-0001).
+(exists), (2) **row tenant == context tenant** (new, via SAAS-1).
 
 **Consequences.** Positive: avoids reinventing credential security; clean
 tenant↔user model. Negative: IdP integration + token→tenant→role mapping; an
@@ -367,7 +371,7 @@ tenant; admin override is audited.
 
 ---
 
-### ADR-0003: Metering, quotas, and AI-cost attribution
+### SAAS-3: Metering, quotas, and AI-cost attribution
 
 - Status: proposed
 - Date: 2026-06-05
@@ -422,7 +426,7 @@ invoices within a stated tolerance.
 
 ---
 
-### ADR-0004: Triple-store (Fuseki) tenant isolation
+### SAAS-4: Triple-store (Fuseki) tenant isolation
 
 - Status: proposed
 - Date: 2026-06-05
@@ -459,7 +463,7 @@ The stochastic components change three things *in degree* and one *in kind* for
 multi-tenant operation:
 
 - **Cost & latency become per-tenant economics (in degree).** External
-  extract/infer calls must be **metered and capped per tenant** (ADR-0003) and
+  extract/infer calls must be **metered and capped per tenant** (SAAS-3) and
   **routed** (cheap deterministic path first; the local `localOwlReason` /
   deterministic extractor are already the fallback — keep them the default and
   make the external model opt-in per plan).
@@ -472,7 +476,7 @@ multi-tenant operation:
 - **Per-tenant model config / BYO-key.** `OWL_REASONER_URL` /
   `CANONICAL_EXTRACTOR_URL` are global env today; SaaS needs them **per-tenant**
   (a tenant's key, endpoint, and spend) via the control-plane secret store
-  (ADR-0002/0003).
+  (SAAS-2/SAAS-3).
 - **Eval harness as a per-tenant artifact.** Extraction/inference quality must be
   measurable per tenant (acceptance/rejection rates already flow through the
   review tables and the new `/metrics` endpoint — extend with tenant labels).
@@ -501,17 +505,17 @@ Each step is independently shippable and keeps the suite green (the house style)
 1. **Tenant context hardening (S).** Make tenant context mandatory; remove the
    `"...single-tenant"` default → fail closed. No data change yet; gates everything.
 2. **Control-plane data model (M).** `tenants`, `memberships(role)`, `api_keys`;
-   IdP (OIDC) integration; tenant-scoped roles (ADR-0002).
+   IdP (OIDC) integration; tenant-scoped roles (SAAS-2).
 3. **Data-plane isolation (L).** Denormalized `tenant_id` on every tenant-owned
    table (expand/contract migration; `agents`/`works` decision per §4.1); wrap each
    request's DB work in a **tenant-bound transaction** (`SET LOCAL app.tenant_id`);
    **Postgres RLS** policy per table (the boundary); CRUD guard as early-deny;
-   `BYPASSRLS` admin role; QAS-1 + pool-bleed suite (ADR-0001). *Highest-risk,
+   `BYPASSRLS` admin role; QAS-1 + pool-bleed suite (SAAS-1). *Highest-risk,
    highest-value; touches the shared `db` access pattern, not just the CRUD factory.*
 4. **Fuseki isolation (M).** Replace raw `/sparql` with parameterized, tenant-scoped
-   queries; tenant-prefixed graph IRIs (ADR-0004).
+   queries; tenant-prefixed graph IRIs (SAAS-4).
 5. **Metering & quotas (M).** Usage events via the outbox; per-tenant token-bucket;
-   **LLM spend ceiling per tenant** (ADR-0003).
+   **LLM spend ceiling per tenant** (SAAS-3).
 6. **Compliance & ops (M).** Encryption-at-rest for PII columns; tenant
    offboarding/erasure (QAS-4); per-tenant observability labels; backup/DR targets;
    migration snapshot hygiene (we hit drift twice — make `db:generate` idempotency
@@ -524,13 +528,13 @@ regardless of how much of 4–6 is done.**
 
 ## 11. Economics note (the architect is not a hermit)
 
-Translate before committing. The Pool decision (ADR-0001) is chosen precisely
+Translate before committing. The Pool decision (SAAS-1) is chosen precisely
 because it adds isolation at **near-zero marginal infra cost** (one shared
 Postgres + RLS) — the spend is **engineering time** for the `tenant_id` retrofit,
 not run-rate. Silo/Bridge should be funded only when a **named enterprise
 opportunity** justifies the per-tenant operate cost (state it as: "+$X/tenant/month
 to defend $Y ARR with data-residency requirement Z"). The **LLM spend cap**
-(ADR-0003) is the one item with direct COGS impact: unmetered external model calls
+(SAAS-3) is the one item with direct COGS impact: unmetered external model calls
 are an unbounded per-tenant cost and the clearest near-term margin risk.
 
 ---

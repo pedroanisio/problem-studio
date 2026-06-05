@@ -1042,7 +1042,7 @@ Expected errors:
 
 ### 15.1 External-service failure semantics (DECIDED)
 
-The prior draft left this open. It is now decided (see ADR-0001 below), because an
+The prior draft left this open. It is now decided (see P2-1 below), because an
 undecided failure mode on a write path is itself the defect.
 
 **Decision:** on an external extractor/reasoner failure (non-2xx, timeout, or
@@ -1071,7 +1071,7 @@ events, latency, output counts, and filtered extractor outputs without logging
 raw source text by default.
 
 ```markdown
-# ADR-0001: External reasoning-service failure semantics
+# P2-1: External reasoning-service failure semantics
 - Status: accepted
 - Date: 2026-06-04
 

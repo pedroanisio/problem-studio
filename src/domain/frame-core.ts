@@ -152,7 +152,10 @@ export interface ClaimState {
   lifecyclePhase: LifecyclePhase;
 }
 
-const MEDIUM_OR_STRONG_EVIDENCE = new Set<EvidenceType>(["E:PRF", "E:CMP", "E:ENM", "E:REF"]);
+// VRF requires evidence of strength ≥ medium (frame-vocabulary §2). That band is
+// E:PRF (strongest), E:CMP/E:ENM (strong), E:REF (medium-strong), and E:DRV/E:WIT
+// (medium). E:RCL/E:HEU/E:AUT (weak), E:CTR, E:NIL and E:COD do not qualify.
+const MEDIUM_OR_STRONG_EVIDENCE = new Set<EvidenceType>(["E:PRF", "E:CMP", "E:ENM", "E:REF", "E:DRV", "E:WIT"]);
 const STRONG_OR_DERIVED_EVIDENCE = new Set<EvidenceType>(["E:PRF", "E:CMP", "E:ENM", "E:DRV"]);
 const DAG_EDGE_TYPES = new Set<ClaimRelationshipType>(["implies", "depends_on"]);
 const DEFAULT_VERDICT_CRITICAL_TYPES = new Set<ClauseType>(["CL:UNV", "CL:EXT", "CL:POST"]);
@@ -243,7 +246,7 @@ export function assertClaimEvidenceConsistency(
   const types = new Set(evidence.map((e) => e.evidenceType));
   const errs: string[] = [];
   if (claim.qualityStatus === "VRF" && !evidence.some((e) => MEDIUM_OR_STRONG_EVIDENCE.has(e.evidenceType))) {
-    errs.push("VRF requires evidence in {E:PRF,E:CMP,E:ENM,E:REF}");
+    errs.push("VRF requires evidence of strength ≥ medium ({E:PRF,E:CMP,E:ENM,E:REF,E:DRV,E:WIT})");
   }
   if (claim.qualityStatus === "RFT" && !types.has("E:CTR")) {
     errs.push("RFT requires counter-evidence (E:CTR)");

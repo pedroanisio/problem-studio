@@ -126,7 +126,7 @@ export class DomainError extends Error {
   }
 
   private get row() {
-    return ERROR_REGISTRY[this.errorClass];
+    return ERROR_REGISTRY[this.errorClass] ?? ERROR_REGISTRY.internal_error;
   }
 
   get status(): number {

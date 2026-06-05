@@ -337,7 +337,7 @@
     },
     {
       "problemId": "problem:book-ramsey-4n-2",
-      "claimId": "OBST-2BLOCK-INSUFFICIENT",
+      "claimId": "claim:n4",
       "supports": true,
       "kind": "enumeration",
       "evidenceType": "E:ENM",
@@ -347,7 +347,7 @@
     },
     {
       "problemId": "problem:book-ramsey-4n-2",
-      "claimId": "OBST-2BLOCK-INSUFFICIENT",
+      "claimId": "claim:n4",
       "supports": true,
       "kind": "enumeration",
       "evidenceType": "E:ENM",
@@ -360,7 +360,7 @@
       "claimId": "claim:coverage-2-18",
       "supports": true,
       "kind": "computation",
-      "evidenceType": "E:WIT",
+      "evidenceType": "E:CMP",
       "addedByAgentId": "agent:claude-opus-4-8",
       "addedAt": "2026-06-05T00:00:00Z",
       "note": "Orbit-compressed two-block circulant SAT (cadical300) found & re-verified witnesses: n=6(0.1s),8(0.2s),10(1.7s),11(1.9s),12(3.4s),14(5.7s),16(35s),17(41s),18(449s); n=4 UNSAT. Each adjacency string passes book_ramsey.verifier.verify."
@@ -1341,7 +1341,6 @@
   "structuralScan": {
     "id": "scan:book-ramsey-001",
     "problemId": "problem:book-ramsey-4n-2",
-    "sessionId": "session:book-ramsey-001",
     "sTuple": [
       {
         "layer": "S:O",
@@ -2870,6 +2869,8 @@
   "gateRecords": [
     {
       "id": "gate:GT-CMP-001",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
       "tool": "TL:CAS",
       "query": "Run codegree verifier on every generated adjacency string.",
       "result": "book_ramsey.verifier.verify executed on the full 28-member Paley family (n<=100), the n=2 base, the n=4 SAT witness, and the n=6 2-block witness — all VALID.",
@@ -2879,6 +2880,8 @@
     },
     {
       "id": "gate:GT-SAT-000-plain",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
       "tool": "TL:SAT",
       "query": "Plain full-space CNF SAT for small uncovered n (ad hoc; NOT the orbit-compressed form).",
       "result": "python-sat/glucose3 full-space SAT for n=2,3,4; n=4 (q=7) produced a verified non-2-block witness. n>=5 did not terminate quickly. NOTE: the orbit-compressed 2-block/k-block gate GT-SAT-001 specified in attackPlan.plannedGates is NOT yet implemented and remains OPEN.",
@@ -2888,6 +2891,8 @@
     },
     {
       "id": "gate:GT-SAT-001",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
       "tool": "TL:SAT",
       "query": "Solve orbit-compressed 2-block/k-block constraint systems for uncovered n (incl. n=100 on Z_199 x {0,1}).",
       "result": "ATTEMPTED, PARTIAL. Built and verifier-validated the orbit-compressed encoding (book_ramsey/circulant2block.py): correct (n=3 SAT, n=4 UNSAT reproduced). Direct solve reaches n<=16 (kissat404 47.6s); n>=18 times out (>90s). n=100 (q=199, N=398) INCONCLUSIVE after an 11-minute budget. Conclusion: orbit compression alone is necessary but NOT sufficient for n=100; needs multiplier-group (x->m*x) symmetry-breaking, a pseudo-Boolean/CP-SAT solver, or HPC time.",
@@ -2897,6 +2902,8 @@
     },
     {
       "id": "gate:GT-GPU-001",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
       "tool": "TL:SAT",
       "query": "GPU-parallel simulated-annealing search for two-block circulant witnesses (RTX 3050).",
       "result": "Built book_ramsey/gpu_search.py (CuPy RawKernel; per-thread xorshift annealing; objective validated bit-for-bit vs CPU per-class violation up to q=199). Finds verified witnesses n<=12 in seconds; n=16 reachable with deep search (SAT, 178s at 16384x30000) though slower than cadical (35s); correctly fails n=4 (UNSAT, best viol 1). n=100: NOTFOUND, best violation 655 after 67 min. GPU metaheuristic neither beats exact SAT nor reaches n=100.",

@@ -24,6 +24,21 @@ afterEach(() => __resetRateLimit());
 
 function writeGapFixtureSlice(): { path: string; cleanup: () => void } {
   const fullFixture = JSON.parse(readFileSync(fixturePath, "utf8")) as Record<string, unknown>;
+  const claims = (Array.isArray(fullFixture.claims) ? fullFixture.claims : []) as Array<Record<string, unknown>>;
+  const evidence = (Array.isArray(fullFixture.evidence) ? fullFixture.evidence : []) as Array<Record<string, unknown>>;
+  const vrfEvidence = new Set(["E:PRF", "E:CMP", "E:ENM", "E:REF"]);
+  const claimIds = new Set(claims.map((claim) => claim.id).filter((id): id is string => typeof id === "string"));
+  const strongEvidenceClaimIds = new Set(
+    evidence
+      .filter((row) => typeof row.claimId === "string" && claimIds.has(row.claimId) && vrfEvidence.has(String(row.evidenceType)))
+      .map((row) => row.claimId as string),
+  );
+  const sliceClaims = claims.filter((claim) => {
+    if (claim.qualityStatus !== "VRF") return true;
+    return typeof claim.id === "string" && strongEvidenceClaimIds.has(claim.id);
+  });
+  const sliceClaimIds = new Set(sliceClaims.map((claim) => claim.id).filter((id): id is string => typeof id === "string"));
+  const sliceEvidence = evidence.filter((row) => typeof row.claimId === "string" && sliceClaimIds.has(row.claimId));
   const tmp = mkdtempSync(join(tmpdir(), "frame-gap-fixture-"));
   const path = join(tmp, "gap-fixture.json");
   writeFileSync(
@@ -36,7 +51,8 @@ function writeGapFixtureSlice(): { path: string; cleanup: () => void } {
         // bibliography is cited via evidence.workId, so the deferred verdict
         // upgrade is satisfiable in this slice.
         works: fullFixture.works,
-        evidence: fullFixture.evidence,
+        claims: sliceClaims,
+        evidence: sliceEvidence,
         statusCorrections: fullFixture.statusCorrections,
         directionFrontier: fullFixture.directionFrontier,
         proposedDirectionFrontier: fullFixture.proposedDirectionFrontier,

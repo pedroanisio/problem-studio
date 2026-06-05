@@ -14,7 +14,7 @@ superseded_by: []
 | **Status** | Accepted |
 | **Date** | 2026-06-05 |
 | **Deciders** | FRAME maintainers, operator |
-| **Related** | [`README.md`](../../README.md), [`docs/frame-core-reconciliation.md`](../frame-core-reconciliation.md), [`docs/frame-gap-closure-plan.md`](../frame-gap-closure-plan.md), [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md) |
+| **Related** | [`docs/adr/0001-agent-actionable-error-envelope.md`](./0001-agent-actionable-error-envelope.md), [`README.md`](../../README.md), [`docs/frame-core-reconciliation.md`](../frame-core-reconciliation.md), [`docs/frame-gap-closure-plan.md`](../frame-gap-closure-plan.md), [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md) |
 | **Scope** | Repository ownership, schema authority, documentation wording, and future automation boundaries |
 
 ## 1. Context
