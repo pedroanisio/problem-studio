@@ -416,6 +416,29 @@ export const tenantModelConfigs = pgTable(
   }),
 );
 
+export const tenantDeletionCertificates = pgTable(
+  "tenant_deletion_certificates",
+  {
+    id: text("id").primaryKey(),
+    deletedTenantId: text("tenant_id").notNull(),
+    tenantName: text("tenant_name").notNull(),
+    requestedBy: text("requested_by"),
+    status: text("status").notNull().default("completed"),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }).notNull(),
+    backupExpiresAt: timestamp("backup_expires_at", { withTimezone: true }).notNull(),
+    backupExpiryWindowDays: integer("backup_expiry_window_days").notNull().default(30),
+    verificationSummary: jsonb("verification_summary").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (t) => ({
+    byTenant: index("tenant_deletion_certificates_tenant_idx").on(t.deletedTenantId),
+    byDeletedAt: index("tenant_deletion_certificates_deleted_at_idx").on(t.deletedAt),
+    byBackupExpiresAt: index("tenant_deletion_certificates_backup_expires_at_idx").on(t.backupExpiresAt),
+    statusAllowed: check("tenant_deletion_certificates_status_allowed", sql`${t.status} IN ('completed')`),
+    backupWindowPositive: check("tenant_deletion_certificates_backup_window_positive", sql`${t.backupExpiryWindowDays} >= 0`),
+  }),
+);
+
 // ═══════════════════════════════════════════════════════════════════════════
 // CORE DOMAIN — frame_core (canonical). RESHAPED from the spec.
 // ═══════════════════════════════════════════════════════════════════════════

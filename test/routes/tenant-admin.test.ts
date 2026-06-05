@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { getTableName } from "drizzle-orm";
 
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
@@ -17,6 +18,95 @@ async function opsJwt(signTestJwt: (claims?: Record<string, unknown>) => Promise
     sub: `ops-${suffix()}`,
   });
 }
+
+async function tenantAdminInternals() {
+  await getRouteHarness();
+  return (await import("../../src/application/tenancy/routes.js")).__tenantAdminInternals;
+}
+
+describe("tenant admin offboarding helpers", () => {
+  it("rejects missing tenant id path params", async () => {
+    const __tenantAdminInternals = await tenantAdminInternals();
+    expect(() => __tenantAdminInternals.idParam({ params: {} } as any)).toThrow("tenant id path parameter is required");
+  });
+
+  it("retries tenant-scoped deletes after transient FK ordering violations", async () => {
+    const __tenantAdminInternals = await tenantAdminInternals();
+    const attempts: Record<string, number> = {};
+    const database = {
+      delete(table: any) {
+        const tableName = getTableName(table);
+        return {
+          async where() {
+            attempts[tableName] = (attempts[tableName] ?? 0) + 1;
+            if (tableName === "agents" && attempts[tableName] === 1) {
+              throw { code: "23503" };
+            }
+          },
+        };
+      },
+    };
+
+    await __tenantAdminInternals.deleteTenantScopedRows(database as any, "tenant-with-fk-ordering");
+
+    expect(attempts.agents).toBe(2);
+  });
+
+  it("propagates non-FK delete failures during offboarding cleanup", async () => {
+    const __tenantAdminInternals = await tenantAdminInternals();
+    const database = {
+      delete() {
+        return {
+          async where() {
+            throw { code: "XX001" };
+          },
+        };
+      },
+    };
+
+    await expect(
+      __tenantAdminInternals.deleteTenantScopedRows(database as any, "tenant-delete-error"),
+    ).rejects.toMatchObject({ code: "XX001" });
+  });
+
+  it("serializes retained certificate and model config rows that already use wire timestamps", async () => {
+    const __tenantAdminInternals = await tenantAdminInternals();
+
+    expect(__tenantAdminInternals.serializeDeletionCertificate({
+      id: "cert-1",
+      deletedTenantId: "tenant-1",
+      tenantName: "Tenant One",
+      status: "completed",
+      deletedAt: "2026-06-05T00:00:00.000Z",
+      backupExpiresAt: "2026-07-05T00:00:00.000Z",
+      backupExpiryWindowDays: 30,
+      verificationSummary: { sqlResidualRows: 0, sqlResidualRowsByTable: {} },
+      createdAt: "2026-06-05T00:00:00.000Z",
+    })).toMatchObject({
+      tenantId: "tenant-1",
+      requestedBy: null,
+      deletedAt: "2026-06-05T00:00:00.000Z",
+      backupExpiresAt: "2026-07-05T00:00:00.000Z",
+      createdAt: "2026-06-05T00:00:00.000Z",
+    });
+
+    expect(__tenantAdminInternals.serializeTenantModelConfig({
+      id: "model-1",
+      tenantId: "tenant-1",
+      service: "owl_reasoner",
+      endpointUrl: "http://reasoner.local",
+      authHeaderName: "authorization",
+      apiKeyEnvVar: "",
+      enabled: true,
+      createdAt: "2026-06-05T00:00:00.000Z",
+      updatedAt: "2026-06-05T00:00:00.000Z",
+    })).toMatchObject({
+      apiKeyConfigured: false,
+      createdAt: "2026-06-05T00:00:00.000Z",
+      updatedAt: "2026-06-05T00:00:00.000Z",
+    });
+  });
+});
 
 describe("tenant admin control plane", () => {
   it("provisions a usable tenant with an owner membership", async () => {
@@ -216,6 +306,13 @@ describe("tenant admin control plane", () => {
     });
     expect(malformed.statusCode, malformed.body).toBe(422);
 
+    const missingBody = await app.inject({
+      method: "PUT",
+      url: `/admin/tenants/${id}/model-configs/canonical_extractor`,
+      headers: auth(await opsJwt(signTestJwt)),
+    });
+    expect(missingBody.statusCode, missingBody.body).toBe(422);
+
     const missingTenant = await app.inject({
       method: "PUT",
       url: `/admin/tenants/${id}-missing/model-configs/canonical_extractor`,
@@ -225,7 +322,7 @@ describe("tenant admin control plane", () => {
     expect(missingTenant.statusCode, missingTenant.body).toBe(404);
   });
 
-  it("offboards tenants by deleting tenant-owned SQL rows", async () => {
+  it("offboards tenants by deleting tenant-owned SQL rows and retaining a deletion certificate", async () => {
     const { app, pool, signTestJwt } = await getRouteHarness();
     const id = suffix();
 
@@ -257,12 +354,48 @@ describe("tenant admin control plane", () => {
       headers: auth(await opsJwt(signTestJwt)),
     });
     expect(offboard.statusCode, offboard.body).toBe(200);
-    expect(offboard.json()).toMatchObject({ id, status: "offboarded" });
+    const offboardBody = offboard.json();
+    expect(offboardBody).toMatchObject({
+      id,
+      status: "offboarded",
+      deletionCertificate: {
+        tenantId: id,
+        tenantName: "Offboarded tenant",
+        status: "completed",
+        backupExpiryWindowDays: 30,
+        verificationSummary: {
+          sqlResidualRows: 0,
+          sqlResidualRowsByTable: {},
+        },
+      },
+    });
+    expect(offboardBody.deletionCertificate.id).toEqual(expect.any(String));
+    expect(Date.parse(offboardBody.deletionCertificate.deletedAt)).not.toBeNaN();
+    expect(Date.parse(offboardBody.deletionCertificate.backupExpiresAt)).not.toBeNaN();
+    expect(Date.parse(offboardBody.deletionCertificate.backupExpiresAt)).toBeGreaterThan(
+      Date.parse(offboardBody.deletionCertificate.deletedAt),
+    );
 
     const tenantRows = await pool.query('SELECT id FROM "tenants" WHERE id = $1', [id]);
     expect(tenantRows.rows).toEqual([]);
     const problemRows = await pool.query('SELECT id FROM "problems" WHERE tenant_id = $1', [id]);
     expect(problemRows.rows).toEqual([]);
+    const certificateRows = await pool.query(
+      'SELECT id, tenant_id, tenant_name, status, backup_expiry_window_days, verification_summary FROM "tenant_deletion_certificates" WHERE tenant_id = $1',
+      [id],
+    );
+    expect(certificateRows.rows).toHaveLength(1);
+    expect(certificateRows.rows[0]).toMatchObject({
+      id: offboardBody.deletionCertificate.id,
+      tenant_id: id,
+      tenant_name: "Offboarded tenant",
+      status: "completed",
+      backup_expiry_window_days: 30,
+    });
+    expect(certificateRows.rows[0].verification_summary).toMatchObject({
+      sqlResidualRows: 0,
+      sqlResidualRowsByTable: {},
+    });
 
     const deniedRead = await app.inject({
       method: "GET",

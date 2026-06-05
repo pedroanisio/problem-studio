@@ -2555,7 +2555,61 @@ adminPaths["/admin/tenants/{id}/offboard"] = {
     "security": [{ "bearerAuth": [] }],
     "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
     "responses": {
-      "200": { "description": "Tenant offboarded" },
+      "200": {
+        "description": "Tenant offboarded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string" },
+                "status": { "type": "string", "const": "offboarded" },
+                "deletionCertificate": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "type": "string" },
+                    "tenantId": { "type": "string" },
+                    "tenantName": { "type": "string" },
+                    "requestedBy": { "type": ["string", "null"] },
+                    "status": { "type": "string", "const": "completed" },
+                    "deletedAt": { "type": "string", "format": "date-time" },
+                    "backupExpiresAt": { "type": "string", "format": "date-time" },
+                    "backupExpiryWindowDays": { "type": "integer", "minimum": 0, "default": 30 },
+                    "verificationSummary": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "properties": {
+                        "sqlResidualRows": { "type": "integer", "minimum": 0 },
+                        "sqlResidualRowsByTable": {
+                          "type": "object",
+                          "additionalProperties": { "type": "integer", "minimum": 0 },
+                        },
+                      },
+                      "required": ["sqlResidualRows", "sqlResidualRowsByTable"],
+                    },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                  },
+                  "required": [
+                    "id",
+                    "tenantId",
+                    "tenantName",
+                    "requestedBy",
+                    "status",
+                    "deletedAt",
+                    "backupExpiresAt",
+                    "backupExpiryWindowDays",
+                    "verificationSummary",
+                    "createdAt",
+                  ],
+                },
+              },
+              "required": ["id", "status", "deletionCertificate"],
+            },
+          },
+        },
+      },
       "401": problemResponse,
       "403": problemResponse,
       "404": problemResponse,

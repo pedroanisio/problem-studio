@@ -1,19 +1,28 @@
 import { randomUUID } from "node:crypto";
 
-import { and, eq, getTableColumns, getTableName, is } from "drizzle-orm";
+import { and, eq, getTableColumns, getTableName, is, sql } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import * as schema from "../../generated/db/schema.js";
-import { apiKeys, eventsOutbox, memberships, tenantModelConfigs, tenants } from "../../generated/db/schema.js";
+import {
+  apiKeys,
+  eventsOutbox,
+  memberships,
+  tenantDeletionCertificates,
+  tenantModelConfigs,
+  tenants,
+} from "../../generated/db/schema.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod } from "../errors/validation.js";
 
 const ANY = (value: unknown) => value as any;
+const TENANT_BACKUP_EXPIRY_WINDOW_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const provisionTenantBody = z.object({
   id: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_.:-]+$/).optional(),
@@ -96,6 +105,86 @@ async function cleanupInfraRows(database: ReturnType<typeof currentDb>, tenantId
   await database.delete(memberships).where(eq(memberships.tenantId, tenantId));
 }
 
+async function countRowsForTenant(
+  database: ReturnType<typeof currentDb>,
+  table: PgTable,
+  tenantColumn: unknown,
+  tenantId: string,
+): Promise<number> {
+  const rows = await ANY(database.select({ count: sql<string>`count(*)` }).from(table))
+    .where(eq(ANY(tenantColumn), tenantId));
+  return Number(rows[0]?.count ?? 0);
+}
+
+async function tenantResidualCounts(
+  database: ReturnType<typeof currentDb>,
+  tenantId: string,
+): Promise<{ sqlResidualRows: number; sqlResidualRowsByTable: Record<string, number> }> {
+  const sqlResidualRowsByTable: Record<string, number> = {};
+  for (const table of tenantScopedTables()) {
+    const count = await countRowsForTenant(database, table, ANY(table).tenantId, tenantId);
+    if (count > 0) sqlResidualRowsByTable[getTableName(table)] = count;
+  }
+
+  const infraTables = [
+    { name: "tenants", table: tenants, column: tenants.id },
+    { name: "memberships", table: memberships, column: memberships.tenantId },
+    { name: "api_keys", table: apiKeys, column: apiKeys.tenantId },
+    { name: "tenant_model_configs", table: tenantModelConfigs, column: tenantModelConfigs.tenantId },
+  ] as const;
+  for (const { name, table, column } of infraTables) {
+    const count = await countRowsForTenant(database, table, column, tenantId);
+    if (count > 0) sqlResidualRowsByTable[name] = count;
+  }
+
+  return {
+    sqlResidualRows: Object.values(sqlResidualRowsByTable).reduce((sum, count) => sum + count, 0),
+    sqlResidualRowsByTable,
+  };
+}
+
+function serializeDeletionCertificate(row: Record<string, unknown>): Record<string, unknown> {
+  return {
+    id: row.id,
+    tenantId: row.deletedTenantId,
+    tenantName: row.tenantName,
+    requestedBy: row.requestedBy ?? null,
+    status: row.status,
+    deletedAt: row.deletedAt instanceof Date ? row.deletedAt.toISOString() : row.deletedAt,
+    backupExpiresAt: row.backupExpiresAt instanceof Date ? row.backupExpiresAt.toISOString() : row.backupExpiresAt,
+    backupExpiryWindowDays: row.backupExpiryWindowDays,
+    verificationSummary: row.verificationSummary,
+    createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
+  };
+}
+
+async function createDeletionCertificate(
+  database: ReturnType<typeof currentDb>,
+  req: FastifyRequest,
+  tenant: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const deletedAt = new Date();
+  const backupExpiresAt = new Date(deletedAt.getTime() + TENANT_BACKUP_EXPIRY_WINDOW_DAYS * DAY_MS);
+  const deletedTenantId = String(tenant.id);
+  const verificationSummary = await tenantResidualCounts(database, deletedTenantId);
+  const rows = await database
+    .insert(tenantDeletionCertificates)
+    .values({
+      id: randomUUID(),
+      deletedTenantId,
+      tenantName: String(tenant.name),
+      requestedBy: req.auth?.subject ?? req.auth?.id ?? null,
+      status: "completed",
+      deletedAt,
+      backupExpiresAt,
+      backupExpiryWindowDays: TENANT_BACKUP_EXPIRY_WINDOW_DAYS,
+      verificationSummary,
+      createdAt: deletedAt,
+    })
+    .returning();
+  return serializeDeletionCertificate(rows[0] as Record<string, unknown>);
+}
+
 async function provisionTenant(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const parsed = provisionTenantBody.safeParse(req.body);
@@ -157,15 +246,16 @@ async function offboardTenant(req: FastifyRequest, reply: FastifyReply) {
   const existing = await findTenant(id);
   if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
 
-  await withCurrentTransaction(async (tx) => {
+  const deletionCertificate = await withCurrentTransaction(async (tx) => {
     await tx.update(tenants).set({ status: "offboarding", updatedAt: new Date() }).where(eq(tenants.id, id));
     await deleteTenantScopedRows(tx, id);
     await cleanupInfraRows(tx, id);
     await tx.delete(tenants).where(eq(tenants.id, id));
     await deleteTenantScopedRows(tx, id);
+    return createDeletionCertificate(tx, req, existing as Record<string, unknown>);
   });
 
-  return { id, status: "offboarded" };
+  return { id, status: "offboarded", deletionCertificate };
 }
 
 function increment(map: Record<string, number>, key: string): void {
@@ -309,3 +399,10 @@ export function registerTenantAdminRoutes(app: FastifyInstance<any, any, any, an
   app.post("/admin/tenants/:id/suspend", suspendTenant);
   app.post("/admin/tenants/:id/offboard", offboardTenant);
 }
+
+export const __tenantAdminInternals = {
+  deleteTenantScopedRows,
+  idParam,
+  serializeDeletionCertificate,
+  serializeTenantModelConfig,
+};

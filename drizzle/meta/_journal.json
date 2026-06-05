@@ -169,6 +169,13 @@
       "when": 1780685116710,
       "tag": "0023_tenant_model_configs",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1780686456972,
+      "tag": "0024_tenant_deletion_certificates",
+      "breakpoints": true
     }
   ]
 }

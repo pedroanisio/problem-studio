@@ -157,6 +157,21 @@ describe("SaaS readiness architecture", () => {
     expect(reasoningRoutes).toContain("process.env[config.apiKeyEnvVar]");
   });
 
+  it("emits retained deletion certificates with backup expiry evidence for QAS-4 offboarding", () => {
+    const schema = readFileSync("src/generated/db/schema.ts", "utf8");
+    const tenancyRoutes = readFileSync("src/application/tenancy/routes.ts", "utf8");
+    const openapi = readFileSync("src/generated/openapi.ts", "utf8");
+
+    expect(schema).toContain("tenantDeletionCertificates");
+    expect(schema).toContain("backupExpiresAt");
+    expect(schema).toContain("verificationSummary");
+    expect(tenancyRoutes).toContain("createDeletionCertificate");
+    expect(tenancyRoutes).toContain("backupExpiryWindowDays");
+    expect(tenancyRoutes).toContain("sqlResidualRows");
+    expect(openapi).toContain("deletionCertificate");
+    expect(openapi).toContain("backupExpiresAt");
+  });
+
   it("keeps QAS-1 tenant isolation proof on a real Postgres gate", () => {
     const packageJson = readFileSync("package.json", "utf8");
     const testSource = readFileSync("test/integration/tenant-rls.postgres.test.ts", "utf8");

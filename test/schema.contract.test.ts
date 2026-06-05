@@ -8,6 +8,7 @@ const controlPlaneMigration = path.resolve(process.cwd(), "drizzle/0020_saas_con
 const tenantExpandMigration = path.resolve(process.cwd(), "drizzle/0021_tenant_id_expand.sql");
 const tenantEnforceMigration = path.resolve(process.cwd(), "drizzle/0022_tenant_rls_enforce.sql");
 const tenantModelConfigsMigration = path.resolve(process.cwd(), "drizzle/0023_tenant_model_configs.sql");
+const tenantDeletionCertificatesMigration = path.resolve(process.cwd(), "drizzle/0024_tenant_deletion_certificates.sql");
 
 const tenantOwnedTables = [
   "problems",
@@ -104,6 +105,31 @@ describe("generated schema contracts", () => {
     expect(migrationSource).toContain("tenant_model_configs_service_allowed");
     expect(migrationSource).not.toContain("api_key\" text");
     expect(fs.readFileSync(path.resolve(process.cwd(), "drizzle/meta/_journal.json"), "utf8")).toContain("0023_tenant_model_configs");
+  });
+
+  it("defines tenant deletion certificates as retained QAS-4 compliance evidence", () => {
+    expect(schemaSource).toMatch(/export const tenantDeletionCertificates = pgTable\(\s*"tenant_deletion_certificates"/);
+    expect(schemaSource).toContain('deletedTenantId: text("tenant_id").notNull()');
+    expect(schemaSource).toContain('tenantName: text("tenant_name").notNull()');
+    expect(schemaSource).toContain('requestedBy: text("requested_by")');
+    expect(schemaSource).toContain('backupExpiresAt: timestamp("backup_expires_at"');
+    expect(schemaSource).toContain('backupExpiryWindowDays: integer("backup_expiry_window_days").notNull()');
+    expect(schemaSource).toContain('verificationSummary: jsonb("verification_summary").notNull()');
+    expect(schemaSource).toContain("tenant_deletion_certificates_tenant_idx");
+    expect(schemaSource).not.toContain("deletedTenantId: text(\"tenant_id\").notNull().references(() => tenants.id");
+  });
+
+  it("ships the tenant deletion certificate migration with retention-safe indexes", () => {
+    const migrationSource = fs.readFileSync(tenantDeletionCertificatesMigration, "utf8");
+    expect(migrationSource).toContain("CREATE TABLE \"tenant_deletion_certificates\"");
+    expect(migrationSource).toContain("\"tenant_id\" text NOT NULL");
+    expect(migrationSource).toContain("\"backup_expires_at\" timestamp with time zone NOT NULL");
+    expect(migrationSource).toContain("\"backup_expiry_window_days\" integer DEFAULT 30 NOT NULL");
+    expect(migrationSource).toContain("\"verification_summary\" jsonb NOT NULL");
+    expect(migrationSource).toContain("tenant_deletion_certificates_tenant_idx");
+    expect(migrationSource).toContain("tenant_deletion_certificates_deleted_at_idx");
+    expect(migrationSource).not.toContain("REFERENCES \"public\".\"tenants\"");
+    expect(fs.readFileSync(path.resolve(process.cwd(), "drizzle/meta/_journal.json"), "utf8")).toContain("0024_tenant_deletion_certificates");
   });
 
   it("adds nullable tenant_id columns to every tenant-owned application table for the SaaS expand phase", () => {
