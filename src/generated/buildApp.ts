@@ -35,6 +35,7 @@ import { registerTripleStoreRoutes } from "../application/rdf/triplestore-routes
 import { registerShaclRoutes } from "../application/rdf/shacl.js";
 import { registerReasoningRoutes } from "../application/reasoning/routes.js";
 import { registerFrontierRoutes } from "../application/frontier.js";
+import { registerVocabularyRoutes } from "../application/frame/vocabulary.js";
 import { registerEvaluationRoutes } from "../application/evaluation/generativeness.js";
 import { registerBriefRoutes } from "../application/evaluation/brief.js";
 import { registerMetricsRoutes } from "../application/evaluation/metrics.js";
@@ -159,6 +160,10 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerMetricsRoutes(app);
   // FRAME Phase 4 (Scale): POST /problems/:id/bibliography/import (arXiv/PubMed).
   registerImportRoutes(app);
+
+  // GET /frame/vocabulary — mechanized FRAME vocabulary + rules (live enums +
+  // canonical docs). Public reference data; cannot drift from the enforced schema.
+  registerVocabularyRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the
