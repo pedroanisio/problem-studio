@@ -4,6 +4,8 @@
 // JWKS_URI before the harness can set it (auth would fall back to the local HMAC
 // path and 500). This file imports ONLY the harness, which sets the auth env
 // before it dynamically loads buildApp.
+import { randomUUID } from "node:crypto";
+
 import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
@@ -278,6 +280,95 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     } finally {
       if (previousUrl === undefined) delete process.env.CANONICAL_EXTRACTOR_URL;
       else process.env.CANONICAL_EXTRACTOR_URL = previousUrl;
+    }
+  });
+
+  it("meters successful external extractor usage as tenant cost", async () => {
+    const previousUrl = process.env.CANONICAL_EXTRACTOR_URL;
+    process.env.CANONICAL_EXTRACTOR_URL = "http://extractor.local";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          candidates: [
+            {
+              subject: "Mercury",
+              predicate: "is_a",
+              object: "planet",
+              confidence: 0.91,
+              rationale: "explicit statement",
+              sourceSpan: "Mercury is a planet.",
+            },
+          ],
+        }),
+      }) as Response),
+    );
+    try {
+      const { post, newProblem, pool } = await ctx();
+      const p = await newProblem();
+
+      const res = await post(`/problems/${p.id}/reasoning/extract`, { statement: "Mercury is a planet." });
+      expect(res.statusCode, res.body).toBe(201);
+      expect(res.json().items[0].extractionMethod).toBe("external_canonical_extractor");
+
+      const outbox = await pool.query(
+        `SELECT event_name, payload, tenant_id FROM "events_outbox"
+         WHERE event_name = 'ReasoningExternalUsageRecorded'
+         ORDER BY created_at DESC LIMIT 1`,
+      );
+      expect(outbox.rows).toHaveLength(1);
+      expect(outbox.rows[0].tenant_id).toBe("test-tenant_id");
+      expect(outbox.rows[0].payload).toMatchObject({
+        problemId: p.id,
+        service: "canonical_extractor",
+        operation: "ExtractCanonicalTriples",
+        status: "success",
+        fallbackUsed: false,
+        estimatedCostCents: 1,
+      });
+    } finally {
+      if (previousUrl === undefined) delete process.env.CANONICAL_EXTRACTOR_URL;
+      else process.env.CANONICAL_EXTRACTOR_URL = previousUrl;
+    }
+  });
+
+  it("blocks external extractor calls when tenant monthly spend is exhausted", async () => {
+    const previousUrl = process.env.CANONICAL_EXTRACTOR_URL;
+    const previousLimit = process.env.TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS;
+    process.env.CANONICAL_EXTRACTOR_URL = "http://extractor.local";
+    process.env.TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS = "1";
+    const fetchSpy = vi.fn(async () => ({ ok: true, json: async () => ({ candidates: [] }) }) as Response);
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      const { post, newProblem, pool } = await ctx();
+      const p = await newProblem();
+      await pool.query(
+        `INSERT INTO "events_outbox"
+         ("id","event_name","payload","tenant_id","status","attempts","max_attempts","created_at")
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [
+          randomUUID(),
+          "ReasoningExternalUsageRecorded",
+          { service: "canonical_extractor", estimatedCostCents: 1, spendPeriod: new Date().toISOString().slice(0, 7) },
+          "test-tenant_id",
+          "pending",
+          0,
+          5,
+          new Date(),
+        ],
+      );
+
+      const res = await post(`/problems/${p.id}/reasoning/extract`, { statement: "Mercury is a planet." });
+      expect(res.statusCode, res.body).toBe(429);
+      expect(res.json().title).toBe("rate_limited");
+      expect(res.json().detail).toContain("external reasoning spend limit");
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      if (previousUrl === undefined) delete process.env.CANONICAL_EXTRACTOR_URL;
+      else process.env.CANONICAL_EXTRACTOR_URL = previousUrl;
+      if (previousLimit === undefined) delete process.env.TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS;
+      else process.env.TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS = previousLimit;
     }
   });
 });

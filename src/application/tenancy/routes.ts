@@ -167,6 +167,10 @@ function usagePayload(row: { payload: unknown }): Record<string, unknown> {
   return row.payload && typeof row.payload === "object" ? row.payload as Record<string, unknown> : {};
 }
 
+function usageCostCents(payload: Record<string, unknown>): number {
+  return typeof payload.estimatedCostCents === "number" && Number.isFinite(payload.estimatedCostCents) ? payload.estimatedCostCents : 0;
+}
+
 async function tenantUsage(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
@@ -177,6 +181,10 @@ async function tenantUsage(req: FastifyRequest, reply: FastifyReply) {
     .select({ payload: eventsOutbox.payload })
     .from(eventsOutbox)
     .where(and(eq(eventsOutbox.tenantId, id), eq(eventsOutbox.eventName, "ApiCallUsageRecorded")));
+  const externalRows = await currentDb()
+    .select({ payload: eventsOutbox.payload })
+    .from(eventsOutbox)
+    .where(and(eq(eventsOutbox.tenantId, id), eq(eventsOutbox.eventName, "ReasoningExternalUsageRecorded")));
 
   const byStatus: Record<string, number> = {};
   const byOperation = new Map<string, { operation: string; count: number; statuses: Record<string, number> }>();
@@ -190,12 +198,30 @@ async function tenantUsage(req: FastifyRequest, reply: FastifyReply) {
     increment(existingOperation.statuses, status);
     byOperation.set(operation, existingOperation);
   }
+  const externalByService = new Map<string, { service: string; count: number; estimatedCostCents: number; statuses: Record<string, number> }>();
+  for (const row of externalRows) {
+    const payload = usagePayload(row);
+    const service = typeof payload.service === "string" && payload.service.length > 0 ? payload.service : "unknown";
+    const status = String(payload.status ?? "unknown");
+    const existingService = externalByService.get(service) ?? { service, count: 0, estimatedCostCents: 0, statuses: {} };
+    existingService.count += 1;
+    existingService.estimatedCostCents += usageCostCents(payload);
+    increment(existingService.statuses, status);
+    externalByService.set(service, existingService);
+  }
 
   return {
     tenantId: id,
-    totals: { apiCalls: rows.length },
+    totals: {
+      apiCalls: rows.length,
+      externalReasoningCalls: externalRows.length,
+      externalReasoningCostCents: Array.from(externalByService.values()).reduce((sum, row) => sum + row.estimatedCostCents, 0),
+    },
     byStatus,
     operations: Array.from(byOperation.values()).sort((a, b) => a.operation.localeCompare(b.operation)),
+    externalReasoning: {
+      byService: Array.from(externalByService.values()).sort((a, b) => a.service.localeCompare(b.service)),
+    },
   };
 }
 

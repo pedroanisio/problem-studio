@@ -132,4 +132,15 @@ describe("SaaS readiness architecture", () => {
     expect(triplestore).toContain("/tenant/${encodeURIComponent(tenantId)}/problem/");
     expect(triplestore).toContain("problemClaimsQuery");
   });
+
+  it("meters external reasoning usage and enforces a tenant spend ceiling", () => {
+    const routes = readFileSync("src/application/reasoning/routes.ts", "utf8");
+    const config = readFileSync("src/generated/config.ts", "utf8");
+    const tenancyRoutes = readFileSync("src/application/tenancy/routes.ts", "utf8");
+
+    expect(routes).toContain("ReasoningExternalUsageRecorded");
+    expect(routes).toContain("enforceExternalReasoningSpendLimit");
+    expect(config).toContain("TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS");
+    expect(tenancyRoutes).toContain("externalReasoningCostCents");
+  });
 });

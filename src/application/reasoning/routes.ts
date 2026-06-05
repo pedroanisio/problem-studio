@@ -12,21 +12,27 @@ import { z } from "zod";
 
 import {
   ExternalReasoningServiceError as CanonicalExtractorFailure,
+  canonicalExtractorConfig,
   extractCanonicalTriples,
+  isCanonicalExtractorEnabled,
   type ExternalReasoningFailure as CanonicalExtractorFailureRecord,
 } from "../../infrastructure/canonical-extractor.js";
 import {
   ExternalReasoningServiceError as OwlReasonerFailure,
+  isOwlReasonerEnabled,
+  owlReasonerConfig,
   runOwlReasoner,
   type ExternalReasoningFailure as OwlReasonerFailureRecord,
   type OntologyAxiomInput,
 } from "../../infrastructure/owl-reasoner.js";
+import { tenantExternalReasoningMonthlySpendLimitCents } from "../../generated/config.js";
 import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import {
   canonicalTripleCandidates,
   claimAuditLog,
   claims,
   entityEquivalences,
+  eventsOutbox,
   ontologyAxioms,
   propertyEquivalences,
   reasoningInferences,
@@ -143,6 +149,98 @@ async function findPendingCanonicalTripleCandidate(
   return rows[0] ?? null;
 }
 
+type ExternalReasoningService = "canonical_extractor" | "owl_reasoner";
+type ExternalReasoningStatus = "success" | "failure" | "fallback";
+
+interface ExternalReasoningUsage {
+  service: ExternalReasoningService;
+  operation: "ExtractCanonicalTriples" | "RunReasoningInference";
+  inputUnits: number;
+  estimatedTokens: number;
+  estimatedCostCents: number;
+}
+
+function spendPeriod(date = new Date()): string {
+  return date.toISOString().slice(0, 7);
+}
+
+function estimateCanonicalExtractorUsage(statement: string): ExternalReasoningUsage {
+  const estimatedTokens = Math.max(1, Math.ceil(statement.length / 4));
+  return {
+    service: "canonical_extractor",
+    operation: "ExtractCanonicalTriples",
+    inputUnits: statement.length,
+    estimatedTokens,
+    estimatedCostCents: Math.max(1, Math.ceil(estimatedTokens / 1_000)),
+  };
+}
+
+function estimateOwlReasonerUsage(axiomCount: number): ExternalReasoningUsage {
+  return {
+    service: "owl_reasoner",
+    operation: "RunReasoningInference",
+    inputUnits: axiomCount,
+    estimatedTokens: 0,
+    estimatedCostCents: Math.max(1, Math.ceil(Math.max(1, axiomCount) / 100)),
+  };
+}
+
+function usagePayload(row: { payload: unknown }): Record<string, unknown> {
+  return row.payload && typeof row.payload === "object" ? row.payload as Record<string, unknown> : {};
+}
+
+async function currentExternalReasoningSpendCents(tenantId: string, period = spendPeriod()): Promise<number> {
+  const rows = await currentDb()
+    .select({ payload: eventsOutbox.payload })
+    .from(eventsOutbox)
+    .where(and(eq(eventsOutbox.tenantId, tenantId), eq(eventsOutbox.eventName, "ReasoningExternalUsageRecorded")));
+  return rows.reduce((sum, row) => {
+    const payload = usagePayload(row);
+    if (payload.spendPeriod !== period) return sum;
+    const cents = typeof payload.estimatedCostCents === "number" && Number.isFinite(payload.estimatedCostCents)
+      ? payload.estimatedCostCents
+      : 0;
+    return sum + cents;
+  }, 0);
+}
+
+async function enforceExternalReasoningSpendLimit(req: FastifyRequest, usage: ExternalReasoningUsage): Promise<void> {
+  const limitCents = tenantExternalReasoningMonthlySpendLimitCents();
+  await withRequestTenant(req, async () => {
+    if (limitCents <= 0) return;
+    const tenantId = req.tenant!.tenantId;
+    const currentSpendCents = await currentExternalReasoningSpendCents(tenantId);
+    if (currentSpendCents + usage.estimatedCostCents > limitCents) {
+      throw Errors.rateLimited("tenant external reasoning spend limit exceeded", 60);
+    }
+  });
+}
+
+async function recordExternalReasoningUsage(
+  req: FastifyRequest,
+  problemId: string,
+  usage: ExternalReasoningUsage,
+  status: ExternalReasoningStatus,
+  fallbackUsed: boolean,
+): Promise<void> {
+  await enqueueEvent(
+    "ReasoningExternalUsageRecorded",
+    {
+      problemId,
+      service: usage.service,
+      operation: usage.operation,
+      status,
+      fallbackUsed,
+      inputUnits: usage.inputUnits,
+      estimatedTokens: usage.estimatedTokens,
+      estimatedCostCents: usage.estimatedCostCents,
+      spendPeriod: spendPeriod(),
+      at: new Date().toISOString(),
+    },
+    req.tenant?.tenantId ?? req.auth?.tenantId ?? null,
+  );
+}
+
 async function recordExternalAttemptFailure(
   req: FastifyRequest,
   problemId: string,
@@ -167,6 +265,12 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
   const parsed = ExtractBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
+  const externalUsage = isCanonicalExtractorEnabled(canonicalExtractorConfig())
+    ? estimateCanonicalExtractorUsage(parsed.data.statement)
+    : null;
+  if (externalUsage) {
+    await enforceExternalReasoningSpendLimit(req, externalUsage);
+  }
   const now = new Date();
   let extraction: Awaited<ReturnType<typeof extractCanonicalTriples>>;
   try {
@@ -180,12 +284,20 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
         message: e.message,
         fallbackUsed: e.fallbackUsed,
       });
+      if (externalUsage) {
+        await recordExternalReasoningUsage(req, problemId, externalUsage, "failure", e.fallbackUsed);
+      }
       throw Errors.externalServiceFailed(e.message);
     }
     throw e;
   }
   if (extraction.externalFailure) {
     await recordExternalAttemptFailure(req, problemId, extraction.externalFailure);
+    if (externalUsage) {
+      await recordExternalReasoningUsage(req, problemId, externalUsage, "fallback", extraction.externalFailure.fallbackUsed);
+    }
+  } else if (externalUsage) {
+    await recordExternalReasoningUsage(req, problemId, externalUsage, "success", false);
   }
   return withRequestTenant(req, async () => {
     const method = parsed.data.extractionMethod ?? extraction.extractionMethod;
@@ -394,6 +506,10 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
   const parsed = InferBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
   const axioms = await withRequestTenant(req, async () => loadAxioms(problemId));
+  const externalUsage = isOwlReasonerEnabled(owlReasonerConfig()) ? estimateOwlReasonerUsage(axioms.length) : null;
+  if (externalUsage) {
+    await enforceExternalReasoningSpendLimit(req, externalUsage);
+  }
   let reasoned: Awaited<ReturnType<typeof runOwlReasoner>>;
   try {
     reasoned = await runOwlReasoner(axioms, undefined, fetch, {
@@ -406,12 +522,20 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
         message: e.message,
         fallbackUsed: e.fallbackUsed,
       });
+      if (externalUsage) {
+        await recordExternalReasoningUsage(req, problemId, externalUsage, "failure", e.fallbackUsed);
+      }
       throw Errors.externalServiceFailed(e.message);
     }
     throw e;
   }
   if (reasoned.externalFailure) {
     await recordExternalAttemptFailure(req, problemId, reasoned.externalFailure);
+    if (externalUsage) {
+      await recordExternalReasoningUsage(req, problemId, externalUsage, "fallback", reasoned.externalFailure.fallbackUsed);
+    }
+  } else if (externalUsage) {
+    await recordExternalReasoningUsage(req, problemId, externalUsage, "success", false);
   }
   return withRequestTenant(req, async () => {
     const { reasoner, inferences } = reasoned;
