@@ -9,10 +9,17 @@ disclaimer: |
   faith; verify them independently. The coverage figures here are grounded in a
   grep-level read of static/refs/frame-schema.ts + frame-vocabulary.md against
   src/generated/db/schema.ts (2026-06-04); re-verify before relying on them.
-status: proposal
+status: executed
 ---
 
 # FRAME Adoption Plan
+
+> **Status: EXECUTED (2026-06-04).** All seven milestones DM-1…DM-7 are
+> implemented, committed, and green (migrations `0004`–`0008`; the H(668)
+> round-trip in `test/application/frame-archive.hadamard.test.ts` passes). The
+> sections below are retained as the **record of what was built and why** — the
+> sequencing rationale and ADR-0001 remain the authoritative account of the
+> decisions. Forward-looking "we will" phrasing should be read as "we did".
 
 ## 0. Naming (decided, applied)
 
@@ -54,9 +61,10 @@ Three facts reconcile the set:
    describes `frame_core` as it stands; `frame-schema.ts` is what it is *measured
    against going forward* — those two statements are compatible, not rival, and
    each sibling doc now carries a pointer saying so.
-3. **The "~15%" figure is data-model coverage only** — `frame_core` entities vs.
-   the ~50 `frame-schema.ts` entities. It is **not** a statement about shipped
-   product capability (which, per axis 1, is substantial).
+3. **Coverage** — at this plan's *start*, `frame_core` covered ~15% of the FRAME
+   data model (its ~50 entities); with DM-1…DM-7 shipped it is now near-complete.
+   That figure was always data-model coverage only, never shipped product
+   capability (which, per axis 1, was already substantial).
 
 ## 1. The data-model gap (frame_core → frame-schema.ts)
 
@@ -66,20 +74,20 @@ capabilities of axis 1 layered on it. The FRAME **data model** adds a 2-D
 epistemic claim state, verdict/clause confidence machinery, a strategy/trial/
 obstruction/construction attack history, a structural-scan operator layer, watch
 monitors, and two *enforced* invariants (the Verification Law and an acyclic claim
-DAG). **Data-model coverage today is ~15%**, and the overlapping entities (Claim,
-Problem, Fact, Evidence, Work) differ in shape. The one real alignment is the
-dedup substrate, which FRAME's merge/provenance rules (§C6) already assume.
+DAG). This was the gap when the plan was written; the table below now records each
+area as **shipped**. The one pre-existing alignment was the dedup substrate, which
+FRAME's merge/provenance rules (§C6) already assumed.
 
-| FRAME data-model area | frame_core today | Milestone |
+| FRAME data-model area | Status (frame_core) | Milestone |
 |---|---|---|
-| 2-D claim state + derived 5-name lifecycle & confidence band | 1-D `lifecycle_status` + stored `confidence_level` | **DM-1** |
-| Verification Law + acyclic claim DAG (enforced) | absent | **DM-2** |
-| Clauses, problem/node verdicts, confidence = N_sat/N_crit | absent | **DM-3** |
-| Obstruction / Construction / Reduction / FormalModel / ClaimRelationship | absent | **DM-2 (DAG) + DM-4** |
-| Strategy / Trial / ProposedTrial / GateRecord / StructuralScan / Session | absent (`sessions` is the studio table) | **DM-5** |
-| WatchCondition / Observation; Work.peerReview; Fact.kind (4-val) | absent / partial | **DM-6** |
-| H(668) attack history round-trips without loss | unproven | **DM-7** |
-| Dedup substrate (merge/provenance, §C6) | **present** ✅ | leverage throughout |
+| 2-D claim state + derived 5-name lifecycle & confidence band | ✅ shipped (`0004`) | **DM-1** |
+| Verification Law + acyclic claim DAG (enforced) | ✅ shipped (`0004`) | **DM-2** |
+| Clauses, problem/node verdicts, confidence = N_sat/N_crit | ✅ shipped (`0005`) | **DM-3** |
+| Obstruction / Construction / Reduction / FormalModel / ClaimRelationship | ✅ shipped (`0006`; DAG in `0004`) | **DM-4** |
+| Strategy / Trial / ProposedTrial / GateRecord / StructuralScan / Session | ✅ shipped (`0007`) | **DM-5** |
+| WatchCondition / Observation; Work.peerReview; Fact.kind (4-val) | ✅ shipped (`0008`) | **DM-6** |
+| H(668) attack history round-trips without loss | ✅ proven (`frame-archive.ts` + test) | **DM-7** |
+| Dedup substrate (merge/provenance, §C6) | ✅ present (pre-existing) | leveraged throughout |
 
 ## 2. Sequencing rationale
 
