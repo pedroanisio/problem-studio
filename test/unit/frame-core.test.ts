@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ANY_OPERATORS,
   assertClaimDagAcyclic,
   assertClaimEvidenceConsistency,
   assertStableAtSessionBoundary,
@@ -9,6 +10,7 @@ import {
   defaultVerdictCritical,
   deriveFrontier,
   deriveProblemVerdictFromClauses,
+  EVIDENCE_TYPES,
   frameConfidenceFromClauses,
   frameConfidenceLevel,
   frameLifecycleLabel,
@@ -18,6 +20,22 @@ import {
   trialHistoryErrors,
   trialToFrontierStatus,
 } from "../../src/domain/frame-core.js";
+
+describe("FRAME build-2 vocabulary constants", () => {
+  it("accepts code artifacts as evidence without making them proof-grade by themselves", () => {
+    expect(EVIDENCE_TYPES).toContain("E:COD");
+    expect(assertClaimEvidenceConsistency({ qualityStatus: "VRF" }, [{ evidenceType: "E:COD" }])).toEqual([
+      "VRF requires evidence in {E:PRF,E:CMP,E:ENM,E:REF}",
+    ]);
+  });
+
+  it("models proposed-trial operators as breakthrough or decomposition moves", () => {
+    expect(ANY_OPERATORS).toContain("SBO-1");
+    expect(ANY_OPERATORS).toContain("GBO-2");
+    expect(ANY_OPERATORS).toContain("LDR-6");
+    expect(ANY_OPERATORS).toContain("GEN-2");
+  });
+});
 
 describe("FRAME claim-state derivations", () => {
   it("derives public lifecycle labels from the 2D state", () => {

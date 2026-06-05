@@ -77,6 +77,7 @@ import {
   reviewStatus,
   quotations,
   proposedTrials,
+  statusCorrections,
   structuralScans,
   strategyType,
   terminationReason,
@@ -91,7 +92,7 @@ import {
   works,
   workKind,
 } from "../../generated/db/schema.js";
-import { trialHistoryErrors } from "../../domain/frame-core.js";
+import { ANY_OPERATORS, trialHistoryErrors } from "../../domain/frame-core.js";
 
 // ── Field builders ──────────────────────────────────────────────────────────
 const enumOf = (e: { enumValues: readonly string[] }) =>
@@ -111,11 +112,19 @@ const iso639 = z
 const jsonOpt = z.record(z.string(), z.unknown()).optional();
 const strArrayOpt = z.array(z.string()).optional();
 const strategyBasis = z.enum(["SB:TXT", "SB:LIT", "SB:DRV", "SB:HEU", "SB:ELM", "SB:CNT", "SB:EXT"]);
+const anyOperator = z.enum(ANY_OPERATORS);
 const failureModeSchema = z
   .object({
     code: z.enum(["FM:SUN", "FM:SIN", "FM:PRE", "FM:EXE", "FM:EXI", "FM:CPX", "FM:KNG", "FM:UND"]),
     fault: z.enum(["Strategy", "Execution", "Neither", "Unknown"]),
     detail: reqText,
+  })
+  .strict();
+const predictedFailureModeSchema = z
+  .object({
+    code: z.enum(["FM:SUN", "FM:SIN", "FM:PRE", "FM:EXE", "FM:EXI", "FM:CPX", "FM:KNG", "FM:UND"]),
+    fault: z.enum(["Strategy", "Execution", "Neither", "Unknown"]).optional(),
+    detail: optText,
   })
   .strict();
 const insightSchema = z
@@ -659,7 +668,7 @@ export const ENTITIES: EntityDef[] = [
         strategyType: enumOf(strategyType),
         basis: strategyBasis,
         novelty: enumOf(noveltyCode),
-        operator: reqText,
+        operator: anyOperator,
         compositionPattern: enumOf(compositionPattern).optional(),
         targetClauses: strArrayOpt,
         prerequisites: strArrayOpt,
@@ -669,6 +678,9 @@ export const ENTITIES: EntityDef[] = [
         risk: reqText,
         frontier: enumOf(frontierStatus),
         dependsOn: strArrayOpt,
+        rank: intOpt,
+        successCriterion: optText,
+        predictedFailureMode: predictedFailureModeSchema.optional(),
         // Supersession (orthogonal to `frontier`, which records the last
         // viability assessment even after a proposal is retired). A proposal is
         // superseded iff `supersededAt` is set; `supersededBy` names the
@@ -689,6 +701,20 @@ export const ENTITIES: EntityDef[] = [
         }
       },
     ),
+  },
+  {
+    name: "StatusCorrection",
+    resource: "status-corrections",
+    table: statusCorrections,
+    ...schemas({
+      problemId: reqText,
+      statement: reqText,
+      reason: optText,
+      oldStatus: z.record(z.string(), z.string()).optional(),
+      newStatus: z.record(z.string(), z.string()).optional(),
+      oldLabel: optText,
+      newLabel: optText,
+    }),
   },
   {
     name: "Trial",

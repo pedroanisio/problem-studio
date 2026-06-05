@@ -43,7 +43,7 @@ export const ConfidenceLevel = z.enum([
 
 export const EvidenceType = z.enum([
   "E:PRF", "E:CMP", "E:ENM", "E:REF", "E:DRV", "E:WIT",
-  "E:RCL", "E:HEU", "E:AUT", "E:CTR", "E:NIL",
+  "E:RCL", "E:HEU", "E:AUT", "E:CTR", "E:NIL", "E:COD",
 ]).openapi("EvidenceType");
 
 export const ClauseType = z.enum([
@@ -72,6 +72,14 @@ export const BreakthroughOperator = z.enum([
 export const DecompositionRule = z.enum([
   "LDR-1", "LDR-2", "LDR-3", "LDR-4", "LDR-5", "LDR-6", "LDR-7", "GEN-1", "GEN-2",
 ]).openapi("DecompositionRule");
+
+// A proposed/executed move may use either family: breakthrough (SBO/GBO) or
+// decomposition (LDR/GEN). A decomposition-strategy plan must be able to name
+// its decomposition operator.
+export const AnyOperator = z.enum([
+  "SBO-1", "SBO-2", "SBO-3", "SBO-4", "SBO-5", "SBO-6", "SBO-7", "GBO-1", "GBO-2",
+  "LDR-1", "LDR-2", "LDR-3", "LDR-4", "LDR-5", "LDR-6", "LDR-7", "GEN-1", "GEN-2",
+]).openapi("AnyOperator");
 
 export const Outcome = z.enum([
   "TO:SOL", "TO:PAR", "TO:FAL", "TO:EXC", "TO:DEF", "TO:SUP",
@@ -552,7 +560,7 @@ export const ProposedTrialCreate = z.object({
   strategyType: StrategyType,
   basis: z.enum(["SB:TXT", "SB:LIT", "SB:DRV", "SB:HEU", "SB:ELM", "SB:CNT", "SB:EXT"]),
   novelty: Novelty,
-  operator: BreakthroughOperator,
+  operator: AnyOperator,                // breakthrough (SBO/GBO) or decomposition (LDR/GEN)
   compositionPattern: CompositionPattern.optional(),
   targetClauses: z.array(Id).default([]),
   prerequisites: z.array(z.string()).default([]),
@@ -562,8 +570,27 @@ export const ProposedTrialCreate = z.object({
   risk: z.string(),
   frontier: FrontierStatus,            // typically FR:UNT / FR:VIA / FR:PRM
   dependsOn: z.array(Id).default([]),
+  rank: z.number().int().optional(),   // position in a ranked attack queue
+  successCriterion: z.string().optional(),   // the acceptance test for this plan step
+  predictedFailureMode: z.object({     // the failure this plan would hit if it fails
+    code: FailureModeCode, fault: Fault.optional(), detail: z.string().optional(),
+  }).optional(),
 }).openapi("ProposedTrialCreate");
 export const ProposedTrial = ProposedTrialCreate.extend({ id: Id, ...FrameMeta }).openapi("ProposedTrial");
+
+// A StatusCorrection is a structured frontier patch (e.g. splitting a direction,
+// retiring a stale label). It is referenced by id in a frontier entry's basis,
+// so corrections are auditable rather than buried in prose.
+export const StatusCorrectionCreate = z.object({
+  problemId: Id,
+  statement: z.string().min(1),
+  reason: z.string().optional(),
+  oldStatus: z.record(z.string(), z.string()).optional(),  // {direction: FR:*}
+  newStatus: z.record(z.string(), z.string()).optional(),
+  oldLabel: z.string().optional(),
+  newLabel: z.string().optional(),
+}).openapi("StatusCorrectionCreate");
+export const StatusCorrection = StatusCorrectionCreate.extend({ id: Id, ...FrameMeta }).openapi("StatusCorrection");
 
 // ── B5 — Session container (one attack run) + resource limits ─────────────────
 export const ResourceLimit = z.object({
@@ -771,6 +798,8 @@ export type TAgent = z.infer<typeof Agent>;
 export type TWork = z.infer<typeof Work>;
 export type TWatchCondition = z.infer<typeof WatchCondition>;
 export type TObservation = z.infer<typeof Observation>;
+export type TStatusCorrection = z.infer<typeof StatusCorrection>;
+export type TAnyOperator = z.infer<typeof AnyOperator>;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DRIZZLE MIGRATION NOTES (storage mirror — apply before the contract ships)

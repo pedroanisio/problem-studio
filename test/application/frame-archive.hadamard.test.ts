@@ -25,6 +25,7 @@ describe("FRAME DM-7 H(668) archive round-trip", () => {
     expect(exported.claims).toHaveLength(10);
     expect(exported.trials).toHaveLength(17);
     expect(exported.proposedTrials).toHaveLength(14);
+    expect(exported.statusCorrections).toHaveLength(6);
     expect(exported.watchConditions).toHaveLength(6);
     expect(exported.archiveExtras.rawObservations).toHaveLength(2);
     expect(ids(exported.claims)).toEqual(ids(expected.claims));
@@ -166,6 +167,7 @@ describe("FRAME DM-7 H(668) archive round-trip", () => {
     expect(archive.frameSessions).toEqual([]);
     expect(archive.trials[0]).toMatchObject({ frameSessionId: null, insights: [], blockedBy: [] });
     expect(archive.structuralScans).toEqual([]);
+    expect(archive.statusCorrections).toEqual([]);
     expect(archive.observations[0].watchId).toBe("watch:archive");
     expect(archive.archiveExtras).toMatchObject({
       sessionSummaryTrials: [],
@@ -183,6 +185,42 @@ describe("FRAME DM-7 H(668) archive round-trip", () => {
       ],
     });
   });
+
+  it("persists build-2 status corrections as first-class archive rows", async () => {
+    await getRouteHarness();
+    const { db } = await import("../../src/generated/db.js");
+
+    const source = {
+      problem: { id: "problem:status-correction", title: "Status Correction", domain: "math", target: "target" },
+      statusCorrections: [
+        {
+          id: "status-correction:split-route",
+          problemId: "problem:status-correction",
+          statement: "Split D6a into cheap and large subroutes",
+          reason: "The stale label collapsed two distinct frontier states.",
+          oldStatus: { D6a: "FR:PRM" },
+          newStatus: { "D6a-cheap": "FR:DED", "D6a-large": "FR:UNT" },
+          oldLabel: "D6a",
+          newLabel: "D6a-cheap/D6a-large",
+          createdAt: "2026-01-01T00:00:00Z",
+          updatedAt: "2026-01-02T00:00:00Z",
+        },
+      ],
+    };
+
+    const expected = await importFrameArchive(db, source);
+    const exported = await exportFrameArchive(db, "problem:status-correction");
+
+    expect(expected.statusCorrections).toEqual([
+      expect.objectContaining({
+        id: "status-correction:split-route",
+        oldStatus: { D6a: "FR:PRM" },
+        newStatus: { "D6a-cheap": "FR:DED", "D6a-large": "FR:UNT" },
+      }),
+    ]);
+    expect(exported.statusCorrections).toEqual(expected.statusCorrections);
+    expect(exported.archiveExtras.statusCorrections).toEqual(source.statusCorrections);
+  }, 20_000);
 
   it("normalizes session-scoped defaults and export edge cases", async () => {
     const archive = canonicalizeFrameArchive({

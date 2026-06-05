@@ -11,8 +11,8 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 35 frame_core/FRAME entities with create + update schemas", () => {
-    expect(ENTITIES).toHaveLength(35);
+  it("registers all 36 frame_core/FRAME entities with create + update schemas", () => {
+    expect(ENTITIES).toHaveLength(36);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
       expect(e.update, e.name).toBeDefined();
@@ -359,6 +359,45 @@ describe("DM-5 method-side attack history schemas", () => {
     expect(entity("ProposedTrial").create.safeParse({ ...base, supersedeReason: "x" }).success).toBe(false);
   });
 
+  it("accepts build-2 proposed-trial planning metadata and decomposition operators", () => {
+    const proposedTrial = {
+      problemId: "p1",
+      directionId: "DIR-IND",
+      label: "Inductive lift after residue split",
+      strategyType: "ST:DEC",
+      basis: "SB:DRV",
+      novelty: "NV:NEW",
+      operator: "LDR-6",
+      plannedSteps: ["split the live route", "verify the inductive acceptance test"],
+      expectedLeverage: "turns the large route into reusable subproblems",
+      risk: "complexity remains high",
+      frontier: "FR:VIA",
+      rank: 1,
+      successCriterion: "subproblem certificates verify independently",
+      predictedFailureMode: { code: "FM:CPX", detail: "state space remains too large" },
+    };
+
+    expect(entity("ProposedTrial").create.safeParse(proposedTrial).success).toBe(true);
+    expect(entity("ProposedTrial").create.safeParse({ ...proposedTrial, operator: "BAD-1" }).success).toBe(false);
+    expect(entity("ProposedTrial").create.safeParse({ ...proposedTrial, rank: 1.5 }).success).toBe(false);
+  });
+
+  it("accepts build-2 status corrections as structured frontier patches", () => {
+    expect(
+      entity("StatusCorrection").create.safeParse({
+        problemId: "p1",
+        statement: "Split D6a into cheap and large subroutes",
+        reason: "The stale label collapsed two distinct frontier states.",
+        oldStatus: { D6a: "FR:PRM" },
+        newStatus: { "D6a-cheap": "FR:DED", "D6a-large": "FR:UNT" },
+        oldLabel: "D6a",
+        newLabel: "D6a-cheap/D6a-large",
+      }).success,
+    ).toBe(true);
+
+    expect(entity("StatusCorrection").create.safeParse({ problemId: "p1", statement: "" }).success).toBe(false);
+  });
+
   it("accepts gate records and persisted structural scans", () => {
     expect(
       entity("GateRecord").create.safeParse({
@@ -367,7 +406,7 @@ describe("DM-5 method-side attack history schemas", () => {
         tool: "TL:CAS",
         query: "check determinant constraints",
         result: "passed",
-        producesEvidence: "E:CMP",
+        producesEvidence: "E:COD",
       }).success,
     ).toBe(true);
     expect(

@@ -89,6 +89,15 @@ FRAME's merge/provenance rules (§C6) already assumed.
 | H(668) attack history round-trips without loss | ✅ proven (`frame-archive.ts` + test) | **DM-7** |
 | Dedup substrate (merge/provenance, §C6) | ✅ present (pre-existing) | leveraged throughout |
 
+### 1.1 Build-2 additive contract pass (2026-06-05)
+
+FRAME build-2 is adopted as an additive refinement over the executed DM plan:
+`E:COD` is now a code-artifact evidence tier, `ProposedTrial.operator` accepts
+both breakthrough (`SBO/GBO`) and decomposition (`LDR/GEN`) operators, proposed
+trials may carry ranked-planning metadata (`rank`, `successCriterion`,
+`predictedFailureMode`), and `StatusCorrection` is first-class storage/API/archive
+state rather than prose hidden in `archiveExtras`.
+
 ## 2. Sequencing rationale
 
 Order by **irreducibility and safety**, not entity count:

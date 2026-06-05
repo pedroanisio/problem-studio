@@ -17,6 +17,7 @@ import {
   problems,
   proposedTrials,
   reductions,
+  statusCorrections,
   structuralScans,
   trials,
   watchConditions,
@@ -43,6 +44,7 @@ export interface FrameArchive {
   formalModels: Record<string, unknown>[];
   frameSessions: Record<string, unknown>[];
   proposedTrials: Record<string, unknown>[];
+  statusCorrections: Record<string, unknown>[];
   trials: Record<string, unknown>[];
   gateRecords: Record<string, unknown>[];
   structuralScans: Record<string, unknown>[];
@@ -304,6 +306,9 @@ export function canonicalizeFrameArchive(source: Record<string, any>): FrameArch
         ]
       : [],
     proposedTrials: (source.proposedTrials ?? []).map((trial: Record<string, any>) => withoutUndefined(passthroughWithDates(trial))),
+    statusCorrections: (source.statusCorrections ?? []).map((correction: Record<string, any>) =>
+      withoutUndefined(passthroughWithDates(correction)),
+    ),
     trials: (source.trials ?? []).map((trial: Record<string, any>) =>
       withoutUndefined({
         ...passthroughWithDates(trial),
@@ -370,6 +375,7 @@ export async function importFrameArchive(database: any, source: Record<string, a
   await insertRows(database, formalModels, archive.formalModels);
   await insertRows(database, frameSessions, archive.frameSessions);
   await insertRows(database, proposedTrials, archive.proposedTrials);
+  await insertRows(database, statusCorrections, archive.statusCorrections);
   await insertRows(database, trials, archive.trials);
   await insertRows(database, gateRecords, archive.gateRecords);
   await insertRows(database, structuralScans, archive.structuralScans);
@@ -398,6 +404,7 @@ function rowArchive(archive: FrameArchive): FrameArchive {
     formalModels: sorted(archive.formalModels),
     frameSessions: sorted(archive.frameSessions),
     proposedTrials: sorted(archive.proposedTrials),
+    statusCorrections: sorted(archive.statusCorrections),
     trials: sorted(archive.trials),
     gateRecords: sorted(archive.gateRecords),
     structuralScans: sorted(archive.structuralScans),
@@ -449,6 +456,7 @@ export async function exportFrameArchive(database: any, problemId: string): Prom
     formalModels: sorted(await scopedRows(database, formalModels, problemId)),
     frameSessions: sorted(frameSessionRows),
     proposedTrials: sorted(await scopedRows(database, proposedTrials, problemId)),
+    statusCorrections: sorted(await scopedRows(database, statusCorrections, problemId)),
     trials: sorted(await scopedRows(database, trials, problemId)),
     gateRecords: sorted(await scopedRows(database, gateRecords, problemId)),
     structuralScans: sorted(await scopedRows(database, structuralScans, problemId)),

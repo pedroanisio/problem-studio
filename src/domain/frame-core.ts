@@ -14,6 +14,7 @@ export const EVIDENCE_TYPES = [
   "E:AUT",
   "E:CTR",
   "E:NIL",
+  "E:COD",
 ] as const;
 export const CLAIM_RELATIONSHIP_TYPES = [
   "implies",
@@ -69,6 +70,9 @@ export const STRATEGY_TYPES = [
   "ST:DEL",
   "ST:VER",
 ] as const;
+export const BREAKTHROUGH_OPERATORS = ["SBO-1", "SBO-2", "SBO-3", "SBO-4", "SBO-5", "SBO-6", "SBO-7", "GBO-1", "GBO-2"] as const;
+export const DECOMPOSITION_RULES = ["LDR-1", "LDR-2", "LDR-3", "LDR-4", "LDR-5", "LDR-6", "LDR-7", "GEN-1", "GEN-2"] as const;
+export const ANY_OPERATORS = [...BREAKTHROUGH_OPERATORS, ...DECOMPOSITION_RULES] as const;
 export const TRIAL_OUTCOMES = ["TO:SOL", "TO:PAR", "TO:FAL", "TO:EXC", "TO:DEF", "TO:SUP"] as const;
 export const FAILURE_MODE_CODES = ["FM:SUN", "FM:SIN", "FM:PRE", "FM:EXE", "FM:EXI", "FM:CPX", "FM:KNG", "FM:UND"] as const;
 export const FAULT_TYPES = ["Strategy", "Execution", "Neither", "Unknown"] as const;
@@ -120,6 +124,9 @@ export type FormalModelType = (typeof FORMAL_MODEL_TYPES)[number];
 export type FormalModelStatus = (typeof FORMAL_MODEL_STATUSES)[number];
 export type FrontierStatus = (typeof FRONTIER_STATUSES)[number];
 export type StrategyType = (typeof STRATEGY_TYPES)[number];
+export type BreakthroughOperator = (typeof BREAKTHROUGH_OPERATORS)[number];
+export type DecompositionRule = (typeof DECOMPOSITION_RULES)[number];
+export type AnyOperator = (typeof ANY_OPERATORS)[number];
 export type TrialOutcome = (typeof TRIAL_OUTCOMES)[number];
 export type FailureModeCode = (typeof FAILURE_MODE_CODES)[number];
 export type FaultType = (typeof FAULT_TYPES)[number];

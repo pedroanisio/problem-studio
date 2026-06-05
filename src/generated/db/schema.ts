@@ -78,6 +78,7 @@ export const evidenceType = pgEnum("evidence_type", [
   "E:AUT",
   "E:CTR",
   "E:NIL",
+  "E:COD",
 ]);
 export const provenanceSourceType = pgEnum("provenance_source_type", [
   "primary_text",
@@ -1179,6 +1180,9 @@ export const proposedTrials = pgTable(
     risk: text("risk").notNull(),
     frontier: frontierStatus("frontier").notNull(),
     dependsOn: text("depends_on").array().notNull().default(sql`'{}'::text[]`),
+    rank: integer("rank"),
+    successCriterion: text("success_criterion"),
+    predictedFailureMode: jsonb("predicted_failure_mode"),
     // Supersession: a proposal is superseded iff superseded_at is set.
     // superseded_by names the replacement proposal (plain text, no FK —
     // mirrors trials.supersedes; the replacement may be unknown or external).
@@ -1196,6 +1200,29 @@ export const proposedTrials = pgTable(
     byFrontier: index("proposed_trials_frontier_idx").on(t.problemId, t.frontier),
     // Active-vs-superseded queue: filter active proposals by superseded_at IS NULL.
     bySuperseded: index("proposed_trials_superseded_idx").on(t.problemId, t.supersededAt),
+  }),
+);
+
+export const statusCorrections = pgTable(
+  "status_corrections",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    statement: text("statement").notNull(),
+    reason: text("reason"),
+    oldStatus: jsonb("old_status"),
+    newStatus: jsonb("new_status"),
+    oldLabel: text("old_label"),
+    newLabel: text("new_label"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("status_corrections_problem_idx").on(t.problemId),
+    byCreatedAt: index("status_corrections_created_at_idx").on(t.createdAt),
   }),
 );
 
