@@ -209,7 +209,7 @@ The Substrate side records what is *known*; these record how it is *attacked*.
 - **StructuralScan** (B4) — the BCP operator scan, persisted: `sTuple` (the system layers `S:O/A/R/C/I/M` with an epistemic status each), `operatorAssessments` (per `SBO/GBO`: diagnostics, `affirmativeCount`, `rank` ∈ {HIGH, MEDIUM, LOW}), and `rankedCandidates` (the ranked attack directions, with `primaryOperator`, `supportingOperators`, and a `compositionPattern` ∈ `CP-1..6`).
 - **Session** (B5) — one attack run: `formalizationLevel` ∈ `FL-0..4`, `toolsAvailable`/`toolsUnavailable`, `resourceLimits`, and the Loop-4 outputs (`verdict`, `confidence`, `changeCondition`, `terminationReason` ∈ `TM-1..6`). Boundary facts carry a `kind` ∈ {KNOWN, OPEN, MISCONCEPTION, THEOREM} when mapped to claims/facts.
 
-### Roots & enforced invariants (C1, C2, C5, C6)
+### Roots & enforced invariants (C1, C2, C5, C6, C7)
 
 - **Problem** and **Agent** are the typed roots every `*Id` points at; the Problem holds the current verdict.
 - **Work** is the typed citation root (every `workId` resolves to one). Its `peerReview` ∈ {peer-reviewed, preprint, unpublished, database, synthesis} keeps the Verification Law honest across sources — a preprint result (e.g. an arXiv counterexample) is never treated as settled. A **Fact** may carry `provisional: true` when it is reported but not yet peer-confirmed.
@@ -218,6 +218,7 @@ The Substrate side records what is *known*; these record how it is *attacked*.
 - **Verification Law, enforced (C2):** `assertClaimEvidenceConsistency` rejects a `VRF` claim without evidence in {`E:PRF`, `E:CMP`, `E:ENM`, `E:REF`}, an `RFT` without `E:CTR`, or a `DRV` without a derivation. A cited result is `RCL` (recalled), not `VRF`; only in-session proof/computation reaches `VRF`.
 - **Acyclic claim DAG (C5):** `assertClaimDagAcyclic` forbids cycles over `implies`/`depends_on`.
 - **Provenance & merge (C6):** every `Trial` carries `provenance` (its source file/session) and source-namespaced ids; session-scoped records (`GateRecord`, `ClauseStatusUpdate`) are namespaced by session. Merging two sources into one problem relies on the Substrate dedup engine (hash + curated-semantic) over content, with `provenance` as the tie-break — so the same trial appearing in two artifacts collapses rather than duplicates.
+- **Agent-actionable errors, enforced (C7) — _proposed_:** every rejected write returns one **Error** envelope (§12), carrying an `ER:*` `code` and a machine-readable `remediation` — never prose alone. PALS's Law at the write boundary: an *untrusted producer* (a human or an LLM) must be told **what to fix, in machine terms**, so it can self-correct deterministically. An error that an agent can only act on by parsing `detail` is a contract defect, not a message.
 
 ## 11. Provenance traceability
 
@@ -232,3 +233,85 @@ The Substrate side records what is *known*; these record how it is *attacked*.
 | problem tuple | KTREE-SPEC §8.1 | inference rules `R` → `Ru` |
 | Obstruction, Construction, Reduction, ClaimRelationship, FormalModel, progressMetric | — (gaps surfaced by the H(668) instance) | added A1–A5: obstructions/constructions/reductions made first-class; claim DAG restored; `[R]` layer un-deferred as an opaque attachment |
 | ProposedTrial, Clause/ClauseStatusUpdate, GateRecord, StructuralScan, Session, ToolClass | SPARC v0.1.0 (gaps surfaced by the attack-session instance) | added B1–B5: the forward plan, clause/gate audit trails, the persisted scan, and the session container — FRAME now records attacks, not only knowledge |
+| Error envelope `ER:*` (C7) | — (gap surfaced by the unified-fixture load: opaque `500`s and silently dangling references) | _proposed_: added C7 — a machine-actionable failure contract so an untrusted producer (human or LLM) self-corrects without parsing prose |
+
+## 12. Errors — the agent-actionable failure envelope (`ER:*`, C7) — _proposed_
+
+> Status: **proposed** (pending adoption; the rest of this document is `accepted`).
+> Motivation: the unified-fixture load returned opaque `500 internal_error` for
+> broken foreign keys and **silently accepted** dangling soft references — an
+> agent could neither detect nor repair the failure. C7 makes every rejection a
+> contract an agent can act on.
+
+Every rejected write returns exactly one **Error** envelope:
+`application/problem+json` (RFC 9457) **plus FRAME extensions**. It exists so an
+**AI producer recovers deterministically** — it branches on `code` and executes
+`remediation`, and **never parses `detail` for control flow**. `detail`/`title`
+are for the human reviewer; `code` + `law` + `remediation` are the machine contract.
+
+**Envelope fields.**
+- `type`, `title`, `status`, `detail`, `instance` — RFC 9457 base. `instance` is
+  the request/trace id (for the human and for log correlation).
+- `code` ∈ `ER:*` — the **stable machine class** (table below). The *only* field
+  an agent branches on. Stable across wording changes.
+- `retryable` — boolean: may the *same* request succeed later unchanged?
+- `retryAfter` — seconds; present for `ER:RATE` and other backoff classes.
+- `law` — the FRAME invariant violated (`C2`, `C5`, `C7`, or `reference-policy:STRICT`),
+  so the agent knows **which rule** it broke, not just that one broke.
+- `violations[]` — one per offending field: `path` (JSON Pointer into the body),
+  `value` (the offending value), `rule` (the constraint/law name), `expected`
+  (the allowed set / format / **target resource** for references), and for
+  references `policy` ∈ {`STRICT`, `ADVISORY`}.
+- `remediation` — a **discriminated next-step** keyed by `action` (rightmost
+  column). The agent performs it, then retries iff `retryable` (or once the
+  precondition the action names — e.g. "referent now exists" — holds).
+
+**`ER:*` taxonomy.** (`code` · wire class · HTTP · `retryable` · `remediation.action` → agent behaviour)
+
+| `code` | wire class | HTTP | retry | `remediation.action` → what the agent does |
+|---|---|---|:--:|---|
+| `ER:VAL` | `validation_failed` | 422 | no | `correct_field` — set each `violations[].path` to `expected`; resubmit |
+| `ER:REF` | `reference_not_found` | 422 | no\* | `create_referent` — create the entity in `violations[].expected` (resource) whose key is `violations[].value`, **then** retry (\*becomes retryable once it exists) |
+| `ER:NFD` | `not_found` | 404 | no | `create_or_fix_id` — addressed resource absent; create it or correct the path id |
+| `ER:VER` | `version_conflict` | 409 | yes | `reread_retry` — GET current, reapply onto the new `version`, resubmit |
+| `ER:DUP` | `duplicate_resource` | 409 | no | `use_existing` — a dedup-equal row exists (`remediation.id`); adopt it, do **not** recreate |
+| `ER:IDM` | `idempotency_conflict` | 409 | no | `new_idempotency_key` — same key, different body; mint a fresh key or reconcile the body |
+| `ER:PRE` | `precondition_failed` | 412 | no | `reread_retry` — refetch, re-send with the current precondition |
+| `ER:STATE` | `invalid_state_transition` | 409 | no | `legal_transition` — read current state; choose one of `remediation.allowed[]` |
+| `ER:RATE` | `rate_limited` | 429 | yes | `wait_retry` — sleep `retryAfter` s; resubmit |
+| `ER:AUTH` | `unauthorized` | 401 | no | `reauthenticate` — refresh/correct credentials |
+| `ER:FBD` | `forbidden` | 403 | no | `escalate` — insufficient role; do not retry as-is |
+| `ER:EXT` | `external_service_failed` | 502 | yes | `backoff_retry` — exponential backoff |
+| `ER:NIMP` | `not_implemented` | 501 | no | `abandon` — unsupported operation |
+| `ER:INT` | `internal_error` | 500 | no | `escalate` — server fault; retry at most once, then report `instance` |
+
+**The agent contract (one rule):** *branch on `code`, act on `remediation.action`,
+retry iff `retryable`.* `ER:REF` is the load-bearing addition — it converts the
+two failure modes the fixture load hit (an FK `500` and a silent dangling ref)
+into one instruction: *create the named referent, then retry.*
+
+**Canonical example** — a reference that does not resolve:
+```json
+{
+  "type": "https://errors.example/reference_not_found",
+  "title": "reference_not_found",
+  "status": 422,
+  "code": "ER:REF",
+  "retryable": false,
+  "law": "reference-policy:STRICT",
+  "instance": "req_01J8Z…",
+  "detail": "evidence.claimId 'claim:reduction' does not resolve to a claim",
+  "violations": [
+    { "path": "/claimId", "value": "claim:reduction", "rule": "reference-exists",
+      "expected": "claims", "policy": "STRICT" }
+  ],
+  "remediation": { "action": "create_referent", "resource": "claims",
+                   "businessKey": "claim:reduction", "then": "retry" }
+}
+```
+
+A producing agent reads `code: "ER:REF"` → `remediation.action: "create_referent"`
+→ `POST /claims` for `claim:reduction` → retry the original write. No prose parsed;
+the loop is deterministic. ADVISORY-policy references never raise `ER:REF`; they
+succeed and emit a separate dangling-advisory signal (an operator metric, not an
+agent error).

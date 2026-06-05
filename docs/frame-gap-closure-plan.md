@@ -47,7 +47,7 @@ New entities introduced: **6** (the two direction sections collapse into one
 - **D3 — Status vocabularies: consult the FRAME vocabulary before choosing
   `enum` vs `text`.** Fixture shows `attackPlan.status="IN_PROGRESS"`,
   `reviewPatch/toolingUpdate.status="APPLIED"`. CLAUDE.md Rule 2 forbids
-  inventing the closed set. **Action:** read `static/refs/frame-vocabulary-build-2.md`
+  inventing the closed set. **Action:** read `static/refs/frame-vocabulary.md`
   (and existing pgEnums) for canonical status codes. If a closed set is defined,
   use a `pgEnum`; otherwise use `text` and record the open-set decision. Do not
   guess terminal values. (APPROVED)
