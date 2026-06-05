@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { newDb } from "pg-mem";
 
-import { buildApp } from "../../src/generated/buildApp.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 describe("generated app bootstrap branch behavior", () => {
@@ -8,6 +8,22 @@ describe("generated app bootstrap branch behavior", () => {
     __resetRateLimit();
     const previousJwks = process.env.JWKS_URI;
     delete process.env.JWKS_URI;
+
+    // Hermeticity: /readyz runs a live `SELECT 1`, and `db.ts` resolves its pool
+    // ONCE at module-load from `globalThis.__SPECFORGE_POOL__ ?? new Pool(<real
+    // DATABASE_URL>)`. Without injection this test's DB probe hits a real
+    // Postgres, so it passes or fails on external availability/load (a flake,
+    // and a hard failure in any DB-less CI worker). Inject an in-memory pg-mem
+    // pool via the global hook BEFORE importing buildApp (so db.ts captures it),
+    // then import buildApp dynamically — mirroring the HTTP harness. `SELECT 1`
+    // now runs deterministically against pg-mem.
+    const { Pool } = newDb().adapters.createPg();
+    const memPool = new Pool();
+    const g = globalThis as { __SPECFORGE_POOL__?: unknown };
+    const prevPool = g.__SPECFORGE_POOL__;
+    g.__SPECFORGE_POOL__ = memPool;
+    const { buildApp } = await import("../../src/generated/buildApp.js");
+
     const routes: string[] = [];
     const app = await buildApp({
       log: false,
@@ -37,6 +53,8 @@ describe("generated app bootstrap branch behavior", () => {
       await app.close();
       if (previousJwks === undefined) delete process.env.JWKS_URI;
       else process.env.JWKS_URI = previousJwks;
+      if (prevPool === undefined) delete g.__SPECFORGE_POOL__;
+      else g.__SPECFORGE_POOL__ = prevPool;
     }
   });
 });
