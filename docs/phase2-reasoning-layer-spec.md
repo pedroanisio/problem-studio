@@ -1246,6 +1246,15 @@ The service/fixture slice can also be run directly:
 npm run test:phase2-services
 ```
 
+The conservative NLP/LLM architecture guard verifies that the backend remains
+provider-neutral: no embedded LLM/provider SDK dependencies or imports, no model
+hook env vars beyond `CANONICAL_EXTRACTOR_URL` / `OWL_REASONER_URL`, and no
+mounting of standalone external service builders into the main backend app.
+
+```bash
+npm run check:nlp-architecture
+```
+
 Whitespace and patch hygiene:
 
 ```bash

@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:phase2-services": "vitest run test/external-services/canonical-extractor-service.test.ts test/external-services/owl-reasoner-service.test.ts test/external-services/provider-fixtures.test.ts",
+    "check:nlp-architecture": "node scripts/check-nlp-architecture.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "validate:academic-paper": "tsx scripts/validate-academic-paper.ts",
