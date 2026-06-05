@@ -20,6 +20,8 @@ import { registerEvaluationRoutes } from "../../src/application/evaluation/gener
 import { registerBriefRoutes } from "../../src/application/evaluation/brief.js";
 import { registerMetricsRoutes } from "../../src/application/evaluation/metrics.js";
 import { registerImportRoutes } from "../../src/application/import/routes.js";
+import { registerFrontierRoutes } from "../../src/application/frontier.js";
+import { registerPaperRoutes } from "../../src/application/papers/routes.js";
 
 // Populate POLICIES / ROLE_PREDICATES by registering every module onto throwaway apps.
 const registrars = [
@@ -33,6 +35,8 @@ const registrars = [
   registerBriefRoutes,
   registerMetricsRoutes,
   registerImportRoutes,
+  registerFrontierRoutes,
+  registerPaperRoutes,
 ];
 for (const reg of registrars) reg(Fastify() as any);
 

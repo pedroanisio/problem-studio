@@ -33,6 +33,28 @@ describe("fetchPubmed", () => {
   });
 });
 
+describe("bibFetchConfig env overrides", () => {
+  it("uses ARXIV_API_URL / PUBMED_API_URL when set, else the public defaults", async () => {
+    const { bibFetchConfig } = await import("../../src/infrastructure/bibliographic-fetch.js");
+    const save = { a: process.env.ARXIV_API_URL, p: process.env.PUBMED_API_URL };
+    try {
+      process.env.ARXIV_API_URL = "http://arxiv.internal/q";
+      process.env.PUBMED_API_URL = "http://pubmed.internal/es";
+      const set = bibFetchConfig();
+      expect(set.arxivUrl).toBe("http://arxiv.internal/q");
+      expect(set.pubmedUrl).toBe("http://pubmed.internal/es");
+      delete process.env.ARXIV_API_URL;
+      delete process.env.PUBMED_API_URL;
+      const def = bibFetchConfig();
+      expect(def.arxivUrl).toContain("export.arxiv.org");
+      expect(def.pubmedUrl).toContain("eutils.ncbi.nlm.nih.gov");
+    } finally {
+      if (save.a === undefined) delete process.env.ARXIV_API_URL; else process.env.ARXIV_API_URL = save.a;
+      if (save.p === undefined) delete process.env.PUBMED_API_URL; else process.env.PUBMED_API_URL = save.p;
+    }
+  });
+});
+
 describe("resolveFeed (import source resolution)", () => {
   const okFetch = (text: string) => (async () => ({ ok: true, status: 200, text: async () => text }) as Response) as typeof fetch;
   it("returns rawFeed verbatim without fetching", async () => {
