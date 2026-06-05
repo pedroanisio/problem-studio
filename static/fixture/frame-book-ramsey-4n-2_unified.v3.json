@@ -105,7 +105,7 @@
       "id": "claim:epoch-reports-n50-resolved",
       "problemId": "problem:book-ramsey-4n-2",
       "agentId": "agent:claude-opus-4-8",
-      "statement": "Epoch reports the previous n=50 single challenge resolved; the single challenge is now n=100 (graph on 398 vertices avoiding B_99 / complement B_100).",
+      "statement": "n=50 was the Single Challenge and is RESOLVED (independently verified: Turturean's 198-vertex string passes the verifier). CAVEAT [2026-06-05]: 'single challenge is now n=100' is RECALLED/UNCONFIRMED — Turturean's write-up says the Single Challenge is n=50; the n=100 label is from an Epoch progress note, uncorroborated on the live page (Apr-2026 sources suggest n~49). Verified, load-bearing fact: n=100 is family-uncovered and hard.",
       "domainContext": "external progress (Epoch FrontierMath)",
       "kind": "empirical",
       "qualityStatus": "VRF",
@@ -227,6 +227,16 @@
       "qualityStatus": "VRF",
       "lifecyclePhase": "ACT",
       "statement": "All 71 of Turturean's constructions for the FrontierMath book-Ramsey problem (n in {1..56} plus sporadics {57,61,63,69,71,75,77,79,83,85,87,91,95,97,99}) are independently verified valid by the codegree verifier (71/71, 70 tight). This establishes R(B_{n-1},B_n) >= 4n-1 for 71 of the first 100 n, including n=50 (the original Single Challenge). n=100 is NOT among them and remains open."
+    },
+    {
+      "id": "claim:cyclotomic-reduction",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "domainContext": "exact cyclotomic decision for n=100",
+      "kind": "postulate",
+      "qualityStatus": "VRF",
+      "lifecyclePhase": "ACT",
+      "statement": "Restricting the 2-block circulant (block-0=A, block-1=A^c, cross=B) to unions of order-e cyclotomic classes makes every codegree class-constant and closed-form in Gauss's cyclotomic numbers (a,b)_e, collapsing the ~q^2 search to an exact O(2^{2e}) decision. Validated against the codegree verifier (q=11 e=5 full, q=13 e=3 full, q=23 e=11 sampled; all match). For n=100 (q=199) the low-order cyclotomic 2-block slice is EXHAUSTIVELY EMPTY: e=3 (UNSAT, 64 cands), e=9 (UNSAT, 262144), e=11 (UNSAT, 4194304) -- decided in <=25s each, where prior CP-SAT on the same orders returned only UNKNOWN/timeout."
     }
   ],
   "evidence": [
@@ -485,7 +495,17 @@
       "evidenceType": "E:CMP",
       "addedByAgentId": "agent:claude-opus-4-8",
       "addedAt": "2026-06-05T18:00:00.000Z",
-      "note": "book_ramsey.verifier.verify_string run over all 71 rows of Turturean's all_solutions.csv: 71/71 valid, 70 tight (saturate n-2 / n-1). n=50 N=198 valid; n=4,22,99 valid. Format matches the column-major i<j codec. Source archive: Ramsey Book Graphs (Single Challenge).zip."
+      "note": "book_ramsey.verifier.verify_string run over all 71 rows of Turturean's all_solutions.csv: 71/71 valid, 70 tight (saturate n-2 / n-1). n=50 N=198 valid; n=4,22,99 valid. Format matches the column-major i<j codec. Source archive: Ramsey Book Graphs (Single Challenge).zip. REPRODUCIBILITY: archive all_solutions.csv SHA-256=b6c318b52be4337c04b0481e7f75205b4fc2deb138d6dfa3cea2e3db4d791fe5."
+    },
+    {
+      "problemId": "problem:book-ramsey-4n-2",
+      "claimId": "claim:cyclotomic-reduction",
+      "supports": true,
+      "kind": "enumeration",
+      "evidenceType": "E:ENM",
+      "addedByAgentId": "agent:claude-opus-4-8",
+      "addedAt": "2026-06-05T19:30:00.000Z",
+      "note": "book_ramsey/cyclotomic.py: exact exhaustive decision of the order-e cyclotomic 2-block slice for n=100/q=199 -> e in {3,9,11} all UNSAT (64 / 262144 / 4194304 candidates; 0s / 1.4s / 25s). Closed form validated vs book_ramsey.verifier on 1024+64+3000 small-q candidates (exact match)."
     }
   ],
   "facts": [
@@ -522,7 +542,7 @@
     {
       "id": "fact:srg-infeasible",
       "problemId": "problem:book-ramsey-4n-2",
-      "statement": "A strongly regular graph meeting both conditions with equality would need SRG(4n-2, 2n-1, n-2, n+1); the SRG identity k(k-λ-1)=(N-k-1)μ forces equality only at n=2. So no tight SRG exists for n>=3 — any valid construction uses the inequality slack (the verified n=3 witness is irregular).",
+      "statement": "A strongly regular graph meeting both conditions with equality would need SRG(4n-2,2n-1,n-2,n+1); the identity k(k-λ-1)-(N-k-1)μ = 2-n is zero only at n=2, so no such SRG exists for n>=3. CORRECTION [2026-06-05]: this rules out only that specific SRG, NOT regularity — the generalized-Paley witness is (2n-2)-regular and tight. (The n=3 witness happens to be irregular, but regular tight witnesses exist.)",
       "domainContext": "regularity",
       "kind": "constraint",
       "createdAt": "2026-06-04T00:00:00Z",
@@ -611,7 +631,7 @@
     {
       "id": "fact:n100-open",
       "problemId": "problem:book-ramsey-4n-2",
-      "statement": "The current single challenge is n=100 (graph on 398 vertices, no B_99, complement no B_100). VERIFIED BY ME: 2n-1=199 is prime but ==3 mod 4 (not Family 1); 4n-1=399 is not prime (not Family 2); 199 is not u^4/9u^4 (not Family 3). So n=100 is NOT covered by any known algebraic family and was not in Turturean's set -- genuinely open, consistent with Epoch promoting it to the single challenge.",
+      "statement": "The current single challenge is n=100 (graph on 398 vertices, no B_99, complement no B_100). VERIFIED BY ME: 2n-1=199 is prime but ==3 mod 4 (not Family 1); 4n-1=399 is not prime (not Family 2); 199 is not u^4/9u^4 (not Family 3). So n=100 is NOT covered by any known algebraic family and was not in Turturean's set -- genuinely open, consistent with Epoch promoting it to the single challenge. CAVEAT [2026-06-05]: 'single challenge = n=100' is RECALLED, not confirmed live (Turturean's doc says n=50; Apr-2026 sources suggest n~49). Verified: n=100 is outside Families 1/2/3 and hard.",
       "domainContext": "current frontier (verified)",
       "kind": "given",
       "createdAt": "2026-06-04T00:00:00Z",
@@ -705,6 +725,38 @@
       "truthValue": "true",
       "statement": "n=50 (original Single Challenge, graph on 198 vertices avoiding B_49 / complement B_50): Turturean's adjacency string independently verified VALID and tight (edge codeg 48/48, non-edge co-codeg 49/49). n=100 (current Single Challenge) is NOT solved -- absent from the 71-construction set.",
       "domainContext": "single challenge (n=50) status"
+    },
+    {
+      "id": "fact:n100-cyclotomic-empty",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "n=100 cyclotomic obstruction",
+      "statement": "n=100 (q=199): the order-3, order-9, and order-11 cyclotomic 2-block slices are exhaustively EMPTY (UNSAT), decided exactly via the cyclotomic-number closed form (book_ramsey/cyclotomic.py) in <=25s each. This is a proof-grade obstruction where prior SAT/CP-SAT only timed out (UNKNOWN)."
+    },
+    {
+      "id": "fact:cyclotomic-closed-form-validated",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "method validation",
+      "statement": "The cyclotomic closed-form codegree evaluator (Delta(S,S,d) = sum_{i,j in I} (j-t,i-t)_e on class C_t) was validated against the independent codegree verifier on 1024 (q=11,e=5) + 64 (q=13,e=3) + 3000 (q=23,e=11) candidates with exact agreement."
+    },
+    {
+      "id": "fact:n100-expander-mixing-knife-edge",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "spectral / expander-mixing feasibility",
+      "statement": "For N=4n-2=398, the regular d-regular codegree means d^2/N (edges) and (N-1-d)^2/N (non-edges) straddle the bounds n-2=98 and n-1=99 with no integer d making both slacks non-negative (d=198 gives -0.50/-0.50). Hence no REGULAR pseudo-random graph centred at its mean can satisfy both conditions; design slack (below-mean autocorrelation) is necessary. This is a mean/heuristic feasibility statement, NOT a non-existence proof (a graph may have codegrees below its mean)."
+    },
+    {
+      "id": "fact:skew-paley-bdc-triangle-free",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "skew-Paley double cover (q==3 mod4)",
+      "statement": "The Paley-tournament bipartite double cover on 2q=398 vertices is triangle-free (all edge codegrees 0, so trivially B_{n-1}-free), but its complement has co-codegree up to 247 >> n-1=99. Verifier-confirmed for n=100; the construction is refuted as a witness and isolates the difficulty to the complement."
     }
   ],
   "obstructions": [
@@ -744,7 +796,7 @@
       "id": "OBST-SRG-EXACT",
       "problemId": "problem:book-ramsey-4n-2",
       "kind": "Combinatorial",
-      "description": "No strongly regular graph meets both conditions with equality for n>=3 (the SRG feasibility identity fails). Valid constructions must be irregular / use slack.",
+      "description": "No strongly regular graph meets both conditions with equality for n>=3 (identity k(k-λ-1)-(N-k-1)μ=2-n is zero only at n=2). [CORRECTED 2026-06-05: regularity is NOT excluded — the generalized-Paley witness is (2n-2)-regular and tight (verified n=3,7,13); only the conference-parameter SRG(4n-2,2n-1,n-2,n+1) is ruled out.]",
       "formalStatement": "SRG(4n-2,2n-1,n-2,n+1) is infeasible for n>=3.",
       "severity": "Partial",
       "blocks": [
@@ -792,7 +844,7 @@
       "id": "OBST-2BLOCK-INSUFFICIENT",
       "problemId": "problem:book-ramsey-4n-2",
       "kind": "Combinatorial",
-      "description": "2-block circulants do not cover all n: n=4 (q=7) has no 2-block-circulant witness (exhaustive), yet a witness exists. So no uniform 2-block-circulant rule can solve the Full Problem. Reinforced by the optimized sweep: n=8,10,12 also stay far from feasible (best viol 45-60), so 2-block coverage past the prime-power family is sporadic (n=6 yes; n=4 proven no; n=8,10,12 no/hard).",
+      "description": "2-block circulants do not cover all n: n=4 (q=7) has NO 2-block-circulant witness (exhaustive over all symmetric A,C and all B), yet a witness exists (full-space SAT). Hence no uniform 2-block rule solves the Full Problem. [CORRECTED 2026-06-05: the 'n=8,10,12 far from feasible (best viol 45-60)' clause is RETRACTED — it came from a non-exhaustive heuristic sweep; exact SAT later found verified 2-block witnesses for n=8,10,12 (claim:coverage-2-18). Feasibility is a graph property, not a search artifact.]",
       "formalStatement": "No (DA,DC,DB) over Z_7 yields a valid n=4 graph.",
       "severity": "Partial",
       "blocks": [
@@ -837,6 +889,21 @@
       "createdAt": "2026-06-05T16:22:05.701Z",
       "updatedAt": "2026-06-05T16:22:05.701Z",
       "version": 1
+    },
+    {
+      "id": "obst:n100-cyclotomic-empty",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "NumberTheoretic",
+      "severity": "Partial",
+      "qualityStatus": "VRF",
+      "evidenceType": "E:ENM",
+      "verifiedBy": "claim:cyclotomic-reduction",
+      "blocks": [
+        "cons:cyclotomic-reduction (low-order branch)",
+        "order<=11 cyclotomic 2-block route at n=100"
+      ],
+      "description": "For n=100 (q=199) there is NO 2-block circulant witness whose diagonals/cross are unions of order-3, order-9, or order-11 cyclotomic classes: all 3 slices are exhaustively UNSAT (closed-form decision over 4.5M total candidates). A 2-block witness for n=100, if one exists, must use higher-order cyclotomy (e=33,99,198; brute-infeasible, needs LP/branch-and-bound) or NON-cyclotomic diagonals / a non-circulant construction.",
+      "formalStatement": "q=199, e in {3,9,11}: no union-of-order-e-classes (A,A^c,B) satisfies the codegree bounds (exhaustive)."
     }
   ],
   "constructions": [
@@ -1050,6 +1117,32 @@
         "work:turturean-2026",
         "work:szekeres-1969",
         "work:wesley-2024"
+      ]
+    },
+    {
+      "id": "cons:cyclotomic-reduction",
+      "problemId": "problem:book-ramsey-4n-2",
+      "name": "Exact cyclotomic reduction (closed-form 2-block decision)",
+      "inputSpec": "n; q=2n-1; cyclotomic order e | q-1 with -1 in C_0 (e | (q-1)/2 odd part)",
+      "outputSpec": "definite SAT (verifier-confirmed witness) or UNSAT for the order-e cyclotomic 2-block slice",
+      "method": "A,B = unions of order-e cyclotomic classes of GF(q); block-1 = A^c. Codegrees are class-constant linear forms in the cyclotomic-number table (a,b)_e (reduction lemma), so the slice is decided exactly by an O(2^{2e}) sweep with O(e^2) per candidate. Any SAT candidate is rebuilt and re-verified by book_ramsey.verifier (PALS). book_ramsey/cyclotomic.py.",
+      "coverage": "decides the symmetric-class slice (odd e | (q-1)/2): exhaustive for e<=11 in seconds. n=100: e=3,9,11 all UNSAT. Recovers the Paley witness (q=5,e=2).",
+      "operator": "SBO-5",
+      "failureAt": [
+        {
+          "instance": "e in {33,99,198} (q=199)",
+          "reason": "2^{2e} brute-infeasible; needs LP/branch-and-bound tier",
+          "obstruction": null
+        },
+        {
+          "instance": "non-cyclotomic-diagonal witnesses",
+          "reason": "outside the cyclotomic ansatz (strict subfamily)",
+          "obstruction": null
+        }
+      ],
+      "referenceIds": [
+        "work:szekeres-1969",
+        "work:turturean-2026"
       ]
     }
   ],
@@ -1557,6 +1650,57 @@
       },
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"
+    },
+    {
+      "id": "trial:t-n100-reframing",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "timestamp": "2026-06-05T00:00:00Z",
+      "provenance": "this session",
+      "targets": [
+        "claim:exists-all-n",
+        "D-n100-skew-q199"
+      ],
+      "strategy": {
+        "type": "ST:SEA",
+        "description": "Built and ran book_ramsey {spectral, skew_paley, cayley, n100} on n=100 (q=199, N=398): exact codegree-distribution measurement, the d^2/N expander-mixing prediction, skew-Paley tournament double-cover candidates, and a sampled dihedral D_199 Cayley search. All graphs routed through verifier.verify.",
+        "novelty": "NV:VAR",
+        "operator": "SBO-4",
+        "basis": "SB:ELM"
+      },
+      "execution": {
+        "stepsCompleted": 3,
+        "stepsTotal": 3,
+        "haltedReason": "HR:CMP",
+        "steps": []
+      },
+      "outcome": "TO:PAR",
+      "insights": [
+        {
+          "id": "I-N100-1",
+          "type": "IN:STR",
+          "scope": "IS:UNI",
+          "actionable": true,
+          "confidence": "E:CMP",
+          "statement": "Expander-mixing knife-edge: for N=398 no integer degree near 199 has both slacks >=0. Edge prediction d^2/N vs bound n-2=98 and non-edge (N-1-d)^2/N vs n-1=99 give d=197:+0.49/-1.50, d=198:-0.50/-0.50, d=199:-1.50/+0.50. A regular pseudo-random graph centres its codegrees ~0.5 ABOVE the bounds, so a witness must engineer ~0.5 of below-mean structure (low autocorrelation / design slack). This quantifies the prior 'LLL unsound: bad events at the mean' verdict. (E:CMP)"
+        },
+        {
+          "id": "I-N100-2",
+          "type": "IN:NEG",
+          "scope": "IS:FAM",
+          "actionable": true,
+          "confidence": "E:CMP",
+          "statement": "Skew-Paley (q=199, ==3 mod4) Paley-tournament double covers (bdc/bdc-qnr/bdc-diag) are bipartite, hence triangle-free: every edge codegree is 0 (trivially B_{n-1}-free), but the complement co-codegree reaches 247 >> bound 99 (59302 non-edges over). The entire difficulty relocates to the complement; bipartite double covers are refuted as witnesses. (E:CMP)"
+        },
+        {
+          "id": "I-N100-3",
+          "type": "IN:NEG",
+          "scope": "IS:UNI",
+          "actionable": true,
+          "confidence": "E:HEU",
+          "statement": "Dihedral D_199 is the only order-398 Cayley lattice no current obstruction touches (abelian order-398 == Z_398 == Z_2 x Z_199 already excluded; for order 2p only Z_2p and D_p exist). A sampled randomised search over symmetric connection sets found no witness; on the small analogue n=6 the best candidate missed by margin 1. SAMPLED, not exhaustive: E:HEU, not E:ENM."
+        }
+      ]
     }
   ],
   "structuralScan": {
@@ -1954,7 +2098,7 @@
       "venue": "Epoch FrontierMath progress write-up (Google Doc)",
       "peerReview": "unpublished",
       "url": "https://docs.google.com/document/d/1VinXOiMov2v-Y27GTJwoAECywv2a34MH4E8qa712zJY/edit",
-      "note": "Provenance CONFIRMED 2026-06-05: authored by David Turturean (FM_OP write-up). Companion solution archive (all_solutions.csv, 71 strings) independently re-verified here (71/71 valid). Remains unpublished (Google Doc), but now verified-by-reproduction.",
+      "note": "Provenance CONFIRMED 2026-06-05: authored by David Turturean (FM_OP write-up). Companion solution archive (all_solutions.csv, 71 strings) independently re-verified here (71/71 valid). Remains unpublished (Google Doc), but now verified-by-reproduction. Archive all_solutions.csv SHA-256=b6c318b52be4337c04b0481e7f75205b4fc2deb138d6dfa3cea2e3db4d791fe5.",
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"
     },
@@ -1983,8 +2127,8 @@
         "Z. Wang"
       ],
       "year": 2015,
-      "venue": "Michigan Tech (digitalcommons)",
-      "peerReview": "peer-reviewed",
+      "venue": "Michigan Tech digitalcommons (repository copy; verify journal version)",
+      "peerReview": "preprint",
       "url": "https://digitalcommons.mtu.edu/michigantech-p/1525/",
       "note": "Family 3 source: Paley-type PDS in cyclic groups of order u^4 or 9u^4 (u odd).",
       "createdAt": "2026-06-04T00:00:00Z",
@@ -2114,6 +2258,46 @@
       "reason": "Provenance confirmed first-hand: the FM_OP write-up is authored by David Turturean, and his solution archive (71 adjacency strings) was independently re-verified here (71/71 pass the codegree checker). Turturean-derived facts move from quarantined/recalled to verified (E:CMP).",
       "oldLabel": "Turturean unverified (highest hallucination risk; quarantine)",
       "newLabel": "Turturean verified: write-up authored by David Turturean; 71 constructions independently re-verified (E:CMP); n=50 solved, n=100 open"
+    },
+    {
+      "id": "corr:obst-2block-n8-12",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Retracted the n=8,10,12 'far from feasible' clause of OBST-2BLOCK-INSUFFICIENT.",
+      "reason": "Contradicted claim:coverage-2-18 (verified 2-block witnesses for n=8,10,12); the clause came from a non-exhaustive heuristic sweep.",
+      "oldLabel": "n=8,10,12 stay far from feasible (best viol 45-60)",
+      "newLabel": "retracted; only the rigorous n=4 exhaustive-no-2-block result retained"
+    },
+    {
+      "id": "corr:srg-regularity-applied",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Applied the regularity correction to OBST-SRG-EXACT and fact:srg-infeasible.",
+      "reason": "Generalized-Paley witness is (2n-2)-regular and tight; only the conference-parameter SRG is excluded, not regularity.",
+      "oldLabel": "valid constructions must be irregular / use slack",
+      "newLabel": "regularity not excluded; Paley witness regular+tight; only SRG(4n-2,2n-1,n-2,n+1) ruled out"
+    },
+    {
+      "id": "corr:epoch-single-challenge",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Downgraded 'single challenge = n=100' to recalled/unconfirmed.",
+      "reason": "Turturean's write-up states the Single Challenge is n=50; n=100 designation uncorroborated on the live page (Apr-2026 sources suggest n~49).",
+      "oldLabel": "single challenge now n=100 (verified-live)",
+      "newLabel": "n=50 resolved (verified); n=100 tier label RECALLED; n=100 family-uncovered/hard (verified)"
+    },
+    {
+      "id": "corr:dewinter-venue",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Reclassified work:dewinter-2015 peer-reviewed->preprint (repository copy).",
+      "reason": "Cited link is an institutional repository, inconsistent with 'peer-reviewed'.",
+      "oldLabel": "journal-article / peer-reviewed / Michigan Tech (digitalcommons)",
+      "newLabel": "preprint / repository copy; verify published journal version"
+    },
+    {
+      "id": "corr:turturean-repro",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Embedded archive SHA-256 + path on the 71/71 verification evidence.",
+      "reason": "E:CMP '71/71 pass' was not re-checkable from the fixture alone.",
+      "oldLabel": "71/71 verified (strings external, no hash)",
+      "newLabel": "71/71 verified; all_solutions.csv SHA-256=b6c318b52be4337c... embedded"
     }
   ],
   "proposedTrials": [
@@ -2575,6 +2759,25 @@
         "proposal:PT-006-polynomial-block-circulant"
       ],
       "proposed": true
+    },
+    {
+      "directionId": "D-n100-spectral-target",
+      "status": "FR:VIA",
+      "label": "Target a near-198-regular graph whose edge codegrees sit ~0.5 below the d^2/N mean (low-autocorrelation / almost-difference-set slack) - the deficit measured by spectral.py.",
+      "basis": [
+        "trial:t-n100-reframing",
+        "fact:n100-expander-mixing-knife-edge"
+      ],
+      "proposed": true
+    },
+    {
+      "directionId": "D-n100-dihedral",
+      "status": "FR:VIA",
+      "label": "Dihedral D_199 Cayley graphs - the only order-398 lattice untouched by existing obstructions; needs a directed (bounded-autocorrelation) search, not uniform sampling.",
+      "basis": [
+        "trial:t-n100-reframing"
+      ],
+      "proposed": true
     }
   ],
   "attackPlan": {
@@ -2781,7 +2984,8 @@
       }
     ],
     "updates": [
-      "2026-06-05: Turturean provenance confirmed (FM_OP write-up + archive); 71/71 constructions independently verified (E:CMP); convention corrected to complementary diagonals (A,A^c,B); quarantine lifted; n=50 solved, n=100 open."
+      "2026-06-05: Turturean provenance confirmed (FM_OP write-up + archive); 71/71 constructions independently verified (E:CMP); convention corrected to complementary diagonals (A,A^c,B); quarantine lifted; n=50 solved, n=100 open.",
+      "2026-06-05: exact cyclotomic reduction (cyclotomic.py) added; closed form validated vs verifier; n=100 order-3/9/11 cyclotomic 2-block slices proven UNSAT (obstruction); redirects to higher-order cyclotomy or non-cyclotomic/non-circulant. V:OPN unchanged."
     ]
   },
   "supersededEntities": [
@@ -3250,6 +3454,16 @@
       "producesEvidence": "E:CMP",
       "createdAt": "2026-06-05T00:00:00Z",
       "updatedAt": "2026-06-05T00:00:00Z"
+    },
+    {
+      "id": "gate:GT-SPEC-001",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
+      "tool": "TL:CAS",
+      "query": "Exact codegree-distribution measurement + d^2/N expander-mixing prediction + lambda2 estimate, plus skew-Paley double-cover candidates and a sampled dihedral D_199 Cayley search, on n=100.",
+      "result": "Built book_ramsey/{spectral.py, skew_paley.py, cayley.py, n100.py} (18 tests, 161 total green). Findings: (1) expander-mixing knife-edge - no integer degree near 199 has both slacks >=0; (2) skew-Paley bipartite double covers are triangle-free but complement co-codegree 247 >> 99; (3) dihedral D_199 is the only untried order-398 Cayley lattice, sampled search found no witness. n=100 remains open.",
+      "producesEvidence": "E:CMP",
+      "createdAt": "2026-06-05T00:00:00Z"
     }
   ],
   "toolingUpdate": {
