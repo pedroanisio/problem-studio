@@ -6,10 +6,16 @@ import {
   assertStableAtSessionBoundary,
   canonicalClaimStateFromLifecycle,
   claimStateErrors,
+  defaultVerdictCritical,
+  deriveFrontier,
+  deriveProblemVerdictFromClauses,
   frameConfidenceFromClauses,
   frameConfidenceLevel,
   frameLifecycleLabel,
   normalizeClaimState,
+  problemVerdictErrors,
+  trialHistoryErrors,
+  trialToFrontierStatus,
 } from "../../src/domain/frame-core.js";
 
 describe("FRAME claim-state derivations", () => {
@@ -55,6 +61,58 @@ describe("FRAME claim-state derivations", () => {
         { id: "c2", qualityStatus: "ASR", lifecyclePhase: "CTD" },
       ]),
     ).toEqual([expect.stringContaining("c1")]);
+  });
+});
+
+describe("FRAME structural frontier derivation", () => {
+  it("derives frontier from constructions, obstructions, and trial outcomes without authored rows", () => {
+    expect(
+      deriveFrontier({
+        constructions: [
+          { id: "CONS-A", name: "A" },
+          { id: "CONS-B", name: "B" },
+          { id: "CONS-C", name: "C" },
+        ],
+        obstructions: [
+          { id: "OBST-1", severity: "Partial", blocks: ["CONS-A"] },
+          { id: "OBST-2", severity: "Blocking", blocks: ["CONS-B"] },
+        ],
+        trials: [
+          { id: "TR-1", outcome: "TO:PAR", discharges: "CONS-A" },
+          { id: "TR-2", outcome: "TO:PAR", discharges: "CONS-B" },
+          { id: "TR-3", outcome: "TO:EXC", discharges: "CONS-C" },
+        ],
+      }),
+    ).toEqual([
+      { strategy: "CONS-A", status: "FR:PRM", basis: ["OBST-1", "TR-1"], priority: null, note: "A" },
+      { strategy: "CONS-B", status: "FR:DED", basis: ["OBST-2", "TR-2"], priority: null, note: "B" },
+      { strategy: "CONS-C", status: "FR:DED", basis: ["TR-3"], priority: null, note: "C" },
+    ]);
+  });
+
+  it("maps executed trial outcomes and failure modes into frontier status", () => {
+    expect(trialToFrontierStatus("TO:PAR")).toBe("FR:PRM");
+    expect(trialToFrontierStatus("TO:EXC")).toBe("FR:DED");
+    expect(trialToFrontierStatus("TO:FAL", "FM:KNG")).toBe("FR:BLK");
+    expect(trialToFrontierStatus("TO:FAL", "FM:EXE")).toBe("FR:RTY");
+    expect(trialToFrontierStatus("TO:FAL", "FM:CPX")).toBe("FR:VIA");
+  });
+});
+
+describe("FRAME DM-5 trial history invariants", () => {
+  it("requires failed trials to carry a failure mode and at least one insight", () => {
+    expect(trialHistoryErrors({ outcome: "TO:FAL", insights: [] })).toEqual([
+      "TO:FAL requires at least one insight",
+      "TO:FAL requires a failureMode",
+    ]);
+    expect(
+      trialHistoryErrors({
+        outcome: "TO:FAL",
+        failureMode: { code: "FM:EXE" },
+        insights: [{ statement: "execution broke" }],
+      }),
+    ).toEqual([]);
+    expect(trialHistoryErrors({ outcome: "TO:PAR", insights: [] })).toEqual([]);
   });
 });
 
@@ -115,5 +173,47 @@ describe("FRAME clause confidence", () => {
         { status: "CS:VIO", verdictCritical: true },
       ]),
     ).toMatchObject({ confidence: 0.5, solInvalidated: true });
+  });
+
+  it("defaults only universal/existential/postcondition clauses to verdict-critical", () => {
+    expect(defaultVerdictCritical("CL:UNV")).toBe(true);
+    expect(defaultVerdictCritical("CL:EXT")).toBe(true);
+    expect(defaultVerdictCritical("CL:POST")).toBe(true);
+    expect(defaultVerdictCritical("CL:INV")).toBe(false);
+    expect(defaultVerdictCritical("CL:PRE")).toBe(false);
+  });
+
+  it("derives problem verdicts from critical clause statuses", () => {
+    expect(
+      deriveProblemVerdictFromClauses([
+        { status: "CS:SAT", verdictCritical: true },
+        { status: "CS:SAT", verdictCritical: true },
+        { status: "CS:VIO", verdictCritical: false },
+      ]),
+    ).toMatchObject({ problemVerdict: "V:SOL", verdictConfidence: 1, solInvalidated: false });
+
+    expect(
+      deriveProblemVerdictFromClauses([
+        { status: "CS:SAT", verdictCritical: true },
+        { status: "CS:UCK", verdictCritical: true },
+      ]),
+    ).toMatchObject({ problemVerdict: "V:RUV", verdictConfidence: 0.5, solInvalidated: false });
+
+    expect(
+      deriveProblemVerdictFromClauses([
+        { status: "CS:SAT", verdictCritical: true },
+        { status: "CS:VIO", verdictCritical: true },
+      ]),
+    ).toMatchObject({ problemVerdict: "V:UNA", verdictConfidence: 0.5, solInvalidated: true });
+  });
+
+  it("rejects solved verdicts without full confidence and no violated critical clauses", () => {
+    expect(problemVerdictErrors({ problemVerdict: "V:SOL", verdictConfidence: "0.99" })).toContain(
+      "V:SOL requires verdictConfidence 1.0",
+    );
+    expect(problemVerdictErrors({ problemVerdict: "V:SOL", verdictConfidence: 1, solInvalidated: true })).toContain(
+      "V:SOL is invalid when any verdict-critical clause is CS:VIO",
+    );
+    expect(problemVerdictErrors({ problemVerdict: "V:RUV", verdictConfidence: 0 })).toEqual([]);
   });
 });

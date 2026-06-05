@@ -17,6 +17,10 @@ import {
   canonicalTripleCandidates,
   citationKind,
   citations,
+  clauses,
+  clauseStatus,
+  clauseStatusUpdates,
+  clauseType,
   claimCorrections,
   claimKind,
   claimLifecycleStatus,
@@ -26,6 +30,7 @@ import {
   claims,
   claimAuditLog,
   confidenceLevel,
+  constructions,
   correctionKind,
   disputeOutcome,
   disputes,
@@ -39,21 +44,46 @@ import {
   factTruthValue,
   findingOutcome,
   findings,
+  compositionPattern,
+  formalModels,
+  formalModelStatus,
+  formalModelType,
+  formalizationLevel,
+  frameSessions,
+  frontierStatus,
+  gateCode,
+  gateRecords,
   lifecyclePhase,
+  nodeVerdict,
+  noveltyCode,
+  obstructions,
+  obstructionKind,
+  obstructionSeverity,
   ontologyAxioms,
   ontologyAxiomType,
+  problemVerdict,
   problems,
   propertyEquivalences,
   provenanceSourceType,
   qualityStatus,
+  reductions,
+  reductionDirection,
   reasoningInferences,
   reasoningInferenceType,
   reviewStatus,
   quotations,
+  proposedTrials,
+  structuralScans,
+  strategyType,
+  terminationReason,
+  toolClass,
+  trialOutcome,
+  trials,
   verifications,
   works,
   workKind,
 } from "../../generated/db/schema.js";
+import { trialHistoryErrors } from "../../domain/frame-core.js";
 
 // ── Field builders ──────────────────────────────────────────────────────────
 const enumOf = (e: { enumValues: readonly string[] }) =>
@@ -72,6 +102,38 @@ const iso639 = z
   .optional();
 const jsonOpt = z.record(z.string(), z.unknown()).optional();
 const strArrayOpt = z.array(z.string()).optional();
+const strategyBasis = z.enum(["SB:TXT", "SB:LIT", "SB:DRV", "SB:HEU", "SB:ELM", "SB:CNT", "SB:EXT"]);
+const failureModeSchema = z
+  .object({
+    code: z.enum(["FM:SUN", "FM:SIN", "FM:PRE", "FM:EXE", "FM:EXI", "FM:CPX", "FM:KNG", "FM:UND"]),
+    fault: z.enum(["Strategy", "Execution", "Neither", "Unknown"]),
+    detail: reqText,
+  })
+  .strict();
+const insightSchema = z
+  .object({
+    id: z.string().regex(/^I-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/),
+    type: z.enum(["IN:EXC", "IN:CST", "IN:RED", "IN:BND", "IN:STR", "IN:TOL", "IN:NEG", "IN:BRG"]),
+    scope: z.enum(["IS:LOC", "IS:FAM", "IS:UNI", "IS:TRN"]),
+    confidence: enumOf(evidenceType),
+    statement: reqText,
+    actionable: z.boolean(),
+  })
+  .strict();
+const residueSchema = z
+  .object({
+    reusable: z.boolean(),
+    artifacts: z.array(
+      z
+        .object({
+          type: z.enum(["AR:PSL", "AR:CMP", "AR:PRF", "AR:COD", "AR:RED", "AR:DAT", "AR:FRM"]),
+          description: reqText,
+        })
+        .strict(),
+    ),
+    reuseConditions: optText,
+  })
+  .strict();
 
 /** A CRUD entity: its table, REST resource name, and request schemas. */
 export interface EntityDef {
@@ -139,6 +201,18 @@ export const ENTITIES: EntityDef[] = [
       title: z.string().min(1).max(300),
       domain: z.string().min(1).max(300),
       target: reqText,
+      statement: optText,
+      formalizationLevel: optText,
+      context: jsonOpt,
+      assumptions: jsonOpt,
+      rules: jsonOpt,
+      constants: jsonOpt,
+      interpretations: jsonOpt,
+      model: jsonOpt,
+      maxDepth: z.coerce.number().int().min(0).optional(),
+      problemVerdict: enumOf(problemVerdict).optional(),
+      verdictConfidence: score01.optional(),
+      verdictBasis: optText,
       description: optText,
     }),
   },
@@ -393,6 +467,236 @@ export const ENTITIES: EntityDef[] = [
         }
       },
     ),
+  },
+  {
+    name: "Clause",
+    resource: "clauses",
+    table: clauses,
+    ...schemas({
+      problemId: reqText,
+      claimId: optText,
+      type: enumOf(clauseType),
+      statement: longText.min(1),
+      status: enumOf(clauseStatus).optional(),
+      verdictCritical: z.boolean().optional(),
+      evidence: enumOf(evidenceType).optional(),
+      nodeVerdict: enumOf(nodeVerdict).optional(),
+      note: optText,
+    }),
+  },
+  {
+    name: "ClauseStatusUpdate",
+    resource: "clause-status-updates",
+    table: clauseStatusUpdates,
+    ...schemas({
+      clauseId: reqText,
+      previousStatus: enumOf(clauseStatus).optional(),
+      status: enumOf(clauseStatus),
+      evidence: enumOf(evidenceType).optional(),
+      toolRef: optText,
+      note: optText,
+      at: tsReq,
+    }),
+  },
+  {
+    name: "Construction",
+    resource: "constructions",
+    table: constructions,
+    ...schemas({
+      problemId: reqText,
+      name: reqText,
+      inputSpec: longText.min(1),
+      outputSpec: longText.min(1),
+      method: longText.min(1),
+      coverage: longText.min(1),
+      operator: optText,
+      failureAt: z.array(z.record(z.string(), z.unknown())).optional(),
+      referenceIds: strArrayOpt,
+    }),
+  },
+  {
+    name: "Obstruction",
+    resource: "obstructions",
+    table: obstructions,
+    ...schemas({
+      problemId: reqText,
+      claimId: optText,
+      kind: enumOf(obstructionKind),
+      description: longText.min(1),
+      formalStatement: longText.min(1),
+      severity: enumOf(obstructionSeverity),
+      blocks: z.array(z.string().min(1)),
+      qualityStatus: enumOf(qualityStatus).optional(),
+      evidenceType: enumOf(evidenceType).optional(),
+      verifiedBy: optText,
+    }),
+  },
+  {
+    name: "Reduction",
+    resource: "reductions",
+    table: reductions,
+    ...schemas({
+      problemId: reqText,
+      from: reqText,
+      to: reqText,
+      direction: enumOf(reductionDirection),
+      referenceWorkId: optText,
+      note: optText,
+    }),
+  },
+  {
+    name: "FormalModel",
+    resource: "formal-models",
+    table: formalModels,
+    ...schemas({
+      problemId: reqText,
+      modelType: enumOf(formalModelType),
+      payload: z.record(z.string(), z.unknown()),
+      status: enumOf(formalModelStatus),
+      verification: optText,
+    }),
+  },
+  {
+    name: "FrameSession",
+    resource: "frame-sessions",
+    table: frameSessions,
+    ...schemas({
+      problemId: reqText,
+      agentId: reqText,
+      formalizationLevel: enumOf(formalizationLevel),
+      toolsAvailable: z.array(enumOf(toolClass)).optional(),
+      toolsUnavailable: z.array(enumOf(toolClass)).optional(),
+      resourceLimits: z.array(z.object({ dimension: reqText, threshold: reqText }).strict()).optional(),
+      startedAt: tsReq,
+      verdict: enumOf(problemVerdict).optional(),
+      confidence: score01.optional(),
+      changeCondition: optText,
+      terminationReason: enumOf(terminationReason).optional(),
+      resumptionId: optText,
+    }),
+  },
+  {
+    name: "ProposedTrial",
+    resource: "proposed-trials",
+    table: proposedTrials,
+    ...schemas({
+      problemId: reqText,
+      sessionId: optText,
+      directionId: reqText,
+      label: reqText,
+      strategyType: enumOf(strategyType),
+      basis: strategyBasis,
+      novelty: enumOf(noveltyCode),
+      operator: reqText,
+      compositionPattern: enumOf(compositionPattern).optional(),
+      targetClauses: strArrayOpt,
+      prerequisites: strArrayOpt,
+      plannedSteps: z.array(z.string().min(1)),
+      toolNeeds: z.array(enumOf(toolClass)).optional(),
+      expectedLeverage: reqText,
+      risk: reqText,
+      frontier: enumOf(frontierStatus),
+      dependsOn: strArrayOpt,
+    }),
+  },
+  {
+    name: "Trial",
+    resource: "trials",
+    table: trials,
+    ...schemas(
+      {
+        problemId: reqText,
+        frameSessionId: optText,
+        studioId: optText,
+        parent: optText,
+        agentId: reqText,
+        timestamp: tsReq,
+        targets: strArrayOpt,
+        discharges: optText,
+        proposalId: optText,
+        strategy: z
+          .object({
+            type: enumOf(strategyType),
+            operator: optText,
+            decomposition: optText,
+            description: reqText,
+            basis: strategyBasis,
+            novelty: enumOf(noveltyCode),
+            prerequisites: strArrayOpt,
+          })
+          .strict(),
+        execution: z
+          .object({
+            stepsCompleted: z.coerce.number().int().min(0),
+            stepsTotal: z.union([z.coerce.number().int().positive(), z.literal("?")]),
+            haltedAt: optText,
+            haltedReason: z.enum(["HR:CMP", "HR:CTR", "HR:CPX", "HR:DEP", "HR:ERR", "HR:INF", "HR:ABN", "HR:EXT"]),
+            steps: z.array(
+              z
+                .object({
+                  index: z.coerce.number().int().min(0),
+                  action: reqText,
+                  output: optText,
+                  status: enumOf(qualityStatus),
+                  evidence: enumOf(evidenceType),
+                  note: optText,
+                })
+                .strict(),
+            ),
+            progressMetric: z
+              .object({
+                label: reqText,
+                value: z.coerce.number(),
+                direction: z.enum(["minimize", "maximize"]),
+                target: z.coerce.number().optional(),
+                isExact: z.boolean().optional(),
+              })
+              .strict()
+              .optional(),
+          })
+          .strict(),
+        outcome: enumOf(trialOutcome),
+        failureMode: failureModeSchema.optional(),
+        insights: z.array(insightSchema).optional(),
+        residue: residueSchema.optional(),
+        supersedes: optText,
+        blockedBy: strArrayOpt,
+        provenance: optText,
+      },
+      (data, ctx) => {
+        for (const message of trialHistoryErrors(data)) {
+          ctx.addIssue({ code: "custom", message, path: ["outcome"] });
+        }
+      },
+    ),
+  },
+  {
+    name: "GateRecord",
+    resource: "gate-records",
+    table: gateRecords,
+    ...schemas({
+      problemId: reqText,
+      sessionId: optText,
+      clauseId: optText,
+      gate: enumOf(gateCode),
+      tool: enumOf(toolClass),
+      query: reqText,
+      result: reqText,
+      producesEvidence: enumOf(evidenceType).optional(),
+    }),
+  },
+  {
+    name: "StructuralScan",
+    resource: "structural-scans",
+    table: structuralScans,
+    ...schemas({
+      problemId: reqText,
+      sessionId: optText,
+      sTuple: z.array(z.record(z.string(), z.unknown())),
+      operatorAssessments: z.array(z.record(z.string(), z.unknown())),
+      gboAnalysis: z.array(z.record(z.string(), z.unknown())).optional(),
+      rankedCandidates: z.array(z.record(z.string(), z.unknown())),
+    }),
   },
   {
     name: "FactRelationship",

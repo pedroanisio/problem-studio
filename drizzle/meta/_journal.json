@@ -36,6 +36,27 @@
       "when": 1780621316290,
       "tag": "0004_frame_adoption_dm1_dm2",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1780622050826,
+      "tag": "0005_frame_adoption_dm3",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1780622663151,
+      "tag": "0006_frame_adoption_dm4",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1780623136745,
+      "tag": "0007_frame_adoption_dm5",
+      "breakpoints": true
     }
   ]
 }

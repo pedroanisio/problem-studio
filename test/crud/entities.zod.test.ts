@@ -11,8 +11,8 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 21 frame_core/FRAME entities with create + update schemas", () => {
-    expect(ENTITIES).toHaveLength(21);
+  it("registers all 32 frame_core/FRAME entities with create + update schemas", () => {
+    expect(ENTITIES).toHaveLength(32);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
       expect(e.update, e.name).toBeDefined();
@@ -66,6 +66,29 @@ describe("Agent schema", () => {
       bogus: 1,
     });
     expect(r.success).toBe(false);
+  });
+});
+
+describe("Problem schema — FRAME verdict tuple fields", () => {
+  const { create } = entity("Problem");
+  it("accepts optional FRAME problem tuple and current verdict fields", () => {
+    const r = create.safeParse({
+      title: "H(668)",
+      domain: "combinatorics",
+      target: "Hadamard matrix H(668)",
+      statement: "exists H in {-1,1}^{668x668}: H H^T = 668 I",
+      context: { sigma: "Hadamard" },
+      assumptions: { A: [] },
+      rules: { Ru: [] },
+      constants: { C: [668] },
+      interpretations: { I: [] },
+      model: { M: "matrix" },
+      maxDepth: 4,
+      problemVerdict: "V:RUV",
+      verdictConfidence: 0.5,
+      verdictBasis: "clauses:1/2 critical satisfied",
+    });
+    expect(r.success).toBe(true);
   });
 });
 
@@ -136,6 +159,196 @@ describe("ClaimRelationship schema — DAG edge shape", () => {
   it("accepts a directed claim relationship", () => {
     expect(
       create.safeParse({ problemId: "p1", fromClaimId: "c1", toClaimId: "c2", type: "depends_on" }).success,
+    ).toBe(true);
+  });
+});
+
+describe("Clause schema — verdict inputs", () => {
+  const { create } = entity("Clause");
+  it("accepts a first-class verdict-critical clause", () => {
+    const r = create.safeParse({
+      problemId: "p1",
+      type: "CL:UNV",
+      statement: "All required rows satisfy the invariant.",
+      status: "CS:UCK",
+      verdictCritical: true,
+      evidence: "E:REF",
+      nodeVerdict: "UNDETERMINED",
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("rejects unknown clause status and node verdict labels", () => {
+    expect(create.safeParse({ problemId: "p1", type: "CL:UNV", statement: "x", status: "SAT" }).success).toBe(false);
+    expect(
+      create.safeParse({ problemId: "p1", type: "CL:UNV", statement: "x", nodeVerdict: "MAYBE" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("ClauseStatusUpdate schema — audit event shape", () => {
+  const { create } = entity("ClauseStatusUpdate");
+  it("accepts a status transition event with tool provenance", () => {
+    expect(
+      create.safeParse({
+        clauseId: "cl1",
+        status: "CS:SAT",
+        evidence: "E:CMP",
+        toolRef: "gate-1",
+        at: "2026-06-01T00:00:00Z",
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("DM-4 structural knowledge schemas", () => {
+  it("accepts reusable constructions", () => {
+    const { create } = entity("Construction");
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        name: "Williamson lift",
+        inputSpec: "orders divisible by 4",
+        outputSpec: "Hadamard candidates",
+        method: "compose circulant blocks",
+        coverage: "n=4k",
+        operator: "SBO-1",
+        failureAt: [{ instance: "n=668", reason: "parameter obstruction" }],
+        referenceIds: ["w1"],
+      }).success,
+    ).toBe(true);
+  });
+
+  it("accepts obstructions carrying claim quality and evidence type", () => {
+    const { create } = entity("Obstruction");
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        kind: "Combinatorial",
+        description: "No compatible block family exists.",
+        formalStatement: "not exists B satisfying constraints",
+        severity: "Blocking",
+        blocks: ["CONS-1"],
+        qualityStatus: "VRF",
+        evidenceType: "E:PRF",
+        verifiedBy: "proof-check-1",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("accepts reductions and opaque formal models", () => {
+    expect(
+      entity("Reduction").create.safeParse({
+        problemId: "p1",
+        from: "H(668)",
+        to: "auxiliary design",
+        direction: "Sufficient",
+        referenceWorkId: "w1",
+      }).success,
+    ).toBe(true);
+    expect(
+      entity("FormalModel").create.safeParse({
+        problemId: "p1",
+        modelType: "spectral-sheaf",
+        payload: { nodes: [], edges: [] },
+        status: "Framework",
+        verification: "schema-only",
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("DM-5 method-side attack history schemas", () => {
+  it("accepts FRAME session containers and proposed trials", () => {
+    expect(
+      entity("FrameSession").create.safeParse({
+        problemId: "p1",
+        agentId: "agent-1",
+        formalizationLevel: "FL-2",
+        toolsAvailable: ["TL:CAS", "TL:SAT"],
+        resourceLimits: [{ dimension: "time", threshold: "2h" }],
+        startedAt: "2026-06-01T00:00:00Z",
+        verdict: "V:RUV",
+        confidence: 0.5,
+        terminationReason: "TM-2",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      entity("ProposedTrial").create.safeParse({
+        problemId: "p1",
+        directionId: "DIR-1",
+        label: "Search Williamson parameters",
+        strategyType: "ST:SEA",
+        basis: "SB:HEU",
+        novelty: "NV:NEW",
+        operator: "SBO-1",
+        compositionPattern: "CP-1",
+        plannedSteps: ["enumerate parameter candidates"],
+        toolNeeds: ["TL:CAS"],
+        expectedLeverage: "prunes search",
+        risk: "parameter space may be too large",
+        frontier: "FR:UNT",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects failed trials without failure mode and insight audit", () => {
+    const trial = {
+      problemId: "p1",
+      agentId: "agent-1",
+      timestamp: "2026-06-01T00:00:00Z",
+      strategy: {
+        type: "ST:SEA",
+        description: "bounded enumeration",
+        basis: "SB:HEU",
+        novelty: "NV:NEW",
+      },
+      execution: {
+        stepsCompleted: 1,
+        stepsTotal: 2,
+        haltedReason: "HR:ERR",
+        steps: [{ index: 0, action: "run enumerator", status: "ASR", evidence: "E:HEU" }],
+      },
+      outcome: "TO:FAL",
+    };
+    expect(entity("Trial").create.safeParse(trial).success).toBe(false);
+    expect(
+      entity("Trial").create.safeParse({
+        ...trial,
+        failureMode: { code: "FM:EXE", fault: "Execution", detail: "tool timeout" },
+        insights: [
+          {
+            id: "I-timeout",
+            type: "IN:TOL",
+            scope: "IS:LOC",
+            confidence: "E:HEU",
+            statement: "enumeration needs tighter pruning",
+            actionable: true,
+          },
+        ],
+      }).success,
+    ).toBe(true);
+  });
+
+  it("accepts gate records and persisted structural scans", () => {
+    expect(
+      entity("GateRecord").create.safeParse({
+        problemId: "p1",
+        gate: "GT-1",
+        tool: "TL:CAS",
+        query: "check determinant constraints",
+        result: "passed",
+        producesEvidence: "E:CMP",
+      }).success,
+    ).toBe(true);
+    expect(
+      entity("StructuralScan").create.safeParse({
+        problemId: "p1",
+        sTuple: [{ layer: "S:O", status: "ASR" }],
+        operatorAssessments: [{ operator: "SBO-1", affirmativeCount: 2, rank: "HIGH" }],
+        rankedCandidates: [{ order: 1, directionId: "DIR-1", primaryOperator: "SBO-1" }],
+      }).success,
     ).toBe(true);
   });
 });

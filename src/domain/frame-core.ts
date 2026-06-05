@@ -23,6 +23,66 @@ export const CLAIM_RELATIONSHIP_TYPES = [
   "specializes",
   "refines",
 ] as const;
+export const CLAUSE_TYPES = ["CL:UNV", "CL:EXT", "CL:POST", "CL:INV", "CL:PRE"] as const;
+export const CLAUSE_STATUSES = ["CS:SAT", "CS:VIO", "CS:UCK", "CS:UPV"] as const;
+export const PROBLEM_VERDICTS = ["V:SOL", "V:RUV", "V:IMP", "V:ENC", "V:OPN", "V:UNA"] as const;
+export const NODE_VERDICTS = [
+  "PROVED",
+  "CONFIRMED",
+  "PLAUSIBLE",
+  "IMPLAUSIBLE",
+  "REFUTED",
+  "UNDETERMINED",
+  "UNREACHABLE",
+] as const;
+export const OBSTRUCTION_KINDS = [
+  "Algebraic",
+  "NumberTheoretic",
+  "Combinatorial",
+  "Computational",
+  "Cohomological",
+  "Spectral",
+] as const;
+export const OBSTRUCTION_SEVERITIES = ["Blocking", "Partial"] as const;
+export const REDUCTION_DIRECTIONS = ["Sufficient", "Necessary", "Equivalent"] as const;
+export const FORMAL_MODEL_TYPES = [
+  "presheaf",
+  "spectral-sheaf",
+  "cohomology",
+  "galois-arithmetic",
+  "variance-collapse",
+  "solution-profile",
+  "other",
+] as const;
+export const FORMAL_MODEL_STATUSES = ["Proved", "Framework", "Speculative"] as const;
+export const FRONTIER_STATUSES = ["FR:UNT", "FR:VIA", "FR:PRM", "FR:DED", "FR:BLK", "FR:RTY"] as const;
+export const STRATEGY_TYPES = [
+  "ST:CON",
+  "ST:RED",
+  "ST:DEC",
+  "ST:SEA",
+  "ST:PRB",
+  "ST:ALG",
+  "ST:OBS",
+  "ST:BND",
+  "ST:ANA",
+  "ST:DEL",
+  "ST:VER",
+] as const;
+export const TRIAL_OUTCOMES = ["TO:SOL", "TO:PAR", "TO:FAL", "TO:EXC", "TO:DEF", "TO:SUP"] as const;
+export const FAILURE_MODE_CODES = ["FM:SUN", "FM:SIN", "FM:PRE", "FM:EXE", "FM:EXI", "FM:CPX", "FM:KNG", "FM:UND"] as const;
+export const FAULT_TYPES = ["Strategy", "Execution", "Neither", "Unknown"] as const;
+export const HALT_REASONS = ["HR:CMP", "HR:CTR", "HR:CPX", "HR:DEP", "HR:ERR", "HR:INF", "HR:ABN", "HR:EXT"] as const;
+export const NOVELTY_CODES = ["NV:NEW", "NV:VAR", "NV:RTY", "NV:ISO"] as const;
+export const INSIGHT_TYPES = ["IN:EXC", "IN:CST", "IN:RED", "IN:BND", "IN:STR", "IN:TOL", "IN:NEG", "IN:BRG"] as const;
+export const INSIGHT_SCOPES = ["IS:LOC", "IS:FAM", "IS:UNI", "IS:TRN"] as const;
+export const ARTIFACT_TYPES = ["AR:PSL", "AR:CMP", "AR:PRF", "AR:COD", "AR:RED", "AR:DAT", "AR:FRM"] as const;
+export const TOOL_CLASSES = ["TL:CAS", "TL:FV", "TL:LIT", "TL:SAT", "TL:STO"] as const;
+export const GATE_CODES = ["GT-1", "GT-2", "GT-3", "GT-4", "GT-5"] as const;
+export const FORMALIZATION_LEVELS = ["FL-0", "FL-1", "FL-2", "FL-3", "FL-4"] as const;
+export const TERMINATION_REASONS = ["TM-1", "TM-2", "TM-3", "TM-4", "TM-5", "TM-6"] as const;
+export const COMPOSITION_PATTERNS = ["CP-1", "CP-2", "CP-3", "CP-4", "CP-5", "CP-6"] as const;
+export const RANKS = ["HIGH", "MEDIUM", "LOW"] as const;
 
 export type QualityStatus = (typeof QUALITY_STATUSES)[number];
 export type LifecyclePhase = (typeof LIFECYCLE_PHASES)[number];
@@ -30,6 +90,31 @@ export type FrameLifecycleLabel = (typeof FRAME_LIFECYCLE_LABELS)[number];
 export type FrameConfidenceLevel = (typeof FRAME_CONFIDENCE_LEVELS)[number];
 export type EvidenceType = (typeof EVIDENCE_TYPES)[number];
 export type ClaimRelationshipType = (typeof CLAIM_RELATIONSHIP_TYPES)[number];
+export type ClauseType = (typeof CLAUSE_TYPES)[number];
+export type ClauseStatus = (typeof CLAUSE_STATUSES)[number];
+export type ProblemVerdict = (typeof PROBLEM_VERDICTS)[number];
+export type NodeVerdict = (typeof NODE_VERDICTS)[number];
+export type ObstructionKind = (typeof OBSTRUCTION_KINDS)[number];
+export type ObstructionSeverity = (typeof OBSTRUCTION_SEVERITIES)[number];
+export type ReductionDirection = (typeof REDUCTION_DIRECTIONS)[number];
+export type FormalModelType = (typeof FORMAL_MODEL_TYPES)[number];
+export type FormalModelStatus = (typeof FORMAL_MODEL_STATUSES)[number];
+export type FrontierStatus = (typeof FRONTIER_STATUSES)[number];
+export type StrategyType = (typeof STRATEGY_TYPES)[number];
+export type TrialOutcome = (typeof TRIAL_OUTCOMES)[number];
+export type FailureModeCode = (typeof FAILURE_MODE_CODES)[number];
+export type FaultType = (typeof FAULT_TYPES)[number];
+export type HaltReason = (typeof HALT_REASONS)[number];
+export type NoveltyCode = (typeof NOVELTY_CODES)[number];
+export type InsightType = (typeof INSIGHT_TYPES)[number];
+export type InsightScope = (typeof INSIGHT_SCOPES)[number];
+export type ArtifactType = (typeof ARTIFACT_TYPES)[number];
+export type ToolClass = (typeof TOOL_CLASSES)[number];
+export type GateCode = (typeof GATE_CODES)[number];
+export type FormalizationLevel = (typeof FORMALIZATION_LEVELS)[number];
+export type TerminationReason = (typeof TERMINATION_REASONS)[number];
+export type CompositionPattern = (typeof COMPOSITION_PATTERNS)[number];
+export type Rank = (typeof RANKS)[number];
 
 export interface ClaimState {
   qualityStatus: QualityStatus;
@@ -39,6 +124,7 @@ export interface ClaimState {
 const MEDIUM_OR_STRONG_EVIDENCE = new Set<EvidenceType>(["E:PRF", "E:CMP", "E:ENM", "E:REF"]);
 const STRONG_OR_DERIVED_EVIDENCE = new Set<EvidenceType>(["E:PRF", "E:CMP", "E:ENM", "E:DRV"]);
 const DAG_EDGE_TYPES = new Set<ClaimRelationshipType>(["implies", "depends_on"]);
+const DEFAULT_VERDICT_CRITICAL_TYPES = new Set<ClauseType>(["CL:UNV", "CL:EXT", "CL:POST"]);
 
 export function isLegalClaimState({ qualityStatus, lifecyclePhase }: ClaimState): boolean {
   if (qualityStatus === "UNK") return lifecyclePhase === "ACT";
@@ -166,7 +252,7 @@ export function assertClaimDagAcyclic(
 }
 
 export function frameConfidenceFromClauses(
-  clauses: Array<{ status: "CS:SAT" | "CS:VIO" | "CS:UCK" | "CS:UPV"; verdictCritical: boolean }>,
+  clauses: Array<{ status: ClauseStatus; verdictCritical: boolean }>,
 ): { confidence: number; solInvalidated: boolean; critical: number; satisfied: number } {
   const critical = clauses.filter((c) => c.verdictCritical);
   const satisfied = critical.filter((c) => c.status === "CS:SAT").length;
@@ -176,4 +262,128 @@ export function frameConfidenceFromClauses(
     critical: critical.length,
     satisfied,
   };
+}
+
+export function defaultVerdictCritical(type: ClauseType): boolean {
+  return DEFAULT_VERDICT_CRITICAL_TYPES.has(type);
+}
+
+export function deriveProblemVerdictFromClauses(
+  clauses: Array<{ status: ClauseStatus; verdictCritical: boolean }>,
+): {
+  problemVerdict: ProblemVerdict;
+  verdictConfidence: number;
+  verdictBasis: string;
+  solInvalidated: boolean;
+  critical: number;
+  satisfied: number;
+} {
+  const confidence = frameConfidenceFromClauses(clauses);
+  let problemVerdict: ProblemVerdict = "V:UNA";
+  if (confidence.critical === 0) {
+    problemVerdict = "V:UNA";
+  } else if (confidence.solInvalidated) {
+    problemVerdict = "V:UNA";
+  } else if (confidence.confidence === 1) {
+    problemVerdict = "V:SOL";
+  } else {
+    problemVerdict = "V:RUV";
+  }
+
+  const verdictBasis =
+    `clauses:${confidence.satisfied}/${confidence.critical} critical satisfied` +
+    (confidence.solInvalidated ? "; CS:VIO invalidates V:SOL" : "");
+  return {
+    problemVerdict,
+    verdictConfidence: confidence.confidence,
+    verdictBasis,
+    solInvalidated: confidence.solInvalidated,
+    critical: confidence.critical,
+    satisfied: confidence.satisfied,
+  };
+}
+
+export function problemVerdictErrors(input: {
+  problemVerdict?: ProblemVerdict | null;
+  verdictConfidence?: number | string | null;
+  solInvalidated?: boolean;
+}): string[] {
+  if (input.problemVerdict !== "V:SOL") return [];
+  const confidence = input.verdictConfidence == null ? 0 : Number(input.verdictConfidence);
+  const errors: string[] = [];
+  if (confidence !== 1) errors.push("V:SOL requires verdictConfidence 1.0");
+  if (input.solInvalidated) errors.push("V:SOL is invalid when any verdict-critical clause is CS:VIO");
+  return errors;
+}
+
+export interface FrontierEntry {
+  strategy: string;
+  status: FrontierStatus;
+  basis: string[];
+  priority: number | null;
+  note: string;
+}
+
+export function deriveFrontier(input: {
+  obstructions: Array<{ id: string; severity: ObstructionSeverity; blocks: string[] }>;
+  constructions: Array<{ id: string; name?: string | null }>;
+  trials?: Array<{ id: string; outcome: string; discharges?: string | null; failureModeCode?: string | null }>;
+}): FrontierEntry[] {
+  const frontier = new Map<string, FrontierEntry>();
+  const ensure = (id: string, note = ""): FrontierEntry => {
+    let entry = frontier.get(id);
+    if (!entry) {
+      entry = { strategy: id, status: "FR:UNT", basis: [], priority: null, note };
+      frontier.set(id, entry);
+    }
+    return entry;
+  };
+
+  for (const construction of input.constructions) ensure(construction.id, construction.name ?? "");
+
+  for (const obstruction of input.obstructions) {
+    const next: FrontierStatus = obstruction.severity === "Blocking" ? "FR:DED" : "FR:BLK";
+    for (const constructionId of obstruction.blocks) {
+      const entry = ensure(constructionId);
+      if (entry.status !== "FR:DED") entry.status = next;
+      entry.basis.push(obstruction.id);
+    }
+  }
+
+  for (const trial of input.trials ?? []) {
+    if (!trial.discharges || !frontier.has(trial.discharges)) continue;
+    const entry = frontier.get(trial.discharges)!;
+    const next = trialToFrontierStatus(trial.outcome, trial.failureModeCode);
+    if (next === "FR:DED") entry.status = "FR:DED";
+    else if (entry.status !== "FR:DED" && next !== "FR:UNT") entry.status = next;
+    entry.basis.push(trial.id);
+  }
+
+  return [...frontier.values()];
+}
+
+export function trialToFrontierStatus(outcome: string, failureModeCode?: string | null): FrontierStatus {
+  if (outcome === "TO:EXC") return "FR:DED";
+  if (failureModeCode === "FM:SUN" || failureModeCode === "FM:SIN") return "FR:DED";
+  if (failureModeCode === "FM:KNG" || failureModeCode === "FM:PRE") return "FR:BLK";
+  if (failureModeCode === "FM:CPX") return "FR:VIA";
+  if (failureModeCode === "FM:EXE" || failureModeCode === "FM:EXI") return "FR:RTY";
+  if (outcome === "TO:PAR") return "FR:PRM";
+  if (outcome === "TO:FAL") return "FR:RTY";
+  return "FR:UNT";
+}
+
+export function trialHistoryErrors(trial: {
+  outcome: TrialOutcome;
+  failureMode?: unknown;
+  insights?: unknown[];
+}): string[] {
+  const errors: string[] = [];
+  if (trial.outcome === "TO:FAL" && (!Array.isArray(trial.insights) || trial.insights.length === 0)) {
+    errors.push("TO:FAL requires at least one insight");
+  }
+  if (trial.outcome === "TO:FAL" && trial.failureMode == null) {
+    errors.push("TO:FAL requires a failureMode");
+  }
+  return errors;
 }

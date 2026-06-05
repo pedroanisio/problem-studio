@@ -131,6 +131,59 @@ export const claimRelationshipType = pgEnum("claim_relationship_type", [
   "specializes",
   "refines",
 ]);
+export const clauseType = pgEnum("clause_type", ["CL:UNV", "CL:EXT", "CL:POST", "CL:INV", "CL:PRE"]);
+export const clauseStatus = pgEnum("clause_status", ["CS:SAT", "CS:VIO", "CS:UCK", "CS:UPV"]);
+export const problemVerdict = pgEnum("problem_verdict", ["V:SOL", "V:RUV", "V:IMP", "V:ENC", "V:OPN", "V:UNA"]);
+export const nodeVerdict = pgEnum("node_verdict", [
+  "PROVED",
+  "CONFIRMED",
+  "PLAUSIBLE",
+  "IMPLAUSIBLE",
+  "REFUTED",
+  "UNDETERMINED",
+  "UNREACHABLE",
+]);
+export const obstructionKind = pgEnum("obstruction_kind", [
+  "Algebraic",
+  "NumberTheoretic",
+  "Combinatorial",
+  "Computational",
+  "Cohomological",
+  "Spectral",
+]);
+export const obstructionSeverity = pgEnum("obstruction_severity", ["Blocking", "Partial"]);
+export const reductionDirection = pgEnum("reduction_direction", ["Sufficient", "Necessary", "Equivalent"]);
+export const formalModelType = pgEnum("formal_model_type", [
+  "presheaf",
+  "spectral-sheaf",
+  "cohomology",
+  "galois-arithmetic",
+  "variance-collapse",
+  "solution-profile",
+  "other",
+]);
+export const formalModelStatus = pgEnum("formal_model_status", ["Proved", "Framework", "Speculative"]);
+export const strategyType = pgEnum("strategy_type", [
+  "ST:CON",
+  "ST:RED",
+  "ST:DEC",
+  "ST:SEA",
+  "ST:PRB",
+  "ST:ALG",
+  "ST:OBS",
+  "ST:BND",
+  "ST:ANA",
+  "ST:DEL",
+  "ST:VER",
+]);
+export const trialOutcome = pgEnum("trial_outcome", ["TO:SOL", "TO:PAR", "TO:FAL", "TO:EXC", "TO:DEF", "TO:SUP"]);
+export const noveltyCode = pgEnum("novelty_code", ["NV:NEW", "NV:VAR", "NV:RTY", "NV:ISO"]);
+export const frontierStatus = pgEnum("frontier_status", ["FR:UNT", "FR:VIA", "FR:PRM", "FR:DED", "FR:BLK", "FR:RTY"]);
+export const toolClass = pgEnum("tool_class", ["TL:CAS", "TL:FV", "TL:LIT", "TL:SAT", "TL:STO"]);
+export const gateCode = pgEnum("gate_code", ["GT-1", "GT-2", "GT-3", "GT-4", "GT-5"]);
+export const formalizationLevel = pgEnum("formalization_level", ["FL-0", "FL-1", "FL-2", "FL-3", "FL-4"]);
+export const terminationReason = pgEnum("termination_reason", ["TM-1", "TM-2", "TM-3", "TM-4", "TM-5", "TM-6"]);
+export const compositionPattern = pgEnum("composition_pattern", ["CP-1", "CP-2", "CP-3", "CP-4", "CP-5", "CP-6"]);
 export const workKind = pgEnum("work_kind", [
   "journal-article",
   "book",
@@ -234,11 +287,34 @@ export const problems = pgTable("problems", {
   title: text("title").notNull(),
   domain: text("domain").notNull(),
   target: text("target").notNull(),
+  statement: text("statement"),
+  formalizationLevel: text("formalization_level"),
+  context: jsonb("context"),
+  assumptions: jsonb("assumptions"),
+  rules: jsonb("rules"),
+  constants: jsonb("constants"),
+  interpretations: jsonb("interpretations"),
+  model: jsonb("model"),
+  maxDepth: integer("max_depth"),
+  problemVerdict: problemVerdict("problem_verdict").notNull().default("V:UNA"),
+  verdictConfidence: numeric("verdict_confidence", { precision: 3, scale: 2 }).notNull().default("0.00"),
+  verdictBasis: text("verdict_basis"),
   description: text("description"), // reinstated from frame_core
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
   version: integer("version").notNull().default(1),
-});
+}, (t) => ({
+  byProblemVerdict: index("problems_problem_verdict_idx").on(t.problemVerdict),
+  verdictConfidenceRange: check(
+    "problems_verdict_confidence_range",
+    sql`${t.verdictConfidence} >= 0 AND ${t.verdictConfidence} <= 1`,
+  ),
+  solvedRequiresFullConfidence: check(
+    "problems_solved_requires_full_confidence",
+    sql`${t.problemVerdict} <> 'V:SOL' OR ${t.verdictConfidence} = 1`,
+  ),
+  maxDepthRange: check("problems_max_depth_range", sql`${t.maxDepth} IS NULL OR ${t.maxDepth} >= 0`),
+}));
 
 /** frame_core PART 2 — human and AI asserters. PII-bearing (see docs). */
 export const agents = pgTable(
@@ -519,6 +595,150 @@ export const claimRelationships = pgTable(
   }),
 );
 
+export const clauses = pgTable(
+  "clauses",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    claimId: text("claim_id").references(() => claims.id, { onDelete: "set null" }),
+    type: clauseType("type").notNull(),
+    statement: text("statement").notNull(),
+    status: clauseStatus("status").notNull().default("CS:UCK"),
+    verdictCritical: boolean("verdict_critical").notNull(),
+    evidence: evidenceType("evidence"),
+    nodeVerdict: nodeVerdict("node_verdict"),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("clauses_problem_idx").on(t.problemId),
+    byClaim: index("clauses_claim_idx").on(t.claimId),
+    byStatus: index("clauses_status_idx").on(t.problemId, t.status),
+    byNodeVerdict: index("clauses_node_verdict_idx").on(t.problemId, t.nodeVerdict),
+  }),
+);
+
+export const clauseStatusUpdates = pgTable(
+  "clause_status_updates",
+  {
+    id: text("id").primaryKey(),
+    clauseId: text("clause_id")
+      .notNull()
+      .references(() => clauses.id, { onDelete: "cascade" }),
+    previousStatus: clauseStatus("previous_status"),
+    status: clauseStatus("status").notNull(),
+    evidence: evidenceType("evidence"),
+    toolRef: text("tool_ref"),
+    note: text("note"),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byClause: index("clause_status_updates_clause_idx").on(t.clauseId),
+    byAt: index("clause_status_updates_at_idx").on(t.at),
+  }),
+);
+
+export const constructions = pgTable(
+  "constructions",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    inputSpec: text("input_spec").notNull(),
+    outputSpec: text("output_spec").notNull(),
+    method: text("method").notNull(),
+    coverage: text("coverage").notNull(),
+    operator: text("operator"),
+    failureAt: jsonb("failure_at"),
+    referenceIds: text("reference_ids").array(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("constructions_problem_idx").on(t.problemId),
+    byOperator: index("constructions_operator_idx").on(t.operator),
+  }),
+);
+
+export const obstructions = pgTable(
+  "obstructions",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    claimId: text("claim_id").references(() => claims.id, { onDelete: "set null" }),
+    kind: obstructionKind("kind").notNull(),
+    description: text("description").notNull(),
+    formalStatement: text("formal_statement").notNull(),
+    severity: obstructionSeverity("severity").notNull(),
+    blocks: text("blocks").array().notNull(),
+    qualityStatus: qualityStatus("quality_status").notNull().default("VRF"),
+    evidenceType: evidenceType("evidence_type").notNull().default("E:PRF"),
+    verifiedBy: text("verified_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("obstructions_problem_idx").on(t.problemId),
+    byClaim: index("obstructions_claim_idx").on(t.claimId),
+    bySeverity: index("obstructions_severity_idx").on(t.problemId, t.severity),
+  }),
+);
+
+export const reductions = pgTable(
+  "reductions",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    from: text("from").notNull(),
+    to: text("to").notNull(),
+    direction: reductionDirection("direction").notNull(),
+    referenceWorkId: text("reference_work_id").references(() => works.id, { onDelete: "set null" }),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("reductions_problem_idx").on(t.problemId),
+    byDirection: index("reductions_direction_idx").on(t.problemId, t.direction),
+  }),
+);
+
+export const formalModels = pgTable(
+  "formal_models",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    modelType: formalModelType("model_type").notNull(),
+    payload: jsonb("payload").notNull(),
+    status: formalModelStatus("status").notNull(),
+    verification: text("verification"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("formal_models_problem_idx").on(t.problemId),
+    byStatus: index("formal_models_status_idx").on(t.problemId, t.status),
+  }),
+);
+
 /** frame_core PART 7 — CiTO-aligned typed claim→work relationship. */
 export const citations = pgTable(
   "citations",
@@ -773,6 +993,161 @@ export const claimAuditLog = pgTable(
     byClaim: index("claim_audit_log_claim_id_idx").on(t.claimId),
     byChangedAt: index("claim_audit_log_changed_at_idx").on(t.changedAt),
     byAgent: index("claim_audit_log_changed_by_agent_id_idx").on(t.changedByAgentId),
+  }),
+);
+
+export const frameSessions = pgTable(
+  "frame_sessions",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    agentId: text("agent_id")
+      .notNull()
+      .references(() => agents.id),
+    formalizationLevel: formalizationLevel("formalization_level").notNull(),
+    toolsAvailable: text("tools_available").array().notNull().default(sql`'{}'::text[]`),
+    toolsUnavailable: text("tools_unavailable").array().notNull().default(sql`'{}'::text[]`),
+    resourceLimits: jsonb("resource_limits"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    verdict: problemVerdict("verdict"),
+    confidence: numeric("confidence", { precision: 3, scale: 2 }),
+    changeCondition: text("change_condition"),
+    terminationReason: terminationReason("termination_reason"),
+    resumptionId: text("resumption_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("frame_sessions_problem_idx").on(t.problemId),
+    byStartedAt: index("frame_sessions_started_at_idx").on(t.startedAt),
+    confidenceRange: check(
+      "frame_sessions_confidence_range",
+      sql`${t.confidence} IS NULL OR (${t.confidence} >= 0 AND ${t.confidence} <= 1)`,
+    ),
+  }),
+);
+
+export const proposedTrials = pgTable(
+  "proposed_trials",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    sessionId: text("session_id").references(() => frameSessions.id, { onDelete: "set null" }),
+    directionId: text("direction_id").notNull(),
+    label: text("label").notNull(),
+    strategyType: strategyType("strategy_type").notNull(),
+    basis: text("basis").notNull(),
+    novelty: noveltyCode("novelty").notNull(),
+    operator: text("operator").notNull(),
+    compositionPattern: compositionPattern("composition_pattern"),
+    targetClauses: text("target_clauses").array().notNull().default(sql`'{}'::text[]`),
+    prerequisites: text("prerequisites").array().notNull().default(sql`'{}'::text[]`),
+    plannedSteps: text("planned_steps").array().notNull(),
+    toolNeeds: text("tool_needs").array().notNull().default(sql`'{}'::text[]`),
+    expectedLeverage: text("expected_leverage").notNull(),
+    risk: text("risk").notNull(),
+    frontier: frontierStatus("frontier").notNull(),
+    dependsOn: text("depends_on").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("proposed_trials_problem_idx").on(t.problemId),
+    bySession: index("proposed_trials_session_idx").on(t.sessionId),
+    byDirection: index("proposed_trials_direction_idx").on(t.problemId, t.directionId),
+    byFrontier: index("proposed_trials_frontier_idx").on(t.problemId, t.frontier),
+  }),
+);
+
+export const trials = pgTable(
+  "trials",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    frameSessionId: text("frame_session_id").references(() => frameSessions.id, { onDelete: "set null" }),
+    studioId: text("studio_id"),
+    parent: text("parent"),
+    agentId: text("agent_id")
+      .notNull()
+      .references(() => agents.id),
+    timestamp: timestamp("timestamp", { withTimezone: true }).notNull(),
+    targets: text("targets").array().notNull().default(sql`'{}'::text[]`),
+    discharges: text("discharges"),
+    proposalId: text("proposal_id").references(() => proposedTrials.id, { onDelete: "set null" }),
+    strategy: jsonb("strategy").notNull(),
+    execution: jsonb("execution").notNull(),
+    outcome: trialOutcome("outcome").notNull(),
+    failureMode: jsonb("failure_mode"),
+    insights: jsonb("insights").notNull().default(sql`'[]'::jsonb`),
+    residue: jsonb("residue"),
+    supersedes: text("supersedes"),
+    blockedBy: text("blocked_by").array().notNull().default(sql`'{}'::text[]`),
+    provenance: text("provenance"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("trials_problem_idx").on(t.problemId),
+    bySession: index("trials_frame_session_idx").on(t.frameSessionId),
+    byProposal: index("trials_proposal_idx").on(t.proposalId),
+    byDischarges: index("trials_discharges_idx").on(t.problemId, t.discharges),
+    byOutcome: index("trials_outcome_idx").on(t.problemId, t.outcome),
+  }),
+);
+
+export const gateRecords = pgTable(
+  "gate_records",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    sessionId: text("session_id").references(() => frameSessions.id, { onDelete: "set null" }),
+    clauseId: text("clause_id").references(() => clauses.id, { onDelete: "set null" }),
+    gate: gateCode("gate").notNull(),
+    tool: toolClass("tool").notNull(),
+    query: text("query").notNull(),
+    result: text("result").notNull(),
+    producesEvidence: evidenceType("produces_evidence"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("gate_records_problem_idx").on(t.problemId),
+    bySession: index("gate_records_session_idx").on(t.sessionId),
+    byClause: index("gate_records_clause_idx").on(t.clauseId),
+    byGate: index("gate_records_gate_idx").on(t.problemId, t.gate),
+  }),
+);
+
+export const structuralScans = pgTable(
+  "structural_scans",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    sessionId: text("session_id").references(() => frameSessions.id, { onDelete: "set null" }),
+    sTuple: jsonb("s_tuple").notNull(),
+    operatorAssessments: jsonb("operator_assessments").notNull(),
+    gboAnalysis: jsonb("gbo_analysis").notNull().default(sql`'[]'::jsonb`),
+    rankedCandidates: jsonb("ranked_candidates").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("structural_scans_problem_idx").on(t.problemId),
+    bySession: index("structural_scans_session_idx").on(t.sessionId),
   }),
 );
 
