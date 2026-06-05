@@ -11,8 +11,8 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 36 frame_core/FRAME entities with create + update schemas", () => {
-    expect(ENTITIES).toHaveLength(36);
+  it("registers all 42 frame_core/FRAME entities with create + update schemas", () => {
+    expect(ENTITIES).toHaveLength(42);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
       expect(e.update, e.name).toBeDefined();
@@ -23,6 +23,19 @@ describe("entity registry", () => {
   it("resources are unique", () => {
     const set = new Set(ENTITIES.map((e) => e.resource));
     expect(set.size).toBe(ENTITIES.length);
+  });
+
+  it("includes the unified-fixture gap-closure resources", () => {
+    expect(ENTITIES.map((e) => e.resource)).toEqual(
+      expect.arrayContaining([
+        "directions",
+        "resumptions",
+        "attack-plans",
+        "review-patches",
+        "tooling-updates",
+        "archived-records",
+      ]),
+    );
   });
 });
 
@@ -130,22 +143,34 @@ describe("Claim schema — confidence + supersession invariants", () => {
   });
 });
 
-describe("Evidence schema — anchor requirement", () => {
+describe("Evidence schema — substantiation requirement (G1) + kind taxonomy (G2)", () => {
   const { create } = entity("Evidence");
   const base = {
     problemId: "p1",
     claimId: "c1",
-    workId: "w1",
     supports: true,
     kind: "data",
     addedByAgentId: "a1",
     addedAt: "2026-06-01T00:00:00Z",
   };
-  it("rejects when no anchor (quotationId/locator/extractedText) is present", () => {
-    expect(create.safeParse(base).success).toBe(false);
+  it("rejects when NONE of quotationId/locator/extractedText/note is present", () => {
+    expect(create.safeParse({ ...base, workId: "w1" }).success).toBe(false);
   });
-  it("accepts with a locator", () => {
-    expect(create.safeParse({ ...base, locator: "p.42", evidenceType: "E:REF" }).success).toBe(true);
+  it("accepts a citation anchored by a locator", () => {
+    expect(create.safeParse({ ...base, workId: "w1", kind: "citation", locator: "p.42", evidenceType: "E:REF" }).success).toBe(true);
+  });
+  // G1: generated evidence has no source work and no textual anchor — a note
+  // describing it must substantiate it.
+  it("accepts generated evidence with only a note and no workId", () => {
+    const r = create.safeParse({ ...base, kind: "computation", evidenceType: "E:CMP", note: "ran book_ramsey toolkit; no B_{n-1} for n=4 witness" });
+    expect(r.success).toBe(true);
+  });
+  it("rejects generated evidence that is empty (no note, no anchor, no work)", () => {
+    expect(create.safeParse({ ...base, kind: "computation" }).success).toBe(false);
+  });
+  // G2: kinds that exist in evidenceType (E:CMP/E:ENM/E:WIT) are now valid kinds.
+  it.each(["computation", "enumeration", "witness"])("accepts the generated-evidence kind %s", (kind) => {
+    expect(create.safeParse({ ...base, kind, note: `${kind} evidence` }).success).toBe(true);
   });
 });
 
@@ -594,5 +619,106 @@ describe("Phase 2 reasoning schemas", () => {
       status: "auto_applied",
     });
     expect(inference.success).toBe(false);
+  });
+});
+
+describe("Unified-fixture gap-closure schemas", () => {
+  it("accepts directions and enforces the FRAME frontier status enum", () => {
+    const { create } = entity("Direction");
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        directionId: "D-reduction",
+        status: "FR:PRM",
+        label: "Codegree reduction",
+        basis: ["trial:t-reduce"],
+        proposed: false,
+      }).success,
+    ).toBe(true);
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        directionId: "D-bad",
+        status: "IN_PROGRESS",
+        label: "not a frontier status",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts resumptions with optional additions", () => {
+    expect(
+      entity("Resumption").create.safeParse({
+        problemId: "p1",
+        dead: ["old route"],
+        promising: ["new route"],
+        untried: [],
+        nextAction: "verify the route",
+        doNotRepeat: ["old route"],
+        promisingAdditions: ["external family"],
+        doNotRepeatAdditions: ["stale parameter"],
+      }).success,
+    ).toBe(true);
+  });
+
+  it("keeps attack/review/tooling status fields open because FRAME defines no closed set", () => {
+    expect(
+      entity("AttackPlan").create.safeParse({
+        problemId: "p1",
+        status: "IN_PROGRESS",
+        goal: "Find a construction",
+        basis: { knownRoute: "Paley" },
+        plannedGates: [{ id: "gate:one", tool: "TL:CAS" }],
+        doNotRepeat: ["naive annealing"],
+        executed: ["A1"],
+      }).success,
+    ).toBe(true);
+    expect(
+      entity("AttackPlan").create.safeParse({
+        problemId: "p1",
+        status: "NEEDS_REVIEW",
+        goal: "Open-set status is allowed",
+      }).success,
+    ).toBe(true);
+    expect(
+      entity("ReviewPatch").create.safeParse({
+        problemId: "p1",
+        status: "APPLIED",
+        keepProblemVerdict: "V:OPN",
+        note: "verdict unchanged",
+        appliedAt: "2026-06-05T00:00:00Z",
+      }).success,
+    ).toBe(true);
+    expect(
+      entity("ToolingUpdate").create.safeParse({
+        problemId: "p1",
+        status: "APPLIED",
+        keepProblemVerdict: "V:OPN",
+        appliedAt: "2026-06-05T00:00:00Z",
+        addedByAgentId: "agent-1",
+        artifact: "work:toolkit",
+        note: "tooling added",
+        producedEvidence: ["E:COD", "E:CMP"],
+      }).success,
+    ).toBe(true);
+    expect(
+      entity("ToolingUpdate").create.safeParse({
+        problemId: "p1",
+        status: "APPLIED",
+        producedEvidence: ["E:MADE-UP"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts archived records as heterogeneous tombstones and stays strict", () => {
+    const archivedRecord = {
+      problemId: "p1",
+      fromCollection: "facts",
+      originalId: "fact:conference-regime",
+      reason: "obsolete parameter",
+      supersededAt: "2026-06-05T00:00:00Z",
+      record: { id: "fact:conference-regime", problemId: "p1", statement: "old fact" },
+    };
+    expect(entity("ArchivedRecord").create.safeParse(archivedRecord).success).toBe(true);
+    expect(entity("ArchivedRecord").create.safeParse({ ...archivedRecord, surprise: true }).success).toBe(false);
   });
 });

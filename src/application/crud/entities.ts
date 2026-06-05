@@ -14,6 +14,8 @@ import {
   agents,
   agentStatus,
   agentType,
+  archivedRecords,
+  attackPlans,
   canonicalTripleCandidates,
   citationKind,
   citations,
@@ -34,6 +36,7 @@ import {
   correctionKind,
   disputeOutcome,
   disputes,
+  directions,
   entityEquivalences,
   evidence,
   evidenceKind,
@@ -77,11 +80,14 @@ import {
   reviewStatus,
   quotations,
   proposedTrials,
+  resumptions,
+  reviewPatches,
   statusCorrections,
   structuralScans,
   strategyType,
   terminationReason,
   toolClass,
+  toolingUpdates,
   trialOutcome,
   trials,
   verifications,
@@ -361,7 +367,9 @@ export const ENTITIES: EntityDef[] = [
       {
         problemId: reqText,
         claimId: reqText,
-        workId: reqText,
+        // G1: a source work is optional — generated evidence (computation,
+        // derivation, enumeration, witness) cites no work.
+        workId: optText,
         quotationId: optText,
         locator: optText,
         supports: z.boolean(),
@@ -374,11 +382,18 @@ export const ENTITIES: EntityDef[] = [
         note: optText,
       },
       (data, ctx) => {
-        if (data.quotationId == null && data.locator == null && data.extractedText == null) {
+        // G1: evidence must be substantiated, but a `note` describing it is a
+        // valid substantiation for generated evidence (no work to anchor into).
+        if (
+          data.quotationId == null &&
+          data.locator == null &&
+          data.extractedText == null &&
+          data.note == null
+        ) {
           ctx.addIssue({
             code: "custom",
-            message: "one of quotationId, locator, or extractedText is required",
-            path: ["locator"],
+            message: "evidence requires one of quotationId, locator, extractedText, or note",
+            path: ["note"],
           });
         }
       },
@@ -714,6 +729,88 @@ export const ENTITIES: EntityDef[] = [
       newStatus: z.record(z.string(), z.string()).optional(),
       oldLabel: optText,
       newLabel: optText,
+    }),
+  },
+  {
+    name: "Direction",
+    resource: "directions",
+    table: directions,
+    ...schemas({
+      problemId: reqText,
+      directionId: reqText,
+      status: enumOf(frontierStatus),
+      label: reqText,
+      basis: strArrayOpt,
+      proposed: z.boolean().optional(),
+    }),
+  },
+  {
+    name: "Resumption",
+    resource: "resumptions",
+    table: resumptions,
+    ...schemas({
+      problemId: reqText,
+      dead: strArrayOpt,
+      promising: strArrayOpt,
+      untried: strArrayOpt,
+      nextAction: optText,
+      doNotRepeat: strArrayOpt,
+      promisingAdditions: strArrayOpt,
+      doNotRepeatAdditions: strArrayOpt,
+    }),
+  },
+  {
+    name: "AttackPlan",
+    resource: "attack-plans",
+    table: attackPlans,
+    ...schemas({
+      problemId: reqText,
+      status: reqText,
+      goal: reqText,
+      basis: jsonOpt,
+      plannedGates: z.array(z.record(z.string(), z.unknown())).optional(),
+      doNotRepeat: strArrayOpt,
+      executed: strArrayOpt,
+    }),
+  },
+  {
+    name: "ReviewPatch",
+    resource: "review-patches",
+    table: reviewPatches,
+    ...schemas({
+      problemId: reqText,
+      status: reqText,
+      keepProblemVerdict: enumOf(problemVerdict).optional(),
+      note: optText,
+      appliedAt: tsOpt,
+    }),
+  },
+  {
+    name: "ToolingUpdate",
+    resource: "tooling-updates",
+    table: toolingUpdates,
+    ...schemas({
+      problemId: reqText,
+      status: reqText,
+      keepProblemVerdict: enumOf(problemVerdict).optional(),
+      appliedAt: tsOpt,
+      addedByAgentId: optText,
+      artifact: optText,
+      note: optText,
+      producedEvidence: z.array(enumOf(evidenceType)).optional(),
+    }),
+  },
+  {
+    name: "ArchivedRecord",
+    resource: "archived-records",
+    table: archivedRecords,
+    ...schemas({
+      problemId: reqText,
+      fromCollection: reqText,
+      originalId: reqText,
+      reason: reqText,
+      supersededAt: tsOpt,
+      record: z.record(z.string(), z.unknown()),
     }),
   },
   {

@@ -29,11 +29,12 @@ surface, which imposes three non-trivial constraints:
 
   3. Dependency ordering. problem -> agents/works/facts -> claims -> evidence
      -> obstructions/constructions/reductions -> clauses -> clause updates
-     -> trials -> proposed trials -> gate records -> structural scan.
+     -> direction/status/process records -> trials -> proposed trials -> gate
+     records -> structural scan -> review/tooling/archive records.
 
-Sections of the fixture that have no CRUD endpoint (directionFrontier,
-attackPlan, _merge, _ingest, statusCorrections, ...) are NOT silently dropped:
-they are listed explicitly in the final report.
+Sections of the fixture that have no CRUD endpoint (_confidence, _merge,
+_ingest) are NOT silently dropped: they are listed explicitly in the final
+report.
 
 Auth
 ----
@@ -90,6 +91,11 @@ LOAD_PLAN: list[tuple[str, str, str]] = [
     ("reductions", "reductions", "list"),
     ("clauses", "clauses", "list"),
     ("clauseStatusUpdates", "clause-status-updates", "list"),
+    ("directionFrontier", "directions", "list"),
+    ("proposedDirectionFrontier", "directions", "list"),
+    ("statusCorrections", "status-corrections", "list"),
+    ("resumption", "resumptions", "single"),
+    ("attackPlan", "attack-plans", "single"),
     ("trials", "trials", "list"),
     ("proposedTrials", "proposed-trials", "list"),
     # Superseded proposed trials share the proposed-trials schema. They are
@@ -99,6 +105,9 @@ LOAD_PLAN: list[tuple[str, str, str]] = [
     ("supersededProposedTrials", "proposed-trials", "list"),
     ("gateRecords", "gate-records", "list"),
     ("structuralScan", "structural-scans", "single"),
+    ("reviewPatch", "review-patches", "single"),
+    ("toolingUpdate", "tooling-updates", "single"),
+    ("supersededEntities", "archived-records", "list"),
 ]
 
 # qualityStatus values whose create is evidence-gated: load the claim in the
@@ -133,23 +142,52 @@ def mint_local_token(secret: str, roles: list[str], sub: str, tenant: str, ttl: 
 
 # ── http ──────────────────────────────────────────────────────────────────────
 class Client:
-    def __init__(self, base_url: str, token: str):
+    """Minimal JSON client with per-principal rate-limit handling.
+
+    The API enforces a token-bucket write limit per principal (default 20 rps)
+    and returns 429 + `Retry-After` when the bucket is empty. We (a) pace writes
+    just under the limit to avoid tripping it, and (b) honor 429/Retry-After with
+    bounded retries as a backstop, so a bulk load completes instead of dropping
+    ~90% of its rows.
+    """
+
+    def __init__(self, base_url: str, token: str, min_interval: float = 0.07, max_retries: int = 6):
         self.base_url = base_url.rstrip("/")
         self.token = token
+        self.min_interval = min_interval  # ~14 rps, comfortably under the 20 rps bucket
+        self.max_retries = max_retries
+        self._last_write_at = 0.0
 
     def _request(self, method: str, path: str, body: Any | None = None) -> Any:
         url = self.base_url + path
         data = json.dumps(body).encode("utf-8") if body is not None else None
-        req = urllib.request.Request(url, data=data, method=method)
-        req.add_header("authorization", f"Bearer {self.token}")
-        if data is not None:
-            req.add_header("content-type", "application/json")
-        try:
-            with urllib.request.urlopen(req) as resp:
-                text = resp.read().decode("utf-8")
-                return json.loads(text) if text else None
-        except urllib.error.HTTPError as exc:
-            raise ApiError(exc.code, exc.read().decode("utf-8", "replace")) from None
+        is_write = method in ("POST", "PATCH", "PUT", "DELETE")
+        for attempt in range(self.max_retries + 1):
+            if is_write and self.min_interval > 0:
+                wait = self.min_interval - (time.monotonic() - self._last_write_at)
+                if wait > 0:
+                    time.sleep(wait)
+            req = urllib.request.Request(url, data=data, method=method)
+            req.add_header("authorization", f"Bearer {self.token}")
+            if data is not None:
+                req.add_header("content-type", "application/json")
+            try:
+                with urllib.request.urlopen(req) as resp:
+                    text = resp.read().decode("utf-8")
+                    self._last_write_at = time.monotonic()
+                    return json.loads(text) if text else None
+            except urllib.error.HTTPError as exc:
+                self._last_write_at = time.monotonic()
+                if exc.code == 429 and attempt < self.max_retries:
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    try:
+                        delay = float(retry_after) if retry_after else 1.0
+                    except ValueError:
+                        delay = 1.0
+                    time.sleep(min(delay, 5.0))
+                    continue
+                raise ApiError(exc.code, exc.read().decode("utf-8", "replace")) from None
+        raise ApiError(429, "rate limit: exhausted retries")  # unreachable in practice
 
     def get(self, path: str) -> Any:
         return self._request("GET", path)
@@ -227,6 +265,8 @@ class Loader:
         # (server claim id, target qualityStatus) upgrades deferred to phase B
         self.claim_upgrades: list[tuple[str, str]] = []
         self.agent_server_id: str | None = None
+        self.problem_server_id: str | None = None
+        self.problem_fixture_id: str | None = None
         # Marker injected onto rows from the supersededProposedTrials bucket so
         # the persisted proposal records that it was superseded (and when/why).
         self.superseded_marker: dict[str, str] | None = None
@@ -235,6 +275,10 @@ class Loader:
         body = project(remap(raw, self.id_map), self.create_fields.get(resource))
         if self.dry_run:
             print(f"  [dry-run] POST /{resource}  ({label})")
+            old_id = raw.get("id")
+            if old_id:
+                self.id_map[str(old_id)] = str(old_id)
+                return str(old_id)
             return None
         try:
             created = self.client.post(f"/{resource}", body)
@@ -261,7 +305,46 @@ class Loader:
             if resource == "claims":
                 self._post_claim(row, label)
             else:
-                self._post_one(resource, self._mark_superseded(key, row), label)
+                try:
+                    prepared = self._prepare_row(key, self._mark_superseded(key, row))
+                except ValueError as exc:
+                    self.failed += 1
+                    msg = f"{key} {label}: {exc}"
+                    self.errors.append(msg)
+                    print(f"  FAIL /{resource}  {label}: {exc}")
+                    continue
+                created_id = self._post_one(resource, prepared, label)
+                if key == "problem" and created_id:
+                    self.problem_fixture_id = row.get("id")
+                    self.problem_server_id = created_id
+
+    def _fixture_problem_id(self) -> str:
+        if self.problem_fixture_id:
+            return self.problem_fixture_id
+        raise ValueError("cannot inject problemId before the fixture problem is loaded")
+
+    def _prepare_row(self, key: str, row: dict[str, Any]) -> dict[str, Any]:
+        out = dict(row)
+        if key == "agents":
+            if out.get("type") is None and out.get("kind") is not None:
+                out["type"] = {"ai": "ai_model"}.get(str(out["kind"]), out["kind"])
+            out.setdefault("firstSeen", out.get("createdAt"))
+            out.setdefault("lastSeen", out.get("updatedAt") or out.get("createdAt"))
+        elif key == "directionFrontier":
+            out.setdefault("problemId", self._fixture_problem_id())
+            out.setdefault("proposed", False)
+        elif key == "proposedDirectionFrontier":
+            out.setdefault("problemId", self._fixture_problem_id())
+            out["proposed"] = True
+        elif key == "attackPlan":
+            out.setdefault("problemId", self._fixture_problem_id())
+        elif key == "supersededEntities":
+            record = out.get("record")
+            if not isinstance(record, dict) or not record.get("problemId"):
+                raise ValueError("superseded entity record is missing record.problemId")
+            out["problemId"] = record["problemId"]
+            out.setdefault("originalId", record.get("id"))
+        return out
 
     def _mark_superseded(self, key: str, row: dict[str, Any]) -> dict[str, Any]:
         """Stamp the supersession marker onto a row from the superseded bucket.

@@ -103,6 +103,14 @@ export const evidenceKind = pgEnum("evidence_kind", [
   "thought-experiment",
   "experiment",
   "expert-opinion",
+  // G2: align evidenceKind with evidenceType, which already carries the
+  // generated/constructive evidence classes (E:CMP, E:ENM, E:WIT). Without
+  // these the `kind` taxonomy was a strict subset of `type` — an internal
+  // inconsistency that rejected legitimate computational/enumerative/witness
+  // evidence.
+  "computation",
+  "enumeration",
+  "witness",
 ]);
 export const findingOutcome = pgEnum("finding_outcome", [
   "supports",
@@ -572,9 +580,10 @@ export const evidence = pgTable(
     claimId: text("claim_id")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
-    workId: text("work_id")
-      .notNull()
-      .references(() => works.id),
+    // G1: a source work is optional. Generated evidence (computation,
+    // derivation, enumeration, witness) has no work to cite — requiring one
+    // forced every piece of evidence to be a citation.
+    workId: text("work_id").references(() => works.id),
     quotationId: text("quotation_id").references(() => quotations.id),
     locator: text("locator"),
     supports: boolean("supports").notNull(),
@@ -597,9 +606,13 @@ export const evidence = pgTable(
       "evidence_relevance_range",
       sql`${t.relevanceScore} IS NULL OR (${t.relevanceScore} >= 0 AND ${t.relevanceScore} <= 1)`,
     ),
+    // G1: evidence must be substantiated, but a free-text `note` is a valid
+    // substantiation for generated evidence (which has no work to anchor into).
+    // Previously only a precise textual anchor satisfied this, rejecting
+    // computation/derivation/enumeration/witness evidence that describes itself.
     anchorPresent: check(
       "evidence_anchor_present",
-      sql`${t.quotationId} IS NOT NULL OR ${t.locator} IS NOT NULL OR ${t.extractedText} IS NOT NULL`,
+      sql`${t.quotationId} IS NOT NULL OR ${t.locator} IS NOT NULL OR ${t.extractedText} IS NOT NULL OR ${t.note} IS NOT NULL`,
     ),
   }),
 );
@@ -1142,7 +1155,7 @@ export const frameSessions = pgTable(
     confidence: numeric("confidence", { precision: 3, scale: 2 }),
     changeCondition: text("change_condition"),
     terminationReason: terminationReason("termination_reason"),
-    resumptionId: text("resumption_id"),
+    resumptionId: text("resumption_id").references(() => resumptions.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -1223,6 +1236,144 @@ export const statusCorrections = pgTable(
   (t) => ({
     byProblem: index("status_corrections_problem_idx").on(t.problemId),
     byCreatedAt: index("status_corrections_created_at_idx").on(t.createdAt),
+  }),
+);
+
+export const directions = pgTable(
+  "directions",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    directionId: text("direction_id").notNull(),
+    status: frontierStatus("status").notNull(),
+    label: text("label").notNull(),
+    basis: text("basis").array().notNull().default(sql`'{}'::text[]`),
+    proposed: boolean("proposed").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("directions_problem_idx").on(t.problemId),
+    byStatus: index("directions_status_idx").on(t.problemId, t.status),
+    byBusinessKey: uniqueIndex("directions_problem_direction_id_uidx").on(t.problemId, t.directionId),
+  }),
+);
+
+export const resumptions = pgTable(
+  "resumptions",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    dead: text("dead").array().notNull().default(sql`'{}'::text[]`),
+    promising: text("promising").array().notNull().default(sql`'{}'::text[]`),
+    untried: text("untried").array().notNull().default(sql`'{}'::text[]`),
+    nextAction: text("next_action"),
+    doNotRepeat: text("do_not_repeat").array().notNull().default(sql`'{}'::text[]`),
+    promisingAdditions: text("promising_additions").array().notNull().default(sql`'{}'::text[]`),
+    doNotRepeatAdditions: text("do_not_repeat_additions").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("resumptions_problem_idx").on(t.problemId),
+  }),
+);
+
+export const attackPlans = pgTable(
+  "attack_plans",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    goal: text("goal").notNull(),
+    basis: jsonb("basis"),
+    plannedGates: jsonb("planned_gates"),
+    doNotRepeat: text("do_not_repeat").array().notNull().default(sql`'{}'::text[]`),
+    executed: text("executed").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("attack_plans_problem_idx").on(t.problemId),
+    byStatus: index("attack_plans_status_idx").on(t.problemId, t.status),
+  }),
+);
+
+export const reviewPatches = pgTable(
+  "review_patches",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    keepProblemVerdict: problemVerdict("keep_problem_verdict"),
+    note: text("note"),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("review_patches_problem_idx").on(t.problemId),
+    byStatus: index("review_patches_status_idx").on(t.problemId, t.status),
+  }),
+);
+
+export const toolingUpdates = pgTable(
+  "tooling_updates",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    keepProblemVerdict: problemVerdict("keep_problem_verdict"),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    addedByAgentId: text("added_by_agent_id").references(() => agents.id, { onDelete: "set null" }),
+    artifact: text("artifact"),
+    note: text("note"),
+    producedEvidence: evidenceType("produced_evidence").array().notNull().default(sql`'{}'::evidence_type[]`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("tooling_updates_problem_idx").on(t.problemId),
+    byStatus: index("tooling_updates_status_idx").on(t.problemId, t.status),
+    byAgent: index("tooling_updates_added_by_agent_idx").on(t.addedByAgentId),
+  }),
+);
+
+export const archivedRecords = pgTable(
+  "archived_records",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    fromCollection: text("from_collection").notNull(),
+    originalId: text("original_id").notNull(),
+    reason: text("reason").notNull(),
+    supersededAt: timestamp("superseded_at", { withTimezone: true }),
+    record: jsonb("record").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("archived_records_problem_idx").on(t.problemId),
+    byCollection: index("archived_records_collection_idx").on(t.problemId, t.fromCollection),
+    byOriginal: index("archived_records_original_idx").on(t.problemId, t.fromCollection, t.originalId),
   }),
 );
 
