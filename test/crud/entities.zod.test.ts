@@ -90,10 +90,14 @@ describe("Agent schema", () => {
 
 describe("Work schema — kind taxonomy (G4)", () => {
   const { create } = entity("Work");
-  // G4: computational-research artifact kinds added to the vocabulary.
-  it.each(["code-repository", "database", "unpublished"])("accepts the work kind %s", (kind) => {
-    expect(create.safeParse({ kind, title: "T" }).success).toBe(true);
-  });
+  // G4: computational-research artifact kinds; plus the canonical frame-schema.ts
+  // kinds (synthesis/web) and source-note that the closed enum had omitted.
+  it.each(["code-repository", "database", "unpublished", "synthesis", "web", "source-note"])(
+    "accepts the work kind %s",
+    (kind) => {
+      expect(create.safeParse({ kind, title: "T" }).success).toBe(true);
+    },
+  );
   it("still rejects an unknown work kind (closed enum)", () => {
     expect(create.safeParse({ kind: "blog-post", title: "T" }).success).toBe(false);
   });

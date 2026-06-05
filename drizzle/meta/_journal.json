@@ -127,6 +127,20 @@
       "when": 1780662317908,
       "tag": "0017_judgment_verdict_gate_t3",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1780671670795,
+      "tag": "0018_referential_integrity_backstop",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1780671705077,
+      "tag": "0019_work_kind_canonical_extend",
+      "breakpoints": true
     }
   ]
 }

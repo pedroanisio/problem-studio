@@ -246,6 +246,12 @@ export const workKind = pgEnum("work_kind", [
   "code-repository",
   "database",
   "unpublished",
+  // Canonical frame-schema.ts defines Work.kind as an open string and lists
+  // `synthesis` and `web` as examples; `source-note` is a note about a source.
+  // The implemented enum had narrowed it, rejecting these contract-valid kinds.
+  "synthesis",
+  "web",
+  "source-note",
   "other",
 ]);
 export const citationKind = pgEnum("citation_kind", [
