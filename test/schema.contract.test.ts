@@ -7,6 +7,7 @@ const schemaSource = fs.readFileSync(path.resolve(process.cwd(), "src/generated/
 const controlPlaneMigration = path.resolve(process.cwd(), "drizzle/0020_saas_control_plane.sql");
 const tenantExpandMigration = path.resolve(process.cwd(), "drizzle/0021_tenant_id_expand.sql");
 const tenantEnforceMigration = path.resolve(process.cwd(), "drizzle/0022_tenant_rls_enforce.sql");
+const tenantModelConfigsMigration = path.resolve(process.cwd(), "drizzle/0023_tenant_model_configs.sql");
 
 const tenantOwnedTables = [
   "problems",
@@ -82,6 +83,27 @@ describe("generated schema contracts", () => {
     expect(migrationSource).toContain("CREATE TABLE \"api_keys\"");
     expect(migrationSource).toContain("memberships_tenant_user_uq");
     expect(migrationSource).toContain("api_keys_hash_uq");
+  });
+
+  it("defines tenant model configuration as a secret-reference control-plane table", () => {
+    expect(schemaSource).toMatch(/export const tenantModelConfigs = pgTable\(\s*"tenant_model_configs"/);
+    expect(schemaSource).toContain('service: text("service").notNull()');
+    expect(schemaSource).toContain('endpointUrl: text("endpoint_url").notNull()');
+    expect(schemaSource).toContain('apiKeyEnvVar: text("api_key_env_var")');
+    expect(schemaSource).toContain('authHeaderName: text("auth_header_name").notNull().default("authorization")');
+    expect(schemaSource).toContain("tenant_model_configs_tenant_service_uq");
+    expect(schemaSource).not.toContain('apiKey: text("api_key"');
+  });
+
+  it("ships the tenant model config migration without storing plaintext model keys", () => {
+    const migrationSource = fs.readFileSync(tenantModelConfigsMigration, "utf8");
+    expect(migrationSource).toContain("CREATE TABLE \"tenant_model_configs\"");
+    expect(migrationSource).toContain("\"api_key_env_var\" text");
+    expect(migrationSource).toContain("\"auth_header_name\" text DEFAULT 'authorization' NOT NULL");
+    expect(migrationSource).toContain("tenant_model_configs_tenant_service_uq");
+    expect(migrationSource).toContain("tenant_model_configs_service_allowed");
+    expect(migrationSource).not.toContain("api_key\" text");
+    expect(fs.readFileSync(path.resolve(process.cwd(), "drizzle/meta/_journal.json"), "utf8")).toContain("0023_tenant_model_configs");
   });
 
   it("adds nullable tenant_id columns to every tenant-owned application table for the SaaS expand phase", () => {

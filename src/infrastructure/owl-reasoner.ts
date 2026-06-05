@@ -51,6 +51,7 @@ export interface ReasoningInferenceOutput {
 
 export interface OwlReasonerConfig {
   url?: string;
+  headers?: Record<string, string>;
 }
 
 export interface ExternalReasoningFailure {
@@ -114,7 +115,7 @@ async function externalReason(
   try {
     const res = await doFetch(cfg.url!, {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
+      headers: { "content-type": "application/json", accept: "application/json", ...(cfg.headers ?? {}) },
       body: JSON.stringify({ axioms }),
       signal: controller.signal,
     }).finally(() => clearTimeout(timeout));

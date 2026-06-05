@@ -392,6 +392,30 @@ export const apiKeys = pgTable(
   }),
 );
 
+export const tenantModelConfigs = pgTable(
+  "tenant_model_configs",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    service: text("service").notNull(),
+    endpointUrl: text("endpoint_url").notNull(),
+    apiKeyEnvVar: text("api_key_env_var"),
+    authHeaderName: text("auth_header_name").notNull().default("authorization"),
+    enabled: boolean("enabled").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (t) => ({
+    byTenant: index("tenant_model_configs_tenant_idx").on(t.tenantId),
+    byService: index("tenant_model_configs_service_idx").on(t.service),
+    uq: uniqueIndex("tenant_model_configs_tenant_service_uq").on(t.tenantId, t.service),
+    serviceAllowed: check("tenant_model_configs_service_allowed", sql`${t.service} IN ('canonical_extractor', 'owl_reasoner')`),
+    authHeaderAllowed: check("tenant_model_configs_auth_header_allowed", sql`${t.authHeaderName} <> ''`),
+  }),
+);
+
 // ═══════════════════════════════════════════════════════════════════════════
 // CORE DOMAIN — frame_core (canonical). RESHAPED from the spec.
 // ═══════════════════════════════════════════════════════════════════════════

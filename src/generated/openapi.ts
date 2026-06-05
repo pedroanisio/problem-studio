@@ -2482,6 +2482,71 @@ adminPaths["/admin/tenants/{id}/usage"] = {
   },
 };
 
+adminPaths["/admin/tenants/{id}/model-configs/{service}"] = {
+  "put": {
+    "operationId": "UpsertTenantModelConfig",
+    "summary": "Configure a tenant external reasoning endpoint",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [
+      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+      {
+        "name": "service",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "enum": ["canonical_extractor", "owl_reasoner"] },
+      },
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "endpointUrl": { "type": "string", "format": "uri" },
+              "apiKeyEnvVar": { "type": "string" },
+              "authHeaderName": { "type": "string", "default": "authorization" },
+              "enabled": { "type": "boolean", "default": true },
+            },
+            "required": ["endpointUrl"],
+          },
+        },
+      },
+    },
+    "responses": {
+      "200": {
+        "description": "Tenant model config upserted",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string" },
+                "tenantId": { "type": "string" },
+                "service": { "type": "string", "enum": ["canonical_extractor", "owl_reasoner"] },
+                "endpointUrl": { "type": "string", "format": "uri" },
+                "authHeaderName": { "type": "string" },
+                "apiKeyConfigured": { "type": "boolean" },
+                "enabled": { "type": "boolean" },
+                "createdAt": { "type": "string", "format": "date-time" },
+                "updatedAt": { "type": "string", "format": "date-time" },
+              },
+              "required": ["id", "tenantId", "service", "endpointUrl", "authHeaderName", "apiKeyConfigured", "enabled"],
+            },
+          },
+        },
+      },
+      "401": problemResponse,
+      "403": problemResponse,
+      "404": problemResponse,
+      "422": problemResponse,
+    },
+  },
+};
+
 adminPaths["/admin/tenants/{id}/offboard"] = {
   "post": {
     "operationId": "OffboardTenant",

@@ -162,6 +162,13 @@
       "when": 1780677350647,
       "tag": "0022_tenant_rls_enforce",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1780685116710,
+      "tag": "0023_tenant_model_configs",
+      "breakpoints": true
     }
   ]
 }

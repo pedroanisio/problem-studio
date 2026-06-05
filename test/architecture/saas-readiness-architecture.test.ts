@@ -144,6 +144,19 @@ describe("SaaS readiness architecture", () => {
     expect(tenancyRoutes).toContain("externalReasoningCostCents");
   });
 
+  it("routes external reasoning through per-tenant model config instead of only global env hooks", () => {
+    const schema = readFileSync("src/generated/db/schema.ts", "utf8");
+    const tenancyRoutes = readFileSync("src/application/tenancy/routes.ts", "utf8");
+    const reasoningRoutes = readFileSync("src/application/reasoning/routes.ts", "utf8");
+
+    expect(schema).toContain("tenantModelConfigs");
+    expect(schema).toContain("apiKeyEnvVar");
+    expect(tenancyRoutes).toContain("/admin/tenants/:id/model-configs/:service");
+    expect(reasoningRoutes).toContain("resolveExternalReasoningConfig");
+    expect(reasoningRoutes).toContain("tenantModelConfigs");
+    expect(reasoningRoutes).toContain("process.env[config.apiKeyEnvVar]");
+  });
+
   it("keeps QAS-1 tenant isolation proof on a real Postgres gate", () => {
     const packageJson = readFileSync("package.json", "utf8");
     const testSource = readFileSync("test/integration/tenant-rls.postgres.test.ts", "utf8");

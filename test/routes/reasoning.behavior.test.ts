@@ -333,6 +333,153 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     }
   });
 
+  it("routes external extraction through the tenant model config and secret reference", async () => {
+    const previousGlobalUrl = process.env.CANONICAL_EXTRACTOR_URL;
+    const previousSecret = process.env.TENANT_TEST_EXTRACTOR_KEY;
+    process.env.CANONICAL_EXTRACTOR_URL = "http://global-extractor.local";
+    process.env.TENANT_TEST_EXTRACTOR_KEY = "tenant-secret-token";
+    const fetchSpy = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        candidates: [
+          {
+            subject: "Venus",
+            predicate: "is_a",
+            object: "planet",
+            confidence: 0.91,
+            rationale: "tenant extractor",
+            sourceSpan: "Venus is a planet.",
+          },
+        ],
+      }),
+    }) as Response);
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      const { post, newProblem, pool } = await ctx();
+      await pool.query(`DELETE FROM "tenant_model_configs" WHERE tenant_id = $1 AND service = $2`, ["test-tenant_id", "canonical_extractor"]);
+      await pool.query(
+        `INSERT INTO "tenant_model_configs"
+         ("id","tenant_id","service","endpoint_url","api_key_env_var","auth_header_name","enabled","created_at","updated_at")
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [
+          randomUUID(),
+          "test-tenant_id",
+          "canonical_extractor",
+          "http://tenant-extractor.local",
+          "TENANT_TEST_EXTRACTOR_KEY",
+          "x-api-key",
+          true,
+          new Date(),
+          new Date(),
+        ],
+      );
+      const p = await newProblem();
+
+      const res = await post(`/problems/${p.id}/reasoning/extract`, { statement: "Venus is a planet." });
+      expect(res.statusCode, res.body).toBe(201);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy.mock.calls[0][0]).toBe("http://tenant-extractor.local");
+      expect(fetchSpy.mock.calls[0][1]).toMatchObject({
+        headers: expect.objectContaining({
+          "content-type": "application/json",
+          "x-api-key": "tenant-secret-token",
+        }),
+      });
+      expect(fetchSpy.mock.calls[0][0]).not.toBe("http://global-extractor.local");
+    } finally {
+      if (previousGlobalUrl === undefined) delete process.env.CANONICAL_EXTRACTOR_URL;
+      else process.env.CANONICAL_EXTRACTOR_URL = previousGlobalUrl;
+      if (previousSecret === undefined) delete process.env.TENANT_TEST_EXTRACTOR_KEY;
+      else process.env.TENANT_TEST_EXTRACTOR_KEY = previousSecret;
+    }
+  });
+
+  it("omits tenant extractor auth when the configured secret reference is not set", async () => {
+    const previousGlobalUrl = process.env.CANONICAL_EXTRACTOR_URL;
+    const previousSecret = process.env.TENANT_MISSING_EXTRACTOR_KEY;
+    process.env.CANONICAL_EXTRACTOR_URL = "http://global-extractor.local";
+    delete process.env.TENANT_MISSING_EXTRACTOR_KEY;
+    const fetchSpy = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ candidates: [] }),
+    }) as Response);
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      const { post, newProblem, pool } = await ctx();
+      await pool.query(`DELETE FROM "tenant_model_configs" WHERE tenant_id = $1 AND service = $2`, ["test-tenant_id", "canonical_extractor"]);
+      await pool.query(
+        `INSERT INTO "tenant_model_configs"
+         ("id","tenant_id","service","endpoint_url","api_key_env_var","auth_header_name","enabled","created_at","updated_at")
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [
+          randomUUID(),
+          "test-tenant_id",
+          "canonical_extractor",
+          "http://tenant-extractor-no-secret.local",
+          "TENANT_MISSING_EXTRACTOR_KEY",
+          "x-api-key",
+          true,
+          new Date(),
+          new Date(),
+        ],
+      );
+      const p = await newProblem();
+
+      const res = await post(`/problems/${p.id}/reasoning/extract`, { statement: "Venus is a planet." });
+      expect(res.statusCode, res.body).toBe(201);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy.mock.calls[0][0]).toBe("http://tenant-extractor-no-secret.local");
+      expect(fetchSpy.mock.calls[0][1]).toMatchObject({
+        headers: expect.not.objectContaining({ "x-api-key": expect.any(String) }),
+      });
+    } finally {
+      if (previousGlobalUrl === undefined) delete process.env.CANONICAL_EXTRACTOR_URL;
+      else process.env.CANONICAL_EXTRACTOR_URL = previousGlobalUrl;
+      if (previousSecret === undefined) delete process.env.TENANT_MISSING_EXTRACTOR_KEY;
+      else process.env.TENANT_MISSING_EXTRACTOR_KEY = previousSecret;
+    }
+  });
+
+  it("falls back to the global extractor hook when the tenant config is disabled", async () => {
+    const previousGlobalUrl = process.env.CANONICAL_EXTRACTOR_URL;
+    process.env.CANONICAL_EXTRACTOR_URL = "http://global-extractor.local";
+    const fetchSpy = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ candidates: [] }),
+    }) as Response);
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      const { post, newProblem, pool } = await ctx();
+      await pool.query(`DELETE FROM "tenant_model_configs" WHERE tenant_id = $1 AND service = $2`, ["test-tenant_id", "canonical_extractor"]);
+      await pool.query(
+        `INSERT INTO "tenant_model_configs"
+         ("id","tenant_id","service","endpoint_url","api_key_env_var","auth_header_name","enabled","created_at","updated_at")
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [
+          randomUUID(),
+          "test-tenant_id",
+          "canonical_extractor",
+          "http://disabled-tenant-extractor.local",
+          null,
+          "authorization",
+          false,
+          new Date(),
+          new Date(),
+        ],
+      );
+      const p = await newProblem();
+
+      const res = await post(`/problems/${p.id}/reasoning/extract`, { statement: "Venus is a planet." });
+      expect(res.statusCode, res.body).toBe(201);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy.mock.calls[0][0]).toBe("http://global-extractor.local");
+      expect(fetchSpy.mock.calls[0][0]).not.toBe("http://disabled-tenant-extractor.local");
+    } finally {
+      if (previousGlobalUrl === undefined) delete process.env.CANONICAL_EXTRACTOR_URL;
+      else process.env.CANONICAL_EXTRACTOR_URL = previousGlobalUrl;
+    }
+  });
+
   it("blocks external extractor calls when tenant monthly spend is exhausted", async () => {
     const previousUrl = process.env.CANONICAL_EXTRACTOR_URL;
     const previousLimit = process.env.TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS;
@@ -472,6 +619,71 @@ describe("Phase 2 reasoning — infer + resolve inference", () => {
   it("inference resolve handles unknown id (404)", async () => {
     const { post } = await ctx();
     expect((await post("/reasoning-inferences/none/resolve", { outcome: "rejected", reviewedByAgentId: "a1" })).statusCode).toBe(404);
+  });
+
+  it("routes external inference through the tenant model config and bearer secret reference", async () => {
+    const previousGlobalUrl = process.env.OWL_REASONER_URL;
+    const previousSecret = process.env.TENANT_TEST_REASONER_KEY;
+    process.env.OWL_REASONER_URL = "http://global-reasoner.local";
+    process.env.TENANT_TEST_REASONER_KEY = "tenant-reasoner-token";
+    const fetchSpy = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        inferences: [
+          {
+            inferenceType: "entity_subsumption",
+            subject: "Venus",
+            predicate: "subclass_of",
+            object: "Body",
+            confidence: 0.88,
+            explanation: "tenant reasoner",
+            supportingAxiomIds: ["tenant-a1"],
+          },
+        ],
+      }),
+    }) as Response);
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      const { post, newProblem, pool } = await ctx();
+      await pool.query(
+        `INSERT INTO "tenant_model_configs"
+         ("id","tenant_id","service","endpoint_url","api_key_env_var","auth_header_name","enabled","created_at","updated_at")
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [
+          randomUUID(),
+          "test-tenant_id",
+          "owl_reasoner",
+          "http://tenant-reasoner.local",
+          "TENANT_TEST_REASONER_KEY",
+          "authorization",
+          true,
+          new Date(),
+          new Date(),
+        ],
+      );
+      const p = await newProblem();
+
+      const res = await post(`/problems/${p.id}/reasoning/infer`);
+      expect(res.statusCode, res.body).toBe(201);
+      expect(res.json()).toMatchObject({
+        reasoner: "external_owl_reasoner",
+        count: 1,
+      });
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy.mock.calls[0][0]).toBe("http://tenant-reasoner.local");
+      expect(fetchSpy.mock.calls[0][1]).toMatchObject({
+        headers: expect.objectContaining({
+          "content-type": "application/json",
+          authorization: "Bearer tenant-reasoner-token",
+        }),
+      });
+      expect(fetchSpy.mock.calls[0][0]).not.toBe("http://global-reasoner.local");
+    } finally {
+      if (previousGlobalUrl === undefined) delete process.env.OWL_REASONER_URL;
+      else process.env.OWL_REASONER_URL = previousGlobalUrl;
+      if (previousSecret === undefined) delete process.env.TENANT_TEST_REASONER_KEY;
+      else process.env.TENANT_TEST_REASONER_KEY = previousSecret;
+    }
   });
 
   it("records external reasoner failures and labels explicit local fallback output", async () => {

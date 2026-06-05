@@ -37,6 +37,7 @@ import {
   propertyEquivalences,
   reasoningInferences,
   facts,
+  tenantModelConfigs,
 } from "../../generated/db/schema.js";
 import { Errors } from "../errors/factories.js";
 import { enqueueEvent } from "../../generated/outbox.js";
@@ -160,6 +161,11 @@ interface ExternalReasoningUsage {
   estimatedCostCents: number;
 }
 
+type ExternalReasoningConfig = {
+  url?: string;
+  headers?: Record<string, string>;
+};
+
 function spendPeriod(date = new Date()): string {
   return date.toISOString().slice(0, 7);
 }
@@ -187,6 +193,32 @@ function estimateOwlReasonerUsage(axiomCount: number): ExternalReasoningUsage {
 
 function usagePayload(row: { payload: unknown }): Record<string, unknown> {
   return row.payload && typeof row.payload === "object" ? row.payload as Record<string, unknown> : {};
+}
+
+function secretHeadersForTenantModelConfig(config: { apiKeyEnvVar?: string | null; authHeaderName?: string | null }): Record<string, string> {
+  if (!config.apiKeyEnvVar) return {};
+  const secret = process.env[config.apiKeyEnvVar];
+  if (!secret) return {};
+  const headerName = config.authHeaderName?.trim() || "authorization";
+  return headerName.toLowerCase() === "authorization" ? { [headerName]: `Bearer ${secret}` } : { [headerName]: secret };
+}
+
+async function resolveExternalReasoningConfig(req: FastifyRequest, service: ExternalReasoningService): Promise<ExternalReasoningConfig> {
+  const fallback = service === "canonical_extractor" ? canonicalExtractorConfig() : owlReasonerConfig();
+  const tenantId = req.tenant?.tenantId ?? req.auth?.tenantId;
+  if (!tenantId) return fallback;
+
+  const rows = await currentDb()
+    .select()
+    .from(tenantModelConfigs)
+    .where(and(eq(tenantModelConfigs.tenantId, tenantId), eq(tenantModelConfigs.service, service), eq(tenantModelConfigs.enabled, true)))
+    .limit(1);
+  const config = rows[0];
+  if (!config) return fallback;
+  return {
+    url: config.endpointUrl,
+    headers: secretHeadersForTenantModelConfig(config),
+  };
 }
 
 async function currentExternalReasoningSpendCents(tenantId: string, period = spendPeriod()): Promise<number> {
@@ -265,7 +297,8 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
   const parsed = ExtractBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
-  const externalUsage = isCanonicalExtractorEnabled(canonicalExtractorConfig())
+  const extractorConfig = await resolveExternalReasoningConfig(req, "canonical_extractor");
+  const externalUsage = isCanonicalExtractorEnabled(extractorConfig)
     ? estimateCanonicalExtractorUsage(parsed.data.statement)
     : null;
   if (externalUsage) {
@@ -274,7 +307,7 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
   const now = new Date();
   let extraction: Awaited<ReturnType<typeof extractCanonicalTriples>>;
   try {
-    extraction = await extractCanonicalTriples(parsed.data.statement, undefined, fetch, {
+    extraction = await extractCanonicalTriples(parsed.data.statement, extractorConfig, fetch, {
       allowDeterministicFallback: parsed.data.allowDeterministicFallback ?? false,
     });
   } catch (e) {
@@ -506,13 +539,14 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
   const parsed = InferBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
   const axioms = await withRequestTenant(req, async () => loadAxioms(problemId));
-  const externalUsage = isOwlReasonerEnabled(owlReasonerConfig()) ? estimateOwlReasonerUsage(axioms.length) : null;
+  const reasonerConfig = await resolveExternalReasoningConfig(req, "owl_reasoner");
+  const externalUsage = isOwlReasonerEnabled(reasonerConfig) ? estimateOwlReasonerUsage(axioms.length) : null;
   if (externalUsage) {
     await enforceExternalReasoningSpendLimit(req, externalUsage);
   }
   let reasoned: Awaited<ReturnType<typeof runOwlReasoner>>;
   try {
-    reasoned = await runOwlReasoner(axioms, undefined, fetch, {
+    reasoned = await runOwlReasoner(axioms, reasonerConfig, fetch, {
       allowLocalFallback: parsed.data.allowLocalFallback ?? false,
     });
   } catch (e) {

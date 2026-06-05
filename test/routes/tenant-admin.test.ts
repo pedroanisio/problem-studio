@@ -117,6 +117,114 @@ describe("tenant admin control plane", () => {
     expect(deniedRead.statusCode, deniedRead.body).toBe(403);
   });
 
+  it("stores tenant model endpoint config with only a secret environment reference", async () => {
+    const { app, pool, signTestJwt } = await getRouteHarness();
+    const id = suffix();
+
+    const provision = await app.inject({
+      method: "POST",
+      url: "/admin/tenants",
+      headers: auth(await opsJwt(signTestJwt)),
+      payload: { id, name: "Model configured tenant", ownerUserId: `owner-${id}` },
+    });
+    expect(provision.statusCode, provision.body).toBe(201);
+
+    const configured = await app.inject({
+      method: "PUT",
+      url: `/admin/tenants/${id}/model-configs/canonical_extractor`,
+      headers: auth(await opsJwt(signTestJwt)),
+      payload: {
+        endpointUrl: "http://tenant-extractor.local",
+        apiKeyEnvVar: "TENANT_ALPHA_EXTRACTOR_KEY",
+        authHeaderName: "x-api-key",
+      },
+    });
+    expect(configured.statusCode, configured.body).toBe(200);
+    expect(configured.json()).toMatchObject({
+      tenantId: id,
+      service: "canonical_extractor",
+      endpointUrl: "http://tenant-extractor.local",
+      authHeaderName: "x-api-key",
+      apiKeyConfigured: true,
+      enabled: true,
+    });
+    expect(configured.body).not.toContain("TENANT_ALPHA_EXTRACTOR_KEY");
+    expect(configured.body).not.toContain("apiKeyEnvVar");
+
+    const stored = await pool.query(
+      'SELECT tenant_id, service, endpoint_url, api_key_env_var, auth_header_name, enabled FROM "tenant_model_configs" WHERE tenant_id = $1',
+      [id],
+    );
+    expect(stored.rows).toEqual([
+      {
+        tenant_id: id,
+        service: "canonical_extractor",
+        endpoint_url: "http://tenant-extractor.local",
+        api_key_env_var: "TENANT_ALPHA_EXTRACTOR_KEY",
+        auth_header_name: "x-api-key",
+        enabled: true,
+      },
+    ]);
+
+    const updated = await app.inject({
+      method: "PUT",
+      url: `/admin/tenants/${id}/model-configs/canonical_extractor`,
+      headers: auth(await opsJwt(signTestJwt)),
+      payload: {
+        endpointUrl: "http://tenant-extractor-v2.local",
+        enabled: false,
+      },
+    });
+    expect(updated.statusCode, updated.body).toBe(200);
+    expect(updated.json()).toMatchObject({
+      tenantId: id,
+      service: "canonical_extractor",
+      endpointUrl: "http://tenant-extractor-v2.local",
+      authHeaderName: "authorization",
+      apiKeyConfigured: false,
+      enabled: false,
+    });
+
+    const updatedStored = await pool.query(
+      'SELECT tenant_id, service, endpoint_url, api_key_env_var, auth_header_name, enabled FROM "tenant_model_configs" WHERE tenant_id = $1',
+      [id],
+    );
+    expect(updatedStored.rows).toEqual([
+      {
+        tenant_id: id,
+        service: "canonical_extractor",
+        endpoint_url: "http://tenant-extractor-v2.local",
+        api_key_env_var: null,
+        auth_header_name: "authorization",
+        enabled: false,
+      },
+    ]);
+
+    const invalid = await app.inject({
+      method: "PUT",
+      url: `/admin/tenants/${id}/model-configs/random_provider`,
+      headers: auth(await opsJwt(signTestJwt)),
+      payload: { endpointUrl: "http://unused.local" },
+    });
+    expect(invalid.statusCode, invalid.body).toBe(422);
+
+    const malformed = await app.inject({
+      method: "PUT",
+      url: `/admin/tenants/${id}/model-configs/canonical_extractor`,
+      headers: auth(await opsJwt(signTestJwt)),
+      payload: { endpointUrl: "not-a-url", apiKeyEnvVar: "1BAD_SECRET_REF" },
+    });
+    expect(malformed.statusCode, malformed.body).toBe(422);
+
+    const missingTenant = await app.inject({
+      method: "PUT",
+      url: `/admin/tenants/${id}-missing/model-configs/canonical_extractor`,
+      headers: auth(await opsJwt(signTestJwt)),
+      payload: { endpointUrl: "http://unused.local" },
+    });
+    expect(missingTenant.statusCode, missingTenant.body).toBe(404);
+  });
+
   it("offboards tenants by deleting tenant-owned SQL rows", async () => {
     const { app, pool, signTestJwt } = await getRouteHarness();
     const id = suffix();

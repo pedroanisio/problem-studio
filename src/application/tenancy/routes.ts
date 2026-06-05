@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import * as schema from "../../generated/db/schema.js";
-import { apiKeys, eventsOutbox, memberships, tenants } from "../../generated/db/schema.js";
+import { apiKeys, eventsOutbox, memberships, tenantModelConfigs, tenants } from "../../generated/db/schema.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { Errors } from "../errors/factories.js";
@@ -21,6 +21,14 @@ const provisionTenantBody = z.object({
   plan: z.string().min(1).max(80).default("free"),
   ownerUserId: z.string().min(1).max(240).optional(),
 });
+
+const ModelServiceParam = z.enum(["canonical_extractor", "owl_reasoner"]);
+const tenantModelConfigBody = z.object({
+  endpointUrl: z.string().url().max(2_000),
+  apiKeyEnvVar: z.string().min(1).max(240).regex(/^[A-Za-z_][A-Za-z0-9_]*$/).optional(),
+  authHeaderName: z.string().min(1).max(120).regex(/^[A-Za-z0-9-]+$/).default("authorization"),
+  enabled: z.boolean().default(true),
+}).strict();
 
 function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -83,6 +91,7 @@ async function deleteTenantScopedRows(database: ReturnType<typeof currentDb>, te
 }
 
 async function cleanupInfraRows(database: ReturnType<typeof currentDb>, tenantId: string): Promise<void> {
+  await database.delete(tenantModelConfigs).where(eq(tenantModelConfigs.tenantId, tenantId));
   await database.delete(apiKeys).where(eq(apiKeys.tenantId, tenantId));
   await database.delete(memberships).where(eq(memberships.tenantId, tenantId));
 }
@@ -225,9 +234,78 @@ async function tenantUsage(req: FastifyRequest, reply: FastifyReply) {
   };
 }
 
+function serviceParam(req: FastifyRequest): "canonical_extractor" | "owl_reasoner" {
+  const service = (req.params as { service?: unknown } | undefined)?.service;
+  const parsed = ModelServiceParam.safeParse(service);
+  if (!parsed.success) {
+    throw Errors.validationFailed("tenant model service must be canonical_extractor or owl_reasoner");
+  }
+  return parsed.data;
+}
+
+function serializeTenantModelConfig(row: Record<string, unknown>): Record<string, unknown> {
+  return {
+    id: row.id,
+    tenantId: row.tenantId,
+    service: row.service,
+    endpointUrl: row.endpointUrl,
+    authHeaderName: row.authHeaderName,
+    apiKeyConfigured: typeof row.apiKeyEnvVar === "string" && row.apiKeyEnvVar.length > 0,
+    enabled: row.enabled,
+    createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
+    updatedAt: row.updatedAt instanceof Date ? row.updatedAt.toISOString() : row.updatedAt,
+  };
+}
+
+async function upsertTenantModelConfig(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const existing = await findTenant(id);
+  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  const service = serviceParam(req);
+  const parsed = tenantModelConfigBody.safeParse(req.body ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+
+  return withCurrentTransaction(async (tx) => {
+    const existingConfigs = await tx
+      .select()
+      .from(tenantModelConfigs)
+      .where(and(eq(tenantModelConfigs.tenantId, id), eq(tenantModelConfigs.service, service)))
+      .limit(1);
+
+    const now = new Date();
+    const mutableValues = {
+      endpointUrl: parsed.data.endpointUrl,
+      apiKeyEnvVar: parsed.data.apiKeyEnvVar ?? null,
+      authHeaderName: parsed.data.authHeaderName,
+      enabled: parsed.data.enabled,
+      updatedAt: now,
+    };
+    const rows = existingConfigs[0]
+      ? await tx
+        .update(tenantModelConfigs)
+        .set(mutableValues)
+        .where(eq(tenantModelConfigs.id, existingConfigs[0].id))
+        .returning()
+      : await tx
+        .insert(tenantModelConfigs)
+        .values({
+          id: randomUUID(),
+          tenantId: id,
+          service,
+          ...mutableValues,
+          createdAt: now,
+        })
+        .returning();
+
+    return serializeTenantModelConfig(rows[0] as Record<string, unknown>);
+  });
+}
+
 export function registerTenantAdminRoutes(app: FastifyInstance<any, any, any, any, any>): void {
   app.post("/admin/tenants", provisionTenant);
   app.get("/admin/tenants/:id/usage", tenantUsage);
+  app.put("/admin/tenants/:id/model-configs/:service", upsertTenantModelConfig);
   app.post("/admin/tenants/:id/suspend", suspendTenant);
   app.post("/admin/tenants/:id/offboard", offboardTenant);
 }

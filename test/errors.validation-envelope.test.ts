@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { validationErrorFromRules, validationErrorFromZod } from "../src/application/errors/validation.js";
+import {
+  jsonPointer,
+  validationErrorForField,
+  validationErrorFromRules,
+  validationErrorFromZod,
+} from "../src/application/errors/validation.js";
 
 describe("validation error envelope helpers", () => {
   it("maps Zod issues into JSON-pointer validation violations", () => {
@@ -32,6 +37,33 @@ describe("validation error envelope helpers", () => {
     expect(error.extra.violations).toEqual([
       { path: "/", rule: "domain-rule", expected: "qualityStatus VRF requires lifecyclePhase ACT" },
       { path: "/", rule: "domain-rule", expected: "confidenceLevel high is inconsistent with qualityStatus RFT" },
+    ]);
+  });
+
+  it("uses explicit fallback violations when structured validation detail is absent", () => {
+    expect(jsonPointer([])).toBe("/");
+    expect(jsonPointer(["a/b", "c~d"])).toBe("/a~1b/c~0d");
+
+    const zodFallback = validationErrorFromZod(undefined, "payload missing");
+    expect(zodFallback.errorClass).toBe("validation_failed");
+    expect(zodFallback.extra.violations).toEqual([
+      { path: "/", rule: "invalid_request", expected: "payload missing" },
+    ]);
+
+    const field = validationErrorForField({
+      message: "bad tenant id",
+      path: "/tenantId",
+      rule: "tenant-format",
+      expected: "slug",
+      value: "bad tenant",
+    });
+    expect(field.extra.violations).toEqual([
+      { path: "/tenantId", rule: "tenant-format", expected: "slug", value: "bad tenant" },
+    ]);
+
+    const rulesFallback = validationErrorFromRules("one rule", [], { path: "/body", rule: "custom-rule" });
+    expect(rulesFallback.extra.violations).toEqual([
+      { path: "/body", rule: "custom-rule", expected: "one rule" },
     ]);
   });
 });
