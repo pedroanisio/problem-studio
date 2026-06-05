@@ -14,7 +14,7 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
-import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
@@ -64,12 +64,12 @@ async function validate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
   attachTenant(req);
   authorize(req, "ValidateProblemShapes");
   if (!isEnabled()) {
-    throw new DomainError("not_implemented", "triple store is not configured (FUSEKI_URL unset)");
+    throw Errors.notImplemented("triple store is not configured (FUSEKI_URL unset)");
   }
 
   const id = (req.params as { problemId: string }).problemId;
   const turtle = await serializeProblem(id);
-  if (turtle == null) throw new DomainError("not_found", "problem not found");
+  if (turtle == null) throw Errors.notFound("problem not found");
   await loadProblemGraph(id, turtle); // validate current state
 
   const graph = problemGraphIri(id);

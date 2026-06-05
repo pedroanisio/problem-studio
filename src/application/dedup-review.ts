@@ -22,7 +22,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 import { db } from "../generated/db.js";
-import { DomainError } from "../generated/errors.js";
+import { Errors } from "./errors/factories.js";
 import { authenticate } from "../generated/middleware/auth.js";
 import { rateLimit } from "../generated/middleware/rateLimit.js";
 import { attachTenant } from "../generated/middleware/tenant.js";
@@ -90,35 +90,34 @@ async function resolve(req: FastifyRequest, reply: FastifyReply): Promise<unknow
 
   const id = (req.params as { id: string }).id;
   const parsed = ResolveBody.safeParse(req.body ?? {});
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
+  if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
   const { outcome, reviewedByAgentId, note } = parsed.data;
 
   const updated = await db.transaction(async (tx) => {
     const found = await ANY(tx.select().from(deduplicationResults))
       .where(eq(deduplicationResults.id, id))
       .limit(1);
-    if (!found.length) throw new DomainError("not_found", "dedup review not found");
+    if (!found.length) throw Errors.notFound("dedup review not found");
     const dr = found[0] as Record<string, unknown>;
 
     if (dr.reviewOutcome != null) {
-      throw new DomainError("invalid_state_transition", `dedup review ${id} is already resolved (${dr.reviewOutcome})`);
+      throw Errors.invalidStateTransition(`dedup review ${id} is already resolved (${dr.reviewOutcome})`, ["merged", "kept_distinct"]);
     }
     if (dr.humanReviewRequired !== true) {
-      throw new DomainError("validation_failed", `dedup review ${id} was not flagged for human review`);
+      throw Errors.validationFailed(`dedup review ${id} was not flagged for human review`);
     }
 
     if (outcome === "merged") {
       if (dr.sourceTable !== "claims") {
-        throw new DomainError(
-          "validation_failed",
+        throw Errors.validationFailed(
           `merge resolution is supported for claims only; ${String(dr.sourceTable)} rows have no supersession — resolve as kept_distinct`,
         );
       }
       if (dr.targetId == null) {
-        throw new DomainError("validation_failed", "cannot merge: this verdict has no target to supersede into");
+        throw Errors.validationFailed("cannot merge: this verdict has no target to supersede into");
       }
       const src = await ANY(tx.select().from(claims)).where(eq(claims.id, dr.sourceId as string)).limit(1);
-      if (!src.length) throw new DomainError("not_found", "source claim no longer exists");
+      if (!src.length) throw Errors.notFound("source claim no longer exists");
       const previousState = (src[0] as Record<string, unknown>).lifecycleStatus ?? null;
 
       // Supersede the source by the target, audited (§6.2 semantics). Idempotent

@@ -6,7 +6,7 @@ import { attachTenant } from "../../middleware/tenant.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
 import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, principalScope } from "../../middleware/idempotency.js";
 import { RUNTIME_CONFIG } from "../../config.js";
-import { DomainError } from "../../errors.js";
+import { Errors } from "../../../application/errors/factories.js";
 import { enqueueEvent } from "../../outbox.js";
 import { randomUUID } from "node:crypto";
 import { insertQuestion } from "../../repos/index.js";
@@ -41,7 +41,7 @@ export async function handleAskQuestion(req: FastifyRequest, reply: FastifyReply
   // Path params take precedence: path overrides body for any shared key.
   const __mergedInput = { ...__bodyParams, ...__pathParams };
   const parsed = AskQuestionCommandSchema.safeParse(__mergedInput);
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error?.message ?? "invalid request");
+  if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
   authorize(req, "AskQuestion");
   const cmd = parsed.data;
 
@@ -66,7 +66,7 @@ export async function handleAskQuestion(req: FastifyRequest, reply: FastifyReply
   // is intentionally permissive.
   const __response = AskQuestionResponseSchema.safeParse(responsePayload);
   if (!__response.success) {
-    throw new DomainError("internal_error", "AskQuestion: handler return shape does not match declared successKind='entity': " + (__response.error?.message ?? "shape mismatch"));
+    throw Errors.internalError("AskQuestion: handler return shape does not match declared successKind='entity': " + (__response.error?.message ?? "shape mismatch"));
   }
   reply.code(201);
   if (idem) await rememberOutcome(req.tenant!.tenantId, idemScope, idem, RUNTIME_CONFIG.idempotencyTtlS, responsePayload, 201, bodyHash);

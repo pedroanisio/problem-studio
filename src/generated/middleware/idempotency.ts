@@ -5,7 +5,8 @@ import type { FastifyRequest } from "fastify";
 import { eq, and, gt } from "drizzle-orm";
 import { db } from "../db.js";
 import { idempotencyKeys } from "../db/schema.js";
-import { DomainError, type ErrorClass } from "../errors.js";
+import type { ErrorClass } from "../errors.js";
+import { Errors } from "../../application/errors/factories.js";
 
 export function readKey(req: FastifyRequest): string | undefined {
   const v = req.headers["idempotency-key"];
@@ -83,6 +84,9 @@ export async function previousOutcome(tenantId: string, principalScope: string, 
  */
 export function failOnConflict(seen: { bodyHash: string }, currentBodyHash: string, dedupClass: ErrorClass) {
   if (seen.bodyHash !== currentBodyHash) {
-    throw new DomainError(dedupClass, "idempotency key reused with a different request body");
+    if (dedupClass === "idempotency_conflict") {
+      throw Errors.idempotencyConflict("idempotency key reused with a different request body");
+    }
+    throw Errors.internalError("unsupported idempotency conflict class: " + dedupClass);
   }
 }

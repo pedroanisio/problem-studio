@@ -116,7 +116,7 @@ describe("unified fixture loader plan", () => {
 
     expect(stdout).toContain("== statusCorrections -> /status-corrections  (8 row(s))");
     expect(stdout).toContain("== directionFrontier -> /directions  (13 row(s))");
-    expect(stdout).toContain("== proposedDirectionFrontier -> /directions  (9 row(s))");
+    expect(stdout).toContain("== proposedDirectionFrontier -> /directions  (15 row(s))");
     expect(stdout).toContain("== resumption -> /resumptions  (1 row(s))");
     expect(stdout).toContain("== attackPlan -> /attack-plans  (1 row(s))");
     expect(stdout).toContain("== reviewPatch -> /review-patches  (1 row(s))");

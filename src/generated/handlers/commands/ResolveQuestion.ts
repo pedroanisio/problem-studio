@@ -6,9 +6,9 @@ import { attachTenant } from "../../middleware/tenant.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
 import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, principalScope } from "../../middleware/idempotency.js";
 import { RUNTIME_CONFIG } from "../../config.js";
-import { DomainError } from "../../errors.js";
 import { getQuestionById, updateQuestion, serializeRow } from "../../repos/index.js";
 import { enqueueEvent } from "../../outbox.js";
+import { Errors } from "../../../application/errors/factories.js";
 
 export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -41,15 +41,12 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
     typeof __bodyParams["id"] === "string" &&
     __pathParams["id"] !== __bodyParams["id"]
   ) {
-    throw new DomainError(
-      "validation_failed",
-      "id in path does not match id in body",
-    );
+    throw Errors.validationFailed("id in path does not match id in body");
   }
   // Path params take precedence: path overrides body for any shared key.
   const __mergedInput = { ...__bodyParams, ...__pathParams };
   const parsed = ResolveQuestionCommandSchema.safeParse(__mergedInput);
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error?.message ?? "invalid request");
+  if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
   authorize(req, "ResolveQuestion");
   const cmd = parsed.data;
 
@@ -57,14 +54,14 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
   // Spec effect: modify Question -> status "resolved" (op: modify).
   const questionId = (cmd as Record<string, unknown>)["questionId"] as string;
   const question = await getQuestionById(questionId);
-  if (!question) throw new DomainError("not_found", "Question '" + questionId + "' not found");
+  if (!question) throw Errors.notFound("Question '" + questionId + "' not found");
 
   // Optional optimistic concurrency: an If-Match header pins the expected version.
   const __ifMatch = req.headers["if-match"];
   if (typeof __ifMatch === "string" && __ifMatch.length > 0) {
     const expected = Number(__ifMatch.replace(/^W\//, "").replace(/"/g, "").trim());
     if (Number.isInteger(expected) && expected !== question.version) {
-      throw new DomainError("version_conflict", "If-Match version " + expected + " does not match current version " + question.version);
+      throw Errors.versionConflict("If-Match version " + expected + " does not match current version " + question.version);
     }
   }
 
@@ -73,7 +70,7 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
     updatedAt: new Date(),
     version: question.version + 1,
   });
-  if (!updated) throw new DomainError("version_conflict", "question '" + questionId + "' was modified concurrently");
+  if (!updated) throw Errors.versionConflict("question '" + questionId + "' was modified concurrently");
   const responsePayload = serializeRow(updated as unknown as Record<string, unknown>);
 
   // G11: validate the response shape against the declared successKind so a
@@ -82,7 +79,7 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
   // is intentionally permissive.
   const __response = ResolveQuestionResponseSchema.safeParse(responsePayload);
   if (!__response.success) {
-    throw new DomainError("internal_error", "ResolveQuestion: handler return shape does not match declared successKind='entity': " + (__response.error?.message ?? "shape mismatch"));
+    throw Errors.internalError("ResolveQuestion: handler return shape does not match declared successKind='entity': " + (__response.error?.message ?? "shape mismatch"));
   }
   reply.code(200);
   if (idem) await rememberOutcome(req.tenant!.tenantId, idemScope, idem, RUNTIME_CONFIG.idempotencyTtlS, responsePayload, 200, bodyHash);

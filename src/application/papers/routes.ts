@@ -7,7 +7,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { openapi } from "../../generated/openapi.js";
-import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
@@ -81,7 +81,7 @@ export function registerPaperRoutes(app: FastifyInstance<any, any, any, any, any
     await readPreamble(req, reply, "ExportProblemPaper");
     const id = (req.params as { id: string }).id;
     const bundle = await loadProblemBundle(id);
-    if (!bundle) throw new DomainError("not_found", "Problem not found");
+    if (!bundle) throw Errors.notFound("Problem not found");
     const { doc, dropped } = composeAcademicPaper(bundle);
     reply.code(200);
     return { paper: doc, dropped };
@@ -92,9 +92,9 @@ export function registerPaperRoutes(app: FastifyInstance<any, any, any, any, any
     const id = (req.params as { id: string }).id;
     const body = (req.body ?? {}) as { paper?: unknown };
     if (!body.paper || typeof body.paper !== "object") {
-      throw new DomainError("validation_failed", "body must be an academic-paper document with a `paper` object");
+      throw Errors.validationFailed("body must be an academic-paper document with a `paper` object");
     }
-    if (!(await loadProblemBundle(id))) throw new DomainError("not_found", "Problem not found");
+    if (!(await loadProblemBundle(id))) throw Errors.notFound("Problem not found");
     const { bundle, skipped } = ingestAcademicPaper(body as any);
     const imported = await importBundle(id, bundle);
     reply.code(201);

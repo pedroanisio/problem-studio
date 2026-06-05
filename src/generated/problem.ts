@@ -1,6 +1,7 @@
 // problem+json (RFC 9457) error envelope
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { defaultRemediation, DomainError, ERROR_REGISTRY, ERROR_TAXONOMY, type ErrorEnvelope } from "./errors.js";
+import { Errors } from "../application/errors/factories.js";
 
 export function sendProblem(
   reply: FastifyReply,
@@ -53,9 +54,9 @@ export function handleError(req: FastifyRequest, reply: FastifyReply, err: unkno
     }
   }
   if (err instanceof Error) {
-    return handleError(req, reply, new DomainError("internal_error", err.message));
+    return handleError(req, reply, Errors.internalError(err.message));
   }
-  return handleError(req, reply, new DomainError("internal_error", String(err)));
+  return handleError(req, reply, Errors.internalError(String(err)));
 }
 
 export { ERROR_TAXONOMY };

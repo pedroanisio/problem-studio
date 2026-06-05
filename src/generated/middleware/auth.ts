@@ -3,7 +3,7 @@
 import type { FastifyRequest } from "fastify";
 import { jwtVerify, createRemoteJWKSet } from "jose";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { DomainError } from "../errors.js";
+import { Errors } from "../../application/errors/factories.js";
 
 // scheme: bearerAuth (http_bearer)
 
@@ -161,7 +161,7 @@ export async function authenticate(req: FastifyRequest, allowed: string[]) {
     }
   }
   if (verified.length === 0) {
-    throw new DomainError("unauthorized", "no acceptable credentials presented");
+    throw Errors.unauthorized("no acceptable credentials presented");
   }
   req.auth = { scheme: primary, schemes: verified, subject, id, tenantId, role, roles, scopes };
 }

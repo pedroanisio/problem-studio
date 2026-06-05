@@ -8,7 +8,7 @@
 // direct unit testing). Predicate semantics are unchanged.
 
 import type { FastifyRequest } from "fastify";
-import { DomainError } from "../errors.js";
+import { Errors } from "../../application/errors/factories.js";
 
 export type AuthCombinator = "one_of" | "all_of";
 export interface AuthPolicy { schemes: string[]; combinator: AuthCombinator }
@@ -171,18 +171,18 @@ export const ROLE_PREDICATES: Record<string, (ctx: Record<string, unknown>, oldC
 export function authorize(req: FastifyRequest, op: string) {
   const pol = POLICIES[op];
   if (!pol) return; // operation not gated
-  if (!req.auth) throw new DomainError("unauthorized", "no auth context");
+  if (!req.auth) throw Errors.unauthorized("no auth context");
   const presented = new Set<string>(Array.isArray(req.auth.schemes) ? req.auth.schemes : [req.auth.scheme]);
   if (pol.combinator === "all_of") {
     const missing = pol.schemes.filter((s) => !presented.has(s));
     if (missing.length > 0) {
-      throw new DomainError("forbidden", "all_of requires schemes [" + pol.schemes.join(", ") + "]; missing: [" + missing.join(", ") + "]");
+      throw Errors.forbidden("all_of requires schemes [" + pol.schemes.join(", ") + "]; missing: [" + missing.join(", ") + "]");
     }
   } else {
     // one_of: at least one declared scheme must be present.
     const intersect = pol.schemes.some((s) => presented.has(s));
     if (!intersect) {
-      throw new DomainError("forbidden", "one_of requires any of [" + pol.schemes.join(", ") + "]; presented: [" + Array.from(presented).join(", ") + "]");
+      throw Errors.forbidden("one_of requires any of [" + pol.schemes.join(", ") + "]; presented: [" + Array.from(presented).join(", ") + "]");
     }
   }
   // Gate 2: role/scope predicate.
@@ -216,7 +216,7 @@ export function authorize(req: FastifyRequest, op: string) {
       ...(typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {}),
     };
     if (!predicate({ subject: caller, principal: caller, resource })) {
-      throw new DomainError("forbidden", "authorization policy denied: subject does not satisfy the predicate for '" + op + "'");
+      throw Errors.forbidden("authorization policy denied: subject does not satisfy the predicate for '" + op + "'");
     }
   }
 }

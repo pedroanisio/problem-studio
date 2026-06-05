@@ -32,7 +32,7 @@ import {
   reasoningInferences,
   facts,
 } from "../../generated/db/schema.js";
-import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
@@ -165,7 +165,7 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
   await writePreamble(req, reply, "ExtractCanonicalTriples");
   const problemId = (req.params as { problemId: string }).problemId;
   const parsed = ExtractBody.safeParse(req.body ?? {});
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
+  if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
   const now = new Date();
   let extraction: Awaited<ReturnType<typeof extractCanonicalTriples>>;
@@ -180,7 +180,7 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
         message: e.message,
         fallbackUsed: e.fallbackUsed,
       });
-      throw new DomainError("external_service_failed", e.message);
+      throw Errors.externalServiceFailed(e.message);
     }
     throw e;
   }
@@ -225,16 +225,16 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
   await writePreamble(req, reply, "ResolveCanonicalTripleCandidate");
   const id = (req.params as { id: string }).id;
   const parsed = ResolveBody.safeParse(req.body ?? {});
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
+  if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
   const updated = await db.transaction(async (tx) => {
     const found = await ANY(tx.select().from(canonicalTripleCandidates))
       .where(eq(canonicalTripleCandidates.id, id))
       .limit(1);
-    if (!found.length) throw new DomainError("not_found", "canonical triple candidate not found");
+    if (!found.length) throw Errors.notFound("canonical triple candidate not found");
     const row = found[0] as Record<string, unknown>;
     if (row.status !== "pending") {
-      throw new DomainError("invalid_state_transition", `canonical triple candidate ${id} is already ${String(row.status)}`);
+      throw Errors.invalidStateTransition(`canonical triple candidate ${id} is already ${String(row.status)}`, ["accepted", "rejected"]);
     }
 
     let appliedAt: Date | null = null;
@@ -245,13 +245,13 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
           .limit(1);
         if (!sourceRows.length) {
           recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
-          throw new DomainError("not_found", "source claim not found");
+          throw Errors.notFound("source claim not found");
         }
         const source = sourceRows[0] as Record<string, unknown>;
         const expectedVersion = Number(row.version);
         if (Number(source.version) !== expectedVersion) {
           recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
-          throw new DomainError("version_conflict", "source claim changed since candidate extraction");
+          throw Errors.versionConflict("source claim changed since candidate extraction");
         }
         const r = await ANY(tx.update(claims))
           .set({
@@ -265,7 +265,7 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
           .returning();
         if (!r.length) {
           recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
-          throw new DomainError("version_conflict", "source claim changed during candidate materialization");
+          throw Errors.versionConflict("source claim changed during candidate materialization");
         }
         await ANY(tx.insert(claimAuditLog)).values({
           id: randomUUID(),
@@ -296,12 +296,12 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
           .limit(1);
         if (!sourceRows.length) {
           recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
-          throw new DomainError("not_found", "source fact not found");
+          throw Errors.notFound("source fact not found");
         }
         const expectedVersion = Number(row.version);
         if (Number((sourceRows[0] as Record<string, unknown>).version) !== expectedVersion) {
           recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
-          throw new DomainError("version_conflict", "source fact changed since candidate extraction");
+          throw Errors.versionConflict("source fact changed since candidate extraction");
         }
         const r = await ANY(tx.update(facts))
           .set({
@@ -315,7 +315,7 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
           .returning();
         if (!r.length) {
           recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
-          throw new DomainError("version_conflict", "source fact changed during candidate materialization");
+          throw Errors.versionConflict("source fact changed during candidate materialization");
         }
         appliedAt = new Date();
       }
@@ -386,7 +386,7 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
   await writePreamble(req, reply, "RunReasoningInference");
   const problemId = (req.params as { problemId: string }).problemId;
   const parsed = InferBody.safeParse(req.body ?? {});
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
+  if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
   const axioms = await loadAxioms(problemId);
   let reasoned: Awaited<ReturnType<typeof runOwlReasoner>>;
   try {
@@ -400,7 +400,7 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
         message: e.message,
         fallbackUsed: e.fallbackUsed,
       });
-      throw new DomainError("external_service_failed", e.message);
+      throw Errors.externalServiceFailed(e.message);
     }
     throw e;
   }
@@ -451,16 +451,16 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
   await writePreamble(req, reply, "ResolveReasoningInference");
   const id = (req.params as { id: string }).id;
   const parsed = ResolveBody.safeParse(req.body ?? {});
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
+  if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
   const updated = await db.transaction(async (tx) => {
     const found = await ANY(tx.select().from(reasoningInferences))
       .where(eq(reasoningInferences.id, id))
       .limit(1);
-    if (!found.length) throw new DomainError("not_found", "reasoning inference not found");
+    if (!found.length) throw Errors.notFound("reasoning inference not found");
     const row = found[0] as Record<string, unknown>;
     if (row.status !== "pending") {
-      throw new DomainError("invalid_state_transition", `reasoning inference ${id} is already ${String(row.status)}`);
+      throw Errors.invalidStateTransition(`reasoning inference ${id} is already ${String(row.status)}`, ["accepted", "rejected"]);
     }
 
     let propagatedToTable: string | null = null;

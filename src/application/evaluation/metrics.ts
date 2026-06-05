@@ -10,7 +10,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../generated/db.js";
-import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
@@ -30,7 +30,7 @@ async function getMetrics(req: FastifyRequest, reply: FastifyReply): Promise<unk
 
   const problemId = (req.params as { problemId: string }).problemId;
   const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!prob.length) throw new DomainError("not_found", "problem not found");
+  if (!prob.length) throw Errors.notFound("problem not found");
 
   const [claimRows, factRows, evidenceRows, limitationRows] = await Promise.all([
     ANY(db.select({ id: claims.id, kind: claims.kind }).from(claims)).where(eq(claims.problemId, problemId)),

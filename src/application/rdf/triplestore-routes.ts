@@ -14,7 +14,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
@@ -44,7 +44,7 @@ function registerPolicy(op: string, roles: string[]): void {
 /** Triple store unavailable → 503 (not_implemented in this error vocabulary). */
 function requireEnabled(): void {
   if (!isEnabled()) {
-    throw new DomainError("not_implemented", "triple store is not configured (FUSEKI_URL unset)");
+    throw Errors.notImplemented("triple store is not configured (FUSEKI_URL unset)");
   }
 }
 
@@ -59,7 +59,7 @@ async function syncProblem(req: FastifyRequest, reply: FastifyReply): Promise<un
 
   const id = (req.params as { problemId: string }).problemId;
   const turtle = await serializeProblem(id);
-  if (turtle == null) throw new DomainError("not_found", "problem not found");
+  if (turtle == null) throw Errors.notFound("problem not found");
   await loadProblemGraph(id, turtle);
   reply.code(200);
   return { synced: true, graph: problemGraphIri(id), bytes: Buffer.byteLength(turtle, "utf8") };
@@ -72,7 +72,7 @@ async function runSparql(req: FastifyRequest, reply: FastifyReply): Promise<unkn
   authorize(req, "RunSparql");
 
   const parsed = SparqlBody.safeParse(req.body ?? {});
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
+  if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
   requireEnabled();
   const results = await sparqlQuery(parsed.data.query);
   reply.code(200);

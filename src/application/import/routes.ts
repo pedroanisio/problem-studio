@@ -21,7 +21,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 import { db } from "../../generated/db.js";
-import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
@@ -54,11 +54,11 @@ export async function resolveFeed(
 ): Promise<string> {
   if (body.rawFeed) return body.rawFeed;
   if (body.source === "arxiv") {
-    if (!body.query) throw new DomainError("validation_failed", "arxiv import needs `query` or `rawFeed`");
+    if (!body.query) throw Errors.validationFailed("arxiv import needs `query` or `rawFeed`");
     return fetchArxiv(body.query, body.maxResults ?? 10, undefined, doFetch);
   }
   if (!body.ids || body.ids.length === 0) {
-    throw new DomainError("validation_failed", "pubmed import needs `ids` or `rawFeed`");
+    throw Errors.validationFailed("pubmed import needs `ids` or `rawFeed`");
   }
   return fetchPubmed(body.ids, undefined, doFetch);
 }
@@ -71,10 +71,10 @@ async function importWorks(req: FastifyRequest, reply: FastifyReply): Promise<un
 
   const problemId = (req.params as { problemId: string }).problemId;
   const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!prob.length) throw new DomainError("not_found", "problem not found");
+  if (!prob.length) throw Errors.notFound("problem not found");
 
   const parsed = ImportBody.safeParse(req.body ?? {});
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
+  if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
   const feed = await resolveFeed(parsed.data);
   const records: WorkImport[] = parsed.data.source === "arxiv" ? parseArxivAtom(feed) : parsePubmedSummary(feed);

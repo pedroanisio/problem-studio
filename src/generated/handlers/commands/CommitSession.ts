@@ -6,7 +6,6 @@ import { attachTenant } from "../../middleware/tenant.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
 import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, principalScope } from "../../middleware/idempotency.js";
 import { RUNTIME_CONFIG } from "../../config.js";
-import { DomainError } from "../../errors.js";
 import { enqueueEvent } from "../../outbox.js";
 import { randomUUID } from "node:crypto";
 import { getStudioById, insertSession } from "../../repos/index.js";
@@ -43,15 +42,12 @@ export async function handleCommitSession(req: FastifyRequest, reply: FastifyRep
     typeof __bodyParams["id"] === "string" &&
     __pathParams["id"] !== __bodyParams["id"]
   ) {
-    throw new DomainError(
-      "validation_failed",
-      "id in path does not match id in body",
-    );
+    throw Errors.validationFailed("id in path does not match id in body");
   }
   // Path params take precedence: path overrides body for any shared key.
   const __mergedInput = { ...__bodyParams, ...__pathParams };
   const parsed = CommitSessionCommandSchema.safeParse(__mergedInput);
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error?.message ?? "invalid request");
+  if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
   authorize(req, "CommitSession");
   const cmd = parsed.data;
 
@@ -80,7 +76,7 @@ export async function handleCommitSession(req: FastifyRequest, reply: FastifyRep
   // is intentionally permissive.
   const __response = CommitSessionResponseSchema.safeParse(responsePayload);
   if (!__response.success) {
-    throw new DomainError("internal_error", "CommitSession: handler return shape does not match declared successKind='id_only': " + (__response.error?.message ?? "shape mismatch"));
+    throw Errors.internalError("CommitSession: handler return shape does not match declared successKind='id_only': " + (__response.error?.message ?? "shape mismatch"));
   }
   reply.code(201);
   if (idem) await rememberOutcome(req.tenant!.tenantId, idemScope, idem, RUNTIME_CONFIG.idempotencyTtlS, responsePayload, 201, bodyHash);

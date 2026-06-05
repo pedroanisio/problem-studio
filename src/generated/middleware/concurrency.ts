@@ -1,6 +1,6 @@
 // Optimistic concurrency: row_version + If-Match.
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { DomainError } from "../errors.js";
+import { Errors } from "../../application/errors/factories.js";
 
 /**
  * CR14 (rc3 B-5): readIfMatch returns:
@@ -19,8 +19,7 @@ export function readIfMatch(req: FastifyRequest): number | undefined {
   if (typeof raw !== "string" || raw.length === 0) return undefined;
   const m = /^(?:W\/)?"?(\d+)"?$/.exec(raw);
   if (!m) {
-    throw new DomainError(
-      "precondition_failed",
+    throw Errors.preconditionFailed(
       "If-Match header is malformed: \"" + raw + "\". Expected a strong or weak integer ETag (e.g. \"5\" or W/\"5\") matching the resource's row_version.",
     );
   }
@@ -36,6 +35,6 @@ export function ensureMatch(provided: number | undefined, rowVersion: number) {
     // CR4: use the spec-declared `version_conflict` class (409) — the
     // previous `conflict` class was not in ERROR_TAXONOMY so DomainError
     // fell back to 500 on every header-OCC mismatch.
-    throw new DomainError("version_conflict", "row_version mismatch (If-Match: " + provided + ", actual: " + rowVersion + ")");
+    throw Errors.versionConflict("row_version mismatch (If-Match: " + provided + ", actual: " + rowVersion + ")");
   }
 }

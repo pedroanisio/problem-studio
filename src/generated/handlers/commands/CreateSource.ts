@@ -9,7 +9,7 @@ import { attachTenant } from "../../middleware/tenant.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
 import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, principalScope } from "../../middleware/idempotency.js";
 import { RUNTIME_CONFIG } from "../../config.js";
-import { DomainError } from "../../errors.js";
+import { Errors } from "../../../application/errors/factories.js";
 import { randomUUID } from "node:crypto";
 import { insertSource, serializeRow } from "../../repos/index.js";
 
@@ -33,7 +33,7 @@ export async function handleCreateSource(req: FastifyRequest, reply: FastifyRepl
   const __bodyParams = (req.body as Record<string, unknown> | undefined) ?? {};
   const __mergedInput = { ...__bodyParams, ...__pathParams };
   const parsed = CreateSourceCommandSchema.safeParse(__mergedInput);
-  if (!parsed.success) throw new DomainError("validation_failed", parsed.error?.message ?? "invalid request");
+  if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
   authorize(req, "CreateSource");
   const cmd = parsed.data;
 
@@ -43,7 +43,7 @@ export async function handleCreateSource(req: FastifyRequest, reply: FastifyRepl
   const responsePayload = serializeRow(result as unknown as Record<string, unknown>);
   const __response = CreateSourceResponseSchema.safeParse(responsePayload);
   if (!__response.success) {
-    throw new DomainError("internal_error", "CreateSource: handler return shape does not match Source: " + (__response.error?.message ?? "shape mismatch"));
+    throw Errors.internalError("CreateSource: handler return shape does not match Source: " + (__response.error?.message ?? "shape mismatch"));
   }
   reply.code(201);
   if (idem) await rememberOutcome(req.tenant!.tenantId, idemScope, idem, RUNTIME_CONFIG.idempotencyTtlS, responsePayload, 201, bodyHash);

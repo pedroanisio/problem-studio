@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "../generated/db.js";
 import { constructions, obstructions, problems, trials } from "../generated/db/schema.js";
-import { DomainError } from "../generated/errors.js";
+import { Errors } from "./errors/factories.js";
 import { authenticate } from "../generated/middleware/auth.js";
 import { rateLimit } from "../generated/middleware/rateLimit.js";
 import { attachTenant } from "../generated/middleware/tenant.js";
@@ -33,7 +33,7 @@ async function getFrontier(req: FastifyRequest, reply: FastifyReply): Promise<un
 
   const problemId = (req.params as { id: string }).id;
   const found = await ANY(db.select({ id: problems.id }).from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!found.length) throw new DomainError("not_found", "Problem not found");
+  if (!found.length) throw Errors.notFound("Problem not found");
 
   const constructionRows = await ANY(
     db.select({ id: constructions.id, name: constructions.name }).from(constructions),

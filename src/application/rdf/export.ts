@@ -16,7 +16,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../generated/db.js";
-import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
@@ -226,7 +226,7 @@ async function exportProblem(req: FastifyRequest, reply: FastifyReply): Promise<
 
   const id = (req.params as { problemId: string }).problemId;
   const bundle = await buildBundle(id);
-  if (!bundle) throw new DomainError("not_found", "problem not found");
+  if (!bundle) throw Errors.notFound("problem not found");
   reply.code(200).header("Content-Type", "text/turtle; charset=utf-8");
   return toTurtle(bundle);
 }

@@ -1,6 +1,6 @@
 // rate limit middleware (production profile, G5).
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { DomainError } from "../errors.js";
+import { Errors } from "../../application/errors/factories.js";
 import { RUNTIME_CONFIG } from "../config.js";
 
 interface Bucket { tokens: number; lastRefillMs: number }
@@ -68,6 +68,6 @@ export function rateLimit(req: FastifyRequest, reply: FastifyReply): void {
   const result = consumeToken(bucketKey(req), rps, Date.now());
   if (!result.allowed) {
     reply.header("Retry-After", String(result.retryAfterS));
-    throw new DomainError("rate_limited", "rate limit exceeded for principal");
+    throw Errors.rateLimited("rate limit exceeded for principal", result.retryAfterS);
   }
 }

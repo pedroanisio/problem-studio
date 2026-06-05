@@ -13,7 +13,7 @@ import { eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../generated/db.js";
-import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
@@ -33,7 +33,7 @@ async function getGenerativeness(req: FastifyRequest, reply: FastifyReply): Prom
 
   const problemId = (req.params as { problemId: string }).problemId;
   const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!prob.length) throw new DomainError("not_found", "problem not found");
+  if (!prob.length) throw Errors.notFound("problem not found");
 
   const [claimRows, relRows, findingRows, citationRows] = await Promise.all([
     ANY(db.select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus }).from(claims)).where(eq(claims.problemId, problemId)),
