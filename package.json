@@ -9,6 +9,7 @@
     "start": "node -e \"import('node:fs').then(fs=>{const p='dist/generated/server.js';if(!fs.existsSync(p)){console.error('[specforge] Missing '+p+'. Run \\'npm run build\\' before \\'npm start\\', or use \\'npm run dev\\' for local development.');process.exit(1)}})\" && node dist/generated/server.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:postgres-rls": "REAL_POSTGRES_DATABASE_URL=${REAL_POSTGRES_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/problem_studio} vitest run test/integration/tenant-rls.postgres.test.ts",
     "test:phase2-services": "vitest run test/external-services/canonical-extractor-service.test.ts test/external-services/provider-adapters.test.ts test/external-services/owl-reasoner-service.test.ts test/external-services/provider-fixtures.test.ts",
     "check:nlp-architecture": "node scripts/check-nlp-architecture.mjs",
     "db:generate": "drizzle-kit generate",

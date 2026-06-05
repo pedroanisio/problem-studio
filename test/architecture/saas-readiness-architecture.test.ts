@@ -143,4 +143,16 @@ describe("SaaS readiness architecture", () => {
     expect(config).toContain("TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS");
     expect(tenancyRoutes).toContain("externalReasoningCostCents");
   });
+
+  it("keeps QAS-1 tenant isolation proof on a real Postgres gate", () => {
+    const packageJson = readFileSync("package.json", "utf8");
+    const testSource = readFileSync("test/integration/tenant-rls.postgres.test.ts", "utf8");
+
+    expect(packageJson).toContain("test:postgres-rls");
+    expect(packageJson).toContain("REAL_POSTGRES_DATABASE_URL");
+    expect(testSource).toContain("relforcerowsecurity");
+    expect(testSource).toContain("SET LOCAL ROLE problem_studio_app");
+    expect(testSource).toContain("withTenant");
+    expect(testSource).toContain("app.tenant_id");
+  });
 });
