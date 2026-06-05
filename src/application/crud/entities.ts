@@ -45,6 +45,7 @@ import {
   factTruthValue,
   findingOutcome,
   findings,
+  limitations,
   compositionPattern,
   formalModels,
   formalModelStatus,
@@ -949,6 +950,19 @@ export const ENTITIES: EntityDef[] = [
       reviewedByAgentId: optText,
       reviewedAt: tsOpt,
       reviewNote: optText,
+    }),
+  },
+  {
+    // FRAME Phase 3 (Evaluate) — documented limitation of a hypothesis/problem.
+    name: "Limitation",
+    resource: "limitations",
+    table: limitations,
+    ...schemas({
+      problemId: reqText,
+      hypothesisId: optText,
+      statement: longText.min(1),
+      scope: optText,
+      createdByAgentId: reqText,
     }),
   },
 ];

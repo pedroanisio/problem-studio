@@ -848,6 +848,32 @@ export const findings = pgTable(
   }),
 );
 
+// FRAME Phase 3 (Evaluate) — documented limitations of a hypothesis or problem
+// (product-definition §2.5). An honest record of what was NOT solved / remains
+// open, surfaced by the "Next Researcher" brief. hypothesisId is nullable: a
+// limitation may be hypothesis-specific or problem-level.
+export const limitations = pgTable(
+  "limitations",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    hypothesisId: text("hypothesis_id").references(() => claims.id, { onDelete: "set null" }),
+    statement: text("statement").notNull(),
+    scope: text("scope"),
+    createdByAgentId: text("created_by_agent_id")
+      .notNull()
+      .references(() => agents.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("limitations_problem_idx").on(t.problemId),
+    byHypothesis: index("limitations_hypothesis_idx").on(t.hypothesisId),
+  }),
+);
+
 /** frame_core PART 10 — verified truths (RESHAPED, reinstated columns). */
 export const facts = pgTable(
   "facts",

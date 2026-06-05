@@ -64,6 +64,13 @@
       "when": 1780623864204,
       "tag": "0008_frame_adoption_dm6",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1780627434075,
+      "tag": "0009_lovely_hitman",
+      "breakpoints": true
     }
   ]
 }
