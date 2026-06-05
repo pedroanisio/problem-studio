@@ -399,6 +399,7 @@ export const apiKeys = pgTable(
 /** frame_core PART 2 — the problem/domain being researched. */
 export const problems = pgTable("problems", {
   id: text("id").primaryKey(),
+  tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   domain: text("domain").notNull(),
   target: text("target").notNull(),
@@ -422,6 +423,7 @@ export const problems = pgTable("problems", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
   version: integer("version").notNull().default(1),
 }, (t) => ({
+  byTenant: index("problems_tenant_idx").on(t.tenantId),
   byProblemVerdict: index("problems_problem_verdict_idx").on(t.problemVerdict),
   verdictConfidenceRange: check(
     "problems_verdict_confidence_range",
@@ -439,6 +441,7 @@ export const agents = pgTable(
   "agents",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     type: agentType("type").notNull(),
     name: text("name").notNull(),
     status: agentStatus("status").notNull().default("active"),
@@ -474,6 +477,7 @@ export const agents = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("agents_tenant_idx").on(t.tenantId),
     byType: index("agents_type_idx").on(t.type),
     byStatus: index("agents_status_idx").on(t.status),
     temperatureRange: check(
@@ -492,6 +496,7 @@ export const claims = pgTable(
   "claims",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -538,6 +543,7 @@ export const claims = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("claims_tenant_idx").on(t.tenantId),
     byProblem: index("claims_problem_id_idx").on(t.problemId),
     byAgent: index("claims_agent_id_idx").on(t.agentId),
     byQualityState: index("claims_quality_state_idx").on(t.problemId, t.qualityStatus, t.lifecyclePhase),
@@ -578,6 +584,7 @@ export const works = pgTable(
   "works",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     kind: workKind("kind").notNull(),
     title: text("title").notNull(),
     authorsFreeText: text("authors_free_text").array(),
@@ -608,6 +615,7 @@ export const works = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("works_tenant_idx").on(t.tenantId),
     doiUnique: uniqueIndex("works_doi_uq").on(t.doi),
     isbnUnique: uniqueIndex("works_isbn_uq").on(t.isbn),
     externalIdUnique: uniqueIndex("works_external_id_uq")
@@ -634,6 +642,7 @@ export const quotations = pgTable(
   "quotations",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -651,6 +660,7 @@ export const quotations = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("quotations_tenant_idx").on(t.tenantId),
     byWork: index("quotations_work_id_idx").on(t.workId),
     byProblem: index("quotations_problem_id_idx").on(t.problemId),
     bodyLanguageFormat: check("quotations_body_language_iso639", sql`${t.bodyLanguage} ~ '^[a-z]{2}$'`),
@@ -668,6 +678,7 @@ export const evidence = pgTable(
   "evidence",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -693,6 +704,7 @@ export const evidence = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("evidence_tenant_idx").on(t.tenantId),
     byClaim: index("evidence_claim_id_idx").on(t.claimId),
     byWork: index("evidence_work_id_idx").on(t.workId),
     byKind: index("evidence_kind_idx").on(t.kind),
@@ -715,6 +727,7 @@ export const claimRelationships = pgTable(
   "claim_relationships",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -731,6 +744,7 @@ export const claimRelationships = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("claim_relationships_tenant_idx").on(t.tenantId),
     byProblem: index("claim_relationships_problem_idx").on(t.problemId),
     byFrom: index("claim_relationships_from_idx").on(t.fromClaimId),
     byTo: index("claim_relationships_to_idx").on(t.toClaimId),
@@ -743,6 +757,7 @@ export const clauses = pgTable(
   "clauses",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -759,6 +774,7 @@ export const clauses = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("clauses_tenant_idx").on(t.tenantId),
     byProblem: index("clauses_problem_idx").on(t.problemId),
     byClaim: index("clauses_claim_idx").on(t.claimId),
     byStatus: index("clauses_status_idx").on(t.problemId, t.status),
@@ -770,6 +786,7 @@ export const clauseStatusUpdates = pgTable(
   "clause_status_updates",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     clauseId: text("clause_id")
       .notNull()
       .references(() => clauses.id, { onDelete: "cascade" }),
@@ -783,6 +800,7 @@ export const clauseStatusUpdates = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("clause_status_updates_tenant_idx").on(t.tenantId),
     byClause: index("clause_status_updates_clause_idx").on(t.clauseId),
     byAt: index("clause_status_updates_at_idx").on(t.at),
   }),
@@ -792,6 +810,7 @@ export const constructions = pgTable(
   "constructions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -808,6 +827,7 @@ export const constructions = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("constructions_tenant_idx").on(t.tenantId),
     byProblem: index("constructions_problem_idx").on(t.problemId),
     byOperator: index("constructions_operator_idx").on(t.operator),
   }),
@@ -817,6 +837,7 @@ export const obstructions = pgTable(
   "obstructions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -834,6 +855,7 @@ export const obstructions = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("obstructions_tenant_idx").on(t.tenantId),
     byProblem: index("obstructions_problem_idx").on(t.problemId),
     byClaim: index("obstructions_claim_idx").on(t.claimId),
     bySeverity: index("obstructions_severity_idx").on(t.problemId, t.severity),
@@ -844,6 +866,7 @@ export const reductions = pgTable(
   "reductions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -857,6 +880,7 @@ export const reductions = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("reductions_tenant_idx").on(t.tenantId),
     byProblem: index("reductions_problem_idx").on(t.problemId),
     byDirection: index("reductions_direction_idx").on(t.problemId, t.direction),
   }),
@@ -866,6 +890,7 @@ export const formalModels = pgTable(
   "formal_models",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -884,6 +909,7 @@ export const formalModels = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("formal_models_tenant_idx").on(t.tenantId),
     byProblem: index("formal_models_problem_idx").on(t.problemId),
     byStatus: index("formal_models_status_idx").on(t.problemId, t.status),
   }),
@@ -894,6 +920,7 @@ export const citations = pgTable(
   "citations",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -913,6 +940,7 @@ export const citations = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("citations_tenant_idx").on(t.tenantId),
     byCitingClaim: index("citations_citing_claim_id_idx").on(t.citingClaimId),
     byCitedWork: index("citations_cited_work_id_idx").on(t.citedWorkId),
     byKind: index("citations_kind_idx").on(t.kind),
@@ -924,6 +952,7 @@ export const verifications = pgTable(
   "verifications",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     claimId: text("claim_id")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
@@ -940,6 +969,7 @@ export const verifications = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("verifications_tenant_idx").on(t.tenantId),
     byClaim: index("verifications_claim_id_idx").on(t.claimId),
     byAgent: index("verifications_verified_by_agent_id_idx").on(t.verifiedByAgentId),
   }),
@@ -950,6 +980,7 @@ export const findings = pgTable(
   "findings",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -962,6 +993,7 @@ export const findings = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("findings_tenant_idx").on(t.tenantId),
     byProblem: index("findings_problem_id_idx").on(t.problemId),
     byHypothesis: index("findings_tests_hypothesis_idx").on(t.testsHypothesisId),
     outcomeRequiresHypothesis: check(
@@ -979,6 +1011,7 @@ export const limitations = pgTable(
   "limitations",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -992,6 +1025,7 @@ export const limitations = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("limitations_tenant_idx").on(t.tenantId),
     byProblem: index("limitations_problem_idx").on(t.problemId),
     byHypothesis: index("limitations_hypothesis_idx").on(t.hypothesisId),
   }),
@@ -1002,6 +1036,7 @@ export const facts = pgTable(
   "facts",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1030,6 +1065,7 @@ export const facts = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("facts_tenant_idx").on(t.tenantId),
     byProblem: index("facts_problem_id_idx").on(t.problemId),
     byClaim: index("facts_claim_id_idx").on(t.claimId),
     byKind: index("facts_kind_idx").on(t.kind),
@@ -1048,6 +1084,7 @@ export const watchConditions = pgTable(
   "watch_conditions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1065,6 +1102,7 @@ export const watchConditions = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("watch_conditions_tenant_idx").on(t.tenantId),
     byProblem: index("watch_conditions_problem_idx").on(t.problemId),
     byStatus: index("watch_conditions_status_idx").on(t.problemId, t.status),
     byTriggerKind: index("watch_conditions_trigger_kind_idx").on(t.problemId, t.triggerKind),
@@ -1075,6 +1113,7 @@ export const observations = pgTable(
   "observations",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1090,6 +1129,7 @@ export const observations = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("observations_tenant_idx").on(t.tenantId),
     byProblem: index("observations_problem_idx").on(t.problemId),
     byWatch: index("observations_watch_idx").on(t.watchId),
     byObservedAt: index("observations_observed_at_idx").on(t.observedAt),
@@ -1105,6 +1145,7 @@ export const claimResolutions = pgTable(
   "claim_resolutions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     claimId: text("claim_id")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
@@ -1120,6 +1161,7 @@ export const claimResolutions = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("claim_resolutions_tenant_idx").on(t.tenantId),
     byClaim: index("claim_resolutions_claim_id_idx").on(t.claimId),
     byFact: index("claim_resolutions_fact_id_idx").on(t.factId),
     byOutcome: index("claim_resolutions_outcome_idx").on(t.outcome),
@@ -1131,6 +1173,7 @@ export const factRelationships = pgTable(
   "fact_relationships",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     factId1: text("fact_id_1")
       .notNull()
       .references(() => facts.id, { onDelete: "cascade" }),
@@ -1144,6 +1187,7 @@ export const factRelationships = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("fact_relationships_tenant_idx").on(t.tenantId),
     byFact1: index("fact_relationships_fact_id_1_idx").on(t.factId1),
     byFact2: index("fact_relationships_fact_id_2_idx").on(t.factId2),
     strengthRange: check(
@@ -1159,6 +1203,7 @@ export const disputes = pgTable(
   "disputes",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     claimId1: text("claim_id_1")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
@@ -1178,6 +1223,7 @@ export const disputes = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("disputes_tenant_idx").on(t.tenantId),
     byClaim1: index("disputes_claim_id_1_idx").on(t.claimId1),
     byClaim2: index("disputes_claim_id_2_idx").on(t.claimId2),
     byOutcome: index("disputes_outcome_idx").on(t.outcome),
@@ -1190,6 +1236,7 @@ export const claimCorrections = pgTable(
   "claim_corrections",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1207,6 +1254,7 @@ export const claimCorrections = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("claim_corrections_tenant_idx").on(t.tenantId),
     byClaim: index("claim_corrections_claim_id_idx").on(t.originalClaimId),
     byProblem: index("claim_corrections_problem_id_idx").on(t.problemId),
   }),
@@ -1217,6 +1265,7 @@ export const claimAuditLog = pgTable(
   "claim_audit_log",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     claimId: text("claim_id")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
@@ -1230,6 +1279,7 @@ export const claimAuditLog = pgTable(
     metadata: jsonb("metadata"),
   },
   (t) => ({
+    byTenant: index("claim_audit_log_tenant_idx").on(t.tenantId),
     byClaim: index("claim_audit_log_claim_id_idx").on(t.claimId),
     byChangedAt: index("claim_audit_log_changed_at_idx").on(t.changedAt),
     byAgent: index("claim_audit_log_changed_by_agent_id_idx").on(t.changedByAgentId),
@@ -1240,6 +1290,7 @@ export const frameSessions = pgTable(
   "frame_sessions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1261,6 +1312,7 @@ export const frameSessions = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("frame_sessions_tenant_idx").on(t.tenantId),
     byProblem: index("frame_sessions_problem_idx").on(t.problemId),
     byStartedAt: index("frame_sessions_started_at_idx").on(t.startedAt),
     confidenceRange: check(
@@ -1274,6 +1326,7 @@ export const proposedTrials = pgTable(
   "proposed_trials",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1307,6 +1360,7 @@ export const proposedTrials = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("proposed_trials_tenant_idx").on(t.tenantId),
     byProblem: index("proposed_trials_problem_idx").on(t.problemId),
     bySession: index("proposed_trials_session_idx").on(t.sessionId),
     byDirection: index("proposed_trials_direction_idx").on(t.problemId, t.directionId),
@@ -1325,6 +1379,7 @@ export const statusCorrections = pgTable(
   "status_corrections",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1339,6 +1394,7 @@ export const statusCorrections = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("status_corrections_tenant_idx").on(t.tenantId),
     byProblem: index("status_corrections_problem_idx").on(t.problemId),
     byCreatedAt: index("status_corrections_created_at_idx").on(t.createdAt),
   }),
@@ -1348,6 +1404,7 @@ export const directions = pgTable(
   "directions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1361,6 +1418,7 @@ export const directions = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("directions_tenant_idx").on(t.tenantId),
     byProblem: index("directions_problem_idx").on(t.problemId),
     byStatus: index("directions_status_idx").on(t.problemId, t.status),
     byBusinessKey: uniqueIndex("directions_problem_direction_id_uidx").on(t.problemId, t.directionId),
@@ -1371,6 +1429,7 @@ export const resumptions = pgTable(
   "resumptions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1386,6 +1445,7 @@ export const resumptions = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("resumptions_tenant_idx").on(t.tenantId),
     byProblem: index("resumptions_problem_idx").on(t.problemId),
   }),
 );
@@ -1394,6 +1454,7 @@ export const attackPlans = pgTable(
   "attack_plans",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1408,6 +1469,7 @@ export const attackPlans = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("attack_plans_tenant_idx").on(t.tenantId),
     byProblem: index("attack_plans_problem_idx").on(t.problemId),
     byStatus: index("attack_plans_status_idx").on(t.problemId, t.status),
   }),
@@ -1417,6 +1479,7 @@ export const reviewPatches = pgTable(
   "review_patches",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1429,6 +1492,7 @@ export const reviewPatches = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("review_patches_tenant_idx").on(t.tenantId),
     byProblem: index("review_patches_problem_idx").on(t.problemId),
     byStatus: index("review_patches_status_idx").on(t.problemId, t.status),
   }),
@@ -1438,6 +1502,7 @@ export const toolingUpdates = pgTable(
   "tooling_updates",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1453,6 +1518,7 @@ export const toolingUpdates = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("tooling_updates_tenant_idx").on(t.tenantId),
     byProblem: index("tooling_updates_problem_idx").on(t.problemId),
     byStatus: index("tooling_updates_status_idx").on(t.problemId, t.status),
     byAgent: index("tooling_updates_added_by_agent_idx").on(t.addedByAgentId),
@@ -1463,6 +1529,7 @@ export const archivedRecords = pgTable(
   "archived_records",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1476,6 +1543,7 @@ export const archivedRecords = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("archived_records_tenant_idx").on(t.tenantId),
     byProblem: index("archived_records_problem_idx").on(t.problemId),
     byCollection: index("archived_records_collection_idx").on(t.problemId, t.fromCollection),
     byOriginal: index("archived_records_original_idx").on(t.problemId, t.fromCollection, t.originalId),
@@ -1486,6 +1554,7 @@ export const trials = pgTable(
   "trials",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1513,6 +1582,7 @@ export const trials = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("trials_tenant_idx").on(t.tenantId),
     byProblem: index("trials_problem_idx").on(t.problemId),
     bySession: index("trials_frame_session_idx").on(t.frameSessionId),
     byProposal: index("trials_proposal_idx").on(t.proposalId),
@@ -1530,6 +1600,7 @@ export const gateRecords = pgTable(
   "gate_records",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1544,6 +1615,7 @@ export const gateRecords = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("gate_records_tenant_idx").on(t.tenantId),
     byProblem: index("gate_records_problem_idx").on(t.problemId),
     bySession: index("gate_records_session_idx").on(t.sessionId),
     byClause: index("gate_records_clause_idx").on(t.clauseId),
@@ -1555,6 +1627,7 @@ export const structuralScans = pgTable(
   "structural_scans",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1568,6 +1641,7 @@ export const structuralScans = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("structural_scans_tenant_idx").on(t.tenantId),
     byProblem: index("structural_scans_problem_idx").on(t.problemId),
     bySession: index("structural_scans_session_idx").on(t.sessionId),
   }),
@@ -1584,6 +1658,7 @@ export const deduplicationResults = pgTable(
   "deduplication_results",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     sourceTable: text("source_table").notNull(), // "claims" | "facts"
     sourceId: text("source_id").notNull(),
     targetId: text("target_id"), // matched existing row id; null when no match
@@ -1602,6 +1677,7 @@ export const deduplicationResults = pgTable(
     reviewNote: text("review_note"),
   },
   (t) => ({
+    byTenant: index("deduplication_results_tenant_idx").on(t.tenantId),
     bySource: index("dedup_results_source_idx").on(t.sourceTable, t.sourceId),
     byTarget: index("dedup_results_target_idx").on(t.targetId),
     byMatchType: index("dedup_results_match_type_idx").on(t.matchType),
@@ -1625,6 +1701,7 @@ export const entityEquivalences = pgTable(
   "entity_equivalences",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1639,6 +1716,7 @@ export const entityEquivalences = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("entity_equivalences_tenant_idx").on(t.tenantId),
     byProblem: index("entity_equiv_problem_idx").on(t.problemId),
     byEntityA: index("entity_equiv_entity_a_idx").on(t.problemId, t.entityA),
     byEntityB: index("entity_equiv_entity_b_idx").on(t.problemId, t.entityB),
@@ -1655,6 +1733,7 @@ export const propertyEquivalences = pgTable(
   "property_equivalences",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1669,6 +1748,7 @@ export const propertyEquivalences = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("property_equivalences_tenant_idx").on(t.tenantId),
     byProblem: index("property_equiv_problem_idx").on(t.problemId),
     byPropertyA: index("property_equiv_property_a_idx").on(t.problemId, t.propertyA),
     byPropertyB: index("property_equiv_property_b_idx").on(t.problemId, t.propertyB),
@@ -1691,6 +1771,7 @@ export const ontologyAxioms = pgTable(
   "ontology_axioms",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1707,6 +1788,7 @@ export const ontologyAxioms = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("ontology_axioms_tenant_idx").on(t.tenantId),
     byProblem: index("ontology_axioms_problem_idx").on(t.problemId),
     byType: index("ontology_axioms_type_idx").on(t.problemId, t.axiomType),
     bySubject: index("ontology_axioms_subject_idx").on(t.problemId, t.subject),
@@ -1722,6 +1804,7 @@ export const canonicalTripleCandidates = pgTable(
   "canonical_triple_candidates",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1744,6 +1827,7 @@ export const canonicalTripleCandidates = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("canonical_triple_candidates_tenant_idx").on(t.tenantId),
     byProblem: index("canonical_triple_candidates_problem_idx").on(t.problemId),
     bySource: index("canonical_triple_candidates_source_idx").on(t.sourceTable, t.sourceId),
     byStatus: index("canonical_triple_candidates_status_idx").on(t.problemId, t.status),
@@ -1766,6 +1850,7 @@ export const reasoningInferences = pgTable(
   "reasoning_inferences",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1787,6 +1872,7 @@ export const reasoningInferences = pgTable(
     version: integer("version").notNull().default(1),
   },
   (t) => ({
+    byTenant: index("reasoning_inferences_tenant_idx").on(t.tenantId),
     byProblem: index("reasoning_inferences_problem_idx").on(t.problemId),
     byType: index("reasoning_inferences_type_idx").on(t.problemId, t.inferenceType),
     byStatus: index("reasoning_inferences_status_idx").on(t.problemId, t.status),
@@ -1813,12 +1899,14 @@ export const problemFragments = pgTable(
   "problem_fragments",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problemId").notNull(),
     content: text("content").notNull(),
     ordering: integer("ordering").notNull(),
     createdAt: timestamp("createdAt", { withTimezone: true }).notNull(),
   },
   (t) => ({
+    byTenant: index("problem_fragments_tenant_idx").on(t.tenantId),
     byProblem: index("problem_fragments_problemId_idx").on(t.problemId),
   }),
 );
@@ -1827,6 +1915,7 @@ export const studios = pgTable(
   "studios",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problemId").notNull(),
     name: text("name").notNull(),
     goal: text("goal").notNull(),
@@ -1839,6 +1928,7 @@ export const studios = pgTable(
     version: integer("version").notNull(),
   },
   (t) => ({
+    byTenant: index("studios_tenant_idx").on(t.tenantId),
     byProblem: index("studios_problemId_idx").on(t.problemId),
   }),
 );
@@ -1847,6 +1937,7 @@ export const sessions = pgTable(
   "sessions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     studioId: text("studioId").notNull(),
     fragmentId: text("fragmentId"),
     sessionFile: text("sessionFile").notNull(),
@@ -1857,6 +1948,7 @@ export const sessions = pgTable(
     createdAt: timestamp("createdAt", { withTimezone: true }).notNull(),
   },
   (t) => ({
+    byTenant: index("sessions_tenant_idx").on(t.tenantId),
     byStudio: index("sessions_studioId_idx").on(t.studioId),
   }),
 );
@@ -1865,6 +1957,7 @@ export const sources = pgTable(
   "sources",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problemId").notNull(),
     kind: text("kind").notNull(),
     citation: text("citation").notNull(),
@@ -1875,6 +1968,7 @@ export const sources = pgTable(
     updatedAt: timestamp("updatedAt", { withTimezone: true }).notNull(),
   },
   (t) => ({
+    byTenant: index("sources_tenant_idx").on(t.tenantId),
     byProblem: index("sources_problemId_idx").on(t.problemId),
   }),
 );
@@ -1883,6 +1977,7 @@ export const questions = pgTable(
   "questions",
   {
     id: text("id").primaryKey(),
+    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problemId").notNull(),
     question: text("question").notNull(),
     priority: text("priority").notNull(),
@@ -1893,6 +1988,7 @@ export const questions = pgTable(
     version: integer("version").notNull(),
   },
   (t) => ({
+    byTenant: index("questions_tenant_idx").on(t.tenantId),
     byProblem: index("questions_problemId_idx").on(t.problemId),
   }),
 );

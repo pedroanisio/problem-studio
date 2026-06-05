@@ -70,7 +70,7 @@ async function insertRows(
   table: unknown,
   rows: Record<string, unknown>[],
   now: Date,
-  opts: { dedupText?: string } = {},
+  opts: { dedupText?: string; tenantId?: string | null } = {},
 ): Promise<number> {
   const cols = new Set(Object.keys(getTableColumns(table as any)));
   let inserted = 0;
@@ -80,6 +80,7 @@ async function insertRows(
       if (cols.has(k) && v !== undefined) row[k] = v;
     }
     if (cols.has("id") && !row.id) row.id = randomUUID();
+    if (cols.has("tenantId") && row.tenantId === undefined) row.tenantId = opts.tenantId ?? null;
     if (cols.has("createdAt") && row.createdAt === undefined) row.createdAt = now;
     if (cols.has("updatedAt") && row.updatedAt === undefined) row.updatedAt = now;
     if (cols.has("version") && row.version === undefined) row.version = 1;
@@ -112,10 +113,14 @@ export interface ImportCounts {
  *  agentId FK. Idempotent: rows whose id already exists are skipped. */
 export async function importBundle(problemId: string, bundle: NewModelBundle): Promise<ImportCounts> {
   const now = new Date();
+  const [problem] = await ANY(currentDb().select({ tenantId: problems.tenantId }).from(problems)).where(eq(problems.id, problemId)).limit(1);
+  if (!problem) throw new Error(`problem not found: ${problemId}`);
+  const tenantId = (problem as { tenantId?: string | null }).tenantId ?? null;
 
   if (!(await exists(agents, INGEST_AGENT_ID))) {
     await ANY(currentDb().insert(agents)).values({
       id: INGEST_AGENT_ID,
+      tenantId,
       type: "ai_model",
       name: "Paper Ingest",
       firstSeen: now,
@@ -127,15 +132,15 @@ export async function importBundle(problemId: string, bundle: NewModelBundle): P
   }
 
   const rehome = (rows: readonly unknown[] | undefined): Record<string, unknown>[] =>
-    (rows ?? []).map((r) => ({ ...(r as Record<string, unknown>), problemId }));
+    (rows ?? []).map((r) => ({ ...(r as Record<string, unknown>), problemId, tenantId }));
 
   return {
     // rehome stamps problemId; insertRows drops it for `works` (no such column).
-    works: await insertRows(works, rehome(bundle.works), now),
-    claims: await insertRows(claims, rehome(bundle.claims), now, { dedupText: "statement" }),
-    quotations: await insertRows(quotations, rehome(bundle.quotations), now),
-    evidence: await insertRows(evidence, rehome(bundle.evidence), now),
-    citations: await insertRows(citations, rehome(bundle.citations), now),
-    findings: await insertRows(findings, rehome(bundle.findings), now),
+    works: await insertRows(works, rehome(bundle.works), now, { tenantId }),
+    claims: await insertRows(claims, rehome(bundle.claims), now, { dedupText: "statement", tenantId }),
+    quotations: await insertRows(quotations, rehome(bundle.quotations), now, { tenantId }),
+    evidence: await insertRows(evidence, rehome(bundle.evidence), now, { tenantId }),
+    citations: await insertRows(citations, rehome(bundle.citations), now, { tenantId }),
+    findings: await insertRows(findings, rehome(bundle.findings), now, { tenantId }),
   };
 }

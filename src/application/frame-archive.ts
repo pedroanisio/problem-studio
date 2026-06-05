@@ -71,6 +71,7 @@ function clean(value: unknown): unknown {
 function row(row: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(row)) {
+    if (key === "tenantId" && value == null) continue;
     const cleaned = clean(value);
     if (cleaned instanceof Date) out[key] = cleaned.toISOString();
     else if (Array.isArray(cleaned)) out[key] = cleaned.map((item) => (item instanceof Date ? item.toISOString() : item));

@@ -21,10 +21,12 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { currentDb } from "../../generated/db.js";
 import {
   clauses,
+  claims,
   claimRelationships,
   deduplicationResults,
   entityEquivalences,
   evidence,
+  facts,
   formalModels,
   problems,
   propertyEquivalences,
@@ -68,7 +70,7 @@ import {
 } from "../../generated/middleware/idempotency.js";
 import { authorize } from "../../generated/middleware/rbac.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, enforceTenant, type TenantContext } from "../../generated/middleware/tenant.js";
 import { RUNTIME_CONFIG } from "../../generated/config.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
 import { assertReferencesExist } from "./references.js";
@@ -130,6 +132,7 @@ interface ColumnInfo {
   hasCreatedAt: boolean;
   hasUpdatedAt: boolean;
   hasVersion: boolean;
+  hasTenantId: boolean;
 }
 
 function columnInfo(entity: EntityDef): ColumnInfo {
@@ -139,7 +142,70 @@ function columnInfo(entity: EntityDef): ColumnInfo {
     hasCreatedAt: keys.has("createdAt"),
     hasUpdatedAt: keys.has("updatedAt"),
     hasVersion: keys.has("version"),
+    hasTenantId: keys.has("tenantId"),
   };
+}
+
+async function tenantFromParent(
+  table: unknown,
+  id: unknown,
+  label: string,
+): Promise<string> {
+  if (typeof id !== "string" || id === "") {
+    throw Errors.validationFailed(`${label} id is required for tenant stamping`);
+  }
+  const rows = await ANY(
+    currentDb()
+      .select({ tenantId: ANY(table).tenantId })
+      .from(ANY(table)),
+  ).where(eq(ANY(table).id, id)).limit(1);
+  const tenantId = rows[0]?.tenantId;
+  if (typeof tenantId !== "string" || tenantId === "") {
+    throw Errors.referenceNotFound({ field: label, value: id, target: label });
+  }
+  return tenantId;
+}
+
+const REQUEST_TENANT_ENTITIES = new Set(["Problem", "Agent", "Work"]);
+const PARENT_TENANT_SOURCES: Record<string, { table: unknown; field: string; label: string }> = {
+  Verification: { table: claims, field: "claimId", label: "claimId" },
+  ClaimResolution: { table: claims, field: "claimId", label: "claimId" },
+  ClaimAuditLog: { table: claims, field: "claimId", label: "claimId" },
+  Dispute: { table: claims, field: "claimId1", label: "claimId1" },
+  FactRelationship: { table: facts, field: "factId1", label: "factId1" },
+  ClauseStatusUpdate: { table: clauses, field: "clauseId", label: "clauseId" },
+};
+
+async function stampTenant(
+  entity: EntityDef,
+  row: Record<string, unknown>,
+  tenant: TenantContext | undefined,
+): Promise<void> {
+  if (!tenant) throw Errors.forbidden("no tenant context");
+
+  let tenantId: string | null = null;
+  const parentSource = PARENT_TENANT_SOURCES[entity.name];
+  if (REQUEST_TENANT_ENTITIES.has(entity.name)) {
+    tenantId = tenant.tenantId;
+  } else if (parentSource) {
+    tenantId = await tenantFromParent(parentSource.table, row[parentSource.field], parentSource.label);
+  } else if (typeof row.problemId === "string") {
+    tenantId = await tenantFromParent(problems, row.problemId, "problemId");
+  }
+
+  row.tenantId = tenantId ?? tenant.tenantId;
+  enforceTenant(row.tenantId as string, tenant);
+}
+
+function enforceRowTenant(
+  row: Record<string, unknown>,
+  tenant: TenantContext | undefined,
+): void {
+  if (!tenant) throw Errors.forbidden("no tenant context");
+  if (typeof row.tenantId !== "string" || row.tenantId === "") {
+    throw Errors.forbidden("missing tenant stamp");
+  }
+  enforceTenant(row.tenantId, tenant);
 }
 
 /** Persist one row to the deduplication audit trail (product-definition §7.1).
@@ -157,9 +223,11 @@ async function writeDedupAudit(fields: {
   /** Defaults to the hash method. Semantic matches identify their own method. */
   checkedByMethod?: string;
   violationMessage?: string | null;
+  tenantId?: string | null;
 }): Promise<void> {
   await ANY(currentDb().insert(deduplicationResults)).values({
     id: randomUUID(),
+    tenantId: fields.tenantId ?? null,
     sourceTable: fields.sourceTable,
     sourceId: fields.sourceId,
     targetId: fields.targetId,
@@ -507,6 +575,7 @@ async function dedupCreateGate(
   entity: EntityDef,
   data: Record<string, unknown>,
   candidateId: string,
+  tenantId: string | null | undefined,
 ): Promise<Record<string, unknown>> {
   const cfg = entity.dedup!;
   const statement = String(data[cfg.textField] ?? "");
@@ -527,6 +596,7 @@ async function dedupCreateGate(
       matchType: "exact_hash",
       humanReviewRequired: false,
       metadata: { canonicalHashValue, [cfg.scopeField]: scopeVal },
+      tenantId: tenantId ?? null,
     });
     throw Errors.duplicateResource(
       `duplicate of ${entity.name} ${targetId}: identical canonical form within ${cfg.scopeField} '${String(
@@ -631,6 +701,7 @@ async function applyUpdate(
     if (transitions) {
       await ANY(tx.insert(audit.auditTable)).values({
         id: randomUUID(),
+        tenantId: (existing[0] as Record<string, unknown>).tenantId ?? null,
         [audit.refField]: id,
         previousState,
         newState,
@@ -712,12 +783,13 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       // FRAME Phase 0: reject an exact canonical-hash duplicate within scope
       // before the row is written; stamp the dedup columns onto the row on a miss.
-      const dedupCols = entity.dedup ? await dedupCreateGate(entity, data, id) : {};
+      const dedupCols = entity.dedup ? await dedupCreateGate(entity, data, id, req.tenant?.tenantId) : {};
 
       const row: Record<string, unknown> = { id, ...data, ...dedupCols };
       if (cols.hasCreatedAt && row.createdAt === undefined) row.createdAt = now;
       if (cols.hasUpdatedAt && row.updatedAt === undefined) row.updatedAt = now;
       if (cols.hasVersion && row.version === undefined) row.version = 1;
+      if (cols.hasTenantId) await stampTenant(entity, row, req.tenant);
 
       let inserted: Array<Record<string, unknown>>;
       try {
@@ -777,6 +849,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
               viaEntityEquivalence: match.viaEntityEquivalence,
               viaPropertyEquivalence: match.viaPropertyEquivalence,
             },
+            tenantId: req.tenant?.tenantId ?? null,
           });
         } else {
           await writeDedupAudit({
@@ -786,6 +859,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
             matchType: "no_match",
             humanReviewRequired: false,
             metadata: { canonicalHashValue: dedupCols.canonicalHashValue },
+            tenantId: req.tenant?.tenantId ?? null,
           });
         }
       }
@@ -812,7 +886,10 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const q = (req.query ?? {}) as Record<string, unknown>;
       const limit = Math.min(Math.max(Number(q.limit ?? 50) || 50, 1), 200);
       const offset = Math.max(Number(q.offset ?? 0) || 0, 0);
-      const rows = await ANY(currentDb().select().from(table)).limit(limit).offset(offset);
+      const tenantIdCol = ANY(table).tenantId;
+      const rows = cols.hasTenantId && !req.tenant?.isAdmin
+        ? await ANY(currentDb().select().from(table)).where(eq(tenantIdCol, req.tenant!.tenantId)).limit(limit).offset(offset)
+        : await ANY(currentDb().select().from(table)).limit(limit).offset(offset);
       const items = (rows as Record<string, unknown>[]).map(serializeRow);
       reply.code(200);
       return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
@@ -823,6 +900,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const id = (req.params as { id: string }).id;
       const rows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
       if (!rows.length) throw Errors.notFound(`${entity.name} not found`);
+      if (cols.hasTenantId) enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
       reply.code(200);
       return serializeRow(rows[0]);
     },
@@ -870,6 +948,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       const existingRows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
       if (!existingRows.length) throw Errors.notFound(`${entity.name} not found`);
+      if (cols.hasTenantId) enforceRowTenant(existingRows[0] as Record<string, unknown>, req.tenant);
       const advisoryReferences = await assertReferencesExist(entity, { ...(existingRows[0] as Record<string, unknown>), ...patch }, currentDb(), ENTITIES);
 
       let updatedRow: Record<string, unknown>;
@@ -902,6 +981,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (pre.replay !== undefined) return pre.replay;
 
       const id = (req.params as { id: string }).id;
+      if (cols.hasTenantId) {
+        const rows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
+        if (!rows.length) throw Errors.notFound(`${entity.name} not found`);
+        enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
+      }
       const deleted = await ANY(currentDb().delete(table)).where(eq(idCol, id)).returning();
       if (!deleted.length) throw Errors.notFound(`${entity.name} not found`);
       if (entity.name === "Clause") await recomputeProblemVerdict(deleted[0].problemId as string);

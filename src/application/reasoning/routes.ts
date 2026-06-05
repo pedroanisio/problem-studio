@@ -193,6 +193,7 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
   for (const c of candidates) {
     const row = {
       id: randomUUID(),
+      tenantId: req.tenant!.tenantId,
       problemId,
       sourceTable: parsed.data.sourceTable,
       sourceId: parsed.data.sourceId ?? null,
@@ -269,6 +270,7 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
         }
         await ANY(tx.insert(claimAuditLog)).values({
           id: randomUUID(),
+          tenantId: source.tenantId ?? row.tenantId ?? null,
           claimId: row.sourceId,
           previousState: source.lifecycleStatus ?? null,
           newState: source.lifecycleStatus ?? "asserted",
@@ -425,6 +427,7 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
     const rows = await ANY(currentDb().insert(reasoningInferences))
       .values({
         id: randomUUID(),
+        tenantId: req.tenant!.tenantId,
         problemId,
         inferenceType: i.inferenceType,
         subject: i.subject,
@@ -470,6 +473,7 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
         const created = await ANY(tx.insert(entityEquivalences))
           .values({
             id: randomUUID(),
+            tenantId: row.tenantId ?? null,
             problemId: row.problemId,
             entityA: row.subject,
             entityB: row.object,
@@ -486,6 +490,7 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
         const created = await ANY(tx.insert(propertyEquivalences))
           .values({
             id: randomUUID(),
+            tenantId: row.tenantId ?? null,
             problemId: row.problemId,
             propertyA: row.subject,
             propertyB: row.object,
@@ -502,6 +507,7 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
         const created = await ANY(tx.insert(ontologyAxioms))
           .values({
             id: randomUUID(),
+            tenantId: row.tenantId ?? null,
             problemId: row.problemId,
             axiomType: row.inferenceType,
             subject: row.subject,

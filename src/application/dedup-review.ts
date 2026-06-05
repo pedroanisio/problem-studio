@@ -136,6 +136,7 @@ async function resolve(req: FastifyRequest, reply: FastifyReply): Promise<unknow
           .where(eq(claims.id, dr.sourceId as string));
         await ANY(tx.insert(claimAuditLog)).values({
           id: randomUUID(),
+          tenantId: (src[0] as Record<string, unknown>).tenantId ?? dr.tenantId ?? null,
           claimId: dr.sourceId,
           previousState,
           newState: "superseded",

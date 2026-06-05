@@ -83,8 +83,15 @@ describe("Idempotency-Key on a create (ProposeClaim)", () => {
   it("replays the cached 201 for a repeated key+body and 409s on a body change", async () => {
     const { app } = await getRouteHarness();
     const jwt = await jwtFor("researcher", "idem-create");
-    const payload = { problemId: "p-idem", agentId: "agent-1", statement: "S", domainContext: "dc", kind: "empirical", confidenceLevel: "low" };
     const headers = { ...auth(jwt), "idempotency-key": "key-create-1" };
+    const problem = await app.inject({
+      method: "POST",
+      url: "/problems",
+      headers: auth(jwt),
+      payload: { title: "Idempotency parent", domain: "d", target: "t" },
+    });
+    expect(problem.statusCode, problem.body).toBe(201);
+    const payload = { problemId: problem.json().id, agentId: "agent-1", statement: "S", domainContext: "dc", kind: "empirical", confidenceLevel: "low" };
 
     const first = await app.inject({ method: "POST", url: "/claims", headers, payload });
     expect(first.statusCode, first.body).toBe(201);

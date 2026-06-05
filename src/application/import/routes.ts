@@ -93,6 +93,7 @@ async function importWorks(req: FastifyRequest, reply: FastifyReply): Promise<un
       const row = await ANY(currentDb().insert(works))
         .values({
           id: randomUUID(),
+          tenantId: req.tenant!.tenantId,
           kind: r.kind,
           title: r.title,
           authorsFreeText: r.authorsFreeText.length ? r.authorsFreeText : null,

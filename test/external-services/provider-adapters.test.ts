@@ -107,6 +107,17 @@ describe("provider canonical extractor adapters", () => {
   it("extracts provider configuration from external-service environment variables only", () => {
     expect(
       providerCanonicalExtractorConfigFromEnv({
+        CANONICAL_EXTRACTOR_PROVIDER: "openai",
+        OPENAI_API_KEY: "openai-key",
+      }),
+    ).toEqual({
+      provider: "openai",
+      apiKey: "openai-key",
+      model: undefined,
+      baseUrl: undefined,
+    });
+    expect(
+      providerCanonicalExtractorConfigFromEnv({
         CANONICAL_EXTRACTOR_PROVIDER: "anthropic",
         ANTHROPIC_API_KEY: "key",
         CANONICAL_EXTRACTOR_MODEL: "claude-test",
@@ -118,6 +129,29 @@ describe("provider canonical extractor adapters", () => {
       model: "claude-test",
       baseUrl: "https://example.test",
     });
+    expect(
+      providerCanonicalExtractorConfigFromEnv({
+        CANONICAL_EXTRACTOR_PROVIDER: "ollama",
+        OLLAMA_API_KEY: "ollama-key",
+      }),
+    ).toMatchObject({ provider: "ollama", apiKey: "ollama-key" });
+    expect(providerCanonicalExtractorConfigFromEnv({ CANONICAL_EXTRACTOR_PROVIDER: "bad" })).toBeUndefined();
+  });
+
+  it("parses supported provider response envelopes", async () => {
+    const envelopes = [
+      { output: [{ content: [{ text: JSON.stringify({ candidates: [candidate] }) }] }] },
+      { choices: [{ message: { content: "```json\n" + JSON.stringify({ candidates: [candidate] }) + "\n```" } }] },
+      { content: [{ type: "metadata" }, { text: "prefix " + JSON.stringify({ candidates: [candidate] }) + " suffix" }] },
+    ];
+
+    for (const body of envelopes) {
+      const adapter = createProviderCanonicalExtractorAdapter({
+        provider: "openai",
+        fetch: async () => jsonResponse(body),
+      });
+      await expect(adapter("General relativity explains Mercury perihelion precession.")).resolves.toEqual([candidate]);
+    }
   });
 
   it("fails closed on invalid JSON or provider HTTP failure", async () => {
@@ -133,5 +167,17 @@ describe("provider canonical extractor adapters", () => {
       fetch: async () => jsonResponse({ error: "nope" }, { status: 503 }),
     });
     await expect(httpFailure("Mercury is a planet.")).rejects.toThrow("provider openai failed: 503");
+
+    const missingText = createProviderCanonicalExtractorAdapter({
+      provider: "anthropic",
+      fetch: async () => jsonResponse({ content: [{ type: "tool_use" }] }),
+    });
+    await expect(missingText("Mercury is a planet.")).rejects.toThrow("did not return canonical extractor text");
+
+    const missingCandidates = createProviderCanonicalExtractorAdapter({
+      provider: "openai",
+      fetch: async () => jsonResponse({ output_text: "{}" }),
+    });
+    await expect(missingCandidates("Mercury is a planet.")).rejects.toThrow("did not return a candidates array");
   });
 });
