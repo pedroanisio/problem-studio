@@ -3,7 +3,7 @@
 // harness (which mints RS256 tokens); here we drive the HMAC "local.<b64>.<sig>"
 // scheme by setting AUTH_ACCESS_TOKEN_SECRET and ensuring no JWKS verifier is
 // configured, so the bearer loop falls through to readLocalBearer.
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import crypto from "node:crypto";
 
 const SECRET = "unit-auth-secret";
@@ -18,6 +18,10 @@ let authenticate: (req: any, allowed: string[]) => Promise<void>;
 
 beforeAll(async () => {
   ({ authenticate } = await import("../../src/generated/middleware/auth.js"));
+});
+
+afterAll(() => {
+  process.env.AUTH_ACCESS_TOKEN_SECRET = SECRET;
 });
 
 function localToken(payload: Record<string, unknown>): string {
@@ -56,6 +60,44 @@ describe("authenticate — local bearer", () => {
     expect(r.auth.role).toBe("admin"); // role derived from roles[0]
     expect(r.auth.roles).toEqual(["admin", "researcher"]);
     expect(r.auth.scopes).toEqual(["a", "b"]);
+  });
+
+  it("derives id from an explicit id claim and accepts missing roles/scopes", async () => {
+    const r = req("Bearer " + localToken({
+      id: "explicit-id", tenant_id: "t2", exp: future(),
+    }));
+    await authenticate(r, ["bearerAuth"]);
+    expect(r.auth.id).toBe("explicit-id");
+    expect(r.auth.roles).toEqual([]);
+    expect(r.auth.scopes).toEqual([]);
+  });
+
+  it("rejects a token with no numeric expiration", async () => {
+    await expect(authenticate(req("Bearer " + localToken({ sub: "u1" })), ["bearerAuth"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+
+  it("skips unknown allowed schemes and still accepts a later bearer scheme", async () => {
+    const r = req("Bearer " + localToken({ sub: "u1", exp: future() }));
+    await authenticate(r, ["unknownScheme", "bearerAuth"]);
+    expect(r.auth.scheme).toBe("bearerAuth");
+  });
+
+  it("rejects a valid local token when no allowed scheme can consume it", async () => {
+    await expect(authenticate(req("Bearer " + localToken({ sub: "u1", exp: future() })), ["unknownScheme"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+  });
+
+  it("surfaces missing local auth secret when the module loads without one", async () => {
+    const previous = process.env.AUTH_ACCESS_TOKEN_SECRET;
+    delete process.env.AUTH_ACCESS_TOKEN_SECRET;
+    vi.resetModules();
+    const { authenticate: isolatedAuthenticate } = await import("../../src/generated/middleware/auth.js");
+    await expect(isolatedAuthenticate(req("Bearer local.payload.signature"), ["bearerAuth"]))
+      .rejects.toThrow("Missing required auth env var");
+    process.env.AUTH_ACCESS_TOKEN_SECRET = previous ?? SECRET;
+    vi.resetModules();
+    ({ authenticate } = await import("../../src/generated/middleware/auth.js"));
   });
 
   it("rejects an expired local token (unauthorized)", async () => {

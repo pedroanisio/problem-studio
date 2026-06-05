@@ -42,7 +42,7 @@ Primary implementation paths:
 - `src/infrastructure/canonical-extractor.ts`
 - `src/infrastructure/owl-reasoner.ts`
 - `src/generated/db/schema.ts`
-- `drizzle/0003_phase2_reasoning_engine.sql`
+- `drizzle/0003_premium_hammerhead.sql`
 
 ## 1. Purpose
 
@@ -257,7 +257,7 @@ similar OWL reasoner.
 Files:
 
 - `src/generated/db/schema.ts`
-- `drizzle/0003_phase2_reasoning_engine.sql`
+- `drizzle/0003_premium_hammerhead.sql`
 
 Responsibilities:
 

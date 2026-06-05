@@ -154,3 +154,80 @@ describe("query not-found + empty-list branches", () => {
     expect(res.statusCode, res.body).toBe(404);
   });
 });
+
+describe("frontier route branches", () => {
+  it("returns 404 for an unknown problem frontier", async () => {
+    const { app, jwt } = await ctx("frontier-404");
+    const res = await app.inject({ method: "GET", url: "/problems/no-problem/frontier", headers: auth(jwt) });
+    expect(res.statusCode, res.body).toBe(404);
+    expect(res.json().title).toBe("not_found");
+  });
+
+  it("derives frontier entries when optional trial failure metadata is absent", async () => {
+    const { app, jwt, problem } = await ctx("frontier-fallbacks");
+    const construction = (
+      await app.inject({
+        method: "POST",
+        url: "/constructions",
+        headers: auth(jwt),
+        payload: {
+          problemId: problem.id,
+          name: "Open construction",
+          inputSpec: "seed",
+          outputSpec: "candidate",
+          method: "search",
+          coverage: "n=668",
+        },
+      })
+    ).json();
+    const frameSession = (
+      await app.inject({
+        method: "POST",
+        url: "/frame-sessions",
+        headers: auth(jwt),
+        payload: {
+          problemId: problem.id,
+          agentId: "agent-1",
+          formalizationLevel: "FL-2",
+          startedAt: "2026-01-01T00:00:00.000Z",
+        },
+      })
+    ).json();
+    const trial = await app.inject({
+      method: "POST",
+      url: "/trials",
+      headers: auth(jwt),
+      payload: {
+        problemId: problem.id,
+        frameSessionId: frameSession.id,
+        agentId: "agent-1",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        discharges: construction.id,
+        strategy: {
+          type: "ST:SEA",
+          description: "search without failure-mode metadata",
+          basis: "SB:HEU",
+          novelty: "NV:NEW",
+        },
+        execution: {
+          stepsCompleted: 1,
+          stepsTotal: 1,
+          haltedReason: "HR:CMP",
+          steps: [{ index: 0, action: "enumerate", status: "DRV", evidence: "E:CMP" }],
+        },
+        outcome: "TO:PAR",
+      },
+    });
+    expect(trial.statusCode, trial.body).toBe(201);
+
+    const frontier = await app.inject({ method: "GET", url: `/problems/${problem.id}/frontier`, headers: auth(jwt) });
+    expect(frontier.statusCode, frontier.body).toBe(200);
+    expect(frontier.json().frontier).toContainEqual({
+      strategy: construction.id,
+      status: "FR:PRM",
+      basis: [trial.json().id],
+      priority: null,
+      note: "Open construction",
+    });
+  });
+});
