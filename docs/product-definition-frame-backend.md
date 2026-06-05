@@ -776,10 +776,22 @@ container (`FUSEKI_URL`-gated integration tests in `test/integration/`).
       equivalences into `entity_equivalences` / `property_equivalences` and
       accepted subsumption/domain/range inferences into `ontology_axioms`.
 
-### Phase 3 (Hypothesis Lifecycle)
-- [ ] Generativeness scoring engine
-- [ ] Child hypothesis identification
-- [ ] "Next Researcher" brief generation (data + summary)
+### Phase 3 (Hypothesis Lifecycle / Evaluate) — **SHIPPED**
+
+Deterministic and SQL-native (no LLM, no inference): a score is a function of
+stored rows. Unblocked by the `claim_relationships` derivation graph (DM
+milestones). Sub-scores with no denominator for a hypothesis are reported
+`null` + a note, never faked (PALS's LAW / Rule 2).
+
+- [x] Generativeness scoring engine — `src/domain/generativeness.ts` (pure: five
+      weighted sub-scores over claims + `claim_relationships` + findings +
+      citations); `GET /problems/:id/generativeness`.
+- [x] Child hypothesis identification — surfaced per hypothesis in the brief
+      (`childHypotheses`) and counted by the `compoundRate` sub-score.
+- [x] "Next Researcher" brief generation — `src/domain/next-researcher-brief.ts`
+      (pure projection: proved / disproved / open + child hypotheses +
+      limitations + generativeness); `GET /problems/:id/brief`. Backed by the new
+      `limitations` table (migration 0009).
 
 ### Phase 4 (Scale)
 - [ ] API for external reasoning engines
