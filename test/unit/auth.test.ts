@@ -100,6 +100,40 @@ describe("authenticate — local bearer", () => {
     ({ authenticate } = await import("../../src/generated/middleware/auth.js"));
   });
 
+  it("reads the required local auth secret from env when it was absent at module load", async () => {
+    const previous = process.env.AUTH_ACCESS_TOKEN_SECRET;
+    delete process.env.AUTH_ACCESS_TOKEN_SECRET;
+    vi.resetModules();
+    const { authenticate: isolatedAuthenticate } = await import("../../src/generated/middleware/auth.js");
+
+    process.env.AUTH_ACCESS_TOKEN_SECRET = SECRET;
+    const r = req("Bearer " + localToken({ sub: "late-secret", exp: future() }));
+    await isolatedAuthenticate(r, ["bearerAuth"]);
+    expect(r.auth.subject).toBe("late-secret");
+
+    process.env.AUTH_ACCESS_TOKEN_SECRET = previous ?? SECRET;
+    vi.resetModules();
+    ({ authenticate } = await import("../../src/generated/middleware/auth.js"));
+  });
+
+  it("tries configured JWKS verification and rejects when the JWT verifier throws", async () => {
+    const previousSecret = process.env.AUTH_ACCESS_TOKEN_SECRET;
+    const previousJwks = process.env.JWKS_URI;
+    process.env.JWKS_URI = "http://127.0.0.1:1/.well-known/jwks.json";
+    process.env.AUTH_ACCESS_TOKEN_SECRET = SECRET;
+    vi.resetModules();
+    const { authenticate: isolatedAuthenticate } = await import("../../src/generated/middleware/auth.js");
+
+    await expect(isolatedAuthenticate(req("Bearer not-a-jwt"), ["bearerAuth"]))
+      .rejects.toMatchObject({ errorClass: "unauthorized" });
+
+    if (previousJwks === undefined) delete process.env.JWKS_URI;
+    else process.env.JWKS_URI = previousJwks;
+    process.env.AUTH_ACCESS_TOKEN_SECRET = previousSecret ?? SECRET;
+    vi.resetModules();
+    ({ authenticate } = await import("../../src/generated/middleware/auth.js"));
+  });
+
   it("rejects an expired local token (unauthorized)", async () => {
     const r = req("Bearer " + localToken({ sub: "u1", exp: Math.floor(Date.now() / 1000) - 5 }));
     await expect(authenticate(r, ["bearerAuth"])).rejects.toMatchObject({ errorClass: "unauthorized" });

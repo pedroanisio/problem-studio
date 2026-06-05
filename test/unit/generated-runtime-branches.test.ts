@@ -187,4 +187,50 @@ describe("generated query handler input branches", () => {
       createdAt: "2026-01-01T00:00:00.000Z",
     });
   });
+
+  it("falls back to a generic validation message when schema failures omit an error", async () => {
+    vi.doMock("../../src/generated/middleware/auth.js", () => ({
+      authenticate: vi.fn(async (request: any) => {
+        request.auth = { subject: "u1", roles: ["researcher"], scopes: [] };
+      }),
+    }));
+    vi.doMock("../../src/generated/middleware/rateLimit.js", () => ({ rateLimit: vi.fn() }));
+    vi.doMock("../../src/generated/middleware/tenant.js", () => ({
+      attachTenant: vi.fn((request: any) => {
+        request.tenant = { tenantId: "t1" };
+      }),
+    }));
+    vi.doMock("../../src/generated/middleware/rbac.js", () => ({ authorize: vi.fn() }));
+    const failedParse = vi.fn(() => ({ success: false }));
+    vi.doMock("../../src/generated/types.js", () => ({
+      ListClaimsForProblemQuerySchema: { safeParse: failedParse },
+      ListFactsForProblemQuerySchema: { safeParse: failedParse },
+      ListSourcesForProblemQuerySchema: { safeParse: failedParse },
+      ListStudiosForProblemQuerySchema: { safeParse: failedParse },
+      GetSourceQuerySchema: { safeParse: failedParse },
+    }));
+    vi.doMock("../../src/generated/repos/index.js", () => ({
+      listClaimsByProblem: vi.fn(),
+      listFactsByProblem: vi.fn(),
+      listSourcesByProblem: vi.fn(),
+      listStudiosByProblem: vi.fn(),
+      getSourceById: vi.fn(),
+      serializeRow: vi.fn(),
+    }));
+
+    const list = await import("../../src/generated/handlers/queries/ListClaimsForProblem.js");
+    const facts = await import("../../src/generated/handlers/queries/ListFactsForProblem.js");
+    const sources = await import("../../src/generated/handlers/queries/ListSourcesForProblem.js");
+    const studios = await import("../../src/generated/handlers/queries/ListStudiosForProblem.js");
+    const get = await import("../../src/generated/handlers/queries/GetSource.js");
+    const expectGenericValidation = async (promise: Promise<unknown>) => {
+      await expect(promise).rejects.toMatchObject({ errorClass: "validation_failed", message: "invalid request" });
+    };
+
+    await expectGenericValidation(list.handleListClaimsForProblem({} as any, {} as any));
+    await expectGenericValidation(facts.handleListFactsForProblem({} as any, {} as any));
+    await expectGenericValidation(sources.handleListSourcesForProblem({} as any, {} as any));
+    await expectGenericValidation(studios.handleListStudiosForProblem({} as any, {} as any));
+    await expectGenericValidation(get.handleGetSource({} as any, {} as any));
+  });
 });

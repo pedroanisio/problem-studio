@@ -125,6 +125,29 @@ describe("reasoning route branch behavior", () => {
     expect(second.json().count).toBe(0);
   });
 
+  it("loads entity and property equivalences with omitted confidence", async () => {
+    const { post, problem } = await ctx("reasoning-null-confidence");
+    const entity = await post("/entity-equivalences", {
+      problemId: problem.id,
+      entityA: "morningStar",
+      entityB: "venus",
+      assertedByAgentId: "agent-1",
+    });
+    expect(entity.statusCode, entity.body).toBe(201);
+
+    const property = await post("/property-equivalences", {
+      problemId: problem.id,
+      propertyA: "movesWith",
+      propertyB: "velocity",
+      assertedByAgentId: "agent-1",
+    });
+    expect(property.statusCode, property.body).toBe(201);
+
+    const inferred = await post(`/problems/${problem.id}/reasoning/infer`);
+    expect(inferred.statusCode, inferred.body).toBe(201);
+    expect(inferred.json()).toMatchObject({ count: 0, items: [] });
+  });
+
   it("validates inference resolve bodies and propagates accepted inference variants", async () => {
     const { post, get, problem } = await ctx("reasoning-propagation");
     const makeInference = async (inferenceType: string, subject: string, predicate: string, object: string) =>

@@ -13,6 +13,7 @@ const state = {
 const rememberOutcome = vi.fn();
 const failOnConflict = vi.fn();
 const insertQuestion = vi.fn();
+const insertSession = vi.fn();
 const insertStudio = vi.fn();
 const insertSource = vi.fn();
 const enqueueEvent = vi.fn();
@@ -49,6 +50,7 @@ async function loadHandlers() {
   rememberOutcome.mockReset();
   failOnConflict.mockReset();
   insertQuestion.mockReset();
+  insertSession.mockReset();
   insertStudio.mockReset();
   insertSource.mockReset();
   enqueueEvent.mockReset();
@@ -94,6 +96,8 @@ async function loadHandlers() {
     return {
       AskQuestionCommandSchema: commandSchema,
       AskQuestionResponseSchema: responseSchema,
+      CommitSessionCommandSchema: commandSchema,
+      CommitSessionResponseSchema: responseSchema,
       CreateStudioCommandSchema: commandSchema,
       CreateStudioResponseSchema: responseSchema,
       CreateSourceCommandSchema: commandSchema,
@@ -109,8 +113,10 @@ async function loadHandlers() {
   });
   vi.doMock("../../src/generated/repos/index.js", () => ({
     insertQuestion,
+    insertSession,
     insertStudio,
     insertSource,
+    getStudioById: vi.fn(async (id: string) => ({ id, name: "Studio", createdAt: new Date("2026-01-01T00:00:00Z") })),
     getQuestionById: vi.fn(async () => state.question),
     updateQuestion: vi.fn(async () => state.updatedQuestion),
     getSourceById: vi.fn(async () => state.source),
@@ -124,6 +130,7 @@ async function loadHandlers() {
   }));
 
   const ask = await import("../../src/generated/handlers/commands/AskQuestion.js");
+  const commit = await import("../../src/generated/handlers/commands/CommitSession.js");
   const studio = await import("../../src/generated/handlers/commands/CreateStudio.js");
   const source = await import("../../src/generated/handlers/commands/CreateSource.js");
   const resolve = await import("../../src/generated/handlers/commands/ResolveQuestion.js");
@@ -132,7 +139,7 @@ async function loadHandlers() {
   const listFacts = await import("../../src/generated/handlers/queries/ListFactsForProblem.js");
   const listSources = await import("../../src/generated/handlers/queries/ListSourcesForProblem.js");
   const listStudios = await import("../../src/generated/handlers/queries/ListStudiosForProblem.js");
-  return { ask, studio, source, resolve, getSource, listClaims, listFacts, listSources, listStudios };
+  return { ask, commit, studio, source, resolve, getSource, listClaims, listFacts, listSources, listStudios };
 }
 
 beforeEach(() => {
@@ -172,6 +179,22 @@ describe("generated handler branch behavior", () => {
     await expect(handlers.studio.handleCreateStudio(req(), reply())).rejects.toMatchObject({
       errorClass: "internal_error",
     });
+  });
+
+  it("rejects additional command response-shape drift paths", async () => {
+    const handlers = await loadHandlers();
+    state.responseOk = false;
+
+    await expect(handlers.ask.handleAskQuestion(req(), reply())).rejects.toMatchObject({
+      errorClass: "internal_error",
+    });
+    await expect(handlers.source.handleCreateSource(req(), reply())).rejects.toMatchObject({
+      errorClass: "internal_error",
+    });
+    await expect(handlers.commit.handleCommitSession(req({ body: { studioId: "studio-1", sessionFile: "run.json" } }), reply()))
+      .rejects.toMatchObject({
+        errorClass: "internal_error",
+      });
   });
 
   it("covers ResolveQuestion not-found, stale-write, bad-response, and remember paths", async () => {

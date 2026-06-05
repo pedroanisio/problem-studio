@@ -74,4 +74,19 @@ describe("composeAcademicPaper branch behavior", () => {
     expect(d.findings[0].outcome).toBeUndefined();
     expect(dropped).toContain("quotation quote-q2: work 'MISSING' not in bundle — quotation dropped");
   });
+
+  it("omits the abstract when neither description nor target text is available", () => {
+    const bundle: NewModelBundle = {
+      problem: {
+        id: "P3",
+        title: "No target text",
+        domain: "",
+        target: { value: "not a statement" } as any,
+      },
+    };
+
+    const { doc } = composeAcademicPaper(bundle, { defaultYear: 2026 });
+    expect((doc as any).paper.abstract).toBeUndefined();
+    expect((doc as any).paper.year).toBe(2026);
+  });
 });

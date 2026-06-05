@@ -26,23 +26,11 @@ export default defineConfig({
         "src/generated/db/schema.ts",
       ],
       thresholds: {
-        // Statements / lines / functions hold the operator-mandated 90% floor
-        // (achieved: ~98 / ~98 / ~99%).
+        // Operator-mandated hard 90% floor across all four metrics.
         statements: 90,
         functions: 90,
         lines: 90,
-        // Branches floor is 80% by operator decision (achieved ~83%). A global
-        // 90% branch gate is mathematically unreachable here: ~100 branches in
-        // the request handlers are dead by construction —
-        //   (1) the PALS's-law response-shape verification branch
-        //       (`if (!__response.success) throw internal_error`) present in 12
-        //       handlers, which fires only on malformed handler output and is
-        //       MANDATED by CLAUDE.md (it must not be removed to game coverage);
-        //   (2) defensive `req.params || {}` / `?? "invalid request"` fallbacks
-        //       Fastify's request guarantees never trigger.
-        // 80% enforces a real floor on the reachable branches while not
-        // requiring deletion of the mandated defensive code.
-        branches: 80,
+        branches: 90,
       },
     },
   },

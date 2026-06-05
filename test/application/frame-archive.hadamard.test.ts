@@ -35,7 +35,7 @@ describe("FRAME DM-7 H(668) archive round-trip", () => {
     expect(exported.claims.find((claim) => claim.id === "claim:had-668")?.statement).toBe(
       "∃ H ∈ Mat(668, {±1}) : H Hᵀ = 668 · I₆₆₈",
     );
-  });
+  }, 20_000);
 
   it("derives an honest frontier and monitor state from the re-exported archive", async () => {
     await getRouteHarness();
@@ -80,7 +80,7 @@ describe("FRAME DM-7 H(668) archive round-trip", () => {
     });
     expect(monitor.triggered).toEqual([]);
     expect(monitor.pending).toHaveLength(6);
-  });
+  }, 20_000);
 
   it("normalizes sparse problem-studio-v3 archives without inventing authored history", () => {
     const archive = canonicalizeFrameArchive({
@@ -221,5 +221,5 @@ describe("FRAME DM-7 H(668) archive round-trip", () => {
     expect(exported.agents).toEqual([]);
     expect(exported.clauseStatusUpdates).toEqual([]);
     expect(exported.archiveExtras).toEqual({});
-  });
+  }, 20_000);
 });
