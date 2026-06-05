@@ -43,6 +43,23 @@ describe("ADR-0001 error envelope", () => {
     }
   });
 
+  it("serializes default remediations with the fields required by the ADR discriminants", () => {
+    const expected: Record<string, Record<string, unknown>> = {
+      reference_not_found: { action: "create_referent", resource: "unknown", businessKey: "unknown", then: "retry" },
+      duplicate_resource: { action: "use_existing", id: "unknown" },
+      invalid_state_transition: { action: "legal_transition", allowed: [] },
+      rate_limited: { action: "wait_retry", retryAfter: 0 },
+    };
+
+    for (const [errorClass, remediation] of Object.entries(expected)) {
+      const { reply, state } = fakeReply();
+      handleError({ id: "req-remediation" } as any, reply, new DomainError(errorClass as any, "detail"));
+
+      expect(state.body.remediation, errorClass).toEqual(remediation);
+      if (errorClass === "rate_limited") expect(state.body.retryAfter).toBe(0);
+    }
+  });
+
   it("carries structured violations and remediation supplied by DomainError extras", () => {
     const { reply, state } = fakeReply();
     handleError(

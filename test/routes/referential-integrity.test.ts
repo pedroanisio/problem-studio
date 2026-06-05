@@ -62,6 +62,34 @@ describe("referential integrity gate", () => {
     });
   });
 
+  it("rejects dangling STRICT array reference elements as ER:REF", async () => {
+    const { app } = await getRouteHarness();
+    const jwt = await researcherJwt();
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/facts",
+      headers: auth(jwt),
+      payload: {
+        problemId: "test-id",
+        statement: "A derived fact cannot cite a missing source fact.",
+        domainContext: "referential-integrity",
+        kind: "derived",
+        derivedFromFactIds: ["missing-source-fact"],
+      },
+    });
+
+    expect(res.statusCode, res.body).toBe(422);
+    expect(res.json()).toMatchObject({
+      title: "reference_not_found",
+      code: "ER:REF",
+      violations: [
+        { path: "/derivedFromFactIds", value: "missing-source-fact", expected: "facts", policy: "STRICT" },
+      ],
+      remediation: { action: "create_referent", resource: "facts", businessKey: "missing-source-fact", then: "retry" },
+    });
+  });
+
   it("records dangling ADVISORY references as structured outbox signals without rejecting the write", async () => {
     const { app, pool } = await getRouteHarness();
     const jwt = await researcherJwt();
@@ -182,6 +210,21 @@ describe("referential integrity gate", () => {
         `INSERT INTO "proposed_trials"
          ("id","problem_id","direction_id","label","strategy_type","basis","novelty","operator","target_clauses","planned_steps","expected_leverage","risk","frontier","created_at","updated_at","version")
          VALUES ('pt-ri','p-ri','missing-direction','L','search','basis','NOV:NEW','operator',ARRAY[]::text[],ARRAY['step']::text[],'high','low','FR:OPN',$1,$1,1)`,
+        [now],
+      ),
+    ).rejects.toThrow(/foreign key constraint/);
+
+    await pool.query(
+      `INSERT INTO "agents" ("id","type","name","status","created_at","updated_at","version")
+       VALUES ('agent-ri','human','Referential Agent','active',$1,$1,1)`,
+      [now],
+    );
+
+    await expect(
+      pool.query(
+        `INSERT INTO "trials"
+         ("id","problem_id","agent_id","timestamp","targets","discharges","strategy","execution","outcome","insights","created_at","updated_at","version")
+         VALUES ('trial-ri','p-ri','agent-ri',$1,ARRAY[]::text[],'missing-direction','{}'::jsonb,'{}'::jsonb,'inconclusive','[]'::jsonb,$1,$1,1)`,
         [now],
       ),
     ).rejects.toThrow(/foreign key constraint/);

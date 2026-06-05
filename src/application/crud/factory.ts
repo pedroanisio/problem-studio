@@ -31,7 +31,7 @@ import {
   quotations,
   works,
 } from "../../generated/db/schema.js";
-import { DomainError } from "../../generated/errors.js";
+import type { DomainError } from "../../generated/errors.js";
 import { Errors } from "../errors/factories.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { CANONICALIZATION_METHOD, computeDedupKey } from "../../domain/dedup.js";
@@ -270,19 +270,17 @@ function applyFrameClaimState(data: Record<string, unknown>, existing?: Record<s
     (data.lifecycleStatus != null && data.qualityStatus == null ? undefined : existing?.lifecyclePhase)) as LifecyclePhase | undefined;
   const state = normalizeClaimState({ qualityStatus, lifecyclePhase, lifecycleStatus });
   const stateErrors = claimStateErrors(state);
-  if (stateErrors.length) throw new DomainError("validation_failed", stateErrors.join("; "));
+  if (stateErrors.length) throw Errors.validationFailed(stateErrors.join("; "));
 
   const derivedLifecycle = frameLifecycleLabel(state);
   const derivedConfidence = frameConfidenceLevel(state.qualityStatus);
   if (data.lifecycleStatus != null && data.lifecycleStatus !== derivedLifecycle) {
-    throw new DomainError(
-      "validation_failed",
+    throw Errors.validationFailed(
       `lifecycleStatus '${String(data.lifecycleStatus)}' is inconsistent with ${state.qualityStatus}/${state.lifecyclePhase}`,
     );
   }
   if (data.qualityStatus != null && data.confidenceLevel != null && data.confidenceLevel !== derivedConfidence) {
-    throw new DomainError(
-      "validation_failed",
+    throw Errors.validationFailed(
       `confidenceLevel '${String(data.confidenceLevel)}' is inconsistent with qualityStatus '${state.qualityStatus}'`,
     );
   }
@@ -303,7 +301,7 @@ async function enforceClaimEvidenceLaw(
     { qualityStatus },
     (rows as Array<{ evidenceType: EvidenceType }>).map((r) => ({ evidenceType: r.evidenceType })),
   );
-  if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
+  if (errors.length) throw Errors.validationFailed(errors.join("; "));
 }
 
 async function enforceClaimRelationshipDag(
@@ -325,7 +323,7 @@ async function enforceClaimRelationshipDag(
     type: data.type as ClaimRelationshipType,
   });
   const errors = assertClaimDagAcyclic(rels);
-  if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
+  if (errors.length) throw Errors.validationFailed(errors.join("; "));
 }
 
 function applyClauseDefaults(data: Record<string, unknown>): void {
@@ -490,13 +488,13 @@ async function enforceProblemVerdictLaw(
       verdictConfidence: derived.verdictConfidence,
       solInvalidated: derived.solInvalidated,
     });
-    if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
+    if (errors.length) throw Errors.validationFailed(errors.join("; "));
     return;
   }
   if (isJudgmentVerdict(verdict)) {
     const ctx = await gatherJudgmentVerdictContext(problemId, data, tx);
     const errors = problemVerdictErrors(ctx);
-    if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
+    if (errors.length) throw Errors.validationFailed(errors.join("; "));
     return;
   }
   // V:RUV / V:UNA — always valid (EPCL RULE V-6); the gate returns no errors.
@@ -504,7 +502,7 @@ async function enforceProblemVerdictLaw(
     problemVerdict: verdict,
     verdictConfidence: data.verdictConfidence as string | undefined,
   });
-  if (directErrors.length) throw new DomainError("validation_failed", directErrors.join("; "));
+  if (directErrors.length) throw Errors.validationFailed(directErrors.join("; "));
 }
 
 /**
@@ -543,11 +541,11 @@ async function dedupCreateGate(
       humanReviewRequired: false,
       metadata: { canonicalHashValue, [cfg.scopeField]: scopeVal },
     });
-    throw new DomainError(
-      "duplicate_resource",
+    throw Errors.duplicateResource(
       `duplicate of ${entity.name} ${targetId}: identical canonical form within ${cfg.scopeField} '${String(
         scopeVal,
-      )}' (canonical hash ${canonicalHashValue.slice(0, 12)}…)`,
+      )}' (canonical hash ${canonicalHashValue.slice(0, 12)}...)`,
+      targetId,
     );
   }
 
@@ -586,7 +584,7 @@ async function applyUpdate(
   ) {
     return db.transaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-      if (!existing.length) throw new DomainError("not_found", `${entity.name} not found`);
+      if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       applyFrameClaimState(patch, existing[0] as Record<string, unknown>);
       await enforceClaimEvidenceLaw(id, patch.qualityStatus as QualityStatus, tx);
       (patch as any)[FRAME_CHECKED] = true;
@@ -600,7 +598,7 @@ async function applyUpdate(
   ) {
     return db.transaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-      if (!existing.length) throw new DomainError("not_found", `${entity.name} not found`);
+      if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       const next = { ...(existing[0] as Record<string, unknown>), ...patch };
       await enforceClaimRelationshipDag(next, id, tx);
       (patch as any)[DAG_CHECKED] = true;
@@ -614,7 +612,7 @@ async function applyUpdate(
   ) {
     return db.transaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-      if (!existing.length) throw new DomainError("not_found", `${entity.name} not found`);
+      if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       await enforceProblemVerdictLaw(id, { ...(existing[0] as Record<string, unknown>), ...patch }, tx);
       const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
       return updated[0];
@@ -624,21 +622,20 @@ async function applyUpdate(
   // No audit configured, or the PATCH does not touch the state field → plain update.
   if (!audit || patch[audit.stateField] === undefined) {
     const updated = await ANY(db.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
-    if (!updated.length) throw new DomainError("not_found", `${entity.name} not found`);
+    if (!updated.length) throw Errors.notFound(`${entity.name} not found`);
     return updated[0];
   }
 
   return db.transaction(async (tx) => {
     const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-    if (!existing.length) throw new DomainError("not_found", `${entity.name} not found`);
+    if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
 
     const previousState = existing[0][audit.stateField] ?? null;
     const newState = patch[audit.stateField];
     const transitions = previousState !== newState;
 
     if (transitions && (control.changedByAgentId == null || control.changedByAgentId === "")) {
-      throw new DomainError(
-        "validation_failed",
+      throw Errors.validationFailed(
         `changing ${audit.stateField} requires an explicit changedByAgentId (state-transition provenance is not inferred)`,
       );
     }
@@ -747,7 +744,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         } else if (entity.name === "ClauseStatusUpdate") {
           inserted = await db.transaction(async (tx) => {
             const existing = await ANY(tx.select().from(clauses)).where(eq(clauses.id, data.clauseId as string)).limit(1);
-            if (!existing.length) throw new DomainError("not_found", "Clause not found");
+            if (!existing.length) throw Errors.notFound("Clause not found");
             data.previousStatus = (existing[0] as Record<string, unknown>).status;
             row.previousStatus = data.previousStatus;
             const rows = await ANY(tx.insert(table)).values(row).returning();
@@ -839,7 +836,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await readPreamble(req, reply, `Get${entity.name}`);
       const id = (req.params as { id: string }).id;
       const rows = await ANY(db.select().from(table)).where(eq(idCol, id)).limit(1);
-      if (!rows.length) throw new DomainError("not_found", `${entity.name} not found`);
+      if (!rows.length) throw Errors.notFound(`${entity.name} not found`);
       reply.code(200);
       return serializeRow(rows[0]);
     },
@@ -886,7 +883,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasVersion) patch.version = sql`${ANY(table).version} + 1`;
 
       const existingRows = await ANY(db.select().from(table)).where(eq(idCol, id)).limit(1);
-      if (!existingRows.length) throw new DomainError("not_found", `${entity.name} not found`);
+      if (!existingRows.length) throw Errors.notFound(`${entity.name} not found`);
       const advisoryReferences = await assertReferencesExist(entity, { ...(existingRows[0] as Record<string, unknown>), ...patch }, db, ENTITIES);
 
       let updatedRow: Record<string, unknown>;
@@ -920,7 +917,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       const id = (req.params as { id: string }).id;
       const deleted = await ANY(db.delete(table)).where(eq(idCol, id)).returning();
-      if (!deleted.length) throw new DomainError("not_found", `${entity.name} not found`);
+      if (!deleted.length) throw Errors.notFound(`${entity.name} not found`);
       if (entity.name === "Clause") await recomputeProblemVerdict(deleted[0].problemId as string);
       await enqueueEvent(`${entity.name}Deleted`, { id }, req.tenant?.tenantId ?? null);
       if (pre.idem) {

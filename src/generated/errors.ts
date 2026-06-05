@@ -3,10 +3,10 @@ export type Remediation =
   | { action: "create_referent"; resource: string; businessKey: string; then: "retry" }
   | { action: "create_or_fix_id" }
   | { action: "reread_retry" }
-  | { action: "use_existing"; id?: string }
+  | { action: "use_existing"; id: string }
   | { action: "new_idempotency_key" }
-  | { action: "legal_transition"; allowed?: string[] }
-  | { action: "wait_retry"; retryAfter?: number }
+  | { action: "legal_transition"; allowed: string[] }
+  | { action: "wait_retry"; retryAfter: number }
   | { action: "reauthenticate" }
   | { action: "escalate" }
   | { action: "backoff_retry" }
@@ -105,11 +105,11 @@ export function defaultRemediation(errorClass: ErrorClass): Remediation {
     case "create_referent":
       return { action, resource: "unknown", businessKey: "unknown", then: "retry" };
     case "use_existing":
-      return { action };
+      return { action, id: "unknown" };
     case "legal_transition":
-      return { action };
+      return { action, allowed: [] };
     case "wait_retry":
-      return { action };
+      return { action, retryAfter: 0 };
     default:
       return { action } as Remediation;
   }

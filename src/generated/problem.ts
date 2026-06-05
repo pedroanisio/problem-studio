@@ -22,6 +22,8 @@ export function sendProblem(
 export function handleError(req: FastifyRequest, reply: FastifyReply, err: unknown) {
   if (err instanceof DomainError) {
     const row = ERROR_REGISTRY[err.errorClass];
+    const remediation = err.extra.remediation ?? defaultRemediation(err.errorClass);
+    const retryAfter = err.extra.retryAfter ?? (remediation.action === "wait_retry" ? remediation.retryAfter : undefined);
     const body: ErrorEnvelope = {
       type: "https://errors.example/" + err.errorClass,
       title: err.errorClass,
@@ -31,9 +33,9 @@ export function handleError(req: FastifyRequest, reply: FastifyReply, err: unkno
       code: row.code,
       retryable: row.retryable,
       law: err.law,
-      remediation: err.extra.remediation ?? defaultRemediation(err.errorClass),
+      remediation,
       ...(err.extra.violations ? { violations: err.extra.violations } : {}),
-      ...(err.extra.retryAfter != null ? { retryAfter: err.extra.retryAfter } : {}),
+      ...(retryAfter != null ? { retryAfter } : {}),
     };
     return reply.code(row.status).header("Content-Type", "application/problem+json").send(body);
   }
