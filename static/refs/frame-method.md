@@ -127,51 +127,60 @@ score (provisional) = mean(...)   # flat weights are a placeholder
 - Treat a breakthrough operator as a proof (it names the move *type*; execution needs domain work).
 - Present the generativeness number as authoritative before calibration.
 
-## 6. API surface delta
+## 6. API surface
 
-New and changed endpoints versus the current Substrate. Existing CRUD for
-`claims, facts, evidence, citations, works, quotations, findings, disputes,
-verifications, …` is unchanged except for the claim-state fields.
+FRAME exposes one **uniform flat CRUD surface** plus a small set of **non-CRUD
+endpoints** for derived reads and multi-step operations. The authoritative,
+always-current route list is the generated OpenAPI document at **`GET
+/openapi.json`** (rendered at `/docs` and `/redoc`). This section states the
+*pattern* and the genuine exceptions — not a hand-maintained enumeration, which
+drifts the moment an entity is added. (It already had: every route below the
+pattern line was renamed or de-nested in the move to the uniform surface.)
+
+### 6.1 Uniform CRUD — every frame_core entity
+
+Each entity in the registry (`src/application/crud/entities.ts`) is a **flat**
+resource at `/{resource}` with the same five operations — there are **no nested
+attempt/session routes**:
 
 ```
-# Claim now carries the 2D state; lifecycleStatus + confidenceLevel are read-only derived
-PATCH /claims/{id}            body: { qualityStatus?, lifecyclePhase?, ... }
-GET   /claims/{id}            → { ..., qualityStatus, lifecyclePhase,
-                                  lifecycleLabel (derived), confidenceLevel (derived) }
-
-# Attempt memory (new — the TRAIL build)
-POST  /problems/{problemId}/trials          body: TrialCreate
-GET   /problems/{problemId}/trials
-GET   /trials/{id}
-GET   /problems/{problemId}/frontier        → derived FrontierEntry[]   (read-only, computed)
-POST  /problems/{problemId}/resumption      body: ResumptionCreate      (handoff brief)
-GET   /problems/{problemId}/resumption      → latest Resumption
-
-# Obstruction memory (new — A1; drives the derived frontier)
-POST  /problems/{problemId}/obstructions     body: ObstructionCreate
-GET   /problems/{problemId}/obstructions
-POST  /problems/{problemId}/limitations       body: LimitationCreate
-GET   /problems/{problemId}/limitations
-
-# Method templates, reductions, claim DAG, formal [R] models (A2–A5)
-POST  /problems/{problemId}/constructions      body: ConstructionCreate
-GET   /problems/{problemId}/constructions
-POST  /problems/{problemId}/reductions         body: ReductionCreate
-POST  /problems/{problemId}/claim-relationships body: ClaimRelationshipCreate
-POST  /problems/{problemId}/formal-models       body: FormalModel
-
-# Attack sessions: plan, audit trail, scan (B1–B5)
-POST  /problems/{problemId}/sessions            body: SessionCreate
-POST  /sessions/{id}/proposed-trials            body: ProposedTrialCreate   (the ranked plan)
-GET   /sessions/{id}/proposed-trials
-POST  /problems/{problemId}/clauses             body: ClauseCreate
-POST  /clauses/{id}/status                       body: ClauseStatusUpdate    (audit event)
-POST  /sessions/{id}/gates                       body: GateRecord            (Verification-Law trail)
-POST  /sessions/{id}/structural-scan            body: StructuralScanCreate
-GET   /problems/{problemId}/confidence          → computed from clauses (read-only)
+POST   /{resource}          create  (server assigns id/createdAt/updatedAt/version)
+GET    /{resource}          list    (?limit=&offset=)
+GET    /{resource}/{id}     read
+PATCH  /{resource}/{id}     update  (optimistic concurrency — version bump)
+DELETE /{resource}/{id}     delete
 ```
+
+`{resource}` is the plural kebab name from the registry: `problems`, `agents`,
+`claims`, `facts`, `evidence`, `works`, `quotations`, `citations`, `findings`,
+`verifications`, `disputes`, `clauses`, `clause-status-updates`, `constructions`,
+`obstructions`, `reductions`, `claim-relationships`, `formal-models`,
+`frame-sessions`, `proposed-trials`, `trials`, `gate-records`, `structural-scans`,
+`directions`, `status-corrections`, `resumptions`, `attack-plans`,
+`review-patches`, `tooling-updates`, `archived-records`, `limitations`, … (full,
+authoritative list: `/openapi.json`). So a `Trial` is `POST /trials` (with a
+`problemId`, optional `proposalId`); a `GateRecord` is `POST /gate-records`; a
+`ClauseStatusUpdate` is `POST /clause-status-updates`.
+
+**Derived fields are read-only.** A `Claim` is written with `qualityStatus` /
+`lifecyclePhase`; `lifecycleStatus`, `confidenceLevel`, and the public lifecycle
+label are *computed* and returned on read, never accepted on write.
+
+### 6.2 Non-CRUD endpoints (the genuine exceptions)
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /problems/{id}/frontier` | the **derived** frontier (computed from trials + obstructions; read-only — §3.4) |
+| `GET /problems/{id}/generativeness` · `/metrics` · `/brief` | computed evaluation reads (§4) |
+| `POST /problems/{id}/reasoning/extract` · `/reasoning/infer` | Phase-2 reasoning — writes *candidates*, not facts |
+| `POST /canonical-triple-candidates/{id}/resolve` · `/reasoning-inferences/{id}/resolve` · `/dedup-reviews/{id}/resolve` | accept/reject advisory output before it mutates the graph |
+| `POST /problems/{id}/bibliography/import` · `/sync` | Phase-4 bibliographic import |
+| `GET /problems/{id}/export` · `POST /sparql` | RDF export / SPARQL (config-gated on `FUSEKI_URL`) |
+
+Infra: `GET /healthz` (liveness), `GET /readyz` (readiness — DB + JWKS),
+`GET /openapi.json`, `/docs`, `/redoc`. There is **no** `GET
+/problems/{id}/confidence` route — confidence is a derived field on the problem
+verdict and on `/problems/{id}/generativeness`.
 
 The frontier endpoint is read-only because the frontier is derived from trials
 (§3.4); writing it directly would violate that invariant.
-```
-
