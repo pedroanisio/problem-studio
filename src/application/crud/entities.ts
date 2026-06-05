@@ -38,6 +38,7 @@ import {
   evidence,
   evidenceKind,
   evidenceType,
+  factKind,
   factRelationships,
   factRelationshipType,
   facts,
@@ -56,11 +57,13 @@ import {
   lifecyclePhase,
   nodeVerdict,
   noveltyCode,
+  observations,
   obstructions,
   obstructionKind,
   obstructionSeverity,
   ontologyAxioms,
   ontologyAxiomType,
+  peerReviewStatus,
   problemVerdict,
   problems,
   propertyEquivalences,
@@ -80,6 +83,10 @@ import {
   trialOutcome,
   trials,
   verifications,
+  watchConditions,
+  watchEffect,
+  watchStatus,
+  watchTriggerKind,
   works,
   workKind,
 } from "../../generated/db/schema.js";
@@ -132,6 +139,13 @@ const residueSchema = z
         .strict(),
     ),
     reuseConditions: optText,
+  })
+  .strict();
+const watchAffectsSchema = z
+  .object({
+    directionId: optText,
+    claimId: optText,
+    factId: optText,
   })
   .strict();
 
@@ -311,6 +325,7 @@ export const ENTITIES: EntityDef[] = [
       translationOf: optText,
       editionOf: optText,
       authority: optText,
+      peerReview: enumOf(peerReviewStatus).optional(),
     }),
   },
   {
@@ -419,20 +434,34 @@ export const ENTITIES: EntityDef[] = [
     table: facts,
     dedup: { textField: "statement", scopeField: "problemId" },
     semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
-    ...schemas({
-      problemId: reqText,
-      claimId: optText,
-      statement: longText.min(1),
-      formalExpression: optText,
-      domainContext: reqText,
-      kind: enumOf(claimKind),
-      truthValue: enumOf(factTruthValue).optional(),
-      authority: optText,
-      sourceDescription: optText,
-      subject: optText,
-      predicate: optText,
-      object: optText,
-    }),
+    ...schemas(
+      {
+        problemId: reqText,
+        claimId: optText,
+        statement: longText.min(1),
+        formalExpression: optText,
+        domainContext: reqText,
+        kind: enumOf(factKind),
+        epistemicCategory: enumOf(claimKind).optional(),
+        derivedFromFactIds: strArrayOpt,
+        provisional: z.boolean().optional(),
+        truthValue: enumOf(factTruthValue).optional(),
+        authority: optText,
+        sourceDescription: optText,
+        subject: optText,
+        predicate: optText,
+        object: optText,
+      },
+      (data, ctx) => {
+        if (data.kind === "derived" && (!Array.isArray(data.derivedFromFactIds) || data.derivedFromFactIds.length === 0)) {
+          ctx.addIssue({
+            code: "custom",
+            message: "derived facts require derivedFromFactIds",
+            path: ["derivedFromFactIds"],
+          });
+        }
+      },
+    ),
   },
   {
     name: "ClaimResolution",
@@ -448,6 +477,47 @@ export const ENTITIES: EntityDef[] = [
       evidenceConsidered: jsonOpt,
       confidenceLevel: enumOf(confidenceLevel).optional(),
     }),
+  },
+  {
+    name: "WatchCondition",
+    resource: "watch-conditions",
+    table: watchConditions,
+    ...schemas({
+      problemId: reqText,
+      watching: reqText,
+      triggerKind: enumOf(watchTriggerKind),
+      predicate: optText,
+      effect: enumOf(watchEffect),
+      affects: watchAffectsSchema,
+      resultingStatus: optText,
+      watchSources: strArrayOpt,
+      status: enumOf(watchStatus).optional(),
+      evidenceTypeWhenTriggered: enumOf(evidenceType).optional(),
+    }),
+  },
+  {
+    name: "Observation",
+    resource: "observations",
+    table: observations,
+    ...schemas(
+      {
+        problemId: reqText,
+        watchId: reqText,
+        statement: longText.min(1),
+        evidenceType: enumOf(evidenceType),
+        workId: optText,
+        observedAt: tsReq,
+      },
+      (data, ctx) => {
+        if (data.evidenceType === "E:HEU" || data.evidenceType === "E:NIL") {
+          ctx.addIssue({
+            code: "custom",
+            message: "an observation needs at least E:REF/E:CMP-grade evidence",
+            path: ["evidenceType"],
+          });
+        }
+      },
+    ),
   },
   {
     name: "ClaimRelationship",

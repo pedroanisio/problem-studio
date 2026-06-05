@@ -83,6 +83,25 @@ export const FORMALIZATION_LEVELS = ["FL-0", "FL-1", "FL-2", "FL-3", "FL-4"] as 
 export const TERMINATION_REASONS = ["TM-1", "TM-2", "TM-3", "TM-4", "TM-5", "TM-6"] as const;
 export const COMPOSITION_PATTERNS = ["CP-1", "CP-2", "CP-3", "CP-4", "CP-5", "CP-6"] as const;
 export const RANKS = ["HIGH", "MEDIUM", "LOW"] as const;
+export const FACT_KINDS = ["given", "definitional", "constraint", "derived"] as const;
+export const PEER_REVIEW_STATUSES = ["peer-reviewed", "preprint", "unpublished", "database", "synthesis"] as const;
+export const WATCH_TRIGGER_KINDS = [
+  "object-found",
+  "object-excluded",
+  "frontier-advance",
+  "peer-review",
+  "new-construction",
+  "other",
+] as const;
+export const WATCH_EFFECTS = [
+  "solves-problem",
+  "unblocks-direction",
+  "excludes-direction",
+  "advances-frontier",
+  "confirms-fact",
+  "refutes-fact",
+] as const;
+export const WATCH_STATUSES = ["pending", "triggered", "dismissed"] as const;
 
 export type QualityStatus = (typeof QUALITY_STATUSES)[number];
 export type LifecyclePhase = (typeof LIFECYCLE_PHASES)[number];
@@ -115,6 +134,11 @@ export type FormalizationLevel = (typeof FORMALIZATION_LEVELS)[number];
 export type TerminationReason = (typeof TERMINATION_REASONS)[number];
 export type CompositionPattern = (typeof COMPOSITION_PATTERNS)[number];
 export type Rank = (typeof RANKS)[number];
+export type FactKind = (typeof FACT_KINDS)[number];
+export type PeerReviewStatus = (typeof PEER_REVIEW_STATUSES)[number];
+export type WatchTriggerKind = (typeof WATCH_TRIGGER_KINDS)[number];
+export type WatchEffect = (typeof WATCH_EFFECTS)[number];
+export type WatchStatus = (typeof WATCH_STATUSES)[number];
 
 export interface ClaimState {
   qualityStatus: QualityStatus;
@@ -125,6 +149,7 @@ const MEDIUM_OR_STRONG_EVIDENCE = new Set<EvidenceType>(["E:PRF", "E:CMP", "E:EN
 const STRONG_OR_DERIVED_EVIDENCE = new Set<EvidenceType>(["E:PRF", "E:CMP", "E:ENM", "E:DRV"]);
 const DAG_EDGE_TYPES = new Set<ClaimRelationshipType>(["implies", "depends_on"]);
 const DEFAULT_VERDICT_CRITICAL_TYPES = new Set<ClauseType>(["CL:UNV", "CL:EXT", "CL:POST"]);
+const WEAK_MONITOR_EVIDENCE = new Set<EvidenceType>(["E:HEU", "E:NIL"]);
 
 export function isLegalClaimState({ qualityStatus, lifecyclePhase }: ClaimState): boolean {
   if (qualityStatus === "UNK") return lifecyclePhase === "ACT";
@@ -386,4 +411,89 @@ export function trialHistoryErrors(trial: {
     errors.push("TO:FAL requires a failureMode");
   }
   return errors;
+}
+
+export interface MonitorWatch {
+  id: string;
+  effect: WatchEffect;
+  status?: WatchStatus | null;
+  affects: { directionId?: string | null; claimId?: string | null; factId?: string | null };
+  resultingStatus?: string | null;
+}
+
+export interface MonitorObservation {
+  id?: string;
+  watchId: string;
+  evidenceType?: EvidenceType | null;
+}
+
+export interface MonitorDelta {
+  watchId: string;
+  effect: WatchEffect;
+  evidenceType: EvidenceType;
+  affects: MonitorWatch["affects"];
+}
+
+export function monitorWatches(input: { watches: MonitorWatch[]; observations?: MonitorObservation[] }): {
+  triggered: MonitorDelta[];
+  frontierDeltas: Array<{ directionId: string; status: string; basis: string }>;
+  verdictDeltas: Array<{ claimId?: string | null; verdict: ProblemVerdict; basis: string }>;
+  factDeltas: Array<{ factId: string; provisional?: boolean; refuted?: boolean; basis: string }>;
+  pending: string[];
+} {
+  const obsByWatch = new Map<string, MonitorObservation[]>();
+  for (const observation of input.observations ?? []) {
+    const bucket = obsByWatch.get(observation.watchId) ?? [];
+    bucket.push(observation);
+    obsByWatch.set(observation.watchId, bucket);
+  }
+
+  const triggered: MonitorDelta[] = [];
+  const frontierDeltas: Array<{ directionId: string; status: string; basis: string }> = [];
+  const verdictDeltas: Array<{ claimId?: string | null; verdict: ProblemVerdict; basis: string }> = [];
+  const factDeltas: Array<{ factId: string; provisional?: boolean; refuted?: boolean; basis: string }> = [];
+  const pending: string[] = [];
+
+  for (const watch of input.watches) {
+    if (watch.status === "dismissed") continue;
+    const usableObservations = (obsByWatch.get(watch.id) ?? []).filter(
+      (observation) => !WEAK_MONITOR_EVIDENCE.has(observation.evidenceType ?? "E:CMP"),
+    );
+    if (usableObservations.length === 0) {
+      pending.push(watch.id);
+      continue;
+    }
+
+    const evidenceType = usableObservations[0]?.evidenceType ?? "E:CMP";
+    triggered.push({ watchId: watch.id, effect: watch.effect, evidenceType, affects: watch.affects });
+
+    switch (watch.effect) {
+      case "solves-problem":
+        verdictDeltas.push({ claimId: watch.affects.claimId, verdict: "V:SOL", basis: watch.id });
+        break;
+      case "unblocks-direction":
+      case "advances-frontier":
+        if (watch.affects.directionId) {
+          frontierDeltas.push({
+            directionId: watch.affects.directionId,
+            status: watch.resultingStatus ?? "FR:PRM",
+            basis: watch.id,
+          });
+        }
+        break;
+      case "excludes-direction":
+        if (watch.affects.directionId) {
+          frontierDeltas.push({ directionId: watch.affects.directionId, status: "FR:DED", basis: watch.id });
+        }
+        break;
+      case "confirms-fact":
+        if (watch.affects.factId) factDeltas.push({ factId: watch.affects.factId, provisional: false, basis: watch.id });
+        break;
+      case "refutes-fact":
+        if (watch.affects.factId) factDeltas.push({ factId: watch.affects.factId, refuted: true, basis: watch.id });
+        break;
+    }
+  }
+
+  return { triggered, frontierDeltas, verdictDeltas, factDeltas, pending };
 }

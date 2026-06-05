@@ -43,7 +43,7 @@ describe("create-command idempotency + validation", () => {
   it("CreateFact: replay cached, conflict, and validation", async () => {
     const { app, jwt, problem } = await ctx("idem-fact");
     const headers = { ...auth(jwt), "idempotency-key": "k-fact" };
-    const payload = { problemId: problem.id, kind: "empirical", statement: "S", domainContext: "dc" };
+    const payload = { problemId: problem.id, kind: "given", statement: "S", domainContext: "dc" };
     expect((await app.inject({ method: "POST", url: "/facts", headers, payload })).statusCode).toBe(201);
     expect((await app.inject({ method: "POST", url: "/facts", headers, payload })).statusCode).toBe(201);
     expect((await app.inject({ method: "POST", url: "/facts", headers, payload: { ...payload, statement: "Z" } })).statusCode).toBe(409);

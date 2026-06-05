@@ -11,8 +11,8 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 32 frame_core/FRAME entities with create + update schemas", () => {
-    expect(ENTITIES).toHaveLength(32);
+  it("registers all 34 frame_core/FRAME entities with create + update schemas", () => {
+    expect(ENTITIES).toHaveLength(34);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
       expect(e.update, e.name).toBeDefined();
@@ -353,6 +353,52 @@ describe("DM-5 method-side attack history schemas", () => {
   });
 });
 
+describe("Fact schema — FRAME four-value kind", () => {
+  const { create } = entity("Fact");
+  it("accepts the four-value fact kind and optional epistemic category", () => {
+    const r = create.safeParse({
+      problemId: "p1",
+      statement: "2+2=4",
+      domainContext: "arithmetic",
+      kind: "given",
+      epistemicCategory: "empirical",
+      provisional: true,
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("rejects former claim taxonomy labels as fact kind", () => {
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        statement: "observed result",
+        domainContext: "experiment",
+        kind: "empirical",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("requires source fact ids for derived facts", () => {
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        statement: "derived result",
+        domainContext: "proof",
+        kind: "derived",
+      }).success,
+    ).toBe(false);
+    expect(
+      create.safeParse({
+        problemId: "p1",
+        statement: "derived result",
+        domainContext: "proof",
+        kind: "derived",
+        derivedFromFactIds: ["f1"],
+      }).success,
+    ).toBe(true);
+  });
+});
+
 describe("FactRelationship schema — no self-relationship", () => {
   const { create } = entity("FactRelationship");
   it("rejects fact related to itself", () => {
@@ -374,7 +420,46 @@ describe("Work schema — bibliographic constraints", () => {
     expect(create.safeParse({ kind: "book", title: "T", language: "english" }).success).toBe(false);
   });
   it("accepts a valid work", () => {
-    expect(create.safeParse({ kind: "journal-article", title: "T", year: 2020, language: "en" }).success).toBe(true);
+    expect(
+      create.safeParse({
+        kind: "journal-article",
+        title: "T",
+        year: 2020,
+        language: "en",
+        peerReview: "peer-reviewed",
+      }).success,
+    ).toBe(true);
+  });
+  it("rejects unknown peer-review status", () => {
+    expect(create.safeParse({ kind: "preprint", title: "T", peerReview: "blog" }).success).toBe(false);
+  });
+});
+
+describe("WatchCondition and Observation schemas — monitor boundary", () => {
+  it("accepts a watch condition with explicit affected target", () => {
+    expect(
+      entity("WatchCondition").create.safeParse({
+        problemId: "p1",
+        watching: "arXiv updates for H(668)",
+        triggerKind: "peer-review",
+        effect: "advances-frontier",
+        affects: { directionId: "DIR-1" },
+        resultingStatus: "FR:PRM",
+        watchSources: ["arXiv"],
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects weak monitor observations and accepts reference-grade observations", () => {
+    const weak = {
+      problemId: "p1",
+      watchId: "w1",
+      statement: "rumor says solved",
+      evidenceType: "E:HEU",
+      observedAt: "2026-06-01T00:00:00Z",
+    };
+    expect(entity("Observation").create.safeParse(weak).success).toBe(false);
+    expect(entity("Observation").create.safeParse({ ...weak, evidenceType: "E:REF" }).success).toBe(true);
   });
 });
 

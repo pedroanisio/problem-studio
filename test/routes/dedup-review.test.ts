@@ -123,8 +123,8 @@ describe("FRAME Phase 1a — dedup review/resolve", () => {
     const p = await newProblem();
     await post("/entity-equivalences", { problemId: p.id, entityA: "h2o", entityB: "water", confidence: 0.99, assertedByAgentId: "agent-1" });
     await post("/property-equivalences", { problemId: p.id, propertyA: "boilingPoint", propertyB: "vaporizationTemp", confidence: 0.95, assertedByAgentId: "agent-1" });
-    const fa = (await post("/facts", { problemId: p.id, statement: "Water boils at 100C.", domainContext: "chem", kind: "empirical", subject: "water", predicate: "boilingPoint" })).json();
-    const fb = await post("/facts", { problemId: p.id, statement: "H2O vaporizes at 100 degrees Celsius.", domainContext: "chem", kind: "empirical", subject: "h2o", predicate: "vaporizationTemp" });
+    const fa = (await post("/facts", { problemId: p.id, statement: "Water boils at 100C.", domainContext: "chem", kind: "given", epistemicCategory: "empirical", subject: "water", predicate: "boilingPoint" })).json();
+    const fb = await post("/facts", { problemId: p.id, statement: "H2O vaporizes at 100 degrees Celsius.", domainContext: "chem", kind: "given", epistemicCategory: "empirical", subject: "h2o", predicate: "vaporizationTemp" });
     expect(fb.statusCode, fb.body).toBe(201);
     const reviewId = await reviewIdFor(get, fb.json().id);
     expect(reviewId).toBeTruthy();

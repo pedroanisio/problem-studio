@@ -115,6 +115,14 @@ export const factTruthValue = pgEnum("fact_truth_value", [
   "unknown",
   "partially_true",
 ]);
+export const factKind = pgEnum("fact_kind", ["given", "definitional", "constraint", "derived"]);
+export const peerReviewStatus = pgEnum("peer_review_status", [
+  "peer-reviewed",
+  "preprint",
+  "unpublished",
+  "database",
+  "synthesis",
+]);
 export const factRelationshipType = pgEnum("fact_relationship_type", [
   "supports",
   "contradicts",
@@ -184,6 +192,23 @@ export const gateCode = pgEnum("gate_code", ["GT-1", "GT-2", "GT-3", "GT-4", "GT
 export const formalizationLevel = pgEnum("formalization_level", ["FL-0", "FL-1", "FL-2", "FL-3", "FL-4"]);
 export const terminationReason = pgEnum("termination_reason", ["TM-1", "TM-2", "TM-3", "TM-4", "TM-5", "TM-6"]);
 export const compositionPattern = pgEnum("composition_pattern", ["CP-1", "CP-2", "CP-3", "CP-4", "CP-5", "CP-6"]);
+export const watchTriggerKind = pgEnum("watch_trigger_kind", [
+  "object-found",
+  "object-excluded",
+  "frontier-advance",
+  "peer-review",
+  "new-construction",
+  "other",
+]);
+export const watchEffect = pgEnum("watch_effect", [
+  "solves-problem",
+  "unblocks-direction",
+  "excludes-direction",
+  "advances-frontier",
+  "confirms-fact",
+  "refutes-fact",
+]);
+export const watchStatus = pgEnum("watch_status", ["pending", "triggered", "dismissed"]);
 export const workKind = pgEnum("work_kind", [
   "journal-article",
   "book",
@@ -468,6 +493,7 @@ export const works = pgTable(
     translationOf: text("translation_of").references((): AnyPgColumn => works.id),
     editionOf: text("edition_of").references((): AnyPgColumn => works.id),
     authority: text("authority"),
+    peerReview: peerReviewStatus("peer_review"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -477,6 +503,7 @@ export const works = pgTable(
     isbnUnique: uniqueIndex("works_isbn_uq").on(t.isbn),
     byKind: index("works_kind_idx").on(t.kind),
     byYear: index("works_year_idx").on(t.year),
+    byPeerReview: index("works_peer_review_idx").on(t.peerReview),
     yearRange: check(
       "works_year_range",
       sql`${t.year} IS NULL OR (${t.year} >= 0 AND ${t.year} <= 2100)`,
@@ -833,7 +860,10 @@ export const facts = pgTable(
     statement: text("statement").notNull(),
     formalExpression: text("formal_expression"),
     domainContext: text("domain_context").notNull(),
-    kind: claimKind("kind").notNull(),
+    kind: factKind("kind").notNull(),
+    epistemicCategory: claimKind("epistemic_category"),
+    derivedFromFactIds: text("derived_from_fact_ids").array().notNull().default(sql`'{}'::text[]`),
+    provisional: boolean("provisional").notNull().default(false),
     truthValue: factTruthValue("truth_value").notNull().default("unknown"), // reinstated
     authority: text("authority"),
     sourceDescription: text("source_description"),
@@ -853,10 +883,71 @@ export const facts = pgTable(
   (t) => ({
     byProblem: index("facts_problem_id_idx").on(t.problemId),
     byClaim: index("facts_claim_id_idx").on(t.claimId),
+    byKind: index("facts_kind_idx").on(t.kind),
     byTruthValue: index("facts_truth_value_idx").on(t.truthValue),
     uniqCanonical: uniqueIndex("facts_problem_canonical_hash_uniq")
       .on(t.problemId, t.canonicalHashValue)
       .where(sql`${t.canonicalHashValue} IS NOT NULL`),
+    derivedHasSources: check(
+      "facts_derived_requires_sources",
+      sql`${t.kind} <> 'derived' OR cardinality(${t.derivedFromFactIds}) > 0`,
+    ),
+  }),
+);
+
+export const watchConditions = pgTable(
+  "watch_conditions",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    watching: text("watching").notNull(),
+    triggerKind: watchTriggerKind("trigger_kind").notNull(),
+    predicate: text("predicate"),
+    effect: watchEffect("effect").notNull(),
+    affects: jsonb("affects").notNull(),
+    resultingStatus: text("resulting_status"),
+    watchSources: text("watch_sources").array().notNull().default(sql`'{}'::text[]`),
+    status: watchStatus("status").notNull().default("pending"),
+    evidenceTypeWhenTriggered: evidenceType("evidence_type_when_triggered"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("watch_conditions_problem_idx").on(t.problemId),
+    byStatus: index("watch_conditions_status_idx").on(t.problemId, t.status),
+    byTriggerKind: index("watch_conditions_trigger_kind_idx").on(t.problemId, t.triggerKind),
+  }),
+);
+
+export const observations = pgTable(
+  "observations",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    watchId: text("watch_id")
+      .notNull()
+      .references(() => watchConditions.id, { onDelete: "cascade" }),
+    statement: text("statement").notNull(),
+    evidenceType: evidenceType("evidence_type").notNull(),
+    workId: text("work_id").references(() => works.id, { onDelete: "set null" }),
+    observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("observations_problem_idx").on(t.problemId),
+    byWatch: index("observations_watch_idx").on(t.watchId),
+    byObservedAt: index("observations_observed_at_idx").on(t.observedAt),
+    strongEvidence: check(
+      "observations_no_weak_monitor_evidence",
+      sql`${t.evidenceType} NOT IN ('E:HEU', 'E:NIL')`,
+    ),
   }),
 );
 

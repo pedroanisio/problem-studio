@@ -12,6 +12,7 @@ import {
   frameConfidenceFromClauses,
   frameConfidenceLevel,
   frameLifecycleLabel,
+  monitorWatches,
   normalizeClaimState,
   problemVerdictErrors,
   trialHistoryErrors,
@@ -113,6 +114,98 @@ describe("FRAME DM-5 trial history invariants", () => {
       }),
     ).toEqual([]);
     expect(trialHistoryErrors({ outcome: "TO:PAR", insights: [] })).toEqual([]);
+  });
+});
+
+describe("FRAME DM-6 monitor", () => {
+  it("keeps watches pending when only weak observation evidence is present", () => {
+    expect(
+      monitorWatches({
+        watches: [
+          {
+            id: "W-weak",
+            effect: "solves-problem",
+            status: "pending",
+            affects: { claimId: "claim-1" },
+          },
+        ],
+        observations: [
+          { id: "O-heuristic", watchId: "W-weak", evidenceType: "E:HEU" },
+          { id: "O-empty", watchId: "W-weak", evidenceType: "E:NIL" },
+        ],
+      }),
+    ).toEqual({
+      triggered: [],
+      frontierDeltas: [],
+      verdictDeltas: [],
+      factDeltas: [],
+      pending: ["W-weak"],
+    });
+  });
+
+  it("emits deterministic deltas for strong monitor evidence", () => {
+    expect(
+      monitorWatches({
+        watches: [
+          {
+            id: "W-frontier",
+            effect: "advances-frontier",
+            status: "pending",
+            affects: { directionId: "CONS-1" },
+            resultingStatus: "FR:VIA",
+          },
+          {
+            id: "W-solved",
+            effect: "solves-problem",
+            status: "pending",
+            affects: { claimId: "claim-1" },
+          },
+          {
+            id: "W-fact",
+            effect: "confirms-fact",
+            status: "pending",
+            affects: { factId: "fact-1" },
+          },
+          {
+            id: "W-dismissed",
+            effect: "excludes-direction",
+            status: "dismissed",
+            affects: { directionId: "CONS-2" },
+          },
+        ],
+        observations: [
+          { id: "O-frontier", watchId: "W-frontier", evidenceType: "E:CMP" },
+          { id: "O-solved", watchId: "W-solved", evidenceType: "E:REF" },
+          { id: "O-fact", watchId: "W-fact", evidenceType: "E:PRF" },
+          { id: "O-dismissed", watchId: "W-dismissed", evidenceType: "E:CMP" },
+        ],
+      }),
+    ).toEqual({
+      triggered: [
+        {
+          watchId: "W-frontier",
+          effect: "advances-frontier",
+          evidenceType: "E:CMP",
+          affects: { directionId: "CONS-1" },
+        },
+        {
+          watchId: "W-solved",
+          effect: "solves-problem",
+          evidenceType: "E:REF",
+          affects: { claimId: "claim-1" },
+        },
+        {
+          watchId: "W-fact",
+          effect: "confirms-fact",
+          evidenceType: "E:PRF",
+          affects: { factId: "fact-1" },
+        },
+      ],
+      frontierDeltas: [{ directionId: "CONS-1", status: "FR:VIA", basis: "W-frontier" }],
+      verdictDeltas: [{ claimId: "claim-1", verdict: "V:SOL", basis: "W-solved" }],
+      factDeltas: [{ factId: "fact-1", provisional: false, basis: "W-fact" }],
+      pending: [],
+    });
   });
 });
 
