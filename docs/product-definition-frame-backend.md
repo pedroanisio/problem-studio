@@ -290,29 +290,46 @@ limitations {
 
 ### 3.1 SQL (Storage / Operational)
 
-**Drizzle schema** (current schema + dedup fields):
+> **Authoritative model.** `frame_core` has adopted the FRAME data model
+> (DM-1…DM-7; see [frame-adoption-plan.md](./frame-adoption-plan.md) and
+> `static/refs/frame-schema.ts`). In particular **a claim's state is now the 2-D
+> pair `(quality_status, lifecycle_phase)`** — the single `lifecycleStatus` and
+> the `confidence` band shown in the §2 examples are *derived views*
+> (`frameLifecycleLabel()`), not stored truth. The live source of truth is
+> `src/generated/db/schema.ts`.
+
+**Drizzle schema** (grouped; see schema.ts for the full column set):
 
 ```typescript
-problems          // research domains
+// Core assertions
+problems          // research domains + problem tuple (Σ,φ,A,Ru,C,I,M) + problem_verdict, verdict_confidence
 agents            // human + AI asserters
-claims            // unverified assertions (+ canonical_form, canonical_hash_value)
-facts             // verified truths (+ canonical_form, canonical_hash_value)
+claims            // assertions: 2-D state (quality_status × lifecycle_phase) + canonical_form/hash
+facts             // facts: kind (given|definitional|constraint|derived), truth_value, provisional
 findings          // empirical test results
-evidence          // works supporting claims
+evidence          // works supporting claims (+ E:* evidenceType strength)
 citations         // CiTO-typed claim→work links
 quotations        // passages from works
-works             // bibliographic records
-verifications     // verification results
-claimResolutions  // how claims were settled
-disputes          // competing claims
-claimCorrections  // errata + retractions
-claimAuditLog     // state transitions
+works             // bibliographic records (+ peer_review status)
+verifications · claimResolutions · disputes · claimCorrections · claimAuditLog
 
-// DEDUP-SPECIFIC TABLES (new):
-entityEquivalences      // OWL: entity1 ≡ entity2
-propertyEquivalences    // OWL: property1 ≡ property2
-deduplicationResults    // audit trail: why this claim is/isn't a duplicate
+// FRAME epistemic core (DM-1..DM-4)
+claimRelationships     // claim DAG: implies/depends_on/... (acyclicity enforced)
+clauses · clauseStatusUpdates   // verdict-critical clauses; confidence = N_sat/N_crit
+constructions · obstructions · reductions · formalModels   // structural knowledge + computed frontier
+
+// FRAME method-side (DM-5) + monitor (DM-6)
+strategies · steps · executions · trials · proposedTrials · gateRecords · structuralScans · sessions
+watchConditions · observations   // the living monitor
+
+// Dedup + reasoning substrate
+entityEquivalences · propertyEquivalences · deduplicationResults
+ontologyAxioms · canonicalTripleCandidates · reasoningInferences
 ```
+
+> The exact table/column inventory should be **generated** from the Drizzle schema
+> rather than hand-maintained — this list drifted once already (see the doc-hygiene
+> report). Treat it as a guide; `schema.ts` is canonical.
 
 **Constraints:**
 - PK on (problemId, canonicalHashValue) ensures uniqueness per problem
