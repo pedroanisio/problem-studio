@@ -1179,6 +1179,12 @@ export const proposedTrials = pgTable(
     risk: text("risk").notNull(),
     frontier: frontierStatus("frontier").notNull(),
     dependsOn: text("depends_on").array().notNull().default(sql`'{}'::text[]`),
+    // Supersession: a proposal is superseded iff superseded_at is set.
+    // superseded_by names the replacement proposal (plain text, no FK —
+    // mirrors trials.supersedes; the replacement may be unknown or external).
+    supersededBy: text("superseded_by"),
+    supersededAt: timestamp("superseded_at", { withTimezone: true }),
+    supersedeReason: text("supersede_reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -1188,6 +1194,8 @@ export const proposedTrials = pgTable(
     bySession: index("proposed_trials_session_idx").on(t.sessionId),
     byDirection: index("proposed_trials_direction_idx").on(t.problemId, t.directionId),
     byFrontier: index("proposed_trials_frontier_idx").on(t.problemId, t.frontier),
+    // Active-vs-superseded queue: filter active proposals by superseded_at IS NULL.
+    bySuperseded: index("proposed_trials_superseded_idx").on(t.problemId, t.supersededAt),
   }),
 );
 

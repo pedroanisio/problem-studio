@@ -650,25 +650,45 @@ export const ENTITIES: EntityDef[] = [
     name: "ProposedTrial",
     resource: "proposed-trials",
     table: proposedTrials,
-    ...schemas({
-      problemId: reqText,
-      sessionId: optText,
-      directionId: reqText,
-      label: reqText,
-      strategyType: enumOf(strategyType),
-      basis: strategyBasis,
-      novelty: enumOf(noveltyCode),
-      operator: reqText,
-      compositionPattern: enumOf(compositionPattern).optional(),
-      targetClauses: strArrayOpt,
-      prerequisites: strArrayOpt,
-      plannedSteps: z.array(z.string().min(1)),
-      toolNeeds: z.array(enumOf(toolClass)).optional(),
-      expectedLeverage: reqText,
-      risk: reqText,
-      frontier: enumOf(frontierStatus),
-      dependsOn: strArrayOpt,
-    }),
+    ...schemas(
+      {
+        problemId: reqText,
+        sessionId: optText,
+        directionId: reqText,
+        label: reqText,
+        strategyType: enumOf(strategyType),
+        basis: strategyBasis,
+        novelty: enumOf(noveltyCode),
+        operator: reqText,
+        compositionPattern: enumOf(compositionPattern).optional(),
+        targetClauses: strArrayOpt,
+        prerequisites: strArrayOpt,
+        plannedSteps: z.array(z.string().min(1)),
+        toolNeeds: z.array(enumOf(toolClass)).optional(),
+        expectedLeverage: reqText,
+        risk: reqText,
+        frontier: enumOf(frontierStatus),
+        dependsOn: strArrayOpt,
+        // Supersession (orthogonal to `frontier`, which records the last
+        // viability assessment even after a proposal is retired). A proposal is
+        // superseded iff `supersededAt` is set; `supersededBy` names the
+        // replacement proposal (no DB-level FK, mirroring trials.supersedes).
+        supersededBy: optText,
+        supersededAt: tsOpt,
+        supersedeReason: optText,
+      },
+      (data, ctx) => {
+        // A replacement pointer or reason is only meaningful on a superseded
+        // proposal — require the `supersededAt` marker when either is present.
+        if ((data.supersededBy != null || data.supersedeReason != null) && data.supersededAt == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "supersededBy/supersedeReason require supersededAt (the supersession marker)",
+            path: ["supersededAt"],
+          });
+        }
+      },
+    ),
   },
   {
     name: "Trial",

@@ -331,6 +331,34 @@ describe("DM-5 method-side attack history schemas", () => {
     ).toBe(true);
   });
 
+  it("accepts a superseded proposed trial and enforces its supersession marker", () => {
+    const base = {
+      problemId: "p1",
+      directionId: "DIR-1",
+      label: "Cayley on Z_2 x Z_{2n-1}",
+      strategyType: "ST:SEA",
+      basis: "SB:LIT",
+      novelty: "NV:VAR",
+      operator: "SBO-4",
+      plannedSteps: ["enumerate parameters"],
+      expectedLeverage: "prunes search",
+      risk: "search space large",
+      frontier: "FR:UNT",
+    };
+    // superseded: marker + replacement pointer + reason
+    expect(
+      entity("ProposedTrial").create.safeParse({
+        ...base,
+        supersededAt: "2026-06-04T00:00:00Z",
+        supersededBy: "proposal:PT-010-n100-2block-ip",
+        supersedeReason: "generalized by the 2-block circulant",
+      }).success,
+    ).toBe(true);
+    // supersededBy/supersedeReason without the supersededAt marker is rejected
+    expect(entity("ProposedTrial").create.safeParse({ ...base, supersededBy: "x" }).success).toBe(false);
+    expect(entity("ProposedTrial").create.safeParse({ ...base, supersedeReason: "x" }).success).toBe(false);
+  });
+
   it("accepts gate records and persisted structural scans", () => {
     expect(
       entity("GateRecord").create.safeParse({

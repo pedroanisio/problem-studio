@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Load a FRAME "_unified" fixture into a running Problem Studio API.
+
+ARCHITECTURAL REQUIREMENT (PALS's LAW): LLMs will always produce some form of
+error. The fixture is LLM-authored, untrusted data. This loader does NOT
+re-implement validation client-side; it relies on the server's Zod/domain
+laws (the verification layer) to reject malformed rows, and reports every
+rejection verbatim instead of swallowing it.
+
+Why this is not a single POST
+-----------------------------
+The API has no "ingest this whole document" endpoint. The unified fixture is a
+FRAME knowledge graph that must be replayed through the uniform frame_core CRUD
+surface, which imposes three non-trivial constraints:
+
+  1. Server-assigned identity. Create handlers ALWAYS mint a fresh UUID and the
+     request schemas are strict() — the fixture's own ids (e.g.
+     "claim:reduction") cannot be sent. We therefore POST parents first, capture
+     the returned UUIDs, and rewrite every child reference (problemId, agentId,
+     claimId, clauseId, id arrays, ...) through an id-remap table.
+
+  2. Claim/evidence circular law. A VRF (verified) claim is rejected on create
+     unless supporting evidence already exists — but evidence references the
+     claim. We break the cycle: create each claim in the conjecture state
+     (CNJ x ACT, which the state machine permits with no evidence), insert the
+     evidence, then PATCH the claim up to its real qualityStatus. The verified
+     upgrade also transitions the audited lifecycleStatus field, so the PATCH
+     carries changedByAgentId (state-transition provenance is never inferred).
+
+  3. Dependency ordering. problem -> agents/works/facts -> claims -> evidence
+     -> obstructions/constructions/reductions -> clauses -> clause updates
+     -> trials -> proposed trials -> gate records -> structural scan.
+
+Sections of the fixture that have no CRUD endpoint (directionFrontier,
+attackPlan, _merge, _ingest, statusCorrections, ...) are NOT silently dropped:
+they are listed explicitly in the final report.
+
+Auth
+----
+The server accepts a local HMAC bearer token of the form
+``local.<base64url(payload)>.<hex hmac-sha256>`` signed with the
+``AUTH_ACCESS_TOKEN_SECRET`` the server was started with. This script mints one
+with the researcher role. Set the same secret here (flag or env) as on the
+server, e.g.:
+
+    AUTH_ACCESS_TOKEN_SECRET=dev-secret npm run dev          # server
+    AUTH_ACCESS_TOKEN_SECRET=dev-secret \
+        python scripts/load_unified_fixture.py               # this loader
+
+Usage
+-----
+    python scripts/load_unified_fixture.py \
+        [--base-url http://localhost:8080] \
+        [--fixture static/fixture/frame-book-ramsey-4n-2_unified.json] \
+        [--secret <AUTH_ACCESS_TOKEN_SECRET>] \
+        [--roles researcher,admin] [--tenant problem_studio-single-tenant] \
+        [--dry-run]
+
+Stdlib only — no third-party dependencies.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from typing import Any, Iterable
+
+DEFAULT_FIXTURE = "static/fixture/frame-book-ramsey-4n-2_unified.json"
+DEFAULT_BASE_URL = "http://localhost:8080"
+
+# Fixture key -> (CRUD resource path, shape). Order IS the load order and
+# encodes the foreign-key dependency chain (parents before children).
+LOAD_PLAN: list[tuple[str, str, str]] = [
+    ("problem", "problems", "single"),
+    ("agents", "agents", "list"),
+    ("works", "works", "list"),
+    ("facts", "facts", "list"),
+    ("claims", "claims", "list"),  # phase A: forced to the conjecture state
+    ("evidence", "evidence", "list"),
+    ("obstructions", "obstructions", "list"),
+    ("constructions", "constructions", "list"),
+    ("reductions", "reductions", "list"),
+    ("clauses", "clauses", "list"),
+    ("clauseStatusUpdates", "clause-status-updates", "list"),
+    ("trials", "trials", "list"),
+    ("proposedTrials", "proposed-trials", "list"),
+    # Superseded proposed trials share the proposed-trials schema. They are
+    # loaded into /proposed-trials with the supersededAt marker set (sourced
+    # from _merge.unifiedAt) so the API distinguishes them from active
+    # proposals — `superseded_at IS NULL` selects the live frontier.
+    ("supersededProposedTrials", "proposed-trials", "list"),
+    ("gateRecords", "gate-records", "list"),
+    ("structuralScan", "structural-scans", "single"),
+]
+
+# qualityStatus values whose create is evidence-gated: load the claim in the
+# conjecture state first, then upgrade after its evidence exists.
+EVIDENCE_GATED_STATUS = {"VRF", "DRV", "RFT"}
+SAFE_CREATE_STATUS = "CNJ"  # legal with any lifecyclePhase, requires no evidence
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, body: str):
+        super().__init__(f"HTTP {status}: {body}")
+        self.status = status
+        self.body = body
+
+
+# ── auth ──────────────────────────────────────────────────────────────────────
+def mint_local_token(secret: str, roles: list[str], sub: str, tenant: str, ttl: int) -> str:
+    """Build a `local.<payload>.<sig>` bearer the server's auth.ts accepts."""
+    payload = {
+        "sub": sub,
+        "tenant_id": tenant,
+        "roles": roles,
+        "iat": int(time.time()),
+        "exp": int(time.time()) + ttl,
+    }
+    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    seg = base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+    signing_input = f"local.{seg}"
+    sig = hmac.new(secret.encode("utf-8"), signing_input.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{signing_input}.{sig}"
+
+
+# ── http ──────────────────────────────────────────────────────────────────────
+class Client:
+    def __init__(self, base_url: str, token: str):
+        self.base_url = base_url.rstrip("/")
+        self.token = token
+
+    def _request(self, method: str, path: str, body: Any | None = None) -> Any:
+        url = self.base_url + path
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        req = urllib.request.Request(url, data=data, method=method)
+        req.add_header("authorization", f"Bearer {self.token}")
+        if data is not None:
+            req.add_header("content-type", "application/json")
+        try:
+            with urllib.request.urlopen(req) as resp:
+                text = resp.read().decode("utf-8")
+                return json.loads(text) if text else None
+        except urllib.error.HTTPError as exc:
+            raise ApiError(exc.code, exc.read().decode("utf-8", "replace")) from None
+
+    def get(self, path: str) -> Any:
+        return self._request("GET", path)
+
+    def post(self, path: str, body: Any) -> Any:
+        return self._request("POST", path, body)
+
+    def patch(self, path: str, body: Any) -> Any:
+        return self._request("PATCH", path, body)
+
+
+# ── openapi-driven field allow-lists (drift-proof) ────────────────────────────
+def load_create_fields(client: Client) -> dict[str, set[str]]:
+    """Map resource path -> the set of fields its POST body accepts.
+
+    Read from the live /openapi.json so the loader tracks the server's actual
+    create schemas instead of a hand-maintained copy that could drift.
+    """
+    spec = client.get("/openapi.json")
+    schemas = spec.get("components", {}).get("schemas", {})
+    paths = spec.get("paths", {})
+    out: dict[str, set[str]] = {}
+    for path, ops in paths.items():
+        post = ops.get("post") if isinstance(ops, dict) else None
+        if not post:
+            continue
+        resource = path.lstrip("/")
+        if "/" in resource:  # only top-level collection POSTs, e.g. "/claims"
+            continue
+        ref = (
+            post.get("requestBody", {})
+            .get("content", {})
+            .get("application/json", {})
+            .get("schema", {})
+            .get("$ref")
+        )
+        if not ref:
+            continue
+        name = ref.rsplit("/", 1)[-1]
+        props = schemas.get(name, {}).get("properties", {})
+        if props:
+            out[resource] = set(props.keys())
+    return out
+
+
+# ── id remapping ──────────────────────────────────────────────────────────────
+def remap(value: Any, id_map: dict[str, str]) -> Any:
+    """Recursively replace any fixture id that now has a server id."""
+    if isinstance(value, str):
+        return id_map.get(value, value)
+    if isinstance(value, list):
+        return [remap(v, id_map) for v in value]
+    if isinstance(value, dict):
+        return {k: remap(v, id_map) for k, v in value.items()}
+    return value
+
+
+def project(item: dict[str, Any], allowed: set[str] | None) -> dict[str, Any]:
+    """Keep only fields the create schema accepts (server is strict)."""
+    if allowed is None:
+        return {k: v for k, v in item.items() if k != "id"}
+    return {k: v for k, v in item.items() if k in allowed}
+
+
+# ── loader ────────────────────────────────────────────────────────────────────
+class Loader:
+    def __init__(self, client: Client, create_fields: dict[str, set[str]], dry_run: bool):
+        self.client = client
+        self.create_fields = create_fields
+        self.dry_run = dry_run
+        self.id_map: dict[str, str] = {}
+        self.created = 0
+        self.failed = 0
+        self.errors: list[str] = []
+        # (server claim id, target qualityStatus) upgrades deferred to phase B
+        self.claim_upgrades: list[tuple[str, str]] = []
+        self.agent_server_id: str | None = None
+        # Marker injected onto rows from the supersededProposedTrials bucket so
+        # the persisted proposal records that it was superseded (and when/why).
+        self.superseded_marker: dict[str, str] | None = None
+
+    def _post_one(self, resource: str, raw: dict[str, Any], label: str) -> str | None:
+        body = project(remap(raw, self.id_map), self.create_fields.get(resource))
+        if self.dry_run:
+            print(f"  [dry-run] POST /{resource}  ({label})")
+            return None
+        try:
+            created = self.client.post(f"/{resource}", body)
+            new_id = created.get("id") if isinstance(created, dict) else None
+            old_id = raw.get("id")
+            if old_id and new_id:
+                self.id_map[old_id] = new_id
+            self.created += 1
+            print(f"  ok   /{resource}  {label} -> {new_id}")
+            return new_id
+        except ApiError as exc:
+            self.failed += 1
+            msg = f"/{resource} {label}: {exc}"
+            self.errors.append(msg)
+            print(f"  FAIL /{resource}  {label}: HTTP {exc.status} {exc.body[:200]}")
+            return None
+
+    def load_section(self, key: str, resource: str, shape: str, items: Any) -> None:
+        rows: Iterable[dict[str, Any]] = [items] if shape == "single" else items
+        rows = [r for r in rows if isinstance(r, dict)]
+        print(f"\n== {key} -> /{resource}  ({len(rows)} row(s))")
+        for i, row in enumerate(rows):
+            label = row.get("id", f"{key}[{i}]")
+            if resource == "claims":
+                self._post_claim(row, label)
+            else:
+                self._post_one(resource, self._mark_superseded(key, row), label)
+
+    def _mark_superseded(self, key: str, row: dict[str, Any]) -> dict[str, Any]:
+        """Stamp the supersession marker onto a row from the superseded bucket.
+
+        The fixture records supersession only by which collection a proposal
+        sits in, with no per-record timestamp. We source supersededAt from the
+        merge provenance so the marker is a real, attributable value (not a
+        load-time fabrication). Existing fields are never overwritten.
+        """
+        if key != "supersededProposedTrials" or self.superseded_marker is None:
+            return row
+        out = dict(row)
+        out.setdefault("supersededAt", self.superseded_marker["at"])
+        if self.superseded_marker.get("reason"):
+            out.setdefault("supersedeReason", self.superseded_marker["reason"])
+        return out
+
+    def _post_claim(self, row: dict[str, Any], label: str) -> None:
+        """Create a claim, deferring an evidence-gated quality upgrade."""
+        original_status = row.get("qualityStatus")
+        body = dict(row)
+        if original_status in EVIDENCE_GATED_STATUS:
+            body["qualityStatus"] = SAFE_CREATE_STATUS  # legal without evidence
+        new_id = self._post_one("claims", body, label)
+        if new_id and original_status in EVIDENCE_GATED_STATUS:
+            self.claim_upgrades.append((new_id, original_status))
+
+    def upgrade_claims(self) -> None:
+        if not self.claim_upgrades:
+            return
+        agent = self.agent_server_id
+        print(f"\n== claim quality upgrades ({len(self.claim_upgrades)})")
+        if agent is None:
+            self.errors.append("claim upgrades skipped: no agent id available for changedByAgentId")
+            print("  FAIL no agent id available for changedByAgentId — upgrades skipped")
+            return
+        for claim_id, status in self.claim_upgrades:
+            # The verified upgrade transitions the audited lifecycleStatus field,
+            # so provenance (changedByAgentId) is mandatory and never inferred.
+            patch = {"qualityStatus": status, "changedByAgentId": agent}
+            if self.dry_run:
+                print(f"  [dry-run] PATCH /claims/{claim_id} -> {status}")
+                continue
+            try:
+                self.client.patch(f"/claims/{claim_id}", patch)
+                print(f"  ok   /claims/{claim_id} -> {status}")
+            except ApiError as exc:
+                self.failed += 1
+                self.errors.append(f"PATCH /claims/{claim_id} -> {status}: {exc}")
+                print(f"  FAIL /claims/{claim_id} -> {status}: HTTP {exc.status} {exc.body[:200]}")
+
+    def run(self, fixture: dict[str, Any]) -> None:
+        planned_keys = {key for key, _, _ in LOAD_PLAN}
+        # Derive the supersession marker for the supersededProposedTrials bucket
+        # from real merge provenance, falling back to the problem's updatedAt.
+        merge = fixture.get("_merge") if isinstance(fixture.get("_merge"), dict) else {}
+        problem = fixture.get("problem") if isinstance(fixture.get("problem"), dict) else {}
+        marker_at = merge.get("unifiedAt") or problem.get("updatedAt")
+        if marker_at:
+            self.superseded_marker = {
+                "at": marker_at,
+                "reason": merge.get("policy") or "superseded during unified merge (union-by-id)",
+            }
+        for key, resource, shape in LOAD_PLAN:
+            if key not in fixture or fixture[key] in (None, [], {}):
+                continue
+            self.load_section(key, resource, shape, fixture[key])
+            if key == "agents":
+                # The fixture has a single authoring agent; remember its server
+                # id for the changedByAgentId on claim upgrades.
+                agents = fixture[key]
+                if isinstance(agents, list) and agents:
+                    self.agent_server_id = self.id_map.get(agents[0].get("id"))
+        self.upgrade_claims()
+
+        skipped = [k for k in fixture if k not in planned_keys]
+        print("\n" + "=" * 60)
+        print(f"Created: {self.created}   Failed: {self.failed}")
+        if skipped:
+            print("\nFixture sections with NO CRUD endpoint (not loaded):")
+            for k in skipped:
+                v = fixture[k]
+                n = len(v) if isinstance(v, list) else 1
+                print(f"  - {k} ({n})")
+        if self.errors:
+            print(f"\n{len(self.errors)} error(s):")
+            for e in self.errors:
+                print(f"  - {e}")
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base-url", default=os.environ.get("API_BASE_URL", DEFAULT_BASE_URL))
+    parser.add_argument("--fixture", default=DEFAULT_FIXTURE)
+    parser.add_argument("--secret", default=os.environ.get("AUTH_ACCESS_TOKEN_SECRET", ""))
+    parser.add_argument("--roles", default="researcher,admin")
+    parser.add_argument("--sub", default="fixture-loader")
+    parser.add_argument("--tenant", default="problem_studio-single-tenant")
+    parser.add_argument("--ttl", type=int, default=3600)
+    parser.add_argument("--dry-run", action="store_true", help="print the plan without writing")
+    args = parser.parse_args(argv)
+
+    if not args.secret and not args.dry_run:
+        print(
+            "error: AUTH_ACCESS_TOKEN_SECRET is required (pass --secret or set the env var "
+            "to the same value the server was started with).",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        with open(args.fixture, encoding="utf-8") as fh:
+            fixture = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read fixture {args.fixture}: {exc}", file=sys.stderr)
+        return 2
+
+    roles = [r.strip() for r in args.roles.split(",") if r.strip()]
+    token = mint_local_token(args.secret or "dry-run", roles, args.sub, args.tenant, args.ttl)
+    client = Client(args.base_url, token)
+
+    create_fields: dict[str, set[str]] = {}
+    if not args.dry_run:
+        try:
+            create_fields = load_create_fields(client)
+        except (ApiError, urllib.error.URLError) as exc:
+            print(f"error: cannot reach API at {args.base_url} (/openapi.json): {exc}", file=sys.stderr)
+            return 2
+
+    print(f"Target: {args.base_url}   Fixture: {args.fixture}")
+    loader = Loader(client, create_fields, args.dry_run)
+    loader.run(fixture)
+    return 1 if loader.failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
