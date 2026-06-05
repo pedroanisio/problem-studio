@@ -33,6 +33,7 @@ import {
 } from "../../generated/db/schema.js";
 import type { DomainError } from "../../generated/errors.js";
 import { Errors } from "../errors/factories.js";
+import { validationErrorFromRules, validationErrorFromZod } from "../errors/validation.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { CANONICALIZATION_METHOD, computeDedupKey } from "../../domain/dedup.js";
 import {
@@ -76,18 +77,6 @@ import type { DanglingAdvisoryReference } from "./references.js";
 const ANY = (x: unknown) => x as any;
 const FRAME_CHECKED = Symbol("frameChecked");
 const DAG_CHECKED = Symbol("dagChecked");
-
-function validationIssues(error: { issues?: Array<{ path: Array<PropertyKey>; code: string; message: string }> }) {
-  return (error.issues ?? []).map((issue) => ({
-    path: "/" + issue.path.map(String).join("/"),
-    rule: issue.code,
-    expected: issue.message,
-  }));
-}
-
-function validationError(error: { message: string; issues?: Array<{ path: Array<PropertyKey>; code: string; message: string }> }) {
-  return Errors.validationFailed(error.message, validationIssues(error));
-}
 
 function isForeignKeyViolation(error: unknown): boolean {
   return !!error && typeof error === "object" && (error as { code?: unknown }).code === "23503";
@@ -270,19 +259,17 @@ function applyFrameClaimState(data: Record<string, unknown>, existing?: Record<s
     (data.lifecycleStatus != null && data.qualityStatus == null ? undefined : existing?.lifecyclePhase)) as LifecyclePhase | undefined;
   const state = normalizeClaimState({ qualityStatus, lifecyclePhase, lifecycleStatus });
   const stateErrors = claimStateErrors(state);
-  if (stateErrors.length) throw Errors.validationFailed(stateErrors.join("; "));
+  if (stateErrors.length) throw validationErrorFromRules(stateErrors.join("; "), stateErrors);
 
   const derivedLifecycle = frameLifecycleLabel(state);
   const derivedConfidence = frameConfidenceLevel(state.qualityStatus);
   if (data.lifecycleStatus != null && data.lifecycleStatus !== derivedLifecycle) {
-    throw Errors.validationFailed(
-      `lifecycleStatus '${String(data.lifecycleStatus)}' is inconsistent with ${state.qualityStatus}/${state.lifecyclePhase}`,
-    );
+    const message = `lifecycleStatus '${String(data.lifecycleStatus)}' is inconsistent with ${state.qualityStatus}/${state.lifecyclePhase}`;
+    throw validationErrorFromRules(message, [message], { path: "/lifecycleStatus" });
   }
   if (data.qualityStatus != null && data.confidenceLevel != null && data.confidenceLevel !== derivedConfidence) {
-    throw Errors.validationFailed(
-      `confidenceLevel '${String(data.confidenceLevel)}' is inconsistent with qualityStatus '${state.qualityStatus}'`,
-    );
+    const message = `confidenceLevel '${String(data.confidenceLevel)}' is inconsistent with qualityStatus '${state.qualityStatus}'`;
+    throw validationErrorFromRules(message, [message], { path: "/confidenceLevel" });
   }
 
   data.qualityStatus = state.qualityStatus;
@@ -301,7 +288,7 @@ async function enforceClaimEvidenceLaw(
     { qualityStatus },
     (rows as Array<{ evidenceType: EvidenceType }>).map((r) => ({ evidenceType: r.evidenceType })),
   );
-  if (errors.length) throw Errors.validationFailed(errors.join("; "));
+  if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/qualityStatus" });
 }
 
 async function enforceClaimRelationshipDag(
@@ -323,7 +310,7 @@ async function enforceClaimRelationshipDag(
     type: data.type as ClaimRelationshipType,
   });
   const errors = assertClaimDagAcyclic(rels);
-  if (errors.length) throw Errors.validationFailed(errors.join("; "));
+  if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/claimRelationships" });
 }
 
 function applyClauseDefaults(data: Record<string, unknown>): void {
@@ -488,13 +475,13 @@ async function enforceProblemVerdictLaw(
       verdictConfidence: derived.verdictConfidence,
       solInvalidated: derived.solInvalidated,
     });
-    if (errors.length) throw Errors.validationFailed(errors.join("; "));
+    if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/problemVerdict" });
     return;
   }
   if (isJudgmentVerdict(verdict)) {
     const ctx = await gatherJudgmentVerdictContext(problemId, data, tx);
     const errors = problemVerdictErrors(ctx);
-    if (errors.length) throw Errors.validationFailed(errors.join("; "));
+    if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/problemVerdict" });
     return;
   }
   // V:RUV / V:UNA — always valid (EPCL RULE V-6); the gate returns no errors.
@@ -502,7 +489,7 @@ async function enforceProblemVerdictLaw(
     problemVerdict: verdict,
     verdictConfidence: data.verdictConfidence as string | undefined,
   });
-  if (directErrors.length) throw Errors.validationFailed(directErrors.join("; "));
+  if (directErrors.length) throw validationErrorFromRules(directErrors.join("; "), directErrors, { path: "/problemVerdict" });
 }
 
 /**
@@ -635,9 +622,8 @@ async function applyUpdate(
     const transitions = previousState !== newState;
 
     if (transitions && (control.changedByAgentId == null || control.changedByAgentId === "")) {
-      throw Errors.validationFailed(
-        `changing ${audit.stateField} requires an explicit changedByAgentId (state-transition provenance is not inferred)`,
-      );
+      const message = `changing ${audit.stateField} requires an explicit changedByAgentId (state-transition provenance is not inferred)`;
+      throw validationErrorFromRules(message, [message], { path: "/changedByAgentId" });
     }
 
     const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
@@ -710,7 +696,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       const parsed = entity.create.safeParse(req.body ?? {});
       if (!parsed.success) {
-        throw validationError(parsed.error);
+        throw validationErrorFromZod(parsed.error);
       }
       const now = new Date();
       const id = randomUUID();
@@ -861,7 +847,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       const parsed = entity.update.safeParse(bodyForParse);
       if (!parsed.success) {
-        throw validationError(parsed.error);
+        throw validationErrorFromZod(parsed.error);
       }
       const patch: Record<string, unknown> = { ...(parsed.data as Record<string, unknown>) };
       delete patch.id; // identity is immutable (Rule 24)

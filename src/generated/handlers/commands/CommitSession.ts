@@ -10,6 +10,7 @@ import { enqueueEvent } from "../../outbox.js";
 import { randomUUID } from "node:crypto";
 import { getStudioById, insertSession } from "../../repos/index.js";
 import { Errors } from "../../../application/errors/factories.js";
+import { validationErrorForField, validationErrorFromZod } from "../../../application/errors/validation.js";
 
 export async function handleCommitSession(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -42,12 +43,18 @@ export async function handleCommitSession(req: FastifyRequest, reply: FastifyRep
     typeof __bodyParams["id"] === "string" &&
     __pathParams["id"] !== __bodyParams["id"]
   ) {
-    throw Errors.validationFailed("id in path does not match id in body");
+    throw validationErrorForField({
+      message: "id in path does not match id in body",
+      path: "/id",
+      value: __bodyParams["id"],
+      rule: "path-body-id-match",
+      expected: __pathParams["id"],
+    });
   }
   // Path params take precedence: path overrides body for any shared key.
   const __mergedInput = { ...__bodyParams, ...__pathParams };
   const parsed = CommitSessionCommandSchema.safeParse(__mergedInput);
-  if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
   authorize(req, "CommitSession");
   const cmd = parsed.data;
 

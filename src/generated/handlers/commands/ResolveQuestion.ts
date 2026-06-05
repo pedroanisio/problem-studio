@@ -9,6 +9,7 @@ import { RUNTIME_CONFIG } from "../../config.js";
 import { getQuestionById, updateQuestion, serializeRow } from "../../repos/index.js";
 import { enqueueEvent } from "../../outbox.js";
 import { Errors } from "../../../application/errors/factories.js";
+import { validationErrorForField, validationErrorFromZod } from "../../../application/errors/validation.js";
 
 export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -41,12 +42,18 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
     typeof __bodyParams["id"] === "string" &&
     __pathParams["id"] !== __bodyParams["id"]
   ) {
-    throw Errors.validationFailed("id in path does not match id in body");
+    throw validationErrorForField({
+      message: "id in path does not match id in body",
+      path: "/id",
+      value: __bodyParams["id"],
+      rule: "path-body-id-match",
+      expected: __pathParams["id"],
+    });
   }
   // Path params take precedence: path overrides body for any shared key.
   const __mergedInput = { ...__bodyParams, ...__pathParams };
   const parsed = ResolveQuestionCommandSchema.safeParse(__mergedInput);
-  if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
   authorize(req, "ResolveQuestion");
   const cmd = parsed.data;
 

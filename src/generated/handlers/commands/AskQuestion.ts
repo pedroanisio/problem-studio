@@ -7,6 +7,7 @@ import { rateLimit } from "../../middleware/rateLimit.js";
 import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, principalScope } from "../../middleware/idempotency.js";
 import { RUNTIME_CONFIG } from "../../config.js";
 import { Errors } from "../../../application/errors/factories.js";
+import { validationErrorFromZod } from "../../../application/errors/validation.js";
 import { enqueueEvent } from "../../outbox.js";
 import { randomUUID } from "node:crypto";
 import { insertQuestion } from "../../repos/index.js";
@@ -41,7 +42,7 @@ export async function handleAskQuestion(req: FastifyRequest, reply: FastifyReply
   // Path params take precedence: path overrides body for any shared key.
   const __mergedInput = { ...__bodyParams, ...__pathParams };
   const parsed = AskQuestionCommandSchema.safeParse(__mergedInput);
-  if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
   authorize(req, "AskQuestion");
   const cmd = parsed.data;
 

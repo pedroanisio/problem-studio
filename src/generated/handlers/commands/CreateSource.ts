@@ -10,6 +10,7 @@ import { rateLimit } from "../../middleware/rateLimit.js";
 import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, principalScope } from "../../middleware/idempotency.js";
 import { RUNTIME_CONFIG } from "../../config.js";
 import { Errors } from "../../../application/errors/factories.js";
+import { validationErrorFromZod } from "../../../application/errors/validation.js";
 import { randomUUID } from "node:crypto";
 import { insertSource, serializeRow } from "../../repos/index.js";
 
@@ -33,7 +34,7 @@ export async function handleCreateSource(req: FastifyRequest, reply: FastifyRepl
   const __bodyParams = (req.body as Record<string, unknown> | undefined) ?? {};
   const __mergedInput = { ...__bodyParams, ...__pathParams };
   const parsed = CreateSourceCommandSchema.safeParse(__mergedInput);
-  if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
   authorize(req, "CreateSource");
   const cmd = parsed.data;
 
