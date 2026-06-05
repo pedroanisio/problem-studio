@@ -197,6 +197,10 @@ export const trialOutcome = pgEnum("trial_outcome", ["TO:SOL", "TO:PAR", "TO:FAL
 export const noveltyCode = pgEnum("novelty_code", ["NV:NEW", "NV:VAR", "NV:RTY", "NV:ISO"]);
 export const frontierStatus = pgEnum("frontier_status", ["FR:UNT", "FR:VIA", "FR:PRM", "FR:DED", "FR:BLK", "FR:RTY"]);
 export const toolClass = pgEnum("tool_class", ["TL:CAS", "TL:FV", "TL:LIT", "TL:SAT", "TL:STO"]);
+// Verification phase-checkpoint (frame-vocabulary §B3), orthogonal to `tool`:
+// GT-1 literature · GT-2 computation · GT-3 verification (pre-V:SOL) ·
+// GT-4 reference · GT-5 persistence. `gate` = checkpoint; `tool` = instrument
+// (independent axes — GT-2 fires via TL:CAS or TL:SAT). Never derive gate from tool.
 export const gateCode = pgEnum("gate_code", ["GT-1", "GT-2", "GT-3", "GT-4", "GT-5"]);
 export const formalizationLevel = pgEnum("formalization_level", ["FL-0", "FL-1", "FL-2", "FL-3", "FL-4"]);
 export const terminationReason = pgEnum("termination_reason", ["TM-1", "TM-2", "TM-3", "TM-4", "TM-5", "TM-6"]);

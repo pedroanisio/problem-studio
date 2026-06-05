@@ -99,6 +99,7 @@ import {
   workKind,
 } from "../../generated/db/schema.js";
 import { ANY_OPERATORS, trialHistoryErrors } from "../../domain/frame-core.js";
+import type { ReferenceDescriptor } from "./references.js";
 
 // ── Field builders ──────────────────────────────────────────────────────────
 const enumOf = (e: { enumValues: readonly string[] }) =>
@@ -206,6 +207,7 @@ export interface EntityDef {
    * MUST carry the `subject` / `predicate` triple columns.
    */
   semanticDedup?: { subjectField: string; predicateField: string; scopeField: string };
+  references?: ReferenceDescriptor[];
 }
 
 // Helper: build {create, update} from a base shape + optional cross-field rule.
@@ -288,6 +290,11 @@ export const ENTITIES: EntityDef[] = [
     dedup: { textField: "statement", scopeField: "problemId" },
     lifecycleAudit: { stateField: "lifecycleStatus", auditTable: claimAuditLog, refField: "claimId" },
     semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "agentId", target: "agents", policy: "STRICT" },
+      { field: "supersededBy", target: "claims", policy: "ADVISORY" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -355,6 +362,10 @@ export const ENTITIES: EntityDef[] = [
     name: "Quotation",
     resource: "quotations",
     table: quotations,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "workId", target: "works", policy: "STRICT" },
+    ],
     ...schemas({
       problemId: reqText,
       workId: reqText,
@@ -370,6 +381,13 @@ export const ENTITIES: EntityDef[] = [
     name: "Evidence",
     resource: "evidence",
     table: evidence,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "claimId", target: "claims", policy: "STRICT" },
+      { field: "workId", target: "works", policy: "ADVISORY" },
+      { field: "quotationId", target: "quotations", policy: "STRICT" },
+      { field: "addedByAgentId", target: "agents", policy: "STRICT" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -410,6 +428,12 @@ export const ENTITIES: EntityDef[] = [
     name: "Citation",
     resource: "citations",
     table: citations,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "citingClaimId", target: "claims", policy: "STRICT" },
+      { field: "citedWorkId", target: "works", policy: "STRICT" },
+      { field: "citedQuotationId", target: "quotations", policy: "STRICT" },
+    ],
     ...schemas({
       problemId: reqText,
       citingClaimId: reqText,
@@ -425,6 +449,10 @@ export const ENTITIES: EntityDef[] = [
     name: "Verification",
     resource: "verifications",
     table: verifications,
+    references: [
+      { field: "claimId", target: "claims", policy: "STRICT" },
+      { field: "verifiedByAgentId", target: "agents", policy: "STRICT" },
+    ],
     ...schemas({
       claimId: reqText,
       verifiedByAgentId: reqText,
@@ -441,6 +469,11 @@ export const ENTITIES: EntityDef[] = [
     name: "Finding",
     resource: "findings",
     table: findings,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "testsHypothesisId", target: "claims", policy: "ADVISORY" },
+      { field: "supportedByEvidence", target: "evidence", cardinality: "array", policy: "STRICT" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -466,6 +499,11 @@ export const ENTITIES: EntityDef[] = [
     table: facts,
     dedup: { textField: "statement", scopeField: "problemId" },
     semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "claimId", target: "claims", policy: "STRICT" },
+      { field: "derivedFromFactIds", target: "facts", cardinality: "array", policy: "STRICT" },
+    ],
     ...schemas(
       {
         problemId: reqText,
@@ -499,6 +537,11 @@ export const ENTITIES: EntityDef[] = [
     name: "ClaimResolution",
     resource: "claim-resolutions",
     table: claimResolutions,
+    references: [
+      { field: "claimId", target: "claims", policy: "STRICT" },
+      { field: "factId", target: "facts", policy: "STRICT" },
+      { field: "resolvedByAgentId", target: "agents", policy: "STRICT" },
+    ],
     ...schemas({
       claimId: reqText,
       factId: optText,

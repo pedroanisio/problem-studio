@@ -1606,12 +1606,41 @@ export const openapi = {
         "additionalProperties": true,
         "properties": {
           "type": { "type": "string", "format": "uri", "description": "URI reference identifying the error class." },
-          "title": { "type": "string", "description": "Stable, human-readable error class (matches the error taxonomy key)." },
+          "title": { "type": "string", "description": "Stable, human-readable error class." },
           "status": { "type": "integer", "description": "HTTP status code." },
-          "detail": { "type": "string", "description": "Human-readable explanation specific to this occurrence." }
+          "detail": { "type": "string", "description": "Human-readable explanation specific to this occurrence." },
+          "instance": { "type": "string", "description": "Request or trace identifier." },
+          "code": {
+            "type": "string",
+            "enum": ["ER:VAL", "ER:REF", "ER:NFD", "ER:VER", "ER:DUP", "ER:IDM", "ER:PRE", "ER:STATE", "ER:RATE", "ER:AUTH", "ER:FBD", "ER:EXT", "ER:NIMP", "ER:INT"]
+          },
+          "retryable": { "type": "boolean" },
+          "retryAfter": { "type": "integer", "minimum": 0 },
+          "law": { "type": ["string", "null"] },
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": { "type": "string" },
+                "value": {},
+                "rule": { "type": "string" },
+                "expected": { "type": "string" },
+                "policy": { "type": "string", "enum": ["STRICT", "ADVISORY"] }
+              },
+              "required": ["path", "rule"]
+            }
+          },
+          "remediation": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": { "action": { "type": "string" } },
+            "required": ["action"]
+          }
         },
         "required": ["type", "title", "status"],
-        "description": "RFC 7807 problem+json error envelope returned by all 4xx/5xx responses."
+        "description": "RFC 9457 problem+json error envelope with FRAME agent-actionable extensions."
       },
       "CreateFactCommand": {
         "type": "object",

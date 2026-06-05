@@ -1,6 +1,6 @@
 // problem+json (RFC 9457) error envelope
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { DomainError, ERROR_TAXONOMY } from "./errors.js";
+import { defaultRemediation, DomainError, ERROR_REGISTRY, ERROR_TAXONOMY, type ErrorEnvelope } from "./errors.js";
 
 export function sendProblem(
   reply: FastifyReply,
@@ -21,7 +21,21 @@ export function sendProblem(
 
 export function handleError(req: FastifyRequest, reply: FastifyReply, err: unknown) {
   if (err instanceof DomainError) {
-    return sendProblem(reply, err.status, "https://errors.example/" + err.errorClass, err.errorClass, err.message);
+    const row = ERROR_REGISTRY[err.errorClass];
+    const body: ErrorEnvelope = {
+      type: "https://errors.example/" + err.errorClass,
+      title: err.errorClass,
+      status: row.status,
+      detail: err.message,
+      instance: typeof req.id === "string" ? req.id : undefined,
+      code: row.code,
+      retryable: row.retryable,
+      law: err.law,
+      remediation: err.extra.remediation ?? defaultRemediation(err.errorClass),
+      ...(err.extra.violations ? { violations: err.extra.violations } : {}),
+      ...(err.extra.retryAfter != null ? { retryAfter: err.extra.retryAfter } : {}),
+    };
+    return reply.code(row.status).header("Content-Type", "application/problem+json").send(body);
   }
   // Framework / client errors (e.g. Fastify's content-type and body-parser
   // errors: FST_ERR_CTP_INVALID_MEDIA_TYPE -> 415, FST_ERR_CTP_EMPTY_JSON_BODY

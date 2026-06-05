@@ -5,7 +5,7 @@ import type { FastifyRequest } from "fastify";
 import { eq, and, gt } from "drizzle-orm";
 import { db } from "../db.js";
 import { idempotencyKeys } from "../db/schema.js";
-import { DomainError } from "../errors.js";
+import { DomainError, type ErrorClass } from "../errors.js";
 
 export function readKey(req: FastifyRequest): string | undefined {
   const v = req.headers["idempotency-key"];
@@ -81,7 +81,7 @@ export async function previousOutcome(tenantId: string, principalScope: string, 
  * Persist6: throw dedup_conflict (not validation_failed) when the same
  * idempotency key is replayed with a different request body.
  */
-export function failOnConflict(seen: { bodyHash: string }, currentBodyHash: string, dedupClass: string) {
+export function failOnConflict(seen: { bodyHash: string }, currentBodyHash: string, dedupClass: ErrorClass) {
   if (seen.bodyHash !== currentBodyHash) {
     throw new DomainError(dedupClass, "idempotency key reused with a different request body");
   }

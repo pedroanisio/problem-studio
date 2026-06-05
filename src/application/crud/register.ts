@@ -14,6 +14,7 @@ import { getTableColumns } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
+import { ERROR_REGISTRY, type ErrorClass } from "../../generated/errors.js";
 import { openapi } from "../../generated/openapi.js";
 import { POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
@@ -33,28 +34,83 @@ function registerPolicies(op: string, roles: string[]): void {
   ROLE_PREDICATES[op] = (ctx) => rolesInclude(ctx, roles);
 }
 
-const errorRefs = (...classes: Array<[string, string]>) =>
-  Object.fromEntries(
-    classes.map(([code, title]) => [
-      code,
+type ErrorResponseScope = "write" | "read" | "get" | "update" | "delete";
+
+const PROBLEM_REF = {
+  content: {
+    "application/problem+json": {
+      schema: { $ref: "#/components/schemas/ProblemDetails" },
+    },
+  },
+};
+
+const ERROR_SCOPE: Record<ErrorResponseScope, ErrorClass[]> = {
+  write: ["unauthorized", "forbidden", "idempotency_conflict", "duplicate_resource", "reference_not_found", "validation_failed"],
+  read: ["unauthorized", "forbidden"],
+  get: ["unauthorized", "forbidden", "not_found"],
+  update: ["unauthorized", "forbidden", "not_found", "version_conflict", "reference_not_found", "validation_failed"],
+  delete: ["unauthorized", "forbidden", "not_found"],
+};
+
+export function errorResponsesFor(scope: ErrorResponseScope): Record<string, unknown> {
+  const grouped = new Map<number, ErrorClass[]>();
+  for (const errorClass of ERROR_SCOPE[scope]) {
+    const row = ERROR_REGISTRY[errorClass];
+    grouped.set(row.status, [...(grouped.get(row.status) ?? []), errorClass]);
+  }
+  return Object.fromEntries(
+    [...grouped.entries()].map(([status, classes]) => [
+      String(status),
       {
-        description: title,
-        content: {
-          "application/problem+json": {
-            schema: { $ref: "#/components/schemas/ProblemDetails" },
-          },
-        },
+        description: classes.map((c) => `${c} (${ERROR_REGISTRY[c].code})`).join(" | "),
+        ...PROBLEM_REF,
       },
     ]),
   );
+}
 
-const writeErrors = errorRefs(
-  ["401", "unauthorized"],
-  ["403", "forbidden"],
-  ["409", "conflict — idempotency_conflict or duplicate_resource (FRAME dedup)"],
-  ["422", "validation_failed"],
-);
-const readErrors = errorRefs(["401", "unauthorized"], ["403", "forbidden"]);
+export function buildProblemDetailsSchema(): Record<string, unknown> {
+  return {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      type: { type: "string", format: "uri", description: "URI reference identifying the error class." },
+      title: { type: "string", description: "Stable, human-readable error class." },
+      status: { type: "integer", description: "HTTP status code." },
+      detail: { type: "string", description: "Human-readable explanation specific to this occurrence." },
+      instance: { type: "string", description: "Request or trace identifier." },
+      code: { type: "string", enum: Object.values(ERROR_REGISTRY).map((row) => row.code) },
+      retryable: { type: "boolean" },
+      retryAfter: { type: "integer", minimum: 0 },
+      law: { type: ["string", "null"] },
+      violations: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            path: { type: "string" },
+            value: {},
+            rule: { type: "string" },
+            expected: { type: "string" },
+            policy: { type: "string", enum: ["STRICT", "ADVISORY"] },
+          },
+          required: ["path", "rule"],
+        },
+      },
+      remediation: {
+        type: "object",
+        additionalProperties: true,
+        properties: {
+          action: { type: "string" },
+        },
+        required: ["action"],
+      },
+    },
+    required: ["type", "title", "status"],
+    description: "RFC 9457 problem+json error envelope with FRAME agent-actionable extensions.",
+  };
+}
 
 type JsonSchema = Record<string, unknown>;
 
@@ -137,7 +193,7 @@ function injectOpenApi(entity: EntityDef): void {
       requestBody: { required: true, content: { "application/json": { schema: createRef } } },
       responses: {
         "201": { description: "Created", content: { "application/json": { schema: readRef } } },
-        ...writeErrors,
+        ...errorResponsesFor("write"),
       },
     },
     get: {
@@ -164,7 +220,7 @@ function injectOpenApi(entity: EntityDef): void {
             },
           },
         },
-        ...readErrors,
+        ...errorResponsesFor("read"),
       },
     },
   };
@@ -176,7 +232,7 @@ function injectOpenApi(entity: EntityDef): void {
       parameters: idParam,
       responses: {
         "200": { description: "Success", content: { "application/json": { schema: readRef } } },
-        ...errorRefs(["401", "unauthorized"], ["403", "forbidden"], ["404", "not_found"]),
+        ...errorResponsesFor("get"),
       },
     },
     patch: {
@@ -187,12 +243,7 @@ function injectOpenApi(entity: EntityDef): void {
       requestBody: { required: true, content: { "application/json": { schema: updateRef } } },
       responses: {
         "200": { description: "Updated", content: { "application/json": { schema: readRef } } },
-        ...errorRefs(
-          ["401", "unauthorized"],
-          ["403", "forbidden"],
-          ["404", "not_found"],
-          ["422", "validation_failed"],
-        ),
+        ...errorResponsesFor("update"),
       },
     },
     delete: {
@@ -202,7 +253,7 @@ function injectOpenApi(entity: EntityDef): void {
       parameters: idParam,
       responses: {
         "204": { description: "Deleted" },
-        ...errorRefs(["401", "unauthorized"], ["403", "forbidden"], ["404", "not_found"]),
+        ...errorResponsesFor("delete"),
       },
     },
   };
@@ -245,6 +296,11 @@ function pruneRemovedOperations(): void {
 
 /** Register full CRUD for every frame_core entity. Idempotent per app instance. */
 export function registerCrudRoutes(app: FastifyInstance<any, any, any, any, any>): void {
+  const oa = openapi as unknown as { components?: { schemas?: Record<string, unknown> } };
+  oa.components ??= {};
+  oa.components.schemas ??= {};
+  oa.components.schemas.ProblemDetails = buildProblemDetailsSchema();
+
   for (const entity of ENTITIES) {
     const h = makeCrudHandlers(entity);
     const base = `/${entity.resource}`;

@@ -170,6 +170,30 @@ function seedFixtures(
       // best-effort: skip rows pg-mem can't accept (FK conflicts etc.)
     }
   }
+  seedReferenceRoots(mem);
+}
+
+function seedReferenceRoots(mem: any): void {
+  const now = "2026-01-01T00:00:00.000Z";
+  const statements = [
+    `INSERT INTO "problems" ("id","title","domain","target","problem_verdict","verdict_confidence","created_at","updated_at","version")
+     VALUES ('p-idem','Seed problem for idempotency tests','test','test','V:UNA',0,'${now}','${now}',1);`,
+    `INSERT INTO "agents" ("id","type","name","status","created_at","updated_at","version")
+     VALUES ('agent-1','human','Seed Agent','active','${now}','${now}',1);`,
+    `INSERT INTO "agents" ("id","type","name","status","created_at","updated_at","version")
+     VALUES ('agent-x','human','Seed Generated Agent','active','${now}','${now}',1);`,
+    `INSERT INTO "claims" ("id","problem_id","agent_id","statement","domain_context","kind","quality_status","lifecycle_phase","confidence_level","lifecycle_status","claimed_at","created_at","updated_at","version")
+     VALUES ('claim-x','test-id','agent-1','Seed claim for generated evidence tests','test','empirical','ASR','ACT','low','asserted','${now}','${now}','${now}',1);`,
+    `INSERT INTO "works" ("id","kind","title","created_at","updated_at","version")
+     VALUES ('work-1','journal-article','Seed Work','${now}','${now}',1);`,
+  ];
+  for (const statement of statements) {
+    try {
+      mem.public.none(statement);
+    } catch {
+      // best-effort: the generic seed may already have satisfied a row.
+    }
+  }
 }
 
 export async function getRouteHarness(): Promise<{

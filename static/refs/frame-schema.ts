@@ -506,6 +506,11 @@ export const GateRecord = z.object({
   id: Id, ...FrameMeta,
   problemId: Id,
   sessionId: Id.optional(),
+  // Verification phase-checkpoint, orthogonal to `tool` (see frame-vocabulary §B3):
+  // GT-1 literature · GT-2 computation · GT-3 verification (pre-V:SOL) ·
+  // GT-4 reference · GT-5 persistence. `gate` = which checkpoint; `tool` = which
+  // instrument — independent axes (e.g. GT-2 fires via TL:CAS or TL:SAT). Never
+  // derive `gate` from `tool`.
   gate: z.enum(["GT-1", "GT-2", "GT-3", "GT-4", "GT-5"]),
   tool: ToolClass,
   query: z.string(),

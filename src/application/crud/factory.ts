@@ -32,6 +32,7 @@ import {
   works,
 } from "../../generated/db/schema.js";
 import { DomainError } from "../../generated/errors.js";
+import { Errors } from "../errors/factories.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { CANONICALIZATION_METHOD, computeDedupKey } from "../../domain/dedup.js";
 import {
@@ -68,11 +69,24 @@ import { authorize } from "../../generated/middleware/rbac.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
 import { RUNTIME_CONFIG } from "../../generated/config.js";
-import type { EntityDef } from "./entities.js";
+import { ENTITIES, type EntityDef } from "./entities.js";
+import { assertReferencesExist } from "./references.js";
 
 const ANY = (x: unknown) => x as any;
 const FRAME_CHECKED = Symbol("frameChecked");
 const DAG_CHECKED = Symbol("dagChecked");
+
+function validationIssues(error: { issues?: Array<{ path: Array<PropertyKey>; code: string; message: string }> }) {
+  return (error.issues ?? []).map((issue) => ({
+    path: "/" + issue.path.map(String).join("/"),
+    rule: issue.code,
+    expected: issue.message,
+  }));
+}
+
+function validationError(error: { message: string; issues?: Array<{ path: Array<PropertyKey>; code: string; message: string }> }) {
+  return Errors.validationFailed(error.message, validationIssues(error));
+}
 
 /** Date → ISO 8601; everything else passes through (numeric stays string). */
 function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
@@ -643,7 +657,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       const parsed = entity.create.safeParse(req.body ?? {});
       if (!parsed.success) {
-        throw new DomainError("validation_failed", parsed.error.message);
+        throw validationError(parsed.error);
       }
       const now = new Date();
       const id = randomUUID();
@@ -655,6 +669,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Claim" && ["VRF", "RFT", "DRV"].includes(String(data.qualityStatus))) {
         await enforceClaimEvidenceLaw(id, data.qualityStatus as QualityStatus);
       }
+      await assertReferencesExist(entity, data, db, ENTITIES);
 
       // FRAME Phase 0: reject an exact canonical-hash duplicate within scope
       // before the row is written; stamp the dedup columns onto the row on a miss.
@@ -788,7 +803,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       const parsed = entity.update.safeParse(bodyForParse);
       if (!parsed.success) {
-        throw new DomainError("validation_failed", parsed.error.message);
+        throw validationError(parsed.error);
       }
       const patch: Record<string, unknown> = { ...(parsed.data as Record<string, unknown>) };
       delete patch.id; // identity is immutable (Rule 24)
@@ -808,6 +823,10 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       if (cols.hasUpdatedAt) patch.updatedAt = new Date();
       if (cols.hasVersion) patch.version = sql`${ANY(table).version} + 1`;
+
+      const existingRows = await ANY(db.select().from(table)).where(eq(idCol, id)).limit(1);
+      if (!existingRows.length) throw new DomainError("not_found", `${entity.name} not found`);
+      await assertReferencesExist(entity, { ...(existingRows[0] as Record<string, unknown>), ...patch }, db, ENTITIES);
 
       const updatedRow = await applyUpdate(entity, id, patch, control);
       if (entity.name === "Clause") await recomputeProblemVerdict(updatedRow.problemId as string);

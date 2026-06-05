@@ -4,6 +4,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import { handleError } from "./problem.js";
+import { DomainError } from "./errors.js";
 import { registerRoutes } from "./router.js";
 import { openapi as __openapi } from "./openapi.js";
 import fastifySwagger from "@fastify/swagger";
@@ -164,12 +165,7 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // real backend and the IR sandbox produce equivalent body shapes for
   // unknown routes (Fastify's default emits { error, message, statusCode }).
   app.setNotFoundHandler((req, reply) => {
-    reply.code(404).header("Content-Type", "application/problem+json").send({
-      type: "https://errors.example/not_found",
-      title: "not_found",
-      status: 404,
-      detail: req.method + " " + (req.url || ""),
-    });
+    return handleError(req, reply, new DomainError("not_found", req.method + " " + (req.url || "")));
   });
 
   return app;
