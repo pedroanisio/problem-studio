@@ -19,6 +19,13 @@ status: proposal
 > deliverable — constraints, models, decisions, and trade-offs — **not** an
 > implementation. Where it prescribes code, that is a hand-off, not done work.
 > Frontend is out of scope (see `product-definition-frame-frontend.md`).
+>
+> **Implementation readiness.** The critical path (§10 steps 1–3) is specified to
+> the contract level in **Appendix A** (control-plane schema, the exact `tenant_id`
+> table set + stamp rule, the RLS/FORCE-RLS policy template, the `withTenant`/
+> `currentDb` transaction wrapper, the fail-closed `attachTenant`, and the
+> real-Postgres test strategy) — an engineer can start step 1 with no open
+> decisions. Counts re-verified against the schema 2026-06-05.
 
 ## 0. The one-sentence finding
 
@@ -149,16 +156,22 @@ The change is **three layers**:
 
 ### 4.1 Data-tenancy taxonomy (verified)
 
-The retrofit is **not** "`tenant_id` on all 45 tables." The schema already has a
-natural aggregate root. Four classes (counts verified against the schema at
-authoring time):
+The retrofit is **not** "`tenant_id` on all 52 tables." The schema already has a
+natural aggregate root. Four classes (counts **re-verified against the schema**,
+2026-06-05 — the schema grew from 45→52 tables / 26→33 direct `problemId` since
+the first draft):
 
 | Class | Examples | Count | How it gets a tenant |
 |---|---|---|---|
-| **Tenant root** | `problems` (+ kept-alongside `studios`/`sessions`/`questions`/`sources`/`problem_fragments`, which use a camelCase `problemId`) | few | `tenant_id` **stored directly** (FK → `tenants`) |
-| **Problem-scoped** | `claims`, `facts`, `evidence`, `citations`, `quotations`, `findings`, `limitations`, equivalences, ontology/reasoning rows… | **26** (via `problem_id`) | inherit tenant via `problem_id`; **denormalize** `tenant_id` (stamped at insert) for RLS |
-| **Parent-scoped** | `verifications`/`disputes`/`claim_resolutions`/`claim_audit_log` → `claims`; `fact_relationships` → `facts`; `deduplication_results` → source row; `clause_status_updates` → `clause` | several | 2-hop FK to the root; also denormalize `tenant_id` |
-| **Unscoped — needs a decision** | **`agents`**, **`works`** | 2 | *no* `problem_id` today → **explicitly choose** shared-reference vs tenant-owned (see SAAS-1) |
+| **Tenant root** | `problems` | 1 | `tenant_id` **stored directly** (FK → `tenants`) |
+| **Problem-scoped** | `claims`, `facts`, `evidence`, `citations`, `quotations`, `findings`, `limitations`, equivalences, ontology/reasoning rows, **and the problem-owned aggregates `studios`/`questions`/`sources`/`problem_fragments`** | **33** (direct `problemId` → `problem_id`) | inherit tenant via `problemId`; **denormalize** `tenant_id` (stamped at insert) for RLS |
+| **Parent-scoped** | `sessions` → `studios`; `verifications`/`disputes`/`claim_resolutions`/`claim_audit_log` → `claims`; `fact_relationships` → `facts`; `deduplication_results` → source row; `clause_status_updates` → `clauses` | ~7 | 2-hop to the root; also denormalize `tenant_id` |
+| **Unscoped — needs a decision** | **`agents`**, **`works`** | 2 | *no* `problemId` today → **explicitly choose** shared-reference vs tenant-owned (see SAAS-1) |
+
+> Infra tables (`idempotency_keys`, `events_outbox`) already carry `tenant_id`;
+> webhook tables are control-plane/global. So the retrofit adds `tenant_id` to
+> **~43 tables** (1 root + 33 problem-scoped + ~7 parent-scoped + 2 unscoped),
+> see Appendix A.2 for the exact set and the per-class stamp rule.
 
 **Why denormalize `tenant_id` rather than RLS-by-join:** an RLS policy that joins
 to `problems` to find the tenant is both slower (a join per row check) and harder
@@ -287,9 +300,11 @@ reachable later without a rewrite.** Concretely:
   `agents`/`works` decided per §4.1), stamped from the parent at insert.
 - **Postgres RLS is the actual isolation boundary**, not the app guard. This is the
   load-bearing point: the CRUD factory is only one of *many* query paths — the
-  domain modules (`semantic-dedup`, `reasoning`, `rdf/export`, `generativeness`,
-  `brief`, `metrics`, `import`) query `db` **directly** and would bypass any
-  CRUD-only `WHERE tenant_id` guard. A per-table RLS policy
+  modules `reasoning/routes`, `rdf/export`, `evaluation/{brief,generativeness,metrics}`,
+  `import/routes`, and `papers/persist` query `db` **directly** (verified: each
+  imports `../../generated/db.js`) and would bypass any CRUD-only `WHERE tenant_id`
+  guard. (`semantic-dedup` is a *pure* domain function — it takes rows as
+  arguments, so it is not itself a query path.) A per-table RLS policy
   (`USING (tenant_id = current_setting('app.tenant_id')::text)`) catches all of
   them. The CRUD `WHERE tenant_id` filter is kept as an **early-deny convenience**,
   not the security control.
@@ -315,7 +330,7 @@ reachable later without a rewrite.** Concretely:
 **Consequences.**
 - Positive: cheapest correct isolation; RLS is a proof-grade boundary that covers
   the direct-`db` modules a guard would miss (QAS-1 testable with the guard *off*).
-- Negative: an additive migration across the tenant-owned tables (~30+, per §4.1)
+- Negative: an additive migration across the tenant-owned tables (**~43**, per §4.1)
   + one RLS policy each; **every request's DB work must run in a tenant-bound
   transaction** (a cross-cutting change to the `db` access pattern, not just the
   CRUD factory); the `tenant_id`-stamp-from-parent invariant must be enforced.
@@ -510,7 +525,8 @@ Each step is independently shippable and keeps the suite green (the house style)
    table (expand/contract migration; `agents`/`works` decision per §4.1); wrap each
    request's DB work in a **tenant-bound transaction** (`SET LOCAL app.tenant_id`);
    **Postgres RLS** policy per table (the boundary); CRUD guard as early-deny;
-   `BYPASSRLS` admin role; QAS-1 + pool-bleed suite (SAAS-1). *Highest-risk,
+   explicit `ops_admin` RLS policy (**not** `BYPASSRLS` — see SAAS-1); QAS-1 +
+   pool-bleed suite on **real Postgres** (Appendix A.6). *Highest-risk,
    highest-value; touches the shared `db` access pattern, not just the CRUD factory.*
 4. **Fuseki isolation (M).** Replace raw `/sparql` with parameterized, tenant-scoped
    queries; tenant-prefixed graph IRIs (SAAS-4).
@@ -544,8 +560,10 @@ are an unbounded per-tenant cost and the clearest near-term margin risk.
 - **Well-grounded (verified in code):** the single-tenant data plane, absence of
   control-plane tables, `attachTenant` default, unused `enforceTenant`, advisory
   human-gated reasoning, existing outbox/idempotency/RBAC/profile machinery, and
-  the **§4.1 tenancy taxonomy** (26 problem-scoped tables; `agents`/`works`
-  unscoped; `events_outbox` already carries `tenant_id`).
+  the **§4.1 tenancy taxonomy** (52 tables total; 33 with a direct `problemId`;
+  `agents`/`works` unscoped; `idempotency_keys`/`events_outbox` already carry
+  `tenant_id`); pg-mem models **neither FK nor RLS**, so the isolation boundary is
+  untestable in the current harness (see Appendix A.6).
 - **Standard practice (verify):** control-plane/application-plane split and
   silo/pool/bridge terminology (AWS SaaS guidance); Postgres RLS as a tenancy
   control, and the **`SET LOCAL` / connection-pool bleed** hazard and **`BYPASSRLS`**
@@ -591,3 +609,166 @@ are an unbounded per-tenant cost and the clearest near-term margin risk.
 - **Fetched & read:** AWS, "Multi-tenant data isolation with PostgreSQL Row Level Security", *AWS Database Blog* — `SET app.current_tenant` per connection, the pgBouncer/session-state caveat, **table-owner bypasses RLS unless `FORCE ROW LEVEL SECURITY`**, and "connect as a role other than the object owner". <https://aws.amazon.com/blogs/database/multi-tenant-data-isolation-with-postgresql-row-level-security/>
 - **Fetched & read:** P. Batta, "Building Hierarchical Budget Controls for Multi-Tenant LLM Gateways", *dev.to* — gateway as single enforcement point; four-tier (Customer→Team→Virtual-Key→Provider) **in-memory atomic-counter budgets (~11µs @ 5,000 RPS)**; provider failover on budget exhaustion; `reset_at` in error bodies. <https://dev.to/pranay_batta/building-hierarchical-budget-controls-for-multi-tenant-llm-gateways-ceo>
 - **Search-surfaced (NOT individually fetched — verify):** `tenant_id`-leading composite index as the dominant RLS perf factor and "explicit admin policy over `BYPASSRLS`" — ricofritzsche.me, permit.io, oneuptime.com. Tiered quota (guaranteed/burst/hard) + degrade-to-cheaper-model + cached responses — softwareseni.com, pluralsight.com. Tiered isolation (shared-schema → dedicated-schema → dedicated-DB) — multiple SaaS-isolation posts.
+
+---
+
+## Appendix A — Implementation contracts (normative, critical path: steps 1–3)
+
+This appendix makes the critical path (§10 steps 1–3 / SAAS-1 + the SAAS-2 data
+model) *mechanical*. It is the contract an implementer codes against. Steps 4–6
+(Fuseki, metering, compliance) are elaborated when reached; their decisions
+(SAAS-3/SAAS-4) already fix the shape. All paths are operator-owned source (no
+generator step — see ADR-0002).
+
+### A.1 Control-plane schema (new — `src/generated/db/schema.ts`)
+
+```ts
+export const tenants = pgTable("tenants", {
+  id: text("id").primaryKey(),                       // business id, e.g. "t_acme"
+  name: text("name").notNull(),
+  status: tenantStatus("status").notNull().default("active"), // active|suspended|offboarding
+  plan: text("plan").notNull().default("free"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+});
+export const memberships = pgTable("memberships", {
+  id: text("id").primaryKey(),
+  tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull(),                 // subject id from the OIDC IdP (SAAS-2)
+  role: text("role").notNull(),                      // tenant-scoped: admin|researcher|viewer
+}, (t) => ({ uq: uniqueIndex("memberships_tenant_user_uq").on(t.tenantId, t.userId) }));
+export const apiKeys = pgTable("api_keys", {
+  id: text("id").primaryKey(),
+  tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+  hash: text("hash").notNull(),                      // store a hash, never the key
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+});
+```
+
+### A.2 `tenant_id` retrofit — exact set + stamp rule
+
+Add `tenantId: text("tenant_id").notNull().references(() => tenants.id)` to every
+tenant-owned table, in three groups (the §4.1 taxonomy, enumerated):
+
+- **Root (1) — value supplied by caller/control plane:** `problems`.
+- **Problem-scoped (33) — stamp `tenant_id` from the row's `problems` parent at
+  insert:** `claims, facts, evidence, citations, quotations, findings, limitations,
+  claim_relationships, clauses, constructions, obstructions, reductions,
+  formal_models, watch_conditions, observations, claim_corrections, frame_sessions,
+  proposed_trials, status_corrections, directions, resumptions, attack_plans,
+  review_patches, tooling_updates, archived_records, trials, gate_records,
+  structural_scans, entity_equivalences, property_equivalences, ontology_axioms,
+  canonical_triple_candidates, reasoning_inferences, studios, questions, sources,
+  problem_fragments`. *(That list is the 33 `problemId`-bearing tables; verify with
+  `rg -c 'problem_id"' src/generated/db/schema.ts`.)*
+- **Parent-scoped (~7) — stamp from the parent's already-stamped `tenant_id`:**
+  `sessions`←`studios`; `verifications`/`disputes`/`claim_resolutions`/`claim_audit_log`←`claims`;
+  `fact_relationships`←`facts`; `deduplication_results`←source; `clause_status_updates`←`clauses`.
+- **Unscoped (2) — decision (SAAS-1): tenant-own both now:** `agents`, `works` —
+  add `tenant_id` directly (value supplied at insert), promote `works` to a shared
+  corpus later only if a product reason appears.
+
+**Stamp invariant (enforce in the CRUD factory create path *and* a DB trigger as
+backstop):** for problem-/parent-scoped rows, `NEW.tenant_id := (SELECT tenant_id
+FROM <parent> WHERE id = NEW.<parentId>)`. A `CHECK (tenant_id IS NOT NULL)` plus
+the FK to `tenants` make a missing stamp fail closed.
+
+### A.3 RLS — the isolation boundary (per tenant-owned table)
+
+```sql
+ALTER TABLE <t> ENABLE ROW LEVEL SECURITY;
+ALTER TABLE <t> FORCE ROW LEVEL SECURITY;            -- owner must not bypass (AWS)
+CREATE POLICY <t>_tenant_isolation ON <t>
+  USING (tenant_id = current_setting('app.tenant_id', true)
+         OR current_setting('app.role', true) = 'ops_admin')  -- explicit admin, NOT BYPASSRLS
+  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)
+         OR current_setting('app.role', true) = 'ops_admin');
+-- index: tenant_id MUST lead the relevant composite indexes (web-reported perf)
+CREATE INDEX <t>_tenant_idx ON <t> (tenant_id, <existing leading col>);
+```
+
+- The app connects as a **dedicated least-privilege role** that is *not* the table
+  owner (else `FORCE` is required to engage policies — both applied here).
+  `GRANT SELECT, INSERT, UPDATE, DELETE ON <t> TO app_role;` no `BYPASSRLS`.
+- `ops_admin` override is an explicit *permissive* predicate, so it stays
+  row-auditable; reserve `BYPASSRLS` for break-glass/migration roles only.
+
+### A.4 Tenant-bound transaction wrapper (the cross-cutting `db` change)
+
+`SET app.tenant_id` at session level **leaks across the shared `pg` pool**. Bind
+per-request with `SET LOCAL` inside a transaction, and expose that tx to *all*
+query paths (the direct-`db` modules in SAAS-1) via `AsyncLocalStorage` so no
+call-site signatures change:
+
+```ts
+// src/generated/db.ts (extend)
+import { AsyncLocalStorage } from "node:async_hooks";
+const txStore = new AsyncLocalStorage<NodePgDatabase>();
+/** Every query path uses this, NOT the bare `db`. */
+export const currentDb = (): NodePgDatabase => txStore.getStore() ?? db;
+export async function withTenant<T>(tenantId: string, role: string, fn: () => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT set_config('app.tenant_id', ${tenantId}, true),
+                                set_config('app.role', ${role}, true)`); // true = LOCAL (txn-scoped)
+    return txStore.run(tx, fn);
+  });
+}
+```
+
+- A Fastify `onRequest`/wrapper runs the handler inside
+  `withTenant(req.tenant.tenantId, req.tenant.role, () => handler())`.
+- **Migration step:** replace `import { db }` with `currentDb()` at the query sites
+  in the SAAS-1 module list (factory, reasoning, rdf/export, evaluation/*, import,
+  papers/persist). This is the bulk of the work and is mechanical.
+
+### A.5 `attachTenant` — fail closed (step 1)
+
+```ts
+// src/generated/middleware/tenant.ts — remove the single-tenant default
+const tenantId = subj.tenantId;
+if (!tenantId) throw Errors.unauthorized("no tenant in credential"); // was: || "problem_studio-single-tenant"
+```
+
+`enforceTenant()` finally has rows to guard; keep it as the CRUD early-deny, but
+RLS (A.3) is the boundary.
+
+### A.6 Test strategy — RLS is NOT testable on the current harness
+
+**Critical constraint:** the pg-mem harness ([`test/_helpers/httpHarness.ts`](../test/_helpers/httpHarness.ts))
+models **neither FK nor RLS** (explicit comment). The SAAS-1 boundary therefore
+**cannot** be proven in pg-mem — a green pg-mem suite says nothing about isolation.
+QAS-1/QAS-3 isolation tests **must run against real PostgreSQL** (the compose `db`
+service or `@testcontainers/postgresql`), as a separate integration job:
+
+- **QAS-1 (RLS proof):** seed ≥2 tenants with a row of *every* tenant-owned type;
+  run cross-tenant GET/PATCH/DELETE **with the app-layer guard disabled**; assert 0
+  cross-tenant reads/writes (proves RLS, not the guard).
+- **Pool-bleed:** interleave two tenants' requests on one pool under concurrency;
+  assert no `app.tenant_id` carry-over (proves `SET LOCAL`-in-txn, not session-level).
+- Mirror the referential-integrity plan's RI-5 (harness must model real constraints):
+  this is the same gap, one tier deeper.
+
+### A.7 Sequencing & per-step file map (expand/contract; each step keeps the suite green)
+
+| Step (§10) | Files | Migration | Acceptance gate |
+|---|---|---|---|
+| 1 — context fail-closed | `middleware/tenant.ts`; callers of `attachTenant` | none | no request resolves without a tenant; default removed |
+| 2 — control plane | `db/schema.ts` (A.1); `middleware/auth.ts` (OIDC→tenant/role); admin routes | `00NN_control_plane` (additive) | onboarding creates a usable tenant (QAS-2) |
+| 3a — `tenant_id` columns | `db/schema.ts` (A.2, **nullable first**); factory stamp + trigger | `00NN_tenant_id_add` (expand) | columns present; backfill job stamps existing rows |
+| 3b — enforce | flip columns `NOT NULL`; A.3 RLS + `app_role`; A.4 `withTenant`/`currentDb`; A.5 | `00NN_rls_enable` | **QAS-1 + pool-bleed green on real PG (A.6)** |
+
+Expand/contract: 3a ships nullable + backfill while the old path still works; 3b
+flips `NOT NULL` + RLS only after backfill verifies zero NULL `tenant_id`. Never a
+single big-bang migration. `db:generate` idempotency becomes a CI check (the doc's
+two drift bugs).
+
+### A.8 Definition of done (critical path)
+- `attachTenant` fails closed; no single-tenant default anywhere.
+- `tenants`/`memberships`/`api_keys` exist; roles are tenant-scoped.
+- Every tenant-owned table has `NOT NULL tenant_id` (FK→`tenants`) + a FORCE-RLS
+  policy; the app connects as a non-owner `app_role`.
+- All request DB work runs through `withTenant`/`currentDb`; no direct `db` query
+  path remains in the SAAS-1 module list.
+- QAS-1 (guard-off) + pool-bleed pass **on real Postgres** in CI.
+- pg-mem unit suite stays green (it just no longer claims to test isolation).
