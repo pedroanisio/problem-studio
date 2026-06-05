@@ -15,8 +15,8 @@
 //     crashes when the SDK is absent.
 //     Reference: https://github.com/open-telemetry/opentelemetry-js-api
 //   - `instrumentRequests(app)` — Fastify hook that increments a request
-//     counter and observes a duration histogram per (method, route,
-//     status_class) on every response.
+//     counter and observes a duration histogram per (tenant_id, method,
+//     route, status_class) on every response.
 
 import pino from "pino";
 import { PII_FIELD_NAMES } from "../piiRegistry.js";
@@ -136,11 +136,11 @@ export class Histogram {
 class MetricsRegistry {
   readonly requestsTotal = new Counter(
     "http_requests_total",
-    "Count of HTTP requests by method, route template, and status class.",
+    "Count of HTTP requests by tenant, method, route template, and status class.",
   );
   readonly requestDurationS = new Histogram(
     "http_request_duration_seconds",
-    "HTTP request duration in seconds, by method, route template, and status class.",
+    "HTTP request duration in seconds, by tenant, method, route template, and status class.",
   );
   readonly counters = new Map<string, Counter>();
   readonly histograms = new Map<string, Histogram>();
@@ -234,6 +234,8 @@ function statusClass(status: number): string {
 interface FastifyLikeRequest {
   method: string; url: string; routeOptions?: { url?: string }; routerPath?: string;
   headers?: Record<string, unknown>;
+  auth?: { tenantId?: string };
+  tenant?: { tenantId?: string };
 }
 interface FastifyLikeReply { statusCode: number; header?(name: string, value: string): unknown }
 interface FastifyLikeApp {
@@ -264,6 +266,10 @@ export function readRequestId(req: FastifyLikeRequest): string {
   return id;
 }
 
+function tenantIdFromRequest(req: FastifyLikeRequest): string {
+  return req.tenant?.tenantId ?? req.auth?.tenantId ?? "none";
+}
+
 export function instrumentRequests(app: FastifyLikeApp): void {
   app.addHook("onRequest", async (req: FastifyLikeRequest) => {
     __startTimes.set(req, process.hrtime.bigint());
@@ -281,7 +287,12 @@ export function instrumentRequests(app: FastifyLikeApp): void {
   app.addHook("onResponse", async (req: FastifyLikeRequest, reply: FastifyLikeReply) => {
     const start = __startTimes.get(req);
     const route = (req.routeOptions && req.routeOptions.url) || req.routerPath || req.url || "unknown";
-    const labels = { method: (req.method || "GET").toUpperCase(), route, status_class: statusClass(reply.statusCode || 0) };
+    const labels = {
+      method: (req.method || "GET").toUpperCase(),
+      route,
+      status_class: statusClass(reply.statusCode || 0),
+      tenant_id: tenantIdFromRequest(req),
+    };
     metrics.requestsTotal.inc(labels);
     if (start !== undefined) {
       const ns = Number(process.hrtime.bigint() - start);

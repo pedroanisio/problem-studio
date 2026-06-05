@@ -142,7 +142,7 @@ describe("instrumentRequests + status classes", () => {
       await hooks.onRequest(req);
       await hooks.preHandler(req, reply);
       await hooks.onResponse(req, { statusCode: code, header: () => {} });
-      expect(metrics.requestsTotal.get({ method: "GET", route: "/x", status_class: cls })).toBe(1);
+      expect(metrics.requestsTotal.get({ method: "GET", route: "/x", status_class: cls, tenant_id: "none" })).toBe(1);
     }
   });
 
@@ -151,7 +151,51 @@ describe("instrumentRequests + status classes", () => {
     instrumentRequests(app);
     const req: any = { method: "GET", routerPath: "/rp", url: "/u", headers: {} };
     await hooks.onResponse(req, { statusCode: 200, header: () => {} });
-    expect(metrics.requestsTotal.get({ method: "GET", route: "/rp", status_class: "2xx" })).toBe(1);
+    expect(metrics.requestsTotal.get({ method: "GET", route: "/rp", status_class: "2xx", tenant_id: "none" })).toBe(1);
+  });
+
+  it("labels request metrics with the resolved tenant id", async () => {
+    const { app, hooks } = fakeApp();
+    instrumentRequests(app);
+    const req: any = {
+      method: "post",
+      url: "/problems",
+      routeOptions: { url: "/problems" },
+      headers: {},
+      tenant: { tenantId: "tenant-A" },
+      auth: { tenantId: "tenant-A" },
+    };
+
+    await hooks.onRequest(req);
+    await hooks.onResponse(req, { statusCode: 201, header: () => {} });
+
+    expect(metrics.requestsTotal.get({
+      method: "POST",
+      route: "/problems",
+      status_class: "2xx",
+      tenant_id: "tenant-A",
+    })).toBe(1);
+    expect(metrics.requestDurationS.count({
+      method: "POST",
+      route: "/problems",
+      status_class: "2xx",
+      tenant_id: "tenant-A",
+    })).toBe(1);
+  });
+
+  it("uses a stable tenant label for public routes", async () => {
+    const { app, hooks } = fakeApp();
+    instrumentRequests(app);
+    const req: any = { method: "GET", url: "/healthz", routeOptions: { url: "/healthz" }, headers: {} };
+
+    await hooks.onResponse(req, { statusCode: 200, header: () => {} });
+
+    expect(metrics.requestsTotal.get({
+      method: "GET",
+      route: "/healthz",
+      status_class: "2xx",
+      tenant_id: "none",
+    })).toBe(1);
   });
 });
 

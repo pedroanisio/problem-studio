@@ -93,4 +93,12 @@ describe("SaaS readiness architecture", () => {
     expect(crudRegister).toContain("APPLICATION_AUTH_SCHEMES");
     expect(openapi).toContain("apiKeyAuth");
   });
+
+  it("labels request metrics by tenant for SaaS operations visibility", () => {
+    const observability = readFileSync("src/generated/middleware/observability.ts", "utf8");
+
+    expect(observability).toContain("tenant_id");
+    expect(observability).toContain("tenantIdFromRequest");
+    expect(observability).toContain('?? "none"');
+  });
 });
