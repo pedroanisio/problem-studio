@@ -217,6 +217,16 @@
       "createdAt": "2026-06-05T16:07:31.996Z",
       "updatedAt": "2026-06-05T16:08:15.249Z",
       "version": 2
+    },
+    {
+      "id": "claim:turturean-71-verified",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "domainContext": "benchmark coverage verification",
+      "kind": "postulate",
+      "qualityStatus": "VRF",
+      "lifecyclePhase": "ACT",
+      "statement": "All 71 of Turturean's constructions for the FrontierMath book-Ramsey problem (n in {1..56} plus sporadics {57,61,63,69,71,75,77,79,83,85,87,91,95,97,99}) are independently verified valid by the codegree verifier (71/71, 70 tight). This establishes R(B_{n-1},B_n) >= 4n-1 for 71 of the first 100 n, including n=50 (the original Single Challenge). n=100 is NOT among them and remains open."
     }
   ],
   "evidence": [
@@ -466,6 +476,16 @@
       "addedAt": "2026-06-05T16:23:54.000Z",
       "note": "book_ramsey.persistence.betti_curve (GF(2)): beta_1 curves n=5:[0,0,4,0], n=7:[0,0,0,0,2,0], n=9 and n=13: all zeros. cross_n_alignment max spread 0.44 > 0.05 tol → not n-universal. Corrected nested codegree filtration (the document's G_k is ill-posed).",
       "version": 1
+    },
+    {
+      "problemId": "problem:book-ramsey-4n-2",
+      "claimId": "claim:turturean-71-verified",
+      "supports": true,
+      "kind": "computation",
+      "evidenceType": "E:CMP",
+      "addedByAgentId": "agent:claude-opus-4-8",
+      "addedAt": "2026-06-05T18:00:00.000Z",
+      "note": "book_ramsey.verifier.verify_string run over all 71 rows of Turturean's all_solutions.csv: 71/71 valid, 70 tight (saturate n-2 / n-1). n=50 N=198 valid; n=4,22,99 valid. Format matches the column-major i<j codec. Source archive: Ramsey Book Graphs (Single Challenge).zip."
     }
   ],
   "facts": [
@@ -536,7 +556,7 @@
     {
       "id": "fact:turturean-reduction",
       "problemId": "problem:book-ramsey-4n-2",
-      "statement": "Turturean's 2-parameter form: vertices = two copies of Z_{2n-1}; a single set A (within both blocks) and B (across) specify the graph, with common-neighbor count h(d)=Delta(A,A,d)+Delta(B,B,d) UNIFORM in cyclic distance d, bounded <= n-2 at edges and <= n-1 at non-edges. RECONCILIATION: this differs from my verified asymmetric convention (DA=QR, DC=QNR, difference-based cross), under which A=B=QR does NOT validate. The two are different 2-block families/conventions; reproducing Turturean's results requires adopting his exact (likely sum/cyclotomic) convention. Reconciliation pending.",
+      "statement": "Turturean's 2-block circulant (verified from his solutions.py): vertices = two copies of Z_{2n-1}; block-0 within-edges use a set A, BLOCK-1 within-edges use the COMPLEMENT A^c = Z_{2n-1}*\\A, and cross-edges use a set B (cyclic difference). For within-block pairs the common-neighbour count is h(d)=Delta(A,A,d)+Delta(B,B,d), bounded <= n-2 at edges and <= n-1 at non-edges. NOTE: his prose says 'a set A within each copy', but the CODE uses the complement for block 1 -- use the code. This reconciles the earlier 'single-within (C=A) is empty' result: Turturean never uses C=A; he uses C=A^c (complementary diagonals), consistent with the generalized-Paley A=QR,C=QNR.",
       "domainContext": "reduction (recalled)",
       "kind": "derived",
       "derivedFromFactIds": [
@@ -576,7 +596,7 @@
     {
       "id": "fact:turturean-coverage",
       "problemId": "problem:book-ramsey-4n-2",
-      "statement": "Turturean reports 71/100 values of n<=100 covered: all n=1..56 plus sporadics {57,61,63,69,71,75,77,79,83,85,87,91,95,97,99}. 30 are new vs the prior 41 (n<=21 union prime-power=1mod4, which I verified equals 41). All constructions are 2-block circulant EXCEPT n=4 -- independently corroborating my exhaustive n=4 no-2-block result.",
+      "statement": "Turturean reports 71/100 values of n<=100 covered: all n=1..56 plus sporadics {57,61,63,69,71,75,77,79,83,85,87,91,95,97,99}. 30 are new vs the prior 41 (n<=21 union prime-power=1mod4, which I verified equals 41). All constructions are 2-block circulant EXCEPT n=4 -- independently corroborating my exhaustive n=4 no-2-block result. || INDEPENDENTLY VERIFIED 2026-06-05 (E:CMP): all 71 adjacency strings in Turturean's solution archive (Ramsey Book Graphs (Single Challenge).zip / all_solutions.csv) pass book_ramsey.verifier, 70 tight; n=50 (original Single Challenge) solved & tight; n=100 ABSENT -> still open.",
       "domainContext": "coverage (recalled; prior count verified)",
       "kind": "derived",
       "derivedFromFactIds": [
@@ -676,6 +696,15 @@
       "createdAt": "2026-06-05T16:09:23.901Z",
       "updatedAt": "2026-06-05T16:09:23.901Z",
       "version": 1
+    },
+    {
+      "id": "fact:n50-solved",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "provisional": false,
+      "truthValue": "true",
+      "statement": "n=50 (original Single Challenge, graph on 198 vertices avoiding B_49 / complement B_50): Turturean's adjacency string independently verified VALID and tight (edge codeg 48/48, non-edge co-codeg 49/49). n=100 (current Single Challenge) is NOT solved -- absent from the 71-construction set.",
+      "domainContext": "single challenge (n=50) status"
     }
   ],
   "obstructions": [
@@ -1000,6 +1029,28 @@
       ],
       "createdAt": "2026-06-05T00:00:00Z",
       "updatedAt": "2026-06-05T00:00:00Z"
+    },
+    {
+      "id": "cons:turturean-2block",
+      "problemId": "problem:book-ramsey-4n-2",
+      "name": "Turturean 2-block circulant (A, A^c, B)",
+      "inputSpec": "n; m=2n-1; sets A (block-0 within), A^c (block-1 within), B (cross)",
+      "outputSpec": "verified adjacency string on 4n-2 vertices",
+      "method": "Two copies of Z_{2n-1}: block-0 within-edge iff d in A; block-1 within-edge iff d in A^c; cross-edge iff d in B (cyclic difference). Families: 1=Paley (A=B=QR, 2n-1 prime power =1 mod4); 2=Szekeres cyclotomic (4n-1 prime =3 mod8, halved-dlog map); 3=De Winter PDS (order u^4/9u^4). Residual n found by AND/LP-feasibility + simulated annealing on B.",
+      "coverage": "71/100 values n<=100, independently verified (E:CMP); n=4 is the sole non-2-block case; n=100 open",
+      "operator": "SBO-6",
+      "failureAt": [
+        {
+          "instance": "n>=57 generic (no algebraic family)",
+          "reason": "heuristic search did not crack n>=57 in budget; n=100 outside Families 1/2/3",
+          "obstruction": null
+        }
+      ],
+      "referenceIds": [
+        "work:turturean-2026",
+        "work:szekeres-1969",
+        "work:wesley-2024"
+      ]
     }
   ],
   "reductions": [
@@ -1903,7 +1954,7 @@
       "venue": "Epoch FrontierMath progress write-up (Google Doc)",
       "peerReview": "unpublished",
       "url": "https://docs.google.com/document/d/1VinXOiMov2v-Y27GTJwoAECywv2a34MH4E8qa712zJY/edit",
-      "note": "Reports 71/100 values covered (all n<=56 + sporadics), via a 2-block circulant family (uniform h(d)=Delta(A,A,d)+Delta(B,B,d)); two new infinite families; AI-guided Fourier-LP + annealing search. Construction data on Dropbox (not yet fetched).",
+      "note": "Provenance CONFIRMED 2026-06-05: authored by David Turturean (FM_OP write-up). Companion solution archive (all_solutions.csv, 71 strings) independently re-verified here (71/71 valid). Remains unpublished (Google Doc), but now verified-by-reproduction.",
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"
     },
@@ -2055,6 +2106,14 @@
       },
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"
+    },
+    {
+      "id": "corr:turturean-verified",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Lifted the Turturean quarantine.",
+      "reason": "Provenance confirmed first-hand: the FM_OP write-up is authored by David Turturean, and his solution archive (71 adjacency strings) was independently re-verified here (71/71 pass the codegree checker). Turturean-derived facts move from quarantined/recalled to verified (E:CMP).",
+      "oldLabel": "Turturean unverified (highest hallucination risk; quarantine)",
+      "newLabel": "Turturean verified: write-up authored by David Turturean; 71 constructions independently re-verified (E:CMP); n=50 solved, n=100 open"
     }
   ],
   "proposedTrials": [
@@ -2720,6 +2779,9 @@
         "updatedAt": "2026-06-05T16:23:54.586Z",
         "version": 1
       }
+    ],
+    "updates": [
+      "2026-06-05: Turturean provenance confirmed (FM_OP write-up + archive); 71/71 constructions independently verified (E:CMP); convention corrected to complementary diagonals (A,A^c,B); quarantine lifted; n=50 solved, n=100 open."
     ]
   },
   "supersededEntities": [
