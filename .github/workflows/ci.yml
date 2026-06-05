@@ -1,0 +1,28 @@
+name: ci
+
+# Runs the three gates that disagreed during development — build (type-check),
+# tests, and the coverage threshold — plus the doc-drift guard, in one job.
+# A tests-only gate would have shipped a red `tsc`; a build+tests gate would have
+# shipped a coverage regression. All three run here.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Build (tsc — type-check gate)
+        run: npm run build
+      - name: Tests + coverage gate
+        run: npm run test:coverage
+      - name: Doc-drift guard
+        run: npm run check:docs

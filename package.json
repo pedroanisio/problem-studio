@@ -11,7 +11,8 @@
     "test:coverage": "vitest run --coverage",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "validate:academic-paper": "tsx scripts/validate-academic-paper.ts"
+    "validate:academic-paper": "tsx scripts/validate-academic-paper.ts",
+    "check:docs": "node scripts/check-doc-drift.mjs"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",

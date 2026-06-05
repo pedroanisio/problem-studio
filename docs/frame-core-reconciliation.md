@@ -90,8 +90,10 @@ back** real rows, unlike the echo command handlers.
 ## Migrations
 
 The canonical schema is the source of truth; the SQL under `drizzle/` is derived.
-The existing `drizzle/0000_lyrical_lilandra.sql` baseline reflects the **old** spec
-schema and is now stale. Regenerate:
+At the time of this reconciliation the original baseline reflected the **old** spec
+schema and was stale; it has since been regenerated. The current baseline is
+`drizzle/0000_funny_corsair.sql`, with the FRAME DM migrations `0004`–`0008` on top.
+To regenerate from the canonical schema:
 
 ```bash
 npm install
