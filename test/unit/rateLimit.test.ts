@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   consumeToken,
   rateLimit,
+  quotaKeys,
   __resetRateLimit,
   __bucketCount,
 } from "../../src/generated/middleware/rateLimit.js";
@@ -51,6 +52,21 @@ describe("consumeToken", () => {
 });
 
 describe("rateLimit", () => {
+  it("builds both principal and tenant quota keys for authenticated tenant calls", () => {
+    expect(quotaKeys({
+      auth: { subject: "user-1", tenantId: "tenant-A" },
+      tenant: { tenantId: "tenant-A" },
+      ip: "9.9.9.9",
+    } as any)).toEqual(["sub:user-1", "tenant:tenant-A"]);
+  });
+
+  it("falls back to the auth tenant when attachTenant has not run yet", () => {
+    expect(quotaKeys({ auth: { tenantId: "tenant-B" }, ip: "9.9.9.9" } as any)).toEqual([
+      "ip:9.9.9.9",
+      "tenant:tenant-B",
+    ]);
+  });
+
   it("does not throw while tokens remain", () => {
     const reply: any = { header: () => {} };
     expect(() => rateLimit({ headers: {}, ip: "9.9.9.9" } as any, reply)).not.toThrow();

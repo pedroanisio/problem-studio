@@ -26,6 +26,15 @@ function bucketKey(req: FastifyRequest): string {
   return "ip:" + (typeof ip === "string" && ip.length > 0 ? ip : "unknown");
 }
 
+export function quotaKeys(req: FastifyRequest): string[] {
+  const keys = [bucketKey(req)];
+  const tenantId =
+    (req as { tenant?: { tenantId?: unknown } }).tenant?.tenantId ??
+    (req as { auth?: { tenantId?: unknown } }).auth?.tenantId;
+  if (typeof tenantId === "string" && tenantId.length > 0) keys.push("tenant:" + tenantId);
+  return Array.from(new Set(keys));
+}
+
 /**
  * Pure helper, exported so tests can drive the algorithm without a Fastify
  * request object. Returns { allowed, retryAfterS } for the given key.
@@ -64,10 +73,17 @@ export function consumeToken(key: string, rps: number, nowMs: number): { allowed
 }
 
 export function rateLimit(req: FastifyRequest, reply: FastifyReply): void {
-  const rps = RUNTIME_CONFIG.rateLimitRps;
-  const result = consumeToken(bucketKey(req), rps, Date.now());
-  if (!result.allowed) {
-    reply.header("Retry-After", String(result.retryAfterS));
-    throw Errors.rateLimited("rate limit exceeded for principal", result.retryAfterS);
+  const now = Date.now();
+  for (const key of quotaKeys(req)) {
+    const isTenantKey = key.startsWith("tenant:");
+    const rps = isTenantKey ? RUNTIME_CONFIG.tenantRateLimitRps : RUNTIME_CONFIG.rateLimitRps;
+    const result = consumeToken(key, rps, now);
+    if (!result.allowed) {
+      reply.header("Retry-After", String(result.retryAfterS));
+      throw Errors.rateLimited(
+        isTenantKey ? "rate limit exceeded for tenant" : "rate limit exceeded for principal",
+        result.retryAfterS,
+      );
+    }
   }
 }

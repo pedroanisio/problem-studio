@@ -747,6 +747,38 @@ function readPreamble(_req: FastifyRequest, _reply: FastifyReply, op: string): v
   authorize(_req, op);
 }
 
+function requestRoute(req: FastifyRequest): string {
+  const routeUrl = (req.routeOptions as { url?: unknown } | undefined)?.url;
+  if (typeof routeUrl === "string" && routeUrl.length > 0) return routeUrl;
+  const routerPath = (req as { routerPath?: unknown }).routerPath;
+  if (typeof routerPath === "string" && routerPath.length > 0) return routerPath;
+  return req.url.split("?")[0] || "unknown";
+}
+
+async function recordApiCallUsage(
+  req: FastifyRequest,
+  entity: EntityDef,
+  action: "Create" | "List" | "Get" | "Update" | "Delete",
+  status: number,
+  principalScopeValue = principalScope(req),
+): Promise<void> {
+  await enqueueEvent(
+    "ApiCallUsageRecorded",
+    {
+      operation: `${action}${entity.name}`,
+      entity: entity.name,
+      resource: entity.resource,
+      method: req.method,
+      route: requestRoute(req),
+      status,
+      principalScope: principalScopeValue,
+      apiKeyId: req.auth?.apiKeyId ?? null,
+    },
+    req.tenant?.tenantId ?? req.auth?.tenantId ?? null,
+    currentDb(),
+  );
+}
+
 export interface CrudHandlers {
   create: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>;
   list: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>;
@@ -765,7 +797,10 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await requestPreamble(req, reply);
       return withRequestTenant(req, async () => {
       const pre = await writePreamble(req, reply, `Create${entity.name}`);
-      if (pre.replay !== undefined) return pre.replay;
+      if (pre.replay !== undefined) {
+        await recordApiCallUsage(req, entity, "Create", reply.statusCode, pre.idemScope);
+        return pre.replay;
+      }
 
       const parsed = entity.create.safeParse(req.body ?? {});
       if (!parsed.success) {
@@ -869,6 +904,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Created`, payload, req.tenant?.tenantId ?? null);
       reply.code(201);
+      await recordApiCallUsage(req, entity, "Create", 201, pre.idemScope);
       if (pre.idem) {
         await rememberOutcome(
           req.tenant!.tenantId,
@@ -897,6 +933,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         : await ANY(currentDb().select().from(table)).limit(limit).offset(offset);
       const items = (rows as Record<string, unknown>[]).map(serializeRow);
       reply.code(200);
+      await recordApiCallUsage(req, entity, "List", 200);
       return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
       });
     },
@@ -910,6 +947,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (!rows.length) throw Errors.notFound(`${entity.name} not found`);
       if (cols.hasTenantId) enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
       reply.code(200);
+      await recordApiCallUsage(req, entity, "Get", 200);
       return serializeRow(rows[0]);
       });
     },
@@ -918,7 +956,10 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await requestPreamble(req, reply);
       return withRequestTenant(req, async () => {
       const pre = await writePreamble(req, reply, `Update${entity.name}`);
-      if (pre.replay !== undefined) return pre.replay;
+      if (pre.replay !== undefined) {
+        await recordApiCallUsage(req, entity, "Update", reply.statusCode, pre.idemScope);
+        return pre.replay;
+      }
 
       const id = (req.params as { id: string }).id;
 
@@ -973,6 +1014,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Updated`, payload, req.tenant?.tenantId ?? null);
       reply.code(200);
+      await recordApiCallUsage(req, entity, "Update", 200, pre.idemScope);
       if (pre.idem) {
         await rememberOutcome(
           req.tenant!.tenantId,
@@ -992,7 +1034,10 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await requestPreamble(req, reply);
       return withRequestTenant(req, async () => {
       const pre = await writePreamble(req, reply, `Delete${entity.name}`);
-      if (pre.replay !== undefined) return pre.replay;
+      if (pre.replay !== undefined) {
+        await recordApiCallUsage(req, entity, "Delete", reply.statusCode, pre.idemScope);
+        return pre.replay;
+      }
 
       const id = (req.params as { id: string }).id;
       if (cols.hasTenantId) {
@@ -1004,6 +1049,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (!deleted.length) throw Errors.notFound(`${entity.name} not found`);
       if (entity.name === "Clause") await recomputeProblemVerdict(deleted[0].problemId as string);
       await enqueueEvent(`${entity.name}Deleted`, { id }, req.tenant?.tenantId ?? null);
+      await recordApiCallUsage(req, entity, "Delete", 204, pre.idemScope);
       if (pre.idem) {
         await rememberOutcome(
           req.tenant!.tenantId,

@@ -101,4 +101,14 @@ describe("SaaS readiness architecture", () => {
     expect(observability).toContain("tenantIdFromRequest");
     expect(observability).toContain('?? "none"');
   });
+
+  it("records tenant usage events and enforces tenant quota keys", () => {
+    const crudFactory = readFileSync("src/application/crud/factory.ts", "utf8");
+    const rateLimit = readFileSync("src/generated/middleware/rateLimit.ts", "utf8");
+
+    expect(crudFactory).toContain("ApiCallUsageRecorded");
+    expect(crudFactory).toContain("recordApiCallUsage");
+    expect(rateLimit).toContain("tenant:");
+    expect(rateLimit).toContain("tenantRateLimitRps");
+  });
 });

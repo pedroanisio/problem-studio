@@ -11,4 +11,6 @@ export const RUNTIME_CONFIG = {
   idempotencyTtlS: Number(process.env.IDEMPOTENCY_TTL_S || 86400),
   /** Per-key requests-per-second cap. Source: cross_cutting.rate_limiting.default.rps. */
   rateLimitRps: Number(process.env.RATE_LIMIT_RPS || 20),
+  /** Optional per-tenant requests-per-second cap; 0 keeps tenant quota enforcement disabled. */
+  tenantRateLimitRps: Number(process.env.TENANT_RATE_LIMIT_RPS || 0),
 } as const;
