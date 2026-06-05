@@ -18,6 +18,11 @@ async function jwtFor(role: string, sub: string, roles?: string[]) {
   return signTestJwt({ tenant_id: "test-tenant_id", role, roles: roles ?? [role], sub });
 }
 
+async function jwtWithoutTenant(role: string, sub: string, roles?: string[]) {
+  const { signTestJwt } = await getRouteHarness();
+  return signTestJwt({ tenant_id: undefined, role, roles: roles ?? [role], sub });
+}
+
 describe("auth + authorization failure branches", () => {
   it("returns 401 when no credentials are presented", async () => {
     const { app } = await getRouteHarness();
@@ -55,6 +60,22 @@ describe("auth + authorization failure branches", () => {
     });
     expect(res.statusCode, res.body).toBe(422);
     expect(res.json().title).toBe("validation_failed");
+  });
+
+  it("fails closed when an authenticated credential has no tenant claim", async () => {
+    const { app } = await getRouteHarness();
+    const jwt = await jwtWithoutTenant("researcher", "missing-tenant");
+    const res = await app.inject({
+      method: "POST",
+      url: "/claims",
+      headers: { authorization: "Bearer " + jwt },
+      payload: { problemId: "p", agentId: "agent-1", statement: "s", domainContext: "d", kind: "empirical" },
+    });
+    expect(res.statusCode, res.body).toBe(401);
+    expect(res.json()).toMatchObject({
+      title: "unauthorized",
+      code: "ER:AUTH",
+    });
   });
 });
 

@@ -14,11 +14,10 @@ describe("attachTenant", () => {
     attachTenant(req);
     expect(req.tenant.isAdmin).toBe(true);
   });
-  it("falls back to the single-tenant id when no claim is present", () => {
+  it("fails closed when no tenant claim is present", () => {
     const req: any = {};
-    attachTenant(req);
-    expect(req.tenant.tenantId).toBe("problem_studio-single-tenant");
-    expect(req.tenant.isAdmin).toBe(false);
+    expect(() => attachTenant(req)).toThrowError(DomainError);
+    expect(req.tenant).toBeUndefined();
   });
 });
 

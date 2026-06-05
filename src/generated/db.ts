@@ -1,4 +1,6 @@
 // Drizzle pool wiring (Postgres)
+import { AsyncLocalStorage } from "node:async_hooks";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -9,4 +11,26 @@ const pool = injectedPool ?? new Pool({
 });
 
 export const db = drizzle(pool);
+type Database = typeof db;
+const txStore = new AsyncLocalStorage<Database>();
+
+export function currentDb(): Database {
+  return txStore.getStore() ?? db;
+}
+
+export async function withTenant<T>(
+  tenantId: string,
+  role: string | undefined,
+  fn: () => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`
+      SELECT
+        set_config('app.tenant_id', ${tenantId}, true),
+        set_config('app.role', ${role ?? ""}, true)
+    `);
+    return txStore.run(tx as unknown as Database, fn);
+  });
+}
+
 export { pool };

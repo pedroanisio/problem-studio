@@ -332,6 +332,65 @@ export const reasoningInferenceType = pgEnum("reasoning_inference_type", [
   "range",
   "shacl_violation",
 ]);
+export const tenantStatus = pgEnum("tenant_status", ["active", "suspended", "offboarding"]);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SAAS CONTROL PLANE — tenant lifecycle and tenant-scoped identity bindings.
+// Additive foundation for docs/saas-readiness-architecture.md Appendix A.1.
+// ═══════════════════════════════════════════════════════════════════════════
+export const tenants = pgTable(
+  "tenants",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    status: tenantStatus("status").notNull().default("active"),
+    plan: text("plan").notNull().default("free"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (t) => ({
+    byStatus: index("tenants_status_idx").on(t.status),
+    byPlan: index("tenants_plan_idx").on(t.plan),
+  }),
+);
+
+export const memberships = pgTable(
+  "memberships",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    role: text("role").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (t) => ({
+    byTenant: index("memberships_tenant_idx").on(t.tenantId),
+    byUser: index("memberships_user_idx").on(t.userId),
+    uq: uniqueIndex("memberships_tenant_user_uq").on(t.tenantId, t.userId),
+    roleAllowed: check("memberships_role_allowed", sql`${t.role} IN ('admin', 'researcher', 'viewer')`),
+  }),
+);
+
+export const apiKeys = pgTable(
+  "api_keys",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    hash: text("hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => ({
+    byTenant: index("api_keys_tenant_idx").on(t.tenantId),
+    byRevoked: index("api_keys_revoked_idx").on(t.revokedAt),
+    hashUnique: uniqueIndex("api_keys_hash_uq").on(t.hash),
+  }),
+);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CORE DOMAIN — frame_core (canonical). RESHAPED from the spec.

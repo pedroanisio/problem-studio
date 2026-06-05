@@ -16,8 +16,8 @@ declare module "fastify" {
 
 export function attachTenant(req: FastifyRequest) {
   const subj = (req as unknown as { auth?: { tenantId?: string; role?: string } }).auth || {};
-  const resolvedTenantId = subj.tenantId || "problem_studio-single-tenant";
-  if (!resolvedTenantId) throw Errors.forbidden("missing tenant claim");
+  const resolvedTenantId = subj.tenantId;
+  if (!resolvedTenantId) throw Errors.unauthorized("no tenant in credential");
   req.tenant = { tenantId: resolvedTenantId, isAdmin: subj.role === "ops_admin" };
 }
 

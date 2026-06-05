@@ -109,7 +109,8 @@ PII **log** redaction (`piiRegistry`), and an environment **profile** system
 (`mvp` / `production` / `event_driven`) gating middleware.
 
 **The single-tenant truth (verified in code):**
-- `attachTenant` reads `auth.tenantId` and **defaults to `"problem_studio-single-tenant"`**.
+- `attachTenant` reads `auth.tenantId` and now **fails closed** when the claim is
+  absent; the former `"problem_studio-single-tenant"` fallback has been removed.
 - `enforceTenant(rowTenant, ctx)` is defined **but unused on domain rows** — they
   have no tenant column to compare.
 - Domain tables carry **no** `tenant_id`; the generic CRUD `list/get/update/delete`
@@ -145,8 +146,10 @@ flowchart TB
 
 The change is **three layers**:
 
-1. **Control plane (net-new).** Tenant/identity/plan/usage data model + admin API
-   + onboarding & offboarding workflows. Today this layer is absent.
+1. **Control plane.** Tenant/identity/plan/usage data model + admin API +
+   onboarding & offboarding workflows. The additive `tenants`/`memberships`/
+   `api_keys` schema foundation exists; admin workflows, metering, quotas, and
+   offboarding remain.
 2. **Tenant-context layer (harden existing).** Make tenant context **mandatory**
    (remove the single-tenant default), and **enforce** it in the data path.
 3. **Data plane (retrofit).** A tenant scope on every tenant-owned table
@@ -196,8 +199,8 @@ RLS); promote `works` to an opt-in shared corpus later if a product reason appea
 | Capability | State | Gap → change required | Severity |
 |---|---|---|---|
 | **Tenant data isolation** | none at data plane | denormalized `tenant_id` per §4.1 + per-request tenant-bound txn (`SET LOCAL`) + **RLS as the boundary** (CRUD guard = early-deny only) | **Critical** |
-| **Tenant lifecycle** | none | `tenants` table; provision/suspend/offboard (incl. hard-delete for erasure) | **Critical** |
-| **Identity** | JWKS bearer; tenant claim | tenant↔user model, API keys, optional SSO/OIDC per tenant | High |
+| **Tenant lifecycle** | schema foundation only | provision/suspend/offboard admin workflows (incl. hard-delete for erasure) | **Critical** |
+| **Identity** | JWKS bearer; tenant claim; tenant membership/API-key tables exist | enforce tenant↔user membership lookup, API-key auth, optional SSO/OIDC per tenant | High |
 | **Authorization** | global RBAC roles | tenant-scoped roles + resource-level authz (row tenant == ctx tenant) | High |
 | **Metering** | request `/metrics` only | per-tenant usage events (API calls, dedup/SPARQL ops, **LLM tokens/cost**, storage) | High |
 | **Quotas / rate limits** | per-principal RPS | per-tenant quotas + plan-tier limits (noisy-neighbor) | High |
