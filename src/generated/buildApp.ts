@@ -36,6 +36,7 @@ import { registerShaclRoutes } from "../application/rdf/shacl.js";
 import { registerReasoningRoutes } from "../application/reasoning/routes.js";
 import { registerFrontierRoutes } from "../application/frontier.js";
 import { registerVocabularyRoutes } from "../application/frame/vocabulary.js";
+import { registerDossierRoutes } from "../application/frame/dossier.js";
 import { registerEvaluationRoutes } from "../application/evaluation/generativeness.js";
 import { registerBriefRoutes } from "../application/evaluation/brief.js";
 import { registerMetricsRoutes } from "../application/evaluation/metrics.js";
@@ -164,6 +165,11 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // GET /frame/vocabulary — mechanized FRAME vocabulary + rules (live enums +
   // canonical docs). Public reference data; cannot drift from the enforced schema.
   registerVocabularyRoutes(app);
+
+  // GET /problems/:id/dossier — the full problem read-model in one call
+  // (problem + every problem-scoped collection + derived frontier/bibliography),
+  // mechanized from the entity registry. Replaces a client's ~20-call fan-out.
+  registerDossierRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the
