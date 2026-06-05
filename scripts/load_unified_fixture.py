@@ -54,7 +54,7 @@ Usage
         [--base-url http://localhost:8080] \
         [--fixture static/fixture/frame-book-ramsey-4n-2_unified.json] \
         [--secret <AUTH_ACCESS_TOKEN_SECRET>] \
-        [--roles researcher,admin] [--tenant problem_studio_fixture] \
+        [--roles researcher,admin] [--tenant-id problem_studio_fixture] \
         [--dry-run]
 
 Stdlib only — no third-party dependencies.
@@ -527,7 +527,14 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--secret", default=os.environ.get("AUTH_ACCESS_TOKEN_SECRET", ""))
     parser.add_argument("--roles", default="researcher,admin")
     parser.add_argument("--sub", default="fixture-loader")
-    parser.add_argument("--tenant", default="problem_studio_fixture")
+    parser.add_argument(
+        "--tenant-id",
+        "--tenant",
+        dest="tenant",
+        default=os.environ.get("TENANT_ID", "problem_studio_fixture"),
+        help="tenant_id for the minted token, tenant provisioning, and RLS scope "
+        "(env: TENANT_ID; --tenant is a deprecated alias)",
+    )
     parser.add_argument("--ttl", type=int, default=3600)
     parser.add_argument("--dry-run", action="store_true", help="print the plan without writing")
     args = parser.parse_args(argv)
