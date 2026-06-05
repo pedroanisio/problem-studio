@@ -237,6 +237,16 @@
       "qualityStatus": "VRF",
       "lifecyclePhase": "ACT",
       "statement": "Restricting the 2-block circulant (block-0=A, block-1=A^c, cross=B) to unions of order-e cyclotomic classes makes every codegree class-constant and closed-form in Gauss's cyclotomic numbers (a,b)_e, collapsing the ~q^2 search to an exact O(2^{2e}) decision. Validated against the codegree verifier (q=11 e=5 full, q=13 e=3 full, q=23 e=11 sampled; all match). For n=100 (q=199) the low-order cyclotomic 2-block slice is EXHAUSTIVELY EMPTY: e=3 (UNSAT, 64 cands), e=9 (UNSAT, 262144), e=11 (UNSAT, 4194304) -- decided in <=25s each, where prior CP-SAT on the same orders returned only UNKNOWN/timeout."
+    },
+    {
+      "id": "claim:dihedral-cyclotomic-reduction",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "domainContext": "exact dihedral D_q decision for n=100",
+      "kind": "postulate",
+      "qualityStatus": "VRF",
+      "lifecyclePhase": "ACT",
+      "statement": "For Cay(D_q,S) with S={r^a:a in R} u {s r^b:b in J} (degree |R|+|J|, N=2q), the codegrees decompose as rotation cr(k)=|R cap (R+k)|+|J cap (J+k)| and reflection cf(k)=2*#{(i,j) in RxJ:i+j=k}. Restricting R,J to order-e cyclotomic classes makes both class-constant closed-form (difference table (a,b)_e for autocorr; sum/Jacobi table <a,b>_e=#{u in C_a:1-u in C_b} for the reflection convolution), giving an exact O(2^{2e}) decision. Validated vs cayley_graph+verifier. RESULT n=100 (q=199): the D_199 cyclotomic slice is EMPTY at e=3,9,11 (UNSAT; 63/262143/4194303 candidates, <=24s each)."
     }
   ],
   "evidence": [
@@ -506,6 +516,16 @@
       "addedByAgentId": "agent:claude-opus-4-8",
       "addedAt": "2026-06-05T19:30:00.000Z",
       "note": "book_ramsey/cyclotomic.py: exact exhaustive decision of the order-e cyclotomic 2-block slice for n=100/q=199 -> e in {3,9,11} all UNSAT (64 / 262144 / 4194304 candidates; 0s / 1.4s / 25s). Closed form validated vs book_ramsey.verifier on 1024+64+3000 small-q candidates (exact match)."
+    },
+    {
+      "problemId": "problem:book-ramsey-4n-2",
+      "claimId": "claim:dihedral-cyclotomic-reduction",
+      "supports": true,
+      "kind": "enumeration",
+      "evidenceType": "E:ENM",
+      "addedByAgentId": "agent:claude-opus-4-8",
+      "addedAt": "2026-06-05T20:30:00.000Z",
+      "note": "book_ramsey/dihedral.py: exact exhaustive decision of the order-e cyclotomic D_199 slice for n=100 -> e in {3,9,11} all UNSAT (63/262143/4194303 candidates). Closed form validated vs cayley_graph+verifier on q=11 e=5 (1024), q=13 e=3 (64), q=23 e=11 (3000) - exact match. 5 tests pass."
     }
   ],
   "facts": [
@@ -732,7 +752,7 @@
       "kind": "given",
       "truthValue": "true",
       "domainContext": "n=100 cyclotomic obstruction",
-      "statement": "n=100 (q=199): the order-3, order-9, and order-11 cyclotomic 2-block slices are exhaustively EMPTY (UNSAT), decided exactly via the cyclotomic-number closed form (book_ramsey/cyclotomic.py) in <=25s each. This is a proof-grade obstruction where prior SAT/CP-SAT only timed out (UNKNOWN)."
+      "statement": "n=100 (q=199): the order-3, order-9, and order-11 cyclotomic 2-block slices are exhaustively EMPTY (UNSAT), decided exactly via the cyclotomic-number closed form (book_ramsey/cyclotomic.py) in <=25s each. This is a proof-grade obstruction where prior SAT/CP-SAT only timed out (UNKNOWN). NOT ruled out by this: higher-order cyclotomic (e=33,99,198), non-complementary diagonals, or non-circulant witnesses. Note e=99 would cover the FULL symmetric complementary 2-block case but is 2^198 (unreachable) -- so the closed-form route alone cannot settle even the complementary 2-block case for q=199."
     },
     {
       "id": "fact:cyclotomic-closed-form-validated",
@@ -757,6 +777,14 @@
       "truthValue": "true",
       "domainContext": "skew-Paley double cover (q==3 mod4)",
       "statement": "The Paley-tournament bipartite double cover on 2q=398 vertices is triangle-free (all edge codegrees 0, so trivially B_{n-1}-free), but its complement has co-codegree up to 247 >> n-1=99. Verifier-confirmed for n=100; the construction is refuted as a witness and isolates the difficulty to the complement."
+    },
+    {
+      "id": "fact:n100-dihedral-cyclotomic-empty",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "n=100 dihedral obstruction",
+      "statement": "n=100 (q=199): the dihedral D_199 cyclotomic Cayley slice is exhaustively EMPTY at orders e=3,9,11 (UNSAT via book_ramsey/dihedral.py, ~4.5M candidates, <=24s). The reflection codegree is cf(k)=2*#{(i,j) in RxJ:i+j=k}; the rotation codegree adds the autocorrelations of R and J. Upgrades the sampled dihedral negative (E:HEU) to E:ENM for the cyclotomic slice. n=100 remains open (non-cyclotomic and higher-order dihedral connection sets undecided)."
     }
   ],
   "obstructions": [
@@ -904,6 +932,21 @@
       ],
       "description": "For n=100 (q=199) there is NO 2-block circulant witness whose diagonals/cross are unions of order-3, order-9, or order-11 cyclotomic classes: all 3 slices are exhaustively UNSAT (closed-form decision over 4.5M total candidates). A 2-block witness for n=100, if one exists, must use higher-order cyclotomy (e=33,99,198; brute-infeasible, needs LP/branch-and-bound) or NON-cyclotomic diagonals / a non-circulant construction.",
       "formalStatement": "q=199, e in {3,9,11}: no union-of-order-e-classes (A,A^c,B) satisfies the codegree bounds (exhaustive)."
+    },
+    {
+      "id": "obst:n100-dihedral-cyclotomic-empty",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "Algebraic",
+      "severity": "Partial",
+      "qualityStatus": "VRF",
+      "evidenceType": "E:ENM",
+      "verifiedBy": "claim:dihedral-cyclotomic-reduction",
+      "blocks": [
+        "D-n100-dihedral (cyclotomic branch)",
+        "order<=11 cyclotomic dihedral D_199 route at n=100"
+      ],
+      "description": "Dihedral D_199 is the only order-398 Cayley lattice untouched by the abelian obstructions. For n=100 there is NO D_199 Cayley witness whose rotation part R and reflection part J are unions of order-3, order-9, or order-11 cyclotomic classes: all 3 slices are exhaustively UNSAT (closed-form decision, ~4.5M candidates). This upgrades the prior SAMPLED dihedral negative (E:HEU) to proof-grade emptiness (E:ENM) for the cyclotomic slice. A D_199 witness, if any, must use NON-cyclotomic R/J or higher-order cyclotomy (e=33,99; brute-infeasible).",
+      "formalStatement": "q=199, e in {3,9,11}: no cyclotomic (R,J) gives a valid Cay(D_199,S) (exhaustive)."
     }
   ],
   "constructions": [
@@ -1143,6 +1186,32 @@
       "referenceIds": [
         "work:szekeres-1969",
         "work:turturean-2026"
+      ]
+    },
+    {
+      "id": "cons:dihedral-cyclotomic",
+      "problemId": "problem:book-ramsey-4n-2",
+      "name": "Exact cyclotomic dihedral decision (Cay(D_q, R|J))",
+      "inputSpec": "n; q=2n-1; cyclotomic order e | (q-1)/2 odd part (R symmetric); R,J = unions of order-e classes",
+      "outputSpec": "definite SAT (verifier-confirmed Cayley witness) or UNSAT for the order-e cyclotomic dihedral slice",
+      "method": "Cay(D_q,S), S={r^a:a in R} u {s r^b:b in J}. cr(k)=AC_R(k)+AC_J(k), cf(k)=2*conv_RJ(k); both class-constant closed forms in the cyclotomic difference + sum tables, so the slice is decided by an O(2^{2e}) sweep with O(e^2) per candidate. Any SAT candidate rebuilt and re-verified (PALS). book_ramsey/dihedral.py.",
+      "coverage": "decides the order-e cyclotomic D_q slice (exhaustive e<=11 in seconds). n=100: e=3,9,11 all UNSAT.",
+      "operator": "SBO-5",
+      "failureAt": [
+        {
+          "instance": "non-cyclotomic R/J in D_199",
+          "reason": "outside the cyclotomic ansatz",
+          "obstruction": null
+        },
+        {
+          "instance": "e in {33,99} (q=199)",
+          "reason": "2^{2e} brute-infeasible; needs LP/branch-and-bound",
+          "obstruction": null
+        }
+      ],
+      "referenceIds": [
+        "work:turturean-2026",
+        "work:szekeres-1969"
       ]
     }
   ],
@@ -1799,7 +1868,7 @@
         ],
         "affirmativeCount": 2,
         "rank": "MEDIUM",
-        "reasoning": "Matches the required profile; needs to handle non-prime-power 4n-3 and the failure of plain conference SRGs."
+        "reasoning": "Matches the required profile; needs to handle non-prime-power 2n-1 and the failure of plain conference SRGs. [CORRECTED 2026-06-05: governing parameter is 2n-1, not 4n-3; the conference route is a RETIRED false lead -- no conference block of order 199 exists (Peisert classification).]"
       },
       {
         "order": 2,
@@ -1966,8 +2035,8 @@
       "naive annealing as a general solver",
       "tight SRG",
       "expecting a uniform 2-block-circulant rule to cover all n (n=4 disproves it)",
-      "more heuristic 2-block search for n=8,10,12 (far from feasible; use exact SAT instead)",
-      "Do not target n=50 as the single challenge; current target is n=100.",
+      "heuristic 2-block search for n=8,10,12 in the WRONG sub-family (C=A / independent-difference) -- those are empty, but the COMPLEMENTARY form C=A^c IS feasible (Turturean 71/71 verified covers n=8,10,12). The old 'far from feasible' was a sub-family artifact, NOT infeasibility.",
+      "Do not assume n=50 is still the Single Challenge; n=100 is the working target, but the 'single challenge = n=100' LABEL is RECALLED/unconfirmed (Turturean's doc says n=50; Apr-2026 sources suggest ~n=49). The verified part: n=100 is family-uncovered and hard.",
       "Do not mark Epoch progress as VRF without importing construction data and running the verifier.",
       "Do not keep 4n-3 conference facts active except as historical false leads.",
       "Do not pursue a universal all-n 2-block-circulant rule; split local mining from the dead universal claim.",
@@ -2773,7 +2842,7 @@
     {
       "directionId": "D-n100-dihedral",
       "status": "FR:VIA",
-      "label": "Dihedral D_199 Cayley graphs - the only order-398 lattice untouched by existing obstructions; needs a directed (bounded-autocorrelation) search, not uniform sampling.",
+      "label": "Dihedral D_199 Cayley graphs - the only order-398 lattice untouched by existing obstructions; needs a directed (bounded-autocorrelation) search, not uniform sampling. UPDATE 2026-06-05: the cyclotomic slice (R,J unions of order<=11 classes) is now EXACTLY DECIDED and EMPTY (obst:n100-dihedral-cyclotomic-empty); remaining = non-cyclotomic R/J or higher-order (e=33,99) - still FR:VIA.",
       "basis": [
         "trial:t-n100-reframing"
       ],
@@ -2928,25 +2997,17 @@
     ],
     "policy": "union by content; delta normalized to baseline problem/agent ids",
     "appended": {
-      "claims": [
-        "07736779-69aa-44c0-870a-6fc59cb1cdb5",
-        "d6f6bcda-12e4-4f2c-86b8-13e036c2ee2f",
-        "f86ce0c1-d89a-4347-a510-5d045b45368f"
-      ],
-      "facts": [
-        "2dbfbf8e-f34d-441f-b1c2-9850f7b38eb1",
-        "d2b6b6ae-5ab7-4a22-9c1b-b866112b6ddd"
-      ],
-      "obstructions": [
-        "f4d78c5a-2cca-4efd-b47a-3f857525d8fa",
-        "4f873dd7-649c-42f2-9a83-982139e62e92"
-      ],
-      "evidence": [
-        "4fd8d293-ad4a-4c33-906d-3edb0f4a324e",
-        "6ee8a6cd-e9f1-4c21-8f3e-4901bc640776",
-        "f2ab4140-8974-4e94-bcd8-ac8182140831",
-        "11fdf9f9-74cf-46a2-8e8d-97da4271051c"
-      ]
+      "note": "SUPERSEDED 2026-06-05: the original appended manifest (3 claims / 2 facts) undercounted after multiple session merges. Authoritative trail is _merge.updates (running log). Current collection totals below.",
+      "currentTotals": {
+        "claims": 17,
+        "facts": 23,
+        "obstructions": 10,
+        "constructions": 12,
+        "evidence": 26,
+        "statusCorrections": 14,
+        "trials": 11,
+        "gateRecords": 5
+      }
     },
     "sessionToolingUpdates": [
       {
@@ -2985,7 +3046,8 @@
     ],
     "updates": [
       "2026-06-05: Turturean provenance confirmed (FM_OP write-up + archive); 71/71 constructions independently verified (E:CMP); convention corrected to complementary diagonals (A,A^c,B); quarantine lifted; n=50 solved, n=100 open.",
-      "2026-06-05: exact cyclotomic reduction (cyclotomic.py) added; closed form validated vs verifier; n=100 order-3/9/11 cyclotomic 2-block slices proven UNSAT (obstruction); redirects to higher-order cyclotomy or non-cyclotomic/non-circulant. V:OPN unchanged."
+      "2026-06-05: exact cyclotomic reduction (cyclotomic.py) added; closed form validated vs verifier; n=100 order-3/9/11 cyclotomic 2-block slices proven UNSAT (obstruction); redirects to higher-order cyclotomy or non-cyclotomic/non-circulant. V:OPN unchanged.",
+      "2026-06-05: dihedral.py exact cyclotomic reduction for D_199; closed form validated vs verifier; n=100 order-3/9/11 cyclotomic dihedral slices proven UNSAT (E:ENM, upgrades the sampled E:HEU); V:OPN unchanged."
     ]
   },
   "supersededEntities": [
@@ -3385,7 +3447,7 @@
       "source": "https://epoch.ai/frontiermath/open-problems/ramsey-book-graphs",
       "facts": [
         "n=50 resolved",
-        "single challenge = n=100 (398 vertices)",
+        "single challenge = n=100 (398 vertices) [RECALLED 2026-06-05: n=100 single-challenge label unconfirmed; only its family-uncoverage is verified]",
         "warm-up = n=25",
         "two new families",
         "all n<=56 covered"
