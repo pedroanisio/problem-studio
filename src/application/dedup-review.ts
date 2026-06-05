@@ -21,7 +21,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { db } from "../generated/db.js";
+import { currentDb } from "../generated/db.js";
 import { Errors } from "./errors/factories.js";
 import { authenticate } from "../generated/middleware/auth.js";
 import { rateLimit } from "../generated/middleware/rateLimit.js";
@@ -70,7 +70,7 @@ async function listPending(req: FastifyRequest, reply: FastifyReply): Promise<un
   const limit = Math.min(Math.max(Number(q.limit ?? 50) || 50, 1), 200);
   const offset = Math.max(Number(q.offset ?? 0) || 0, 0);
 
-  const rows = await ANY(db.select().from(deduplicationResults))
+  const rows = await ANY(currentDb().select().from(deduplicationResults))
     .where(and(eq(deduplicationResults.humanReviewRequired, true), isNull(deduplicationResults.reviewOutcome)))
     .orderBy(desc(deduplicationResults.checkedAt))
     .limit(limit)
@@ -93,7 +93,7 @@ async function resolve(req: FastifyRequest, reply: FastifyReply): Promise<unknow
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
   const { outcome, reviewedByAgentId, note } = parsed.data;
 
-  const updated = await db.transaction(async (tx) => {
+  const updated = await currentDb().transaction(async (tx) => {
     const found = await ANY(tx.select().from(deduplicationResults))
       .where(eq(deduplicationResults.id, id))
       .limit(1);

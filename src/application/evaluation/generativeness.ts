@@ -12,7 +12,7 @@
 import { eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
@@ -32,14 +32,14 @@ async function getGenerativeness(req: FastifyRequest, reply: FastifyReply): Prom
   authorize(req, "GetProblemGenerativeness");
 
   const problemId = (req.params as { problemId: string }).problemId;
-  const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
   if (!prob.length) throw Errors.notFound("problem not found");
 
   const [claimRows, relRows, findingRows, citationRows] = await Promise.all([
-    ANY(db.select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus }).from(claims)).where(eq(claims.problemId, problemId)),
-    ANY(db.select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
-    ANY(db.select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
-    ANY(db.select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
+    ANY(currentDb().select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus }).from(claims)).where(eq(claims.problemId, problemId)),
+    ANY(currentDb().select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
+    ANY(currentDb().select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
+    ANY(currentDb().select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
   ]);
 
   const hypotheses = scoreGenerativeness({

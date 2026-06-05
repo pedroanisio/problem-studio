@@ -11,7 +11,7 @@
 import { eq, inArray, or } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
@@ -39,25 +39,25 @@ async function getBrief(req: FastifyRequest, reply: FastifyReply): Promise<unkno
   authorize(req, "GetProblemBrief");
 
   const problemId = (req.params as { problemId: string }).problemId;
-  const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
   if (!prob.length) throw Errors.notFound("problem not found");
 
   // Claims first — their ids scope the disputes query (disputes has no problemId).
   const claimRows = await ANY(
-    db.select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus, statement: claims.statement }).from(claims),
+    currentDb().select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus, statement: claims.statement }).from(claims),
   ).where(eq(claims.problemId, problemId));
   const claimIds = (claimRows as Array<{ id: string }>).map((c) => c.id);
 
   const [relRows, findingRows, citationRows, disputeRows, limitationRows] = await Promise.all([
-    ANY(db.select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
-    ANY(db.select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
-    ANY(db.select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
+    ANY(currentDb().select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
+    ANY(currentDb().select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
+    ANY(currentDb().select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
     claimIds.length
-      ? ANY(db.select({ claimId1: disputes.claimId1, claimId2: disputes.claimId2, outcome: disputes.outcome }).from(disputes)).where(
+      ? ANY(currentDb().select({ claimId1: disputes.claimId1, claimId2: disputes.claimId2, outcome: disputes.outcome }).from(disputes)).where(
           or(inArray(disputes.claimId1, claimIds), inArray(disputes.claimId2, claimIds)),
         )
       : Promise.resolve([]),
-    ANY(db.select({ id: limitations.id, hypothesisId: limitations.hypothesisId, statement: limitations.statement, scope: limitations.scope }).from(limitations)).where(eq(limitations.problemId, problemId)),
+    ANY(currentDb().select({ id: limitations.id, hypothesisId: limitations.hypothesisId, statement: limitations.statement, scope: limitations.scope }).from(limitations)).where(eq(limitations.problemId, problemId)),
   ]);
 
   const brief = buildProblemBrief({

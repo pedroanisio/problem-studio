@@ -18,7 +18,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import {
   clauses,
   claimRelationships,
@@ -158,7 +158,7 @@ async function writeDedupAudit(fields: {
   checkedByMethod?: string;
   violationMessage?: string | null;
 }): Promise<void> {
-  await ANY(db.insert(deduplicationResults)).values({
+  await ANY(currentDb().insert(deduplicationResults)).values({
     id: randomUUID(),
     sourceTable: fields.sourceTable,
     sourceId: fields.sourceId,
@@ -219,15 +219,15 @@ async function semanticDedupCheck(
   const table = ANY(entity.table);
 
   const existing = await ANY(
-    db
+    currentDb()
       .select({ id: table.id, subject: table[cfg.subjectField], predicate: table[cfg.predicateField] })
       .from(entity.table),
   ).where(and(eq(table[cfg.scopeField], scopeVal), ne(table.id, insertedId)));
 
-  const eRows = await ANY(db.select().from(entityEquivalences)).where(
+  const eRows = await ANY(currentDb().select().from(entityEquivalences)).where(
     eq(entityEquivalences.problemId, scopeVal as string),
   );
-  const pRows = await ANY(db.select().from(propertyEquivalences)).where(
+  const pRows = await ANY(currentDb().select().from(propertyEquivalences)).where(
     eq(propertyEquivalences.problemId, scopeVal as string),
   );
 
@@ -281,7 +281,7 @@ function applyFrameClaimState(data: Record<string, unknown>, existing?: Record<s
 async function enforceClaimEvidenceLaw(
   claimId: string,
   qualityStatus: QualityStatus,
-  tx: any = db,
+  tx: any = currentDb(),
 ): Promise<void> {
   const rows = await ANY(tx.select({ evidenceType: evidence.evidenceType }).from(evidence)).where(eq(evidence.claimId, claimId));
   const errors = assertClaimEvidenceConsistency(
@@ -294,7 +294,7 @@ async function enforceClaimEvidenceLaw(
 async function enforceClaimRelationshipDag(
   data: Record<string, unknown>,
   id: string,
-  tx: any = db,
+  tx: any = currentDb(),
 ): Promise<void> {
   const rows = await ANY(tx.select().from(claimRelationships)).where(eq(claimRelationships.problemId, data.problemId as string));
   const rels = (rows as Array<Record<string, unknown>>)
@@ -318,14 +318,14 @@ function applyClauseDefaults(data: Record<string, unknown>): void {
   if (data.verdictCritical == null) data.verdictCritical = defaultVerdictCritical(data.type as ClauseType);
 }
 
-async function clauseRowsForProblem(problemId: string, tx: any = db): Promise<Array<{ status: ClauseStatus; verdictCritical: boolean }>> {
+async function clauseRowsForProblem(problemId: string, tx: any = currentDb()): Promise<Array<{ status: ClauseStatus; verdictCritical: boolean }>> {
   const rows = await ANY(
     tx.select({ status: clauses.status, verdictCritical: clauses.verdictCritical }).from(clauses),
   ).where(eq(clauses.problemId, problemId));
   return rows as Array<{ status: ClauseStatus; verdictCritical: boolean }>;
 }
 
-async function recomputeProblemVerdict(problemId: string, tx: any = db): Promise<void> {
+async function recomputeProblemVerdict(problemId: string, tx: any = currentDb()): Promise<void> {
   // Read the current verdict so an asserted judgment verdict (V:IMP/V:ENC/V:OPN)
   // is preserved rather than clobbered to V:UNA by the clause-driven recompute —
   // clauses do not speak to impossibility/existence/openness. A complete verified
@@ -465,7 +465,7 @@ async function gatherJudgmentVerdictContext(
 async function enforceProblemVerdictLaw(
   problemId: string,
   data: Record<string, unknown>,
-  tx: any = db,
+  tx: any = currentDb(),
 ): Promise<void> {
   const verdict = data.problemVerdict as ProblemVerdict | undefined;
   if (verdict === "V:SOL") {
@@ -514,7 +514,7 @@ async function dedupCreateGate(
   const { canonicalForm, canonicalHashValue } = computeDedupKey(statement);
 
   const table = ANY(entity.table);
-  const existing = await ANY(db.select().from(entity.table))
+  const existing = await ANY(currentDb().select().from(entity.table))
     .where(and(eq(table[cfg.scopeField], scopeVal), eq(table.canonicalHashValue, canonicalHashValue)))
     .limit(1);
 
@@ -569,7 +569,7 @@ async function applyUpdate(
     !(FRAME_CHECKED in patch) &&
     (patch.qualityStatus !== undefined || patch.lifecyclePhase !== undefined || patch.lifecycleStatus !== undefined)
   ) {
-    return db.transaction(async (tx) => {
+    return currentDb().transaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
       if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       applyFrameClaimState(patch, existing[0] as Record<string, unknown>);
@@ -583,7 +583,7 @@ async function applyUpdate(
     !(DAG_CHECKED in patch) &&
     (patch.fromClaimId !== undefined || patch.toClaimId !== undefined || patch.type !== undefined)
   ) {
-    return db.transaction(async (tx) => {
+    return currentDb().transaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
       if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       const next = { ...(existing[0] as Record<string, unknown>), ...patch };
@@ -597,7 +597,7 @@ async function applyUpdate(
     entity.name === "Problem" &&
     (patch.problemVerdict !== undefined || patch.verdictConfidence !== undefined || patch.verdictBasis !== undefined)
   ) {
-    return db.transaction(async (tx) => {
+    return currentDb().transaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
       if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       await enforceProblemVerdictLaw(id, { ...(existing[0] as Record<string, unknown>), ...patch }, tx);
@@ -608,12 +608,12 @@ async function applyUpdate(
 
   // No audit configured, or the PATCH does not touch the state field → plain update.
   if (!audit || patch[audit.stateField] === undefined) {
-    const updated = await ANY(db.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
+    const updated = await ANY(currentDb().update(entity.table)).set(patch).where(eq(idCol, id)).returning();
     if (!updated.length) throw Errors.notFound(`${entity.name} not found`);
     return updated[0];
   }
 
-  return db.transaction(async (tx) => {
+  return currentDb().transaction(async (tx) => {
     const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
     if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
 
@@ -708,7 +708,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Claim" && ["VRF", "RFT", "DRV"].includes(String(data.qualityStatus))) {
         await enforceClaimEvidenceLaw(id, data.qualityStatus as QualityStatus);
       }
-      const advisoryReferences = await assertReferencesExist(entity, data, db, ENTITIES);
+      const advisoryReferences = await assertReferencesExist(entity, data, currentDb(), ENTITIES);
 
       // FRAME Phase 0: reject an exact canonical-hash duplicate within scope
       // before the row is written; stamp the dedup columns onto the row on a miss.
@@ -722,13 +722,13 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       let inserted: Array<Record<string, unknown>>;
       try {
         if (entity.name === "Clause") {
-          inserted = await db.transaction(async (tx) => {
+          inserted = await currentDb().transaction(async (tx) => {
             const rows = await ANY(tx.insert(table)).values(row).returning();
             await recomputeProblemVerdict(data.problemId as string, tx);
             return rows;
           });
         } else if (entity.name === "ClauseStatusUpdate") {
-          inserted = await db.transaction(async (tx) => {
+          inserted = await currentDb().transaction(async (tx) => {
             const existing = await ANY(tx.select().from(clauses)).where(eq(clauses.id, data.clauseId as string)).limit(1);
             if (!existing.length) throw Errors.notFound("Clause not found");
             data.previousStatus = (existing[0] as Record<string, unknown>).status;
@@ -746,7 +746,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
             return rows;
           });
         } else {
-          inserted = await ANY(db.insert(table)).values(row).returning();
+          inserted = await ANY(currentDb().insert(table)).values(row).returning();
         }
       } catch (error) {
         rethrowPersistenceError(error);
@@ -812,7 +812,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const q = (req.query ?? {}) as Record<string, unknown>;
       const limit = Math.min(Math.max(Number(q.limit ?? 50) || 50, 1), 200);
       const offset = Math.max(Number(q.offset ?? 0) || 0, 0);
-      const rows = await ANY(db.select().from(table)).limit(limit).offset(offset);
+      const rows = await ANY(currentDb().select().from(table)).limit(limit).offset(offset);
       const items = (rows as Record<string, unknown>[]).map(serializeRow);
       reply.code(200);
       return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
@@ -821,7 +821,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
     async get(req, reply) {
       await readPreamble(req, reply, `Get${entity.name}`);
       const id = (req.params as { id: string }).id;
-      const rows = await ANY(db.select().from(table)).where(eq(idCol, id)).limit(1);
+      const rows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
       if (!rows.length) throw Errors.notFound(`${entity.name} not found`);
       reply.code(200);
       return serializeRow(rows[0]);
@@ -868,9 +868,9 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasUpdatedAt) patch.updatedAt = new Date();
       if (cols.hasVersion) patch.version = sql`${ANY(table).version} + 1`;
 
-      const existingRows = await ANY(db.select().from(table)).where(eq(idCol, id)).limit(1);
+      const existingRows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
       if (!existingRows.length) throw Errors.notFound(`${entity.name} not found`);
-      const advisoryReferences = await assertReferencesExist(entity, { ...(existingRows[0] as Record<string, unknown>), ...patch }, db, ENTITIES);
+      const advisoryReferences = await assertReferencesExist(entity, { ...(existingRows[0] as Record<string, unknown>), ...patch }, currentDb(), ENTITIES);
 
       let updatedRow: Record<string, unknown>;
       try {
@@ -902,7 +902,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (pre.replay !== undefined) return pre.replay;
 
       const id = (req.params as { id: string }).id;
-      const deleted = await ANY(db.delete(table)).where(eq(idCol, id)).returning();
+      const deleted = await ANY(currentDb().delete(table)).where(eq(idCol, id)).returning();
       if (!deleted.length) throw Errors.notFound(`${entity.name} not found`);
       if (entity.name === "Clause") await recomputeProblemVerdict(deleted[0].problemId as string);
       await enqueueEvent(`${entity.name}Deleted`, { id }, req.tenant?.tenantId ?? null);

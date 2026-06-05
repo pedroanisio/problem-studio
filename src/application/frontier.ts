@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
 
-import { db } from "../generated/db.js";
+import { currentDb } from "../generated/db.js";
 import { constructions, obstructions, problems, trials } from "../generated/db/schema.js";
 import { Errors } from "./errors/factories.js";
 import { authenticate } from "../generated/middleware/auth.js";
@@ -32,17 +32,17 @@ async function getFrontier(req: FastifyRequest, reply: FastifyReply): Promise<un
   authorize(req, "GetProblemFrontier");
 
   const problemId = (req.params as { id: string }).id;
-  const found = await ANY(db.select({ id: problems.id }).from(problems)).where(eq(problems.id, problemId)).limit(1);
+  const found = await ANY(currentDb().select({ id: problems.id }).from(problems)).where(eq(problems.id, problemId)).limit(1);
   if (!found.length) throw Errors.notFound("Problem not found");
 
   const constructionRows = await ANY(
-    db.select({ id: constructions.id, name: constructions.name }).from(constructions),
+    currentDb().select({ id: constructions.id, name: constructions.name }).from(constructions),
   ).where(eq(constructions.problemId, problemId));
   const obstructionRows = await ANY(
-    db.select({ id: obstructions.id, severity: obstructions.severity, blocks: obstructions.blocks }).from(obstructions),
+    currentDb().select({ id: obstructions.id, severity: obstructions.severity, blocks: obstructions.blocks }).from(obstructions),
   ).where(eq(obstructions.problemId, problemId));
   const trialRows = await ANY(
-    db
+    currentDb()
       .select({ id: trials.id, outcome: trials.outcome, discharges: trials.discharges, failureMode: trials.failureMode })
       .from(trials),
   ).where(eq(trials.problemId, problemId));

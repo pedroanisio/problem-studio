@@ -14,7 +14,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq, inArray, getTableColumns } from "drizzle-orm";
 
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import { problems, works } from "../../generated/db/schema.js";
 import { ENTITIES, type EntityDef } from "../crud/entities.js";
 import { Errors } from "../errors/factories.js";
@@ -61,14 +61,14 @@ async function getDossier(req: FastifyRequest, reply: FastifyReply): Promise<unk
   authorize(req, "GetProblemDossier");
 
   const problemId = (req.params as { id: string }).id;
-  const probRows = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  const probRows = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
   if (!probRows.length) throw Errors.notFound("Problem not found");
 
   // One parallel query per problem-scoped collection.
   const scoped = problemScopedEntities();
   const pairs = await Promise.all(
     scoped.map(async (e) => {
-      const rows = await ANY(db.select().from(e.table)).where(eq(ANY(e.table).problemId, problemId));
+      const rows = await ANY(currentDb().select().from(e.table)).where(eq(ANY(e.table).problemId, problemId));
       return [e.resource, (rows as Array<Record<string, unknown>>).map(serializeRow)] as const;
     }),
   );
@@ -106,7 +106,7 @@ async function getDossier(req: FastifyRequest, reply: FastifyReply): Promise<unk
     }
   }
   const bibliography = workIds.size
-    ? ((await ANY(db.select().from(works)).where(inArray(works.id, [...workIds]))) as Array<Record<string, unknown>>).map(
+    ? ((await ANY(currentDb().select().from(works)).where(inArray(works.id, [...workIds]))) as Array<Record<string, unknown>>).map(
         serializeRow,
       )
     : [];

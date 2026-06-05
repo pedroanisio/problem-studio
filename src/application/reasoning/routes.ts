@@ -21,7 +21,7 @@ import {
   type ExternalReasoningFailure as OwlReasonerFailureRecord,
   type OntologyAxiomInput,
 } from "../../infrastructure/owl-reasoner.js";
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import {
   canonicalTripleCandidates,
   claimAuditLog,
@@ -106,18 +106,18 @@ const ResolveBody = z
 async function sourceVersionForCandidate(sourceTable: string, sourceId: string | null | undefined): Promise<number> {
   if (!sourceId) return 1;
   if (sourceTable === "claims") {
-    const rows = await ANY(db.select({ version: claims.version }).from(claims)).where(eq(claims.id, sourceId)).limit(1);
+    const rows = await ANY(currentDb().select({ version: claims.version }).from(claims)).where(eq(claims.id, sourceId)).limit(1);
     return Number(rows[0]?.version ?? 1);
   }
   if (sourceTable === "facts") {
-    const rows = await ANY(db.select({ version: facts.version }).from(facts)).where(eq(facts.id, sourceId)).limit(1);
+    const rows = await ANY(currentDb().select({ version: facts.version }).from(facts)).where(eq(facts.id, sourceId)).limit(1);
     return Number(rows[0]?.version ?? 1);
   }
   return 1;
 }
 
 async function findPendingCanonicalTripleCandidate(
-  conn: typeof db,
+  conn: ReturnType<typeof currentDb>,
   candidate: {
     problemId: string;
     sourceTable: string;
@@ -208,12 +208,12 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
       createdAt: now,
       version: await sourceVersionForCandidate(parsed.data.sourceTable, parsed.data.sourceId),
     };
-    const existing = await findPendingCanonicalTripleCandidate(db, row);
+    const existing = await findPendingCanonicalTripleCandidate(currentDb(), row);
     if (existing) {
       inserted.push(existing);
       continue;
     }
-    const rows = await ANY(db.insert(canonicalTripleCandidates)).values(row).returning();
+    const rows = await ANY(currentDb().insert(canonicalTripleCandidates)).values(row).returning();
     inserted.push(rows[0] as Record<string, unknown>);
   }
   recordReasoningExtractRequest(problemId, parsed.data.sourceTable, method, inserted.length);
@@ -227,7 +227,7 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
   const parsed = ResolveBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
-  const updated = await db.transaction(async (tx) => {
+  const updated = await currentDb().transaction(async (tx) => {
     const found = await ANY(tx.select().from(canonicalTripleCandidates))
       .where(eq(canonicalTripleCandidates.id, id))
       .limit(1);
@@ -350,9 +350,9 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
 
 async function loadAxioms(problemId: string): Promise<OntologyAxiomInput[]> {
   const [axioms, entEq, propEq] = await Promise.all([
-    ANY(db.select().from(ontologyAxioms)).where(eq(ontologyAxioms.problemId, problemId)),
-    ANY(db.select().from(entityEquivalences)).where(eq(entityEquivalences.problemId, problemId)),
-    ANY(db.select().from(propertyEquivalences)).where(eq(propertyEquivalences.problemId, problemId)),
+    ANY(currentDb().select().from(ontologyAxioms)).where(eq(ontologyAxioms.problemId, problemId)),
+    ANY(currentDb().select().from(entityEquivalences)).where(eq(entityEquivalences.problemId, problemId)),
+    ANY(currentDb().select().from(propertyEquivalences)).where(eq(propertyEquivalences.problemId, problemId)),
   ]);
   return [
     ...(axioms as Array<Record<string, unknown>>).map((a) => ({
@@ -410,7 +410,7 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
   const { reasoner, inferences } = reasoned;
   const inserted: Record<string, unknown>[] = [];
   for (const i of inferences) {
-    const existing = await ANY(db.select().from(reasoningInferences))
+    const existing = await ANY(currentDb().select().from(reasoningInferences))
       .where(
         and(
           eq(reasoningInferences.problemId, problemId),
@@ -422,7 +422,7 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
       )
       .limit(1);
     if (existing.length) continue;
-    const rows = await ANY(db.insert(reasoningInferences))
+    const rows = await ANY(currentDb().insert(reasoningInferences))
       .values({
         id: randomUUID(),
         problemId,
@@ -453,7 +453,7 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
   const parsed = ResolveBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
-  const updated = await db.transaction(async (tx) => {
+  const updated = await currentDb().transaction(async (tx) => {
     const found = await ANY(tx.select().from(reasoningInferences))
       .where(eq(reasoningInferences.id, id))
       .limit(1);

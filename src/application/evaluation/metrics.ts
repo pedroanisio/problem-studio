@@ -9,7 +9,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
@@ -29,14 +29,14 @@ async function getMetrics(req: FastifyRequest, reply: FastifyReply): Promise<unk
   authorize(req, "GetProblemMetrics");
 
   const problemId = (req.params as { problemId: string }).problemId;
-  const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
   if (!prob.length) throw Errors.notFound("problem not found");
 
   const [claimRows, factRows, evidenceRows, limitationRows] = await Promise.all([
-    ANY(db.select({ id: claims.id, kind: claims.kind }).from(claims)).where(eq(claims.problemId, problemId)),
-    ANY(db.select({ id: facts.id }).from(facts)).where(eq(facts.problemId, problemId)),
-    ANY(db.select({ id: evidence.id }).from(evidence)).where(eq(evidence.problemId, problemId)),
-    ANY(db.select({ hypothesisId: limitations.hypothesisId }).from(limitations)).where(eq(limitations.problemId, problemId)),
+    ANY(currentDb().select({ id: claims.id, kind: claims.kind }).from(claims)).where(eq(claims.problemId, problemId)),
+    ANY(currentDb().select({ id: facts.id }).from(facts)).where(eq(facts.problemId, problemId)),
+    ANY(currentDb().select({ id: evidence.id }).from(evidence)).where(eq(evidence.problemId, problemId)),
+    ANY(currentDb().select({ hypothesisId: limitations.hypothesisId }).from(limitations)).where(eq(limitations.problemId, problemId)),
   ]);
 
   // entity_equivalence verdicts scoped to this problem's claims/facts.
@@ -45,7 +45,7 @@ async function getMetrics(req: FastifyRequest, reply: FastifyReply): Promise<unk
     ...(factRows as Array<{ id: string }>).map((f) => f.id),
   ];
   const dedupVerdicts = sourceIds.length
-    ? await ANY(db.select({ reviewOutcome: deduplicationResults.reviewOutcome }).from(deduplicationResults)).where(
+    ? await ANY(currentDb().select({ reviewOutcome: deduplicationResults.reviewOutcome }).from(deduplicationResults)).where(
         and(eq(deduplicationResults.matchType, "entity_equivalence"), inArray(deduplicationResults.sourceId, sourceIds)),
       )
     : [];

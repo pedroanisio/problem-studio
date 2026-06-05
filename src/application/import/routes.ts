@@ -20,7 +20,7 @@ import { eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
@@ -70,7 +70,7 @@ async function importWorks(req: FastifyRequest, reply: FastifyReply): Promise<un
   authorize(req, "ImportBibliography");
 
   const problemId = (req.params as { problemId: string }).problemId;
-  const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
   if (!prob.length) throw Errors.notFound("problem not found");
 
   const parsed = ImportBody.safeParse(req.body ?? {});
@@ -83,14 +83,14 @@ async function importWorks(req: FastifyRequest, reply: FastifyReply): Promise<un
   const skipped: Array<{ externalId: string; reason: string }> = [];
 
   for (const r of records) {
-    const existing = await ANY(db.select({ id: works.id }).from(works)).where(eq(works.externalId, r.externalId)).limit(1);
+    const existing = await ANY(currentDb().select({ id: works.id }).from(works)).where(eq(works.externalId, r.externalId)).limit(1);
     if (existing.length) {
       skipped.push({ externalId: r.externalId, reason: "already imported" });
       continue;
     }
     const now = new Date();
     try {
-      const row = await ANY(db.insert(works))
+      const row = await ANY(currentDb().insert(works))
         .values({
           id: randomUUID(),
           kind: r.kind,

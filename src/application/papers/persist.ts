@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 
 import { eq, inArray, getTableColumns } from "drizzle-orm";
 
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import {
   agents,
   citations,
@@ -26,15 +26,15 @@ const ANY = (x: unknown) => x as any;
  *  reference, since `works` is a shared bibliographic table without a problemId).
  *  Returns null when the problem does not exist. */
 export async function loadProblemBundle(problemId: string): Promise<NewModelBundle | null> {
-  const [problem] = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  const [problem] = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
   if (!problem) return null;
 
   const [cl, ev, ci, qu, fi] = await Promise.all([
-    ANY(db.select().from(claims)).where(eq(claims.problemId, problemId)),
-    ANY(db.select().from(evidence)).where(eq(evidence.problemId, problemId)),
-    ANY(db.select().from(citations)).where(eq(citations.problemId, problemId)),
-    ANY(db.select().from(quotations)).where(eq(quotations.problemId, problemId)),
-    ANY(db.select().from(findings)).where(eq(findings.problemId, problemId)),
+    ANY(currentDb().select().from(claims)).where(eq(claims.problemId, problemId)),
+    ANY(currentDb().select().from(evidence)).where(eq(evidence.problemId, problemId)),
+    ANY(currentDb().select().from(citations)).where(eq(citations.problemId, problemId)),
+    ANY(currentDb().select().from(quotations)).where(eq(quotations.problemId, problemId)),
+    ANY(currentDb().select().from(findings)).where(eq(findings.problemId, problemId)),
   ]);
 
   const workIds = [
@@ -43,7 +43,7 @@ export async function loadProblemBundle(problemId: string): Promise<NewModelBund
     ...qu.map((q: any) => q.workId),
   ].filter((x): x is string => typeof x === "string");
   const wk = workIds.length
-    ? await ANY(db.select().from(works)).where(inArray(works.id, [...new Set(workIds)]))
+    ? await ANY(currentDb().select().from(works)).where(inArray(works.id, [...new Set(workIds)]))
     : [];
 
   return {
@@ -59,7 +59,7 @@ export async function loadProblemBundle(problemId: string): Promise<NewModelBund
 
 /** True if a row with this id already exists in the table. */
 async function exists(table: unknown, id: string): Promise<boolean> {
-  const rows = await ANY(db.select().from(table as any)).where(eq(ANY(table).id, id)).limit(1);
+  const rows = await ANY(currentDb().select().from(table as any)).where(eq(ANY(table).id, id)).limit(1);
   return rows.length > 0;
 }
 
@@ -91,7 +91,7 @@ async function insertRows(
       row.deduplicatedAt = now;
     }
     if (row.id && (await exists(table, row.id as string))) continue; // idempotent re-import
-    await ANY(db.insert(table as any)).values(row);
+    await ANY(currentDb().insert(table as any)).values(row);
     inserted += 1;
   }
   return inserted;
@@ -114,7 +114,7 @@ export async function importBundle(problemId: string, bundle: NewModelBundle): P
   const now = new Date();
 
   if (!(await exists(agents, INGEST_AGENT_ID))) {
-    await ANY(db.insert(agents)).values({
+    await ANY(currentDb().insert(agents)).values({
       id: INGEST_AGENT_ID,
       type: "ai_model",
       name: "Paper Ingest",

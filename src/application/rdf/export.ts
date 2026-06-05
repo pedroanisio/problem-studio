@@ -15,7 +15,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
-import { db } from "../../generated/db.js";
+import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
@@ -201,17 +201,17 @@ export function toTurtle(b: RdfBundle): string {
 
 // ── DB → bundle ──────────────────────────────────────────────────────────────
 async function buildBundle(problemId: string): Promise<RdfBundle | null> {
-  const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
   if (!prob.length) return null;
 
   const [claimRows, factRows, citationRows, evidenceRows, findingRows, entEq, propEq] = await Promise.all([
-    ANY(db.select().from(claims)).where(eq(claims.problemId, problemId)),
-    ANY(db.select().from(facts)).where(eq(facts.problemId, problemId)),
-    ANY(db.select().from(citations)).where(eq(citations.problemId, problemId)),
-    ANY(db.select().from(evidence)).where(eq(evidence.problemId, problemId)),
-    ANY(db.select().from(findings)).where(eq(findings.problemId, problemId)),
-    ANY(db.select().from(entityEquivalences)).where(eq(entityEquivalences.problemId, problemId)),
-    ANY(db.select().from(propertyEquivalences)).where(eq(propertyEquivalences.problemId, problemId)),
+    ANY(currentDb().select().from(claims)).where(eq(claims.problemId, problemId)),
+    ANY(currentDb().select().from(facts)).where(eq(facts.problemId, problemId)),
+    ANY(currentDb().select().from(citations)).where(eq(citations.problemId, problemId)),
+    ANY(currentDb().select().from(evidence)).where(eq(evidence.problemId, problemId)),
+    ANY(currentDb().select().from(findings)).where(eq(findings.problemId, problemId)),
+    ANY(currentDb().select().from(entityEquivalences)).where(eq(entityEquivalences.problemId, problemId)),
+    ANY(currentDb().select().from(propertyEquivalences)).where(eq(propertyEquivalences.problemId, problemId)),
   ]);
 
   const workIds = Array.from(
@@ -221,13 +221,13 @@ async function buildBundle(problemId: string): Promise<RdfBundle | null> {
     ].filter(Boolean)),
   );
   const workRows = workIds.length
-    ? await ANY(db.select().from(works)).where(inArray(works.id, workIds))
+    ? await ANY(currentDb().select().from(works)).where(inArray(works.id, workIds))
     : [];
 
   // Agents referenced as claim asserters — declared so `ap:assertedBy` resolves.
   const agentIds = Array.from(new Set<string>(claimRows.map((c: any) => c.agentId).filter(Boolean)));
   const agentRows = agentIds.length
-    ? await ANY(db.select({ id: agents.id, name: agents.name, type: agents.type }).from(agents)).where(
+    ? await ANY(currentDb().select({ id: agents.id, name: agents.name, type: agents.type }).from(agents)).where(
         inArray(agents.id, agentIds),
       )
     : [];
