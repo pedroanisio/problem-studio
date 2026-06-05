@@ -493,8 +493,18 @@
     {
       "id": "fact:reach-wall-method-robust",
       "problemId": "problem:book-ramsey-4n-2",
-      "statement": "The 2-block-circulant search reach wall is robust across solver technology. Exact SAT is strongest: cadical300 decides n<=18 (n=16=35s, n=17=41s, n=18=449s); kissat404 n=16=48s, n>=18 timeout. CP-SAT (OR-tools) is WORSE: timeout at n=16 (120s). GPU parallel annealing (RTX 3050, book_ramsey/gpu_search.py; objective validated bit-for-bit vs CPU to q=199) finds n<=12 in seconds but STALLS at n>=16 (best residual violation 8), confirming the structural stalling of OBST-NAIVE-SEARCH. No method reaches n=100; the barrier is algorithmic, not throughput, so GPU does not help the bottleneck (exact CDCL is sequential).",
+      "statement": "The 2-block-circulant search reach wall is robust across solver technology. Exact SAT is strongest: cadical300 decides n<=18 (n=16=35s, n=17=41s, n=18=449s) but n=20 (q=39) did NOT finish in 86 min (beyond practical exact reach); kissat404 n=16=48s, n>=18 timeout. CP-SAT (OR-tools) is WORSE (timeout n=16). GPU parallel annealing (RTX 3050, book_ramsey/gpu_search.py; objective validated bit-for-bit vs CPU to q=199) finds n<=12 in seconds and DOES reach n=16 with sufficient depth (SAT in 178s, 16384 traj x 30000 steps — slower than cadical's 35s), but does not scale: n=100 NOTFOUND, best residual violation 655 after 67 min. No method reaches n=100; the barrier is algorithmic, not throughput, so the GPU does not help the bottleneck (exact CDCL is sequential, and the annealing landscape stalls far from n=100).",
       "domainContext": "method / complexity",
+      "kind": "derived",
+      "provisional": false,
+      "createdAt": "2026-06-05T00:00:00Z",
+      "updatedAt": "2026-06-05T00:00:00Z"
+    },
+    {
+      "id": "fact:n20-and-n100-out-of-reach",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "n=20 (q=39): orbit-compressed exact SAT (cadical300) did not terminate in 86 minutes — the first gap above the n<=18 band, so verified small-n coverage is complete for [2,19] (n=19 is Paley) but n=20 is OPEN. n=100 (q=199): inconclusive across all attempted methods — exact SAT (11-min budget), CP-SAT, and GPU annealing (best violation 655 after 67 min). The clause CL-SMALL-N-DATA target 'through n=20/21' is therefore NOT yet met (n=20 is the missing value).",
+      "domainContext": "coverage / complexity",
       "kind": "derived",
       "provisional": false,
       "createdAt": "2026-06-05T00:00:00Z",
@@ -1565,7 +1575,7 @@
       "Multiplier-group (x->m*x mod q) symmetry-broken / lex-leader SAT, or pseudo-Boolean/CP-SAT (OR-tools), for n>=18 (orbit compression alone reaches only n<=16; n=100 inconclusive)",
       "Reverse-engineer a uniform all-n 2-block-circulant rule (the open Full Problem)"
     ],
-    "nextAction": "Verified coverage now spans every n in [2,18] (Paley + base + full-space n=4 + circulant n=6..18). Reach is method-robust: exact SAT (cadical) decides n<=18; CP-SAT and GPU annealing are weaker; n=100 inconclusive for all. n=20 circulant SAT is in progress (its resolution would complete n<=21 and let CL-SMALL-N-DATA move CS:UCK->CS:SAT). Next algorithmic levers: (1) multiplier-group symmetry-breaking to push exact SAT past n~18; (2) PT-012 algebraic skew/Paley-tournament for q==3 mod4 primes (the n=100 regime); (3) import Epoch-2026 families and run book_ramsey.verifier.verify. Keep CL-ALL-N-GENERALIZATION open (V:OPN).",
+    "nextAction": "Verified coverage spans every n in [2,19] (Paley + base + full-space n=4 + circulant n=6..18; n=19 Paley). n=20 (q=39) is the first gap: exact SAT did not finish in 86 min, so CL-SMALL-N-DATA ('through n=20/21') is NOT met. n=100 is inconclusive across exact SAT, CP-SAT, and GPU annealing (best viol 655/67min). Algorithmic levers, in order: (1) multiplier-group symmetry-breaking to push exact SAT past n~18 (incl. n=20); (2) PT-012 algebraic skew/Paley-tournament for q==3 mod4 primes (the n=100 regime); (3) import Epoch-2026 families and run book_ramsey.verifier.verify. NOTE: search_circulant_sat time_budget is unreliable for non-interruptible solvers (cadical) — use OS-level timeout. Keep CL-ALL-N-GENERALIZATION open (V:OPN).",
     "doNotRepeat": [
       "circulant search on Z_{4n-2} (exhausted n<=6)",
       "Cayley Z_2 x Z_{2n-1} (empty n=3)",
@@ -1769,7 +1779,7 @@
     ],
     "satisfied": [],
     "clauseBasis": "0/1 verdict-critical clause satisfied; the sole math blocker (CL-ALL-N-GENERALIZATION) is open. Mechanical verify/output clauses reclassified as benchmark-noncritical.",
-    "coverage": "Mechanically verified (book_ramsey, 2026-06-05): EVERY n in [2,18] has a re-verified witness (Paley family 28 values n<=100 + base n=2 + full-space n=4 + circulant n=6..18); n=4 has no 2-block circulant witness (E:ENM). Reach wall ~n=18 is method-robust (exact SAT > CP-SAT, GPU annealing); n=100 INCONCLUSIVE across SAT/CP-SAT/GPU. Verdict-critical coverage unchanged: per-n witnesses never close the all-n clause CL-ALL-N-GENERALIZATION."
+    "coverage": "Mechanically verified (book_ramsey, 2026-06-05): EVERY n in [2,19] has a re-verified witness (Paley family 28 values n<=100 + base n=2 + full-space n=4 + circulant n=6..18; n=19 Paley); n=4 has no 2-block circulant witness (E:ENM). n=20 OPEN (exact SAT did not finish in 86 min). Reach wall ~n=18-19 is method-robust (exact SAT > CP-SAT, GPU annealing); n=100 INCONCLUSIVE across SAT/CP-SAT/GPU (GPU best viol 655/67min). Verdict-critical coverage unchanged: per-n witnesses never close the all-n clause CL-ALL-N-GENERALIZATION."
   },
   "statusCorrections": [
     {
@@ -2335,7 +2345,7 @@
       "A4: PT-010 orbit-compressed 2-block-circulant SAT (book_ramsey/circulant2block.py) — encoding verifier-validated (n=3 SAT, n=4 UNSAT); direct solve reaches n<=16; n=100 INCONCLUSIVE (TIMEOUT 11min, FM:CPX).",
       "A5: residual-n orbit-compressed circulant sweep (cadical300) — verified witnesses n=6,8,10,11,12,14,16,17,18; n=4 UNSAT. Complete verified coverage of every n in [2,18].",
       "A6: CP-SAT (OR-tools) backend — built but NOT better than SAT (timeout at n=16 where cadical solves in 35s).",
-      "A7: GPU parallel annealing (RTX 3050) — built & objective-validated; finds n<=12 fast, stalls n>=16; not superior to exact SAT; n=100 out of reach (GPU cannot accelerate the sequential CDCL bottleneck)."
+      "A7: GPU parallel annealing (RTX 3050) — built & objective-validated to q=199; finds n<=12 fast, reaches n=16 with deep search (178s, slower than cadical's 35s); n=100 NOTFOUND (best viol 655 after 67min). Not superior to exact SAT; GPU cannot accelerate the sequential CDCL bottleneck."
     ]
   },
   "clauseStatusUpdates": [
@@ -2874,7 +2884,7 @@
       "id": "gate:GT-GPU-001",
       "tool": "TL:SAT",
       "query": "GPU-parallel simulated-annealing search for two-block circulant witnesses (RTX 3050).",
-      "result": "Built book_ramsey/gpu_search.py (CuPy RawKernel; per-thread xorshift annealing; objective validated bit-for-bit vs CPU per-class violation up to q=199). Finds verified witnesses n<=12 in seconds; correctly fails n=4 (UNSAT, best violation 1); STALLS at n>=16 (best violation 8). Weaker than exact SAT; does not reach n=100. Conclusion: GPU metaheuristic does not beat exact search here (annealing landscape stalls structurally).",
+      "result": "Built book_ramsey/gpu_search.py (CuPy RawKernel; per-thread xorshift annealing; objective validated bit-for-bit vs CPU per-class violation up to q=199). Finds verified witnesses n<=12 in seconds; n=16 reachable with deep search (SAT, 178s at 16384x30000) though slower than cadical (35s); correctly fails n=4 (UNSAT, best viol 1). n=100: NOTFOUND, best violation 655 after 67 min. GPU metaheuristic neither beats exact SAT nor reaches n=100.",
       "producesEvidence": "E:CMP",
       "createdAt": "2026-06-05T00:00:00Z",
       "updatedAt": "2026-06-05T00:00:00Z"
