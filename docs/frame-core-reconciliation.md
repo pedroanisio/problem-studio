@@ -10,6 +10,15 @@ disclaimer:
 
 # Problem Studio — frame_core Reconciliation (v2.0.0)
 
+> **⏳ HISTORICAL (superseded 2026-06-04).** This records the one-time
+> `new_model → frame_core` reconciliation (v2.0.0) — accurate as a record of *that
+> event*, but it describes a **pre-DM** schema. The current model is the FRAME
+> data model: `frame_core` has since adopted DM-1…DM-7 (2-D claim state, clauses,
+> verdicts, constructions/obstructions, watch/observation). For the *current*
+> model see [frame-adoption-plan.md](./frame-adoption-plan.md),
+> `static/refs/frame-schema.ts`, and the live schema `src/generated/db/schema.ts`.
+> Read this only for the reconciliation history.
+
 > **Disclaimer**
 >
 > This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../DISCLAIMER.md).
