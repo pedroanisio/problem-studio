@@ -5,9 +5,11 @@ const state = {
   queryOk: true,
   responseOk: true,
   previousOutcome: null as null | { status: number; body: unknown },
-  question: { id: "q1", problemId: "p1", question: "Q?", status: "open", version: 1 },
-  updatedQuestion: { id: "q1", problemId: "p1", question: "Q?", status: "resolved", version: 2 },
-  source: { id: "s1", problemId: "p1", kind: "paper", citation: "C" },
+  problemTenantId: "t1",
+  studioTenantId: "t1",
+  question: { id: "q1", tenantId: "t1", problemId: "p1", question: "Q?", status: "open", version: 1 },
+  updatedQuestion: { id: "q1", tenantId: "t1", problemId: "p1", question: "Q?", status: "resolved", version: 2 },
+  source: { id: "s1", tenantId: "t1", problemId: "p1", kind: "paper", citation: "C" },
 };
 
 const rememberOutcome = vi.fn();
@@ -44,9 +46,11 @@ async function loadHandlers() {
   state.queryOk = true;
   state.responseOk = true;
   state.previousOutcome = null;
-  state.question = { id: "q1", problemId: "p1", question: "Q?", status: "open", version: 1 };
-  state.updatedQuestion = { id: "q1", problemId: "p1", question: "Q?", status: "resolved", version: 2 };
-  state.source = { id: "s1", problemId: "p1", kind: "paper", citation: "C" };
+  state.problemTenantId = "t1";
+  state.studioTenantId = "t1";
+  state.question = { id: "q1", tenantId: "t1", problemId: "p1", question: "Q?", status: "open", version: 1 };
+  state.updatedQuestion = { id: "q1", tenantId: "t1", problemId: "p1", question: "Q?", status: "resolved", version: 2 };
+  state.source = { id: "s1", tenantId: "t1", problemId: "p1", kind: "paper", citation: "C" };
   rememberOutcome.mockReset();
   failOnConflict.mockReset();
   insertQuestion.mockReset();
@@ -116,15 +120,15 @@ async function loadHandlers() {
     insertSession,
     insertStudio,
     insertSource,
-    getProblemById: vi.fn(async (id: string) => ({ id, title: "Problem", createdAt: new Date("2026-01-01T00:00:00Z") })),
-    getStudioById: vi.fn(async (id: string) => ({ id, name: "Studio", createdAt: new Date("2026-01-01T00:00:00Z") })),
+    getProblemById: vi.fn(async (id: string) => ({ id, tenantId: state.problemTenantId, title: "Problem", createdAt: new Date("2026-01-01T00:00:00Z") })),
+    getStudioById: vi.fn(async (id: string) => ({ id, tenantId: state.studioTenantId, name: "Studio", createdAt: new Date("2026-01-01T00:00:00Z") })),
     getQuestionById: vi.fn(async () => state.question),
     updateQuestion: vi.fn(async () => state.updatedQuestion),
     getSourceById: vi.fn(async () => state.source),
     listClaimsByProblem: vi.fn(async () => [{ id: "claim-1", createdAt: new Date("2026-01-01T00:00:00Z") }]),
     listFactsByProblem: vi.fn(async () => [{ id: "fact-1", createdAt: new Date("2026-01-01T00:00:00Z") }]),
-    listSourcesByProblem: vi.fn(async () => [{ id: "source-1", createdAt: new Date("2026-01-01T00:00:00Z") }]),
-    listStudiosByProblem: vi.fn(async () => [{ id: "studio-1", createdAt: new Date("2026-01-01T00:00:00Z") }]),
+    listSourcesByProblem: vi.fn(async () => [{ id: "source-1", tenantId: "t1", createdAt: new Date("2026-01-01T00:00:00Z") }]),
+    listStudiosByProblem: vi.fn(async () => [{ id: "studio-1", tenantId: "t1", createdAt: new Date("2026-01-01T00:00:00Z") }]),
     serializeRow: vi.fn((row: Record<string, unknown>) =>
       Object.fromEntries(Object.entries(row).map(([key, value]) => [key, value instanceof Date ? value.toISOString() : value])),
     ),
@@ -198,6 +202,19 @@ describe("generated handler branch behavior", () => {
       });
   });
 
+  it("rejects kept-alongside command writes against another tenant's owner row", async () => {
+    const handlers = await loadHandlers();
+    state.problemTenantId = "other-tenant";
+    await expect(handlers.ask.handleAskQuestion(req(), reply())).rejects.toMatchObject({ errorClass: "forbidden" });
+    await expect(handlers.studio.handleCreateStudio(req(), reply())).rejects.toMatchObject({ errorClass: "forbidden" });
+    await expect(handlers.source.handleCreateSource(req(), reply())).rejects.toMatchObject({ errorClass: "forbidden" });
+
+    state.problemTenantId = "t1";
+    state.studioTenantId = "other-tenant";
+    await expect(handlers.commit.handleCommitSession(req({ body: { studioId: "studio-1", sessionFile: "run.json" } }), reply()))
+      .rejects.toMatchObject({ errorClass: "forbidden" });
+  });
+
   it("covers ResolveQuestion not-found, stale-write, bad-response, and remember paths", async () => {
     const handlers = await loadHandlers();
     state.question = null as any;
@@ -205,13 +222,13 @@ describe("generated handler branch behavior", () => {
       errorClass: "not_found",
     });
 
-    state.question = { id: "q1", problemId: "p1", question: "Q?", status: "open", version: 1 };
+    state.question = { id: "q1", tenantId: "t1", problemId: "p1", question: "Q?", status: "open", version: 1 };
     state.updatedQuestion = null as any;
     await expect(handlers.resolve.handleResolveQuestion(req({ params: { id: "q1" }, body: { questionId: "q1" } }), reply())).rejects.toMatchObject({
       errorClass: "version_conflict",
     });
 
-    state.updatedQuestion = { id: "q1", problemId: "p1", question: "Q?", status: "resolved", version: 2 };
+    state.updatedQuestion = { id: "q1", tenantId: "t1", problemId: "p1", question: "Q?", status: "resolved", version: 2 };
     state.responseOk = false;
     await expect(handlers.resolve.handleResolveQuestion(req({ params: { id: "q1" }, body: { questionId: "q1" } }), reply())).rejects.toMatchObject({
       errorClass: "internal_error",
@@ -236,7 +253,7 @@ describe("generated handler branch behavior", () => {
     state.source = null as any;
     await expect(handlers.getSource.handleGetSource(req(), reply())).rejects.toMatchObject({ errorClass: "not_found" });
 
-    state.source = { id: "s1", problemId: "p1", kind: "paper", citation: "C" };
+    state.source = { id: "s1", tenantId: "t1", problemId: "p1", kind: "paper", citation: "C" };
     await expect(handlers.getSource.handleGetSource(req({ params: { id: "s1" } }), reply())).resolves.toMatchObject({ id: "s1" });
     await expect(handlers.listClaims.handleListClaimsForProblem(req({ params: { problemId: "p1" }, query: undefined }), reply())).resolves.toMatchObject({ items: [{ id: "claim-1", createdAt: "2026-01-01T00:00:00.000Z" }] });
     await expect(handlers.listFacts.handleListFactsForProblem(req({ params: { problemId: "p1" }, query: undefined }), reply())).resolves.toMatchObject({ items: [{ id: "fact-1" }] });

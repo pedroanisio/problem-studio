@@ -6,6 +6,7 @@ import { describe, it, expect } from "vitest";
 const schemaSource = fs.readFileSync(path.resolve(process.cwd(), "src/generated/db/schema.ts"), "utf8");
 const controlPlaneMigration = path.resolve(process.cwd(), "drizzle/0020_saas_control_plane.sql");
 const tenantExpandMigration = path.resolve(process.cwd(), "drizzle/0021_tenant_id_expand.sql");
+const tenantEnforceMigration = path.resolve(process.cwd(), "drizzle/0022_tenant_rls_enforce.sql");
 
 const tenantOwnedTables = [
   "problems",
@@ -105,6 +106,39 @@ describe("generated schema contracts", () => {
     }
     expect(migrationSource).not.toContain("ENABLE ROW LEVEL SECURITY");
     expect(migrationSource).not.toContain("ALTER COLUMN \"tenant_id\" SET NOT NULL");
+  });
+
+  it("declares tenant_id as non-null in the final tenant-owned schema contract", () => {
+    for (const table of tenantOwnedTables) {
+      const tableStart = schemaSource.indexOf(`"${table}",`);
+      const nextTable = tableStart < 0 ? -1 : schemaSource.indexOf("\nexport const ", tableStart + 1);
+      const tableBlock = tableStart < 0
+        ? ""
+        : schemaSource.slice(tableStart, nextTable < 0 ? schemaSource.length : nextTable);
+      expect(tableBlock, `${table} is missing from the schema`).not.toBe("");
+      expect(tableBlock, `${table} tenant_id must be NOT NULL`).toMatch(
+        /tenantId: text\("tenant_id"\)\s*\.notNull\(\)\s*\.references\(\(\) => tenants\.id/,
+      );
+    }
+  });
+
+  it("ships the tenant_id contract migration with backfill, FORCE RLS, explicit admin policy, and app-role grants", () => {
+    const migrationSource = fs.readFileSync(tenantEnforceMigration, "utf8");
+    expect(migrationSource).toContain("CREATE ROLE problem_studio_app");
+    expect(migrationSource).not.toContain("BYPASSRLS");
+    expect(migrationSource).toContain("CREATE OR REPLACE FUNCTION backfill_problem_scoped_tenant_id");
+    expect(migrationSource).toContain("CREATE OR REPLACE FUNCTION reject_null_tenant_id");
+
+    for (const table of tenantOwnedTables) {
+      expect(migrationSource, `${table} must be backfilled before NOT NULL`).toContain(`PERFORM reject_null_tenant_id('${table}');`);
+      expect(migrationSource, `${table} must set tenant_id NOT NULL`).toContain(`ALTER TABLE "${table}" ALTER COLUMN "tenant_id" SET NOT NULL;`);
+      expect(migrationSource, `${table} must enable RLS`).toContain(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`);
+      expect(migrationSource, `${table} must force RLS`).toContain(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY;`);
+      expect(migrationSource, `${table} must define an explicit tenant/admin policy`).toContain(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`);
+      expect(migrationSource, `${table} policy must bind app.tenant_id`).toContain(`"tenant_id" = current_setting('app.tenant_id', true)`);
+      expect(migrationSource, `${table} policy must expose ops_admin explicitly`).toContain(`current_setting('app.role', true) = 'ops_admin'`);
+      expect(migrationSource, `${table} app role needs DML grants`).toContain(`GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "${table}" TO problem_studio_app;`);
+    }
   });
 });
 

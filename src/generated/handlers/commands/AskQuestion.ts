@@ -48,12 +48,22 @@ export async function handleAskQuestion(req: FastifyRequest, reply: FastifyReply
 
   const problem = await getProblemById(cmd.problemId);
   if (!problem) throw Errors.referenceNotFound({ field: "problemId", value: cmd.problemId, target: "problems" });
+  if (!req.tenant!.isAdmin && problem.tenantId !== req.tenant!.tenantId) {
+    throw Errors.forbidden("tenant cannot create a question for another tenant's problem");
+  }
 
   // Spec: Question.createdAt / updatedAt are Timestamp, cardinality 1 (required)
   // and absent from the command schema — i.e. server-injected. Inject them here
   // so the created entity satisfies its declared shape and the response carries
   // the required temporal fields instead of silently omitting them.
-  const result = { id: randomUUID(), ...cmd, "createdAt": new Date(), "updatedAt": new Date(), version: 1 };
+  const result = {
+    id: randomUUID(),
+    tenantId: problem.tenantId,
+    ...cmd,
+    "createdAt": new Date(),
+    "updatedAt": new Date(),
+    version: 1,
+  };
 
   // Persist the aggregate; a write failure surfaces as 500, not silent success.
   await insertQuestion(result);

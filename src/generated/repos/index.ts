@@ -10,7 +10,7 @@
 
 import { and, desc, eq } from "drizzle-orm";
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
-import { db } from "../db.js";
+import { currentDb } from "../db.js";
 import { claims, facts, problems, questions, sessions, sources, studios } from "../db/schema.js";
 
 /**
@@ -50,31 +50,31 @@ export type SourceRow = InferSelectModel<typeof sources>;
 // ---- Problem (reference lookup only; create/get live in the CRUD layer) ----
 
 export async function getProblemById(id: string): Promise<ProblemRow | null> {
-  const rows = await db.select().from(problems).where(eq(problems.id, id)).limit(1);
+  const rows = await currentDb().select().from(problems).where(eq(problems.id, id)).limit(1);
   return rows[0] ?? null;
 }
 
 // ---- Studio ----------------------------------------------------------------
 
 export async function insertStudio(row: InferInsertModel<typeof studios>): Promise<StudioRow> {
-  await db.insert(studios).values(row);
+  await currentDb().insert(studios).values(row);
   return row as StudioRow;
 }
 
 export async function getStudioById(id: string): Promise<StudioRow | null> {
-  const rows = await db.select().from(studios).where(eq(studios.id, id)).limit(1);
+  const rows = await currentDb().select().from(studios).where(eq(studios.id, id)).limit(1);
   return rows[0] ?? null;
 }
 
 // ---- Session ---------------------------------------------------------------
 
 export async function insertSession(row: InferInsertModel<typeof sessions>): Promise<SessionRow> {
-  await db.insert(sessions).values(row);
+  await currentDb().insert(sessions).values(row);
   return row as SessionRow;
 }
 
 export async function listStudiosByProblem(problemId: string, limit = 100): Promise<StudioRow[]> {
-  return db
+  return currentDb()
     .select()
     .from(studios)
     .where(eq(studios.problemId, problemId))
@@ -85,7 +85,7 @@ export async function listStudiosByProblem(problemId: string, limit = 100): Prom
 // ---- Claim (nested list only; create/get/update live in the CRUD layer) ----
 
 export async function listClaimsByProblem(problemId: string, limit = 200): Promise<ClaimRow[]> {
-  return db
+  return currentDb()
     .select()
     .from(claims)
     .where(eq(claims.problemId, problemId))
@@ -96,12 +96,12 @@ export async function listClaimsByProblem(problemId: string, limit = 200): Promi
 // ---- Question --------------------------------------------------------------
 
 export async function insertQuestion(row: InferInsertModel<typeof questions>): Promise<QuestionRow> {
-  await db.insert(questions).values(row);
+  await currentDb().insert(questions).values(row);
   return row as QuestionRow;
 }
 
 export async function getQuestionById(id: string): Promise<QuestionRow | null> {
-  const rows = await db.select().from(questions).where(eq(questions.id, id)).limit(1);
+  const rows = await currentDb().select().from(questions).where(eq(questions.id, id)).limit(1);
   return rows[0] ?? null;
 }
 
@@ -111,7 +111,7 @@ export async function updateQuestion(
   expectVersion: number,
   patch: Partial<InferInsertModel<typeof questions>>,
 ): Promise<QuestionRow | null> {
-  await db.update(questions).set(patch).where(and(eq(questions.id, id), eq(questions.version, expectVersion)));
+  await currentDb().update(questions).set(patch).where(and(eq(questions.id, id), eq(questions.version, expectVersion)));
   const row = await getQuestionById(id);
   if (!row || row.version !== expectVersion + 1) return null;
   return row;
@@ -120,21 +120,21 @@ export async function updateQuestion(
 // ---- Fact (nested list only; create/get live in the CRUD layer) ------------
 
 export async function listFactsByProblem(problemId: string, limit = 200): Promise<FactRow[]> {
-  return db.select().from(facts).where(eq(facts.problemId, problemId)).orderBy(desc(facts.createdAt)).limit(limit);
+  return currentDb().select().from(facts).where(eq(facts.problemId, problemId)).orderBy(desc(facts.createdAt)).limit(limit);
 }
 
 // ---- Source (spec extension) -----------------------------------------------
 
 export async function insertSource(row: InferInsertModel<typeof sources>): Promise<SourceRow> {
-  await db.insert(sources).values(row);
+  await currentDb().insert(sources).values(row);
   return row as SourceRow;
 }
 
 export async function getSourceById(id: string): Promise<SourceRow | null> {
-  const rows = await db.select().from(sources).where(eq(sources.id, id)).limit(1);
+  const rows = await currentDb().select().from(sources).where(eq(sources.id, id)).limit(1);
   return rows[0] ?? null;
 }
 
 export async function listSourcesByProblem(problemId: string, limit = 200): Promise<SourceRow[]> {
-  return db.select().from(sources).where(eq(sources.problemId, problemId)).orderBy(desc(sources.createdAt)).limit(limit);
+  return currentDb().select().from(sources).where(eq(sources.problemId, problemId)).orderBy(desc(sources.createdAt)).limit(limit);
 }

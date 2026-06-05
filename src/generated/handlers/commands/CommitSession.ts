@@ -63,9 +63,13 @@ export async function handleCommitSession(req: FastifyRequest, reply: FastifyRep
   const studioId = (cmd as Record<string, unknown>)["studioId"] as string;
   const studio = await getStudioById(studioId);
   if (!studio) throw Errors.referenceNotFound({ field: "studioId", value: studioId, target: "studios" });
+  if (!req.tenant!.isAdmin && studio.tenantId !== req.tenant!.tenantId) {
+    throw Errors.forbidden("tenant cannot commit a session for another tenant's studio");
+  }
 
   const session = {
     id: randomUUID(),
+    tenantId: studio.tenantId,
     studioId,
     sessionFile: (cmd as Record<string, unknown>)["sessionFile"] as string,
     createdAt: new Date(),

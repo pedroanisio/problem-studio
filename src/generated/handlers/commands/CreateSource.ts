@@ -40,8 +40,11 @@ export async function handleCreateSource(req: FastifyRequest, reply: FastifyRepl
 
   const problem = await getProblemById(cmd.problemId);
   if (!problem) throw Errors.referenceNotFound({ field: "problemId", value: cmd.problemId, target: "problems" });
+  if (!req.tenant!.isAdmin && problem.tenantId !== req.tenant!.tenantId) {
+    throw Errors.forbidden("tenant cannot create a source for another tenant's problem");
+  }
 
-  const result = { id: randomUUID(), ...cmd, createdAt: new Date(), updatedAt: new Date() };
+  const result = { id: randomUUID(), tenantId: problem.tenantId, ...cmd, createdAt: new Date(), updatedAt: new Date() };
   await insertSource(result);
 
   const responsePayload = serializeRow(result as unknown as Record<string, unknown>);

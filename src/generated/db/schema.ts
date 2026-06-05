@@ -399,7 +399,7 @@ export const apiKeys = pgTable(
 /** frame_core PART 2 — the problem/domain being researched. */
 export const problems = pgTable("problems", {
   id: text("id").primaryKey(),
-  tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+  tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   domain: text("domain").notNull(),
   target: text("target").notNull(),
@@ -441,7 +441,7 @@ export const agents = pgTable(
   "agents",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     type: agentType("type").notNull(),
     name: text("name").notNull(),
     status: agentStatus("status").notNull().default("active"),
@@ -496,7 +496,7 @@ export const claims = pgTable(
   "claims",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -584,7 +584,7 @@ export const works = pgTable(
   "works",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     kind: workKind("kind").notNull(),
     title: text("title").notNull(),
     authorsFreeText: text("authors_free_text").array(),
@@ -642,7 +642,7 @@ export const quotations = pgTable(
   "quotations",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -678,7 +678,7 @@ export const evidence = pgTable(
   "evidence",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -727,7 +727,7 @@ export const claimRelationships = pgTable(
   "claim_relationships",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -757,7 +757,7 @@ export const clauses = pgTable(
   "clauses",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -786,7 +786,7 @@ export const clauseStatusUpdates = pgTable(
   "clause_status_updates",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     clauseId: text("clause_id")
       .notNull()
       .references(() => clauses.id, { onDelete: "cascade" }),
@@ -810,7 +810,7 @@ export const constructions = pgTable(
   "constructions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -837,7 +837,7 @@ export const obstructions = pgTable(
   "obstructions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -866,7 +866,7 @@ export const reductions = pgTable(
   "reductions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -890,7 +890,7 @@ export const formalModels = pgTable(
   "formal_models",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -920,7 +920,7 @@ export const citations = pgTable(
   "citations",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -952,7 +952,7 @@ export const verifications = pgTable(
   "verifications",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     claimId: text("claim_id")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
@@ -980,7 +980,7 @@ export const findings = pgTable(
   "findings",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1011,7 +1011,7 @@ export const limitations = pgTable(
   "limitations",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1036,7 +1036,7 @@ export const facts = pgTable(
   "facts",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1084,7 +1084,7 @@ export const watchConditions = pgTable(
   "watch_conditions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1113,7 +1113,7 @@ export const observations = pgTable(
   "observations",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1145,7 +1145,7 @@ export const claimResolutions = pgTable(
   "claim_resolutions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     claimId: text("claim_id")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
@@ -1173,7 +1173,7 @@ export const factRelationships = pgTable(
   "fact_relationships",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     factId1: text("fact_id_1")
       .notNull()
       .references(() => facts.id, { onDelete: "cascade" }),
@@ -1203,7 +1203,7 @@ export const disputes = pgTable(
   "disputes",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     claimId1: text("claim_id_1")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
@@ -1236,7 +1236,7 @@ export const claimCorrections = pgTable(
   "claim_corrections",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1265,7 +1265,7 @@ export const claimAuditLog = pgTable(
   "claim_audit_log",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     claimId: text("claim_id")
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
@@ -1290,7 +1290,7 @@ export const frameSessions = pgTable(
   "frame_sessions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1326,7 +1326,7 @@ export const proposedTrials = pgTable(
   "proposed_trials",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1379,7 +1379,7 @@ export const statusCorrections = pgTable(
   "status_corrections",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1404,7 +1404,7 @@ export const directions = pgTable(
   "directions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1429,7 +1429,7 @@ export const resumptions = pgTable(
   "resumptions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1454,7 +1454,7 @@ export const attackPlans = pgTable(
   "attack_plans",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1479,7 +1479,7 @@ export const reviewPatches = pgTable(
   "review_patches",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1502,7 +1502,7 @@ export const toolingUpdates = pgTable(
   "tooling_updates",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1529,7 +1529,7 @@ export const archivedRecords = pgTable(
   "archived_records",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1554,7 +1554,7 @@ export const trials = pgTable(
   "trials",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1600,7 +1600,7 @@ export const gateRecords = pgTable(
   "gate_records",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1627,7 +1627,7 @@ export const structuralScans = pgTable(
   "structural_scans",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1658,7 +1658,7 @@ export const deduplicationResults = pgTable(
   "deduplication_results",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     sourceTable: text("source_table").notNull(), // "claims" | "facts"
     sourceId: text("source_id").notNull(),
     targetId: text("target_id"), // matched existing row id; null when no match
@@ -1701,7 +1701,7 @@ export const entityEquivalences = pgTable(
   "entity_equivalences",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1733,7 +1733,7 @@ export const propertyEquivalences = pgTable(
   "property_equivalences",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1771,7 +1771,7 @@ export const ontologyAxioms = pgTable(
   "ontology_axioms",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1804,7 +1804,7 @@ export const canonicalTripleCandidates = pgTable(
   "canonical_triple_candidates",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1850,7 +1850,7 @@ export const reasoningInferences = pgTable(
   "reasoning_inferences",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problem_id")
       .notNull()
       .references(() => problems.id, { onDelete: "cascade" }),
@@ -1899,7 +1899,7 @@ export const problemFragments = pgTable(
   "problem_fragments",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problemId").notNull(),
     content: text("content").notNull(),
     ordering: integer("ordering").notNull(),
@@ -1915,7 +1915,7 @@ export const studios = pgTable(
   "studios",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problemId").notNull(),
     name: text("name").notNull(),
     goal: text("goal").notNull(),
@@ -1937,7 +1937,7 @@ export const sessions = pgTable(
   "sessions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     studioId: text("studioId").notNull(),
     fragmentId: text("fragmentId"),
     sessionFile: text("sessionFile").notNull(),
@@ -1957,7 +1957,7 @@ export const sources = pgTable(
   "sources",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problemId").notNull(),
     kind: text("kind").notNull(),
     citation: text("citation").notNull(),
@@ -1977,7 +1977,7 @@ export const questions = pgTable(
   "questions",
   {
     id: text("id").primaryKey(),
-    tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
     problemId: text("problemId").notNull(),
     question: text("question").notNull(),
     priority: text("priority").notNull(),
