@@ -71,4 +71,12 @@ describe("SaaS readiness architecture", () => {
     expect(openapi).toContain("/admin/tenants/{id}/suspend");
     expect(openapi).toContain("/admin/tenants/{id}/offboard");
   });
+
+  it("resolves request roles from tenant memberships, not only JWT claims", () => {
+    const tenantMiddleware = readFileSync("src/generated/middleware/tenant.ts", "utf8");
+
+    expect(tenantMiddleware).toContain("memberships");
+    expect(tenantMiddleware).toContain("tenant membership is required");
+    expect(tenantMiddleware).toContain("setRequestRole(req, membership.role)");
+  });
 });

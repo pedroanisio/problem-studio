@@ -326,6 +326,25 @@ export async function getRouteHarness(): Promise<{
               [payload.tenant_id, `Harness tenant ${payload.tenant_id}`, "active", "test", new Date(), new Date()],
             );
           }
+          if (payload.role !== "ops_admin") {
+            const userId = typeof payload.sub === "string" ? payload.sub : "test-subject";
+            const allowedRoles = ["admin", "researcher", "viewer"];
+            const payloadRoles = Array.isArray(payload.roles) ? payload.roles.filter((role): role is string => typeof role === "string") : [];
+            const membershipRole =
+              (typeof payload.role === "string" && allowedRoles.includes(payload.role) ? payload.role : undefined) ??
+              payloadRoles.find((role) => allowedRoles.includes(role)) ??
+              "admin";
+            const membershipExists = await pool.query(
+              'SELECT id FROM "memberships" WHERE "tenant_id" = $1 AND "user_id" = $2',
+              [payload.tenant_id, userId],
+            );
+            if (membershipExists.rows.length === 0) {
+              await pool.query(
+                'INSERT INTO "memberships" ("id","tenant_id","user_id","role","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6)',
+                [`test-membership-${payload.tenant_id}-${userId}`, payload.tenant_id, userId, membershipRole, new Date(), new Date()],
+              );
+            }
+          }
         }
         return await new SignJWT(payload)
           .setProtectedHeader({ alg: "RS256", kid: "test-key-1" })
