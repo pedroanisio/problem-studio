@@ -24,6 +24,7 @@ import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware
 import { openapi } from "../../generated/openapi.js";
 import { canonicalize } from "../../domain/dedup.js";
 import {
+  agents,
   citations,
   claims,
   entityEquivalences,
@@ -41,7 +42,10 @@ const BASE = "https://frame.local";
 
 // ── RDF bundle (the serializer's pure input) ─────────────────────────────────
 export interface RdfBundle {
-  problem: { id: string; title: string; domain: string; target: string; description?: string | null };
+  problem: {
+    id: string; title: string; domain: string; target: string; description?: string | null;
+    problemVerdict?: string | null; verdictConfidence?: string | number | null;
+  };
   claims: Array<{
     id: string; statement: string; kind: string; lifecycleStatus: string;
     subject?: string | null; predicate?: string | null; object?: string | null;
@@ -50,8 +54,13 @@ export interface RdfBundle {
   facts: Array<{ id: string; statement: string; kind: string; truthValue: string; subject?: string | null; predicate?: string | null; object?: string | null }>;
   works: Array<{ id: string; kind: string; title: string; year?: number | null; doi?: string | null }>;
   citations: Array<{ id: string; citingClaimId: string; citedWorkId: string; kind: string; rationale?: string | null }>;
-  evidence: Array<{ id: string; claimId: string; workId: string; supports: boolean; kind: string }>;
+  // workId is optional: generated evidence (computation/witness/enumeration)
+  // legitimately cites no source work — it must NOT mint a `work/null` IRI.
+  evidence: Array<{ id: string; claimId: string; workId?: string | null; supports: boolean; kind: string; evidenceType?: string | null }>;
   findings: Array<{ id: string; statement: string; testsHypothesisId?: string | null; outcome?: string | null }>;
+  // Agents referenced by `claim.assertedBy`, so the provenance edge resolves to a
+  // declared node instead of dangling.
+  agents: Array<{ id: string; name: string; type?: string | null }>;
   entityEquivalences: Array<{ entityA: string; entityB: string; confidence?: string | number | null }>;
   propertyEquivalences: Array<{ propertyA: string; propertyB: string; confidence?: string | number | null }>;
 }
@@ -64,6 +73,10 @@ function lit(s: string): string {
 /** A path-safe IRI segment (no spaces / IRI-reserved chars). */
 const seg = (s: string): string => encodeURIComponent(s);
 const iri = (kind: string, id: string): string => `<${BASE}/${kind}/${seg(id)}>`;
+/** Emit a Turtle node: `subj a type ; p o ; … .` from non-empty predicate pairs. */
+function block(subject: string, type: string, pairs: Array<[string, string]>): string {
+  return [`${subject} a ${type}`, ...pairs.map(([p, o]) => `  ${p} ${o}`)].join(" ;\n") + " .";
+}
 /** Ontology IRIs are minted from the CANONICAL label so ap:about lines up with
  *  the owl:sameAs assertions (same normalization as the dedup matcher). */
 const entIri = (label: string): string => `<${BASE}/entity/${seg(canonicalize(label))}>`;
@@ -75,18 +88,33 @@ const propIri = (label: string): string => `<${BASE}/property/${seg(canonicalize
  */
 export function toTurtle(b: RdfBundle): string {
   const L: string[] = [];
-  L.push("@prefix ap:  <https://example.org/academic-paper/> .");
-  L.push("@prefix owl: <http://www.w3.org/2002/07/owl#> .");
-  L.push("@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .");
+  L.push("@prefix ap:   <https://example.org/academic-paper/> .");
+  L.push("@prefix owl:  <http://www.w3.org/2002/07/owl#> .");
+  L.push("@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .");
+  L.push("@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .");
   L.push("");
 
-  // Problem
-  L.push(`${iri("problem", b.problem.id)} a ap:Problem ;`);
-  L.push(`  ap:title ${lit(b.problem.title)} ;`);
-  L.push(`  ap:domain ${lit(b.problem.domain)} ;`);
-  L.push(`  ap:target ${lit(b.problem.target)}${b.problem.description ? " ;" : " ."}`);
-  if (b.problem.description) L.push(`  ap:description ${lit(b.problem.description)} .`);
+  // Problem (carries its verdict + derived confidence so the export states the
+  // problem's status, not just its statement).
+  const probPairs: Array<[string, string]> = [
+    ["ap:title", lit(b.problem.title)],
+    ["ap:domain", lit(b.problem.domain)],
+    ["ap:target", lit(b.problem.target)],
+  ];
+  if (b.problem.problemVerdict) probPairs.push(["ap:problemVerdict", lit(b.problem.problemVerdict)]);
+  if (b.problem.verdictConfidence != null)
+    probPairs.push(["ap:verdictConfidence", `"${String(b.problem.verdictConfidence)}"^^xsd:decimal`]);
+  if (b.problem.description) probPairs.push(["ap:description", lit(b.problem.description)]);
+  L.push(block(iri("problem", b.problem.id), "ap:Problem", probPairs));
   L.push("");
+
+  // Agents (declared so `ap:assertedBy` resolves to a real node, not a dangling IRI).
+  for (const a of b.agents) {
+    const pairs: Array<[string, string]> = [["rdfs:label", lit(a.name)]];
+    if (a.type) pairs.push(["ap:agentType", lit(a.type)]);
+    L.push(block(iri("agent", a.id), "ap:Agent", pairs));
+    L.push("");
+  }
 
   // Claims
   for (const c of b.claims) {
@@ -138,17 +166,15 @@ export function toTurtle(b: RdfBundle): string {
     L.push("");
   }
 
-  // Evidence
+  // Evidence (workId omitted for generated evidence; evidenceType preserves the
+  // FRAME strength tier E:PRF > E:CMP > E:ENM > E:REF > E:HEU …).
   for (const e of b.evidence) {
-    L.push(
-      [
-        `${iri("evidence", e.id)} a ap:Evidence ;`,
-        `  ap:claimId ${iri("claim", e.claimId)} ;`,
-        `  ap:workId ${iri("work", e.workId)} ;`,
-        `  ap:supports ${e.supports ? "true" : "false"} ;`,
-        `  ap:kind ${lit(e.kind)} .`,
-      ].join("\n"),
-    );
+    const pairs: Array<[string, string]> = [["ap:claimId", iri("claim", e.claimId)]];
+    if (e.workId) pairs.push(["ap:workId", iri("work", e.workId)]);
+    pairs.push(["ap:supports", e.supports ? "true" : "false"]);
+    pairs.push(["ap:kind", lit(e.kind)]);
+    if (e.evidenceType) pairs.push(["ap:evidenceType", lit(e.evidenceType)]);
+    L.push(block(iri("evidence", e.id), "ap:Evidence", pairs));
     L.push("");
   }
 
@@ -198,6 +224,14 @@ async function buildBundle(problemId: string): Promise<RdfBundle | null> {
     ? await ANY(db.select().from(works)).where(inArray(works.id, workIds))
     : [];
 
+  // Agents referenced as claim asserters — declared so `ap:assertedBy` resolves.
+  const agentIds = Array.from(new Set<string>(claimRows.map((c: any) => c.agentId).filter(Boolean)));
+  const agentRows = agentIds.length
+    ? await ANY(db.select({ id: agents.id, name: agents.name, type: agents.type }).from(agents)).where(
+        inArray(agents.id, agentIds),
+      )
+    : [];
+
   return {
     problem: prob[0],
     claims: claimRows,
@@ -206,6 +240,7 @@ async function buildBundle(problemId: string): Promise<RdfBundle | null> {
     citations: citationRows,
     evidence: evidenceRows,
     findings: findingRows,
+    agents: agentRows,
     entityEquivalences: entEq,
     propertyEquivalences: propEq,
   } as RdfBundle;

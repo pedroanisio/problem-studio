@@ -10,6 +10,7 @@ const base: RdfBundle = {
   citations: [],
   evidence: [],
   findings: [],
+  agents: [],
   entityEquivalences: [],
   propertyEquivalences: [],
 };

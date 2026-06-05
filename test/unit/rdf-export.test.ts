@@ -10,6 +10,7 @@ const base: RdfBundle = {
   citations: [],
   evidence: [],
   findings: [],
+  agents: [],
   entityEquivalences: [],
   propertyEquivalences: [],
 };
@@ -75,5 +76,59 @@ describe("toTurtle", () => {
   it("is deterministic (same bundle → identical output)", () => {
     const b = { ...base, claims: [{ id: "c1", statement: "A.", kind: "empirical", lifecycleStatus: "asserted" }] };
     expect(toTurtle(b)).toBe(toTurtle(b));
+  });
+});
+
+// Group-A regression: referential integrity + lost fields in the RDF mirror.
+// (review of the book-ramsey export — work/null sentinel, dangling agents,
+// dropped evidence tiers, missing problem verdict.)
+describe("toTurtle — group-A defects", () => {
+  it("A1: omits ap:workId for evidence with no source work (no work/null sentinel)", () => {
+    const ttl = toTurtle({
+      ...base,
+      evidence: [{ id: "e1", claimId: "c1", workId: null, supports: true, kind: "computation", evidenceType: "E:CMP" }],
+    });
+    expect(ttl).toContain("<https://frame.local/evidence/e1> a ap:Evidence ;");
+    expect(ttl).not.toContain("work/null");
+    expect(ttl).not.toContain("ap:workId"); // the only evidence has no work
+  });
+
+  it("A1: still emits ap:workId when a source work is present", () => {
+    const ttl = toTurtle({
+      ...base,
+      evidence: [{ id: "e1", claimId: "c1", workId: "w1", supports: true, kind: "citation", evidenceType: "E:REF" }],
+    });
+    expect(ttl).toContain("ap:workId <https://frame.local/work/w1>");
+  });
+
+  it("A2: declares an ap:Agent node with a label for each referenced agent", () => {
+    const ttl = toTurtle({
+      ...base,
+      agents: [{ id: "a1", name: "Claude Opus 4.8", type: "ai_model" }],
+      claims: [{ id: "c1", statement: "A.", kind: "empirical", lifecycleStatus: "assumed", agentId: "a1" }],
+    });
+    expect(ttl).toContain("@prefix rdfs:");
+    expect(ttl).toContain("<https://frame.local/agent/a1> a ap:Agent ;");
+    expect(ttl).toContain('rdfs:label "Claude Opus 4.8"');
+    expect(ttl).toContain('ap:agentType "ai_model"');
+    // and the claim still links to it (no dangling reference)
+    expect(ttl).toContain("ap:assertedBy <https://frame.local/agent/a1>");
+  });
+
+  it("A3: preserves the evidence strength tier (ap:evidenceType)", () => {
+    const ttl = toTurtle({
+      ...base,
+      evidence: [{ id: "e1", claimId: "c1", workId: null, supports: true, kind: "computation", evidenceType: "E:CMP" }],
+    });
+    expect(ttl).toContain('ap:evidenceType "E:CMP"');
+  });
+
+  it("A4: emits the problem verdict and derived confidence on the Problem node", () => {
+    const ttl = toTurtle({
+      ...base,
+      problem: { ...base.problem, problemVerdict: "V:OPN", verdictConfidence: "1.00" },
+    });
+    expect(ttl).toContain('ap:problemVerdict "V:OPN"');
+    expect(ttl).toContain('ap:verdictConfidence "1.00"^^xsd:decimal');
   });
 });
