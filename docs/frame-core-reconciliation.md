@@ -30,7 +30,8 @@ output must be treated as untrusted and validated explicitly.
 
 ## Directive
 
-Per operator decision (2026-06-04): **`drizzle/frame_core` is the source of
+Per operator decision (2026-06-04): **`src/generated/db/schema.ts` (the `frame_core`
+schema) is the source of
 truth**; the previously-discarded frame_core pieces are reinstated; and **the API
 surface must reflect the new tables**. Three follow-up decisions:
 

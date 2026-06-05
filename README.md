@@ -15,9 +15,11 @@ disclaimer:
 This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](./DISCLAIMER.md).
 > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
 
-> This project is fully maintained by the operator. `drizzle/frame_core` is
-> the source of truth for the domain model — see
-> [docs/frame-core-reconciliation.md](./docs/frame-core-reconciliation.md).
+> This project is fully maintained by the operator. `src/generated/db/schema.ts`
+> is the source of truth for the domain model (the `frame_core` schema); its FRAME
+> convergence target is `static/refs/frame-schema.ts`. See
+> [docs/frame-adoption-plan.md](./docs/frame-adoption-plan.md) for the model and
+> [docs/frame-core-reconciliation.md](./docs/frame-core-reconciliation.md) for history.
 
 ## Stack
 
@@ -179,15 +181,16 @@ These persist against the unchanged spec tables (`studios`, `sessions`,
 > (`POST /claims/{id}/{submit,verify,contest,refute,supersede,retract}`). Their
 > state vocabulary (`proposed`/`under_verification`/`verified`/`contested`/
 > `retracted`) and the `claim.verifications` column do not exist under
-> frame_core. **Claim state is the `claim_lifecycle_status` column
-> (`asserted`/`assumed`/`proven`/`refuted`/`superseded`), changed via
-> `PATCH /claims/{id}`, with history in `claim_audit_log`.** See "Known
-> limitations" in [docs/frame-core-reconciliation.md](./docs/frame-core-reconciliation.md).
+> frame_core. **Claim state is now the 2-D pair `(quality_status × lifecycle_phase)`**
+> (FRAME DM-1); the `asserted/assumed/proven/refuted/superseded` lifecycle and the
+> confidence band are **derived views** (`frameLifecycleLabel()`), not stored truth.
+> State changes via `PATCH /claims/{id}`, with history in `claim_audit_log`. See
+> [docs/frame-adoption-plan.md](./docs/frame-adoption-plan.md) for the FRAME model.
 
 ## Working with the source of truth
 
-- `drizzle/frame_core` is the canonical domain model; `src/generated/db/schema.ts`
-  is the hand-owned reconciliation of it.
+- `src/generated/db/schema.ts` is the canonical `frame_core` schema (source of
+  truth); the FRAME data model it converges toward is `static/refs/frame-schema.ts`.
 - Put durable custom code in the extension zones: domain rules in `src/domain`,
   application/orchestration in `src/application` (the CRUD layer lives here), and
   adapters in `src/infrastructure`.

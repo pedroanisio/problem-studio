@@ -93,7 +93,8 @@ claims {
   canonicalHashValue: "a1b2c3d4e5f6...",
   deduplicationConfidence: 1.0,
   deduplicatedAt: <timestamp>,
-  lifecycleStatus: "asserted",
+  qualityStatus: "ASR",     // 2-D claim state (DM-1)
+  lifecyclePhase: "ACT",    // the 5-name `lifecycleStatus` ("asserted") is a derived view
   version: 1,
 }
 

@@ -30,17 +30,21 @@ function mdFiles(dir) {
 const docs = ["README.md", ...mdFiles(path.join(ROOT, "docs"))].filter((f) => existsSync(f));
 const problems = [];
 
-const MIGRATION_RE = /drizzle\/([A-Za-z0-9._-]+\.sql)/g;
+// Any `drizzle/<path>` reference — with OR without a `.sql` extension — must
+// resolve to a real file or directory. (Extensionless refs like `drizzle/frame_core`
+// previously slipped through a `.sql`-only pattern and shipped a dangling link.)
+const DRIZZLE_RE = /drizzle\/([A-Za-z0-9._-]+)/g;
 const LINK_RE = /\]\((\.{1,2}\/[^)\s#]+\.md)(#[^)\s]*)?\)/g;
 
 for (const file of docs) {
   const text = readFileSync(file, "utf8");
   const dir = path.dirname(file);
 
-  for (const m of text.matchAll(MIGRATION_RE)) {
+  for (const m of text.matchAll(DRIZZLE_RE)) {
+    if (text[m.index + m[0].length] === "*") continue; // glob, e.g. drizzle/0000_*.sql
     const rel = `drizzle/${m[1]}`;
     if (!existsSync(path.join(ROOT, rel))) {
-      problems.push(`${file}: references missing migration '${rel}'`);
+      problems.push(`${file}: references missing drizzle path '${rel}'`);
     }
   }
   for (const m of text.matchAll(LINK_RE)) {
