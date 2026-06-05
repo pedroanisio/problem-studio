@@ -2292,6 +2292,60 @@
       "directionId": "D-n100-skew-q199",
       "status": "FR:UNT",
       "label": "n=100: q=199 prime ==3 mod4; pursue skew-Paley/Szekeres-tournament-style or uniform-h(d) search (Families 1/2/3 all inapplicable)"
+    },
+    {
+      "directionId": "D-wesley-2block-paley",
+      "status": "FR:PRM",
+      "label": "wesley 2block paley",
+      "basis": [
+        "proposal:PT-001-wesley-import"
+      ],
+      "proposed": true
+    },
+    {
+      "directionId": "D-small-data-mining",
+      "status": "FR:PRM",
+      "label": "small data mining",
+      "basis": [
+        "proposal:PT-002-import-small-graph-data"
+      ],
+      "proposed": true
+    },
+    {
+      "directionId": "D-composite-q-2block",
+      "status": "FR:VIA",
+      "label": "composite q 2block",
+      "basis": [
+        "proposal:PT-003-composite-q-2block-search"
+      ],
+      "proposed": true
+    },
+    {
+      "directionId": "D-finite-ring-paley",
+      "status": "FR:UNT",
+      "label": "finite ring paley",
+      "basis": [
+        "proposal:PT-004-ring-character-generalization"
+      ],
+      "proposed": true
+    },
+    {
+      "directionId": "D-inductive-lift",
+      "status": "FR:UNT",
+      "label": "inductive lift",
+      "basis": [
+        "proposal:PT-005-four-vertex-lift"
+      ],
+      "proposed": true
+    },
+    {
+      "directionId": "D-kblock-polycirculant",
+      "status": "FR:VIA",
+      "label": "kblock polycirculant",
+      "basis": [
+        "proposal:PT-006-polynomial-block-circulant"
+      ],
+      "proposed": true
     }
   ],
   "attackPlan": {
