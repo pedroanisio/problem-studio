@@ -95,17 +95,34 @@ describe("CRUD PATCH audits a claim lifecycle transition (§6.2)", () => {
       method: "PATCH",
       url: `/claims/${claim.id}`,
       headers: auth(jwt),
-      payload: { lifecycleStatus: "proven", changedByAgentId: "agent-1", changeReason: "evidence confirmed" },
+      payload: { lifecycleStatus: "assumed", changedByAgentId: "agent-1", changeReason: "used as a premise" },
     });
     expect(patched.statusCode, patched.body).toBe(200);
-    expect(patched.json().lifecycleStatus).toBe("proven");
+    expect(patched.json().lifecycleStatus).toBe("assumed");
+    expect(patched.json().qualityStatus).toBe("CNJ");
+    expect(patched.json().confidenceLevel).toBe("low");
 
     const rows = await auditRowsFor(app, jwt, claim.id);
     expect(rows).toHaveLength(1);
     expect(rows[0].previousState).toBe("asserted");
-    expect(rows[0].newState).toBe("proven");
+    expect(rows[0].newState).toBe("assumed");
     expect(rows[0].changedByAgentId).toBe("agent-1");
-    expect(rows[0].reason).toBe("evidence confirmed");
+    expect(rows[0].reason).toBe("used as a premise");
+  });
+
+  it("cannot mark a claim proven without verification-grade evidence", async () => {
+    const { app, jwt } = await ctx();
+    const claim = await newClaim(app, jwt);
+
+    const patched = await app.inject({
+      method: "PATCH",
+      url: `/claims/${claim.id}`,
+      headers: auth(jwt),
+      payload: { lifecycleStatus: "proven", changedByAgentId: "agent-1", changeReason: "unsupported proof claim" },
+    });
+    expect(patched.statusCode, patched.body).toBe(422);
+    expect(patched.json().detail).toContain("VRF requires evidence");
+    expect(await auditRowsFor(app, jwt, claim.id)).toHaveLength(0);
   });
 
   it("transition WITHOUT changedByAgentId is rejected 422 and nothing is written (atomic)", async () => {

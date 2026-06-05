@@ -20,6 +20,8 @@ import {
   claimCorrections,
   claimKind,
   claimLifecycleStatus,
+  claimRelationships,
+  claimRelationshipType,
   claimResolutions,
   claims,
   claimAuditLog,
@@ -30,17 +32,20 @@ import {
   entityEquivalences,
   evidence,
   evidenceKind,
+  evidenceType,
   factRelationships,
   factRelationshipType,
   facts,
   factTruthValue,
   findingOutcome,
   findings,
+  lifecyclePhase,
   ontologyAxioms,
   ontologyAxiomType,
   problems,
   propertyEquivalences,
   provenanceSourceType,
+  qualityStatus,
   reasoningInferences,
   reasoningInferenceType,
   reviewStatus,
@@ -193,20 +198,14 @@ export const ENTITIES: EntityDef[] = [
         provenanceSourceUrl: optText,
         provenanceRetrievedAt: tsOpt,
         lifecycleStatus: enumOf(claimLifecycleStatus).optional(),
+        qualityStatus: enumOf(qualityStatus).optional(),
+        lifecyclePhase: enumOf(lifecyclePhase).optional(),
         claimedAt: tsOpt,
         supersededBy: optText,
         supersededAt: tsOpt,
         supersessionReason: optText,
       },
       (data, ctx) => {
-        // CHECK at_least_one_confidence (DB also enforces it).
-        if (data.confidenceLevel == null && data.confidenceScore == null) {
-          ctx.addIssue({
-            code: "custom",
-            message: "at least one of confidenceLevel or confidenceScore is required",
-            path: ["confidenceLevel"],
-          });
-        }
         // CHECK lifecycle_superseded_requires_replacement.
         if (data.lifecycleStatus === "superseded" && data.supersededBy == null) {
           ctx.addIssue({
@@ -269,6 +268,7 @@ export const ENTITIES: EntityDef[] = [
         supports: z.boolean(),
         relevanceScore: score01.optional(),
         kind: enumOf(evidenceKind),
+        evidenceType: enumOf(evidenceType).optional(),
         extractedText: optText,
         addedByAgentId: reqText,
         addedAt: tsReq,
@@ -374,6 +374,25 @@ export const ENTITIES: EntityDef[] = [
       evidenceConsidered: jsonOpt,
       confidenceLevel: enumOf(confidenceLevel).optional(),
     }),
+  },
+  {
+    name: "ClaimRelationship",
+    resource: "claim-relationships",
+    table: claimRelationships,
+    ...schemas(
+      {
+        problemId: reqText,
+        fromClaimId: reqText,
+        toClaimId: reqText,
+        type: enumOf(claimRelationshipType),
+        rationale: optText,
+      },
+      (data, ctx) => {
+        if (data.fromClaimId === data.toClaimId) {
+          ctx.addIssue({ code: "custom", message: "fromClaimId and toClaimId must differ", path: ["toClaimId"] });
+        }
+      },
+    ),
   },
   {
     name: "FactRelationship",

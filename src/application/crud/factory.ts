@@ -20,13 +20,28 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../generated/db.js";
 import {
+  claimRelationships,
   deduplicationResults,
   entityEquivalences,
+  evidence,
   propertyEquivalences,
 } from "../../generated/db/schema.js";
 import { DomainError } from "../../generated/errors.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { CANONICALIZATION_METHOD, computeDedupKey } from "../../domain/dedup.js";
+import {
+  assertClaimDagAcyclic,
+  assertClaimEvidenceConsistency,
+  claimStateErrors,
+  frameConfidenceLevel,
+  frameLifecycleLabel,
+  normalizeClaimState,
+  type ClaimRelationshipType,
+  type EvidenceType,
+  type FrameLifecycleLabel,
+  type LifecyclePhase,
+  type QualityStatus,
+} from "../../domain/frame-core.js";
 import { findSemanticMatch, type SemanticMatch } from "../../domain/semantic-dedup.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import {
@@ -44,6 +59,8 @@ import { RUNTIME_CONFIG } from "../../generated/config.js";
 import type { EntityDef } from "./entities.js";
 
 const ANY = (x: unknown) => x as any;
+const FRAME_CHECKED = Symbol("frameChecked");
+const DAG_CHECKED = Symbol("dagChecked");
 
 /** Date → ISO 8601; everything else passes through (numeric stays string). */
 function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
@@ -163,6 +180,72 @@ async function semanticDedupCheck(
   );
 }
 
+function applyFrameClaimState(data: Record<string, unknown>, existing?: Record<string, unknown>): void {
+  const lifecycleStatus = (data.lifecycleStatus ?? existing?.lifecycleStatus) as FrameLifecycleLabel | undefined;
+  const qualityStatus = (data.qualityStatus ??
+    (data.lifecycleStatus != null && data.lifecyclePhase == null ? undefined : existing?.qualityStatus)) as QualityStatus | undefined;
+  const lifecyclePhase = (data.lifecyclePhase ??
+    (data.lifecycleStatus != null && data.qualityStatus == null ? undefined : existing?.lifecyclePhase)) as LifecyclePhase | undefined;
+  const state = normalizeClaimState({ qualityStatus, lifecyclePhase, lifecycleStatus });
+  const stateErrors = claimStateErrors(state);
+  if (stateErrors.length) throw new DomainError("validation_failed", stateErrors.join("; "));
+
+  const derivedLifecycle = frameLifecycleLabel(state);
+  const derivedConfidence = frameConfidenceLevel(state.qualityStatus);
+  if (data.lifecycleStatus != null && data.lifecycleStatus !== derivedLifecycle) {
+    throw new DomainError(
+      "validation_failed",
+      `lifecycleStatus '${String(data.lifecycleStatus)}' is inconsistent with ${state.qualityStatus}/${state.lifecyclePhase}`,
+    );
+  }
+  if (data.qualityStatus != null && data.confidenceLevel != null && data.confidenceLevel !== derivedConfidence) {
+    throw new DomainError(
+      "validation_failed",
+      `confidenceLevel '${String(data.confidenceLevel)}' is inconsistent with qualityStatus '${state.qualityStatus}'`,
+    );
+  }
+
+  data.qualityStatus = state.qualityStatus;
+  data.lifecyclePhase = state.lifecyclePhase;
+  data.lifecycleStatus = derivedLifecycle;
+  data.confidenceLevel = derivedConfidence;
+}
+
+async function enforceClaimEvidenceLaw(
+  claimId: string,
+  qualityStatus: QualityStatus,
+  tx: any = db,
+): Promise<void> {
+  const rows = await ANY(tx.select({ evidenceType: evidence.evidenceType }).from(evidence)).where(eq(evidence.claimId, claimId));
+  const errors = assertClaimEvidenceConsistency(
+    { qualityStatus },
+    (rows as Array<{ evidenceType: EvidenceType }>).map((r) => ({ evidenceType: r.evidenceType })),
+  );
+  if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
+}
+
+async function enforceClaimRelationshipDag(
+  data: Record<string, unknown>,
+  id: string,
+  tx: any = db,
+): Promise<void> {
+  const rows = await ANY(tx.select().from(claimRelationships)).where(eq(claimRelationships.problemId, data.problemId as string));
+  const rels = (rows as Array<Record<string, unknown>>)
+    .filter((row) => row.id !== id)
+    .map((row) => ({
+      fromClaimId: String(row.fromClaimId),
+      toClaimId: String(row.toClaimId),
+      type: row.type as ClaimRelationshipType,
+    }));
+  rels.push({
+    fromClaimId: String(data.fromClaimId),
+    toClaimId: String(data.toClaimId),
+    type: data.type as ClaimRelationshipType,
+  });
+  const errors = assertClaimDagAcyclic(rels);
+  if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
+}
+
 /**
  * FRAME Phase 0 dedup gate for create. Computes the canonical form + hash of the
  * entity's text field and looks for an existing row with the same hash in the
@@ -235,6 +318,35 @@ async function applyUpdate(
   const table = ANY(entity.table);
   const idCol = table.id;
   const audit = entity.lifecycleAudit;
+  if (
+    entity.name === "Claim" &&
+    !(FRAME_CHECKED in patch) &&
+    (patch.qualityStatus !== undefined || patch.lifecyclePhase !== undefined || patch.lifecycleStatus !== undefined)
+  ) {
+    return db.transaction(async (tx) => {
+      const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
+      if (!existing.length) throw new DomainError("not_found", `${entity.name} not found`);
+      applyFrameClaimState(patch, existing[0] as Record<string, unknown>);
+      await enforceClaimEvidenceLaw(id, patch.qualityStatus as QualityStatus, tx);
+      (patch as any)[FRAME_CHECKED] = true;
+      return applyUpdate(entity, id, patch, control);
+    });
+  }
+  if (
+    entity.name === "ClaimRelationship" &&
+    !(DAG_CHECKED in patch) &&
+    (patch.fromClaimId !== undefined || patch.toClaimId !== undefined || patch.type !== undefined)
+  ) {
+    return db.transaction(async (tx) => {
+      const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
+      if (!existing.length) throw new DomainError("not_found", `${entity.name} not found`);
+      const next = { ...(existing[0] as Record<string, unknown>), ...patch };
+      await enforceClaimRelationshipDag(next, id, tx);
+      (patch as any)[DAG_CHECKED] = true;
+      const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
+      return updated[0];
+    });
+  }
 
   // No audit configured, or the PATCH does not touch the state field → plain update.
   if (!audit || patch[audit.stateField] === undefined) {
@@ -333,6 +445,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const now = new Date();
       const id = randomUUID();
       const data = parsed.data as Record<string, unknown>;
+      if (entity.name === "Claim") applyFrameClaimState(data);
+      if (entity.name === "ClaimRelationship") await enforceClaimRelationshipDag(data, id);
+      if (entity.name === "Claim" && ["VRF", "RFT", "DRV"].includes(String(data.qualityStatus))) {
+        await enforceClaimEvidenceLaw(id, data.qualityStatus as QualityStatus);
+      }
 
       // FRAME Phase 0: reject an exact canonical-hash duplicate within scope
       // before the row is written; stamp the dedup columns onto the row on a miss.

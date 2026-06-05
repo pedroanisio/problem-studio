@@ -64,6 +64,21 @@ export const confidenceLevel = pgEnum("confidence_level", [
   "high",
   "verified",
 ]);
+export const qualityStatus = pgEnum("quality_status", ["VRF", "RCL", "ASR", "DRV", "CNJ", "UNK", "OPN", "RFT"]);
+export const lifecyclePhase = pgEnum("lifecycle_phase", ["ACT", "CTD", "SUP", "VAC"]);
+export const evidenceType = pgEnum("evidence_type", [
+  "E:PRF",
+  "E:CMP",
+  "E:ENM",
+  "E:REF",
+  "E:DRV",
+  "E:WIT",
+  "E:RCL",
+  "E:HEU",
+  "E:AUT",
+  "E:CTR",
+  "E:NIL",
+]);
 export const provenanceSourceType = pgEnum("provenance_source_type", [
   "primary_text",
   "secondary_literature",
@@ -105,6 +120,14 @@ export const factRelationshipType = pgEnum("fact_relationship_type", [
   "contradicts",
   "implies",
   "depends_on",
+  "specializes",
+  "refines",
+]);
+export const claimRelationshipType = pgEnum("claim_relationship_type", [
+  "implies",
+  "depends_on",
+  "supports",
+  "contradicts",
   "specializes",
   "refines",
 ]);
@@ -278,6 +301,8 @@ export const claims = pgTable(
     formalExpression: text("formal_expression"),
     domainContext: text("domain_context").notNull(),
     kind: claimKind("kind").notNull(),
+    qualityStatus: qualityStatus("quality_status").notNull().default("ASR"),
+    lifecyclePhase: lifecyclePhase("lifecycle_phase").notNull().default("ACT"),
     // Dual confidence (reinstated from frame_core).
     confidenceLevel: confidenceLevel("confidence_level"),
     confidenceScore: numeric("confidence_score", { precision: 3, scale: 2 }),
@@ -314,6 +339,7 @@ export const claims = pgTable(
   (t) => ({
     byProblem: index("claims_problem_id_idx").on(t.problemId),
     byAgent: index("claims_agent_id_idx").on(t.agentId),
+    byQualityState: index("claims_quality_state_idx").on(t.problemId, t.qualityStatus, t.lifecyclePhase),
     byLifecycle: index("claims_lifecycle_status_idx").on(t.lifecycleStatus),
     byKind: index("claims_kind_idx").on(t.kind),
     bySuperseded: index("claims_superseded_by_idx").on(t.supersededBy),
@@ -336,6 +362,12 @@ export const claims = pgTable(
     confidenceScoreRange: check(
       "claims_confidence_score_range",
       sql`${t.confidenceScore} IS NULL OR (${t.confidenceScore} >= 0 AND ${t.confidenceScore} <= 1)`,
+    ),
+    legalClaimState: check(
+      "claims_legal_frame_state",
+      sql`(${t.qualityStatus} <> 'UNK' OR ${t.lifecyclePhase} = 'ACT')
+        AND (${t.qualityStatus} <> 'OPN' OR ${t.lifecyclePhase} IN ('ACT', 'SUP'))
+        AND (${t.qualityStatus} <> 'RFT' OR ${t.lifecyclePhase} = 'SUP')`,
     ),
   }),
 );
@@ -435,6 +467,7 @@ export const evidence = pgTable(
     supports: boolean("supports").notNull(),
     relevanceScore: numeric("relevance_score", { precision: 3, scale: 2 }),
     kind: evidenceKind("kind").notNull(),
+    evidenceType: evidenceType("evidence_type").notNull().default("E:HEU"),
     extractedText: text("extracted_text"),
     addedByAgentId: text("added_by_agent_id")
       .notNull()
@@ -455,6 +488,34 @@ export const evidence = pgTable(
       "evidence_anchor_present",
       sql`${t.quotationId} IS NOT NULL OR ${t.locator} IS NOT NULL OR ${t.extractedText} IS NOT NULL`,
     ),
+  }),
+);
+
+export const claimRelationships = pgTable(
+  "claim_relationships",
+  {
+    id: text("id").primaryKey(),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    fromClaimId: text("from_claim_id")
+      .notNull()
+      .references(() => claims.id, { onDelete: "cascade" }),
+    toClaimId: text("to_claim_id")
+      .notNull()
+      .references(() => claims.id, { onDelete: "cascade" }),
+    type: claimRelationshipType("type").notNull(),
+    rationale: text("rationale"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byProblem: index("claim_relationships_problem_idx").on(t.problemId),
+    byFrom: index("claim_relationships_from_idx").on(t.fromClaimId),
+    byTo: index("claim_relationships_to_idx").on(t.toClaimId),
+    uniqRelationship: uniqueIndex("claim_relationships_uniq").on(t.problemId, t.fromClaimId, t.toClaimId, t.type),
+    noSelfRelationship: check("claim_relationships_no_self_ref", sql`${t.fromClaimId} <> ${t.toClaimId}`),
   }),
 );
 

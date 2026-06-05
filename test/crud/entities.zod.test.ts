@@ -11,8 +11,8 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 20 frame_core/FRAME entities with create + update schemas", () => {
-    expect(ENTITIES).toHaveLength(20);
+  it("registers all 21 frame_core/FRAME entities with create + update schemas", () => {
+    expect(ENTITIES).toHaveLength(21);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
       expect(e.update, e.name).toBeDefined();
@@ -82,9 +82,10 @@ describe("Claim schema — confidence + supersession invariants", () => {
   it("accepts with confidenceLevel only", () => {
     expect(create.safeParse(baseValid).success).toBe(true);
   });
-  it("rejects when neither confidenceLevel nor confidenceScore present", () => {
+  it("derives confidenceLevel from FRAME quality when neither legacy confidence field is present", () => {
     const { confidenceLevel: _drop, ...rest } = baseValid;
-    expect(create.safeParse(rest).success).toBe(false);
+    const r = create.safeParse(rest);
+    expect(r.success).toBe(true);
   });
   it("accepts with confidenceScore only (coerced to numeric string)", () => {
     const { confidenceLevel: _drop, ...rest } = baseValid;
@@ -99,6 +100,10 @@ describe("Claim schema — confidence + supersession invariants", () => {
   it("rejects the spec's old lifecycle value 'proposed' (frame_core vocabulary)", () => {
     const r = create.safeParse({ ...baseValid, lifecycleStatus: "proposed" });
     expect(r.success).toBe(false);
+  });
+  it("accepts the FRAME 2D claim state fields", () => {
+    const r = create.safeParse({ ...baseValid, qualityStatus: "CNJ", lifecyclePhase: "ACT", confidenceLevel: "low" });
+    expect(r.success).toBe(true);
   });
 });
 
@@ -117,7 +122,21 @@ describe("Evidence schema — anchor requirement", () => {
     expect(create.safeParse(base).success).toBe(false);
   });
   it("accepts with a locator", () => {
-    expect(create.safeParse({ ...base, locator: "p.42" }).success).toBe(true);
+    expect(create.safeParse({ ...base, locator: "p.42", evidenceType: "E:REF" }).success).toBe(true);
+  });
+});
+
+describe("ClaimRelationship schema — DAG edge shape", () => {
+  const { create } = entity("ClaimRelationship");
+  it("rejects a self edge", () => {
+    expect(
+      create.safeParse({ problemId: "p1", fromClaimId: "c1", toClaimId: "c1", type: "implies" }).success,
+    ).toBe(false);
+  });
+  it("accepts a directed claim relationship", () => {
+    expect(
+      create.safeParse({ problemId: "p1", fromClaimId: "c1", toClaimId: "c2", type: "depends_on" }).success,
+    ).toBe(true);
   });
 });
 
