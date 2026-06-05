@@ -8,7 +8,7 @@ disclaimer:
   date: "2026-06-04"
 ---
 
-# Problem Studio — new_model Reconciliation (v2.0.0)
+# Problem Studio — frame_core Reconciliation (v2.0.0)
 
 > **Disclaimer**
 >
@@ -21,13 +21,13 @@ output must be treated as untrusted and validated explicitly.
 
 ## Directive
 
-Per operator decision (2026-06-04): **`drizzle/new_model.sql` is the source of
-truth**; the previously-discarded new_model pieces are reinstated; and **the API
+Per operator decision (2026-06-04): **`drizzle/frame_core` is the source of
+truth**; the previously-discarded frame_core pieces are reinstated; and **the API
 surface must reflect the new tables**. Three follow-up decisions:
 
 | Fork | Decision |
 |------|----------|
-| Idempotency / tenancy (absent from new_model) | **Keep as infrastructure** — `idempotency_keys` + tenant scoping preserved; middleware unbroken. |
+| Idempotency / tenancy (absent from frame_core) | **Keep as infrastructure** — `idempotency_keys` + tenant scoping preserved; middleware unbroken. |
 | Spec workflow tables (studios/sessions/problem_fragments/questions) | **Keep alongside** — union of both domains. |
 | API scope | **Full CRUD for all tables.** |
 
@@ -38,13 +38,13 @@ module and its migration were removed).
 
 ### 1. Canonical schema — `src/generated/db/schema.ts` (now hand-reconciled SoT)
 
-- **Reshaped to new_model** (reinstated columns/enums): `problems` (+`description`),
+- **Reshaped to frame_core** (reinstated columns/enums): `problems` (+`description`),
   `claims` (agentId, dual confidence, structured provenance, `claim_lifecycle_status`
   5-state, supersession + CHECKs), `facts` (claimId, `fact_truth_value`, authority).
-- **Added new_model tables (12):** `agents`, `works`, `quotations`, `evidence`,
+- **Added frame_core tables (12):** `agents`, `works`, `quotations`, `evidence`,
   `citations`, `verifications`, `findings`, `claim_resolutions`,
   `fact_relationships`, `disputes`, `claim_corrections`, `claim_audit_log`.
-- **Reinstated enums (14 pgEnums)** with new_model's exact labels (hyphens
+- **Reinstated enums (14 pgEnums)** with frame_core's exact labels (hyphens
   preserved), incl. `claim_kind` (8), `claim_lifecycle_status` (5),
   `confidence_level` (speculative/low/moderate/high/verified),
   `provenance_source_type`, `work_kind`, `citation_kind`, `evidence_kind`, etc.
@@ -57,7 +57,7 @@ module and its migration were removed).
   their app-level integrity to avoid breaking live endpoints. Naming: camelCase
   Drizzle property → snake_case DB column (wire/Zod stay camelCase).
 
-### 2. API surface — full CRUD for every new_model entity
+### 2. API surface — full CRUD for every frame_core entity
 
 New layer in the `src/application` extension zone:
 
@@ -115,16 +115,16 @@ Wire into `src/generated/piiRegistry.ts` before agents are persisted in producti
    `VerifyClaim`, `ContestClaim`, `RefuteClaim`, `SupersedeClaim`, `RetractClaim`)
    were deleted: their state vocabulary (`proposed`/`under_verification`/`verified`/
    `contested`/`retracted`) and the `claim.verifications` column do not exist under
-   new_model, so they were both compile- and runtime-broken. **Claim state is now
+   frame_core, so they were both compile- and runtime-broken. **Claim state is now
    the `claim_lifecycle_status` column (`asserted`/`assumed`/`proven`/`refuted`/
    `superseded`), changed via `PATCH /claims/:id` (CRUD), with history recorded in
    `claim_audit_log`.** Also removed (superseded by CRUD): the legacy
    `CreateProblem`/`ProposeClaim`/`CreateFact` create and `GetProblem`/`GetClaim`/
-   `GetFact` read handlers. A new_model-native *guarded* transition endpoint (e.g.
+   `GetFact` read handlers. A frame_core-native *guarded* transition endpoint (e.g.
    `POST /claims/:id/transition` enforcing the 5-state machine + writing the audit
    log) is available as follow-up if transition guards are wanted back.
 2. **Tests — RESOLVED.** The stale lifecycle/transition route+unit tests were
-   deleted, and the integration tests rewritten to new_model shapes. The full
+   deleted, and the integration tests rewritten to frame_core shapes. The full
    suite is green (`npx vitest run` → 264 passing), `tsc` is clean, and the
    coverage gate passes.
 3. **`types.ts` still describes the old Problem/Claim/Fact shapes** — now consumed

@@ -1,6 +1,6 @@
 // src/application extension zone — types for the paper read/write paths.
 //
-// A `NewModelBundle` is the set of new_model rows for ONE problem, in the
+// A `NewModelBundle` is the set of frame_core rows for ONE problem, in the
 // camelCase wire shape the CRUD layer returns. It is the pivot between the
 // product's storage model and the academic-paper document model
 // (static/refs/academic-paper.ts). Fields are intentionally permissive (optional
@@ -107,6 +107,6 @@ export interface NewModelBundle {
  *  the source document). Surfaced so callers can attribute/rewrite it. */
 export const INGEST_AGENT_ID = "agent-ingest";
 
-/** Confidence assigned to an ingested claim whose source omits one — new_model
+/** Confidence assigned to an ingested claim whose source omits one — frame_core
  *  requires at least one confidence signal, the academic model does not. */
 export const INGEST_DEFAULT_CONFIDENCE = "speculative";

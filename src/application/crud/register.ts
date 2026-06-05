@@ -1,5 +1,5 @@
 // HUMAN-OWNED (src/application extension zone).
-// Wires the uniform new_model CRUD surface into the app:
+// Wires the uniform frame_core CRUD surface into the app:
 //   1. Registers POST/GET(list)/GET(:id)/PATCH/DELETE for every entity.
 //   2. Registers RBAC policies for each generated operation (writers require
 //      researcher|admin; readers also admit viewer) — without this, authorize()
@@ -132,8 +132,8 @@ function injectOpenApi(entity: EntityDef): void {
   paths[base] = {
     post: {
       operationId: `Create${entity.name}`,
-      summary: `Create ${entity.name} (new_model CRUD)`,
-      tags: ["new_model"],
+      summary: `Create ${entity.name} (frame_core CRUD)`,
+      tags: ["frame_core"],
       requestBody: { required: true, content: { "application/json": { schema: createRef } } },
       responses: {
         "201": { description: "Created", content: { "application/json": { schema: readRef } } },
@@ -142,8 +142,8 @@ function injectOpenApi(entity: EntityDef): void {
     },
     get: {
       operationId: `List${entity.name}`,
-      summary: `List ${entity.name} (new_model CRUD)`,
-      tags: ["new_model"],
+      summary: `List ${entity.name} (frame_core CRUD)`,
+      tags: ["frame_core"],
       parameters: [
         { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 200 } },
         { name: "offset", in: "query", schema: { type: "integer", minimum: 0 } },
@@ -171,8 +171,8 @@ function injectOpenApi(entity: EntityDef): void {
   paths[`${base}/{id}`] = {
     get: {
       operationId: `Get${entity.name}`,
-      summary: `Get ${entity.name} (new_model CRUD)`,
-      tags: ["new_model"],
+      summary: `Get ${entity.name} (frame_core CRUD)`,
+      tags: ["frame_core"],
       parameters: idParam,
       responses: {
         "200": { description: "Success", content: { "application/json": { schema: readRef } } },
@@ -181,8 +181,8 @@ function injectOpenApi(entity: EntityDef): void {
     },
     patch: {
       operationId: `Update${entity.name}`,
-      summary: `Update ${entity.name} (new_model CRUD)`,
-      tags: ["new_model"],
+      summary: `Update ${entity.name} (frame_core CRUD)`,
+      tags: ["frame_core"],
       parameters: idParam,
       requestBody: { required: true, content: { "application/json": { schema: updateRef } } },
       responses: {
@@ -197,8 +197,8 @@ function injectOpenApi(entity: EntityDef): void {
     },
     delete: {
       operationId: `Delete${entity.name}`,
-      summary: `Delete ${entity.name} (new_model CRUD)`,
-      tags: ["new_model"],
+      summary: `Delete ${entity.name} (frame_core CRUD)`,
+      tags: ["frame_core"],
       parameters: idParam,
       responses: {
         "204": { description: "Deleted" },
@@ -209,7 +209,7 @@ function injectOpenApi(entity: EntityDef): void {
 }
 
 // OpenAPI paths + component schemas for the removed claim-lifecycle transition
-// commands. They are no longer routed (see router.ts / the new_model
+// commands. They are no longer routed (see router.ts / the frame_core
 // reconciliation), so leaving them in the served document would advertise
 // phantom endpoints — surface without substance. Pruned at registration time.
 const REMOVED_PATHS = [
@@ -243,7 +243,7 @@ function pruneRemovedOperations(): void {
   if (schemas) for (const s of REMOVED_SCHEMAS) delete schemas[s];
 }
 
-/** Register full CRUD for every new_model entity. Idempotent per app instance. */
+/** Register full CRUD for every frame_core entity. Idempotent per app instance. */
 export function registerCrudRoutes(app: FastifyInstance<any, any, any, any, any>): void {
   for (const entity of ENTITIES) {
     const h = makeCrudHandlers(entity);

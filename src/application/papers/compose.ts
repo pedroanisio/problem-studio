@@ -1,6 +1,6 @@
 // src/application extension zone — WRITE PATH ("Writing Papers").
 //
-// Deterministically projects a problem's new_model rows (a NewModelBundle) into
+// Deterministically projects a problem's frame_core rows (a NewModelBundle) into
 // an academic-paper document (static/refs/academic-paper.ts shape). No LLM, no
 // I/O: pure data reshaping. The output is intended to pass
 // RefinedAcademicPaperSchema, so this module also enforces referential
@@ -9,11 +9,11 @@
 // projection's own output is verified, not trusted).
 //
 // LOSSY BOUNDARIES (documented, not hidden):
-//   • new_model has no sections/authors/concepts/equations/etc.; claims and
+//   • frame_core has no sections/authors/concepts/equations/etc.; claims and
 //     findings are attached to a single synthetic `section-body`.
-//   • paper.epistemicMethod/format/language/year have no new_model source and
+//   • paper.epistemicMethod/format/language/year have no frame_core source and
 //     are defaulted (theoretical / monograph / en / opts.defaultYear).
-//   • evidence.kind values unique to new_model (experiment, expert-opinion) map
+//   • evidence.kind values unique to frame_core (experiment, expert-opinion) map
 //     to the nearest academic kind (data).
 
 import { toAcademicId } from "./ids.js";
@@ -80,7 +80,7 @@ export function composeAcademicPaper(
     language: opts.language ?? "en",
     // `descriptive` is the only structurally-neutral method: theoretical demands
     // an Equation, empirical demands a hypothesis + data evidence, etc. — none of
-    // which new_model guarantees. We don't claim a method we can't substantiate.
+    // which frame_core guarantees. We don't claim a method we can't substantiate.
     epistemicMethod: "descriptive",
     format: "monograph",
     year: opts.defaultYear ?? new Date().getFullYear(),
@@ -91,7 +91,7 @@ export function composeAcademicPaper(
     { id: SECTION_ID, paper: paperId, label: "Body", title: bundle.problem.title, order: 0, role: "body" },
   ];
 
-  // The academic schema requires ≥1 author, each with ≥1 affiliation. new_model
+  // The academic schema requires ≥1 author, each with ≥1 affiliation. frame_core
   // carries no authorship, so we emit one explicitly-synthetic author/affiliation
   // and say so. Callers that have real agent data should overwrite these.
   const AFFIL_ID = "affil-composed";
@@ -108,7 +108,7 @@ export function composeAcademicPaper(
       affiliations: [AFFIL_ID],
     },
   ];
-  dropped.push("paper: synthesized placeholder author/affiliation (new_model has no authorship)");
+  dropped.push("paper: synthesized placeholder author/affiliation (frame_core has no authorship)");
 
   const claims = (bundle.claims ?? []).map((c) => {
     const id = claimId.get(c.id)!;

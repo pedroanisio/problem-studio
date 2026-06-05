@@ -24,7 +24,7 @@ import { createRequire as __createRequire } from "node:module";
 import { rateLimit } from "./middleware/rateLimit.js";
 import { log, instrumentRequests, mountMetricsEndpoint } from "./middleware/observability.js";
 import { pool } from "./db.js";
-// new_model reconciliation: uniform CRUD surface for the new_model.sql domain
+// frame_core reconciliation: uniform CRUD surface for the frame_core domain
 // (real Drizzle persistence). Lives in the human-owned src/application zone.
 import { registerCrudRoutes } from "../application/crud/register.js";
 import { registerDedupReviewRoutes } from "../application/dedup-review.js";
@@ -123,7 +123,7 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   });
 
   registerRoutes(app);
-  // Full CRUD for every new_model entity (agents, works, quotations, evidence,
+  // Full CRUD for every frame_core entity (agents, works, quotations, evidence,
   // citations, verifications, findings, claim-resolutions, fact-relationships,
   // disputes, claim-corrections, claim-audit-log) plus the reshaped
   // problems/claims/facts. Registered after registerRoutes so the CRUD layer

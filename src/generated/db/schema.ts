@@ -1,6 +1,6 @@
-// Drizzle schema — drizzle/new_model.sql is the SOURCE OF TRUTH for the domain
+// Drizzle schema — drizzle/frame_core is the SOURCE OF TRUTH for the domain
 // (drizzle.config points here). This file reconciles three inputs:
-//   1. new_model.sql  → problems/claims/facts (RESHAPED) + agents, works,
+//   1. frame_core  → problems/claims/facts (RESHAPED) + agents, works,
 //      quotations, evidence, citations, verifications, findings,
 //      claim_resolutions, fact_relationships, disputes, claim_corrections,
 //      claim_audit_log  (all DB-level integrity: FK + CHECK + pgEnum).
@@ -13,7 +13,7 @@
 // All LLM output must be treated as untrusted and validated explicitly.
 // ─────────────────────────────────────────────────────────────────────────
 //
-// NAMING: new_model (canonical) tables use camelCase Drizzle property → snake_case
+// NAMING: frame_core (canonical) tables use camelCase Drizzle property → snake_case
 // DB column (PG idiom; wire/Zod stay camelCase). Kept-spec tables retain their
 // original camelCase DB columns to avoid a breaking rename of live endpoints.
 
@@ -35,8 +35,8 @@ import {
 } from "drizzle-orm/pg-core";
 
 // ═══════════════════════════════════════════════════════════════════════════
-// ENUMS — new_model.sql vocabularies (reinstated). Labels are verbatim from
-// new_model.sql (hyphens preserved) so the DB matches the source of truth.
+// ENUMS — frame_core vocabularies (reinstated). Labels are verbatim from
+// frame_core (hyphens preserved) so the DB matches the source of truth.
 // ═══════════════════════════════════════════════════════════════════════════
 export const agentType = pgEnum("agent_type", ["human", "ai_model"]);
 export const agentStatus = pgEnum("agent_status", ["active", "inactive", "retired", "suspended"]);
@@ -202,22 +202,22 @@ export const reasoningInferenceType = pgEnum("reasoning_inference_type", [
 ]);
 
 // ═══════════════════════════════════════════════════════════════════════════
-// CORE DOMAIN — new_model.sql (canonical). RESHAPED from the spec.
+// CORE DOMAIN — frame_core (canonical). RESHAPED from the spec.
 // ═══════════════════════════════════════════════════════════════════════════
 
-/** new_model PART 2 — the problem/domain being researched. */
+/** frame_core PART 2 — the problem/domain being researched. */
 export const problems = pgTable("problems", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),
   domain: text("domain").notNull(),
   target: text("target").notNull(),
-  description: text("description"), // reinstated from new_model
+  description: text("description"), // reinstated from frame_core
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
   version: integer("version").notNull().default(1),
 });
 
-/** new_model PART 2 — human and AI asserters. PII-bearing (see docs). */
+/** frame_core PART 2 — human and AI asserters. PII-bearing (see docs). */
 export const agents = pgTable(
   "agents",
   {
@@ -263,7 +263,7 @@ export const agents = pgTable(
   }),
 );
 
-/** new_model PART 3 — unverified assertions (RESHAPED, reinstated columns). */
+/** frame_core PART 3 — unverified assertions (RESHAPED, reinstated columns). */
 export const claims = pgTable(
   "claims",
   {
@@ -278,7 +278,7 @@ export const claims = pgTable(
     formalExpression: text("formal_expression"),
     domainContext: text("domain_context").notNull(),
     kind: claimKind("kind").notNull(),
-    // Dual confidence (reinstated from new_model).
+    // Dual confidence (reinstated from frame_core).
     confidenceLevel: confidenceLevel("confidence_level"),
     confidenceScore: numeric("confidence_score", { precision: 3, scale: 2 }),
     confidenceRationale: text("confidence_rationale"),
@@ -287,7 +287,7 @@ export const claims = pgTable(
     provenanceSourceLabel: text("provenance_source_label"),
     provenanceSourceUrl: text("provenance_source_url"),
     provenanceRetrievedAt: timestamp("provenance_retrieved_at", { withTimezone: true }),
-    // Lifecycle (reinstated new_model 5-state vocabulary).
+    // Lifecycle (reinstated frame_core 5-state vocabulary).
     lifecycleStatus: claimLifecycleStatus("lifecycle_status").notNull().default("asserted"),
     claimedAt: timestamp("claimed_at", { withTimezone: true }).notNull().defaultNow(),
     supersededBy: text("superseded_by").references((): AnyPgColumn => claims.id),
@@ -323,7 +323,7 @@ export const claims = pgTable(
     uniqCanonical: uniqueIndex("claims_problem_canonical_hash_uniq")
       .on(t.problemId, t.canonicalHashValue)
       .where(sql`${t.canonicalHashValue} IS NOT NULL`),
-    // new_model constraints (reinstated).
+    // frame_core constraints (reinstated).
     supersededRequiresReplacement: check(
       "lifecycle_superseded_requires_replacement",
       sql`${t.lifecycleStatus} <> 'superseded' OR ${t.supersededBy} IS NOT NULL`,
@@ -340,7 +340,7 @@ export const claims = pgTable(
   }),
 );
 
-/** new_model PART 4 — canonical bibliographic records. */
+/** frame_core PART 4 — canonical bibliographic records. */
 export const works = pgTable(
   "works",
   {
@@ -382,7 +382,7 @@ export const works = pgTable(
   }),
 );
 
-/** new_model PART 5 — passages from works. */
+/** frame_core PART 5 — passages from works. */
 export const quotations = pgTable(
   "quotations",
   {
@@ -416,7 +416,7 @@ export const quotations = pgTable(
   }),
 );
 
-/** new_model PART 6 — works (optionally quotations) supporting/refuting a claim. */
+/** frame_core PART 6 — works (optionally quotations) supporting/refuting a claim. */
 export const evidence = pgTable(
   "evidence",
   {
@@ -458,7 +458,7 @@ export const evidence = pgTable(
   }),
 );
 
-/** new_model PART 7 — CiTO-aligned typed claim→work relationship. */
+/** frame_core PART 7 — CiTO-aligned typed claim→work relationship. */
 export const citations = pgTable(
   "citations",
   {
@@ -488,7 +488,7 @@ export const citations = pgTable(
   }),
 );
 
-/** new_model PART 8 — verifications (canonical new_model shape: result-based). */
+/** frame_core PART 8 — verifications (canonical frame_core shape: result-based). */
 export const verifications = pgTable(
   "verifications",
   {
@@ -514,7 +514,7 @@ export const verifications = pgTable(
   }),
 );
 
-/** new_model PART 9 — empirical test results. */
+/** frame_core PART 9 — empirical test results. */
 export const findings = pgTable(
   "findings",
   {
@@ -540,7 +540,7 @@ export const findings = pgTable(
   }),
 );
 
-/** new_model PART 10 — verified truths (RESHAPED, reinstated columns). */
+/** frame_core PART 10 — verified truths (RESHAPED, reinstated columns). */
 export const facts = pgTable(
   "facts",
   {
@@ -579,7 +579,7 @@ export const facts = pgTable(
   }),
 );
 
-/** new_model PART 11 — how claims were resolved. */
+/** frame_core PART 11 — how claims were resolved. */
 export const claimResolutions = pgTable(
   "claim_resolutions",
   {
@@ -605,7 +605,7 @@ export const claimResolutions = pgTable(
   }),
 );
 
-/** new_model PART 12 — typed edges between facts. */
+/** frame_core PART 12 — typed edges between facts. */
 export const factRelationships = pgTable(
   "fact_relationships",
   {
@@ -633,7 +633,7 @@ export const factRelationships = pgTable(
   }),
 );
 
-/** new_model PART 13 — competing claims. */
+/** frame_core PART 13 — competing claims. */
 export const disputes = pgTable(
   "disputes",
   {
@@ -664,7 +664,7 @@ export const disputes = pgTable(
   }),
 );
 
-/** new_model PART 14 — errata / retractions. */
+/** frame_core PART 14 — errata / retractions. */
 export const claimCorrections = pgTable(
   "claim_corrections",
   {
@@ -691,7 +691,7 @@ export const claimCorrections = pgTable(
   }),
 );
 
-/** new_model PART 15 — append-only state-transition history. */
+/** frame_core PART 15 — append-only state-transition history. */
 export const claimAuditLog = pgTable(
   "claim_audit_log",
   {
@@ -1033,7 +1033,7 @@ export const questions = pgTable(
 
 // ═══════════════════════════════════════════════════════════════════════════
 // INFRASTRUCTURE — preserved verbatim for the idempotency middleware.
-// new_model omits it; the operator chose "keep as infrastructure".
+// frame_core omits it; the operator chose "keep as infrastructure".
 // ═══════════════════════════════════════════════════════════════════════════
 export const idempotencyKeys = pgTable(
   "idempotency_keys",

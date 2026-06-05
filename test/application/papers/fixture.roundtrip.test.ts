@@ -1,5 +1,5 @@
 // READ PATH on real data + round-trip. Ingest the relativity academic-paper
-// instance into new_model rows, assert the lossy boundaries are reported (not
+// instance into frame_core rows, assert the lossy boundaries are reported (not
 // silent), then compose the result back and confirm it re-validates.
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -27,7 +27,7 @@ describe("ingestAcademicPaper (read path) — relativity fixture", () => {
     expect(aether.supersededBy).toBe("claim-postulate-light");
   });
 
-  it("synthesizes new_model-required fields and reports it", () => {
+  it("synthesizes frame_core-required fields and reports it", () => {
     const c = bundle.claims!.find((c) => c.id === "claim-postulate-general")!; // fixture omits confidence
     expect(c.agentId).toBe("agent-ingest");
     expect(c.domainContext).toBe("special relativity");
@@ -35,7 +35,7 @@ describe("ingestAcademicPaper (read path) — relativity fixture", () => {
     expect(skipped.some((s) => s.includes("claim-postulate-general") && s.includes("confidence"))).toBe(true);
   });
 
-  it("skips rows new_model cannot represent (work-less evidence, claim-less citations)", () => {
+  it("skips rows frame_core cannot represent (work-less evidence, claim-less citations)", () => {
     // fixture has 8 evidence; 3 are work-less → 5 survive
     expect(bundle.evidence!.length).toBe(5);
     expect(skipped.some((s) => s.includes("evidence-lorentz-derivation") && s.includes("no work"))).toBe(true);

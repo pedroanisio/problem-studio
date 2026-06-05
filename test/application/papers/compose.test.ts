@@ -1,4 +1,4 @@
-// WRITE PATH: compose a new_model bundle into an academic-paper document and
+// WRITE PATH: compose a frame_core bundle into an academic-paper document and
 // assert the output actually validates against RefinedAcademicPaperSchema
 // (PALS's Law — the projection verifies its own output). Also exercises the
 // referential-prune and lifecycle-downgrade branches.
@@ -58,7 +58,7 @@ describe("composeAcademicPaper (write path)", () => {
     expect(dropped.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("maps a new_model-only evidence kind to the nearest academic kind", () => {
+  it("maps a frame_core-only evidence kind to the nearest academic kind", () => {
     const d = doc as any;
     expect(d.evidence[0].kind).toBe("data"); // 'experiment' → 'data'
   });

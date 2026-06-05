@@ -1,4 +1,4 @@
-// Route + OpenAPI coverage: asserts the entire new_model surface is wired and
+// Route + OpenAPI coverage: asserts the entire frame_core surface is wired and
 // reflected in the served document. Deterministic, no DB (registration binds
 // handlers and mutates the OpenAPI/RBAC objects without touching Postgres).
 import Fastify from "fastify";

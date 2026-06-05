@@ -21,6 +21,14 @@ disclaimer:
 > [product-definition-frame-frontend.md](./product-definition-frame-frontend.md).
 > Product-level vision and philosophy live in
 > [product-definition-frame.md](./product-definition-frame.md).
+>
+> **Data model.** The schema described here is **`frame_core`** — the *current*
+> implementation. Its formal convergence target is the FRAME data model
+> (`static/refs/frame-schema.ts` + `frame-vocabulary.md`); the roadmap that grows
+> `frame_core` onto it is [frame-adoption-plan.md](./frame-adoption-plan.md)
+> (milestones DM-1…DM-7). The **Phase 0–4** numbering in §7 below is the
+> *capability* axis (dedup → reasoning), which is orthogonal to those DM
+> milestones — do not conflate the two "Phase 2"s.
 
 ---
 
@@ -890,11 +898,11 @@ GET /problems/:problemId/export
 
 The frame is symmetric with how researchers work with papers: they **read** papers
 into structured knowledge and **write** structured knowledge back into papers. The
-backend makes both first-class as deterministic projections between the new_model
+backend makes both first-class as deterministic projections between the frame_core
 storage shape and the academic-paper document model
 ([static/refs/academic-paper.ts](../static/refs/academic-paper.ts)) — which share
 their claim / work / citation / evidence vocabularies by design (the enum sets are
-identical except for two extra evidence kinds in new_model). No LLM; pure data
+identical except for two extra evidence kinds in frame_core). No LLM; pure data
 reshaping, verified against the schema.
 
 ### 9.1 Write path — "Writing Papers" — **BUILT**
@@ -905,7 +913,7 @@ projects a problem's claims / works / evidence / citations / quotations / findin
 into an academic-paper document, and is verified against `RefinedAcademicPaperSchema`
 (the projection checks its own output — PALS's Law). Lossy boundaries are returned
 in `dropped`, never hidden: claims/findings attach to a synthetic `section-body`;
-`epistemicMethod` and authorship are synthesized placeholders (new_model has none);
+`epistemicMethod` and authorship are synthesized placeholders (frame_core has none);
 a finding may only test a `hypothesis`-kind claim; references to ids absent from the
 bundle are pruned. Covered by
 [test/application/papers/compose.test.ts](../test/application/papers/compose.test.ts).
@@ -914,10 +922,10 @@ bundle are pruned. Covered by
 
 `ingestAcademicPaper(doc)`
 ([src/application/papers/ingest.ts](../src/application/papers/ingest.ts)) projects an
-**already-structured** academic-paper document into persistable new_model rows,
+**already-structured** academic-paper document into persistable frame_core rows,
 reporting every synthesized field and skipped row in `skipped` (a synthetic
-agent/domain/confidence is supplied where new_model requires one; work-less evidence
-and claim-less citations are skipped because new_model mandates those foreign keys).
+agent/domain/confidence is supplied where frame_core requires one; work-less evidence
+and claim-less citations are skipped because frame_core mandates those foreign keys).
 Verified by ingesting the real
 [relativity fixture](../static/fixture/relativity-instance.json) in
 [test/application/papers/fixture.roundtrip.test.ts](../test/application/papers/fixture.roundtrip.test.ts),

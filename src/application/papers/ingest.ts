@@ -1,7 +1,7 @@
 // src/application extension zone — READ PATH ("Loading Papers").
 //
 // Deterministically projects an ALREADY-STRUCTURED academic-paper document
-// (static/refs/academic-paper.ts shape) into new_model rows ready to persist
+// (static/refs/academic-paper.ts shape) into frame_core rows ready to persist
 // through the CRUD layer. No LLM, no I/O.
 //
 // SCOPE: this handles the *structured* read path only. Turning raw prose / a PDF
@@ -11,15 +11,15 @@
 // that passed RefinedAcademicPaperSchema) and it returns persistable rows.
 //
 // LOSSY BOUNDARIES (reported in `skipped`, never silent):
-//   • new_model requires fields the academic model lacks; ingest synthesizes
+//   • frame_core requires fields the academic model lacks; ingest synthesizes
 //     them: agentId = INGEST_AGENT_ID, domainContext = problem domain, and a
 //     default confidence (INGEST_DEFAULT_CONFIDENCE) when the source omits one.
-//   • new_model evidence requires a work; academic evidence may be work-less →
+//   • frame_core evidence requires a work; academic evidence may be work-less →
 //     such evidence is skipped.
-//   • new_model citation requires a citing CLAIM; an academic citation that
+//   • frame_core citation requires a citing CLAIM; an academic citation that
 //     cites only from a section/finding is skipped.
 //   • academic-only structure (sections, authors, concepts, equations, …) and
-//     claim.derivesFrom / counterReads have no new_model home and are dropped.
+//     claim.derivesFrom / counterReads have no frame_core home and are dropped.
 
 import {
   INGEST_AGENT_ID,
@@ -53,7 +53,7 @@ interface AcademicDoc {
 
 export interface IngestResult {
   bundle: NewModelBundle;
-  /** Notes on rows skipped / fields synthesized because new_model is stricter. */
+  /** Notes on rows skipped / fields synthesized because frame_core is stricter. */
   skipped: string[];
 }
 
@@ -123,7 +123,7 @@ export function ingestAcademicPaper(doc: AcademicDoc, opts: { now?: string } = {
   const evidence: NMEvidence[] = [];
   for (const e of doc.evidence ?? []) {
     if (!e.work) {
-      skipped.push(`evidence ${e.id}: no work (new_model evidence requires one) — skipped`);
+      skipped.push(`evidence ${e.id}: no work (frame_core evidence requires one) — skipped`);
       continue;
     }
     if (e.supports.length === 0) {
@@ -131,7 +131,7 @@ export function ingestAcademicPaper(doc: AcademicDoc, opts: { now?: string } = {
       continue;
     }
     if (e.supports.length > 1) {
-      skipped.push(`evidence ${e.id}: supports ${e.supports.length} claims; new_model keeps the first`);
+      skipped.push(`evidence ${e.id}: supports ${e.supports.length} claims; frame_core keeps the first`);
     }
     evidence.push({
       id: e.id,

@@ -2,16 +2,16 @@
 
 
 import type { FastifyInstance } from "fastify";
-// NOTE (new_model reconciliation, 2026-06-04):
+// NOTE (frame_core reconciliation, 2026-06-04):
 //   • Plain create/get for problems/claims/facts are owned by the uniform
-//     new_model CRUD layer (src/application/crud) — real persistence.
+//     frame_core CRUD layer (src/application/crud) — real persistence.
 //   • The spec claim-lifecycle transition commands (submit/verify/contest/
 //     refute/supersede/retract) were REMOVED: their state vocabulary
 //     (proposed/under_verification/verified/contested/retracted) and the
-//     claim.verifications column do not exist under new_model. Claim state is
+//     claim.verifications column do not exist under frame_core. Claim state is
 //     now the `claim_lifecycle_status` column (asserted/assumed/proven/refuted/
 //     superseded), changed via PATCH /claims/:id, with history in
-//     `claim_audit_log`. See docs/new-model-reconciliation.md.
+//     `claim_audit_log`. See docs/frame-core-reconciliation.md.
 //   • Studio/session/question/source workflow endpoints are KEPT ALONGSIDE.
 import { handleCreateStudio } from "./handlers/commands/CreateStudio.js";
 import { handleCommitSession } from "./handlers/commands/CommitSession.js";
@@ -38,7 +38,7 @@ export function registerRoutes(app: FastifyInstance<any, any, any, any, any>) {
   app.get("/problems/:problemId/claims", handleListClaimsForProblem);
   app.get("/problems/:problemId/studios", handleListStudiosForProblem);
   app.get("/problems/:problemId/facts", handleListFactsForProblem);
-  // Source workflow (kept alongside; new_model normalizes sources into
+  // Source workflow (kept alongside; frame_core normalizes sources into
   // works/quotations/citations, but the operator chose to keep these).
   app.post("/sources", handleCreateSource);
   app.get("/sources/:id", handleGetSource);

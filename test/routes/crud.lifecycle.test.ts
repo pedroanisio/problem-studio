@@ -1,4 +1,4 @@
-// Full CRUD-verb roundtrip over the uniform new_model surface. Exercises the
+// Full CRUD-verb roundtrip over the uniform frame_core surface. Exercises the
 // factory's list / get / update / remove handlers and their not_found branches
 // (the create path is covered by dedup.roundtrip + persistence.roundtrip), plus
 // the dedup re-canonicalization branch on PATCH. PALS's LAW: each mutation is

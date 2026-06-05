@@ -57,7 +57,7 @@ describe("data-layer persistence roundtrip", () => {
       payload: { problemId: problem.id, agentId: "agent-1", statement: "C1", domainContext: "dc", kind: "empirical", confidenceLevel: "low" },
     });
     expect(claim.statusCode, claim.body).toBe(201);
-    expect(claim.json().lifecycleStatus).toBe("asserted"); // new_model default applied
+    expect(claim.json().lifecycleStatus).toBe("asserted"); // frame_core default applied
 
     const studios = await app.inject({ method: "GET", url: "/problems/" + problem.id + "/studios", headers: auth(jwt) });
     expect(studios.statusCode, studios.body).toBe(200);

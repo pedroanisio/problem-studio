@@ -1,5 +1,5 @@
 // src/application extension zone.
-// Generic CRUD handler factory for the new_model.sql domain. Unlike the
+// Generic CRUD handler factory for the frame_core domain. Unlike the
 // legacy command handlers (which echo their input), these handlers PERSIST
 // to Postgres via Drizzle and read back the stored row — real CRUD.
 //

@@ -15,9 +15,9 @@ disclaimer:
 This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](./DISCLAIMER.md).
 > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
 
-> This project is fully maintained by the operator. `drizzle/new_model.sql` is
+> This project is fully maintained by the operator. `drizzle/frame_core` is
 > the source of truth for the domain model — see
-> [docs/new-model-reconciliation.md](./docs/new-model-reconciliation.md).
+> [docs/frame-core-reconciliation.md](./docs/frame-core-reconciliation.md).
 
 ## Stack
 
@@ -29,7 +29,7 @@ This work is subject to the methodological caveats and commitments described in 
 - problem+json error envelope (RFC 9457)
 - Vitest test suite, Dockerfile, docker-compose
 - **Uniform CRUD surface** (`src/application/crud`) with real Drizzle persistence
-  for every `new_model.sql` entity
+  for every `frame_core` entity
 
 ## Quick start
 
@@ -84,15 +84,15 @@ Event relay (no stubs):
 | `src/generated/buildApp.ts` | Fastify bootstrap with middleware chain |
 | `src/generated/server.ts` | Thin entrypoint that builds and listens |
 | `src/generated/openapi.ts` | OpenAPI 3.1 document for the HTTP API |
-| `src/generated/db/schema.ts` | **Canonical** Drizzle schema, reconciled to `new_model.sql` (new_model tables + reshaped problems/claims/facts + kept-alongside spec tables + `idempotency_keys`) |
+| `src/generated/db/schema.ts` | **Canonical** Drizzle schema, reconciled to `frame_core` (frame_core tables + reshaped problems/claims/facts + kept-alongside spec tables + `idempotency_keys`) |
 | `src/generated/handlers/commands/*` | Command handlers (echo). Claim-transition commands kept alongside; plain create/get for problems/claims/facts retired in favor of the CRUD layer |
 | `src/generated/handlers/queries/*` | Query handlers (nested lists kept alongside) |
 | `src/generated/middleware/*` | Auth, tenancy, idempotency, concurrency, observability |
 | `src/generated/outbox.ts` | Logger-only stub under `mvp` / `production`, DB-backed outbox under `event_driven` |
-| `src/application/crud/*` | Uniform CRUD surface for the `new_model.sql` domain — Zod schemas (`entities.ts`), real-persistence handlers (`factory.ts`), route/RBAC/OpenAPI registration (`register.ts`) |
+| `src/application/crud/*` | Uniform CRUD surface for the `frame_core` domain — Zod schemas (`entities.ts`), real-persistence handlers (`factory.ts`), route/RBAC/OpenAPI registration (`register.ts`) |
 | `src/application/reasoning/routes.ts` | FRAME Phase 2 reasoning API: advisory canonical-triple extraction, OWL-style inference, and reviewed SQL propagation |
 | `src/domain`, `src/infrastructure` | Reserved extension zones for additional code |
-| `docs/new-model-reconciliation.md` | Source of truth, reconciliation decisions, migrations, PII, known limitations |
+| `docs/frame-core-reconciliation.md` | Source of truth, reconciliation decisions, migrations, PII, known limitations |
 
 ## Working with the codebase
 
@@ -106,9 +106,9 @@ Event relay (no stubs):
 
 ## HTTP surface
 
-### CRUD (new_model domain — real persistence)
+### CRUD (frame_core domain — real persistence)
 
-Full CRUD for every `new_model.sql` entity, registered by `src/application/crud`:
+Full CRUD for every `frame_core` entity, registered by `src/application/crud`:
 
 ```
 POST   /{resource}          GET  /{resource}        (list; ?limit&offset)
@@ -179,14 +179,14 @@ These persist against the unchanged spec tables (`studios`, `sessions`,
 > (`POST /claims/{id}/{submit,verify,contest,refute,supersede,retract}`). Their
 > state vocabulary (`proposed`/`under_verification`/`verified`/`contested`/
 > `retracted`) and the `claim.verifications` column do not exist under
-> new_model. **Claim state is the `claim_lifecycle_status` column
+> frame_core. **Claim state is the `claim_lifecycle_status` column
 > (`asserted`/`assumed`/`proven`/`refuted`/`superseded`), changed via
 > `PATCH /claims/{id}`, with history in `claim_audit_log`.** See "Known
-> limitations" in [docs/new-model-reconciliation.md](./docs/new-model-reconciliation.md).
+> limitations" in [docs/frame-core-reconciliation.md](./docs/frame-core-reconciliation.md).
 
 ## Working with the source of truth
 
-- `drizzle/new_model.sql` is the canonical domain model; `src/generated/db/schema.ts`
+- `drizzle/frame_core` is the canonical domain model; `src/generated/db/schema.ts`
   is the hand-owned reconciliation of it.
 - Put durable custom code in the extension zones: domain rules in `src/domain`,
   application/orchestration in `src/application` (the CRUD layer lives here), and

@@ -41,7 +41,7 @@ export type FactRow = InferSelectModel<typeof facts>;
 export type SourceRow = InferSelectModel<typeof sources>;
 
 // NOTE: Problem/Claim/Fact create+get+update moved to the uniform CRUD layer
-// (src/application/crud) in the new_model reconciliation. Their former repo
+// (src/application/crud) in the frame_core reconciliation. Their former repo
 // functions (insertProblem/getProblemById, insertClaim/getClaimById/updateClaim,
 // insertFact/getFactById) were removed as dead code. The list-by-problem
 // queries below are kept — they back the nested GET /problems/:id/{claims,facts}

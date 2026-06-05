@@ -1,5 +1,5 @@
 // src/application extension zone.
-// Zod request schemas + entity registry for the new_model.sql domain, exposed
+// Zod request schemas + entity registry for the frame_core domain, exposed
 // as a uniform CRUD surface. Enum value sets are read directly from the Drizzle
 // pgEnum objects (`.enumValues`) so the wire contract can never drift from the
 // DB (Rule 15 / Rule 28).

@@ -2,7 +2,7 @@
 import type { Config } from "drizzle-kit";
 
 export default {
-  // Single canonical schema (new_model.sql reconciled in; see its header).
+  // Single canonical schema (frame_core reconciled in; see its header).
   // Generate migrations from it: `npm run db:generate`.
   schema: "./src/generated/db/schema.ts",
   out: "./drizzle",

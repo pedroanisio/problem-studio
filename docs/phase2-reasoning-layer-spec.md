@@ -27,6 +27,14 @@ Last updated: 2026-06-04
 > implied. The completeness gaps (§18) are re-prioritized: most are deferrable
 > polish; three are P0 because they stand between a *documented* safety model and
 > an *enforced* one.
+
+> **Numbering note.** "Phase 2" here is the **capability roadmap's** Phase 2 — the
+> advisory reasoning engine — per
+> [product-definition-frame-backend.md](./product-definition-frame-backend.md) §7.
+> It is a *different axis* from the FRAME **data-model** adoption milestones
+> (`DM-1…DM-7`) in [frame-adoption-plan.md](./frame-adoption-plan.md). This spec
+> owns the reasoning pipeline; the DM milestones own the schema underneath it.
+
 Primary implementation paths:
 
 - `src/application/reasoning/routes.ts`

@@ -84,9 +84,9 @@ describe("Idempotency-Key on a create (ProposeClaim)", () => {
 });
 
 // The spec claim-lifecycle transition endpoints (/claims/:id/{submit,verify,
-// contest,refute,supersede,retract}) were removed in the new_model
+// contest,refute,supersede,retract}) were removed in the frame_core
 // reconciliation: their state vocabulary (proposed/under_verification/verified/
-// contested/retracted) does not exist under new_model. Claim state is now the
+// contested/retracted) does not exist under frame_core. Claim state is now the
 // `lifecycle_status` column (asserted/assumed/proven/refuted/superseded),
 // changed via PATCH /claims/:id (CRUD). The transition success/idempotency/
 // id-mismatch tests that exercised those endpoints were removed with them.

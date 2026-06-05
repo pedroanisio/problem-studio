@@ -1,4 +1,4 @@
-// Validation-contract tests for the new_model CRUD request schemas.
+// Validation-contract tests for the frame_core CRUD request schemas.
 // Deterministic, no DB: exercises the Zod layer that guards every write
 // (PALS's LAW — untrusted input is rejected before persistence).
 import { describe, expect, it } from "vitest";
@@ -11,7 +11,7 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 20 new_model/FRAME entities with create + update schemas", () => {
+  it("registers all 20 frame_core/FRAME entities with create + update schemas", () => {
     expect(ENTITIES).toHaveLength(20);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
@@ -96,7 +96,7 @@ describe("Claim schema — confidence + supersession invariants", () => {
     const r = create.safeParse({ ...baseValid, lifecycleStatus: "superseded" });
     expect(r.success).toBe(false);
   });
-  it("rejects the spec's old lifecycle value 'proposed' (new_model vocabulary)", () => {
+  it("rejects the spec's old lifecycle value 'proposed' (frame_core vocabulary)", () => {
     const r = create.safeParse({ ...baseValid, lifecycleStatus: "proposed" });
     expect(r.success).toBe(false);
   });

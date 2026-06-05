@@ -1,6 +1,6 @@
 // HUMAN-OWNED (src/application extension zone).
 // FRAME Phase 1 — RDF read-only mirror. A DETERMINISTIC projection of a
-// problem's new_model rows into RDF/Turtle (product-definition §3.2 + Appendix
+// problem's frame_core rows into RDF/Turtle (product-definition §3.2 + Appendix
 // A), exposed read-only at GET /problems/:id/export.
 //
 // This is the SQL-native realization of the roadmap's "RDF triple store
