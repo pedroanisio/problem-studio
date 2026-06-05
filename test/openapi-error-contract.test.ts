@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ERROR_REGISTRY } from "../src/generated/errors.js";
 import { openapi } from "../src/generated/openapi.js";
-import { buildProblemDetailsSchema, errorResponsesFor } from "../src/application/crud/register.js";
+import { buildProblemDetailsSchema, errorResponsesFor, projectOpenApiErrorResponses } from "../src/application/crud/register.js";
 
 describe("OpenAPI error contract", () => {
   it("documents ADR-0001 FRAME extensions on ProblemDetails", () => {
@@ -27,5 +27,19 @@ describe("OpenAPI error contract", () => {
 
   it("keeps the exported ProblemDetails projector aligned with openapi.ts", () => {
     expect((openapi as any).components.schemas.ProblemDetails).toEqual(buildProblemDetailsSchema());
+  });
+
+  it("projects command write responses from the error registry", () => {
+    const doc = structuredClone(openapi as any);
+    projectOpenApiErrorResponses(doc);
+
+    const commitSession = doc.paths["/studios/{id}/sessions"].post.responses;
+    expect(commitSession["422"].description).toContain("reference_not_found");
+    expect(commitSession["422"].description).toContain(ERROR_REGISTRY.reference_not_found.code);
+    expect(commitSession["429"].description).toContain(ERROR_REGISTRY.rate_limited.code);
+
+    const askQuestion = doc.paths["/questions"].post.responses;
+    expect(askQuestion["403"].description).toContain(ERROR_REGISTRY.forbidden.code);
+    expect(askQuestion["409"].description).toContain(ERROR_REGISTRY.idempotency_conflict.code);
   });
 });

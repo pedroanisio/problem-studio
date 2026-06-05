@@ -34,7 +34,15 @@ function registerPolicies(op: string, roles: string[]): void {
   ROLE_PREDICATES[op] = (ctx) => rolesInclude(ctx, roles);
 }
 
-type ErrorResponseScope = "write" | "read" | "get" | "update" | "delete";
+type ErrorResponseScope =
+  | "write"
+  | "read"
+  | "get"
+  | "update"
+  | "delete"
+  | "commandWrite"
+  | "commandReferenceWrite"
+  | "commandResolve";
 
 const PROBLEM_REF = {
   content: {
@@ -50,6 +58,16 @@ const ERROR_SCOPE: Record<ErrorResponseScope, ErrorClass[]> = {
   get: ["unauthorized", "forbidden", "not_found"],
   update: ["unauthorized", "forbidden", "not_found", "version_conflict", "reference_not_found", "validation_failed"],
   delete: ["unauthorized", "forbidden", "not_found"],
+  commandWrite: ["unauthorized", "forbidden", "rate_limited", "idempotency_conflict", "validation_failed"],
+  commandReferenceWrite: [
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "idempotency_conflict",
+    "reference_not_found",
+    "validation_failed",
+  ],
+  commandResolve: ["unauthorized", "forbidden", "rate_limited", "idempotency_conflict", "not_found", "version_conflict", "validation_failed"],
 };
 
 export function errorResponsesFor(scope: ErrorResponseScope): Record<string, unknown> {
@@ -110,6 +128,32 @@ export function buildProblemDetailsSchema(): Record<string, unknown> {
     required: ["type", "title", "status"],
     description: "RFC 9457 problem+json error envelope with FRAME agent-actionable extensions.",
   };
+}
+
+const COMMAND_ERROR_SCOPES: Record<string, ErrorResponseScope> = {
+  "/sources": "commandWrite",
+  "/studios": "commandWrite",
+  "/studios/{id}/sessions": "commandReferenceWrite",
+  "/questions": "commandWrite",
+  "/questions/{id}/resolve": "commandResolve",
+};
+
+export function projectOpenApiErrorResponses(doc: {
+  paths?: Record<string, Record<string, { responses?: Record<string, unknown> }>>;
+  components?: { schemas?: Record<string, unknown> };
+}): void {
+  doc.components ??= {};
+  doc.components.schemas ??= {};
+  doc.components.schemas.ProblemDetails = buildProblemDetailsSchema();
+
+  for (const [path, scope] of Object.entries(COMMAND_ERROR_SCOPES)) {
+    const operation = doc.paths?.[path]?.post;
+    if (!operation) continue;
+    const successResponses = Object.fromEntries(
+      Object.entries(operation.responses ?? {}).filter(([status]) => status.startsWith("2")),
+    );
+    operation.responses = { ...successResponses, ...errorResponsesFor(scope) };
+  }
 }
 
 type JsonSchema = Record<string, unknown>;
@@ -296,10 +340,12 @@ function pruneRemovedOperations(): void {
 
 /** Register full CRUD for every frame_core entity. Idempotent per app instance. */
 export function registerCrudRoutes(app: FastifyInstance<any, any, any, any, any>): void {
-  const oa = openapi as unknown as { components?: { schemas?: Record<string, unknown> } };
-  oa.components ??= {};
-  oa.components.schemas ??= {};
-  oa.components.schemas.ProblemDetails = buildProblemDetailsSchema();
+  projectOpenApiErrorResponses(
+    openapi as unknown as {
+      paths?: Record<string, Record<string, { responses?: Record<string, unknown> }>>;
+      components?: { schemas?: Record<string, unknown> };
+    },
+  );
 
   for (const entity of ENTITIES) {
     const h = makeCrudHandlers(entity);
