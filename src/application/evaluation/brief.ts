@@ -1,0 +1,106 @@
+// HUMAN-OWNED (src/application extension zone).
+// FRAME Phase 3 (Evaluate) — "Next Researcher" brief endpoint.
+//
+//   GET /problems/:id/brief → per-hypothesis proved/disproved/open summary +
+//                             child hypotheses + limitations + generativeness.
+//
+// Thin I/O wrapper over the pure projection (src/domain/next-researcher-brief.ts).
+// PALS's LAW: a deterministic projection of stored rows — no model calls, no
+// generated prose.
+
+import { eq, inArray, or } from "drizzle-orm";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+
+import { db } from "../../generated/db.js";
+import { DomainError } from "../../generated/errors.js";
+import { authenticate } from "../../generated/middleware/auth.js";
+import { rateLimit } from "../../generated/middleware/rateLimit.js";
+import { attachTenant } from "../../generated/middleware/tenant.js";
+import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
+import { openapi } from "../../generated/openapi.js";
+import {
+  citations,
+  claimRelationships,
+  claims,
+  disputes,
+  findings,
+  limitations,
+  problems,
+} from "../../generated/db/schema.js";
+import { buildProblemBrief } from "../../domain/next-researcher-brief.js";
+
+const ANY = (x: unknown) => x as any;
+const READ_ROLES = ["viewer", "researcher", "admin"];
+
+async function getBrief(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
+  await authenticate(req, ["bearerAuth"]);
+  rateLimit(req, reply);
+  attachTenant(req);
+  authorize(req, "GetProblemBrief");
+
+  const problemId = (req.params as { problemId: string }).problemId;
+  const prob = await ANY(db.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+  if (!prob.length) throw new DomainError("not_found", "problem not found");
+
+  // Claims first — their ids scope the disputes query (disputes has no problemId).
+  const claimRows = await ANY(
+    db.select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus, statement: claims.statement }).from(claims),
+  ).where(eq(claims.problemId, problemId));
+  const claimIds = (claimRows as Array<{ id: string }>).map((c) => c.id);
+
+  const [relRows, findingRows, citationRows, disputeRows, limitationRows] = await Promise.all([
+    ANY(db.select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
+    ANY(db.select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
+    ANY(db.select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
+    claimIds.length
+      ? ANY(db.select({ claimId1: disputes.claimId1, claimId2: disputes.claimId2, outcome: disputes.outcome }).from(disputes)).where(
+          or(inArray(disputes.claimId1, claimIds), inArray(disputes.claimId2, claimIds)),
+        )
+      : Promise.resolve([]),
+    ANY(db.select({ id: limitations.id, hypothesisId: limitations.hypothesisId, statement: limitations.statement, scope: limitations.scope }).from(limitations)).where(eq(limitations.problemId, problemId)),
+  ]);
+
+  const brief = buildProblemBrief({
+    problemId,
+    claims: claimRows,
+    relationships: relRows,
+    findings: findingRows,
+    citations: citationRows,
+    disputes: disputeRows,
+    limitations: limitationRows,
+  });
+
+  reply.code(200);
+  return brief;
+}
+
+function injectOpenApi(): void {
+  const paths = openapi.paths as Record<string, unknown>;
+  const problem = { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } };
+  paths["/problems/{problemId}/brief"] = {
+    get: {
+      operationId: "GetProblemBrief",
+      summary: "Next Researcher brief: proved/disproved/open per hypothesis (FRAME Phase 3)",
+      tags: ["evaluation"],
+      parameters: [{ name: "problemId", in: "path", required: true, schema: { type: "string" } }],
+      responses: {
+        "200": { description: "Problem brief", content: { "application/json": { schema: { type: "object", additionalProperties: true } } } },
+        "401": { description: "unauthorized", content: problem },
+        "403": { description: "forbidden", content: problem },
+        "404": { description: "not_found", content: problem },
+      },
+    },
+  };
+}
+
+/** Register the Next Researcher brief route + RBAC. */
+export function registerBriefRoutes(app: FastifyInstance<any, any, any, any, any>): void {
+  POLICIES["GetProblemBrief"] = { schemes: ["bearerAuth"], combinator: "one_of" };
+  ROLE_PREDICATES["GetProblemBrief"] = (ctx) => {
+    const subject = ctx["subject"] as { roles?: unknown } | undefined;
+    const r = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];
+    return READ_ROLES.some((x) => r.includes(x));
+  };
+  app.get("/problems/:problemId/brief", getBrief);
+  injectOpenApi();
+}

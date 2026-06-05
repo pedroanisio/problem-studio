@@ -35,6 +35,7 @@ import { registerShaclRoutes } from "../application/rdf/shacl.js";
 import { registerReasoningRoutes } from "../application/reasoning/routes.js";
 import { registerFrontierRoutes } from "../application/frontier.js";
 import { registerEvaluationRoutes } from "../application/evaluation/generativeness.js";
+import { registerBriefRoutes } from "../application/evaluation/brief.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -149,6 +150,8 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerFrontierRoutes(app);
   // FRAME Phase 3 (Evaluate): GET /problems/:id/generativeness scorecard.
   registerEvaluationRoutes(app);
+  // FRAME Phase 3 (Evaluate): GET /problems/:id/brief (Next Researcher brief).
+  registerBriefRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the
