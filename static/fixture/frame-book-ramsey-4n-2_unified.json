@@ -21,7 +21,7 @@
   "agents": [
     {
       "id": "agent:claude-opus-4-8",
-      "kind": "ai",
+      "type": "ai_model",
       "name": "Claude Opus 4.8",
       "model": "claude-opus-4-8",
       "createdAt": "2026-06-04T00:00:00Z",
@@ -437,6 +437,10 @@
       "statement": "Turturean's 2-parameter form: vertices = two copies of Z_{2n-1}; a single set A (within both blocks) and B (across) specify the graph, with common-neighbor count h(d)=Delta(A,A,d)+Delta(B,B,d) UNIFORM in cyclic distance d, bounded <= n-2 at edges and <= n-1 at non-edges. RECONCILIATION: this differs from my verified asymmetric convention (DA=QR, DC=QNR, difference-based cross), under which A=B=QR does NOT validate. The two are different 2-block families/conventions; reproducing Turturean's results requires adopting his exact (likely sum/cyclotomic) convention. Reconciliation pending.",
       "domainContext": "reduction (recalled)",
       "kind": "derived",
+      "derivedFromFactIds": [
+        "fact:reduction",
+        "fact:paley-2block"
+      ],
       "provisional": true,
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"
@@ -447,6 +451,9 @@
       "statement": "Family 2 (Szekeres 1969, Thm 3): when q=4n-1 is prime and q==3 mod 8, two sets A,B of size n-1 in Z_{2n-1} have flat combined autocorrelation h(d)=n-2 for all d!=0, giving a valid witness. Covers 7 new values n=33,35,53,71,77,83,95. VERIFIED BY ME: the applicability condition (4n-1 prime ==3 mod8) holds for exactly those 7 values (E:CMP); the validity of the resulting graphs is RECALLED (E:REF), not yet mechanically reproduced (Szekeres formula needs reconstruction or the Dropbox data).",
       "domainContext": "infinite family (recalled; condition verified)",
       "kind": "derived",
+      "derivedFromFactIds": [
+        "fact:turturean-reduction"
+      ],
       "provisional": true,
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"
@@ -457,6 +464,9 @@
       "statement": "Family 3 (De Winter-Neubert-Wang 2015): Paley-type partial difference sets exist for 2n-1 of order u^4 or 9u^4 (u odd), yielding the same 2-block construction. Extremely sparse: first genuinely new value is 2n-1=9*5^4=5625 (n=2813); none in n<=100.",
       "domainContext": "infinite family (recalled)",
       "kind": "derived",
+      "derivedFromFactIds": [
+        "fact:turturean-reduction"
+      ],
       "provisional": true,
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"
@@ -467,6 +477,11 @@
       "statement": "Turturean reports 71/100 values of n<=100 covered: all n=1..56 plus sporadics {57,61,63,69,71,75,77,79,83,85,87,91,95,97,99}. 30 are new vs the prior 41 (n<=21 union prime-power=1mod4, which I verified equals 41). All constructions are 2-block circulant EXCEPT n=4 -- independently corroborating my exhaustive n=4 no-2-block result.",
       "domainContext": "coverage (recalled; prior count verified)",
       "kind": "derived",
+      "derivedFromFactIds": [
+        "fact:turturean-reduction",
+        "fact:family2-szekeres",
+        "fact:family3-pds"
+      ],
       "provisional": true,
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"
@@ -486,6 +501,9 @@
       "statement": "The orbit-compressed 2-block-circulant SAT encoding (Z_q x {0,1}, O(q) connection-set variables; book_ramsey/circulant2block.py) is verifier-validated (reproduces n=3 SAT and n=4 UNSAT). Direct solve reach with top solvers: kissat404 SAT at n=12 (1.8s) and n=16 (47.6s), TIMEOUT at n=18,20 (>90s); cadical300 SAT at n=15 (1.8s), TIMEOUT at n=20 (>60s). For n=100 (q=199, N=398) the search did NOT terminate within an 11-minute budget: INCONCLUSIVE (neither a witness nor an emptiness proof). The barrier is computational (FM:CPX), not the predicted strategy-unsoundness (FM:SIN); whether a Z_199 2-block circulant witness exists remains open.",
       "domainContext": "method / complexity",
       "kind": "derived",
+      "derivedFromFactIds": [
+        "fact:paley-2block"
+      ],
       "provisional": false,
       "createdAt": "2026-06-05T00:00:00Z",
       "updatedAt": "2026-06-05T00:00:00Z"
@@ -496,6 +514,9 @@
       "statement": "The 2-block-circulant search reach wall is robust across solver technology. Exact SAT is strongest: cadical300 decides n<=18 (n=16=35s, n=17=41s, n=18=449s) but n=20 (q=39) did NOT finish in 86 min (beyond practical exact reach); kissat404 n=16=48s, n>=18 timeout. CP-SAT (OR-tools) is WORSE (timeout n=16). GPU parallel annealing (RTX 3050, book_ramsey/gpu_search.py; objective validated bit-for-bit vs CPU to q=199) finds n<=12 in seconds and DOES reach n=16 with sufficient depth (SAT in 178s, 16384 traj x 30000 steps — slower than cadical's 35s), but does not scale: n=100 NOTFOUND, best residual violation 655 after 67 min. No method reaches n=100; the barrier is algorithmic, not throughput, so the GPU does not help the bottleneck (exact CDCL is sequential, and the annealing landscape stalls far from n=100).",
       "domainContext": "method / complexity",
       "kind": "derived",
+      "derivedFromFactIds": [
+        "fact:n100-2block-sat-complexity-barrier"
+      ],
       "provisional": false,
       "createdAt": "2026-06-05T00:00:00Z",
       "updatedAt": "2026-06-05T00:00:00Z"
@@ -506,6 +527,10 @@
       "statement": "n=20 (q=39): orbit-compressed exact SAT (cadical300) did not terminate in 86 minutes — the first gap above the n<=18 band, so verified small-n coverage is complete for [2,19] (n=19 is Paley) but n=20 is OPEN. n=100 (q=199): inconclusive across all attempted methods — exact SAT (11-min budget), CP-SAT, and GPU annealing (best violation 655 after 67 min). The clause CL-SMALL-N-DATA target 'through n=20/21' is therefore NOT yet met (n=20 is the missing value).",
       "domainContext": "coverage / complexity",
       "kind": "derived",
+      "derivedFromFactIds": [
+        "fact:n100-2block-sat-complexity-barrier",
+        "fact:reach-wall-method-robust"
+      ],
       "provisional": false,
       "createdAt": "2026-06-05T00:00:00Z",
       "updatedAt": "2026-06-05T00:00:00Z"
@@ -854,7 +879,6 @@
         "description": "Translate the book-subgraph conditions into codegree conditions.",
         "novelty": "NV:NEW",
         "operator": "SBO-4",
-        "frontier": "FR:PRM",
         "basis": "SB:DRV"
       },
       "execution": {
@@ -892,7 +916,6 @@
         "description": "Verify C_6 / K_{3,3} for n=2.",
         "novelty": "NV:NEW",
         "operator": "SBO-4",
-        "frontier": "FR:PRM",
         "basis": "SB:ELM"
       },
       "execution": {
@@ -930,7 +953,6 @@
         "description": "Exhaustive circulant search over symmetric connection sets, n=3..6.",
         "novelty": "NV:VAR",
         "operator": "SBO-4",
-        "frontier": "FR:DED",
         "basis": "SB:ELM"
       },
       "execution": {
@@ -973,7 +995,6 @@
         "description": "Exhaustive Cayley search on Z_2 x Z_5 for n=3.",
         "novelty": "NV:VAR",
         "operator": "SBO-4",
-        "frontier": "FR:DED",
         "basis": "SB:ELM"
       },
       "execution": {
@@ -1016,7 +1037,6 @@
         "description": "Annealing to find a valid n=3 graph.",
         "novelty": "NV:NEW",
         "operator": "GBO-1",
-        "frontier": "FR:PRM",
         "basis": "SB:HEU"
       },
       "execution": {
@@ -1054,7 +1074,6 @@
         "description": "Test whether annealing scales as a solver, n=4..8.",
         "novelty": "NV:RTY",
         "operator": "GBO-1",
-        "frontier": "FR:DED",
         "basis": "SB:HEU"
       },
       "execution": {
@@ -1097,7 +1116,6 @@
         "description": "Check SRG feasibility for the equality parameters.",
         "novelty": "NV:NEW",
         "operator": "SBO-5",
-        "frontier": "FR:DED",
         "basis": "SB:DRV"
       },
       "execution": {
@@ -1141,7 +1159,6 @@
         "description": "Build & verify the generalized-Paley 2-block circulant for the prime-power family.",
         "novelty": "NV:NEW",
         "operator": "SBO-6",
-        "frontier": "FR:PRM",
         "basis": "SB:LIT"
       },
       "execution": {
@@ -1200,7 +1217,6 @@
         "description": "Search the 2-block-circulant connection-set space for uncovered n (brute for small q, local search for larger).",
         "novelty": "NV:VAR",
         "operator": "SBO-4",
-        "frontier": "FR:VIA",
         "basis": "SB:ELM"
       },
       "execution": {
@@ -1268,7 +1284,6 @@
         "description": "Optimized numpy 2-block-circulant annealer (codegrees via matrix product; interval-split + QR/QNR seeds) swept over uncovered n.",
         "novelty": "NV:VAR",
         "operator": "SBO-4",
-        "frontier": "FR:RTY",
         "basis": "SB:ELM"
       },
       "execution": {

@@ -243,6 +243,7 @@ export const ENTITIES: EntityDef[] = [
       problemVerdict: enumOf(problemVerdict).optional(),
       verdictConfidence: score01.optional(),
       verdictBasis: optText,
+      parameterRange: optText,
       description: optText,
     }),
   },
@@ -259,6 +260,8 @@ export const ENTITIES: EntityDef[] = [
       role: optText,
       expertise: strArrayOpt,
       credentials: jsonOpt,
+      // G3: first-class model identity (e.g. "claude-opus-4-8").
+      model: optText,
       modelProvider: optText,
       modelVersion: optText,
       modelFamily: optText,
@@ -270,8 +273,10 @@ export const ENTITIES: EntityDef[] = [
       confirmedAssertions: intOpt,
       refutedAssertions: intOpt,
       disputedAssertions: intOpt,
-      firstSeen: tsReq,
-      lastSeen: tsReq,
+      // G3: activity timestamps optional — an agent can be registered from
+      // identity alone (name + model).
+      firstSeen: tsOpt,
+      lastSeen: tsOpt,
       retiredAt: tsOpt,
       notes: optText,
     }),
@@ -342,6 +347,8 @@ export const ENTITIES: EntityDef[] = [
       editionOf: optText,
       authority: optText,
       peerReview: enumOf(peerReviewStatus).optional(),
+      parameterRange: optText,
+      coversParameterRange: z.boolean().optional(),
     }),
   },
   {
@@ -649,6 +656,8 @@ export const ENTITIES: EntityDef[] = [
       payload: z.record(z.string(), z.unknown()),
       status: enumOf(formalModelStatus),
       verification: optText,
+      parameterRange: optText,
+      coversParameterRange: z.boolean().optional(),
     }),
   },
   {

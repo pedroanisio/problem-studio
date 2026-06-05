@@ -80,6 +80,23 @@ describe("Agent schema", () => {
     });
     expect(r.success).toBe(false);
   });
+  // G3: an agent can be registered from identity alone — no activity window.
+  it("accepts an AI agent from identity alone (model, no first/lastSeen)", () => {
+    const r = create.safeParse({ type: "ai_model", name: "Claude Opus 4.8", model: "claude-opus-4-8" });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.model).toBe("claude-opus-4-8");
+  });
+});
+
+describe("Work schema — kind taxonomy (G4)", () => {
+  const { create } = entity("Work");
+  // G4: computational-research artifact kinds added to the vocabulary.
+  it.each(["code-repository", "database", "unpublished"])("accepts the work kind %s", (kind) => {
+    expect(create.safeParse({ kind, title: "T" }).success).toBe(true);
+  });
+  it("still rejects an unknown work kind (closed enum)", () => {
+    expect(create.safeParse({ kind: "blog-post", title: "T" }).success).toBe(false);
+  });
 });
 
 describe("Problem schema — FRAME verdict tuple fields", () => {

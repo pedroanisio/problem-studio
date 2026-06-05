@@ -115,6 +115,14 @@ LOAD_PLAN: list[tuple[str, str, str]] = [
 EVIDENCE_GATED_STATUS = {"VRF", "DRV", "RFT"}
 SAFE_CREATE_STATUS = "CNJ"  # legal with any lifecyclePhase, requires no evidence
 
+# problemVerdict values whose create is evidence-gated (EPCL entailment gate):
+# V:IMP needs cited provenance, V:ENC a covering existence proof, V:OPN ≥1
+# reference. None of that exists when the problem row is created first, so we
+# create the problem at the default V:UNA and PATCH the verdict up once its
+# references/works/models are loaded — the same defer-then-upgrade pattern used
+# for evidence-gated claims above.
+JUDGMENT_VERDICTS = {"V:IMP", "V:ENC", "V:OPN"}
+
 
 class ApiError(Exception):
     def __init__(self, status: int, body: str):
@@ -267,6 +275,9 @@ class Loader:
         self.agent_server_id: str | None = None
         self.problem_server_id: str | None = None
         self.problem_fixture_id: str | None = None
+        # A judgment problemVerdict (V:IMP/V:ENC/V:OPN) stripped from the problem
+        # create body and re-applied via PATCH once its evidence is loaded.
+        self.problem_verdict_deferred: str | None = None
         # Marker injected onto rows from the supersededProposedTrials bucket so
         # the persisted proposal records that it was superseded (and when/why).
         self.superseded_marker: dict[str, str] | None = None
@@ -325,6 +336,14 @@ class Loader:
 
     def _prepare_row(self, key: str, row: dict[str, Any]) -> dict[str, Any]:
         out = dict(row)
+        if key == "problem":
+            verdict = out.get("problemVerdict")
+            if verdict in JUDGMENT_VERDICTS:
+                # Defer the gated verdict; create at the default V:UNA. The clause
+                # recompute then derives an interim verdict and the final PATCH
+                # restores the judgment verdict once references/proofs exist.
+                self.problem_verdict_deferred = verdict
+                out.pop("problemVerdict", None)
         if key == "agents":
             if out.get("type") is None and out.get("kind") is not None:
                 out["type"] = {"ai": "ai_model"}.get(str(out["kind"]), out["kind"])
@@ -396,6 +415,36 @@ class Loader:
                 self.errors.append(f"PATCH /claims/{claim_id} -> {status}: {exc}")
                 print(f"  FAIL /claims/{claim_id} -> {status}: HTTP {exc.status} {exc.body[:200]}")
 
+    def apply_problem_verdict(self) -> None:
+        """PATCH the deferred judgment verdict now that its evidence is loaded.
+
+        Best-effort, unlike claim upgrades: a judgment verdict (V:IMP/V:ENC/V:OPN)
+        is gated on references/proofs that a PARTIAL load (e.g. a section slice)
+        may legitimately omit. When the gate rejects the upgrade we leave the
+        problem at its clause-derived verdict and WARN — never silently, but never
+        a hard failure either, since the omission is in the input slice, not the
+        load. The full fixture carries the backing and the upgrade succeeds.
+        """
+        if self.problem_verdict_deferred is None:
+            return
+        verdict = self.problem_verdict_deferred
+        pid = self.problem_server_id
+        print(f"\n== problem verdict upgrade -> {verdict}")
+        if pid is None:
+            print("  WARN no problem id available — verdict upgrade skipped")
+            return
+        if self.dry_run:
+            print(f"  [dry-run] PATCH /problems/{pid} -> {verdict}")
+            return
+        try:
+            self.client.patch(f"/problems/{pid}", {"problemVerdict": verdict})
+            print(f"  ok   /problems/{pid} -> {verdict}")
+        except ApiError as exc:
+            print(
+                f"  WARN /problems/{pid} -> {verdict} not applied (gate unsatisfied in this load): "
+                f"HTTP {exc.status} {exc.body[:200]}"
+            )
+
     def run(self, fixture: dict[str, Any]) -> None:
         planned_keys = {key for key, _, _ in LOAD_PLAN}
         # Derive the supersession marker for the supersededProposedTrials bucket
@@ -419,6 +468,7 @@ class Loader:
                 if isinstance(agents, list) and agents:
                     self.agent_server_id = self.id_map.get(agents[0].get("id"))
         self.upgrade_claims()
+        self.apply_problem_verdict()
 
         skipped = [k for k in fixture if k not in planned_keys]
         print("\n" + "=" * 60)

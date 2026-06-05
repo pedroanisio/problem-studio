@@ -233,6 +233,14 @@ export const workKind = pgEnum("work_kind", [
   "website",
   "dataset",
   "software",
+  // G4: computational-research artifact kinds the bibliographic vocabulary
+  // lacked. Distinct from neighbours: a `code-repository` (a VCS repo) is not a
+  // released `software` package; a `database` (a queryable corpus, e.g. OEIS) is
+  // not a static `dataset`; `unpublished` (a manuscript/note) is not a posted
+  // `preprint`.
+  "code-repository",
+  "database",
+  "unpublished",
   "other",
 ]);
 export const citationKind = pgEnum("citation_kind", [
@@ -336,6 +344,9 @@ export const problems = pgTable("problems", {
   problemVerdict: problemVerdict("problem_verdict").notNull().default("V:UNA"),
   verdictConfidence: numeric("verdict_confidence", { precision: 3, scale: 2 }).notNull().default("0.00"),
   verdictBasis: text("verdict_basis"),
+  // EPCL §7.1 parameter_range: the problem's own parameter region, compared
+  // against a cited existence proof's range when issuing V:ENC (RULE V-9/VU-2).
+  parameterRange: text("parameter_range"),
   description: text("description"), // reinstated from frame_core
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
@@ -366,6 +377,10 @@ export const agents = pgTable(
     role: text("role"),
     expertise: text("expertise").array(),
     credentials: jsonb("credentials"), // [PII] extension point
+    // G3: first-class model identity for AI agents (e.g. "claude-opus-4-8").
+    // The provider/version/family split alone could not hold the canonical
+    // model id an agent reports.
+    model: text("model"),
     modelProvider: text("model_provider"),
     modelVersion: text("model_version"),
     modelFamily: text("model_family"),
@@ -377,8 +392,11 @@ export const agents = pgTable(
     confirmedAssertions: integer("confirmed_assertions").default(0),
     refutedAssertions: integer("refuted_assertions").default(0),
     disputedAssertions: integer("disputed_assertions").default(0),
-    firstSeen: timestamp("first_seen", { withTimezone: true }).notNull(),
-    lastSeen: timestamp("last_seen", { withTimezone: true }).notNull(),
+    // G3: activity timestamps are optional — an agent can be registered from
+    // identity alone (name + model). Requiring first/last-seen forced callers
+    // to invent activity windows just to create the record.
+    firstSeen: timestamp("first_seen", { withTimezone: true }),
+    lastSeen: timestamp("last_seen", { withTimezone: true }),
     retiredAt: timestamp("retired_at", { withTimezone: true }),
     notes: text("notes"), // [PII]
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
@@ -506,6 +524,12 @@ export const works = pgTable(
     editionOf: text("edition_of").references((): AnyPgColumn => works.id),
     authority: text("authority"),
     peerReview: peerReviewStatus("peer_review"),
+    // EPCL §7.1 parameter_range + VU-2 entailment: when this work is cited as an
+    // existence proof for a V:ENC verdict, parameterRange states the range it
+    // covers and coversParameterRange is the explicit, auditable assertion that
+    // the range subsumes the problem's (keyword presence is not entailment).
+    parameterRange: text("parameter_range"),
+    coversParameterRange: boolean("covers_parameter_range"),
     // FRAME Phase 4 — stable external identifier (e.g. "arxiv:2401.00001",
     // "pubmed:38000000"); makes bulk import idempotent.
     externalId: text("external_id"),
@@ -779,6 +803,12 @@ export const formalModels = pgTable(
     payload: jsonb("payload").notNull(),
     status: formalModelStatus("status").notNull(),
     verification: text("verification"),
+    // EPCL §7.1 parameter_range + VU-2 entailment for the existence-proof path of
+    // a V:ENC verdict (see works.parameterRange). A FormalModel with
+    // status='Proved', a non-empty parameterRange, and coversParameterRange=true
+    // is a valid existence proof covering the problem's parameters.
+    parameterRange: text("parameter_range"),
+    coversParameterRange: boolean("covers_parameter_range"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
