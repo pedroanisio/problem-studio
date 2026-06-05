@@ -14,6 +14,7 @@ import {
   frameConfidenceFromClauses,
   frameConfidenceLevel,
   frameLifecycleLabel,
+  isJudgmentVerdict,
   monitorWatches,
   normalizeClaimState,
   problemVerdictErrors,
@@ -326,5 +327,148 @@ describe("FRAME clause confidence", () => {
       "V:SOL is invalid when any verdict-critical clause is CS:VIO",
     );
     expect(problemVerdictErrors({ problemVerdict: "V:RUV", verdictConfidence: 0 })).toEqual([]);
+  });
+});
+
+// Option A — judgment verdicts (V:IMP/V:ENC/V:OPN) are first-class and gated.
+// Restores the EPCL entailment gate (AX-7, RULE V-3/V-7/V-9, §5.4 VU-2) that the
+// FRAME vocabulary dropped: these verdicts were enum-legal but unvalidated and
+// non-durable. PALS's Law — an existence/impossibility verdict carries no
+// evidence by default, so it MUST be gated before storage.
+describe("judgment-verdict gate (EPCL entailment gate restored)", () => {
+  it("classifies only V:IMP/V:ENC/V:OPN as judgment verdicts", () => {
+    expect(isJudgmentVerdict("V:IMP")).toBe(true);
+    expect(isJudgmentVerdict("V:ENC")).toBe(true);
+    expect(isJudgmentVerdict("V:OPN")).toBe(true);
+    expect(isJudgmentVerdict("V:SOL")).toBe(false);
+    expect(isJudgmentVerdict("V:RUV")).toBe(false);
+    expect(isJudgmentVerdict("V:UNA")).toBe(false);
+  });
+
+  describe("V:OPN — requires ≥1 reference (EPCL RULE V-7)", () => {
+    it("rejects V:OPN with no references", () => {
+      expect(problemVerdictErrors({ problemVerdict: "V:OPN", openReferenceCount: 0 })).toContain(
+        "V:OPN requires ≥1 reference establishing the problem is open (EPCL RULE V-7)",
+      );
+    });
+    it("accepts V:OPN with at least one reference", () => {
+      expect(problemVerdictErrors({ problemVerdict: "V:OPN", openReferenceCount: 2 })).toEqual([]);
+    });
+  });
+
+  describe("V:IMP — requires a complete impossibility provenance (EPCL RULE V-3/P-1)", () => {
+    it("rejects V:IMP with no cited theorem", () => {
+      expect(
+        problemVerdictErrors({ problemVerdict: "V:IMP", impossibilityProvenance: null }),
+      ).toContain("V:IMP requires a cited impossibility theorem (EPCL RULE V-3/P-1)");
+    });
+    it("rejects V:IMP when provenance is missing authors/year/statement", () => {
+      const errors = problemVerdictErrors({
+        problemVerdict: "V:IMP",
+        impossibilityProvenance: { citedWork: true, authors: false, year: false, statement: false },
+      });
+      expect(errors).toContain("V:IMP provenance requires authors (EPCL E-4)");
+      expect(errors).toContain("V:IMP provenance requires a year (EPCL E-4)");
+      expect(errors).toContain("V:IMP provenance requires a formal statement (EPCL P-1)");
+    });
+    it("accepts V:IMP with a complete provenance", () => {
+      expect(
+        problemVerdictErrors({
+          problemVerdict: "V:IMP",
+          impossibilityProvenance: { citedWork: true, authors: true, year: true, statement: true },
+        }),
+      ).toEqual([]);
+    });
+  });
+
+  describe("V:ENC — requires existence proof covering the parameter range (EPCL RULE V-9/VU-2)", () => {
+    const cover = (over: Record<string, unknown> = {}) =>
+      problemVerdictErrors({
+        problemVerdict: "V:ENC",
+        existenceCoverage: {
+          proofPresent: true,
+          proofParameterRange: "all n ≥ 1",
+          problemParameterRange: "n = 4",
+          coversParameterRange: true,
+          proofVerified: true,
+          ...over,
+        },
+      });
+
+    it("rejects V:ENC with no existence proof", () => {
+      expect(problemVerdictErrors({ problemVerdict: "V:ENC", existenceCoverage: null })).toContain(
+        "V:ENC requires a cited existence proof (EPCL RULE V-9)",
+      );
+    });
+    it("rejects V:ENC when the proof's parameterRange is absent", () => {
+      expect(cover({ proofParameterRange: null })).toContain(
+        "V:ENC requires the existence proof's parameterRange (EPCL §7.1)",
+      );
+    });
+    it("rejects V:ENC when the problem's parameterRange is absent", () => {
+      expect(cover({ problemParameterRange: "" })).toContain(
+        "V:ENC requires the problem's parameterRange to compare against (EPCL RULE V-9)",
+      );
+    });
+    it("rejects V:ENC when coverage is not explicitly asserted — keyword presence is not entailment", () => {
+      expect(cover({ coversParameterRange: false })).toContain(
+        "V:ENC requires an explicit coversParameterRange assertion — keyword presence is not entailment (EPCL AX-7/VU-2)",
+      );
+      expect(cover({ coversParameterRange: null })).toContain(
+        "V:ENC requires an explicit coversParameterRange assertion — keyword presence is not entailment (EPCL AX-7/VU-2)",
+      );
+    });
+    it("rejects V:ENC when the existence proof is not verified/confirmable", () => {
+      expect(cover({ proofVerified: false })).toContain(
+        "V:ENC requires the existence proof to be verified or independently confirmable (EPCL VU-2c)",
+      );
+    });
+    it("accepts V:ENC when proof present, both ranges stated, coverage asserted, proof verified", () => {
+      expect(cover()).toEqual([]);
+    });
+  });
+
+  it("still treats V:RUV/V:UNA as always valid regardless of judgment context", () => {
+    expect(problemVerdictErrors({ problemVerdict: "V:UNA" })).toEqual([]);
+    expect(problemVerdictErrors({ problemVerdict: "V:RUV", verdictConfidence: 0.3 })).toEqual([]);
+  });
+});
+
+describe("deriveProblemVerdictFromClauses — preserves asserted judgment verdicts", () => {
+  it("preserves a stored V:IMP/V:ENC/V:OPN when clauses do not constitute a full solution", () => {
+    for (const v of ["V:IMP", "V:ENC", "V:OPN"] as const) {
+      const r = deriveProblemVerdictFromClauses(
+        [{ status: "CS:UCK", verdictCritical: true }],
+        v,
+      );
+      expect(r.problemVerdict).toBe(v);
+      expect(r.verdictBasis).toContain(`preserved ${v}`);
+    }
+  });
+
+  it("preserves a judgment verdict even when there are zero critical clauses", () => {
+    expect(deriveProblemVerdictFromClauses([], "V:OPN").problemVerdict).toBe("V:OPN");
+  });
+
+  it("lets a complete verified solution (confidence 1.0) dominate a stored judgment verdict", () => {
+    const r = deriveProblemVerdictFromClauses(
+      [{ status: "CS:SAT", verdictCritical: true }],
+      "V:IMP",
+    );
+    expect(r.problemVerdict).toBe("V:SOL");
+    expect(r.verdictConfidence).toBe(1);
+  });
+
+  it("does not preserve a non-judgment current verdict (V:SOL/V:RUV/V:UNA recompute from clauses)", () => {
+    expect(
+      deriveProblemVerdictFromClauses([{ status: "CS:UCK", verdictCritical: true }], "V:SOL").problemVerdict,
+    ).toBe("V:RUV");
+    expect(deriveProblemVerdictFromClauses([], "V:UNA").problemVerdict).toBe("V:UNA");
+  });
+
+  it("is backward compatible when no current verdict is supplied", () => {
+    expect(deriveProblemVerdictFromClauses([{ status: "CS:UCK", verdictCritical: true }]).problemVerdict).toBe(
+      "V:RUV",
+    );
   });
 });

@@ -25,8 +25,11 @@ import {
   deduplicationResults,
   entityEquivalences,
   evidence,
+  formalModels,
   problems,
   propertyEquivalences,
+  quotations,
+  works,
 } from "../../generated/db/schema.js";
 import { DomainError } from "../../generated/errors.js";
 import { enqueueEvent } from "../../generated/outbox.js";
@@ -39,6 +42,7 @@ import {
   deriveProblemVerdictFromClauses,
   frameConfidenceLevel,
   frameLifecycleLabel,
+  isJudgmentVerdict,
   normalizeClaimState,
   problemVerdictErrors,
   type ClauseStatus,
@@ -267,7 +271,15 @@ async function clauseRowsForProblem(problemId: string, tx: any = db): Promise<Ar
 }
 
 async function recomputeProblemVerdict(problemId: string, tx: any = db): Promise<void> {
-  const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx));
+  // Read the current verdict so an asserted judgment verdict (V:IMP/V:ENC/V:OPN)
+  // is preserved rather than clobbered to V:UNA by the clause-driven recompute —
+  // clauses do not speak to impossibility/existence/openness. A complete verified
+  // solution still dominates (see deriveProblemVerdictFromClauses).
+  const current = await ANY(tx.select({ verdict: problems.problemVerdict }).from(problems))
+    .where(eq(problems.id, problemId))
+    .limit(1);
+  const currentVerdict = (current[0]?.verdict ?? null) as ProblemVerdict | null;
+  const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx), currentVerdict);
   await ANY(tx.update(problems))
     .set({
       problemVerdict: derived.problemVerdict,
@@ -279,26 +291,150 @@ async function recomputeProblemVerdict(problemId: string, tx: any = db): Promise
     .where(eq(problems.id, problemId));
 }
 
+/**
+ * Count references that establish a problem is open (EPCL RULE V-7): works cited
+ * by the problem, whether via a quotation (problem→work passage) or via a piece
+ * of evidence that anchors to a work. Both are real, work-anchored citations.
+ */
+async function problemReferenceCount(problemId: string, tx: any): Promise<number> {
+  const quoted = await ANY(tx.select({ id: quotations.id }).from(quotations)).where(
+    eq(quotations.problemId, problemId),
+  );
+  const cited = await ANY(tx.select({ workId: evidence.workId }).from(evidence)).where(
+    eq(evidence.problemId, problemId),
+  );
+  const citedWorks = (cited as Array<{ workId: string | null }>).filter(
+    (r) => typeof r.workId === "string" && r.workId.length > 0,
+  ).length;
+  return (quoted as unknown[]).length + citedWorks;
+}
+
+/**
+ * Gather the structured context the judgment-verdict gate needs. Each verdict
+ * pulls only what its EPCL rule requires; everything is read from persisted rows
+ * so the gate decides on stored evidence, never on the LLM's say-so (PALS's Law).
+ */
+async function gatherJudgmentVerdictContext(
+  problemId: string,
+  data: Record<string, unknown>,
+  tx: any,
+): Promise<Parameters<typeof problemVerdictErrors>[0]> {
+  const verdict = data.problemVerdict as ProblemVerdict;
+  if (verdict === "V:OPN") {
+    return { problemVerdict: verdict, openReferenceCount: await problemReferenceCount(problemId, tx) };
+  }
+  if (verdict === "V:IMP") {
+    // An impossibility theorem cited via a quotation that resolves to a work
+    // naming its authors and year (EPCL RULE V-3/P-1; "folklore" is not provenance).
+    const rows = await ANY(
+      tx
+        .select({
+          authors: works.authorsFreeText,
+          year: works.year,
+          statement: quotations.body,
+        })
+        .from(quotations)
+        .innerJoin(works, eq(quotations.workId, works.id)),
+    ).where(eq(quotations.problemId, problemId));
+    const cited = rows as Array<{ authors: string[] | null; year: number | null; statement: string | null }>;
+    const best = cited.find((r) => (r.authors?.length ?? 0) > 0 && r.year != null && !!r.statement) ?? cited[0];
+    return {
+      problemVerdict: verdict,
+      impossibilityProvenance: best
+        ? {
+            citedWork: true,
+            authors: (best.authors?.length ?? 0) > 0,
+            year: best.year != null,
+            statement: typeof best.statement === "string" && best.statement.trim().length > 0,
+          }
+        : null,
+    };
+  }
+  if (verdict === "V:ENC") {
+    // A Proved existence proof — a FormalModel or a cited Work — whose stated
+    // parameter range is asserted to cover the problem's (EPCL RULE V-9/VU-2).
+    const fmRows = await ANY(
+      tx
+        .select({
+          status: formalModels.status,
+          parameterRange: formalModels.parameterRange,
+          coversParameterRange: formalModels.coversParameterRange,
+        })
+        .from(formalModels),
+    ).where(eq(formalModels.problemId, problemId));
+    const fm = (fmRows as Array<{ status: string; parameterRange: string | null; coversParameterRange: boolean | null }>).find(
+      (r) => r.status === "Proved" && !!r.parameterRange,
+    );
+    if (fm) {
+      return {
+        problemVerdict: verdict,
+        existenceCoverage: {
+          proofPresent: true,
+          proofParameterRange: fm.parameterRange,
+          problemParameterRange: data.parameterRange as string | null | undefined,
+          coversParameterRange: fm.coversParameterRange,
+          proofVerified: true,
+        },
+      };
+    }
+    const wkRows = await ANY(
+      tx
+        .select({
+          parameterRange: works.parameterRange,
+          coversParameterRange: works.coversParameterRange,
+          peerReview: works.peerReview,
+        })
+        .from(quotations)
+        .innerJoin(works, eq(quotations.workId, works.id)),
+    ).where(eq(quotations.problemId, problemId));
+    const wk = (
+      wkRows as Array<{ parameterRange: string | null; coversParameterRange: boolean | null; peerReview: string | null }>
+    ).find((r) => !!r.parameterRange);
+    return {
+      problemVerdict: verdict,
+      existenceCoverage: wk
+        ? {
+            proofPresent: true,
+            proofParameterRange: wk.parameterRange,
+            problemParameterRange: data.parameterRange as string | null | undefined,
+            coversParameterRange: wk.coversParameterRange,
+            // a cited work counts as confirmable unless it is unpublished.
+            proofVerified: wk.peerReview !== "unpublished",
+          }
+        : { proofPresent: false },
+    };
+  }
+  return { problemVerdict: verdict };
+}
+
 async function enforceProblemVerdictLaw(
   problemId: string,
   data: Record<string, unknown>,
   tx: any = db,
 ): Promise<void> {
-  if (data.problemVerdict !== "V:SOL") {
-    const directErrors = problemVerdictErrors({
-      problemVerdict: data.problemVerdict as ProblemVerdict | undefined,
-      verdictConfidence: data.verdictConfidence as string | undefined,
+  const verdict = data.problemVerdict as ProblemVerdict | undefined;
+  if (verdict === "V:SOL") {
+    const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx));
+    const errors = problemVerdictErrors({
+      problemVerdict: "V:SOL",
+      verdictConfidence: derived.verdictConfidence,
+      solInvalidated: derived.solInvalidated,
     });
-    if (directErrors.length) throw new DomainError("validation_failed", directErrors.join("; "));
+    if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
     return;
   }
-  const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx));
-  const errors = problemVerdictErrors({
-    problemVerdict: "V:SOL",
-    verdictConfidence: derived.verdictConfidence,
-    solInvalidated: derived.solInvalidated,
+  if (isJudgmentVerdict(verdict)) {
+    const ctx = await gatherJudgmentVerdictContext(problemId, data, tx);
+    const errors = problemVerdictErrors(ctx);
+    if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
+    return;
+  }
+  // V:RUV / V:UNA — always valid (EPCL RULE V-6); the gate returns no errors.
+  const directErrors = problemVerdictErrors({
+    problemVerdict: verdict,
+    verdictConfidence: data.verdictConfidence as string | undefined,
   });
-  if (errors.length) throw new DomainError("validation_failed", errors.join("; "));
+  if (directErrors.length) throw new DomainError("validation_failed", directErrors.join("; "));
 }
 
 /**

@@ -32,6 +32,11 @@ function writeGapFixtureSlice(): { path: string; cleanup: () => void } {
       {
         problem: fullFixture.problem,
         agents: fullFixture.agents,
+        // works + evidence back the problem's V:OPN verdict (EPCL RULE V-7): the
+        // bibliography is cited via evidence.workId, so the deferred verdict
+        // upgrade is satisfiable in this slice.
+        works: fullFixture.works,
+        evidence: fullFixture.evidence,
         statusCorrections: fullFixture.statusCorrections,
         directionFrontier: fullFixture.directionFrontier,
         proposedDirectionFrontier: fullFixture.proposedDirectionFrontier,
@@ -137,6 +142,12 @@ describe("unified fixture loader plan", () => {
         expect(importedRows, `${section} should import at least one row`).toBeGreaterThan(0);
       }
       expect(stdout).toContain("Failed: 0");
+      // Round-trip proof for the restored EPCL entailment gate: the problem's
+      // judgment verdict (V:OPN) is deferred past the problem create — when no
+      // references exist yet — and PATCHed up only after its bibliography/evidence
+      // loads, so the verdict survives without ever being asserted unbacked.
+      expect(stdout).toContain("== problem verdict upgrade -> V:OPN");
+      expect(stdout).toMatch(/ok {3}\/problems\/[\w-]+ -> V:OPN/);
     } finally {
       await app.close();
       fixtureSlice.cleanup();

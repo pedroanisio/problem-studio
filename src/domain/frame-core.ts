@@ -300,8 +300,24 @@ export function defaultVerdictCritical(type: ClauseType): boolean {
   return DEFAULT_VERDICT_CRITICAL_TYPES.has(type);
 }
 
+/**
+ * The three "judgment" verdicts. Unlike V:SOL/V:RUV (which are derived from
+ * verdict-critical clause satisfaction) these are asserted determinations about
+ * a problem for which no solution object is constructed: it is impossible, it
+ * exists with no construction, or it is open in the field. Clause progress does
+ * not speak to them, so the clause-driven recompute must PRESERVE them rather
+ * than clobber them to V:UNA. (EPCL §5.2; restores the FRAME gap where these
+ * were enum-legal but non-durable.)
+ */
+const JUDGMENT_VERDICTS = new Set<ProblemVerdict>(["V:IMP", "V:ENC", "V:OPN"]);
+
+export function isJudgmentVerdict(verdict: ProblemVerdict | null | undefined): boolean {
+  return verdict != null && JUDGMENT_VERDICTS.has(verdict);
+}
+
 export function deriveProblemVerdictFromClauses(
   clauses: Array<{ status: ClauseStatus; verdictCritical: boolean }>,
+  currentVerdict?: ProblemVerdict | null,
 ): {
   problemVerdict: ProblemVerdict;
   verdictConfidence: number;
@@ -311,20 +327,32 @@ export function deriveProblemVerdictFromClauses(
   satisfied: number;
 } {
   const confidence = frameConfidenceFromClauses(clauses);
-  let problemVerdict: ProblemVerdict = "V:UNA";
-  if (confidence.critical === 0) {
-    problemVerdict = "V:UNA";
+  const fullSolution = confidence.critical > 0 && !confidence.solInvalidated && confidence.confidence === 1;
+
+  let problemVerdict: ProblemVerdict;
+  let verdictBasis: string;
+  if (fullSolution) {
+    // A complete, non-invalidated verified solution is the strongest possible
+    // evidence and dominates any asserted judgment verdict.
+    problemVerdict = "V:SOL";
+    verdictBasis = `clauses:${confidence.satisfied}/${confidence.critical} critical satisfied`;
+  } else if (isJudgmentVerdict(currentVerdict)) {
+    // Clauses do not refute impossibility / existence-no-construction / openness.
+    problemVerdict = currentVerdict as ProblemVerdict;
+    verdictBasis =
+      `preserved ${currentVerdict} (judgment verdict; ` +
+      `clauses:${confidence.satisfied}/${confidence.critical} do not refute it)`;
   } else if (confidence.solInvalidated) {
     problemVerdict = "V:UNA";
-  } else if (confidence.confidence === 1) {
-    problemVerdict = "V:SOL";
-  } else {
+    verdictBasis = `clauses:${confidence.satisfied}/${confidence.critical} critical satisfied; CS:VIO invalidates V:SOL`;
+  } else if (confidence.critical > 0) {
     problemVerdict = "V:RUV";
+    verdictBasis = `clauses:${confidence.satisfied}/${confidence.critical} critical satisfied`;
+  } else {
+    problemVerdict = "V:UNA";
+    verdictBasis = `clauses:${confidence.satisfied}/${confidence.critical} critical satisfied`;
   }
 
-  const verdictBasis =
-    `clauses:${confidence.satisfied}/${confidence.critical} critical satisfied` +
-    (confidence.solInvalidated ? "; CS:VIO invalidates V:SOL" : "");
   return {
     problemVerdict,
     verdictConfidence: confidence.confidence,
@@ -335,17 +363,111 @@ export function deriveProblemVerdictFromClauses(
   };
 }
 
-export function problemVerdictErrors(input: {
+/** A cited impossibility theorem's provenance fields (EPCL §7.1 / RULE V-3). */
+export interface ImpossibilityProvenance {
+  /** ≥1 work is linked to the problem as the impossibility source. */
+  citedWork: boolean;
+  /** the cited work names its authors (not "folklore"; EPCL E-4). */
+  authors?: boolean;
+  /** the cited work states a publication year (EPCL E-4). */
+  year?: boolean;
+  /** a formal statement of the impossibility is recorded (EPCL P-1). */
+  statement?: boolean;
+}
+
+/** Existence-proof coverage for a V:ENC upgrade (EPCL RULE V-9 / VU-2). */
+export interface ExistenceCoverage {
+  /** a Proved existence proof (FormalModel or Work) is linked to the problem. */
+  proofPresent: boolean;
+  /** the proof's stated parameter range (EPCL §7.1 parameter_range). */
+  proofParameterRange?: string | null;
+  /** the problem's own parameter range, to compare against. */
+  problemParameterRange?: string | null;
+  /**
+   * explicit, auditable assertion that the proof's range SUBSUMES the problem's.
+   * Required because keyword presence is not entailment (EPCL AX-7 / VU-2b).
+   */
+  coversParameterRange?: boolean | null;
+  /** the proof is verified or independently confirmable (EPCL VU-2c). */
+  proofVerified?: boolean | null;
+}
+
+export interface ProblemVerdictInput {
   problemVerdict?: ProblemVerdict | null;
   verdictConfidence?: number | string | null;
   solInvalidated?: boolean;
-}): string[] {
-  if (input.problemVerdict !== "V:SOL") return [];
-  const confidence = input.verdictConfidence == null ? 0 : Number(input.verdictConfidence);
+  /** V:OPN gate (EPCL RULE V-7): number of references establishing openness. */
+  openReferenceCount?: number;
+  /** V:IMP gate (EPCL RULE V-3 / P-1). */
+  impossibilityProvenance?: ImpossibilityProvenance | null;
+  /** V:ENC gate (EPCL RULE V-9 / VU-2). */
+  existenceCoverage?: ExistenceCoverage | null;
+}
+
+const nonEmpty = (s: string | null | undefined): boolean => typeof s === "string" && s.trim().length > 0;
+
+/**
+ * ⚠ ARCHITECTURAL CONTRACT (PALS's LAW) — JUDGMENT VERDICTS ARE UNVERIFIED BY DEFAULT
+ *
+ * V:IMP/V:ENC/V:OPN assert strong determinations (impossible / exists-no-
+ * construction / open-in-field) that carry NO evidence intrinsically. Storing
+ * one unvalidated is an architectural omission, not a downstream bug. This gate
+ * restores the EPCL entailment requirements (AX-7, RULE V-3/V-7/V-9, §5.4) that
+ * the FRAME vocabulary dropped. Coverage subsumption is required as an EXPLICIT,
+ * auditable assertion — never inferred from keyword presence.
+ */
+export function problemVerdictErrors(input: ProblemVerdictInput): string[] {
   const errors: string[] = [];
-  if (confidence !== 1) errors.push("V:SOL requires verdictConfidence 1.0");
-  if (input.solInvalidated) errors.push("V:SOL is invalid when any verdict-critical clause is CS:VIO");
-  return errors;
+  switch (input.problemVerdict) {
+    case "V:SOL": {
+      const confidence = input.verdictConfidence == null ? 0 : Number(input.verdictConfidence);
+      if (confidence !== 1) errors.push("V:SOL requires verdictConfidence 1.0");
+      if (input.solInvalidated) errors.push("V:SOL is invalid when any verdict-critical clause is CS:VIO");
+      return errors;
+    }
+    case "V:OPN": {
+      if (!(input.openReferenceCount && input.openReferenceCount >= 1)) {
+        errors.push("V:OPN requires ≥1 reference establishing the problem is open (EPCL RULE V-7)");
+      }
+      return errors;
+    }
+    case "V:IMP": {
+      const p = input.impossibilityProvenance;
+      if (!p?.citedWork) {
+        errors.push("V:IMP requires a cited impossibility theorem (EPCL RULE V-3/P-1)");
+        return errors;
+      }
+      if (!p.authors) errors.push("V:IMP provenance requires authors (EPCL E-4)");
+      if (!p.year) errors.push("V:IMP provenance requires a year (EPCL E-4)");
+      if (!p.statement) errors.push("V:IMP provenance requires a formal statement (EPCL P-1)");
+      return errors;
+    }
+    case "V:ENC": {
+      const c = input.existenceCoverage;
+      if (!c?.proofPresent) {
+        errors.push("V:ENC requires a cited existence proof (EPCL RULE V-9)");
+        return errors;
+      }
+      if (!nonEmpty(c.proofParameterRange)) {
+        errors.push("V:ENC requires the existence proof's parameterRange (EPCL §7.1)");
+      }
+      if (!nonEmpty(c.problemParameterRange)) {
+        errors.push("V:ENC requires the problem's parameterRange to compare against (EPCL RULE V-9)");
+      }
+      if (c.coversParameterRange !== true) {
+        errors.push(
+          "V:ENC requires an explicit coversParameterRange assertion — keyword presence is not entailment (EPCL AX-7/VU-2)",
+        );
+      }
+      if (c.proofVerified !== true) {
+        errors.push("V:ENC requires the existence proof to be verified or independently confirmable (EPCL VU-2c)");
+      }
+      return errors;
+    }
+    default:
+      // V:RUV and V:UNA are always valid (EPCL RULE V-6).
+      return errors;
+  }
 }
 
 export interface FrontierEntry {
