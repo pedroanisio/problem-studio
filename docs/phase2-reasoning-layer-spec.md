@@ -39,6 +39,9 @@ Primary implementation paths:
 - `src/domain/canonical-triples.ts`
 - `src/infrastructure/canonical-extractor.ts`
 - `src/infrastructure/owl-reasoner.ts`
+- `src/external-services/canonical-extractor-service.ts`
+- `src/external-services/owl-reasoner-service.ts`
+- `src/external-services/provider-fixtures.ts`
 - `src/generated/db/schema.ts`
 - `drizzle/0003_premium_hammerhead.sql`
 
@@ -561,10 +564,12 @@ A production NLP/LLM extractor should:
 - Avoid inventing entities that do not appear in or directly follow from the
   source statement.
 
-### 8.4 Suggested Provider Architecture
+### 8.4 Provider Service Architecture
 
-The external extractor service should be a small, independently deployable HTTP
-service with this internal structure:
+The external extractor service is a small, independently deployable HTTP service
+implemented by `src/external-services/canonical-extractor-service.ts`. It serves
+the backend extractor contract at `POST /` and `POST /extract` and keeps the
+same internal shape recommended for production providers:
 
 ```text
 HTTP adapter
@@ -586,6 +591,18 @@ contract validator
   |
   v
 JSON response
+```
+
+The default adapter uses `deterministic_pattern_v1`; production deployments can
+replace it with a hosted LLM adapter, local transformer adapter, traditional NLP
+parser adapter, or hybrid rules-plus-model adapter. The service validates
+requests before adapter execution, caps input/output size, normalizes candidates,
+filters contract-invalid output, and returns only:
+
+```json
+{
+  "candidates": []
+}
 ```
 
 Provider adapters may include:
@@ -612,6 +629,23 @@ If the external service uses an LLM, its prompt should enforce:
 
 Truth is not decided by extraction. The candidate only says that the text
 appears to assert a relation.
+
+### 8.6 Provider Fixture Gate
+
+`src/external-services/provider-fixtures.ts` defines the first golden fixture
+pack for external canonical extractors. The gate verifies:
+
+- deterministic representative scientific prose extraction;
+- empty output for prose without an explicit relation marker;
+- backend candidate-contract validity;
+- source-span faithfulness;
+- confidence calibration bands for known patterns.
+
+Any stochastic extractor must pass this fixture gate before production
+enablement. The gate is intentionally small and deterministic today; it is the
+place to add provider-specific prompt, JSON-validity, hallucination-resistance,
+empty-output, calibration, and source-span fixtures as the external service
+matures.
 
 ## 9. Deterministic Extractor
 
@@ -651,6 +685,12 @@ Unsupported prose returns no candidates.
 ## 10. External OWL Reasoner Contract
 
 The backend calls the external reasoner only when `OWL_REASONER_URL` is set.
+`src/external-services/owl-reasoner-service.ts` implements the standalone wrapper
+service for this contract at `POST /` and `POST /reason`. Its default adapter is
+the built-in `local_owl_fragment_v1`; production deployments can replace the
+adapter with a HermiT, Pellet, ELK, or equivalent service adapter. The wrapper
+validates axiom inputs before adapter execution, caps axiom and inference counts,
+filters invalid adapter outputs, and returns only the contract response shape.
 
 ### 10.1 Request
 
@@ -1094,20 +1134,27 @@ running system:
   source updates, with claim prior triples written to `claim_audit_log` (§7.2).
 - **P0 — #14 (candidate idempotency):** implemented with DB uniqueness and
   upsert-on-extract behavior for duplicate `pending` candidates (§7.1).
-- **P1 — #4 (eval harness):** without it, stochastic-extractor quality drift is
-  invisible; required before the external extractor is enabled.
-- **P1 — #7 (operational controls) + #1/#2 (external services):** required before
-  any hosted model is wired (§15).
+- **P1 — #4 (eval harness):** initial golden fixture/calibration gate implemented
+  for the canonical extractor; expand the fixture pack as real provider traffic
+  appears.
+- **P1 — #7 (operational controls) + #1/#2 (external services):** implemented as
+  standalone service builders with request/output bounds; external deployments
+  must mirror these limits at ingress before any hosted model is wired (§15).
 - **P2 — #3, #6, #8, #9, #10, #11, #12:** real, but deferrable polish.
 
 1. External extractor service implementation:
-   Build and deploy an NLP/LLM extraction service that satisfies the contract in
-   section 8.
+   **Implemented** in `src/external-services/canonical-extractor-service.ts`.
+   Deploy it as the NLP/LLM extraction service that satisfies the contract in
+   section 8, replacing the deterministic default adapter with the chosen
+   provider adapter when ready.
 2. External reasoner service implementation:
-   Build and deploy a HermiT, Pellet, ELK, or equivalent wrapper that satisfies
-   the contract in section 10.
+   **Implemented** in `src/external-services/owl-reasoner-service.ts`. Deploy it
+   as the HermiT, Pellet, ELK, or equivalent wrapper that satisfies the contract
+   in section 10, replacing the local default adapter when ready.
 3. Provider-level test fixtures:
-   Add golden extraction fixtures for representative scientific prose.
+   **Implemented** in `src/external-services/provider-fixtures.ts` with the
+   initial golden fixture pack for representative scientific prose and
+   unsupported prose.
 4. Prompt and calibration tests:
    If an LLM is used, test JSON validity, hallucination resistance, empty-output
    behavior, confidence calibration, and source-span faithfulness.
@@ -1185,9 +1232,18 @@ npx vitest run \
   test/unit/canonical-triples.test.ts \
   test/unit/canonical-extractor.test.ts \
   test/unit/owl-reasoner.test.ts \
+  test/external-services/canonical-extractor-service.test.ts \
+  test/external-services/owl-reasoner-service.test.ts \
+  test/external-services/provider-fixtures.test.ts \
   test/crud/entities.zod.test.ts \
   test/crud/registration.test.ts \
   test/routes/reasoning.routes.test.ts
+```
+
+The service/fixture slice can also be run directly:
+
+```bash
+npm run test:phase2-services
 ```
 
 Whitespace and patch hygiene:
@@ -1203,13 +1259,9 @@ sandboxes if the test environment needs to bind loopback ports.
 
 Recommended next implementation order:
 
-1. Build the external extractor service with deterministic golden tests.
-2. Build the external OWL reasoner wrapper.
-3. Add provider-level prompt/calibration fixtures before enabling stochastic
-   extraction in production.
-4. Add frontend review surfaces.
-5. Feed accepted artifacts into Phase 3 hypothesis lifecycle features.
-6. Extend drift checks if future migrations or OpenAPI exports change the
+1. Add frontend review surfaces.
+2. Feed accepted artifacts into Phase 3 hypothesis lifecycle features.
+3. Extend drift checks if future migrations or OpenAPI exports change the
    reasoning contract.
 
 ## 22. Design Principle
