@@ -132,6 +132,37 @@ describe("external canonical extractor service", () => {
     });
   });
 
+  it("can select a provider adapter from external-service environment", async () => {
+    const calls: Array<{ url: string; body: unknown }> = [];
+    const app = await buildCanonicalExtractorService({
+      env: {
+        CANONICAL_EXTRACTOR_PROVIDER: "openai",
+        OPENAI_API_KEY: "env-openai-key",
+        CANONICAL_EXTRACTOR_MODEL: "gpt-env",
+        CANONICAL_EXTRACTOR_BASE_URL: "https://openai-compatible.test/v1",
+      },
+      fetch: async (url, init) => {
+        calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+        return new Response(JSON.stringify({ output_text: JSON.stringify({ candidates: [] }) }));
+      },
+    });
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/extract",
+      payload: { statement: "Mercury is a planet." },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ candidates: [] });
+    expect(calls).toEqual([
+      {
+        url: "https://openai-compatible.test/v1/responses",
+        body: expect.objectContaining({ model: "gpt-env" }),
+      },
+    ]);
+  });
+
   it("still accepts an explicit adapter for test fixtures and non-provider deployments", async () => {
     const app = await buildCanonicalExtractorService({
       adapter: createProviderCanonicalExtractorAdapter({
