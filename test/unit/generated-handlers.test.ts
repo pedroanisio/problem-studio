@@ -116,6 +116,7 @@ async function loadHandlers() {
     insertSession,
     insertStudio,
     insertSource,
+    getProblemById: vi.fn(async (id: string) => ({ id, title: "Problem", createdAt: new Date("2026-01-01T00:00:00Z") })),
     getStudioById: vi.fn(async (id: string) => ({ id, name: "Studio", createdAt: new Date("2026-01-01T00:00:00Z") })),
     getQuestionById: vi.fn(async () => state.question),
     updateQuestion: vi.fn(async () => state.updatedQuestion),

@@ -62,6 +62,47 @@ describe("referential integrity gate", () => {
     });
   });
 
+  it.each([
+    [
+      "CreateStudio",
+      "/studios",
+      { problemId: "missing-problem", name: "S", goal: "g" },
+    ],
+    [
+      "AskQuestion",
+      "/questions",
+      { problemId: "missing-problem", question: "Q?", priority: "high" },
+    ],
+    [
+      "CreateSource",
+      "/sources",
+      {
+        problemId: "missing-problem",
+        kind: "peer_reviewed_paper",
+        citation: "Missing Problem Source",
+        reliability: "authoritative",
+      },
+    ],
+  ])("rejects %s with a dangling problemId as ER:REF", async (_name, url, payload) => {
+    const { app } = await getRouteHarness();
+    const jwt = await researcherJwt();
+
+    const res = await app.inject({
+      method: "POST",
+      url,
+      headers: auth(jwt),
+      payload,
+    });
+
+    expect(res.statusCode, res.body).toBe(422);
+    expect(res.json()).toMatchObject({
+      title: "reference_not_found",
+      code: "ER:REF",
+      violations: [{ path: "/problemId", value: "missing-problem", expected: "problems", policy: "STRICT" }],
+      remediation: { action: "create_referent", resource: "problems", businessKey: "missing-problem", then: "retry" },
+    });
+  });
+
   it("rejects dangling STRICT array reference elements as ER:REF", async () => {
     const { app } = await getRouteHarness();
     const jwt = await researcherJwt();

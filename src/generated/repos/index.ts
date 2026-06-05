@@ -47,6 +47,13 @@ export type SourceRow = InferSelectModel<typeof sources>;
 // queries below are kept — they back the nested GET /problems/:id/{claims,facts}
 // endpoints that remain on the repo layer.
 
+// ---- Problem (reference lookup only; create/get live in the CRUD layer) ----
+
+export async function getProblemById(id: string): Promise<ProblemRow | null> {
+  const rows = await db.select().from(problems).where(eq(problems.id, id)).limit(1);
+  return rows[0] ?? null;
+}
+
 // ---- Studio ----------------------------------------------------------------
 
 export async function insertStudio(row: InferInsertModel<typeof studios>): Promise<StudioRow> {

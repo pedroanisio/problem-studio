@@ -10,7 +10,7 @@ import { Errors } from "../../../application/errors/factories.js";
 import { validationErrorFromZod } from "../../../application/errors/validation.js";
 import { enqueueEvent } from "../../outbox.js";
 import { randomUUID } from "node:crypto";
-import { insertStudio } from "../../repos/index.js";
+import { getProblemById, insertStudio } from "../../repos/index.js";
 
 export async function handleCreateStudio(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -46,6 +46,8 @@ export async function handleCreateStudio(req: FastifyRequest, reply: FastifyRepl
   authorize(req, "CreateStudio");
   const cmd = parsed.data;
 
+  const problem = await getProblemById(cmd.problemId);
+  if (!problem) throw Errors.referenceNotFound({ field: "problemId", value: cmd.problemId, target: "problems" });
 
   // Spec: Studio.createdAt / updatedAt are Timestamp, cardinality 1 (required)
   // and absent from the command schema — i.e. server-injected. Inject them here

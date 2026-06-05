@@ -12,7 +12,7 @@ import { RUNTIME_CONFIG } from "../../config.js";
 import { Errors } from "../../../application/errors/factories.js";
 import { validationErrorFromZod } from "../../../application/errors/validation.js";
 import { randomUUID } from "node:crypto";
-import { insertSource, serializeRow } from "../../repos/index.js";
+import { getProblemById, insertSource, serializeRow } from "../../repos/index.js";
 
 export async function handleCreateSource(req: FastifyRequest, reply: FastifyReply) {
   await authenticate(req, ["bearerAuth"]);
@@ -37,6 +37,9 @@ export async function handleCreateSource(req: FastifyRequest, reply: FastifyRepl
   if (!parsed.success) throw validationErrorFromZod(parsed.error);
   authorize(req, "CreateSource");
   const cmd = parsed.data;
+
+  const problem = await getProblemById(cmd.problemId);
+  if (!problem) throw Errors.referenceNotFound({ field: "problemId", value: cmd.problemId, target: "problems" });
 
   const result = { id: randomUUID(), ...cmd, createdAt: new Date(), updatedAt: new Date() };
   await insertSource(result);
