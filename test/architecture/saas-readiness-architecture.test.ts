@@ -111,4 +111,14 @@ describe("SaaS readiness architecture", () => {
     expect(rateLimit).toContain("tenant:");
     expect(rateLimit).toContain("tenantRateLimitRps");
   });
+
+  it("exposes a first-party tenant usage reporting surface", () => {
+    const tenancyRoutes = readFileSync("src/application/tenancy/routes.ts", "utf8");
+    const openapi = readFileSync("src/generated/openapi.ts", "utf8");
+
+    expect(tenancyRoutes).toContain("tenantUsage");
+    expect(tenancyRoutes).toContain("ApiCallUsageRecorded");
+    expect(openapi).toContain("/admin/tenants/{id}/usage");
+    expect(openapi).toContain("GetTenantUsage");
+  });
 });

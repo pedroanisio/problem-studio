@@ -2426,6 +2426,62 @@ adminPaths["/admin/tenants/{id}/suspend"] = {
   },
 };
 
+adminPaths["/admin/tenants/{id}/usage"] = {
+  "get": {
+    "operationId": "GetTenantUsage",
+    "summary": "Summarize tenant API-call usage",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+    "responses": {
+      "200": {
+        "description": "Tenant usage summary",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenantId": { "type": "string" },
+                "totals": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": { "apiCalls": { "type": "integer", "minimum": 0 } },
+                  "required": ["apiCalls"],
+                },
+                "byStatus": {
+                  "type": "object",
+                  "additionalProperties": { "type": "integer", "minimum": 0 },
+                },
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "operation": { "type": "string" },
+                      "count": { "type": "integer", "minimum": 0 },
+                      "statuses": {
+                        "type": "object",
+                        "additionalProperties": { "type": "integer", "minimum": 0 },
+                      },
+                    },
+                    "required": ["operation", "count", "statuses"],
+                  },
+                },
+              },
+              "required": ["tenantId", "totals", "byStatus", "operations"],
+            },
+          },
+        },
+      },
+      "401": problemResponse,
+      "403": problemResponse,
+      "404": problemResponse,
+    },
+  },
+};
+
 adminPaths["/admin/tenants/{id}/offboard"] = {
   "post": {
     "operationId": "OffboardTenant",

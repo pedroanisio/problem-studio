@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 
-import { eq, getTableColumns, getTableName, is } from "drizzle-orm";
+import { and, eq, getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import * as schema from "../../generated/db/schema.js";
-import { apiKeys, memberships, tenants } from "../../generated/db/schema.js";
+import { apiKeys, eventsOutbox, memberships, tenants } from "../../generated/db/schema.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { Errors } from "../errors/factories.js";
@@ -159,8 +159,49 @@ async function offboardTenant(req: FastifyRequest, reply: FastifyReply) {
   return { id, status: "offboarded" };
 }
 
+function increment(map: Record<string, number>, key: string): void {
+  map[key] = (map[key] ?? 0) + 1;
+}
+
+function usagePayload(row: { payload: unknown }): Record<string, unknown> {
+  return row.payload && typeof row.payload === "object" ? row.payload as Record<string, unknown> : {};
+}
+
+async function tenantUsage(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const existing = await findTenant(id);
+  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+
+  const rows = await currentDb()
+    .select({ payload: eventsOutbox.payload })
+    .from(eventsOutbox)
+    .where(and(eq(eventsOutbox.tenantId, id), eq(eventsOutbox.eventName, "ApiCallUsageRecorded")));
+
+  const byStatus: Record<string, number> = {};
+  const byOperation = new Map<string, { operation: string; count: number; statuses: Record<string, number> }>();
+  for (const row of rows) {
+    const payload = usagePayload(row);
+    const operation = typeof payload.operation === "string" && payload.operation.length > 0 ? payload.operation : "unknown";
+    const status = String(payload.status ?? "unknown");
+    increment(byStatus, status);
+    const existingOperation = byOperation.get(operation) ?? { operation, count: 0, statuses: {} };
+    existingOperation.count += 1;
+    increment(existingOperation.statuses, status);
+    byOperation.set(operation, existingOperation);
+  }
+
+  return {
+    tenantId: id,
+    totals: { apiCalls: rows.length },
+    byStatus,
+    operations: Array.from(byOperation.values()).sort((a, b) => a.operation.localeCompare(b.operation)),
+  };
+}
+
 export function registerTenantAdminRoutes(app: FastifyInstance<any, any, any, any, any>): void {
   app.post("/admin/tenants", provisionTenant);
+  app.get("/admin/tenants/:id/usage", tenantUsage);
   app.post("/admin/tenants/:id/suspend", suspendTenant);
   app.post("/admin/tenants/:id/offboard", offboardTenant);
 }
