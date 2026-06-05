@@ -594,10 +594,13 @@ JSON response
 ```
 
 The default adapter uses `deterministic_pattern_v1`; production deployments can
-replace it with a hosted LLM adapter, local transformer adapter, traditional NLP
-parser adapter, or hybrid rules-plus-model adapter. The service validates
-requests before adapter execution, caps input/output size, normalizes candidates,
-filters contract-invalid output, and returns only:
+replace it with one of the SDK-free HTTP adapters in
+`src/external-services/provider-adapters.ts`, a local transformer adapter,
+traditional NLP parser adapter, or hybrid rules-plus-model adapter. The shipped
+HTTP adapters cover OpenAI, Anthropic, and Ollama and remain inside the
+standalone external-service layer. The service validates requests before adapter
+execution, caps input/output size, normalizes candidates, filters
+contract-invalid output, and returns only:
 
 ```json
 {
@@ -607,13 +610,29 @@ filters contract-invalid output, and returns only:
 
 Provider adapters may include:
 
-- Hosted LLM adapter.
+- Hosted LLM adapter, currently OpenAI Responses API or Anthropic Messages API.
+- Local Ollama `/api/generate` adapter.
 - Local transformer adapter.
 - Traditional NLP parser adapter.
 - Hybrid rules-plus-model adapter.
 
 The adapter must hide provider-specific prompts, credentials, rate limits, and
 retry behavior from the Problem Studio backend.
+
+The external service may select a built-in provider adapter with:
+
+| Variable | Meaning |
+|----------|---------|
+| `CANONICAL_EXTRACTOR_PROVIDER` | `openai`, `anthropic`, or `ollama` |
+| `CANONICAL_EXTRACTOR_MODEL` | Provider model name |
+| `CANONICAL_EXTRACTOR_BASE_URL` | Optional provider-compatible base URL |
+| `OPENAI_API_KEY` | OpenAI bearer token, external service only |
+| `ANTHROPIC_API_KEY` | Anthropic API key, external service only |
+| `OLLAMA_API_KEY` | Optional Ollama-compatible bearer token, external service only |
+
+These variables are intentionally external-service configuration. The main
+backend must continue to know only `CANONICAL_EXTRACTOR_URL` and
+`OWL_REASONER_URL`.
 
 ### 8.5 Suggested Prompt Contract
 
@@ -1248,8 +1267,10 @@ npm run test:phase2-services
 
 The conservative NLP/LLM architecture guard verifies that the backend remains
 provider-neutral: no embedded LLM/provider SDK dependencies or imports, no model
-hook env vars beyond `CANONICAL_EXTRACTOR_URL` / `OWL_REASONER_URL`, and no
-mounting of standalone external service builders into the main backend app.
+hook env vars beyond `CANONICAL_EXTRACTOR_URL` / `OWL_REASONER_URL` in the main
+backend, and no mounting of standalone external service builders into the main
+backend app. Provider credentials are permitted only under
+`src/external-services/**`.
 
 ```bash
 npm run check:nlp-architecture

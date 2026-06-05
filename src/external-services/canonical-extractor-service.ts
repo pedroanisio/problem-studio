@@ -2,11 +2,13 @@ import Fastify, { type FastifyInstance } from "fastify";
 
 import { extractCanonicalTripleCandidates, type CanonicalTripleCandidate } from "../domain/canonical-triples.js";
 import { canonicalize } from "../domain/dedup.js";
+import { createProviderCanonicalExtractorAdapter, type ProviderCanonicalExtractorConfig } from "./provider-adapters.js";
 
 export type CanonicalExtractorAdapter = (statement: string) => Promise<unknown[]> | unknown[];
 
 export interface CanonicalExtractorServiceOptions {
   adapter?: CanonicalExtractorAdapter;
+  provider?: ProviderCanonicalExtractorConfig;
   maxStatementChars?: number;
   maxCandidates?: number;
 }
@@ -60,7 +62,7 @@ function requestStatement(body: unknown): string | undefined {
 
 export async function buildCanonicalExtractorService(options: CanonicalExtractorServiceOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
-  const adapter = options.adapter ?? ((statement: string) => extractCanonicalTripleCandidates(statement));
+  const adapter = options.adapter ?? (options.provider ? createProviderCanonicalExtractorAdapter(options.provider) : (statement: string) => extractCanonicalTripleCandidates(statement));
   const maxStatementChars = options.maxStatementChars ?? DEFAULT_MAX_STATEMENT_CHARS;
   const maxCandidates = options.maxCandidates ?? DEFAULT_MAX_CANDIDATES;
 

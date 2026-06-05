@@ -23,6 +23,7 @@ const FORBIDDEN_PROVIDER_PACKAGES = [
 const ALLOWED_MODEL_HOOK_ENV = new Set(["CANONICAL_EXTRACTOR_URL", "OWL_REASONER_URL"]);
 const MODEL_ENV_RE = /process\.env\.([A-Z0-9_]+)/g;
 const IMPORT_RE = /\b(?:import\s+(?:[^'"]+\s+from\s+)?|export\s+[^'"]+\s+from\s+|require\s*\(|import\s*\()\s*["']([^"']+)["']/g;
+const EXTERNAL_SERVICES_DIR = "src/external-services";
 
 function listFiles(dir, predicate, out = []) {
   if (!existsSync(dir)) return out;
@@ -86,6 +87,7 @@ function checkEnvHooks(root) {
   const violations = [];
   for (const file of files) {
     const rel = path.relative(root, file);
+    if (rel === EXTERNAL_SERVICES_DIR || rel.startsWith(`${EXTERNAL_SERVICES_DIR}${path.sep}`)) continue;
     const text = readFileSync(file, "utf8");
     for (const match of text.matchAll(MODEL_ENV_RE)) {
       const envName = match[1];
@@ -104,7 +106,7 @@ function checkEnvHooks(root) {
     ok: violations.length === 0,
     detail:
       violations.length === 0
-        ? "model/service integration is configured only through CANONICAL_EXTRACTOR_URL and OWL_REASONER_URL"
+        ? "main backend model/service integration is configured only through CANONICAL_EXTRACTOR_URL and OWL_REASONER_URL"
         : `unexpected model hook env vars: ${violations.join(", ")}`,
   };
 }

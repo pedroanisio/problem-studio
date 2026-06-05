@@ -4,6 +4,7 @@ import {
   buildCanonicalExtractorService,
   type CanonicalExtractorAdapter,
 } from "../../src/external-services/canonical-extractor-service.js";
+import { createProviderCanonicalExtractorAdapter } from "../../src/external-services/provider-adapters.js";
 
 describe("external canonical extractor service", () => {
   it("serves the backend extractor contract over HTTP", async () => {
@@ -83,5 +84,69 @@ describe("external canonical extractor service", () => {
         },
       ],
     });
+  });
+
+  it("can select a provider adapter while keeping provider calls outside the main backend", async () => {
+    const app = await buildCanonicalExtractorService({
+      provider: {
+        provider: "ollama",
+        model: "llama-test",
+        fetch: async () =>
+          new Response(
+            JSON.stringify({
+              response: JSON.stringify({
+                candidates: [
+                  {
+                    subject: "Mercury",
+                    predicate: "is",
+                    object: "planet.",
+                    confidence: 0.8,
+                    rationale: "Direct classification.",
+                    sourceSpan: "Mercury is a planet.",
+                  },
+                ],
+              }),
+            }),
+          ),
+      },
+    });
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/extract",
+      payload: { statement: "Mercury is a planet." },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({
+      candidates: [
+        {
+          subject: "Mercury",
+          predicate: "is",
+          object: "planet",
+          confidence: 0.8,
+          rationale: "Direct classification.",
+          sourceSpan: "Mercury is a planet.",
+        },
+      ],
+    });
+  });
+
+  it("still accepts an explicit adapter for test fixtures and non-provider deployments", async () => {
+    const app = await buildCanonicalExtractorService({
+      adapter: createProviderCanonicalExtractorAdapter({
+        provider: "ollama",
+        fetch: async () => new Response(JSON.stringify({ response: JSON.stringify({ candidates: [] }) })),
+      }),
+    });
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/extract",
+      payload: { statement: "Mercury is a planet." },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ candidates: [] });
   });
 });
