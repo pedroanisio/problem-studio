@@ -164,7 +164,7 @@
     },
     {
       "id": "agent:source-file",
-      "kind": "system",
+      "type": "ai_model",
       "name": "v4 artifact importer",
       "createdAt": "2026-06-04T00:00:00Z",
       "updatedAt": "2026-06-04T00:00:00Z"

@@ -83,4 +83,20 @@ describe("unified fixture — reference & taxonomy defects (load-blocking)", () 
   it("structuralScan carries no dangling sessionId (the fixture has no frame-sessions)", () => {
     expect(f.structuralScan.sessionId ?? null).toBeNull();
   });
+
+  it("every proposed-trial directionId (active + superseded) resolves to a defined direction", () => {
+    const full = fixture as unknown as {
+      directionFrontier: Array<{ directionId: string }>;
+      proposedDirectionFrontier: Array<{ directionId: string }>;
+      proposedTrials: Array<{ directionId: string }>;
+      supersededProposedTrials: Array<{ directionId: string }>;
+    };
+    const defined = new Set([
+      ...full.directionFrontier.map((d) => d.directionId),
+      ...full.proposedDirectionFrontier.map((d) => d.directionId),
+    ]);
+    for (const p of [...full.proposedTrials, ...full.supersededProposedTrials]) {
+      expect(defined.has(p.directionId), `directionId ${p.directionId} is not a defined direction`).toBe(true);
+    }
+  });
 });

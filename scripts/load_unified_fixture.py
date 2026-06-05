@@ -79,24 +79,39 @@ DEFAULT_BASE_URL = "http://localhost:8080"
 
 # Fixture key -> (CRUD resource path, shape). Order IS the load order and
 # encodes the foreign-key dependency chain (parents before children).
+# Covers every section across the FRAME unified-fixture family (book-ramsey,
+# hadamard, …); a fixture missing a section simply skips it. Sections that map
+# to the same resource (e.g. the direction frontiers -> /directions, the summary
+# trials -> /trials) are loaded together. Order encodes the FK dependency chain.
 LOAD_PLAN: list[tuple[str, str, str]] = [
     ("problem", "problems", "single"),
     ("agents", "agents", "list"),
     ("works", "works", "list"),
     ("facts", "facts", "list"),
     ("claims", "claims", "list"),  # phase A: forced to the conjecture state
+    ("claimRelationships", "claim-relationships", "list"),  # refs claims (DAG-checked)
     ("evidence", "evidence", "list"),
     ("obstructions", "obstructions", "list"),
     ("constructions", "constructions", "list"),
     ("reductions", "reductions", "list"),
+    ("formalModels", "formal-models", "list"),
     ("clauses", "clauses", "list"),
     ("clauseStatusUpdates", "clause-status-updates", "list"),
+    # Direction frontiers (all map to /directions; business key (problemId, directionId)).
     ("directionFrontier", "directions", "list"),
     ("proposedDirectionFrontier", "directions", "list"),
+    ("nextDirectionFrontier", "directions", "list"),  # hadamard: next-iteration directions
     ("statusCorrections", "status-corrections", "list"),
+    ("watchConditions", "watch-conditions", "list"),
+    ("observations", "observations", "list"),  # refs directions + agents
     ("resumption", "resumptions", "single"),
+    # A Session references the resumption and is referenced (sessionId) by gate
+    # records, proposed trials and the structural scan — so it loads after the
+    # resumption and before all of them.
+    ("session", "frame-sessions", "single"),
     ("attackPlan", "attack-plans", "single"),
     ("trials", "trials", "list"),
+    ("sessionSummaryTrials", "trials", "list"),  # hadamard: summary trials share the trials schema
     ("proposedTrials", "proposed-trials", "list"),
     # Superseded proposed trials share the proposed-trials schema. They are
     # loaded into /proposed-trials with the supersededAt marker set (sourced
@@ -352,7 +367,7 @@ class Loader:
         elif key == "directionFrontier":
             out.setdefault("problemId", self._fixture_problem_id())
             out.setdefault("proposed", False)
-        elif key == "proposedDirectionFrontier":
+        elif key in ("proposedDirectionFrontier", "nextDirectionFrontier"):
             out.setdefault("problemId", self._fixture_problem_id())
             out["proposed"] = True
         elif key == "attackPlan":
