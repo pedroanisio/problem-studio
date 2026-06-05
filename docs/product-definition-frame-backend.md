@@ -793,9 +793,17 @@ milestones). Sub-scores with no denominator for a hypothesis are reported
       limitations + generativeness); `GET /problems/:id/brief`. Backed by the new
       `limitations` table (migration 0009).
 
-### Phase 4 (Scale)
-- [ ] API for external reasoning engines
-- [ ] Bulk import from arXiv/PubMed
+### Phase 4 (Scale) — **SHIPPED**
+- [x] API for external reasoning engines — `OWL_REASONER_URL` delegates inference
+      to an external HermiT/Pellet-style service (`src/infrastructure/owl-reasoner.ts`,
+      `runOwlReasoner`), with the built-in `localOwlReason` fallback; external
+      output stays advisory/human-gated (Phase 2). The same pattern exists for
+      extraction (`CANONICAL_EXTRACTOR_URL`).
+- [x] Bulk import from arXiv/PubMed — `POST /problems/:id/bibliography/import`:
+      pure parsers (`src/domain/bibliographic-import.ts`) over a fetched or supplied
+      feed, idempotently upserting `works` by a new `external_id` (migration 0010).
+      Config-gated fetchers (`ARXIV_API_URL` / `PUBMED_API_URL`), injectable for
+      tests. Untrusted feed content is validated before persistence (PALS's LAW).
 
 ---
 
