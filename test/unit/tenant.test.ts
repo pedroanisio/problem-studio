@@ -47,11 +47,32 @@ describe("withRequestTenant", () => {
       implementation: (_name: string, value: string) => value,
     });
     (globalThis as { __SPECFORGE_POOL__?: unknown }).__SPECFORGE_POOL__ = pool;
+    await pool.query(
+      'INSERT INTO "tenants" ("id","name","status","plan","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6)',
+      ["tenant-A", "Tenant A", "active", "test", new Date(), new Date()],
+    );
 
     const { withRequestTenant } = await tenantModule();
 
     const req: any = { tenant: { tenantId: "tenant-A", role: "researcher", isAdmin: false } };
     await expect(withRequestTenant(req, async () => "ok")).resolves.toBe("ok");
+  });
+
+  it("fails closed when the attached tenant has not been provisioned", async () => {
+    vi.resetModules();
+    const { mem, pool } = createPgMemHarness({ seed: false });
+    mem.public.registerFunction({
+      name: "set_config",
+      args: [DataType.text, DataType.text, DataType.bool],
+      returns: DataType.text,
+      implementation: (_name: string, value: string) => value,
+    });
+    (globalThis as { __SPECFORGE_POOL__?: unknown }).__SPECFORGE_POOL__ = pool;
+
+    const { withRequestTenant } = await tenantModule();
+    const req: any = { tenant: { tenantId: "missing-tenant", role: "researcher", isAdmin: false } };
+
+    await expect(withRequestTenant(req, async () => "nope")).rejects.toMatchObject({ errorClass: "forbidden" });
   });
 
   it("fails closed when tenant-bound execution is requested without attached tenant context", async () => {

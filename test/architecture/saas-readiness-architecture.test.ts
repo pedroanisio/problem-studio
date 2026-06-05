@@ -61,4 +61,14 @@ describe("SaaS readiness architecture", () => {
 
     expect(unbound).toEqual([]);
   });
+
+  it("mounts a first-party tenant lifecycle control plane", () => {
+    const buildApp = readFileSync("src/generated/buildApp.ts", "utf8");
+    const openapi = readFileSync("src/generated/openapi.ts", "utf8");
+
+    expect(buildApp).toContain("registerTenantAdminRoutes");
+    expect(openapi).toContain("/admin/tenants");
+    expect(openapi).toContain("/admin/tenants/{id}/suspend");
+    expect(openapi).toContain("/admin/tenants/{id}/offboard");
+  });
 });

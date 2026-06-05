@@ -2356,3 +2356,79 @@ export const openapi = {
     }
   ]
 } as const;
+
+const adminPaths = openapi.paths as unknown as Record<string, unknown>;
+const problemResponse = {
+  "description": "problem+json error",
+  "content": {
+    "application/problem+json": {
+      "schema": { "$ref": "#/components/schemas/ProblemDetails" },
+    },
+  },
+};
+
+adminPaths["/admin/tenants"] = {
+  "post": {
+    "operationId": "ProvisionTenant",
+    "summary": "Provision a SaaS tenant",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "plan": { "type": "string", "default": "free" },
+              "ownerUserId": { "type": "string" },
+            },
+            "required": ["name"],
+          },
+        },
+      },
+    },
+    "responses": {
+      "201": { "description": "Tenant provisioned" },
+      "401": problemResponse,
+      "403": problemResponse,
+      "409": problemResponse,
+      "422": problemResponse,
+    },
+  },
+};
+
+adminPaths["/admin/tenants/{id}/suspend"] = {
+  "post": {
+    "operationId": "SuspendTenant",
+    "summary": "Suspend a SaaS tenant",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+    "responses": {
+      "200": { "description": "Tenant suspended" },
+      "401": problemResponse,
+      "403": problemResponse,
+      "404": problemResponse,
+    },
+  },
+};
+
+adminPaths["/admin/tenants/{id}/offboard"] = {
+  "post": {
+    "operationId": "OffboardTenant",
+    "summary": "Offboard and erase a SaaS tenant",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+    "responses": {
+      "200": { "description": "Tenant offboarded" },
+      "401": problemResponse,
+      "403": problemResponse,
+      "404": problemResponse,
+    },
+  },
+};

@@ -318,6 +318,15 @@ export async function getRouteHarness(): Promise<{
           exp: now + 600,
           ...claims,
         };
+        if (typeof payload.tenant_id === "string" && payload.tenant_id.length > 0) {
+          const tenantExists = await pool.query('SELECT id FROM "tenants" WHERE id = $1', [payload.tenant_id]);
+          if (tenantExists.rows.length === 0) {
+            await pool.query(
+              'INSERT INTO "tenants" ("id","name","status","plan","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6)',
+              [payload.tenant_id, `Harness tenant ${payload.tenant_id}`, "active", "test", new Date(), new Date()],
+            );
+          }
+        }
         return await new SignJWT(payload)
           .setProtectedHeader({ alg: "RS256", kid: "test-key-1" })
           .setIssuer(TEST_ISSUER)

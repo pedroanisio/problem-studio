@@ -41,6 +41,7 @@ import { registerEvaluationRoutes } from "../application/evaluation/generativene
 import { registerBriefRoutes } from "../application/evaluation/brief.js";
 import { registerMetricsRoutes } from "../application/evaluation/metrics.js";
 import { registerImportRoutes } from "../application/import/routes.js";
+import { registerTenantAdminRoutes } from "../application/tenancy/routes.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -161,6 +162,8 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerMetricsRoutes(app);
   // FRAME Phase 4 (Scale): POST /problems/:id/bibliography/import (arXiv/PubMed).
   registerImportRoutes(app);
+  // SaaS control plane: platform-operator tenant provision/suspend/offboard.
+  registerTenantAdminRoutes(app);
 
   // GET /frame/vocabulary — mechanized FRAME vocabulary + rules (live enums +
   // canonical docs). Public reference data; cannot drift from the enforced schema.

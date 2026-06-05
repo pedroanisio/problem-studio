@@ -1,0 +1,166 @@
+import { randomUUID } from "node:crypto";
+
+import { eq, getTableColumns, getTableName, is } from "drizzle-orm";
+import { PgTable } from "drizzle-orm/pg-core";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { z } from "zod";
+
+import { currentDb, withCurrentTransaction } from "../../generated/db.js";
+import * as schema from "../../generated/db/schema.js";
+import { apiKeys, memberships, tenants } from "../../generated/db/schema.js";
+import { authenticate } from "../../generated/middleware/auth.js";
+import { rateLimit } from "../../generated/middleware/rateLimit.js";
+import { Errors } from "../errors/factories.js";
+import { validationErrorFromZod } from "../errors/validation.js";
+
+const ANY = (value: unknown) => value as any;
+
+const provisionTenantBody = z.object({
+  id: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_.:-]+$/).optional(),
+  name: z.string().min(1).max(240),
+  plan: z.string().min(1).max(80).default("free"),
+  ownerUserId: z.string().min(1).max(240).optional(),
+});
+
+function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) {
+    out[key] = value instanceof Date ? value.toISOString() : value;
+  }
+  return out;
+}
+
+async function requireOpsAdmin(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+  await authenticate(req, ["bearerAuth"]);
+  rateLimit(req, reply);
+  if (req.auth?.role !== "ops_admin") {
+    throw Errors.forbidden("tenant lifecycle operations require platform operator authority");
+  }
+}
+
+function idParam(req: FastifyRequest): string {
+  const id = (req.params as { id?: unknown } | undefined)?.id;
+  if (typeof id !== "string" || id.length === 0) {
+    throw Errors.validationFailed("tenant id path parameter is required");
+  }
+  return id;
+}
+
+async function findTenant(id: string) {
+  const rows = await currentDb().select().from(tenants).where(eq(tenants.id, id)).limit(1);
+  return rows[0] ?? null;
+}
+
+function tenantScopedTables(): PgTable[] {
+  const out: PgTable[] = [];
+  const skipped = new Set(["tenants", "memberships", "api_keys"]);
+  for (const value of Object.values(schema as Record<string, unknown>)) {
+    if (!is(value, PgTable)) continue;
+    const tableName = getTableName(value);
+    if (skipped.has(tableName)) continue;
+    const columns = getTableColumns(value);
+    if ("tenantId" in columns) out.push(value);
+  }
+  return out;
+}
+
+async function deleteTenantScopedRows(database: ReturnType<typeof currentDb>, tenantId: string): Promise<void> {
+  const pending = tenantScopedTables();
+  let remaining = pending;
+  for (let pass = 0; pass < pending.length && remaining.length > 0; pass++) {
+    const next: PgTable[] = [];
+    for (const table of remaining) {
+      try {
+        await ANY(database.delete(table)).where(eq(ANY(table).tenantId, tenantId));
+      } catch (error) {
+        if ((error as { code?: unknown })?.code === "23503") next.push(table);
+        else throw error;
+      }
+    }
+    if (next.length === remaining.length) break;
+    remaining = next;
+  }
+}
+
+async function cleanupInfraRows(database: ReturnType<typeof currentDb>, tenantId: string): Promise<void> {
+  await database.delete(apiKeys).where(eq(apiKeys.tenantId, tenantId));
+  await database.delete(memberships).where(eq(memberships.tenantId, tenantId));
+}
+
+async function provisionTenant(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const parsed = provisionTenantBody.safeParse(req.body);
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+
+  const now = new Date();
+  const id = parsed.data.id ?? randomUUID();
+  const existing = await findTenant(id);
+  if (existing) throw Errors.duplicateResource(`tenant '${id}' already exists`, id);
+
+  return withCurrentTransaction(async (tx) => {
+    const tenantRows = await tx.insert(tenants).values({
+      id,
+      name: parsed.data.name,
+      plan: parsed.data.plan,
+      status: "active",
+      createdAt: now,
+      updatedAt: now,
+    }).returning();
+
+    let ownerMembership: Record<string, unknown> | null = null;
+    if (parsed.data.ownerUserId) {
+      const membershipRows = await tx.insert(memberships).values({
+        id: randomUUID(),
+        tenantId: id,
+        userId: parsed.data.ownerUserId,
+        role: "admin",
+        createdAt: now,
+        updatedAt: now,
+      }).returning();
+      ownerMembership = serializeRow(membershipRows[0] as Record<string, unknown>);
+    }
+
+    reply.code(201);
+    return {
+      tenant: serializeRow(tenantRows[0] as Record<string, unknown>),
+      ownerMembership,
+    };
+  });
+}
+
+async function suspendTenant(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const existing = await findTenant(id);
+  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+
+  const rows = await currentDb()
+    .update(tenants)
+    .set({ status: "suspended", updatedAt: new Date() })
+    .where(eq(tenants.id, id))
+    .returning();
+  return serializeRow(rows[0] as Record<string, unknown>);
+}
+
+async function offboardTenant(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const existing = await findTenant(id);
+  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+
+  await withCurrentTransaction(async (tx) => {
+    await tx.update(tenants).set({ status: "offboarding", updatedAt: new Date() }).where(eq(tenants.id, id));
+    await deleteTenantScopedRows(tx, id);
+    await cleanupInfraRows(tx, id);
+    await tx.delete(tenants).where(eq(tenants.id, id));
+    await deleteTenantScopedRows(tx, id);
+  });
+
+  return { id, status: "offboarded" };
+}
+
+export function registerTenantAdminRoutes(app: FastifyInstance<any, any, any, any, any>): void {
+  app.post("/admin/tenants", provisionTenant);
+  app.post("/admin/tenants/:id/suspend", suspendTenant);
+  app.post("/admin/tenants/:id/offboard", offboardTenant);
+}

@@ -54,7 +54,7 @@ Usage
         [--base-url http://localhost:8080] \
         [--fixture static/fixture/frame-book-ramsey-4n-2_unified.json] \
         [--secret <AUTH_ACCESS_TOKEN_SECRET>] \
-        [--roles researcher,admin] [--tenant problem_studio-single-tenant] \
+        [--roles researcher,admin] [--tenant problem_studio_fixture] \
         [--dry-run]
 
 Stdlib only — no third-party dependencies.
@@ -152,6 +152,7 @@ def mint_local_token(secret: str, roles: list[str], sub: str, tenant: str, ttl: 
     payload = {
         "sub": sub,
         "tenant_id": tenant,
+        "role": roles[0] if roles else "",
         "roles": roles,
         "iat": int(time.time()),
         "exp": int(time.time()) + ttl,
@@ -254,6 +255,25 @@ def load_create_fields(client: Client) -> dict[str, set[str]]:
         if props:
             out[resource] = set(props.keys())
     return out
+
+
+def provision_target_tenant(base_url: str, secret: str, tenant: str, owner_user_id: str, ttl: int) -> None:
+    """Ensure the fixture tenant exists before application-plane writes."""
+    ops_token = mint_local_token(secret, ["ops_admin", "admin"], "fixture-loader-ops", "ops-tenant", ttl)
+    admin = Client(base_url, ops_token)
+    try:
+        admin.post(
+            "/admin/tenants",
+            {
+                "id": tenant,
+                "name": f"Fixture loader tenant {tenant}",
+                "plan": "fixture",
+                "ownerUserId": owner_user_id,
+            },
+        )
+    except ApiError as exc:
+        if exc.status != 409:
+            raise
 
 
 # ── id remapping ──────────────────────────────────────────────────────────────
@@ -507,7 +527,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--secret", default=os.environ.get("AUTH_ACCESS_TOKEN_SECRET", ""))
     parser.add_argument("--roles", default="researcher,admin")
     parser.add_argument("--sub", default="fixture-loader")
-    parser.add_argument("--tenant", default="problem_studio-single-tenant")
+    parser.add_argument("--tenant", default="problem_studio_fixture")
     parser.add_argument("--ttl", type=int, default=3600)
     parser.add_argument("--dry-run", action="store_true", help="print the plan without writing")
     args = parser.parse_args(argv)
@@ -534,6 +554,7 @@ def main(argv: list[str]) -> int:
     create_fields: dict[str, set[str]] = {}
     if not args.dry_run:
         try:
+            provision_target_tenant(args.base_url, args.secret, args.tenant, args.sub, args.ttl)
             create_fields = load_create_fields(client)
         except (ApiError, urllib.error.URLError) as exc:
             print(f"error: cannot reach API at {args.base_url} (/openapi.json): {exc}", file=sys.stderr)

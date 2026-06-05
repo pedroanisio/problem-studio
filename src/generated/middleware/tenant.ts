@@ -1,8 +1,10 @@
 // Tenant context middleware
 
 import type { FastifyRequest } from "fastify";
+import { eq } from "drizzle-orm";
 import { Errors } from "../../application/errors/factories.js";
-import { withTenant } from "../db.js";
+import { currentDb, withTenant } from "../db.js";
+import { tenants } from "../db/schema.js";
 
 export interface TenantContext {
   tenantId: string;
@@ -23,8 +25,21 @@ export function attachTenant(req: FastifyRequest) {
   req.tenant = { tenantId: resolvedTenantId, role: subj.role, isAdmin: subj.role === "ops_admin" };
 }
 
+async function assertTenantUsable(ctx: TenantContext): Promise<void> {
+  if (ctx.isAdmin) return;
+  const rows = await currentDb()
+    .select({ status: tenants.status })
+    .from(tenants)
+    .where(eq(tenants.id, ctx.tenantId))
+    .limit(1);
+  const status = rows[0]?.status;
+  if (!status) throw Errors.forbidden("tenant is not provisioned");
+  if (status !== "active") throw Errors.forbidden("tenant is not active");
+}
+
 export async function withRequestTenant<T>(req: FastifyRequest, fn: () => Promise<T>): Promise<T> {
   if (!req.tenant) throw Errors.forbidden("no tenant context");
+  await assertTenantUsable(req.tenant);
   return withTenant(req.tenant.tenantId, req.tenant.role, fn);
 }
 
