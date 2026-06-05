@@ -85,6 +85,13 @@
       "when": 1780629685000,
       "tag": "0011_phase2_reasoning_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1780655027865,
+      "tag": "0012_brave_colossus",
+      "breakpoints": true
     }
   ]
 }

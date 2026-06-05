@@ -36,6 +36,7 @@ import { registerReasoningRoutes } from "../application/reasoning/routes.js";
 import { registerFrontierRoutes } from "../application/frontier.js";
 import { registerEvaluationRoutes } from "../application/evaluation/generativeness.js";
 import { registerBriefRoutes } from "../application/evaluation/brief.js";
+import { registerMetricsRoutes } from "../application/evaluation/metrics.js";
 import { registerImportRoutes } from "../application/import/routes.js";
 
 export interface BuildAppDeps {
@@ -153,6 +154,8 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerEvaluationRoutes(app);
   // FRAME Phase 3 (Evaluate): GET /problems/:id/brief (Next Researcher brief).
   registerBriefRoutes(app);
+  // FRAME §8: GET /problems/:id/metrics (data-backed success metrics).
+  registerMetricsRoutes(app);
   // FRAME Phase 4 (Scale): POST /problems/:id/bibliography/import (arXiv/PubMed).
   registerImportRoutes(app);
 

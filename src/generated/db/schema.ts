@@ -228,6 +228,9 @@ export const workKind = pgEnum("work_kind", [
 ]);
 export const citationKind = pgEnum("citation_kind", [
   "extends",
+  // FRAME §2.4 Closure — completes the closure-query vocabulary (extends/improves/unifies).
+  "improves",
+  "unifies",
   "disagrees-with",
   "agrees-with",
   "confirms",
