@@ -56,3 +56,70 @@ describe("GET /frame/vocabulary", () => {
     }
   });
 });
+
+/** Set of every pgEnum name exported by the schema (the same detection the
+ *  endpoint uses) — the mechanization's expected surface. */
+function schemaEnumNames(): Set<string> {
+  const names = new Set<string>();
+  for (const v of Object.values(schema as Record<string, unknown>)) {
+    const e = v as { enumName?: unknown; enumValues?: unknown };
+    if (typeof e?.enumName === "string" && Array.isArray(e?.enumValues)) names.add(e.enumName);
+  }
+  return names;
+}
+
+describe("GET /frame/vocabulary — regression", () => {
+  it("returns 200 without any authorization header (it must stay public)", async () => {
+    const { app } = await getRouteHarness();
+    const res = await app.inject({ method: "GET", url: "/frame/vocabulary" }); // no headers
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("exposes EVERY schema pgEnum — a newly added enum is served automatically", async () => {
+    const body = await get();
+    const expected = schemaEnumNames();
+    expect(new Set(Object.keys(body.enums))).toEqual(expected);
+    expect(expected.size).toBeGreaterThan(30);
+  });
+
+  it("each served enum equals its live pgEnum exactly (no transcribed copy)", async () => {
+    const body = await get();
+    for (const v of Object.values(schema as Record<string, unknown>)) {
+      const e = v as { enumName?: unknown; enumValues?: unknown };
+      if (typeof e?.enumName === "string" && Array.isArray(e?.enumValues)) {
+        expect(body.enums[e.enumName], e.enumName as string).toEqual([...(e.enumValues as string[])]);
+      }
+    }
+  });
+
+  it("declares its source of truth and the required response shape", async () => {
+    const body = await get();
+    expect(body.frame?.name).toBe("FRAME");
+    expect(body.sourceOfTruth.enums).toContain("schema.ts");
+    expect(body.sourceOfTruth.vocabulary).toBe("static/refs/frame-vocabulary.md");
+    expect(body.sourceOfTruth.method).toBe("static/refs/frame-method.md");
+    expect(body.documents).toHaveProperty("vocabulary");
+    expect(body.documents).toHaveProperty("method");
+  });
+
+  it("serves enum names in deterministic (sorted) order", async () => {
+    const keys = Object.keys((await get()).enums);
+    expect(keys).toEqual([...keys].sort((a, b) => a.localeCompare(b)));
+  });
+
+  it("is injected into the served OpenAPI document", async () => {
+    const { app } = await getRouteHarness();
+    const spec = (await app.inject({ method: "GET", url: "/openapi.json" })).json();
+    expect(spec.paths["/frame/vocabulary"]?.get?.operationId).toBe("GetFrameVocabulary");
+  });
+
+  // Locks the API-gap fixes (Work.kind / evidence taxonomy / VRF evidence) through
+  // the canonical endpoint: re-narrowing any of these enums fails here, not just
+  // in the zod tests.
+  it("reflects the closed API-gap enum values", async () => {
+    const body = await get();
+    expect(body.enums.work_kind).toEqual(expect.arrayContaining(["synthesis", "web", "source-note"]));
+    expect(body.enums.evidence_kind).toEqual(expect.arrayContaining(["computation", "enumeration", "witness"]));
+    expect(body.enums.evidence_type).toEqual(expect.arrayContaining(["E:DRV", "E:WIT"]));
+  });
+});
