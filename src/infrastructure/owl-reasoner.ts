@@ -43,6 +43,29 @@ export interface OwlReasonerConfig {
   url?: string;
 }
 
+export interface ExternalReasoningFailure {
+  service: "owl_reasoner";
+  message: string;
+  fallbackUsed: boolean;
+}
+
+export interface OwlReasonerOptions {
+  allowLocalFallback?: boolean;
+  timeoutMs?: number;
+  maxInferences?: number;
+}
+
+export class ExternalReasoningServiceError extends Error {
+  readonly service = "owl_reasoner";
+
+  constructor(message: string, readonly fallbackUsed: boolean) {
+    super(message);
+  }
+}
+
+const DEFAULT_TIMEOUT_MS = 5_000;
+const DEFAULT_MAX_INFERENCES = 200;
+
 export function owlReasonerConfig(): OwlReasonerConfig {
   return { url: process.env.OWL_REASONER_URL };
 }
@@ -60,15 +83,19 @@ async function externalReason(
   axioms: OntologyAxiomInput[],
   cfg: OwlReasonerConfig,
   doFetch: FetchLike,
+  options: OwlReasonerOptions,
 ): Promise<ReasoningInferenceOutput[]> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   const res = await doFetch(cfg.url!, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ axioms }),
-  });
+    signal: controller.signal,
+  }).finally(() => clearTimeout(timeout));
   if (!res.ok) throw new Error(`OWL reasoner failed: ${res.status} ${await res.text()}`);
   const body = (await res.json()) as { inferences?: ReasoningInferenceOutput[] };
-  return Array.isArray(body.inferences) ? body.inferences : [];
+  return Array.isArray(body.inferences) ? body.inferences.slice(0, options.maxInferences ?? DEFAULT_MAX_INFERENCES) : [];
 }
 
 function transitiveInferences(
@@ -194,9 +221,28 @@ export async function runOwlReasoner(
   axioms: OntologyAxiomInput[],
   cfg: OwlReasonerConfig = owlReasonerConfig(),
   doFetch: FetchLike = fetch,
-): Promise<{ reasoner: string; inferences: ReasoningInferenceOutput[] }> {
+  options: OwlReasonerOptions = {},
+): Promise<{ reasoner: string; inferences: ReasoningInferenceOutput[]; externalFailure?: ExternalReasoningFailure }> {
   if (isOwlReasonerEnabled(cfg)) {
-    return { reasoner: "external_owl_reasoner", inferences: await externalReason(axioms, cfg, doFetch) };
+    try {
+      return {
+        reasoner: "external_owl_reasoner",
+        inferences: await externalReason(axioms, cfg, doFetch, options),
+      };
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      if (options.allowLocalFallback) {
+        return {
+          reasoner: "external_owl_reasoner_fallback_local_owl_fragment_v1",
+          inferences: localOwlReason(axioms).slice(0, options.maxInferences ?? DEFAULT_MAX_INFERENCES),
+          externalFailure: { service: "owl_reasoner", message, fallbackUsed: true },
+        };
+      }
+      throw new ExternalReasoningServiceError(message, false);
+    }
   }
-  return { reasoner: "local_owl_fragment_v1", inferences: localOwlReason(axioms) };
+  return {
+    reasoner: "local_owl_fragment_v1",
+    inferences: localOwlReason(axioms).slice(0, options.maxInferences ?? DEFAULT_MAX_INFERENCES),
+  };
 }

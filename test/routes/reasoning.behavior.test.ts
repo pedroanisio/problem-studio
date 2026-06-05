@@ -4,22 +4,44 @@
 // JWKS_URI before the harness can set it (auth would fall back to the local HMAC
 // path and 500). This file imports ONLY the harness, which sets the auth env
 // before it dynamically loads buildApp.
-import { describe, it, expect, beforeEach } from "vitest";
+import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 beforeEach(() => __resetRateLimit());
+afterEach(() => vi.unstubAllGlobals());
 const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
 
 async function ctx() {
-  const { app, signTestJwt } = await getRouteHarness();
+  const { app, pool, signTestJwt } = await getRouteHarness();
   const jwt = await signTestJwt({ tenant_id: "test-tenant_id", role: "researcher", roles: ["researcher", "admin"] });
   const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, headers: auth(jwt), payload });
   const get = (url: string) => app.inject({ method: "GET", url, headers: auth(jwt) });
   const newProblem = async () => (await post("/problems", { title: "P", domain: "d", target: "t" })).json();
-  const claim = async (problemId: string) =>
-    (await post("/claims", { problemId, agentId: "agent-1", statement: "Mercury is a planet.", domainContext: "astronomy", kind: "empirical", confidenceLevel: "high" })).json();
-  return { post, get, newProblem, claim };
+  const claim = async (problemId: string, overrides: Record<string, unknown> = {}) =>
+    (
+      await post("/claims", {
+        problemId,
+        agentId: "agent-1",
+        statement: "Mercury is a planet.",
+        domainContext: "astronomy",
+        kind: "empirical",
+        confidenceLevel: "high",
+        ...overrides,
+      })
+    ).json();
+  const fact = async (problemId: string, overrides: Record<string, unknown> = {}) =>
+    (
+      await post("/facts", {
+        problemId,
+        statement: "Mercury is a planet.",
+        domainContext: "astronomy",
+        kind: "given",
+        ...overrides,
+      })
+    ).json();
+  const patch = (url: string, payload?: unknown) => app.inject({ method: "PATCH", url, headers: auth(jwt), payload });
+  return { post, patch, get, newProblem, claim, fact, pool };
 }
 
 describe("Phase 2 reasoning — extract + resolve candidate", () => {
@@ -33,6 +55,23 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     expect(c.status).toBe("pending");
     expect(c.subject).toBe("Mercury");
     expect(c.predicate).toBe("is_a");
+  });
+
+  it("extract is idempotent for the same pending canonical triple", async () => {
+    const { post, newProblem, claim } = await ctx();
+    const p = await newProblem();
+    const c = await claim(p.id);
+    const payload = { statement: "Mercury is a planet.", sourceTable: "claims", sourceId: c.id };
+
+    const first = await post(`/problems/${p.id}/reasoning/extract`, payload);
+    const second = await post(`/problems/${p.id}/reasoning/extract`, payload);
+
+    expect(first.statusCode, first.body).toBe(201);
+    expect(second.statusCode, second.body).toBe(201);
+    expect(first.json().count).toBe(1);
+    expect(second.json().count).toBe(1);
+    expect(second.json().items[0].id).toBe(first.json().items[0].id);
+    expect(second.json().items[0].status).toBe("pending");
   });
 
   it("accepting a claim-scoped candidate materializes the triple onto the claim", async () => {
@@ -50,6 +89,103 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     const updated = await get(`/claims/${c.id}`);
     expect(updated.json().subject).toBe("Mercury");
     expect(updated.json().predicate).toBe("is_a");
+  });
+
+  it("accepting a claim-scoped candidate records the prior authoritative triple in claim history", async () => {
+    const { post, get, newProblem, claim } = await ctx();
+    const p = await newProblem();
+    const c = await claim(p.id, {
+      subject: "Hermes",
+      predicate: "same_as",
+      object: "messenger",
+    });
+    const ext = await post(`/problems/${p.id}/reasoning/extract`, {
+      statement: "Mercury is a planet.",
+      sourceTable: "claims",
+      sourceId: c.id,
+    });
+    const candidateId = ext.json().items[0].id;
+
+    const resolved = await post(`/canonical-triple-candidates/${candidateId}/resolve`, {
+      outcome: "accepted",
+      reviewedByAgentId: "agent-1",
+      note: "materialize canonical triple",
+    });
+    expect(resolved.statusCode, resolved.body).toBe(200);
+
+    const auditRows = (await get("/claim-audit-log?limit=200")).json().items.filter((row: { claimId: string }) => row.claimId === c.id);
+    expect(auditRows).toHaveLength(1);
+    expect(auditRows[0]).toMatchObject({
+      claimId: c.id,
+      previousState: "asserted",
+      newState: "asserted",
+      changedByAgentId: "agent-1",
+      reason: "phase2 canonical triple materialization",
+    });
+    expect(auditRows[0].metadata).toMatchObject({
+      canonicalTripleCandidateId: candidateId,
+      previousTriple: { subject: "Hermes", predicate: "same_as", object: "messenger" },
+      newTriple: { subject: "Mercury", predicate: "is_a", object: "planet" },
+    });
+  });
+
+  it("concurrent accepts against the same claim cannot both materialize", async () => {
+    const { post, get, newProblem, claim } = await ctx();
+    const p = await newProblem();
+    const c = await claim(p.id);
+    const first = await post(`/problems/${p.id}/reasoning/extract`, {
+      statement: "Mercury is a planet.",
+      sourceTable: "claims",
+      sourceId: c.id,
+    });
+    const second = await post(`/problems/${p.id}/reasoning/extract`, {
+      statement: "Mercury explains perihelion.",
+      sourceTable: "claims",
+      sourceId: c.id,
+    });
+
+    const [a, b] = await Promise.all([
+      post(`/canonical-triple-candidates/${first.json().items[0].id}/resolve`, {
+        outcome: "accepted",
+        reviewedByAgentId: "agent-1",
+      }),
+      post(`/canonical-triple-candidates/${second.json().items[0].id}/resolve`, {
+        outcome: "accepted",
+        reviewedByAgentId: "agent-1",
+      }),
+    ]);
+
+    const statuses = [a.statusCode, b.statusCode].sort();
+    expect(statuses).toEqual([200, 409]);
+    const conflict = [a, b].find((res) => res.statusCode === 409);
+    expect(conflict?.json().title).toBe("version_conflict");
+    const auditRows = (await get("/claim-audit-log?limit=200")).json().items.filter((row: { claimId: string }) => row.claimId === c.id);
+    expect(auditRows).toHaveLength(1);
+  });
+
+  it("accepting a stale fact-scoped candidate returns version_conflict and leaves it pending", async () => {
+    const { post, patch, get, newProblem, fact } = await ctx();
+    const p = await newProblem();
+    const f = await fact(p.id);
+    const ext = await post(`/problems/${p.id}/reasoning/extract`, {
+      statement: "Mercury is a planet.",
+      sourceTable: "facts",
+      sourceId: f.id,
+    });
+    const candidateId = ext.json().items[0].id;
+
+    const changed = await patch(`/facts/${f.id}`, { statement: "Mercury remains a planet." });
+    expect(changed.statusCode, changed.body).toBe(200);
+
+    const resolved = await post(`/canonical-triple-candidates/${candidateId}/resolve`, {
+      outcome: "accepted",
+      reviewedByAgentId: "agent-1",
+    });
+    expect(resolved.statusCode, resolved.body).toBe(409);
+    expect(resolved.json().title).toBe("version_conflict");
+
+    const candidates = (await get("/canonical-triple-candidates?limit=200")).json().items;
+    expect(candidates.find((row: { id: string }) => row.id === candidateId).status).toBe("pending");
   });
 
   it("rejecting a candidate leaves the source untouched; re-resolving is 409", async () => {
@@ -73,6 +209,42 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     const { post } = await ctx();
     expect((await post("/canonical-triple-candidates/none/resolve", { outcome: "accepted" })).statusCode).toBe(422); // no actor
     expect((await post("/canonical-triple-candidates/none/resolve", { outcome: "accepted", reviewedByAgentId: "a1" })).statusCode).toBe(404);
+  });
+
+  it("records external extractor failures and labels explicit fallback output", async () => {
+    const previousUrl = process.env.CANONICAL_EXTRACTOR_URL;
+    process.env.CANONICAL_EXTRACTOR_URL = "http://extractor.local";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 503, text: async () => "offline" }) as Response),
+    );
+    try {
+      const { post, newProblem, pool } = await ctx();
+      const p = await newProblem();
+
+      const failed = await post(`/problems/${p.id}/reasoning/extract`, { statement: "Mercury is a planet." });
+      expect(failed.statusCode, failed.body).toBe(502);
+      expect(failed.json().title).toBe("external_service_failed");
+
+      const fallback = await post(`/problems/${p.id}/reasoning/extract`, {
+        statement: "Mercury is a planet.",
+        allowDeterministicFallback: true,
+      });
+      expect(fallback.statusCode, fallback.body).toBe(201);
+      expect(fallback.json().items[0].extractionMethod).toBe("external_canonical_extractor_fallback_deterministic_pattern_v1");
+
+      const outbox = await pool.query(
+        `SELECT event_name, payload FROM "events_outbox" WHERE event_name = 'ReasoningExternalAttemptFailed' ORDER BY created_at ASC`,
+      );
+      expect(outbox.rows).toHaveLength(2);
+      expect(outbox.rows.map((r: { payload: any }) => r.payload)).toEqual([
+        expect.objectContaining({ service: "canonical_extractor", fallbackUsed: false, problemId: p.id }),
+        expect.objectContaining({ service: "canonical_extractor", fallbackUsed: true, problemId: p.id }),
+      ]);
+    } finally {
+      if (previousUrl === undefined) delete process.env.CANONICAL_EXTRACTOR_URL;
+      else process.env.CANONICAL_EXTRACTOR_URL = previousUrl;
+    }
   });
 });
 
@@ -133,5 +305,42 @@ describe("Phase 2 reasoning — infer + resolve inference", () => {
   it("inference resolve handles unknown id (404)", async () => {
     const { post } = await ctx();
     expect((await post("/reasoning-inferences/none/resolve", { outcome: "rejected", reviewedByAgentId: "a1" })).statusCode).toBe(404);
+  });
+
+  it("records external reasoner failures and labels explicit local fallback output", async () => {
+    const previousUrl = process.env.OWL_REASONER_URL;
+    process.env.OWL_REASONER_URL = "http://reasoner.local";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 503, text: async () => "offline" }) as Response),
+    );
+    try {
+      const { post, newProblem, pool } = await ctx();
+      const p = await newProblem();
+
+      const failed = await post(`/problems/${p.id}/reasoning/infer`);
+      expect(failed.statusCode, failed.body).toBe(502);
+      expect(failed.json().title).toBe("external_service_failed");
+
+      const fallback = await post(`/problems/${p.id}/reasoning/infer`, { allowLocalFallback: true });
+      expect(fallback.statusCode, fallback.body).toBe(201);
+      expect(fallback.json()).toMatchObject({
+        reasoner: "external_owl_reasoner_fallback_local_owl_fragment_v1",
+        count: 0,
+      });
+
+      const outbox = await pool.query(
+        `SELECT event_name, payload FROM "events_outbox" WHERE event_name = 'ReasoningExternalAttemptFailed' ORDER BY created_at ASC`,
+      );
+      expect(outbox.rows.map((r: { payload: any }) => r.payload)).toContainEqual(
+        expect.objectContaining({ service: "owl_reasoner", fallbackUsed: false, problemId: p.id }),
+      );
+      expect(outbox.rows.map((r: { payload: any }) => r.payload)).toContainEqual(
+        expect.objectContaining({ service: "owl_reasoner", fallbackUsed: true, problemId: p.id }),
+      );
+    } finally {
+      if (previousUrl === undefined) delete process.env.OWL_REASONER_URL;
+      else process.env.OWL_REASONER_URL = previousUrl;
+    }
   });
 });

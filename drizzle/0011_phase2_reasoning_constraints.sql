@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "canonical_triple_candidates_uniq_tuple" ON "canonical_triple_candidates" USING btree ("problem_id","source_table",coalesce("source_id", ''),"subject","predicate",coalesce("object", ''));--> statement-breakpoint

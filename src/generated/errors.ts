@@ -1,4 +1,4 @@
-export type ErrorClass = "validation_failed" | "not_found" | "version_conflict" | "idempotency_conflict" | "precondition_failed" | "unauthorized" | "forbidden" | "rate_limited" | "not_implemented" | "internal_error" | "invalid_state_transition" | "duplicate_resource";
+export type ErrorClass = "validation_failed" | "not_found" | "version_conflict" | "idempotency_conflict" | "precondition_failed" | "unauthorized" | "forbidden" | "rate_limited" | "not_implemented" | "internal_error" | "external_service_failed" | "invalid_state_transition" | "duplicate_resource";
 
 export const ERROR_TAXONOMY: Record<string, { status: number; retryable: boolean }> = {
   validation_failed: { status: 422, retryable: false },
@@ -14,6 +14,7 @@ export const ERROR_TAXONOMY: Record<string, { status: number; retryable: boolean
   rate_limited: { status: 429, retryable: true },
   not_implemented: { status: 501, retryable: false },
   internal_error: { status: 500, retryable: false },
+  external_service_failed: { status: 502, retryable: true },
   invalid_state_transition: { status: 409, retryable: false },
 };
 

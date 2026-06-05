@@ -47,4 +47,46 @@ describe("Phase 2 reasoning route registration", () => {
     expect(paths["/problems/{problemId}/reasoning/infer"]).toBeDefined();
     expect(paths["/reasoning-inferences/{id}/resolve"]).toBeDefined();
   });
+
+  it("documents concrete request and response schemas for reasoning endpoints", () => {
+    registerReasoningRoutes(Fastify());
+    const paths = openapi.paths as Record<string, any>;
+
+    const extractSchema =
+      paths["/problems/{problemId}/reasoning/extract"].post.requestBody.content["application/json"].schema;
+    expect(extractSchema).toMatchObject({
+      type: "object",
+      required: ["statement"],
+      additionalProperties: false,
+      properties: {
+        statement: { type: "string", minLength: 1 },
+        allowDeterministicFallback: { type: "boolean" },
+      },
+    });
+
+    const extractResponse =
+      paths["/problems/{problemId}/reasoning/extract"].post.responses["201"].content["application/json"].schema;
+    expect(extractResponse.properties.items.items.required).toContain("extractionMethod");
+    expect(extractResponse.properties.items.items.additionalProperties).toBe(false);
+
+    const resolveSchema =
+      paths["/canonical-triple-candidates/{id}/resolve"].post.requestBody.content["application/json"].schema;
+    expect(resolveSchema).toMatchObject({
+      type: "object",
+      required: ["outcome", "reviewedByAgentId"],
+      additionalProperties: false,
+    });
+
+    const inferSchema =
+      paths["/problems/{problemId}/reasoning/infer"].post.requestBody.content["application/json"].schema;
+    expect(inferSchema).toMatchObject({
+      type: "object",
+      additionalProperties: false,
+      properties: { allowLocalFallback: { type: "boolean" } },
+    });
+
+    const inferenceResponse =
+      paths["/problems/{problemId}/reasoning/infer"].post.responses["201"].content["application/json"].schema;
+    expect(inferenceResponse.properties.items.items.required).toContain("supportingAxiomIds");
+  });
 });

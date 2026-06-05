@@ -6,15 +6,25 @@
 
 import { randomUUID } from "node:crypto";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { extractCanonicalTriples } from "../../infrastructure/canonical-extractor.js";
-import { runOwlReasoner, type OntologyAxiomInput } from "../../infrastructure/owl-reasoner.js";
+import {
+  ExternalReasoningServiceError as CanonicalExtractorFailure,
+  extractCanonicalTriples,
+  type ExternalReasoningFailure as CanonicalExtractorFailureRecord,
+} from "../../infrastructure/canonical-extractor.js";
+import {
+  ExternalReasoningServiceError as OwlReasonerFailure,
+  runOwlReasoner,
+  type ExternalReasoningFailure as OwlReasonerFailureRecord,
+  type OntologyAxiomInput,
+} from "../../infrastructure/owl-reasoner.js";
 import { db } from "../../generated/db.js";
 import {
   canonicalTripleCandidates,
+  claimAuditLog,
   claims,
   entityEquivalences,
   ontologyAxioms,
@@ -23,6 +33,7 @@ import {
   facts,
 } from "../../generated/db/schema.js";
 import { DomainError } from "../../generated/errors.js";
+import { enqueueEvent } from "../../generated/outbox.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
@@ -57,12 +68,23 @@ function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
+function nullableEq(column: any, value: unknown) {
+  return value == null ? isNull(column) : eq(column, value as any);
+}
+
 const ExtractBody = z
   .object({
     sourceTable: z.string().min(1).default("raw_text"),
     sourceId: z.string().min(1).optional(),
     statement: z.string().min(1),
     extractionMethod: z.string().min(1).optional(),
+    allowDeterministicFallback: z.boolean().optional(),
+  })
+  .strict();
+
+const InferBody = z
+  .object({
+    allowLocalFallback: z.boolean().optional(),
   })
   .strict();
 
@@ -74,6 +96,64 @@ const ResolveBody = z
   })
   .strict();
 
+async function sourceVersionForCandidate(sourceTable: string, sourceId: string | null | undefined): Promise<number> {
+  if (!sourceId) return 1;
+  if (sourceTable === "claims") {
+    const rows = await ANY(db.select({ version: claims.version }).from(claims)).where(eq(claims.id, sourceId)).limit(1);
+    return Number(rows[0]?.version ?? 1);
+  }
+  if (sourceTable === "facts") {
+    const rows = await ANY(db.select({ version: facts.version }).from(facts)).where(eq(facts.id, sourceId)).limit(1);
+    return Number(rows[0]?.version ?? 1);
+  }
+  return 1;
+}
+
+async function findPendingCanonicalTripleCandidate(
+  conn: typeof db,
+  candidate: {
+    problemId: string;
+    sourceTable: string;
+    sourceId: string | null;
+    subject: string;
+    predicate: string;
+    object: string | null;
+  },
+): Promise<Record<string, unknown> | null> {
+  const rows = await ANY(conn.select().from(canonicalTripleCandidates))
+    .where(
+      and(
+        eq(canonicalTripleCandidates.problemId, candidate.problemId),
+        eq(canonicalTripleCandidates.sourceTable, candidate.sourceTable),
+        nullableEq(canonicalTripleCandidates.sourceId, candidate.sourceId),
+        eq(canonicalTripleCandidates.subject, candidate.subject),
+        eq(canonicalTripleCandidates.predicate, candidate.predicate),
+        nullableEq(canonicalTripleCandidates.object, candidate.object),
+        eq(canonicalTripleCandidates.status, "pending"),
+      ),
+    )
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+async function recordExternalAttemptFailure(
+  req: FastifyRequest,
+  problemId: string,
+  failure: CanonicalExtractorFailureRecord | OwlReasonerFailureRecord,
+): Promise<void> {
+  await enqueueEvent(
+    "ReasoningExternalAttemptFailed",
+    {
+      problemId,
+      service: failure.service,
+      fallbackUsed: failure.fallbackUsed,
+      message: failure.message.slice(0, 500),
+      at: new Date().toISOString(),
+    },
+    ((req as any).tenant?.tenantId as string | undefined) ?? null,
+  );
+}
+
 async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
   await writePreamble(req, reply, "ExtractCanonicalTriples");
   const problemId = (req.params as { problemId: string }).problemId;
@@ -81,27 +161,54 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
   if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
 
   const now = new Date();
-  const extraction = await extractCanonicalTriples(parsed.data.statement);
+  let extraction: Awaited<ReturnType<typeof extractCanonicalTriples>>;
+  try {
+    extraction = await extractCanonicalTriples(parsed.data.statement, undefined, fetch, {
+      allowDeterministicFallback: parsed.data.allowDeterministicFallback ?? false,
+    });
+  } catch (e) {
+    if (e instanceof CanonicalExtractorFailure) {
+      await recordExternalAttemptFailure(req, problemId, {
+        service: e.service,
+        message: e.message,
+        fallbackUsed: e.fallbackUsed,
+      });
+      throw new DomainError("external_service_failed", e.message);
+    }
+    throw e;
+  }
+  if (extraction.externalFailure) {
+    await recordExternalAttemptFailure(req, problemId, extraction.externalFailure);
+  }
   const method = parsed.data.extractionMethod ?? extraction.extractionMethod;
   const candidates = extraction.candidates;
-  const rows = candidates.map((c) => ({
-    id: randomUUID(),
-    problemId,
-    sourceTable: parsed.data.sourceTable,
-    sourceId: parsed.data.sourceId ?? null,
-    statement: parsed.data.statement,
-    subject: c.subject,
-    predicate: c.predicate,
-    object: c.object ?? null,
-    confidence: c.confidence.toFixed(2),
-    extractionMethod: method,
-    rationale: c.rationale,
-    sourceSpan: c.sourceSpan,
-    status: "pending",
-    createdAt: now,
-    version: 1,
-  }));
-  const inserted = rows.length ? await ANY(db.insert(canonicalTripleCandidates)).values(rows).returning() : [];
+  const inserted: Record<string, unknown>[] = [];
+  for (const c of candidates) {
+    const row = {
+      id: randomUUID(),
+      problemId,
+      sourceTable: parsed.data.sourceTable,
+      sourceId: parsed.data.sourceId ?? null,
+      statement: parsed.data.statement,
+      subject: c.subject,
+      predicate: c.predicate,
+      object: c.object ?? null,
+      confidence: c.confidence.toFixed(2),
+      extractionMethod: method,
+      rationale: c.rationale,
+      sourceSpan: c.sourceSpan,
+      status: "pending",
+      createdAt: now,
+      version: await sourceVersionForCandidate(parsed.data.sourceTable, parsed.data.sourceId),
+    };
+    const existing = await findPendingCanonicalTripleCandidate(db, row);
+    if (existing) {
+      inserted.push(existing);
+      continue;
+    }
+    const rows = await ANY(db.insert(canonicalTripleCandidates)).values(row).returning();
+    inserted.push(rows[0] as Record<string, unknown>);
+  }
   reply.code(201);
   return { items: (inserted as Record<string, unknown>[]).map(serializeRow), count: inserted.length };
 }
@@ -125,6 +232,15 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
     let appliedAt: Date | null = null;
     if (parsed.data.outcome === "accepted") {
       if (row.sourceTable === "claims" && row.sourceId) {
+        const sourceRows = await ANY(tx.select().from(claims))
+          .where(eq(claims.id, row.sourceId as string))
+          .limit(1);
+        if (!sourceRows.length) throw new DomainError("not_found", "source claim not found");
+        const source = sourceRows[0] as Record<string, unknown>;
+        const expectedVersion = Number(row.version);
+        if (Number(source.version) !== expectedVersion) {
+          throw new DomainError("version_conflict", "source claim changed since candidate extraction");
+        }
         const r = await ANY(tx.update(claims))
           .set({
             subject: row.subject,
@@ -133,11 +249,41 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
             updatedAt: new Date(),
             version: sql`${claims.version} + 1`,
           })
-          .where(eq(claims.id, row.sourceId as string))
+          .where(and(eq(claims.id, row.sourceId as string), eq(claims.version, expectedVersion)))
           .returning();
-        if (!r.length) throw new DomainError("not_found", "source claim not found");
+        if (!r.length) throw new DomainError("version_conflict", "source claim changed during candidate materialization");
+        await ANY(tx.insert(claimAuditLog)).values({
+          id: randomUUID(),
+          claimId: row.sourceId,
+          previousState: source.lifecycleStatus ?? null,
+          newState: source.lifecycleStatus ?? "asserted",
+          changedByAgentId: parsed.data.reviewedByAgentId,
+          changedAt: new Date(),
+          reason: "phase2 canonical triple materialization",
+          metadata: {
+            canonicalTripleCandidateId: id,
+            previousTriple: {
+              subject: source.subject ?? null,
+              predicate: source.predicate ?? null,
+              object: source.object ?? null,
+            },
+            newTriple: {
+              subject: row.subject,
+              predicate: row.predicate,
+              object: row.object ?? null,
+            },
+          },
+        });
         appliedAt = new Date();
       } else if (row.sourceTable === "facts" && row.sourceId) {
+        const sourceRows = await ANY(tx.select().from(facts))
+          .where(eq(facts.id, row.sourceId as string))
+          .limit(1);
+        if (!sourceRows.length) throw new DomainError("not_found", "source fact not found");
+        const expectedVersion = Number(row.version);
+        if (Number((sourceRows[0] as Record<string, unknown>).version) !== expectedVersion) {
+          throw new DomainError("version_conflict", "source fact changed since candidate extraction");
+        }
         const r = await ANY(tx.update(facts))
           .set({
             subject: row.subject,
@@ -146,9 +292,9 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
             updatedAt: new Date(),
             version: sql`${facts.version} + 1`,
           })
-          .where(eq(facts.id, row.sourceId as string))
+          .where(and(eq(facts.id, row.sourceId as string), eq(facts.version, expectedVersion)))
           .returning();
-        if (!r.length) throw new DomainError("not_found", "source fact not found");
+        if (!r.length) throw new DomainError("version_conflict", "source fact changed during candidate materialization");
         appliedAt = new Date();
       }
     }
@@ -208,8 +354,29 @@ async function loadAxioms(problemId: string): Promise<OntologyAxiomInput[]> {
 async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
   await writePreamble(req, reply, "RunReasoningInference");
   const problemId = (req.params as { problemId: string }).problemId;
+  const parsed = InferBody.safeParse(req.body ?? {});
+  if (!parsed.success) throw new DomainError("validation_failed", parsed.error.message);
   const axioms = await loadAxioms(problemId);
-  const { reasoner, inferences } = await runOwlReasoner(axioms);
+  let reasoned: Awaited<ReturnType<typeof runOwlReasoner>>;
+  try {
+    reasoned = await runOwlReasoner(axioms, undefined, fetch, {
+      allowLocalFallback: parsed.data.allowLocalFallback ?? false,
+    });
+  } catch (e) {
+    if (e instanceof OwlReasonerFailure) {
+      await recordExternalAttemptFailure(req, problemId, {
+        service: e.service,
+        message: e.message,
+        fallbackUsed: e.fallbackUsed,
+      });
+      throw new DomainError("external_service_failed", e.message);
+    }
+    throw e;
+  }
+  if (reasoned.externalFailure) {
+    await recordExternalAttemptFailure(req, problemId, reasoned.externalFailure);
+  }
+  const { reasoner, inferences } = reasoned;
   const inserted: Record<string, unknown>[] = [];
   for (const i of inferences) {
     const existing = await ANY(db.select().from(reasoningInferences))
@@ -341,18 +508,154 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
 function injectOpenApi(): void {
   const paths = openapi.paths as Record<string, unknown>;
   const problem = { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } };
-  const obj = { type: "object", additionalProperties: true };
+  const tripleCandidate = {
+    type: "object",
+    additionalProperties: false,
+    required: [
+      "id",
+      "problemId",
+      "sourceTable",
+      "statement",
+      "subject",
+      "predicate",
+      "confidence",
+      "extractionMethod",
+      "status",
+      "createdAt",
+      "version",
+    ],
+    properties: {
+      id: { type: "string" },
+      problemId: { type: "string" },
+      sourceTable: { type: "string" },
+      sourceId: { type: ["string", "null"] },
+      statement: { type: "string" },
+      subject: { type: "string" },
+      predicate: { type: "string" },
+      object: { type: ["string", "null"] },
+      confidence: { type: "string" },
+      extractionMethod: { type: "string" },
+      rationale: { type: ["string", "null"] },
+      sourceSpan: { type: ["string", "null"] },
+      status: { type: "string", enum: ["pending", "accepted", "rejected"] },
+      reviewedByAgentId: { type: ["string", "null"] },
+      reviewedAt: { type: ["string", "null"], format: "date-time" },
+      reviewNote: { type: ["string", "null"] },
+      appliedAt: { type: ["string", "null"], format: "date-time" },
+      createdAt: { type: "string", format: "date-time" },
+      version: { type: "integer" },
+    },
+  };
+  const reasoningInference = {
+    type: "object",
+    additionalProperties: false,
+    required: [
+      "id",
+      "problemId",
+      "inferenceType",
+      "subject",
+      "predicate",
+      "object",
+      "confidence",
+      "reasoner",
+      "explanation",
+      "supportingAxiomIds",
+      "status",
+      "createdAt",
+      "version",
+    ],
+    properties: {
+      id: { type: "string" },
+      problemId: { type: "string" },
+      inferenceType: {
+        type: "string",
+        enum: [
+          "entity_equivalence",
+          "property_equivalence",
+          "entity_subsumption",
+          "property_subsumption",
+          "domain",
+          "range",
+          "shacl_violation",
+        ],
+      },
+      subject: { type: "string" },
+      predicate: { type: "string" },
+      object: { type: "string" },
+      confidence: { type: "string" },
+      reasoner: { type: "string" },
+      explanation: { type: "string" },
+      supportingAxiomIds: { type: ["array", "null"], items: { type: "string" } },
+      status: { type: "string", enum: ["pending", "accepted", "rejected"] },
+      propagatedToTable: { type: ["string", "null"] },
+      propagatedToId: { type: ["string", "null"] },
+      reviewedByAgentId: { type: ["string", "null"] },
+      reviewedAt: { type: ["string", "null"], format: "date-time" },
+      reviewNote: { type: ["string", "null"] },
+      createdAt: { type: "string", format: "date-time" },
+      version: { type: "integer" },
+    },
+  };
+  const extractRequest = {
+    type: "object",
+    additionalProperties: false,
+    required: ["statement"],
+    properties: {
+      sourceTable: { type: "string", minLength: 1, default: "raw_text" },
+      sourceId: { type: "string", minLength: 1 },
+      statement: { type: "string", minLength: 1 },
+      extractionMethod: { type: "string", minLength: 1 },
+      allowDeterministicFallback: { type: "boolean" },
+    },
+  };
+  const resolveRequest = {
+    type: "object",
+    additionalProperties: false,
+    required: ["outcome", "reviewedByAgentId"],
+    properties: {
+      outcome: { type: "string", enum: ["accepted", "rejected"] },
+      reviewedByAgentId: { type: "string", minLength: 1 },
+      note: { type: "string", minLength: 1 },
+    },
+  };
+  const inferRequest = {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      allowLocalFallback: { type: "boolean" },
+    },
+  };
+  const extractResponse = {
+    type: "object",
+    additionalProperties: false,
+    required: ["items", "count"],
+    properties: {
+      items: { type: "array", items: tripleCandidate },
+      count: { type: "integer", minimum: 0 },
+    },
+  };
+  const inferenceResponse = {
+    type: "object",
+    additionalProperties: false,
+    required: ["reasoner", "items", "count"],
+    properties: {
+      reasoner: { type: "string" },
+      items: { type: "array", items: reasoningInference },
+      count: { type: "integer", minimum: 0 },
+    },
+  };
   paths["/problems/{problemId}/reasoning/extract"] = {
     post: {
       operationId: "ExtractCanonicalTriples",
       summary: "Extract advisory canonical-triple candidates from text (FRAME Phase 2)",
       tags: ["reasoning"],
       parameters: [{ name: "problemId", in: "path", required: true, schema: { type: "string" } }],
-      requestBody: { required: true, content: { "application/json": { schema: obj } } },
+      requestBody: { required: true, content: { "application/json": { schema: extractRequest } } },
       responses: {
-        "201": { description: "Candidates created", content: { "application/json": { schema: obj } } },
+        "201": { description: "Candidates created", content: { "application/json": { schema: extractResponse } } },
         "401": { description: "unauthorized", content: problem },
         "403": { description: "forbidden", content: problem },
+        "502": { description: "external_service_failed", content: problem },
         "422": { description: "validation_failed", content: problem },
       },
     },
@@ -363,9 +666,9 @@ function injectOpenApi(): void {
       summary: "Accept or reject a canonical-triple candidate; accepted claim/fact candidates materialize to SQL",
       tags: ["reasoning"],
       parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
-      requestBody: { required: true, content: { "application/json": { schema: obj } } },
+      requestBody: { required: true, content: { "application/json": { schema: resolveRequest } } },
       responses: {
-        "200": { description: "Resolved", content: { "application/json": { schema: obj } } },
+        "200": { description: "Resolved", content: { "application/json": { schema: tripleCandidate } } },
         "401": { description: "unauthorized", content: problem },
         "403": { description: "forbidden", content: problem },
         "404": { description: "not_found", content: problem },
@@ -380,10 +683,13 @@ function injectOpenApi(): void {
       summary: "Run OWL-style inference and store advisory reasoning inferences (FRAME Phase 2)",
       tags: ["reasoning"],
       parameters: [{ name: "problemId", in: "path", required: true, schema: { type: "string" } }],
+      requestBody: { required: false, content: { "application/json": { schema: inferRequest } } },
       responses: {
-        "201": { description: "Inferences created", content: { "application/json": { schema: obj } } },
+        "201": { description: "Inferences created", content: { "application/json": { schema: inferenceResponse } } },
         "401": { description: "unauthorized", content: problem },
         "403": { description: "forbidden", content: problem },
+        "502": { description: "external_service_failed", content: problem },
+        "422": { description: "validation_failed", content: problem },
       },
     },
   };
@@ -393,9 +699,9 @@ function injectOpenApi(): void {
       summary: "Accept or reject an inference; accepted outputs are propagated to SQL",
       tags: ["reasoning"],
       parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
-      requestBody: { required: true, content: { "application/json": { schema: obj } } },
+      requestBody: { required: true, content: { "application/json": { schema: resolveRequest } } },
       responses: {
-        "200": { description: "Resolved", content: { "application/json": { schema: obj } } },
+        "200": { description: "Resolved", content: { "application/json": { schema: reasoningInference } } },
         "401": { description: "unauthorized", content: problem },
         "403": { description: "forbidden", content: problem },
         "404": { description: "not_found", content: problem },

@@ -1448,6 +1448,14 @@ export const canonicalTripleCandidates = pgTable(
     byProblem: index("canonical_triple_candidates_problem_idx").on(t.problemId),
     bySource: index("canonical_triple_candidates_source_idx").on(t.sourceTable, t.sourceId),
     byStatus: index("canonical_triple_candidates_status_idx").on(t.problemId, t.status),
+    uniqCanonicalTuple: uniqueIndex("canonical_triple_candidates_uniq_tuple").on(
+      t.problemId,
+      t.sourceTable,
+      sql`coalesce(${t.sourceId}, '')`,
+      t.subject,
+      t.predicate,
+      sql`coalesce(${t.object}, '')`,
+    ),
     confidenceRange: check(
       "canonical_triple_candidates_confidence_range",
       sql`${t.confidence} >= 0 AND ${t.confidence} <= 1`,
