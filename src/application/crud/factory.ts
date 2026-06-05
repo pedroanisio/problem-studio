@@ -71,6 +71,7 @@ import { attachTenant } from "../../generated/middleware/tenant.js";
 import { RUNTIME_CONFIG } from "../../generated/config.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
 import { assertReferencesExist } from "./references.js";
+import type { DanglingAdvisoryReference } from "./references.js";
 
 const ANY = (x: unknown) => x as any;
 const FRAME_CHECKED = Symbol("frameChecked");
@@ -86,6 +87,44 @@ function validationIssues(error: { issues?: Array<{ path: Array<PropertyKey>; co
 
 function validationError(error: { message: string; issues?: Array<{ path: Array<PropertyKey>; code: string; message: string }> }) {
   return Errors.validationFailed(error.message, validationIssues(error));
+}
+
+function isForeignKeyViolation(error: unknown): boolean {
+  return !!error && typeof error === "object" && (error as { code?: unknown }).code === "23503";
+}
+
+function parseForeignKeyDetail(detail: unknown): { field: string; value: string } | null {
+  if (typeof detail !== "string") return null;
+  const match = detail.match(/Key \(([^)]+)\)=\(([^)]+)\)/);
+  if (!match) return null;
+  const fields = match[1].split(",").map((field) => field.trim());
+  const values = match[2].split(",").map((value) => value.trim());
+  const idx = fields.findIndex((field) => field.endsWith("direction_id") || field.endsWith("id"));
+  const field = fields[idx >= 0 ? idx : fields.length - 1] ?? "reference";
+  const value = values[idx >= 0 ? idx : values.length - 1] ?? "unknown";
+  return { field: field.replace(/_([a-z])/g, (_m, ch: string) => ch.toUpperCase()), value };
+}
+
+export function toReferenceNotFoundError(error: unknown): DomainError | null {
+  if (!isForeignKeyViolation(error)) return null;
+  const constraint = String((error as { constraint?: unknown }).constraint ?? "");
+  const detail = parseForeignKeyDetail((error as { detail?: unknown }).detail);
+  if (constraint.includes("direction")) {
+    return Errors.referenceNotFound({
+      field: detail?.field ?? "directionId",
+      value: detail?.value ?? "unknown",
+      target: "directions",
+    });
+  }
+  return Errors.referenceNotFound({
+    field: detail?.field ?? "reference",
+    value: detail?.value ?? "unknown",
+    target: constraint || "referenced resource",
+  });
+}
+
+function rethrowPersistenceError(error: unknown): never {
+  throw toReferenceNotFoundError(error) ?? error;
 }
 
 /** Date → ISO 8601; everything else passes through (numeric stays string). */
@@ -144,6 +183,23 @@ async function writeDedupAudit(fields: {
     humanReviewRequired: fields.humanReviewRequired,
     metadata: fields.metadata,
   });
+}
+
+async function emitDanglingAdvisoryReferences(
+  entity: EntityDef,
+  references: DanglingAdvisoryReference[],
+  tenantId: string | null | undefined,
+): Promise<void> {
+  if (!references.length) return;
+  await enqueueEvent(
+    "DanglingAdvisoryReference",
+    {
+      entity: entity.name,
+      resource: entity.resource,
+      references,
+    },
+    tenantId ?? null,
+  );
 }
 
 export const SEMANTIC_DEDUP_METHOD = "semantic_equivalence_v1" as const;
@@ -669,7 +725,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Claim" && ["VRF", "RFT", "DRV"].includes(String(data.qualityStatus))) {
         await enforceClaimEvidenceLaw(id, data.qualityStatus as QualityStatus);
       }
-      await assertReferencesExist(entity, data, db, ENTITIES);
+      const advisoryReferences = await assertReferencesExist(entity, data, db, ENTITIES);
 
       // FRAME Phase 0: reject an exact canonical-hash duplicate within scope
       // before the row is written; stamp the dedup columns onto the row on a miss.
@@ -681,32 +737,36 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasVersion && row.version === undefined) row.version = 1;
 
       let inserted: Array<Record<string, unknown>>;
-      if (entity.name === "Clause") {
-        inserted = await db.transaction(async (tx) => {
-          const rows = await ANY(tx.insert(table)).values(row).returning();
-          await recomputeProblemVerdict(data.problemId as string, tx);
-          return rows;
-        });
-      } else if (entity.name === "ClauseStatusUpdate") {
-        inserted = await db.transaction(async (tx) => {
-          const existing = await ANY(tx.select().from(clauses)).where(eq(clauses.id, data.clauseId as string)).limit(1);
-          if (!existing.length) throw new DomainError("not_found", "Clause not found");
-          data.previousStatus = (existing[0] as Record<string, unknown>).status;
-          row.previousStatus = data.previousStatus;
-          const rows = await ANY(tx.insert(table)).values(row).returning();
-          await ANY(tx.update(clauses))
-            .set({
-              status: data.status as ClauseStatus,
-              evidence: data.evidence ?? (existing[0] as Record<string, unknown>).evidence ?? null,
-              updatedAt: now,
-              version: sql`${clauses.version} + 1`,
-            })
-            .where(eq(clauses.id, data.clauseId as string));
-          await recomputeProblemVerdict((existing[0] as Record<string, unknown>).problemId as string, tx);
-          return rows;
-        });
-      } else {
-        inserted = await ANY(db.insert(table)).values(row).returning();
+      try {
+        if (entity.name === "Clause") {
+          inserted = await db.transaction(async (tx) => {
+            const rows = await ANY(tx.insert(table)).values(row).returning();
+            await recomputeProblemVerdict(data.problemId as string, tx);
+            return rows;
+          });
+        } else if (entity.name === "ClauseStatusUpdate") {
+          inserted = await db.transaction(async (tx) => {
+            const existing = await ANY(tx.select().from(clauses)).where(eq(clauses.id, data.clauseId as string)).limit(1);
+            if (!existing.length) throw new DomainError("not_found", "Clause not found");
+            data.previousStatus = (existing[0] as Record<string, unknown>).status;
+            row.previousStatus = data.previousStatus;
+            const rows = await ANY(tx.insert(table)).values(row).returning();
+            await ANY(tx.update(clauses))
+              .set({
+                status: data.status as ClauseStatus,
+                evidence: data.evidence ?? (existing[0] as Record<string, unknown>).evidence ?? null,
+                updatedAt: now,
+                version: sql`${clauses.version} + 1`,
+              })
+              .where(eq(clauses.id, data.clauseId as string));
+            await recomputeProblemVerdict((existing[0] as Record<string, unknown>).problemId as string, tx);
+            return rows;
+          });
+        } else {
+          inserted = await ANY(db.insert(table)).values(row).returning();
+        }
+      } catch (error) {
+        rethrowPersistenceError(error);
       }
       if (entity.dedup) {
         // Exact hash already missed (else we'd have 409'd). Now the FRAME
@@ -747,6 +807,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         }
       }
       const payload = serializeRow(inserted[0]);
+      await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Created`, payload, req.tenant?.tenantId ?? null);
       reply.code(201);
       if (pre.idem) {
@@ -826,11 +887,17 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       const existingRows = await ANY(db.select().from(table)).where(eq(idCol, id)).limit(1);
       if (!existingRows.length) throw new DomainError("not_found", `${entity.name} not found`);
-      await assertReferencesExist(entity, { ...(existingRows[0] as Record<string, unknown>), ...patch }, db, ENTITIES);
+      const advisoryReferences = await assertReferencesExist(entity, { ...(existingRows[0] as Record<string, unknown>), ...patch }, db, ENTITIES);
 
-      const updatedRow = await applyUpdate(entity, id, patch, control);
+      let updatedRow: Record<string, unknown>;
+      try {
+        updatedRow = await applyUpdate(entity, id, patch, control);
+      } catch (error) {
+        rethrowPersistenceError(error);
+      }
       if (entity.name === "Clause") await recomputeProblemVerdict(updatedRow.problemId as string);
       const payload = serializeRow(updatedRow);
+      await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Updated`, payload, req.tenant?.tenantId ?? null);
       reply.code(200);
       if (pre.idem) {

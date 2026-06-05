@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { createPgMemHarness, getRouteHarness } from "../_helpers/httpHarness.js";
 
 const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
 
@@ -60,5 +60,130 @@ describe("referential integrity gate", () => {
       violations: [{ path: "/studioId", value: "missing-studio", expected: "studios", policy: "STRICT" }],
       remediation: { action: "create_referent", resource: "studios", businessKey: "missing-studio", then: "retry" },
     });
+  });
+
+  it("records dangling ADVISORY references as structured outbox signals without rejecting the write", async () => {
+    const { app, pool } = await getRouteHarness();
+    const jwt = await researcherJwt();
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/evidence",
+      headers: auth(jwt),
+      payload: {
+        problemId: "test-id",
+        claimId: "claim-x",
+        workId: "future-work",
+        supports: true,
+        kind: "citation",
+        evidenceType: "E:REF",
+        addedByAgentId: "agent-1",
+        addedAt: new Date("2026-01-01T00:00:00.000Z").toISOString(),
+        note: "advisory citation planned before the work row exists",
+      },
+    });
+
+    expect(res.statusCode, res.body).toBe(201);
+    const events = await pool.query(
+      `SELECT event_name, payload FROM "events_outbox" WHERE event_name = 'DanglingAdvisoryReference' ORDER BY created_at DESC LIMIT 1`,
+    );
+    expect(events.rows[0]).toMatchObject({
+      event_name: "DanglingAdvisoryReference",
+      payload: {
+        entity: "Evidence",
+        references: [{ field: "workId", value: "future-work", target: "works", policy: "ADVISORY" }],
+      },
+    });
+  });
+
+  it("maps DB foreign-key violations to the same ER:REF business error", async () => {
+    await getRouteHarness();
+    const { toReferenceNotFoundError } = await import("../../src/application/crud/factory.js");
+    const { DomainError } = await import("../../src/generated/errors.js");
+    const mapped = toReferenceNotFoundError({
+      code: "23503",
+      constraint: "proposed_trials_direction_fk",
+      detail: "Key (problem_id, direction_id)=(p-ri, missing-direction) is not present in table \"directions\".",
+    });
+
+    expect(mapped).toBeInstanceOf(DomainError);
+    expect(mapped).toMatchObject({
+      errorClass: "reference_not_found",
+      code: "ER:REF",
+      status: 422,
+    });
+
+    expect(toReferenceNotFoundError({ code: "23505" })).toBeNull();
+    expect(toReferenceNotFoundError(null)).toBeNull();
+
+    expect(
+      toReferenceNotFoundError({
+        code: "23503",
+        constraint: "claims_agent_id_fkey",
+        detail: "Key (agent_id)=(missing-agent) is not present in table \"agents\".",
+      }),
+    ).toMatchObject({
+      errorClass: "reference_not_found",
+      extra: {
+        violations: [{ path: "/agentId", value: "missing-agent", expected: "claims_agent_id_fkey" }],
+      },
+    });
+
+    expect(
+      toReferenceNotFoundError({
+        code: "23503",
+        constraint: "",
+      }),
+    ).toMatchObject({
+      errorClass: "reference_not_found",
+      extra: {
+        violations: [{ path: "/reference", value: "unknown", expected: "referenced resource" }],
+      },
+    });
+
+    expect(
+      toReferenceNotFoundError({
+        code: "23503",
+        constraint: "proposed_trials_direction_fk",
+      }),
+    ).toMatchObject({
+      errorClass: "reference_not_found",
+      extra: {
+        violations: [{ path: "/directionId", value: "unknown", expected: "directions" }],
+      },
+    });
+
+    expect(
+      toReferenceNotFoundError({
+        code: "23503",
+        constraint: "custom_owner_fkey",
+        detail: "Key (owner)=(missing-owner) is not present in table \"owners\".",
+      }),
+    ).toMatchObject({
+      errorClass: "reference_not_found",
+      extra: {
+        violations: [{ path: "/owner", value: "missing-owner", expected: "custom_owner_fkey" }],
+      },
+    });
+  });
+
+  it("models the Direction composite FK in the pg-mem referential harness", async () => {
+    const { pool } = createPgMemHarness({ modelForeignKeys: true, seed: false });
+    const now = new Date("2026-01-01T00:00:00.000Z").toISOString();
+
+    await pool.query(
+      `INSERT INTO "problems" ("id","title","domain","target","problem_verdict","verdict_confidence","created_at","updated_at","version")
+       VALUES ('p-ri','P','d','t','V:UNA',0,$1,$1,1)`,
+      [now],
+    );
+
+    await expect(
+      pool.query(
+        `INSERT INTO "proposed_trials"
+         ("id","problem_id","direction_id","label","strategy_type","basis","novelty","operator","target_clauses","planned_steps","expected_leverage","risk","frontier","created_at","updated_at","version")
+         VALUES ('pt-ri','p-ri','missing-direction','L','search','basis','NOV:NEW','operator',ARRAY[]::text[],ARRAY['step']::text[],'high','low','FR:OPN',$1,$1,1)`,
+        [now],
+      ),
+    ).rejects.toThrow(/foreign key constraint/);
   });
 });

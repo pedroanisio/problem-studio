@@ -22,6 +22,7 @@ import {
   type AnyPgColumn,
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -1247,6 +1248,11 @@ export const proposedTrials = pgTable(
     byFrontier: index("proposed_trials_frontier_idx").on(t.problemId, t.frontier),
     // Active-vs-superseded queue: filter active proposals by superseded_at IS NULL.
     bySuperseded: index("proposed_trials_superseded_idx").on(t.problemId, t.supersededAt),
+    directionFk: foreignKey({
+      name: "proposed_trials_direction_fk",
+      columns: [t.problemId, t.directionId],
+      foreignColumns: [directions.problemId, directions.directionId],
+    }).onDelete("restrict"),
   }),
 );
 
@@ -1447,6 +1453,11 @@ export const trials = pgTable(
     byProposal: index("trials_proposal_idx").on(t.proposalId),
     byDischarges: index("trials_discharges_idx").on(t.problemId, t.discharges),
     byOutcome: index("trials_outcome_idx").on(t.problemId, t.outcome),
+    dischargesDirectionFk: foreignKey({
+      name: "trials_discharges_direction_fk",
+      columns: [t.problemId, t.discharges],
+      foreignColumns: [directions.problemId, directions.directionId],
+    }).onDelete("set null"),
   }),
 );
 

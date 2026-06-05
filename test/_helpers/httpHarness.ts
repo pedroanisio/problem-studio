@@ -121,6 +121,65 @@ function buildTablesFromSchema() {
   return { mem, tables };
 }
 
+function applyReferentialForeignKeys(mem: ReturnType<typeof newDb>): void {
+  const statements = [
+    `CREATE UNIQUE INDEX IF NOT EXISTS "directions_problem_direction_id_uidx"
+     ON "directions" ("problem_id", "direction_id");`,
+    `ALTER TABLE "proposed_trials"
+     ADD CONSTRAINT "proposed_trials_direction_fk"
+     FOREIGN KEY ("problem_id", "direction_id")
+     REFERENCES "directions" ("problem_id", "direction_id")
+     ON DELETE RESTRICT;`,
+    `ALTER TABLE "trials"
+     ADD CONSTRAINT "trials_discharges_direction_fk"
+     FOREIGN KEY ("problem_id", "discharges")
+     REFERENCES "directions" ("problem_id", "direction_id")
+     ON DELETE SET NULL;`,
+  ];
+  for (const statement of statements) {
+    mem.public.none(statement);
+  }
+}
+
+function patchArrayMode(pool: any): void {
+  const origQuery = pool.query.bind(pool);
+  pool.query = async (...args: unknown[]) => {
+    let wantArrayMode = false;
+    if (args.length > 0 && args[0] && typeof args[0] === "object") {
+      const q = args[0] as Record<string, unknown>;
+      if (q.types || q.rowMode) {
+        wantArrayMode = q.rowMode === "array";
+        const { types: _t, rowMode: _r, ...rest } = q;
+        args = [rest, ...args.slice(1)];
+      }
+    }
+    const result: any = await origQuery(...(args as [unknown]));
+    if (wantArrayMode && Array.isArray(result?.rows) && result.rows.length > 0) {
+      const keys = Object.keys(result.rows[0]);
+      return {
+        ...result,
+        fields: keys.map((name: string) => ({ name, dataTypeID: 25 })),
+        rows: result.rows.map((r: Record<string, unknown>) => keys.map((k) => r[k])),
+      };
+    }
+    return result;
+  };
+}
+
+export function createPgMemHarness(options: { modelForeignKeys?: boolean; seed?: boolean } = {}): {
+  mem: ReturnType<typeof newDb>;
+  tables: Array<{ name: string; cols: Array<{ name: string; sqlType: string }> }>;
+  pool: any;
+} {
+  const { mem, tables } = buildTablesFromSchema();
+  if (options.modelForeignKeys) applyReferentialForeignKeys(mem);
+  if (options.seed !== false) seedFixtures(mem, tables);
+  const { Pool } = mem.adapters.createPg();
+  const pool = new Pool();
+  patchArrayMode(pool);
+  return { mem, tables, pool };
+}
+
 // CR32 (rc5 N5-2): seed one row per pg-mem table whose tenant scope
 // matches the test JWT (`tenant_id = "test-tenant_id"`) so route tests
 // that assert `not 404` can actually find a row. We populate text/uuid
@@ -235,36 +294,11 @@ export async function getRouteHarness(): Promise<{
         // need per-region env vars at all.
       }
 
-      const { mem, tables } = buildTablesFromSchema();
       // CR32 (rc5 N5-2 + N5-3): seed one row per table so route tests
       // that assert `not 404` (or `toBe(400) validation_failed` after the
       // M-5 path/body merge) actually find data instead of hitting an
       // empty database.
-      seedFixtures(mem, tables);
-      const { Pool } = mem.adapters.createPg();
-      const pool = new Pool();
-      const origQuery = pool.query.bind(pool);
-      pool.query = async (...args: unknown[]) => {
-        let wantArrayMode = false;
-        if (args.length > 0 && args[0] && typeof args[0] === "object") {
-          const q = args[0] as Record<string, unknown>;
-          if (q.types || q.rowMode) {
-            wantArrayMode = q.rowMode === "array";
-            const { types: _t, rowMode: _r, ...rest } = q;
-            args = [rest, ...args.slice(1)];
-          }
-        }
-        const result: any = await origQuery(...(args as [unknown]));
-        if (wantArrayMode && Array.isArray(result?.rows) && result.rows.length > 0) {
-          const keys = Object.keys(result.rows[0]);
-          return {
-            ...result,
-            fields: keys.map((name: string) => ({ name, dataTypeID: 25 })),
-            rows: result.rows.map((r: Record<string, unknown>) => keys.map((k) => r[k])),
-          };
-        }
-        return result;
-      };
+      const { pool } = createPgMemHarness();
       (globalThis as { __SPECFORGE_POOL__?: any }).__SPECFORGE_POOL__ = pool;
       const mod = await import("../../src/generated/buildApp.js");
       const app = await mod.buildApp({ log: false, pool });
