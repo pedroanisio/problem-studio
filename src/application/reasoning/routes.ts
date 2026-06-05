@@ -39,6 +39,13 @@ import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
+import {
+  recordDuplicateInferenceSuppression,
+  recordReasoningExtractRequest,
+  recordReasoningInferenceRequest,
+  recordReasoningMaterialization,
+  recordReasoningReviewDecision,
+} from "../../infrastructure/reasoning-observability.js";
 
 const ANY = (x: unknown) => x as any;
 const WRITE_ROLES = ["researcher", "admin"];
@@ -209,6 +216,7 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
     const rows = await ANY(db.insert(canonicalTripleCandidates)).values(row).returning();
     inserted.push(rows[0] as Record<string, unknown>);
   }
+  recordReasoningExtractRequest(problemId, parsed.data.sourceTable, method, inserted.length);
   reply.code(201);
   return { items: (inserted as Record<string, unknown>[]).map(serializeRow), count: inserted.length };
 }
@@ -235,10 +243,14 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
         const sourceRows = await ANY(tx.select().from(claims))
           .where(eq(claims.id, row.sourceId as string))
           .limit(1);
-        if (!sourceRows.length) throw new DomainError("not_found", "source claim not found");
+        if (!sourceRows.length) {
+          recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
+          throw new DomainError("not_found", "source claim not found");
+        }
         const source = sourceRows[0] as Record<string, unknown>;
         const expectedVersion = Number(row.version);
         if (Number(source.version) !== expectedVersion) {
+          recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
           throw new DomainError("version_conflict", "source claim changed since candidate extraction");
         }
         const r = await ANY(tx.update(claims))
@@ -251,7 +263,10 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
           })
           .where(and(eq(claims.id, row.sourceId as string), eq(claims.version, expectedVersion)))
           .returning();
-        if (!r.length) throw new DomainError("version_conflict", "source claim changed during candidate materialization");
+        if (!r.length) {
+          recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
+          throw new DomainError("version_conflict", "source claim changed during candidate materialization");
+        }
         await ANY(tx.insert(claimAuditLog)).values({
           id: randomUUID(),
           claimId: row.sourceId,
@@ -279,9 +294,13 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
         const sourceRows = await ANY(tx.select().from(facts))
           .where(eq(facts.id, row.sourceId as string))
           .limit(1);
-        if (!sourceRows.length) throw new DomainError("not_found", "source fact not found");
+        if (!sourceRows.length) {
+          recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
+          throw new DomainError("not_found", "source fact not found");
+        }
         const expectedVersion = Number(row.version);
         if (Number((sourceRows[0] as Record<string, unknown>).version) !== expectedVersion) {
+          recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
           throw new DomainError("version_conflict", "source fact changed since candidate extraction");
         }
         const r = await ANY(tx.update(facts))
@@ -294,7 +313,10 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
           })
           .where(and(eq(facts.id, row.sourceId as string), eq(facts.version, expectedVersion)))
           .returning();
-        if (!r.length) throw new DomainError("version_conflict", "source fact changed during candidate materialization");
+        if (!r.length) {
+          recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
+          throw new DomainError("version_conflict", "source fact changed during candidate materialization");
+        }
         appliedAt = new Date();
       }
     }
@@ -314,6 +336,15 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
   });
 
   reply.code(200);
+  recordReasoningReviewDecision(
+    "canonical_triple_candidate",
+    parsed.data.reviewedByAgentId,
+    parsed.data.outcome,
+    (updated as Record<string, unknown>).confidence,
+  );
+  if (parsed.data.outcome === "accepted" && (updated as Record<string, unknown>).appliedAt) {
+    recordReasoningMaterialization("canonical_triple_candidate", String((updated as Record<string, unknown>).sourceTable), "success");
+  }
   return serializeRow(updated);
 }
 
@@ -410,6 +441,8 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
       .returning();
     inserted.push(rows[0] as Record<string, unknown>);
   }
+  recordReasoningInferenceRequest(problemId, reasoner, axioms.length, inserted.length);
+  recordDuplicateInferenceSuppression(problemId, reasoner, inferences.length - inserted.length);
   reply.code(201);
   return { reasoner, items: inserted.map(serializeRow), count: inserted.length };
 }
@@ -502,6 +535,15 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
   });
 
   reply.code(200);
+  recordReasoningReviewDecision(
+    "reasoning_inference",
+    parsed.data.reviewedByAgentId,
+    parsed.data.outcome,
+    (updated as Record<string, unknown>).confidence,
+  );
+  if (parsed.data.outcome === "accepted" && (updated as Record<string, unknown>).propagatedToTable) {
+    recordReasoningMaterialization("reasoning_inference", String((updated as Record<string, unknown>).propagatedToTable), "success");
+  }
   return serializeRow(updated);
 }
 

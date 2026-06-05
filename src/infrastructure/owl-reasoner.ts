@@ -6,6 +6,16 @@
 // entity/property subsumption, mutual-subsumption equivalence, and domain/range
 // propagation through subproperties. All outputs are advisory inferences.
 
+import {
+  circuitBreakerAllowsRequest,
+  recordCircuitBreakerFailure,
+  recordCircuitBreakerSuccess,
+  resetCircuitBreakerRegistry,
+  type CircuitBreakerOptions,
+  type CircuitBreakerRegistry,
+} from "./external-circuit-breaker.js";
+import { recordExternalReasoningOutput, recordExternalReasoningRequest } from "./reasoning-observability.js";
+
 export interface OntologyAxiomInput {
   id: string;
   axiomType:
@@ -53,6 +63,8 @@ export interface OwlReasonerOptions {
   allowLocalFallback?: boolean;
   timeoutMs?: number;
   maxInferences?: number;
+  maxAxioms?: number;
+  circuitBreaker?: CircuitBreakerOptions;
 }
 
 export class ExternalReasoningServiceError extends Error {
@@ -65,6 +77,8 @@ export class ExternalReasoningServiceError extends Error {
 
 const DEFAULT_TIMEOUT_MS = 5_000;
 const DEFAULT_MAX_INFERENCES = 200;
+const DEFAULT_MAX_AXIOMS = 1_000;
+const owlReasonerCircuitBreakers: CircuitBreakerRegistry = new Map();
 
 export function owlReasonerConfig(): OwlReasonerConfig {
   return { url: process.env.OWL_REASONER_URL };
@@ -85,17 +99,37 @@ async function externalReason(
   doFetch: FetchLike,
   options: OwlReasonerOptions,
 ): Promise<ReasoningInferenceOutput[]> {
+  const maxAxioms = options.maxAxioms ?? DEFAULT_MAX_AXIOMS;
+  if (axioms.length > maxAxioms) {
+    recordExternalReasoningRequest("owl_reasoner", "input_rejected");
+    throw new Error(`OWL reasoner axiom count exceeds ${maxAxioms}`);
+  }
+  if (!circuitBreakerAllowsRequest(owlReasonerCircuitBreakers, cfg.url!, options.circuitBreaker)) {
+    recordExternalReasoningRequest("owl_reasoner", "circuit_open");
+    throw new Error("OWL reasoner circuit open");
+  }
+  const startedAt = Date.now();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  const res = await doFetch(cfg.url!, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ axioms }),
-    signal: controller.signal,
-  }).finally(() => clearTimeout(timeout));
-  if (!res.ok) throw new Error(`OWL reasoner failed: ${res.status} ${await res.text()}`);
-  const body = (await res.json()) as { inferences?: ReasoningInferenceOutput[] };
-  return Array.isArray(body.inferences) ? body.inferences.slice(0, options.maxInferences ?? DEFAULT_MAX_INFERENCES) : [];
+  try {
+    const res = await doFetch(cfg.url!, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ axioms }),
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timeout));
+    if (!res.ok) throw new Error(`OWL reasoner failed: ${res.status} ${await res.text()}`);
+    const body = (await res.json()) as { inferences?: ReasoningInferenceOutput[] };
+    const out = Array.isArray(body.inferences) ? body.inferences.slice(0, options.maxInferences ?? DEFAULT_MAX_INFERENCES) : [];
+    recordCircuitBreakerSuccess(owlReasonerCircuitBreakers, cfg.url!);
+    recordExternalReasoningRequest("owl_reasoner", "success", Date.now() - startedAt);
+    recordExternalReasoningOutput("owl_reasoner", "inference", out.length);
+    return out;
+  } catch (e) {
+    recordCircuitBreakerFailure(owlReasonerCircuitBreakers, cfg.url!, options.circuitBreaker);
+    recordExternalReasoningRequest("owl_reasoner", "failure", Date.now() - startedAt);
+    throw e;
+  }
 }
 
 function transitiveInferences(
@@ -245,4 +279,8 @@ export async function runOwlReasoner(
     reasoner: "local_owl_fragment_v1",
     inferences: localOwlReason(axioms).slice(0, options.maxInferences ?? DEFAULT_MAX_INFERENCES),
   };
+}
+
+export function resetOwlReasonerCircuitBreakerForTests(): void {
+  resetCircuitBreakerRegistry(owlReasonerCircuitBreakers);
 }

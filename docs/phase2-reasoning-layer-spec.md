@@ -10,23 +10,21 @@ disclaimer:
 
 # Phase 2 Reasoning Layer Specification
 
-Status: revised implementation spec — architectural review incorporated  
-Applies to: Problem Studio backend Phase 2  
-Last updated: 2026-06-04  
+Status: revised implementation spec — current backend enforcement documented
+Applies to: Problem Studio backend Phase 2
+Last updated: 2026-06-05
 
 > **Revision note (2026-06-04).** This revision folds in an architectural review.
 > Three changes are load-bearing and supersede the prior text: (1) external-service
 > failure semantics are now **decided**, not deferred (§15); (2) candidate
 > extraction is required to be **idempotent / de-duplicated** (§7.1); (3)
 > accepted-candidate materialization must use **optimistic concurrency and write
-> the prior value to history** (§7.2). The current implementation does not yet do
-> (2) and (3) — those are flagged inline as known defects with a required target,
-> so the spec does not drift from the code in the other direction. A new
-> stakeholders map (§1.1), quality-attribute scenarios (§14.1), and a prompt-
-> injection threat entry (§14.2) make the safety model defensible rather than
-> implied. The completeness gaps (§18) are re-prioritized: most are deferrable
-> polish; three are P0 because they stand between a *documented* safety model and
-> an *enforced* one.
+> the prior value to history** (§7.2). The 2026-06-05 backend now enforces these
+> P0 controls with route and unit regression tests. A new stakeholders map
+> (§1.1), quality-attribute scenarios (§14.1), and a prompt-injection threat
+> entry (§14.2) make the safety model defensible rather than implied. The
+> completeness gaps (§18) remain prioritized so follow-on production hardening
+> does not get confused with the core review-gate invariants.
 
 > **Numbering note.** "Phase 2" here is the **capability roadmap's** Phase 2 — the
 > advisory reasoning engine — per
@@ -337,7 +335,7 @@ Behavior:
 - Returns `201`.
 - Does not mutate claims, facts, equivalences, or ontology axioms.
 
-Idempotency requirement (REQUIRED; not yet implemented):
+Idempotency requirement (REQUIRED; implemented):
 
 - Extraction must be de-duplicated. Re-POSTing the same statement, or an external
   extractor returning the same triple across stochastic calls, MUST NOT create a
@@ -346,9 +344,10 @@ Idempotency requirement (REQUIRED; not yet implemented):
   safety gate and its bottleneck — fills with duplicates.
 - Enforce with a uniqueness constraint or content-hash on that tuple, and
   upsert-on-extract (return the existing pending row instead of inserting).
-- **Current gap:** `canonical_triple_candidates` carries no uniqueness (unlike
-  `ontology_axioms` and `reasoning_inferences`, which do), and the handler inserts
-  unconditionally. This is a P0 fix (§18).
+- **Current enforcement:** `canonical_triple_candidates` has a uniqueness
+  constraint on the canonical tuple and the extract handler returns an existing
+  pending row instead of inserting a duplicate. Route behavior tests pin this
+  review-queue invariant.
 
 ### 7.2 Resolve Canonical Triple Candidate
 
@@ -392,7 +391,7 @@ Behavior:
 - If outcome is `accepted` for another `sourceTable`, records acceptance but
   does not materialize into a source table.
 
-Concurrency and history requirements (REQUIRED; partially implemented):
+Concurrency and history requirements (REQUIRED; implemented):
 
 - The materializing update MUST be an optimistic-concurrency compare-and-set: it
   reads the source row's `version`, applies the triple only if the version is
@@ -403,10 +402,12 @@ Concurrency and history requirements (REQUIRED; partially implemented):
   **prior** values MUST be written to history (`claim_audit_log`, with the
   reviewing agent and the candidate id) before they are overwritten. A provenance
   system may not discard authoritative state without a trail.
-- **Current gap:** the update *blind-increments* `version` (`version = version + 1`)
-  rather than compare-and-set, and writes no history — the candidate is auditable
-  but the claim's previous triple is lost. Both are P0 fixes (§18) and are the
-  thing a behavioral test must pin down.
+- **Current enforcement:** accepted claim/fact materialization compares the
+  candidate's source-version snapshot with the live source row and uses a
+  compare-and-set update. Version conflicts return `version_conflict` and leave
+  the candidate pending. Claim materialization writes the prior triple to
+  `claim_audit_log` with the reviewing agent and candidate id before overwrite.
+  Route behavior tests pin both the history trail and concurrent-accept behavior.
 
 ### 7.3 Run Reasoning Inference
 
@@ -1002,9 +1003,13 @@ transport error):
    and the input/output bounds of §17 — a slow or flapping provider must not block
    the request thread unboundedly (§18 #7).
 
-**Current behavior:** throws on external failure (i.e. fails closed) but without
-the opt-in fallback, the failed-attempt record, or the timeout/breaker. The
-fail-closed default is therefore already correct; items 2–4 are the gap.
+**Current behavior:** external extractor and reasoner calls fail closed by
+default, support labeled per-request fallback (`allowDeterministicFallback` /
+`allowLocalFallback`), record failed attempts through the route outbox path, and
+are bounded by timeout, circuit breaker, input-size, and output-count controls.
+External-service metrics record success, failure, input rejection, circuit-open
+events, latency, output counts, and filtered extractor outputs without logging
+raw source text by default.
 
 ```markdown
 # ADR-0001: External reasoning-service failure semantics
@@ -1082,12 +1087,13 @@ between a *documented* safety model and an *enforced* one — until they land, t
 core invariants of §7/§13/§14 are asserted only by this document, not by the
 running system:
 
-- **P0 — #5 (behavioral tests):** the review pipeline's actual behavior is the
-  safety model; it is currently tested only at registration/RBAC/OpenAPI level.
-- **P0 — #13 (materialization OCC + history):** today's accept blind-increments
-  `version` and overwrites the prior triple with no audit trail (§7.2).
-- **P0 — #14 (candidate idempotency):** duplicate `pending` candidates flood the
-  one safety gate (§7.1).
+- **P0 — #5 (behavioral tests):** implemented for the route-level extraction,
+  candidate resolve, inference, propagation, duplicate suppression, external
+  failure, fallback, and audit-history behavior that protects the review gate.
+- **P0 — #13 (materialization OCC + history):** implemented for claim/fact
+  source updates, with claim prior triples written to `claim_audit_log` (§7.2).
+- **P0 — #14 (candidate idempotency):** implemented with DB uniqueness and
+  upsert-on-extract behavior for duplicate `pending` candidates (§7.1).
 - **P1 — #4 (eval harness):** without it, stochastic-extractor quality drift is
   invisible; required before the external extractor is enabled.
 - **P1 — #7 (operational controls) + #1/#2 (external services):** required before
@@ -1112,7 +1118,10 @@ running system:
    Replace loose `additionalProperties` OpenAPI request/response schemas with
    explicit schemas for candidate and inference operations.
 7. Operational controls:
-   Add timeouts, circuit breakers, maximum input sizes, and maximum output sizes.
+   Backend external calls enforce timeouts, circuit breakers, maximum statement
+   size, maximum axiom count, maximum candidate count, and maximum inference
+   count. External service deployments must mirror those limits at their own
+   ingress.
 8. Observability:
    Add metrics and structured logs for the events listed in section 16.
 9. Drift checks:
@@ -1194,15 +1203,14 @@ sandboxes if the test environment needs to bind loopback ports.
 
 Recommended next implementation order:
 
-1. Add explicit OpenAPI schemas for the four reasoning endpoints.
-2. Add request size and output count limits to extractor and reasoner calls.
-3. Add configurable external service timeouts.
-4. Add integration tests against a real database for all four routes.
-5. Build the external extractor service with deterministic golden tests.
-6. Build the external OWL reasoner wrapper.
-7. Add observability for extraction, inference, review, and propagation.
-8. Add frontend review surfaces.
-9. Feed accepted artifacts into Phase 3 hypothesis lifecycle features.
+1. Build the external extractor service with deterministic golden tests.
+2. Build the external OWL reasoner wrapper.
+3. Add provider-level prompt/calibration fixtures before enabling stochastic
+   extraction in production.
+4. Add frontend review surfaces.
+5. Feed accepted artifacts into Phase 3 hypothesis lifecycle features.
+6. Extend drift checks if future migrations or OpenAPI exports change the
+   reasoning contract.
 
 ## 22. Design Principle
 

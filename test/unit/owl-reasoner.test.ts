@@ -1,8 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { ExternalReasoningServiceError, localOwlReason, runOwlReasoner } from "../../src/infrastructure/owl-reasoner.js";
+import {
+  ExternalReasoningServiceError,
+  localOwlReason,
+  resetOwlReasonerCircuitBreakerForTests,
+  runOwlReasoner,
+} from "../../src/infrastructure/owl-reasoner.js";
+import { metrics } from "../../src/generated/middleware/observability.js";
 
 describe("local OWL-style reasoner", () => {
+  afterEach(() => {
+    resetOwlReasonerCircuitBreakerForTests();
+    metrics.__reset();
+  });
+
   it("infers transitive entity subsumption", () => {
     const inferences = localOwlReason([
       {
@@ -135,6 +146,34 @@ describe("local OWL-style reasoner", () => {
       service: "owl_reasoner",
       fallbackUsed: false,
     });
+    expect(metrics.counter("reasoning_external_requests_total", "").get({ service: "owl_reasoner", outcome: "failure" })).toBe(1);
+  });
+
+  it("records external reasoner success metrics and output count", async () => {
+    const fakeFetch = async () =>
+      ({
+        ok: true,
+        json: async () => ({
+          inferences: [
+            {
+              inferenceType: "entity_subsumption",
+              subject: "Mercury",
+              predicate: "subclass_of",
+              object: "Body",
+              confidence: 0.8,
+              explanation: "external proof",
+              supportingAxiomIds: ["a1", "a2"],
+            },
+          ],
+        }),
+      }) as Response;
+
+    const result = await runOwlReasoner([], { url: "http://reasoner.local" }, fakeFetch as typeof fetch);
+
+    expect(result.reasoner).toBe("external_owl_reasoner");
+    expect(result.inferences).toHaveLength(1);
+    expect(metrics.counter("reasoning_external_requests_total", "").get({ service: "owl_reasoner", outcome: "success" })).toBe(1);
+    expect(metrics.counter("reasoning_external_outputs_total", "").get({ service: "owl_reasoner", output: "inference" })).toBe(1);
   });
 
   it("uses an explicitly labeled local fallback when opted in", async () => {
@@ -181,6 +220,77 @@ describe("local OWL-style reasoner", () => {
       service: "owl_reasoner",
       message: "network down",
       fallbackUsed: false,
+    });
+  });
+
+  it("short-circuits external reasoner calls while the circuit breaker is open", async () => {
+    let calls = 0;
+    let now = 1_000;
+    const fakeFetch = async () => {
+      calls += 1;
+      return {
+        ok: false,
+        status: 503,
+        text: async () => "offline",
+      } as Response;
+    };
+    const options = {
+      circuitBreaker: {
+        failureThreshold: 1,
+        resetAfterMs: 10_000,
+        nowMs: () => now,
+      },
+    };
+
+    await expect(runOwlReasoner([], { url: "http://reasoner.local" }, fakeFetch as typeof fetch, options)).rejects.toMatchObject({
+      service: "owl_reasoner",
+    });
+    await expect(runOwlReasoner([], { url: "http://reasoner.local" }, fakeFetch as typeof fetch, options)).rejects.toMatchObject({
+      service: "owl_reasoner",
+      message: "OWL reasoner circuit open",
+    });
+
+    expect(calls).toBe(1);
+
+    now += 10_001;
+    await expect(runOwlReasoner([], { url: "http://reasoner.local" }, fakeFetch as typeof fetch, options)).rejects.toMatchObject({
+      service: "owl_reasoner",
+    });
+    expect(calls).toBe(2);
+  });
+
+  it("bounds external reasoner axiom count before calling the provider", async () => {
+    let calls = 0;
+    const fakeFetch = async () => {
+      calls += 1;
+      throw new Error("should not call provider");
+    };
+    const axioms = [
+      { id: "a1", axiomType: "entity_subsumption" as const, subject: "Mercury", predicate: "subclass_of", object: "Planet" },
+      { id: "a2", axiomType: "entity_subsumption" as const, subject: "Planet", predicate: "subclass_of", object: "Body" },
+    ];
+
+    await expect(
+      runOwlReasoner(axioms, { url: "http://reasoner.local" }, fakeFetch as typeof fetch, {
+        maxAxioms: 1,
+      }),
+    ).rejects.toMatchObject({
+      service: "owl_reasoner",
+      message: "OWL reasoner axiom count exceeds 1",
+      fallbackUsed: false,
+    });
+
+    const fallback = await runOwlReasoner(axioms, { url: "http://reasoner.local" }, fakeFetch as typeof fetch, {
+      allowLocalFallback: true,
+      maxAxioms: 1,
+    });
+
+    expect(calls).toBe(0);
+    expect(metrics.counter("reasoning_external_requests_total", "").get({ service: "owl_reasoner", outcome: "input_rejected" })).toBe(2);
+    expect(fallback.reasoner).toBe("external_owl_reasoner_fallback_local_owl_fragment_v1");
+    expect(fallback.externalFailure).toMatchObject({
+      message: "OWL reasoner axiom count exceeds 1",
+      fallbackUsed: true,
     });
   });
 });

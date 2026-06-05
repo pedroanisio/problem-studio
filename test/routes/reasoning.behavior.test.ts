@@ -7,8 +7,12 @@
 import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
+import { metrics } from "../../src/generated/middleware/observability.js";
 
-beforeEach(() => __resetRateLimit());
+beforeEach(() => {
+  __resetRateLimit();
+  metrics.__reset();
+});
 afterEach(() => vi.unstubAllGlobals());
 const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
 
@@ -55,6 +59,16 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     expect(c.status).toBe("pending");
     expect(c.subject).toBe("Mercury");
     expect(c.predicate).toBe("is_a");
+    expect(
+      metrics
+        .counter("reasoning_extract_requests_total", "")
+        .get({ problem_id: p.id, source_table: "raw_text", method: "deterministic_pattern_v1" }),
+    ).toBe(1);
+    expect(
+      metrics
+        .counter("reasoning_extract_candidates_total", "")
+        .get({ problem_id: p.id, source_table: "raw_text", method: "deterministic_pattern_v1" }),
+    ).toBe(res.json().count);
   });
 
   it("extract is idempotent for the same pending canonical triple", async () => {
@@ -89,6 +103,21 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     const updated = await get(`/claims/${c.id}`);
     expect(updated.json().subject).toBe("Mercury");
     expect(updated.json().predicate).toBe("is_a");
+    expect(
+      metrics
+        .counter("reasoning_review_decisions_total", "")
+        .get({
+          artifact_type: "canonical_triple_candidate",
+          reviewer_id: "agent-1",
+          outcome: "accepted",
+          confidence_band: "0.5-0.8",
+        }),
+    ).toBe(1);
+    expect(
+      metrics
+        .counter("reasoning_materializations_total", "")
+        .get({ artifact_type: "canonical_triple_candidate", target_table: "claims", outcome: "success" }),
+    ).toBe(1);
   });
 
   it("accepting a claim-scoped candidate records the prior authoritative triple in claim history", async () => {
@@ -183,6 +212,11 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     });
     expect(resolved.statusCode, resolved.body).toBe(409);
     expect(resolved.json().title).toBe("version_conflict");
+    expect(
+      metrics
+        .counter("reasoning_materializations_total", "")
+        .get({ artifact_type: "canonical_triple_candidate", target_table: "facts", outcome: "failure" }),
+    ).toBe(1);
 
     const candidates = (await get("/canonical-triple-candidates?limit=200")).json().items;
     expect(candidates.find((row: { id: string }) => row.id === candidateId).status).toBe("pending");
@@ -264,6 +298,33 @@ describe("Phase 2 reasoning — infer + resolve inference", () => {
     expect(derived, "expected transitive Mercury⊑Body").toBeTruthy();
     expect(derived.inferenceType).toBe("entity_subsumption");
     expect(derived.status).toBe("pending");
+    expect(
+      metrics.counter("reasoning_infer_requests_total", "").get({ problem_id: p.id, reasoner: "local_owl_fragment_v1" }),
+    ).toBe(1);
+    expect(metrics.counter("reasoning_infer_axioms_total", "").get({ problem_id: p.id, reasoner: "local_owl_fragment_v1" })).toBe(2);
+    expect(metrics.counter("reasoning_infer_inferences_total", "").get({ problem_id: p.id, reasoner: "local_owl_fragment_v1" })).toBe(
+      inf.json().count,
+    );
+  });
+
+  it("reports duplicate inference suppression", async () => {
+    const { post, newProblem } = await ctx();
+    const p = await newProblem();
+    await axiom(post, p.id, "Mercury", "Planet");
+    await axiom(post, p.id, "Planet", "Body");
+
+    const first = await post(`/problems/${p.id}/reasoning/infer`);
+    const second = await post(`/problems/${p.id}/reasoning/infer`);
+
+    expect(first.statusCode, first.body).toBe(201);
+    expect(second.statusCode, second.body).toBe(201);
+    expect(first.json().count).toBeGreaterThan(0);
+    expect(second.json().count).toBe(0);
+    expect(
+      metrics
+        .counter("reasoning_duplicate_inferences_suppressed_total", "")
+        .get({ problem_id: p.id, reasoner: "local_owl_fragment_v1" }),
+    ).toBe(first.json().count);
   });
 
   it("accepting an inference materializes it into ontology_axioms; 409 on re-resolve", async () => {
@@ -281,6 +342,21 @@ describe("Phase 2 reasoning — infer + resolve inference", () => {
     expect(accepted.json().status).toBe("accepted");
     expect(accepted.json().propagatedToTable).toBe("ontology_axioms");
     expect((await get("/ontology-axioms?limit=200")).json().items.length).toBe(before + 1);
+    expect(
+      metrics
+        .counter("reasoning_review_decisions_total", "")
+        .get({
+          artifact_type: "reasoning_inference",
+          reviewer_id: "agent-1",
+          outcome: "accepted",
+          confidence_band: "0.8-1.0",
+        }),
+    ).toBe(1);
+    expect(
+      metrics
+        .counter("reasoning_materializations_total", "")
+        .get({ artifact_type: "reasoning_inference", target_table: "ontology_axioms", outcome: "success" }),
+    ).toBe(1);
 
     const again = await post(`/reasoning-inferences/${derived.id}/resolve`, { outcome: "rejected", reviewedByAgentId: "agent-1" });
     expect(again.statusCode, again.body).toBe(409);
