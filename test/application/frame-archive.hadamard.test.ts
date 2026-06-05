@@ -81,4 +81,145 @@ describe("FRAME DM-7 H(668) archive round-trip", () => {
     expect(monitor.triggered).toEqual([]);
     expect(monitor.pending).toHaveLength(6);
   });
+
+  it("normalizes sparse problem-studio-v3 archives without inventing authored history", () => {
+    const archive = canonicalizeFrameArchive({
+      problem: {
+        id: "problem:sparse",
+        title: "Sparse",
+        domain: "math",
+        target: "target",
+        context: "legacy text context",
+      },
+      agents: [
+        { id: "agent:human", kind: "human", name: "Human", createdAt: "2026-01-01T00:00:00Z" },
+        { id: "agent:default", name: "Defaulted", createdAt: "2026-01-01T00:00:00Z" },
+      ],
+      works: [
+        { id: "work:preprint", kind: "preprint", title: "Preprint", createdAt: "2026-01-01T00:00:00Z" },
+        { id: "work:note", kind: "note", title: "Note", createdAt: "2026-01-01T00:00:00Z" },
+      ],
+      claims: [
+        {
+          id: "claim:defaulted",
+          problemId: "problem:sparse",
+          agentId: "agent:human",
+          statement: "Defaulted claim",
+          domainContext: "math",
+          kind: "hypothesis",
+          createdAt: "2026-01-01T00:00:00Z",
+        },
+      ],
+      evidence: [
+        { problemId: "problem:sparse", claimId: "claim:defaulted", createdAt: "2026-01-01T00:00:00Z" },
+        { problemId: "problem:sparse", claimId: "claim:defaulted", note: "note text", createdAt: "2026-01-01T00:00:00Z" },
+        {
+          problemId: "problem:sparse",
+          claimId: "claim:defaulted",
+          statement: "statement text",
+          createdAt: "2026-01-01T00:00:00Z",
+        },
+      ],
+      facts: [
+        {
+          id: "fact:defaulted",
+          problemId: "problem:sparse",
+          statement: "Sparse fact",
+          domainContext: "math",
+          kind: "given",
+          createdAt: "2026-01-01T00:00:00Z",
+        },
+      ],
+      constructions: [
+        {
+          id: "construction:references",
+          problemId: "problem:sparse",
+          name: "References",
+          references: ["work:preprint"],
+          createdAt: "2026-01-01T00:00:00Z",
+        },
+        { id: "construction:none", problemId: "problem:sparse", name: "None", createdAt: "2026-01-01T00:00:00Z" },
+      ],
+      reductions: [
+        { id: "reduction:reference", problemId: "problem:sparse", reference: "work:note", createdAt: "2026-01-01T00:00:00Z" },
+        { id: "reduction:none", problemId: "problem:sparse", createdAt: "2026-01-01T00:00:00Z" },
+      ],
+      trials: [
+        { id: "trial:no-session", problemId: "problem:sparse", timestamp: "2026-01-01T00:00:00Z", outcome: "failed" },
+      ],
+      observations: [
+        { id: "observation:orphan", problemId: "problem:sparse", statement: "No watch", evidenceType: "E:REF", createdAt: "2026-01-01T00:00:00Z" },
+      ],
+    });
+
+    expect(archive.problem.problemVerdict).toBe("V:UNA");
+    expect(archive.problem.verdictConfidence).toBe("0");
+    expect(archive.agents.map((agent) => agent.type)).toEqual(["human", "ai_model"]);
+    expect(archive.works.find((work) => work.id === "work:preprint")?.peerReview).toBe("preprint");
+    expect(archive.works.find((work) => work.id === "work:note")?.peerReview).toBeNull();
+    expect(archive.works.some((work) => work.id === "work:frame-in-session")).toBe(true);
+    expect(archive.claims[0]).toMatchObject({ qualityStatus: "ASR", lifecyclePhase: "ACT", lifecycleStatus: "asserted" });
+    expect(archive.evidence.map((item) => item.extractedText)).toEqual(["archive evidence", "note text", "statement text"]);
+    expect(archive.facts[0]).toMatchObject({ derivedFromFactIds: [], provisional: false, truthValue: "unknown" });
+    expect(archive.constructions.map((item) => item.referenceIds)).toEqual([["work:preprint"], []]);
+    expect(archive.reductions.map((item) => item.referenceWorkId)).toEqual(["work:note", null]);
+    expect(archive.frameSessions).toEqual([]);
+    expect(archive.trials[0]).toMatchObject({ frameSessionId: null, insights: [], blockedBy: [] });
+    expect(archive.structuralScans).toEqual([]);
+    expect(archive.observations[0].watchId).toBe("watch:archive");
+    expect(archive.archiveExtras).toMatchObject({
+      sessionSummaryTrials: [],
+      constructionFrontier: [],
+      directionFrontier: [],
+      resumption: null,
+      rawObservations: [
+        {
+          id: "observation:orphan",
+          problemId: "problem:sparse",
+          statement: "No watch",
+          evidenceType: "E:REF",
+          createdAt: "2026-01-01T00:00:00Z",
+        },
+      ],
+    });
+  });
+
+  it("normalizes session-scoped defaults and export edge cases", async () => {
+    const archive = canonicalizeFrameArchive({
+      problem: { id: "problem:session", title: "Session", domain: "math", target: "target" },
+      session: { id: "session:one", problemId: "problem:session", startedAt: "2026-01-01T00:00:00Z", createdAt: "2026-01-01T00:00:00Z" },
+      structuralScan: { id: "scan:one", problemId: "problem:session", createdAt: "2026-01-01T00:00:00Z" },
+      trials: [{ id: "trial:session", problemId: "problem:session", timestamp: "2026-01-01T00:00:00Z", outcome: "open" }],
+      watchConditions: [{ id: "watch:one", problemId: "problem:session", watching: "watch", createdAt: "2026-01-01T00:00:00Z" }],
+      observations: [
+        { id: "observation:one", problemId: "problem:session", statement: "one", evidenceType: "E:REF", createdAt: "2026-01-01T00:00:00Z" },
+        { id: "observation:two", problemId: "problem:session", statement: "two", evidenceType: "E:CMP", createdAt: "2026-01-01T00:00:00Z" },
+      ],
+    });
+
+    expect(archive.problem.createdAt).toEqual(new Date("2026-06-04T00:00:00.000Z"));
+    expect(archive.frameSessions).toHaveLength(1);
+    expect(archive.trials[0].frameSessionId).toBe("session:one");
+    expect(archive.structuralScans[0].gboAnalysis).toEqual([]);
+    expect(archive.observations.map((observation) => observation.watchId)).toEqual(["watch:one", "watch:one"]);
+
+    await getRouteHarness();
+    const { db } = await import("../../src/generated/db.js");
+    const { problems } = await import("../../src/generated/db/schema.js");
+
+    await expect(exportFrameArchive(db, "problem:missing")).rejects.toThrow("problem not found: problem:missing");
+    await db.insert(problems).values({
+      id: "problem:no-archive-meta",
+      title: "No archive metadata",
+      domain: "math",
+      target: "target",
+      context: null,
+    });
+
+    const exported = await exportFrameArchive(db, "problem:no-archive-meta");
+    expect(exported.works).toEqual([]);
+    expect(exported.agents).toEqual([]);
+    expect(exported.clauseStatusUpdates).toEqual([]);
+    expect(exported.archiveExtras).toEqual({});
+  });
 });

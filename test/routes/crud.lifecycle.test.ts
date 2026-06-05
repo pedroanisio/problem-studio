@@ -67,6 +67,81 @@ describe("CRUD verb roundtrip (agents — no dedup)", () => {
     const del = await app.inject({ method: "DELETE", url: "/agents/nope", headers: auth(jwt) });
     expect(del.statusCode, del.body).toBe(404);
   });
+
+  it("list pagination clamps query values and exposes nextCursor", async () => {
+    const { app, jwt } = await ctx();
+    for (const name of ["A", "B"]) {
+      const created = await app.inject({
+        method: "POST",
+        url: "/agents",
+        headers: auth(jwt),
+        payload: { type: "human", name, firstSeen: iso, lastSeen: iso },
+      });
+      expect(created.statusCode, created.body).toBe(201);
+    }
+
+    const firstPage = await app.inject({ method: "GET", url: "/agents?limit=1&offset=-5", headers: auth(jwt) });
+    expect(firstPage.statusCode, firstPage.body).toBe(200);
+    expect(firstPage.json().items).toHaveLength(1);
+    expect(firstPage.json().nextCursor).toBe("1");
+
+    const defaultPage = await app.inject({ method: "GET", url: "/agents", headers: auth(jwt) });
+    expect(defaultPage.statusCode, defaultPage.body).toBe(200);
+    expect(defaultPage.json().nextCursor).toBeNull();
+  });
+
+  it("PATCH and DELETE support idempotent replay", async () => {
+    const { app, jwt } = await ctx();
+    const created = (
+      await app.inject({
+        method: "POST",
+        url: "/agents",
+        headers: auth(jwt),
+        payload: { type: "human", name: "Idem", firstSeen: iso, lastSeen: iso },
+      })
+    ).json();
+
+    const patchHeaders = { ...auth(jwt), "idempotency-key": "patch-agent" };
+    const patchPayload = { status: "retired" };
+    const firstPatch = await app.inject({ method: "PATCH", url: `/agents/${created.id}`, headers: patchHeaders, payload: patchPayload });
+    expect(firstPatch.statusCode, firstPatch.body).toBe(200);
+    const replayPatch = await app.inject({ method: "PATCH", url: `/agents/${created.id}`, headers: patchHeaders, payload: patchPayload });
+    expect(replayPatch.statusCode, replayPatch.body).toBe(200);
+    expect(replayPatch.json().id).toBe(created.id);
+    const patchConflict = await app.inject({
+      method: "PATCH",
+      url: `/agents/${created.id}`,
+      headers: patchHeaders,
+      payload: { status: "active" },
+    });
+    expect(patchConflict.statusCode, patchConflict.body).toBe(409);
+
+    const deleteHeaders = { ...auth(jwt), "idempotency-key": "delete-agent" };
+    const firstDelete = await app.inject({ method: "DELETE", url: `/agents/${created.id}`, headers: deleteHeaders });
+    expect(firstDelete.statusCode, firstDelete.body).toBe(204);
+    const replayDelete = await app.inject({ method: "DELETE", url: `/agents/${created.id}`, headers: deleteHeaders });
+    expect(replayDelete.statusCode, replayDelete.body).toBe(204);
+  });
+
+  it("PATCH validates update payloads before writing", async () => {
+    const { app, jwt } = await ctx();
+    const created = (
+      await app.inject({
+        method: "POST",
+        url: "/agents",
+        headers: auth(jwt),
+        payload: { type: "human", name: "Validated", firstSeen: iso, lastSeen: iso },
+      })
+    ).json();
+
+    const patched = await app.inject({
+      method: "PATCH",
+      url: `/agents/${created.id}`,
+      headers: auth(jwt),
+      payload: { status: "not-a-status" },
+    });
+    expect(patched.statusCode, patched.body).toBe(422);
+  });
 });
 
 describe("CRUD PATCH audits a claim lifecycle transition (§6.2)", () => {
@@ -180,5 +255,154 @@ describe("CRUD PATCH re-canonicalizes a dedup entity", () => {
     expect(patched.statusCode, patched.body).toBe(200);
     expect(patched.json().canonicalForm).toBe("a completely different statement");
     expect(patched.json().canonicalHashValue).not.toBe(originalHash);
+  });
+});
+
+describe("FRAME invariant branches in the CRUD factory", () => {
+  async function problemAndClaims(app: any, jwt: string) {
+    const problem = (
+      await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "P", domain: "d", target: "t" } })
+    ).json();
+    const makeClaim = async (statement: string) =>
+      (
+        await app.inject({
+          method: "POST",
+          url: "/claims",
+          headers: auth(jwt),
+          payload: { problemId: problem.id, agentId: "agent-1", statement, domainContext: "dc", kind: "empirical" },
+        })
+      ).json();
+    return { problem, claimA: await makeClaim("A implies B."), claimB: await makeClaim("B depends on A.") };
+  }
+
+  it("rejects authoritative claim creation without matching evidence", async () => {
+    const { app, jwt } = await ctx();
+    const problem = (
+      await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "P", domain: "d", target: "t" } })
+    ).json();
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/claims",
+      headers: auth(jwt),
+      payload: {
+        problemId: problem.id,
+        agentId: "agent-1",
+        statement: "This is verified without evidence.",
+        domainContext: "dc",
+        kind: "empirical",
+        qualityStatus: "VRF",
+        lifecyclePhase: "ACT",
+      },
+    });
+
+    expect(res.statusCode, res.body).toBe(422);
+    expect(res.json().detail).toContain("VRF requires evidence");
+  });
+
+  it("rejects inconsistent claim state views", async () => {
+    const { app, jwt } = await ctx();
+    const problem = (
+      await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "P", domain: "d", target: "t" } })
+    ).json();
+    const claim = (
+      await app.inject({
+        method: "POST",
+        url: "/claims",
+        headers: auth(jwt),
+        payload: { problemId: problem.id, agentId: "agent-1", statement: "State mismatch.", domainContext: "dc", kind: "empirical" },
+      })
+    ).json();
+
+    const lifecycleMismatch = await app.inject({
+      method: "PATCH",
+      url: `/claims/${claim.id}`,
+      headers: auth(jwt),
+      payload: { lifecycleStatus: "proven", qualityStatus: "ASR", lifecyclePhase: "ACT", changedByAgentId: "agent-1" },
+    });
+    expect(lifecycleMismatch.statusCode, lifecycleMismatch.body).toBe(422);
+    expect(lifecycleMismatch.json().detail).toContain("inconsistent");
+
+    const confidenceMismatch = await app.inject({
+      method: "PATCH",
+      url: `/claims/${claim.id}`,
+      headers: auth(jwt),
+      payload: { qualityStatus: "CNJ", confidenceLevel: "high", changedByAgentId: "agent-1" },
+    });
+    expect(confidenceMismatch.statusCode, confidenceMismatch.body).toBe(422);
+    expect(confidenceMismatch.json().detail).toContain("confidenceLevel");
+  });
+
+  it("enforces the claim relationship DAG on create and update", async () => {
+    const { app, jwt } = await ctx();
+    const { problem, claimA, claimB } = await problemAndClaims(app, jwt);
+
+    const aToB = await app.inject({
+      method: "POST",
+      url: "/claim-relationships",
+      headers: auth(jwt),
+      payload: { problemId: problem.id, fromClaimId: claimA.id, toClaimId: claimB.id, type: "depends_on" },
+    });
+    expect(aToB.statusCode, aToB.body).toBe(201);
+
+    const cycle = await app.inject({
+      method: "POST",
+      url: "/claim-relationships",
+      headers: auth(jwt),
+      payload: { problemId: problem.id, fromClaimId: claimB.id, toClaimId: claimA.id, type: "depends_on" },
+    });
+    expect(cycle.statusCode, cycle.body).toBe(422);
+    expect(cycle.json().detail).toContain("cycle");
+
+    const supports = (
+      await app.inject({
+        method: "POST",
+        url: "/claim-relationships",
+        headers: auth(jwt),
+        payload: { problemId: problem.id, fromClaimId: claimB.id, toClaimId: claimA.id, type: "supports" },
+      })
+    ).json();
+
+    const updateCycle = await app.inject({
+      method: "PATCH",
+      url: `/claim-relationships/${supports.id}`,
+      headers: auth(jwt),
+      payload: { type: "depends_on" },
+    });
+    expect(updateCycle.statusCode, updateCycle.body).toBe(422);
+    expect(updateCycle.json().detail).toContain("cycle");
+  });
+
+  it("validates problem verdicts on create and patch", async () => {
+    const { app, jwt } = await ctx();
+    const createSolved = await app.inject({
+      method: "POST",
+      url: "/problems",
+      headers: auth(jwt),
+      payload: { title: "Solved?", domain: "d", target: "t", problemVerdict: "V:SOL" },
+    });
+    expect(createSolved.statusCode, createSolved.body).toBe(422);
+
+    const problem = (
+      await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "P", domain: "d", target: "t" } })
+    ).json();
+    const patchSolved = await app.inject({
+      method: "PATCH",
+      url: `/problems/${problem.id}`,
+      headers: auth(jwt),
+      payload: { problemVerdict: "V:SOL" },
+    });
+    expect(patchSolved.statusCode, patchSolved.body).toBe(422);
+  });
+
+  it("rejects a clause status update for an unknown clause", async () => {
+    const { app, jwt } = await ctx();
+    const res = await app.inject({
+      method: "POST",
+      url: "/clause-status-updates",
+      headers: auth(jwt),
+      payload: { clauseId: "clause:nope", status: "CS:SAT", at: iso },
+    });
+    expect(res.statusCode, res.body).toBe(404);
   });
 });
