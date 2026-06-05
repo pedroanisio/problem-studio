@@ -17,7 +17,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import { isEnabled, loadProblemGraph, problemGraphIri, sparqlQuery } from "../../infrastructure/triplestore.js";
@@ -68,7 +68,7 @@ async function validate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
   }
 
   const id = (req.params as { problemId: string }).problemId;
-  const turtle = await serializeProblem(id);
+  const turtle = await withRequestTenant(req, async () => serializeProblem(id));
   if (turtle == null) throw Errors.notFound("problem not found");
   await loadProblemGraph(id, turtle); // validate current state
 

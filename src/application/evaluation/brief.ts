@@ -15,7 +15,7 @@ import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import {
@@ -38,40 +38,42 @@ async function getBrief(req: FastifyRequest, reply: FastifyReply): Promise<unkno
   attachTenant(req);
   authorize(req, "GetProblemBrief");
 
-  const problemId = (req.params as { problemId: string }).problemId;
-  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!prob.length) throw Errors.notFound("problem not found");
+  return withRequestTenant(req, async () => {
+    const problemId = (req.params as { problemId: string }).problemId;
+    const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+    if (!prob.length) throw Errors.notFound("problem not found");
 
-  // Claims first — their ids scope the disputes query (disputes has no problemId).
-  const claimRows = await ANY(
-    currentDb().select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus, statement: claims.statement }).from(claims),
-  ).where(eq(claims.problemId, problemId));
-  const claimIds = (claimRows as Array<{ id: string }>).map((c) => c.id);
+    // Claims first — their ids scope the disputes query (disputes has no problemId).
+    const claimRows = await ANY(
+      currentDb().select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus, statement: claims.statement }).from(claims),
+    ).where(eq(claims.problemId, problemId));
+    const claimIds = (claimRows as Array<{ id: string }>).map((c) => c.id);
 
-  const [relRows, findingRows, citationRows, disputeRows, limitationRows] = await Promise.all([
-    ANY(currentDb().select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
-    ANY(currentDb().select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
-    ANY(currentDb().select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
-    claimIds.length
-      ? ANY(currentDb().select({ claimId1: disputes.claimId1, claimId2: disputes.claimId2, outcome: disputes.outcome }).from(disputes)).where(
-          or(inArray(disputes.claimId1, claimIds), inArray(disputes.claimId2, claimIds)),
-        )
-      : Promise.resolve([]),
-    ANY(currentDb().select({ id: limitations.id, hypothesisId: limitations.hypothesisId, statement: limitations.statement, scope: limitations.scope }).from(limitations)).where(eq(limitations.problemId, problemId)),
-  ]);
+    const [relRows, findingRows, citationRows, disputeRows, limitationRows] = await Promise.all([
+      ANY(currentDb().select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
+      ANY(currentDb().select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
+      ANY(currentDb().select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
+      claimIds.length
+        ? ANY(currentDb().select({ claimId1: disputes.claimId1, claimId2: disputes.claimId2, outcome: disputes.outcome }).from(disputes)).where(
+            or(inArray(disputes.claimId1, claimIds), inArray(disputes.claimId2, claimIds)),
+          )
+        : Promise.resolve([]),
+      ANY(currentDb().select({ id: limitations.id, hypothesisId: limitations.hypothesisId, statement: limitations.statement, scope: limitations.scope }).from(limitations)).where(eq(limitations.problemId, problemId)),
+    ]);
 
-  const brief = buildProblemBrief({
-    problemId,
-    claims: claimRows,
-    relationships: relRows,
-    findings: findingRows,
-    citations: citationRows,
-    disputes: disputeRows,
-    limitations: limitationRows,
+    const brief = buildProblemBrief({
+      problemId,
+      claims: claimRows,
+      relationships: relRows,
+      findings: findingRows,
+      citations: citationRows,
+      disputes: disputeRows,
+      limitations: limitationRows,
+    });
+
+    reply.code(200);
+    return brief;
   });
-
-  reply.code(200);
-  return brief;
 }
 
 function injectOpenApi(): void {

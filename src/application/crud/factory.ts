@@ -18,7 +18,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
-import { currentDb } from "../../generated/db.js";
+import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import {
   clauses,
   claims,
@@ -70,7 +70,7 @@ import {
 } from "../../generated/middleware/idempotency.js";
 import { authorize } from "../../generated/middleware/rbac.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant, enforceTenant, type TenantContext } from "../../generated/middleware/tenant.js";
+import { attachTenant, enforceTenant, withRequestTenant, type TenantContext } from "../../generated/middleware/tenant.js";
 import { RUNTIME_CONFIG } from "../../generated/config.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
 import { assertReferencesExist } from "./references.js";
@@ -639,7 +639,7 @@ async function applyUpdate(
     !(FRAME_CHECKED in patch) &&
     (patch.qualityStatus !== undefined || patch.lifecyclePhase !== undefined || patch.lifecycleStatus !== undefined)
   ) {
-    return currentDb().transaction(async (tx) => {
+    return withCurrentTransaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
       if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       applyFrameClaimState(patch, existing[0] as Record<string, unknown>);
@@ -653,7 +653,7 @@ async function applyUpdate(
     !(DAG_CHECKED in patch) &&
     (patch.fromClaimId !== undefined || patch.toClaimId !== undefined || patch.type !== undefined)
   ) {
-    return currentDb().transaction(async (tx) => {
+    return withCurrentTransaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
       if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       const next = { ...(existing[0] as Record<string, unknown>), ...patch };
@@ -667,7 +667,7 @@ async function applyUpdate(
     entity.name === "Problem" &&
     (patch.problemVerdict !== undefined || patch.verdictConfidence !== undefined || patch.verdictBasis !== undefined)
   ) {
-    return currentDb().transaction(async (tx) => {
+    return withCurrentTransaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
       if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       await enforceProblemVerdictLaw(id, { ...(existing[0] as Record<string, unknown>), ...patch }, tx);
@@ -683,7 +683,7 @@ async function applyUpdate(
     return updated[0];
   }
 
-  return currentDb().transaction(async (tx) => {
+  return withCurrentTransaction(async (tx) => {
     const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
     if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
 
@@ -715,15 +715,19 @@ async function applyUpdate(
   });
 }
 
-/** Run the standard write-side preamble; returns idempotency bookkeeping. */
+/** Authenticate, rate-limit, and attach the tenant before entering withRequestTenant. */
+async function requestPreamble(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+  await authenticate(req, ["bearerAuth"]);
+  rateLimit(req, reply);
+  attachTenant(req);
+}
+
+/** Run the standard write-side preamble inside a tenant-bound transaction. */
 async function writePreamble(
   req: FastifyRequest,
   reply: FastifyReply,
   op: string,
 ): Promise<{ idem?: string; idemScope: string; bodyHash: string; replay?: unknown }> {
-  await authenticate(req, ["bearerAuth"]);
-  rateLimit(req, reply);
-  attachTenant(req);
   const idem = readKey(req);
   const idemScope = principalScope(req);
   const bodyHash = idem ? hashBody(req.body) : "";
@@ -739,12 +743,8 @@ async function writePreamble(
   return { idem, idemScope, bodyHash };
 }
 
-function readPreamble(req: FastifyRequest, reply: FastifyReply, op: string): Promise<void> {
-  return authenticate(req, ["bearerAuth"]).then(() => {
-    rateLimit(req, reply);
-    attachTenant(req);
-    authorize(req, op);
-  });
+function readPreamble(_req: FastifyRequest, _reply: FastifyReply, op: string): void {
+  authorize(_req, op);
 }
 
 export interface CrudHandlers {
@@ -762,6 +762,8 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
   return {
     async create(req, reply) {
+      await requestPreamble(req, reply);
+      return withRequestTenant(req, async () => {
       const pre = await writePreamble(req, reply, `Create${entity.name}`);
       if (pre.replay !== undefined) return pre.replay;
 
@@ -794,13 +796,13 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       let inserted: Array<Record<string, unknown>>;
       try {
         if (entity.name === "Clause") {
-          inserted = await currentDb().transaction(async (tx) => {
+          inserted = await withCurrentTransaction(async (tx) => {
             const rows = await ANY(tx.insert(table)).values(row).returning();
             await recomputeProblemVerdict(data.problemId as string, tx);
             return rows;
           });
         } else if (entity.name === "ClauseStatusUpdate") {
-          inserted = await currentDb().transaction(async (tx) => {
+          inserted = await withCurrentTransaction(async (tx) => {
             const existing = await ANY(tx.select().from(clauses)).where(eq(clauses.id, data.clauseId as string)).limit(1);
             if (!existing.length) throw Errors.notFound("Clause not found");
             data.previousStatus = (existing[0] as Record<string, unknown>).status;
@@ -879,9 +881,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         );
       }
       return payload;
+      });
     },
 
     async list(req, reply) {
+      await requestPreamble(req, reply);
+      return withRequestTenant(req, async () => {
       await readPreamble(req, reply, `List${entity.name}`);
       const q = (req.query ?? {}) as Record<string, unknown>;
       const limit = Math.min(Math.max(Number(q.limit ?? 50) || 50, 1), 200);
@@ -893,9 +898,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const items = (rows as Record<string, unknown>[]).map(serializeRow);
       reply.code(200);
       return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
+      });
     },
 
     async get(req, reply) {
+      await requestPreamble(req, reply);
+      return withRequestTenant(req, async () => {
       await readPreamble(req, reply, `Get${entity.name}`);
       const id = (req.params as { id: string }).id;
       const rows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
@@ -903,9 +911,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasTenantId) enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
       reply.code(200);
       return serializeRow(rows[0]);
+      });
     },
 
     async update(req, reply) {
+      await requestPreamble(req, reply);
+      return withRequestTenant(req, async () => {
       const pre = await writePreamble(req, reply, `Update${entity.name}`);
       if (pre.replay !== undefined) return pre.replay;
 
@@ -974,9 +985,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         );
       }
       return payload;
+      });
     },
 
     async remove(req, reply) {
+      await requestPreamble(req, reply);
+      return withRequestTenant(req, async () => {
       const pre = await writePreamble(req, reply, `Delete${entity.name}`);
       if (pre.replay !== undefined) return pre.replay;
 
@@ -1003,6 +1017,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       reply.code(204).send();
       return reply;
+      });
     },
   };
 }

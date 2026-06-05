@@ -15,6 +15,32 @@ const SAAS_1_DB_MODULES = [
   "src/application/frontier.ts",
 ] as const;
 
+const TENANT_BOUND_REQUEST_MODULES = [
+  "src/application/crud/factory.ts",
+  "src/application/dedup-review.ts",
+  "src/application/evaluation/brief.ts",
+  "src/application/evaluation/generativeness.ts",
+  "src/application/evaluation/metrics.ts",
+  "src/application/frame/dossier.ts",
+  "src/application/frontier.ts",
+  "src/application/import/routes.ts",
+  "src/application/papers/routes.ts",
+  "src/application/rdf/export.ts",
+  "src/application/rdf/shacl.ts",
+  "src/application/rdf/triplestore-routes.ts",
+  "src/application/reasoning/routes.ts",
+  "src/generated/handlers/commands/AskQuestion.ts",
+  "src/generated/handlers/commands/CommitSession.ts",
+  "src/generated/handlers/commands/CreateSource.ts",
+  "src/generated/handlers/commands/CreateStudio.ts",
+  "src/generated/handlers/commands/ResolveQuestion.ts",
+  "src/generated/handlers/queries/GetSource.ts",
+  "src/generated/handlers/queries/ListClaimsForProblem.ts",
+  "src/generated/handlers/queries/ListFactsForProblem.ts",
+  "src/generated/handlers/queries/ListSourcesForProblem.ts",
+  "src/generated/handlers/queries/ListStudiosForProblem.ts",
+] as const;
+
 describe("SaaS readiness architecture", () => {
   it("routes SAAS-1 application database work through currentDb()", () => {
     const directDbImports = SAAS_1_DB_MODULES.filter((file) => {
@@ -23,5 +49,16 @@ describe("SaaS readiness architecture", () => {
     });
 
     expect(directDbImports).toEqual([]);
+  });
+
+  it("binds tenant-attached request database work through withRequestTenant()", () => {
+    const unbound = TENANT_BOUND_REQUEST_MODULES.filter((file) => {
+      const source = readFileSync(file, "utf8");
+      const attachCount = source.match(/attachTenant\(req\);/g)?.length ?? 0;
+      const wrapperCount = source.match(/withRequestTenant\(req/g)?.length ?? 0;
+      return attachCount > wrapperCount;
+    });
+
+    expect(unbound).toEqual([]);
   });
 });

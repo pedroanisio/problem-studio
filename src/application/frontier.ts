@@ -6,7 +6,7 @@ import { constructions, obstructions, problems, trials } from "../generated/db/s
 import { Errors } from "./errors/factories.js";
 import { authenticate } from "../generated/middleware/auth.js";
 import { rateLimit } from "../generated/middleware/rateLimit.js";
-import { attachTenant } from "../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../generated/middleware/rbac.js";
 import { openapi } from "../generated/openapi.js";
 import { deriveFrontier, type ObstructionSeverity } from "../domain/frame-core.js";
@@ -31,42 +31,44 @@ async function getFrontier(req: FastifyRequest, reply: FastifyReply): Promise<un
   attachTenant(req);
   authorize(req, "GetProblemFrontier");
 
-  const problemId = (req.params as { id: string }).id;
-  const found = await ANY(currentDb().select({ id: problems.id }).from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!found.length) throw Errors.notFound("Problem not found");
+  return withRequestTenant(req, async () => {
+    const problemId = (req.params as { id: string }).id;
+    const found = await ANY(currentDb().select({ id: problems.id }).from(problems)).where(eq(problems.id, problemId)).limit(1);
+    if (!found.length) throw Errors.notFound("Problem not found");
 
-  const constructionRows = await ANY(
-    currentDb().select({ id: constructions.id, name: constructions.name }).from(constructions),
-  ).where(eq(constructions.problemId, problemId));
-  const obstructionRows = await ANY(
-    currentDb().select({ id: obstructions.id, severity: obstructions.severity, blocks: obstructions.blocks }).from(obstructions),
-  ).where(eq(obstructions.problemId, problemId));
-  const trialRows = await ANY(
-    currentDb()
-      .select({ id: trials.id, outcome: trials.outcome, discharges: trials.discharges, failureMode: trials.failureMode })
-      .from(trials),
-  ).where(eq(trials.problemId, problemId));
+    const constructionRows = await ANY(
+      currentDb().select({ id: constructions.id, name: constructions.name }).from(constructions),
+    ).where(eq(constructions.problemId, problemId));
+    const obstructionRows = await ANY(
+      currentDb().select({ id: obstructions.id, severity: obstructions.severity, blocks: obstructions.blocks }).from(obstructions),
+    ).where(eq(obstructions.problemId, problemId));
+    const trialRows = await ANY(
+      currentDb()
+        .select({ id: trials.id, outcome: trials.outcome, discharges: trials.discharges, failureMode: trials.failureMode })
+        .from(trials),
+    ).where(eq(trials.problemId, problemId));
 
-  const frontier = deriveFrontier({
-    constructions: constructionRows as Array<{ id: string; name: string | null }>,
-    obstructions: (obstructionRows as Array<{ id: string; severity: ObstructionSeverity; blocks: unknown }>).map((row) => ({
-      id: row.id,
-      severity: row.severity,
-      blocks: Array.isArray(row.blocks) ? row.blocks.map(String) : [],
-    })),
-    trials: (trialRows as Array<{ id: string; outcome: string; discharges: string | null; failureMode: unknown }>).map((row) => ({
-      id: row.id,
-      outcome: row.outcome,
-      discharges: row.discharges,
-      failureModeCode:
-        row.failureMode && typeof row.failureMode === "object" && "code" in row.failureMode
-          ? String((row.failureMode as { code: unknown }).code)
-          : null,
-    })),
+    const frontier = deriveFrontier({
+      constructions: constructionRows as Array<{ id: string; name: string | null }>,
+      obstructions: (obstructionRows as Array<{ id: string; severity: ObstructionSeverity; blocks: unknown }>).map((row) => ({
+        id: row.id,
+        severity: row.severity,
+        blocks: Array.isArray(row.blocks) ? row.blocks.map(String) : [],
+      })),
+      trials: (trialRows as Array<{ id: string; outcome: string; discharges: string | null; failureMode: unknown }>).map((row) => ({
+        id: row.id,
+        outcome: row.outcome,
+        discharges: row.discharges,
+        failureModeCode:
+          row.failureMode && typeof row.failureMode === "object" && "code" in row.failureMode
+            ? String((row.failureMode as { code: unknown }).code)
+            : null,
+      })),
+    });
+
+    reply.code(200);
+    return { problemId, frontier };
   });
-
-  reply.code(200);
-  return { problemId, frontier };
 }
 
 function injectOpenApi(): void {

@@ -21,7 +21,7 @@ import {
   type ExternalReasoningFailure as OwlReasonerFailureRecord,
   type OntologyAxiomInput,
 } from "../../infrastructure/owl-reasoner.js";
-import { currentDb } from "../../generated/db.js";
+import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import {
   canonicalTripleCandidates,
   claimAuditLog,
@@ -36,7 +36,7 @@ import { Errors } from "../errors/factories.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import {
@@ -187,39 +187,41 @@ async function extractTriples(req: FastifyRequest, reply: FastifyReply): Promise
   if (extraction.externalFailure) {
     await recordExternalAttemptFailure(req, problemId, extraction.externalFailure);
   }
-  const method = parsed.data.extractionMethod ?? extraction.extractionMethod;
-  const candidates = extraction.candidates;
-  const inserted: Record<string, unknown>[] = [];
-  for (const c of candidates) {
-    const row = {
-      id: randomUUID(),
-      tenantId: req.tenant!.tenantId,
-      problemId,
-      sourceTable: parsed.data.sourceTable,
-      sourceId: parsed.data.sourceId ?? null,
-      statement: parsed.data.statement,
-      subject: c.subject,
-      predicate: c.predicate,
-      object: c.object ?? null,
-      confidence: c.confidence.toFixed(2),
-      extractionMethod: method,
-      rationale: c.rationale,
-      sourceSpan: c.sourceSpan,
-      status: "pending",
-      createdAt: now,
-      version: await sourceVersionForCandidate(parsed.data.sourceTable, parsed.data.sourceId),
-    };
-    const existing = await findPendingCanonicalTripleCandidate(currentDb(), row);
-    if (existing) {
-      inserted.push(existing);
-      continue;
+  return withRequestTenant(req, async () => {
+    const method = parsed.data.extractionMethod ?? extraction.extractionMethod;
+    const candidates = extraction.candidates;
+    const inserted: Record<string, unknown>[] = [];
+    for (const c of candidates) {
+      const row = {
+        id: randomUUID(),
+        tenantId: req.tenant!.tenantId,
+        problemId,
+        sourceTable: parsed.data.sourceTable,
+        sourceId: parsed.data.sourceId ?? null,
+        statement: parsed.data.statement,
+        subject: c.subject,
+        predicate: c.predicate,
+        object: c.object ?? null,
+        confidence: c.confidence.toFixed(2),
+        extractionMethod: method,
+        rationale: c.rationale,
+        sourceSpan: c.sourceSpan,
+        status: "pending",
+        createdAt: now,
+        version: await sourceVersionForCandidate(parsed.data.sourceTable, parsed.data.sourceId),
+      };
+      const existing = await findPendingCanonicalTripleCandidate(currentDb(), row);
+      if (existing) {
+        inserted.push(existing);
+        continue;
+      }
+      const rows = await ANY(currentDb().insert(canonicalTripleCandidates)).values(row).returning();
+      inserted.push(rows[0] as Record<string, unknown>);
     }
-    const rows = await ANY(currentDb().insert(canonicalTripleCandidates)).values(row).returning();
-    inserted.push(rows[0] as Record<string, unknown>);
-  }
-  recordReasoningExtractRequest(problemId, parsed.data.sourceTable, method, inserted.length);
-  reply.code(201);
-  return { items: (inserted as Record<string, unknown>[]).map(serializeRow), count: inserted.length };
+    recordReasoningExtractRequest(problemId, parsed.data.sourceTable, method, inserted.length);
+    reply.code(201);
+    return { items: (inserted as Record<string, unknown>[]).map(serializeRow), count: inserted.length };
+  });
 }
 
 async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
@@ -228,126 +230,128 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
   const parsed = ResolveBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
-  const updated = await currentDb().transaction(async (tx) => {
-    const found = await ANY(tx.select().from(canonicalTripleCandidates))
-      .where(eq(canonicalTripleCandidates.id, id))
-      .limit(1);
-    if (!found.length) throw Errors.notFound("canonical triple candidate not found");
-    const row = found[0] as Record<string, unknown>;
-    if (row.status !== "pending") {
-      throw Errors.invalidStateTransition(`canonical triple candidate ${id} is already ${String(row.status)}`, ["accepted", "rejected"]);
-    }
+  return withRequestTenant(req, async () => {
+    const updated = await withCurrentTransaction(async (tx) => {
+      const found = await ANY(tx.select().from(canonicalTripleCandidates))
+        .where(eq(canonicalTripleCandidates.id, id))
+        .limit(1);
+      if (!found.length) throw Errors.notFound("canonical triple candidate not found");
+      const row = found[0] as Record<string, unknown>;
+      if (row.status !== "pending") {
+        throw Errors.invalidStateTransition(`canonical triple candidate ${id} is already ${String(row.status)}`, ["accepted", "rejected"]);
+      }
 
-    let appliedAt: Date | null = null;
-    if (parsed.data.outcome === "accepted") {
-      if (row.sourceTable === "claims" && row.sourceId) {
-        const sourceRows = await ANY(tx.select().from(claims))
-          .where(eq(claims.id, row.sourceId as string))
-          .limit(1);
-        if (!sourceRows.length) {
-          recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
-          throw Errors.notFound("source claim not found");
-        }
-        const source = sourceRows[0] as Record<string, unknown>;
-        const expectedVersion = Number(row.version);
-        if (Number(source.version) !== expectedVersion) {
-          recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
-          throw Errors.versionConflict("source claim changed since candidate extraction");
-        }
-        const r = await ANY(tx.update(claims))
-          .set({
-            subject: row.subject,
-            predicate: row.predicate,
-            object: row.object ?? null,
-            updatedAt: new Date(),
-            version: sql`${claims.version} + 1`,
-          })
-          .where(and(eq(claims.id, row.sourceId as string), eq(claims.version, expectedVersion)))
-          .returning();
-        if (!r.length) {
-          recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
-          throw Errors.versionConflict("source claim changed during candidate materialization");
-        }
-        await ANY(tx.insert(claimAuditLog)).values({
-          id: randomUUID(),
-          tenantId: source.tenantId ?? row.tenantId ?? null,
-          claimId: row.sourceId,
-          previousState: source.lifecycleStatus ?? null,
-          newState: source.lifecycleStatus ?? "asserted",
-          changedByAgentId: parsed.data.reviewedByAgentId,
-          changedAt: new Date(),
-          reason: "phase2 canonical triple materialization",
-          metadata: {
-            canonicalTripleCandidateId: id,
-            previousTriple: {
-              subject: source.subject ?? null,
-              predicate: source.predicate ?? null,
-              object: source.object ?? null,
-            },
-            newTriple: {
+      let appliedAt: Date | null = null;
+      if (parsed.data.outcome === "accepted") {
+        if (row.sourceTable === "claims" && row.sourceId) {
+          const sourceRows = await ANY(tx.select().from(claims))
+            .where(eq(claims.id, row.sourceId as string))
+            .limit(1);
+          if (!sourceRows.length) {
+            recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
+            throw Errors.notFound("source claim not found");
+          }
+          const source = sourceRows[0] as Record<string, unknown>;
+          const expectedVersion = Number(row.version);
+          if (Number(source.version) !== expectedVersion) {
+            recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
+            throw Errors.versionConflict("source claim changed since candidate extraction");
+          }
+          const r = await ANY(tx.update(claims))
+            .set({
               subject: row.subject,
               predicate: row.predicate,
               object: row.object ?? null,
+              updatedAt: new Date(),
+              version: sql`${claims.version} + 1`,
+            })
+            .where(and(eq(claims.id, row.sourceId as string), eq(claims.version, expectedVersion)))
+            .returning();
+          if (!r.length) {
+            recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
+            throw Errors.versionConflict("source claim changed during candidate materialization");
+          }
+          await ANY(tx.insert(claimAuditLog)).values({
+            id: randomUUID(),
+            tenantId: source.tenantId ?? row.tenantId ?? null,
+            claimId: row.sourceId,
+            previousState: source.lifecycleStatus ?? null,
+            newState: source.lifecycleStatus ?? "asserted",
+            changedByAgentId: parsed.data.reviewedByAgentId,
+            changedAt: new Date(),
+            reason: "phase2 canonical triple materialization",
+            metadata: {
+              canonicalTripleCandidateId: id,
+              previousTriple: {
+                subject: source.subject ?? null,
+                predicate: source.predicate ?? null,
+                object: source.object ?? null,
+              },
+              newTriple: {
+                subject: row.subject,
+                predicate: row.predicate,
+                object: row.object ?? null,
+              },
             },
-          },
-        });
-        appliedAt = new Date();
-      } else if (row.sourceTable === "facts" && row.sourceId) {
-        const sourceRows = await ANY(tx.select().from(facts))
-          .where(eq(facts.id, row.sourceId as string))
-          .limit(1);
-        if (!sourceRows.length) {
-          recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
-          throw Errors.notFound("source fact not found");
+          });
+          appliedAt = new Date();
+        } else if (row.sourceTable === "facts" && row.sourceId) {
+          const sourceRows = await ANY(tx.select().from(facts))
+            .where(eq(facts.id, row.sourceId as string))
+            .limit(1);
+          if (!sourceRows.length) {
+            recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
+            throw Errors.notFound("source fact not found");
+          }
+          const expectedVersion = Number(row.version);
+          if (Number((sourceRows[0] as Record<string, unknown>).version) !== expectedVersion) {
+            recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
+            throw Errors.versionConflict("source fact changed since candidate extraction");
+          }
+          const r = await ANY(tx.update(facts))
+            .set({
+              subject: row.subject,
+              predicate: row.predicate,
+              object: row.object ?? null,
+              updatedAt: new Date(),
+              version: sql`${facts.version} + 1`,
+            })
+            .where(and(eq(facts.id, row.sourceId as string), eq(facts.version, expectedVersion)))
+            .returning();
+          if (!r.length) {
+            recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
+            throw Errors.versionConflict("source fact changed during candidate materialization");
+          }
+          appliedAt = new Date();
         }
-        const expectedVersion = Number(row.version);
-        if (Number((sourceRows[0] as Record<string, unknown>).version) !== expectedVersion) {
-          recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
-          throw Errors.versionConflict("source fact changed since candidate extraction");
-        }
-        const r = await ANY(tx.update(facts))
-          .set({
-            subject: row.subject,
-            predicate: row.predicate,
-            object: row.object ?? null,
-            updatedAt: new Date(),
-            version: sql`${facts.version} + 1`,
-          })
-          .where(and(eq(facts.id, row.sourceId as string), eq(facts.version, expectedVersion)))
-          .returning();
-        if (!r.length) {
-          recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
-          throw Errors.versionConflict("source fact changed during candidate materialization");
-        }
-        appliedAt = new Date();
       }
+
+      const rows = await ANY(tx.update(canonicalTripleCandidates))
+        .set({
+          status: parsed.data.outcome,
+          reviewedByAgentId: parsed.data.reviewedByAgentId,
+          reviewedAt: new Date(),
+          reviewNote: parsed.data.note ?? null,
+          appliedAt,
+          version: sql`${canonicalTripleCandidates.version} + 1`,
+        })
+        .where(eq(canonicalTripleCandidates.id, id))
+        .returning();
+      return rows[0] as Record<string, unknown>;
+    });
+
+    reply.code(200);
+    recordReasoningReviewDecision(
+      "canonical_triple_candidate",
+      parsed.data.reviewedByAgentId,
+      parsed.data.outcome,
+      (updated as Record<string, unknown>).confidence,
+    );
+    if (parsed.data.outcome === "accepted" && (updated as Record<string, unknown>).appliedAt) {
+      recordReasoningMaterialization("canonical_triple_candidate", String((updated as Record<string, unknown>).sourceTable), "success");
     }
-
-    const rows = await ANY(tx.update(canonicalTripleCandidates))
-      .set({
-        status: parsed.data.outcome,
-        reviewedByAgentId: parsed.data.reviewedByAgentId,
-        reviewedAt: new Date(),
-        reviewNote: parsed.data.note ?? null,
-        appliedAt,
-        version: sql`${canonicalTripleCandidates.version} + 1`,
-      })
-      .where(eq(canonicalTripleCandidates.id, id))
-      .returning();
-    return rows[0] as Record<string, unknown>;
+    return serializeRow(updated);
   });
-
-  reply.code(200);
-  recordReasoningReviewDecision(
-    "canonical_triple_candidate",
-    parsed.data.reviewedByAgentId,
-    parsed.data.outcome,
-    (updated as Record<string, unknown>).confidence,
-  );
-  if (parsed.data.outcome === "accepted" && (updated as Record<string, unknown>).appliedAt) {
-    recordReasoningMaterialization("canonical_triple_candidate", String((updated as Record<string, unknown>).sourceTable), "success");
-  }
-  return serializeRow(updated);
 }
 
 async function loadAxioms(problemId: string): Promise<OntologyAxiomInput[]> {
@@ -389,7 +393,7 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
   const problemId = (req.params as { problemId: string }).problemId;
   const parsed = InferBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
-  const axioms = await loadAxioms(problemId);
+  const axioms = await withRequestTenant(req, async () => loadAxioms(problemId));
   let reasoned: Awaited<ReturnType<typeof runOwlReasoner>>;
   try {
     reasoned = await runOwlReasoner(axioms, undefined, fetch, {
@@ -409,45 +413,47 @@ async function runInference(req: FastifyRequest, reply: FastifyReply): Promise<u
   if (reasoned.externalFailure) {
     await recordExternalAttemptFailure(req, problemId, reasoned.externalFailure);
   }
-  const { reasoner, inferences } = reasoned;
-  const inserted: Record<string, unknown>[] = [];
-  for (const i of inferences) {
-    const existing = await ANY(currentDb().select().from(reasoningInferences))
-      .where(
-        and(
-          eq(reasoningInferences.problemId, problemId),
-          eq(reasoningInferences.inferenceType, i.inferenceType),
-          eq(reasoningInferences.subject, i.subject),
-          eq(reasoningInferences.predicate, i.predicate),
-          eq(reasoningInferences.object, i.object),
-        ),
-      )
-      .limit(1);
-    if (existing.length) continue;
-    const rows = await ANY(currentDb().insert(reasoningInferences))
-      .values({
-        id: randomUUID(),
-        tenantId: req.tenant!.tenantId,
-        problemId,
-        inferenceType: i.inferenceType,
-        subject: i.subject,
-        predicate: i.predicate,
-        object: i.object,
-        confidence: i.confidence.toFixed(2),
-        reasoner,
-        explanation: i.explanation,
-        supportingAxiomIds: i.supportingAxiomIds,
-        status: "pending",
-        createdAt: new Date(),
-        version: 1,
-      })
-      .returning();
-    inserted.push(rows[0] as Record<string, unknown>);
-  }
-  recordReasoningInferenceRequest(problemId, reasoner, axioms.length, inserted.length);
-  recordDuplicateInferenceSuppression(problemId, reasoner, inferences.length - inserted.length);
-  reply.code(201);
-  return { reasoner, items: inserted.map(serializeRow), count: inserted.length };
+  return withRequestTenant(req, async () => {
+    const { reasoner, inferences } = reasoned;
+    const inserted: Record<string, unknown>[] = [];
+    for (const i of inferences) {
+      const existing = await ANY(currentDb().select().from(reasoningInferences))
+        .where(
+          and(
+            eq(reasoningInferences.problemId, problemId),
+            eq(reasoningInferences.inferenceType, i.inferenceType),
+            eq(reasoningInferences.subject, i.subject),
+            eq(reasoningInferences.predicate, i.predicate),
+            eq(reasoningInferences.object, i.object),
+          ),
+        )
+        .limit(1);
+      if (existing.length) continue;
+      const rows = await ANY(currentDb().insert(reasoningInferences))
+        .values({
+          id: randomUUID(),
+          tenantId: req.tenant!.tenantId,
+          problemId,
+          inferenceType: i.inferenceType,
+          subject: i.subject,
+          predicate: i.predicate,
+          object: i.object,
+          confidence: i.confidence.toFixed(2),
+          reasoner,
+          explanation: i.explanation,
+          supportingAxiomIds: i.supportingAxiomIds,
+          status: "pending",
+          createdAt: new Date(),
+          version: 1,
+        })
+        .returning();
+      inserted.push(rows[0] as Record<string, unknown>);
+    }
+    recordReasoningInferenceRequest(problemId, reasoner, axioms.length, inserted.length);
+    recordDuplicateInferenceSuppression(problemId, reasoner, inferences.length - inserted.length);
+    reply.code(201);
+    return { reasoner, items: inserted.map(serializeRow), count: inserted.length };
+  });
 }
 
 async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
@@ -456,101 +462,103 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
   const parsed = ResolveBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
 
-  const updated = await currentDb().transaction(async (tx) => {
-    const found = await ANY(tx.select().from(reasoningInferences))
-      .where(eq(reasoningInferences.id, id))
-      .limit(1);
-    if (!found.length) throw Errors.notFound("reasoning inference not found");
-    const row = found[0] as Record<string, unknown>;
-    if (row.status !== "pending") {
-      throw Errors.invalidStateTransition(`reasoning inference ${id} is already ${String(row.status)}`, ["accepted", "rejected"]);
-    }
-
-    let propagatedToTable: string | null = null;
-    let propagatedToId: string | null = null;
-    if (parsed.data.outcome === "accepted") {
-      if (row.inferenceType === "entity_equivalence") {
-        const created = await ANY(tx.insert(entityEquivalences))
-          .values({
-            id: randomUUID(),
-            tenantId: row.tenantId ?? null,
-            problemId: row.problemId,
-            entityA: row.subject,
-            entityB: row.object,
-            confidence: row.confidence,
-            rationale: row.explanation,
-            assertedByAgentId: parsed.data.reviewedByAgentId,
-            createdAt: new Date(),
-            version: 1,
-          })
-          .returning();
-        propagatedToTable = "entity_equivalences";
-        propagatedToId = String(created[0].id);
-      } else if (row.inferenceType === "property_equivalence") {
-        const created = await ANY(tx.insert(propertyEquivalences))
-          .values({
-            id: randomUUID(),
-            tenantId: row.tenantId ?? null,
-            problemId: row.problemId,
-            propertyA: row.subject,
-            propertyB: row.object,
-            confidence: row.confidence,
-            rationale: row.explanation,
-            assertedByAgentId: parsed.data.reviewedByAgentId,
-            createdAt: new Date(),
-            version: 1,
-          })
-          .returning();
-        propagatedToTable = "property_equivalences";
-        propagatedToId = String(created[0].id);
-      } else if (row.inferenceType !== "shacl_violation") {
-        const created = await ANY(tx.insert(ontologyAxioms))
-          .values({
-            id: randomUUID(),
-            tenantId: row.tenantId ?? null,
-            problemId: row.problemId,
-            axiomType: row.inferenceType,
-            subject: row.subject,
-            predicate: row.predicate,
-            object: row.object,
-            confidence: row.confidence,
-            rationale: row.explanation,
-            assertedByAgentId: parsed.data.reviewedByAgentId,
-            createdAt: new Date(),
-            version: 1,
-          })
-          .returning();
-        propagatedToTable = "ontology_axioms";
-        propagatedToId = String(created[0].id);
+  return withRequestTenant(req, async () => {
+    const updated = await withCurrentTransaction(async (tx) => {
+      const found = await ANY(tx.select().from(reasoningInferences))
+        .where(eq(reasoningInferences.id, id))
+        .limit(1);
+      if (!found.length) throw Errors.notFound("reasoning inference not found");
+      const row = found[0] as Record<string, unknown>;
+      if (row.status !== "pending") {
+        throw Errors.invalidStateTransition(`reasoning inference ${id} is already ${String(row.status)}`, ["accepted", "rejected"]);
       }
+
+      let propagatedToTable: string | null = null;
+      let propagatedToId: string | null = null;
+      if (parsed.data.outcome === "accepted") {
+        if (row.inferenceType === "entity_equivalence") {
+          const created = await ANY(tx.insert(entityEquivalences))
+            .values({
+              id: randomUUID(),
+              tenantId: row.tenantId ?? null,
+              problemId: row.problemId,
+              entityA: row.subject,
+              entityB: row.object,
+              confidence: row.confidence,
+              rationale: row.explanation,
+              assertedByAgentId: parsed.data.reviewedByAgentId,
+              createdAt: new Date(),
+              version: 1,
+            })
+            .returning();
+          propagatedToTable = "entity_equivalences";
+          propagatedToId = String(created[0].id);
+        } else if (row.inferenceType === "property_equivalence") {
+          const created = await ANY(tx.insert(propertyEquivalences))
+            .values({
+              id: randomUUID(),
+              tenantId: row.tenantId ?? null,
+              problemId: row.problemId,
+              propertyA: row.subject,
+              propertyB: row.object,
+              confidence: row.confidence,
+              rationale: row.explanation,
+              assertedByAgentId: parsed.data.reviewedByAgentId,
+              createdAt: new Date(),
+              version: 1,
+            })
+            .returning();
+          propagatedToTable = "property_equivalences";
+          propagatedToId = String(created[0].id);
+        } else if (row.inferenceType !== "shacl_violation") {
+          const created = await ANY(tx.insert(ontologyAxioms))
+            .values({
+              id: randomUUID(),
+              tenantId: row.tenantId ?? null,
+              problemId: row.problemId,
+              axiomType: row.inferenceType,
+              subject: row.subject,
+              predicate: row.predicate,
+              object: row.object,
+              confidence: row.confidence,
+              rationale: row.explanation,
+              assertedByAgentId: parsed.data.reviewedByAgentId,
+              createdAt: new Date(),
+              version: 1,
+            })
+            .returning();
+          propagatedToTable = "ontology_axioms";
+          propagatedToId = String(created[0].id);
+        }
+      }
+
+      const rows = await ANY(tx.update(reasoningInferences))
+        .set({
+          status: parsed.data.outcome,
+          propagatedToTable,
+          propagatedToId,
+          reviewedByAgentId: parsed.data.reviewedByAgentId,
+          reviewedAt: new Date(),
+          reviewNote: parsed.data.note ?? null,
+          version: sql`${reasoningInferences.version} + 1`,
+        })
+        .where(eq(reasoningInferences.id, id))
+        .returning();
+      return rows[0] as Record<string, unknown>;
+    });
+
+    reply.code(200);
+    recordReasoningReviewDecision(
+      "reasoning_inference",
+      parsed.data.reviewedByAgentId,
+      parsed.data.outcome,
+      (updated as Record<string, unknown>).confidence,
+    );
+    if (parsed.data.outcome === "accepted" && (updated as Record<string, unknown>).propagatedToTable) {
+      recordReasoningMaterialization("reasoning_inference", String((updated as Record<string, unknown>).propagatedToTable), "success");
     }
-
-    const rows = await ANY(tx.update(reasoningInferences))
-      .set({
-        status: parsed.data.outcome,
-        propagatedToTable,
-        propagatedToId,
-        reviewedByAgentId: parsed.data.reviewedByAgentId,
-        reviewedAt: new Date(),
-        reviewNote: parsed.data.note ?? null,
-        version: sql`${reasoningInferences.version} + 1`,
-      })
-      .where(eq(reasoningInferences.id, id))
-      .returning();
-    return rows[0] as Record<string, unknown>;
+    return serializeRow(updated);
   });
-
-  reply.code(200);
-  recordReasoningReviewDecision(
-    "reasoning_inference",
-    parsed.data.reviewedByAgentId,
-    parsed.data.outcome,
-    (updated as Record<string, unknown>).confidence,
-  );
-  if (parsed.data.outcome === "accepted" && (updated as Record<string, unknown>).propagatedToTable) {
-    recordReasoningMaterialization("reasoning_inference", String((updated as Record<string, unknown>).propagatedToTable), "success");
-  }
-  return serializeRow(updated);
 }
 
 function injectOpenApi(): void {

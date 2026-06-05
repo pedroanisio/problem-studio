@@ -10,7 +10,7 @@ import { openapi } from "../../generated/openapi.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { composeAcademicPaper } from "./compose.js";
 import { ingestAcademicPaper } from "./ingest.js";
@@ -79,12 +79,14 @@ export function registerPaperRoutes(app: FastifyInstance<any, any, any, any, any
 
   app.get("/problems/:id/paper", async (req, reply) => {
     await readPreamble(req, reply, "ExportProblemPaper");
-    const id = (req.params as { id: string }).id;
-    const bundle = await loadProblemBundle(id);
-    if (!bundle) throw Errors.notFound("Problem not found");
-    const { doc, dropped } = composeAcademicPaper(bundle);
-    reply.code(200);
-    return { paper: doc, dropped };
+    return withRequestTenant(req, async () => {
+      const id = (req.params as { id: string }).id;
+      const bundle = await loadProblemBundle(id);
+      if (!bundle) throw Errors.notFound("Problem not found");
+      const { doc, dropped } = composeAcademicPaper(bundle);
+      reply.code(200);
+      return { paper: doc, dropped };
+    });
   });
 
   app.post("/problems/:id/import", async (req, reply) => {
@@ -94,11 +96,13 @@ export function registerPaperRoutes(app: FastifyInstance<any, any, any, any, any
     if (!body.paper || typeof body.paper !== "object") {
       throw Errors.validationFailed("body must be an academic-paper document with a `paper` object");
     }
-    if (!(await loadProblemBundle(id))) throw Errors.notFound("Problem not found");
     const { bundle, skipped } = ingestAcademicPaper(body as any);
-    const imported = await importBundle(id, bundle);
-    reply.code(201);
-    return { imported, skipped };
+    return withRequestTenant(req, async () => {
+      if (!(await loadProblemBundle(id))) throw Errors.notFound("Problem not found");
+      const imported = await importBundle(id, bundle);
+      reply.code(201);
+      return { imported, skipped };
+    });
   });
 
   injectOpenApi();

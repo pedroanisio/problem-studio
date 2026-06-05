@@ -13,7 +13,7 @@ import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import { claims, deduplicationResults, evidence, facts, limitations, problems } from "../../generated/db/schema.js";
@@ -28,38 +28,40 @@ async function getMetrics(req: FastifyRequest, reply: FastifyReply): Promise<unk
   attachTenant(req);
   authorize(req, "GetProblemMetrics");
 
-  const problemId = (req.params as { problemId: string }).problemId;
-  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!prob.length) throw Errors.notFound("problem not found");
+  return withRequestTenant(req, async () => {
+    const problemId = (req.params as { problemId: string }).problemId;
+    const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+    if (!prob.length) throw Errors.notFound("problem not found");
 
-  const [claimRows, factRows, evidenceRows, limitationRows] = await Promise.all([
-    ANY(currentDb().select({ id: claims.id, kind: claims.kind }).from(claims)).where(eq(claims.problemId, problemId)),
-    ANY(currentDb().select({ id: facts.id }).from(facts)).where(eq(facts.problemId, problemId)),
-    ANY(currentDb().select({ id: evidence.id }).from(evidence)).where(eq(evidence.problemId, problemId)),
-    ANY(currentDb().select({ hypothesisId: limitations.hypothesisId }).from(limitations)).where(eq(limitations.problemId, problemId)),
-  ]);
+    const [claimRows, factRows, evidenceRows, limitationRows] = await Promise.all([
+      ANY(currentDb().select({ id: claims.id, kind: claims.kind }).from(claims)).where(eq(claims.problemId, problemId)),
+      ANY(currentDb().select({ id: facts.id }).from(facts)).where(eq(facts.problemId, problemId)),
+      ANY(currentDb().select({ id: evidence.id }).from(evidence)).where(eq(evidence.problemId, problemId)),
+      ANY(currentDb().select({ hypothesisId: limitations.hypothesisId }).from(limitations)).where(eq(limitations.problemId, problemId)),
+    ]);
 
-  // entity_equivalence verdicts scoped to this problem's claims/facts.
-  const sourceIds = [
-    ...(claimRows as Array<{ id: string }>).map((c) => c.id),
-    ...(factRows as Array<{ id: string }>).map((f) => f.id),
-  ];
-  const dedupVerdicts = sourceIds.length
-    ? await ANY(currentDb().select({ reviewOutcome: deduplicationResults.reviewOutcome }).from(deduplicationResults)).where(
-        and(eq(deduplicationResults.matchType, "entity_equivalence"), inArray(deduplicationResults.sourceId, sourceIds)),
-      )
-    : [];
+    // entity_equivalence verdicts scoped to this problem's claims/facts.
+    const sourceIds = [
+      ...(claimRows as Array<{ id: string }>).map((c) => c.id),
+      ...(factRows as Array<{ id: string }>).map((f) => f.id),
+    ];
+    const dedupVerdicts = sourceIds.length
+      ? await ANY(currentDb().select({ reviewOutcome: deduplicationResults.reviewOutcome }).from(deduplicationResults)).where(
+          and(eq(deduplicationResults.matchType, "entity_equivalence"), inArray(deduplicationResults.sourceId, sourceIds)),
+        )
+      : [];
 
-  const metrics = computeProblemMetrics({
-    claims: claimRows,
-    factCount: factRows.length,
-    evidenceCount: evidenceRows.length,
-    limitations: limitationRows,
-    dedupVerdicts,
+    const metrics = computeProblemMetrics({
+      claims: claimRows,
+      factCount: factRows.length,
+      evidenceCount: evidenceRows.length,
+      limitations: limitationRows,
+      dedupVerdicts,
+    });
+
+    reply.code(200);
+    return { problemId, ...metrics };
   });
-
-  reply.code(200);
-  return { problemId, ...metrics };
 }
 
 function injectOpenApi(): void {

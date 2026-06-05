@@ -129,8 +129,9 @@ describe("generated query handler input branches", () => {
     vi.doMock("../../src/generated/middleware/rateLimit.js", () => ({ rateLimit: vi.fn() }));
     vi.doMock("../../src/generated/middleware/tenant.js", () => ({
       attachTenant: vi.fn((request: any) => {
-        request.tenant = { tenantId: "t1" };
+        request.tenant = { tenantId: "t1", role: "researcher", isAdmin: false };
       }),
+      withRequestTenant: vi.fn(async (_request: any, fn: () => Promise<unknown>) => fn()),
     }));
     vi.doMock("../../src/generated/middleware/rbac.js", () => ({ authorize: vi.fn() }));
     vi.doMock("../../src/generated/types.js", () => ({
@@ -197,8 +198,9 @@ describe("generated query handler input branches", () => {
     vi.doMock("../../src/generated/middleware/rateLimit.js", () => ({ rateLimit: vi.fn() }));
     vi.doMock("../../src/generated/middleware/tenant.js", () => ({
       attachTenant: vi.fn((request: any) => {
-        request.tenant = { tenantId: "t1" };
+        request.tenant = { tenantId: "t1", role: "researcher", isAdmin: false };
       }),
+      withRequestTenant: vi.fn(async (_request: any, fn: () => Promise<unknown>) => fn()),
     }));
     vi.doMock("../../src/generated/middleware/rbac.js", () => ({ authorize: vi.fn() }));
     const failedParse = vi.fn(() => ({ success: false }));

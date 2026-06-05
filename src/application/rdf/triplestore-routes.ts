@@ -17,7 +17,7 @@ import { z } from "zod";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import {
@@ -58,7 +58,7 @@ async function syncProblem(req: FastifyRequest, reply: FastifyReply): Promise<un
   requireEnabled();
 
   const id = (req.params as { problemId: string }).problemId;
-  const turtle = await serializeProblem(id);
+  const turtle = await withRequestTenant(req, async () => serializeProblem(id));
   if (turtle == null) throw Errors.notFound("problem not found");
   await loadProblemGraph(id, turtle);
   reply.code(200);
@@ -74,9 +74,11 @@ async function runSparql(req: FastifyRequest, reply: FastifyReply): Promise<unkn
   const parsed = SparqlBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
   requireEnabled();
-  const results = await sparqlQuery(parsed.data.query);
-  reply.code(200);
-  return results;
+  return withRequestTenant(req, async () => {
+    const results = await sparqlQuery(parsed.data.query);
+    reply.code(200);
+    return results;
+  });
 }
 
 function injectOpenApi(): void {

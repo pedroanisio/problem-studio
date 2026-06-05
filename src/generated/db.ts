@@ -18,6 +18,12 @@ export function currentDb(): Database {
   return txStore.getStore() ?? db;
 }
 
+export async function withCurrentTransaction<T>(fn: (tx: Database) => Promise<T>): Promise<T> {
+  const active = txStore.getStore();
+  if (active) return fn(active);
+  return db.transaction(async (tx) => fn(tx as unknown as Database));
+}
+
 export async function withTenant<T>(
   tenantId: string,
   role: string | undefined,

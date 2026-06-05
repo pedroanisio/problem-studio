@@ -16,7 +16,7 @@ import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import { citations, claimRelationships, claims, findings, problems } from "../../generated/db/schema.js";
@@ -31,26 +31,28 @@ async function getGenerativeness(req: FastifyRequest, reply: FastifyReply): Prom
   attachTenant(req);
   authorize(req, "GetProblemGenerativeness");
 
-  const problemId = (req.params as { problemId: string }).problemId;
-  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!prob.length) throw Errors.notFound("problem not found");
+  return withRequestTenant(req, async () => {
+    const problemId = (req.params as { problemId: string }).problemId;
+    const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+    if (!prob.length) throw Errors.notFound("problem not found");
 
-  const [claimRows, relRows, findingRows, citationRows] = await Promise.all([
-    ANY(currentDb().select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus }).from(claims)).where(eq(claims.problemId, problemId)),
-    ANY(currentDb().select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
-    ANY(currentDb().select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
-    ANY(currentDb().select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
-  ]);
+    const [claimRows, relRows, findingRows, citationRows] = await Promise.all([
+      ANY(currentDb().select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus }).from(claims)).where(eq(claims.problemId, problemId)),
+      ANY(currentDb().select({ fromClaimId: claimRelationships.fromClaimId, toClaimId: claimRelationships.toClaimId, type: claimRelationships.type }).from(claimRelationships)).where(eq(claimRelationships.problemId, problemId)),
+      ANY(currentDb().select({ testsHypothesisId: findings.testsHypothesisId, outcome: findings.outcome }).from(findings)).where(eq(findings.problemId, problemId)),
+      ANY(currentDb().select({ citingClaimId: citations.citingClaimId, kind: citations.kind }).from(citations)).where(eq(citations.problemId, problemId)),
+    ]);
 
-  const hypotheses = scoreGenerativeness({
-    claims: claimRows,
-    relationships: relRows,
-    findings: findingRows,
-    citations: citationRows,
+    const hypotheses = scoreGenerativeness({
+      claims: claimRows,
+      relationships: relRows,
+      findings: findingRows,
+      citations: citationRows,
+    });
+
+    reply.code(200);
+    return { problemId, count: hypotheses.length, hypotheses };
   });
-
-  reply.code(200);
-  return { problemId, count: hypotheses.length, hypotheses };
 }
 
 function injectOpenApi(): void {

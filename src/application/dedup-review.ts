@@ -21,11 +21,11 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { currentDb } from "../generated/db.js";
+import { currentDb, withCurrentTransaction } from "../generated/db.js";
 import { Errors } from "./errors/factories.js";
 import { authenticate } from "../generated/middleware/auth.js";
 import { rateLimit } from "../generated/middleware/rateLimit.js";
-import { attachTenant } from "../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../generated/middleware/rbac.js";
 import { openapi } from "../generated/openapi.js";
 import { claimAuditLog, claims, deduplicationResults } from "../generated/db/schema.js";
@@ -66,19 +66,21 @@ async function listPending(req: FastifyRequest, reply: FastifyReply): Promise<un
   attachTenant(req);
   authorize(req, "ListDedupReviews");
 
-  const q = (req.query ?? {}) as Record<string, unknown>;
-  const limit = Math.min(Math.max(Number(q.limit ?? 50) || 50, 1), 200);
-  const offset = Math.max(Number(q.offset ?? 0) || 0, 0);
+  return withRequestTenant(req, async () => {
+    const q = (req.query ?? {}) as Record<string, unknown>;
+    const limit = Math.min(Math.max(Number(q.limit ?? 50) || 50, 1), 200);
+    const offset = Math.max(Number(q.offset ?? 0) || 0, 0);
 
-  const rows = await ANY(currentDb().select().from(deduplicationResults))
-    .where(and(eq(deduplicationResults.humanReviewRequired, true), isNull(deduplicationResults.reviewOutcome)))
-    .orderBy(desc(deduplicationResults.checkedAt))
-    .limit(limit)
-    .offset(offset);
+    const rows = await ANY(currentDb().select().from(deduplicationResults))
+      .where(and(eq(deduplicationResults.humanReviewRequired, true), isNull(deduplicationResults.reviewOutcome)))
+      .orderBy(desc(deduplicationResults.checkedAt))
+      .limit(limit)
+      .offset(offset);
 
-  const items = (rows as Record<string, unknown>[]).map(serializeRow);
-  reply.code(200);
-  return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
+    const items = (rows as Record<string, unknown>[]).map(serializeRow);
+    reply.code(200);
+    return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
+  });
 }
 
 /** POST /dedup-reviews/:id/resolve — resolve a flagged verdict (merge | kept_distinct). */
@@ -93,76 +95,78 @@ async function resolve(req: FastifyRequest, reply: FastifyReply): Promise<unknow
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
   const { outcome, reviewedByAgentId, note } = parsed.data;
 
-  const updated = await currentDb().transaction(async (tx) => {
-    const found = await ANY(tx.select().from(deduplicationResults))
-      .where(eq(deduplicationResults.id, id))
-      .limit(1);
-    if (!found.length) throw Errors.notFound("dedup review not found");
-    const dr = found[0] as Record<string, unknown>;
+  return withRequestTenant(req, async () => {
+    const updated = await withCurrentTransaction(async (tx) => {
+      const found = await ANY(tx.select().from(deduplicationResults))
+        .where(eq(deduplicationResults.id, id))
+        .limit(1);
+      if (!found.length) throw Errors.notFound("dedup review not found");
+      const dr = found[0] as Record<string, unknown>;
 
-    if (dr.reviewOutcome != null) {
-      throw Errors.invalidStateTransition(`dedup review ${id} is already resolved (${dr.reviewOutcome})`, ["merged", "kept_distinct"]);
-    }
-    if (dr.humanReviewRequired !== true) {
-      throw Errors.validationFailed(`dedup review ${id} was not flagged for human review`);
-    }
-
-    if (outcome === "merged") {
-      if (dr.sourceTable !== "claims") {
-        throw Errors.validationFailed(
-          `merge resolution is supported for claims only; ${String(dr.sourceTable)} rows have no supersession — resolve as kept_distinct`,
-        );
+      if (dr.reviewOutcome != null) {
+        throw Errors.invalidStateTransition(`dedup review ${id} is already resolved (${dr.reviewOutcome})`, ["merged", "kept_distinct"]);
       }
-      if (dr.targetId == null) {
-        throw Errors.validationFailed("cannot merge: this verdict has no target to supersede into");
+      if (dr.humanReviewRequired !== true) {
+        throw Errors.validationFailed(`dedup review ${id} was not flagged for human review`);
       }
-      const src = await ANY(tx.select().from(claims)).where(eq(claims.id, dr.sourceId as string)).limit(1);
-      if (!src.length) throw Errors.notFound("source claim no longer exists");
-      const previousState = (src[0] as Record<string, unknown>).lifecycleStatus ?? null;
 
-      // Supersede the source by the target, audited (§6.2 semantics). Idempotent
-      // if the source is already superseded.
-      if (previousState !== "superseded") {
-        const reason = note ?? `merged as duplicate of ${String(dr.targetId)} (dedup review ${id})`;
-        await ANY(tx.update(claims))
-          .set({
-            lifecycleStatus: "superseded",
-            supersededBy: dr.targetId,
-            supersededAt: new Date(),
-            supersessionReason: reason,
-            updatedAt: new Date(),
-            version: sql`${claims.version} + 1`,
-          })
-          .where(eq(claims.id, dr.sourceId as string));
-        await ANY(tx.insert(claimAuditLog)).values({
-          id: randomUUID(),
-          tenantId: (src[0] as Record<string, unknown>).tenantId ?? dr.tenantId ?? null,
-          claimId: dr.sourceId,
-          previousState,
-          newState: "superseded",
-          changedByAgentId: reviewedByAgentId,
-          changedAt: new Date(),
-          reason,
-          metadata: { dedupResultId: id, targetId: dr.targetId },
-        });
+      if (outcome === "merged") {
+        if (dr.sourceTable !== "claims") {
+          throw Errors.validationFailed(
+            `merge resolution is supported for claims only; ${String(dr.sourceTable)} rows have no supersession — resolve as kept_distinct`,
+          );
+        }
+        if (dr.targetId == null) {
+          throw Errors.validationFailed("cannot merge: this verdict has no target to supersede into");
+        }
+        const src = await ANY(tx.select().from(claims)).where(eq(claims.id, dr.sourceId as string)).limit(1);
+        if (!src.length) throw Errors.notFound("source claim no longer exists");
+        const previousState = (src[0] as Record<string, unknown>).lifecycleStatus ?? null;
+
+        // Supersede the source by the target, audited (§6.2 semantics). Idempotent
+        // if the source is already superseded.
+        if (previousState !== "superseded") {
+          const reason = note ?? `merged as duplicate of ${String(dr.targetId)} (dedup review ${id})`;
+          await ANY(tx.update(claims))
+            .set({
+              lifecycleStatus: "superseded",
+              supersededBy: dr.targetId,
+              supersededAt: new Date(),
+              supersessionReason: reason,
+              updatedAt: new Date(),
+              version: sql`${claims.version} + 1`,
+            })
+            .where(eq(claims.id, dr.sourceId as string));
+          await ANY(tx.insert(claimAuditLog)).values({
+            id: randomUUID(),
+            tenantId: (src[0] as Record<string, unknown>).tenantId ?? dr.tenantId ?? null,
+            claimId: dr.sourceId,
+            previousState,
+            newState: "superseded",
+            changedByAgentId: reviewedByAgentId,
+            changedAt: new Date(),
+            reason,
+            metadata: { dedupResultId: id, targetId: dr.targetId },
+          });
+        }
       }
-    }
 
-    const rows = await ANY(tx.update(deduplicationResults))
-      .set({
-        reviewOutcome: outcome,
-        reviewedByAgentId,
-        reviewedAt: new Date(),
-        reviewNote: note ?? null,
-        humanReviewRequired: false,
-      })
-      .where(eq(deduplicationResults.id, id))
-      .returning();
-    return rows[0] as Record<string, unknown>;
+      const rows = await ANY(tx.update(deduplicationResults))
+        .set({
+          reviewOutcome: outcome,
+          reviewedByAgentId,
+          reviewedAt: new Date(),
+          reviewNote: note ?? null,
+          humanReviewRequired: false,
+        })
+        .where(eq(deduplicationResults.id, id))
+        .returning();
+      return rows[0] as Record<string, unknown>;
+    });
+
+    reply.code(200);
+    return serializeRow(updated);
   });
-
-  reply.code(200);
-  return serializeRow(updated);
 }
 
 function injectOpenApi(): void {

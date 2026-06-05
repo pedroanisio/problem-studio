@@ -2,7 +2,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { ResolveQuestionCommandSchema, ResolveQuestionResponseSchema } from "../../types.js";
 import { authenticate } from "../../middleware/auth.js";
 import { authorize } from "../../middleware/rbac.js";
-import { attachTenant } from "../../middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../middleware/tenant.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
 import { readKey, hashBody, previousOutcome, failOnConflict, rememberOutcome, principalScope } from "../../middleware/idempotency.js";
 import { RUNTIME_CONFIG } from "../../config.js";
@@ -19,6 +19,7 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
   rateLimit(req, reply);
   attachTenant(req);
 
+  return withRequestTenant(req, async () => {
   const idem = readKey(req);
   const idemScope = principalScope(req);
   const bodyHash = idem ? hashBody(req.body) : "";
@@ -91,4 +92,5 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
   reply.code(200);
   if (idem) await rememberOutcome(req.tenant!.tenantId, idemScope, idem, RUNTIME_CONFIG.idempotencyTtlS, responsePayload, 200, bodyHash);
   return responsePayload;
+  });
 }

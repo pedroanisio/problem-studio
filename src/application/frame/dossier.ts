@@ -20,7 +20,7 @@ import { ENTITIES, type EntityDef } from "../crud/entities.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import { deriveFrontier, type ObstructionSeverity } from "../../domain/frame-core.js";
@@ -60,68 +60,70 @@ async function getDossier(req: FastifyRequest, reply: FastifyReply): Promise<unk
   attachTenant(req);
   authorize(req, "GetProblemDossier");
 
-  const problemId = (req.params as { id: string }).id;
-  const probRows = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!probRows.length) throw Errors.notFound("Problem not found");
+  return withRequestTenant(req, async () => {
+    const problemId = (req.params as { id: string }).id;
+    const probRows = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+    if (!probRows.length) throw Errors.notFound("Problem not found");
 
-  // One parallel query per problem-scoped collection.
-  const scoped = problemScopedEntities();
-  const pairs = await Promise.all(
-    scoped.map(async (e) => {
-      const rows = await ANY(currentDb().select().from(e.table)).where(eq(ANY(e.table).problemId, problemId));
-      return [e.resource, (rows as Array<Record<string, unknown>>).map(serializeRow)] as const;
-    }),
-  );
-  const collections: Record<string, Array<Record<string, unknown>>> = Object.fromEntries(
-    pairs.sort(([a], [b]) => a.localeCompare(b)),
-  );
+    // One parallel query per problem-scoped collection.
+    const scoped = problemScopedEntities();
+    const pairs = await Promise.all(
+      scoped.map(async (e) => {
+        const rows = await ANY(currentDb().select().from(e.table)).where(eq(ANY(e.table).problemId, problemId));
+        return [e.resource, (rows as Array<Record<string, unknown>>).map(serializeRow)] as const;
+      }),
+    );
+    const collections: Record<string, Array<Record<string, unknown>>> = Object.fromEntries(
+      pairs.sort(([a], [b]) => a.localeCompare(b)),
+    );
 
-  // Derived frontier — computed from rows already in hand, not re-queried.
-  const cons = (collections.constructions ?? []) as Array<Record<string, any>>;
-  const obs = (collections.obstructions ?? []) as Array<Record<string, any>>;
-  const tr = (collections.trials ?? []) as Array<Record<string, any>>;
-  const frontier = deriveFrontier({
-    constructions: cons.map((c) => ({ id: String(c.id), name: c.name ?? null })),
-    obstructions: obs.map((o) => ({
-      id: String(o.id),
-      severity: o.severity as ObstructionSeverity,
-      blocks: Array.isArray(o.blocks) ? o.blocks.map(String) : [],
-    })),
-    trials: tr.map((t) => ({
-      id: String(t.id),
-      outcome: String(t.outcome),
-      discharges: t.discharges ?? null,
-      failureModeCode:
-        t.failureMode && typeof t.failureMode === "object" && "code" in t.failureMode
-          ? String((t.failureMode as { code: unknown }).code)
-          : null,
-    })),
-  });
+    // Derived frontier — computed from rows already in hand, not re-queried.
+    const cons = (collections.constructions ?? []) as Array<Record<string, any>>;
+    const obs = (collections.obstructions ?? []) as Array<Record<string, any>>;
+    const tr = (collections.trials ?? []) as Array<Record<string, any>>;
+    const frontier = deriveFrontier({
+      constructions: cons.map((c) => ({ id: String(c.id), name: c.name ?? null })),
+      obstructions: obs.map((o) => ({
+        id: String(o.id),
+        severity: o.severity as ObstructionSeverity,
+        blocks: Array.isArray(o.blocks) ? o.blocks.map(String) : [],
+      })),
+      trials: tr.map((t) => ({
+        id: String(t.id),
+        outcome: String(t.outcome),
+        discharges: t.discharges ?? null,
+        failureModeCode:
+          t.failureMode && typeof t.failureMode === "object" && "code" in t.failureMode
+            ? String((t.failureMode as { code: unknown }).code)
+            : null,
+      })),
+    });
 
-  // Bibliography — the works this problem actually cites (evidence/citations.workId).
-  const workIds = new Set<string>();
-  for (const key of ["evidence", "citations"]) {
-    for (const row of collections[key] ?? []) {
-      if (typeof row.workId === "string") workIds.add(row.workId);
+    // Bibliography — the works this problem actually cites (evidence/citations.workId).
+    const workIds = new Set<string>();
+    for (const key of ["evidence", "citations"]) {
+      for (const row of collections[key] ?? []) {
+        if (typeof row.workId === "string") workIds.add(row.workId);
+      }
     }
-  }
-  const bibliography = workIds.size
-    ? ((await ANY(currentDb().select().from(works)).where(inArray(works.id, [...workIds]))) as Array<Record<string, unknown>>).map(
-        serializeRow,
-      )
-    : [];
+    const bibliography = workIds.size
+      ? ((await ANY(currentDb().select().from(works)).where(inArray(works.id, [...workIds]))) as Array<Record<string, unknown>>).map(
+          serializeRow,
+        )
+      : [];
 
-  reply.code(200);
-  return {
-    problem: serializeRow(probRows[0] as Record<string, unknown>),
-    collections,
-    derived: { frontier, bibliography },
-    meta: {
-      collections: Object.keys(collections),
-      counts: Object.fromEntries(Object.entries(collections).map(([k, v]) => [k, v.length])),
-      generatedFrom: "entity registry: every problem-scoped table (mechanized — no hand list)",
-    },
-  };
+    reply.code(200);
+    return {
+      problem: serializeRow(probRows[0] as Record<string, unknown>),
+      collections,
+      derived: { frontier, bibliography },
+      meta: {
+        collections: Object.keys(collections),
+        counts: Object.fromEntries(Object.entries(collections).map(([k, v]) => [k, v.length])),
+        generatedFrom: "entity registry: every problem-scoped table (mechanized — no hand list)",
+      },
+    };
+  });
 }
 
 function injectOpenApi(): void {

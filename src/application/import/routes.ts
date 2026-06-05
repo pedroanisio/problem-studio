@@ -24,7 +24,7 @@ import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import { problems, works } from "../../generated/db/schema.js";
@@ -70,53 +70,57 @@ async function importWorks(req: FastifyRequest, reply: FastifyReply): Promise<un
   authorize(req, "ImportBibliography");
 
   const problemId = (req.params as { problemId: string }).problemId;
-  const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!prob.length) throw Errors.notFound("problem not found");
-
   const parsed = ImportBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
+
+  await withRequestTenant(req, async () => {
+    const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
+    if (!prob.length) throw Errors.notFound("problem not found");
+  });
 
   const feed = await resolveFeed(parsed.data);
   const records: WorkImport[] = parsed.data.source === "arxiv" ? parseArxivAtom(feed) : parsePubmedSummary(feed);
 
-  const imported: Array<{ id: string; externalId: string; title: string }> = [];
-  const skipped: Array<{ externalId: string; reason: string }> = [];
+  return withRequestTenant(req, async () => {
+    const imported: Array<{ id: string; externalId: string; title: string }> = [];
+    const skipped: Array<{ externalId: string; reason: string }> = [];
 
-  for (const r of records) {
-    const existing = await ANY(currentDb().select({ id: works.id }).from(works)).where(eq(works.externalId, r.externalId)).limit(1);
-    if (existing.length) {
-      skipped.push({ externalId: r.externalId, reason: "already imported" });
-      continue;
+    for (const r of records) {
+      const existing = await ANY(currentDb().select({ id: works.id }).from(works)).where(eq(works.externalId, r.externalId)).limit(1);
+      if (existing.length) {
+        skipped.push({ externalId: r.externalId, reason: "already imported" });
+        continue;
+      }
+      const now = new Date();
+      try {
+        const row = await ANY(currentDb().insert(works))
+          .values({
+            id: randomUUID(),
+            tenantId: req.tenant!.tenantId,
+            kind: r.kind,
+            title: r.title,
+            authorsFreeText: r.authorsFreeText.length ? r.authorsFreeText : null,
+            year: r.year,
+            venue: r.venue,
+            doi: r.doi,
+            url: r.url,
+            authority: r.source,
+            externalId: r.externalId,
+            createdAt: now,
+            updatedAt: now,
+            version: 1,
+          })
+          .returning();
+        imported.push({ id: String(row[0].id), externalId: r.externalId, title: r.title });
+      } catch (e) {
+        // a unique (e.g. DOI) collision or constraint violation: skip, don't crash.
+        skipped.push({ externalId: r.externalId, reason: e instanceof Error ? e.message.slice(0, 120) : "insert failed" });
+      }
     }
-    const now = new Date();
-    try {
-      const row = await ANY(currentDb().insert(works))
-        .values({
-          id: randomUUID(),
-          tenantId: req.tenant!.tenantId,
-          kind: r.kind,
-          title: r.title,
-          authorsFreeText: r.authorsFreeText.length ? r.authorsFreeText : null,
-          year: r.year,
-          venue: r.venue,
-          doi: r.doi,
-          url: r.url,
-          authority: r.source,
-          externalId: r.externalId,
-          createdAt: now,
-          updatedAt: now,
-          version: 1,
-        })
-        .returning();
-      imported.push({ id: String(row[0].id), externalId: r.externalId, title: r.title });
-    } catch (e) {
-      // a unique (e.g. DOI) collision or constraint violation: skip, don't crash.
-      skipped.push({ externalId: r.externalId, reason: e instanceof Error ? e.message.slice(0, 120) : "insert failed" });
-    }
-  }
 
-  reply.code(200);
-  return { source: parsed.data.source, parsed: records.length, importedCount: imported.length, skippedCount: skipped.length, imported, skipped };
+    reply.code(200);
+    return { source: parsed.data.source, parsed: records.length, importedCount: imported.length, skippedCount: skipped.length, imported, skipped };
+  });
 }
 
 function injectOpenApi(): void {

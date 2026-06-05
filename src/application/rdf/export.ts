@@ -19,7 +19,7 @@ import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant } from "../../generated/middleware/tenant.js";
+import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
 import { openapi } from "../../generated/openapi.js";
 import { canonicalize } from "../../domain/dedup.js";
@@ -259,11 +259,13 @@ async function exportProblem(req: FastifyRequest, reply: FastifyReply): Promise<
   attachTenant(req);
   authorize(req, "ExportProblemRdf");
 
-  const id = (req.params as { problemId: string }).problemId;
-  const bundle = await buildBundle(id);
-  if (!bundle) throw Errors.notFound("problem not found");
-  reply.code(200).header("Content-Type", "text/turtle; charset=utf-8");
-  return toTurtle(bundle);
+  return withRequestTenant(req, async () => {
+    const id = (req.params as { problemId: string }).problemId;
+    const bundle = await buildBundle(id);
+    if (!bundle) throw Errors.notFound("problem not found");
+    reply.code(200).header("Content-Type", "text/turtle; charset=utf-8");
+    return toTurtle(bundle);
+  });
 }
 
 function injectOpenApi(): void {
