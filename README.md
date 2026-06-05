@@ -20,6 +20,14 @@ This work is subject to the methodological caveats and commitments described in 
 > convergence target is `static/refs/frame-schema.ts`. See
 > [docs/frame-adoption-plan.md](./docs/frame-adoption-plan.md) for the model and
 > [docs/frame-core-reconciliation.md](./docs/frame-core-reconciliation.md) for history.
+> The `src/generated` path name is historical; ownership remains with the operator.
+
+## Architecture decision records
+
+- [ADR-0001: Agent-Actionable Error Envelope](./docs/adr/0001-agent-actionable-error-envelope.md)
+  defines the `ER:*` error envelope contract for agent-repairable write failures.
+- [ADR-0002: Operator-Owned Codebase and Historical `src/generated` Namespace](./docs/adr/0002-operator-owned-codebase.md)
+  codifies the fully operator-owned codebase and schema authority decision.
 
 ## Stack
 
@@ -98,9 +106,10 @@ Event relay (no stubs):
 
 ## Working with the codebase
 
-- The whole tree is operator-maintained. `db/schema.ts` is the canonical,
-  hand-reconciled Drizzle schema, and `router.ts`/`buildApp.ts` mount the CRUD
-  layer.
+- The whole tree is operator-maintained. `src/generated/db/schema.ts` is the
+  canonical, hand-reconciled Drizzle schema, and `router.ts`/`buildApp.ts`
+  mount the CRUD layer. Do not infer automation ownership from the historical
+  `src/generated` directory name.
 - When debugging runtime drift, inspect `src/generated/openapi.ts`,
   `src/generated/router.ts`, `src/generated/db/schema.ts`, and
   `src/application/crud/register.ts` — together these describe the full HTTP
@@ -191,6 +200,8 @@ These persist against the unchanged spec tables (`studios`, `sessions`,
 
 - `src/generated/db/schema.ts` is the canonical `frame_core` schema (source of
   truth); the FRAME data model it converges toward is `static/refs/frame-schema.ts`.
+  The surrounding `src/generated` namespace is historical and does not change
+  the operator-owned status of the file.
 - Put durable custom code in the extension zones: domain rules in `src/domain`,
   application/orchestration in `src/application` (the CRUD layer lives here), and
   adapters in `src/infrastructure`.

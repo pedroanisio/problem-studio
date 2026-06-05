@@ -2,7 +2,7 @@
 title: "Referential Integrity for the FRAME API — Phased Architecture Plan"
 author: "Claude (Anthropic), under the system-architect skill"
 date: "2026-06-05"
-status: proposal
+status: accepted
 disclaimer:
   notice: >-
     No information within this document should be taken for granted.
@@ -84,7 +84,7 @@ identically is wrong in both directions. Hence the first decision is a taxonomy.
 
 ### ADR-0001: Classify every reference by an explicit enforcement policy
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-06-05
 
 #### Context
@@ -134,7 +134,7 @@ classification (to be reviewed by the data steward — the policy is the contrac
 
 ### ADR-0002: Enforce in the application layer; back STRICT refs with DB constraints
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-06-05
 
 #### Context
@@ -167,7 +167,7 @@ DB FK; the factory catches SQLSTATE `23503` and maps it to `reference_not_found`
 
 ### ADR-0003: Add `reference_not_found` to the error taxonomy + a reference resolver helper
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-06-05
 
 #### Context
@@ -193,7 +193,7 @@ sole existence check (`ClauseStatusUpdate`) is bespoke.
 
 ### ADR-0004: De-island the `Direction` entity with a composite business-key FK
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-06-05
 
 #### Context
@@ -218,7 +218,7 @@ This is the DB backstop for the STRICT classification in ADR-0001.
 
 ### ADR-0005: The test harness must model FK constraints
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-06-05
 
 #### Context
@@ -366,7 +366,7 @@ graph LR
 | Existing live/test data has dangling STRICT refs | High | Tier 1 registry + a one-off audit query before Tier 4 migration; reconcile or downgrade to ADVISORY with recorded reason |
 | Misclassifying a forward ref as STRICT breaks ingestion | Med | Default ambiguous refs to ADVISORY; promote to STRICT only with steward sign-off |
 | pg-mem cannot model all FK semantics | Med | Incremental FK modeling scoped to tables under test (ADR-0005), not global |
-| Generator-owned `schema.ts` regenerated, dropping FKs | Med | Same standing caveat as prior work: keep FRAME extensions in a marked block; document the reapply step |
+| Historical `src/generated` path mistaken for automation ownership | Med | Treat `src/generated/db/schema.ts` as the operator-maintained canonical schema; automated tooling must read from it or produce reviewed patches, not overwrite it |
 | Race: referent deleted between gate check and insert | Low | DB FK backstop (Tier 4) closes the window for STRICT refs with a unique target |
 
 ## 9. Connection to the AI-agent dimension

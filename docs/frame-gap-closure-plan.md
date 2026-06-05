@@ -209,11 +209,14 @@ After all phases, the loader's "NO CRUD endpoint" report should list **exactly**
 
 ## Risks & constraints
 
-- **R1 — Generator-owned zone.** All six tables land in
-  `src/generated/db/schema.ts` (SpecForge-owned; regeneration overwrites). Same
-  caveat as `9fe1bcb`. **Mitigation:** keep each table in a clearly-commented
-  FRAME-extension block; if SpecForge supports an external schema module, migrate
-  these there (separate effort — out of scope here, flag for the operator).
+- **R1 — Historical path name, operator-owned file.** All six tables land in
+  `src/generated/db/schema.ts`, which is the canonical operator-maintained
+  `frame_core` schema despite the historical `generated` directory name. Do not
+  treat this as a tooling boundary or assume automation may replace FRAME
+  tables. **Mitigation:** keep ownership wording aligned with README and
+  `docs/frame-core-reconciliation.md`; if automated schema tooling is
+  reintroduced, it must consume the canonical schema or produce reviewed patches
+  rather than replace it.
 - **R2 — Status vocabularies (D3).** Do **not** ship invented enum sets. Block
   P2 on reading the FRAME vocabulary; fall back to `text` if undefined.
 - **R3 — Single-problem assumption (D5).** `problemId` injection is correct only

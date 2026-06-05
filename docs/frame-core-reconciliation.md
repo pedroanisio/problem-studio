@@ -35,6 +35,10 @@ schema) is the source of
 truth**; the previously-discarded frame_core pieces are reinstated; and **the API
 surface must reflect the new tables**. Three follow-up decisions:
 
+The `src/generated` directory name is historical. It does not mark a
+tooling-ownership boundary, and the canonical schema must not be replaced by
+automation without operator review.
+
 | Fork | Decision |
 |------|----------|
 | Idempotency / tenancy (absent from frame_core) | **Keep as infrastructure** — `idempotency_keys` + tenant scoping preserved; middleware unbroken. |
@@ -46,7 +50,7 @@ module and its migration were removed).
 
 ## What changed
 
-### 1. Canonical schema — `src/generated/db/schema.ts` (now hand-reconciled SoT)
+### 1. Canonical schema — `src/generated/db/schema.ts` (operator-owned SoT)
 
 - **Reshaped to frame_core** (reinstated columns/enums): `problems` (+`description`),
   `claims` (agentId, dual confidence, structured provenance, `claim_lifecycle_status`
