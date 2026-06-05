@@ -2,14 +2,16 @@
 // FRAME Phase 1 — triple-store HTTP surface (Apache Jena Fuseki).
 //
 //   POST /problems/:id/sync   → serialize the problem's RDF and (re)load it into
-//                                its Fuseki named graph (the read-only mirror).
-//   POST /sparql              → run a SPARQL 1.1 query against the dataset
-//                                (product-definition Appendix B).
+//                                its tenant Fuseki named graph (the read-only mirror).
+//   POST /problems/:id/rdf/query
+//                              → run a curated, server-owned query against that graph.
+//   POST /sparql              → forbidden compatibility endpoint; Raw SPARQL is disabled
+//                                for pooled tenants.
 //
 // Both are CONFIG-GATED: when FUSEKI_URL is unset the triple store is disabled
-// and these return 501 not_implemented (the SQL store + Turtle export still
-// work). PALS's LAW: the request body (incl. the SPARQL string) is validated
-// before use; results are a deterministic function of the loaded triples.
+// and curated operations return 501 not_implemented (the SQL store + Turtle
+// export still work). PALS's LAW: tenant input selects only a whitelisted query
+// shape; no route forwards tenant-supplied SPARQL to the shared dataset.
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -24,7 +26,7 @@ import {
   isEnabled,
   loadProblemGraph,
   problemGraphIri,
-  sparqlQuery,
+  queryProblemClaims,
   TripleStoreDisabledError,
 } from "../../infrastructure/triplestore.js";
 import { serializeProblem } from "./export.js";
@@ -49,6 +51,7 @@ function requireEnabled(): void {
 }
 
 const SparqlBody = z.object({ query: z.string().min(1) }).strict();
+const CuratedRdfQueryBody = z.object({ query: z.enum(["claims"]) }).strict();
 
 async function syncProblem(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
   await authenticate(req, ["bearerAuth"]);
@@ -58,11 +61,12 @@ async function syncProblem(req: FastifyRequest, reply: FastifyReply): Promise<un
   requireEnabled();
 
   const id = (req.params as { problemId: string }).problemId;
+  const tenantId = req.tenant!.tenantId;
   const turtle = await withRequestTenant(req, async () => serializeProblem(id));
   if (turtle == null) throw Errors.notFound("problem not found");
-  await loadProblemGraph(id, turtle);
+  await loadProblemGraph(tenantId, id, turtle);
   reply.code(200);
-  return { synced: true, graph: problemGraphIri(id), bytes: Buffer.byteLength(turtle, "utf8") };
+  return { synced: true, graph: problemGraphIri(tenantId, id), bytes: Buffer.byteLength(turtle, "utf8") };
 }
 
 async function runSparql(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
@@ -73,11 +77,26 @@ async function runSparql(req: FastifyRequest, reply: FastifyReply): Promise<unkn
 
   const parsed = SparqlBody.safeParse(req.body ?? {});
   if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
-  requireEnabled();
   return withRequestTenant(req, async () => {
-    const results = await sparqlQuery(parsed.data.query);
+    throw Errors.forbidden("Raw SPARQL is disabled for pooled tenants; use curated problem RDF query endpoints");
+  });
+}
+
+async function runProblemRdfQuery(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
+  await authenticate(req, ["bearerAuth"]);
+  rateLimit(req, reply);
+  attachTenant(req);
+  authorize(req, "QueryProblemRdf");
+
+  const parsed = CuratedRdfQueryBody.safeParse(req.body ?? {});
+  if (!parsed.success) throw Errors.validationFailed(parsed.error.message);
+  requireEnabled();
+  const id = (req.params as { problemId: string }).problemId;
+  const tenantId = req.tenant!.tenantId;
+  return withRequestTenant(req, async () => {
+    const results = await queryProblemClaims(tenantId, id);
     reply.code(200);
-    return results;
+    return { query: parsed.data.query, graph: problemGraphIri(tenantId, id), results };
   });
 }
 
@@ -103,14 +122,41 @@ function injectOpenApi(): void {
   paths["/sparql"] = {
     post: {
       operationId: "RunSparql",
-      summary: "Run a SPARQL 1.1 query against the RDF mirror (FRAME Phase 1)",
+      summary: "Reject raw SPARQL for pooled tenants",
       tags: ["rdf"],
+      deprecated: true,
       requestBody: {
         required: true,
         content: { "application/json": { schema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } } },
       },
       responses: {
-        "200": { description: "SPARQL results JSON", content: { "application/json": { schema: obj } } },
+        "401": { description: "unauthorized", content: problem },
+        "403": { description: "forbidden", content: problem },
+        "422": { description: "validation_failed", content: problem },
+      },
+    },
+  };
+  paths["/problems/{problemId}/rdf/query"] = {
+    post: {
+      operationId: "QueryProblemRdf",
+      summary: "Run a curated tenant-scoped RDF query for a problem",
+      tags: ["rdf"],
+      parameters: [{ name: "problemId", in: "path", required: true, schema: { type: "string" } }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: { query: { type: "string", enum: ["claims"] } },
+              required: ["query"],
+              additionalProperties: false,
+            },
+          },
+        },
+      },
+      responses: {
+        "200": { description: "Curated SPARQL results JSON", content: { "application/json": { schema: obj } } },
         "401": { description: "unauthorized", content: problem },
         "403": { description: "forbidden", content: problem },
         "422": { description: "validation_failed", content: problem },
@@ -126,7 +172,9 @@ export { TripleStoreDisabledError };
 export function registerTripleStoreRoutes(app: FastifyInstance<any, any, any, any, any>): void {
   registerPolicy("SyncProblemRdf", WRITE_ROLES);
   registerPolicy("RunSparql", READ_ROLES);
+  registerPolicy("QueryProblemRdf", READ_ROLES);
   app.post("/problems/:problemId/sync", syncProblem);
   app.post("/sparql", runSparql);
+  app.post("/problems/:problemId/rdf/query", runProblemRdfQuery);
   injectOpenApi();
 }

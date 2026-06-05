@@ -121,4 +121,15 @@ describe("SaaS readiness architecture", () => {
     expect(openapi).toContain("/admin/tenants/{id}/usage");
     expect(openapi).toContain("GetTenantUsage");
   });
+
+  it("disables raw tenant SPARQL and uses tenant-scoped RDF graph IRIs", () => {
+    const routes = readFileSync("src/application/rdf/triplestore-routes.ts", "utf8");
+    const triplestore = readFileSync("src/infrastructure/triplestore.ts", "utf8");
+
+    expect(routes).toContain("Raw SPARQL is disabled");
+    expect(routes).toContain("/problems/:problemId/rdf/query");
+    expect(routes).not.toMatch(/sparqlQuery\(parsed\.data\.query\)/);
+    expect(triplestore).toContain("/tenant/${encodeURIComponent(tenantId)}/problem/");
+    expect(triplestore).toContain("problemClaimsQuery");
+  });
 });

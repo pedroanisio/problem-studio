@@ -1,8 +1,8 @@
 // src/infrastructure — Apache Jena Fuseki triple-store client (FRAME Phase 1).
 //
 // The SQL store remains the source of truth; this client mirrors a problem's
-// RDF projection (see src/application/rdf/export.ts) into a Fuseki named graph
-// so it can be queried with SPARQL 1.1. Transitive equivalence closure
+// RDF projection (see src/application/rdf/export.ts) into a tenant-scoped
+// Fuseki named graph so it can be queried with SPARQL 1.1. Transitive equivalence closure
 // (owl:sameAs*) is expressed with SPARQL property paths, so no OWL reasoner is
 // required — Fuseki with a plain dataset is sufficient.
 //
@@ -36,9 +36,9 @@ export function isEnabled(cfg: TripleStoreConfig = tripleStoreConfig()): boolean
   return typeof cfg.url === "string" && cfg.url.length > 0;
 }
 
-/** Named-graph IRI for a problem (matches the export serializer's problem IRI). */
-export const problemGraphIri = (problemId: string): string =>
-  `https://frame.local/problem/${encodeURIComponent(problemId)}`;
+/** Tenant-scoped named-graph IRI for a problem RDF mirror. */
+export const problemGraphIri = (tenantId: string, problemId: string): string =>
+  `https://frame.local/tenant/${encodeURIComponent(tenantId)}/problem/${encodeURIComponent(problemId)}`;
 
 type FetchLike = typeof fetch;
 
@@ -65,13 +65,14 @@ export class TripleStoreDisabledError extends Error {
  * TripleStoreDisabledError when the store is not configured.
  */
 export async function loadProblemGraph(
+  tenantId: string,
   problemId: string,
   turtle: string,
   cfg: TripleStoreConfig = tripleStoreConfig(),
   doFetch: FetchLike = fetch,
 ): Promise<void> {
   if (!isEnabled(cfg)) throw new TripleStoreDisabledError();
-  const url = `${base(cfg)}/data?graph=${encodeURIComponent(problemGraphIri(problemId))}`;
+  const url = `${base(cfg)}/data?graph=${encodeURIComponent(problemGraphIri(tenantId, problemId))}`;
   const res = await doFetch(url, {
     method: "PUT",
     headers: { "content-type": "text/turtle; charset=utf-8", ...authHeader(cfg) },
@@ -85,6 +86,35 @@ export async function loadProblemGraph(
 export interface SparqlResults {
   head: { vars: string[] };
   results: { bindings: Array<Record<string, { type: string; value: string }>> };
+}
+
+/** Curated tenant/problem-scoped claim projection query. */
+export function problemClaimsQuery(tenantId: string, problemId: string): string {
+  return `PREFIX ap: <https://example.org/academic-paper/>
+SELECT ?claim ?statement ?kind ?lifecycleStatus ?about ?measuredProperty WHERE {
+  GRAPH <${problemGraphIri(tenantId, problemId)}> {
+    ?claim a ap:Claim ;
+      ap:statement ?statement ;
+      ap:kind ?kind ;
+      ap:lifecycleStatus ?lifecycleStatus .
+    OPTIONAL { ?claim ap:about ?about . }
+    OPTIONAL { ?claim ap:measuredProperty ?measuredProperty . }
+  }
+}
+ORDER BY ?claim`;
+}
+
+/**
+ * Run the curated claim projection for a single tenant/problem graph. Callers
+ * must not pass tenant-supplied SPARQL through this path.
+ */
+export async function queryProblemClaims(
+  tenantId: string,
+  problemId: string,
+  cfg: TripleStoreConfig = tripleStoreConfig(),
+  doFetch: FetchLike = fetch,
+): Promise<SparqlResults> {
+  return sparqlQuery(problemClaimsQuery(tenantId, problemId), cfg, doFetch);
 }
 
 /**

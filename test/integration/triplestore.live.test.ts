@@ -28,7 +28,7 @@ live("Fuseki live round-trip", () => {
       "<https://frame.local/entity/speedoflight> owl:sameAs <https://frame.local/entity/lichtgeschwindigkeit> .",
       "<https://frame.local/claim/c1> a ap:Claim ; ap:about <https://frame.local/entity/light> .",
     ].join("\n");
-    await loadProblemGraph("live-test", ttl);
+    await loadProblemGraph("test-tenant_id", "live-test", ttl);
 
     // transitive closure: light ≡ speedoflight ≡ lichtgeschwindigkeit
     // The mirror loads one named graph per problem, so the closure query scopes
@@ -43,7 +43,7 @@ live("Fuseki live round-trip", () => {
     expect(found).toContain("https://frame.local/entity/lichtgeschwindigkeit");
   });
 
-  it("full HTTP round-trip: create → POST /sync → POST /sparql finds the claim", async () => {
+  it("full HTTP round-trip: create → POST /sync → curated RDF query finds the claim", async () => {
     const { app, signTestJwt } = await getRouteHarness();
     const jwt = await signTestJwt({ tenant_id: "test-tenant_id", role: "researcher", roles: ["researcher", "admin"] });
     const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, headers: auth(jwt), payload });
@@ -54,13 +54,11 @@ live("Fuseki live round-trip", () => {
     const synced = await post(`/problems/${p.id}/sync`);
     expect(synced.statusCode, synced.body).toBe(200);
     expect(synced.json().synced).toBe(true);
+    expect(synced.json().graph).toContain("/tenant/test-tenant_id/problem/");
 
-    const q = await post("/sparql", {
-      query: `PREFIX ap: <https://example.org/academic-paper/>
-              SELECT ?s WHERE { GRAPH ?g { ?s a ap:Claim ; ap:statement "Light is constant." } }`,
-    });
+    const q = await post(`/problems/${p.id}/rdf/query`, { query: "claims" });
     expect(q.statusCode, q.body).toBe(200);
-    expect(q.json().results.bindings.length).toBeGreaterThanOrEqual(1);
+    expect(q.json().results.results.bindings.length).toBeGreaterThanOrEqual(1);
   });
 
   it("SHACL validate: a complete-triple claim conforms; a half-triple claim violates", async () => {

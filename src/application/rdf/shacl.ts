@@ -68,11 +68,12 @@ async function validate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
   }
 
   const id = (req.params as { problemId: string }).problemId;
+  const tenantId = req.tenant!.tenantId;
   const turtle = await withRequestTenant(req, async () => serializeProblem(id));
   if (turtle == null) throw Errors.notFound("problem not found");
-  await loadProblemGraph(id, turtle); // validate current state
+  await loadProblemGraph(tenantId, id, turtle); // validate current state
 
-  const graph = problemGraphIri(id);
+  const graph = problemGraphIri(tenantId, id);
   const violations: ShaclViolation[] = [];
   for (const shape of SHAPES) {
     const res = await sparqlQuery(shape.query(graph));

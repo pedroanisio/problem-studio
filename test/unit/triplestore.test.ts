@@ -3,7 +3,9 @@
 import { describe, it, expect } from "vitest";
 import {
   isEnabled,
+  problemClaimsQuery,
   problemGraphIri,
+  queryProblemClaims,
   loadProblemGraph,
   sparqlQuery,
   TripleStoreDisabledError,
@@ -38,25 +40,37 @@ describe("triplestore config gating", () => {
   });
 
   it("loadProblemGraph / sparqlQuery throw TripleStoreDisabledError when disabled", async () => {
-    await expect(loadProblemGraph("p1", "@prefix x: <y> .", cfg({ url: undefined }))).rejects.toBeInstanceOf(TripleStoreDisabledError);
+    await expect(loadProblemGraph("tenant-a", "p1", "@prefix x: <y> .", cfg({ url: undefined }))).rejects.toBeInstanceOf(TripleStoreDisabledError);
     await expect(sparqlQuery("ASK {}", cfg({ url: undefined }))).rejects.toBeInstanceOf(TripleStoreDisabledError);
+    await expect(queryProblemClaims("tenant-a", "p1", cfg({ url: undefined }))).rejects.toBeInstanceOf(TripleStoreDisabledError);
   });
 
-  it("problemGraphIri is stable and URL-safe", () => {
-    expect(problemGraphIri("p 1")).toBe("https://frame.local/problem/p%201");
+  it("problemGraphIri is stable, URL-safe, and tenant-scoped", () => {
+    expect(problemGraphIri("tenant A", "p 1")).toBe("https://frame.local/tenant/tenant%20A/problem/p%201");
   });
 });
 
 describe("triplestore requests (stubbed fetch)", () => {
   it("loadProblemGraph PUTs Turtle to the GSP endpoint for the problem's named graph", async () => {
     const calls: any[] = [];
-    await loadProblemGraph("p1", "@prefix ap: <x> .", cfg(), stubFetch(calls));
+    await loadProblemGraph("tenant-a", "p1", "@prefix ap: <x> .", cfg(), stubFetch(calls));
     expect(calls).toHaveLength(1);
     expect(calls[0].init.method).toBe("PUT");
-    expect(calls[0].url).toBe("http://fuseki:3030/frame/data?graph=https%3A%2F%2Fframe.local%2Fproblem%2Fp1");
+    expect(calls[0].url).toBe("http://fuseki:3030/frame/data?graph=https%3A%2F%2Fframe.local%2Ftenant%2Ftenant-a%2Fproblem%2Fp1");
     expect(calls[0].init.headers["content-type"]).toContain("text/turtle");
     expect(calls[0].init.headers.authorization).toMatch(/^Basic /);
     expect(calls[0].init.body).toContain("@prefix ap:");
+  });
+
+  it("queryProblemClaims POSTs a hard-coded tenant/problem-scoped query", async () => {
+    const calls: any[] = [];
+    const res = await queryProblemClaims("tenant-a", "p1", cfg(), stubFetch(calls, { body: { head: { vars: ["claim", "statement"] }, results: { bindings: [] } } } as any));
+    expect(calls[0].url).toBe("http://fuseki:3030/frame/query");
+    expect(calls[0].init.method).toBe("POST");
+    expect(calls[0].init.body).toBe(problemClaimsQuery("tenant-a", "p1"));
+    expect(calls[0].init.body).toContain("GRAPH <https://frame.local/tenant/tenant-a/problem/p1>");
+    expect(calls[0].init.body).toContain("?claim a ap:Claim");
+    expect(res.head.vars).toEqual(["claim", "statement"]);
   });
 
   it("sparqlQuery POSTs the query and parses SPARQL-results JSON", async () => {
