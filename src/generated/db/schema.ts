@@ -494,6 +494,9 @@ export const works = pgTable(
     editionOf: text("edition_of").references((): AnyPgColumn => works.id),
     authority: text("authority"),
     peerReview: peerReviewStatus("peer_review"),
+    // FRAME Phase 4 — stable external identifier (e.g. "arxiv:2401.00001",
+    // "pubmed:38000000"); makes bulk import idempotent.
+    externalId: text("external_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -501,6 +504,9 @@ export const works = pgTable(
   (t) => ({
     doiUnique: uniqueIndex("works_doi_uq").on(t.doi),
     isbnUnique: uniqueIndex("works_isbn_uq").on(t.isbn),
+    externalIdUnique: uniqueIndex("works_external_id_uq")
+      .on(t.externalId)
+      .where(sql`${t.externalId} IS NOT NULL`),
     byKind: index("works_kind_idx").on(t.kind),
     byYear: index("works_year_idx").on(t.year),
     byPeerReview: index("works_peer_review_idx").on(t.peerReview),

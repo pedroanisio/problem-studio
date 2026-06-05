@@ -51,6 +51,17 @@ describe("parseArxivAtom", () => {
     expect(parseArxivAtom("<feed></feed>")).toEqual([]);
     expect(parseArxivAtom("")).toEqual([]);
   });
+
+  it("falls back to a title-derived id and nulls empty doi/journal_ref/url", () => {
+    const works = parseArxivAtom(
+      `<feed><entry><title>No ID Work</title><arxiv:doi></arxiv:doi><arxiv:journal_ref></arxiv:journal_ref></entry></feed>`,
+    );
+    expect(works).toHaveLength(1);
+    expect(works[0].externalId).toBe("arxiv:No ID Work"); // no <id> → title-derived
+    expect(works[0].doi).toBeNull(); // empty <arxiv:doi>
+    expect(works[0].venue).toBeNull(); // empty <arxiv:journal_ref>
+    expect(works[0].url).toBeNull(); // no <id>
+  });
 });
 
 const PUBMED_JSON = {
@@ -97,5 +108,37 @@ describe("parsePubmedSummary", () => {
     expect(parsePubmedSummary("not json")).toEqual([]);
     expect(parsePubmedSummary({})).toEqual([]);
     expect(parsePubmedSummary(null)).toEqual([]);
+  });
+
+  it("handles docs with missing optional fields (no authors/articleids; source as venue; missing doc skipped)", () => {
+    const works = parsePubmedSummary({
+      result: {
+        uids: ["1", "2"], // uid "2" has no doc → skipped
+        "1": { uid: "1", title: "Minimal record.", pubdate: "2020", source: "Short Journal" },
+      },
+    });
+    expect(works).toHaveLength(1);
+    expect(works[0].authorsFreeText).toEqual([]); // no authors array
+    expect(works[0].doi).toBeNull(); // no articleids
+    expect(works[0].venue).toBe("Short Journal"); // falls back to `source`
+    expect(works[0].year).toBe(2020);
+  });
+
+  it("returns [] when result carries no uids array", () => {
+    expect(parsePubmedSummary({ result: { foo: "bar" } })).toEqual([]);
+  });
+
+  it("skips a non-string title, drops non-string author names, and nulls a missing venue", () => {
+    const works = parsePubmedSummary({
+      result: {
+        uids: ["1", "2"],
+        "1": { uid: "1", title: 12345, pubdate: "2021" }, // non-string title → skipped
+        "2": { uid: "2", title: "Kept.", authors: [{ name: 99 }, { name: "Real Name" }], pubdate: "2021" }, // no venue at all
+      },
+    });
+    expect(works).toHaveLength(1);
+    expect(works[0].title).toBe("Kept.");
+    expect(works[0].authorsFreeText).toEqual(["Real Name"]); // numeric name dropped
+    expect(works[0].venue).toBeNull(); // no fulljournalname / source
   });
 });

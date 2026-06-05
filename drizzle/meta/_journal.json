@@ -71,6 +71,13 @@
       "when": 1780627434075,
       "tag": "0009_lovely_hitman",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1780628841539,
+      "tag": "0010_flippant_wallflower",
+      "breakpoints": true
     }
   ]
 }
