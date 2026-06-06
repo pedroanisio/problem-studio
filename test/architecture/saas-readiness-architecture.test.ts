@@ -343,6 +343,16 @@ describe("SaaS readiness architecture", () => {
   it("keeps the RLS migration contract aligned with the real Postgres tenant-owned table list", () => {
     const tenantIdExpandMigration = readFileSync("drizzle/0021_tenant_id_expand.sql", "utf8");
     const migration = readFileSync("drizzle/0022_tenant_rls_enforce.sql", "utf8");
+    // Tenant-owned tables added AFTER 0022 (e.g. breakthrough_classifications)
+    // carry their own RLS/policy/grant/index in their introducing migration and
+    // are created tenant_id NOT NULL inline (no backfill). The contract is checked
+    // across the whole migration set, but the original 0022 cohort keeps the
+    // strict in-0022 backfill + NOT-NULL + 0021-index requirements.
+    const allMigrations = readdirSync("drizzle")
+      .filter((f) => f.endsWith(".sql"))
+      .sort()
+      .map((f) => readFileSync(`drizzle/${f}`, "utf8"))
+      .join("\n");
     const tenantOwnedTables = tenantOwnedTablesFromPostgresProof();
 
     expect(tenantOwnedTables.length).toBeGreaterThan(40);
@@ -351,21 +361,30 @@ describe("SaaS readiness architecture", () => {
     expect(migration).not.toMatch(/\bBYPASSRLS\b/i);
 
     for (const table of tenantOwnedTables) {
-      expect(migration, `${table} must reject null tenant backfill before NOT NULL`).toContain(`reject_null_tenant_id('${table}')`);
-      expect(migration, `${table} must make tenant_id required`).toContain(`ALTER TABLE "${table}" ALTER COLUMN "tenant_id" SET NOT NULL`);
-      expect(migration, `${table} must enable row-level security`).toContain(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY`);
-      expect(migration, `${table} must force row-level security`).toContain(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY`);
-      expect(migration, `${table} must install a tenant isolation policy`).toContain(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`);
-      expect(migration, `${table} policy must bind app.tenant_id`).toContain(`"tenant_id" = current_setting('app.tenant_id', true)`);
-      expect(migration, `${table} policy must preserve explicit ops_admin access`).toContain(
+      const inOriginalCohort = migration.includes(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY`);
+      // The full RLS contract must hold somewhere in the migration set.
+      expect(allMigrations, `${table} must enable row-level security`).toContain(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY`);
+      expect(allMigrations, `${table} must force row-level security`).toContain(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY`);
+      expect(allMigrations, `${table} must install a tenant isolation policy`).toContain(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`);
+      expect(allMigrations, `${table} policy must bind app.tenant_id`).toContain(`"tenant_id" = current_setting('app.tenant_id', true)`);
+      expect(allMigrations, `${table} policy must preserve explicit ops_admin access`).toContain(
         `current_setting('app.role', true) = 'ops_admin'`,
       );
-      expect(migration, `${table} must grant app role DML access through RLS`).toContain(
+      expect(allMigrations, `${table} must grant app role DML access through RLS`).toContain(
         `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "${table}" TO problem_studio_app`,
       );
-      expect(tenantIdExpandMigration, `${table} must have a tenant-leading index for RLS predicate performance`).toContain(
+      expect(allMigrations, `${table} must have a tenant-leading index for RLS predicate performance`).toContain(
         `CREATE INDEX "${table}_tenant_idx" ON "${table}" USING btree ("tenant_id")`,
       );
+      if (inOriginalCohort) {
+        // The 0022 cohort pre-existed RLS enforcement, so it had to backfill +
+        // tighten tenant_id and shipped its index in 0021.
+        expect(migration, `${table} must reject null tenant backfill before NOT NULL`).toContain(`reject_null_tenant_id('${table}')`);
+        expect(migration, `${table} must make tenant_id required`).toContain(`ALTER TABLE "${table}" ALTER COLUMN "tenant_id" SET NOT NULL`);
+        expect(tenantIdExpandMigration, `${table} must have a tenant-leading index for RLS predicate performance`).toContain(
+          `CREATE INDEX "${table}_tenant_idx" ON "${table}" USING btree ("tenant_id")`,
+        );
+      }
     }
   });
 

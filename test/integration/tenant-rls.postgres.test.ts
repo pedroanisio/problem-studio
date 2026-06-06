@@ -37,6 +37,7 @@ const tenantOwnedTables = [
   "trials",
   "gate_records",
   "structural_scans",
+  "breakthrough_classifications",
   "entity_equivalences",
   "property_equivalences",
   "ontology_axioms",
@@ -189,10 +190,10 @@ async function seedOneTenant(client: Pool, tenantId: "tenant_a" | "tenant_b", su
   );
   await client.query(
     `
-      INSERT INTO claims (id, tenant_id, problem_id, agent_id, statement, domain_context, kind, created_at, updated_at)
+      INSERT INTO claims (id, tenant_id, problem_id, agent_id, statement, domain_context, kind, confidence_score, created_at, updated_at)
       VALUES
-        ($1, $2, $3, $4, $5, 'math', 'hypothesis', now(), now()),
-        ($6, $2, $3, $4, $7, 'math', 'hypothesis', now(), now())
+        ($1, $2, $3, $4, $5, 'math', 'hypothesis', 0.5, now(), now()),
+        ($6, $2, $3, $4, $7, 'math', 'hypothesis', 0.5, now(), now())
     `,
     [claimId, tenantId, problemId, agentId, `Tenant ${suffix} claim`, relatedClaimId, `Tenant ${suffix} related claim`],
   );
@@ -292,7 +293,7 @@ async function seedOneTenant(client: Pool, tenantId: "tenant_a" | "tenant_b", su
   await client.query(
     `
       INSERT INTO observations (id, tenant_id, problem_id, watch_id, work_id, statement, evidence_type, observed_at, created_at, updated_at)
-      VALUES ($1, $2, $3, $4, $5, $6, 'E:HEU', now(), now(), now())
+      VALUES ($1, $2, $3, $4, $5, $6, 'E:CMP', now(), now(), now())
     `,
     [rowId("observations", suffix), tenantId, problemId, watchId, workId, `Tenant ${suffix} observation`],
   );
@@ -389,6 +390,13 @@ async function seedOneTenant(client: Pool, tenantId: "tenant_a" | "tenant_b", su
       VALUES ($1, $2, $3, $4, '{"s":1}'::jsonb, '{"a":1}'::jsonb, '[]'::jsonb, now(), now())
     `,
     [rowId("structural_scans", suffix), tenantId, problemId, frameSessionId],
+  );
+  await client.query(
+    `
+      INSERT INTO breakthrough_classifications (id, tenant_id, problem_id, trial_id, classification_label, mbc_check, qualifies, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, 'CL:PRI', '{"MBC-1":true,"MBC-2":true,"MBC-3":true,"MBC-4":true}'::jsonb, true, now(), now())
+    `,
+    [rowId("breakthrough_classifications", suffix), tenantId, problemId, rowId("trials", suffix)],
   );
   await client.query(
     `

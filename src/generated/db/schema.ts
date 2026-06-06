@@ -1714,7 +1714,7 @@ export const breakthroughClassifications = pgTable(
       .references(() => trials.id, { onDelete: "cascade" }),
     constructionId: text("construction_id").references(() => constructions.id, { onDelete: "set null" }),
     sessionId: text("session_id").references(() => frameSessions.id, { onDelete: "set null" }),
-    classificationLabel: text("classification_label").notNull(),
+    classificationLabel: text("classification_label"),
     primary: jsonb("primary_assignment"),
     secondary: jsonb("secondary").notNull().default(sql`'[]'::jsonb`),
     generative: jsonb("generative").notNull().default(sql`'[]'::jsonb`),
