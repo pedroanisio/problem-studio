@@ -1,5 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { getTableColumns, getTableName, is } from "drizzle-orm";
+import { PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
+
+import * as schema from "../../src/generated/db/schema.js";
 
 const SAAS_1_DB_MODULES = [
   "src/application/crud/factory.ts",
@@ -46,6 +50,24 @@ function tenantOwnedTablesFromPostgresProof(): string[] {
   const match = source.match(/const tenantOwnedTables = \[([\s\S]*?)\] as const;/);
   if (!match) throw new Error("tenantOwnedTables list not found in real Postgres proof");
   return [...match[1].matchAll(/"([^"]+)"/g)].map((table) => table[1]);
+}
+
+function tenantOwnedTablesFromSchema(): string[] {
+  const controlAndInfraTables = new Set([
+    "memberships",
+    "api_keys",
+    "tenant_model_configs",
+    "events_outbox",
+  ]);
+  const tables: string[] = [];
+  for (const value of Object.values(schema as Record<string, unknown>)) {
+    if (!is(value, PgTable)) continue;
+    const tableName = getTableName(value);
+    if (controlAndInfraTables.has(tableName)) continue;
+    const columns = getTableColumns(value);
+    if ("tenantId" in columns) tables.push(tableName);
+  }
+  return tables.sort();
 }
 
 const PROBLEM_SCOPED_TENANT_STAMPS = [
@@ -386,6 +408,10 @@ describe("SaaS readiness architecture", () => {
         );
       }
     }
+  });
+
+  it("derives the tenant-owned RLS proof table list from schema tenantId columns", () => {
+    expect(tenantOwnedTablesFromPostgresProof().sort()).toEqual(tenantOwnedTablesFromSchema());
   });
 
   it("installs DB trigger backstops for Appendix A.2 tenant stamp invariants", () => {

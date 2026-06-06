@@ -13,6 +13,20 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: problem_studio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d problem_studio"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,5 +38,13 @@ jobs:
         run: npm run build
       - name: Tests + coverage gate
         run: npm run test:coverage
+      - name: Drizzle generation idempotency guard
+        run: npm run check:db-generate
+      - name: NLP/LLM architecture guard
+        run: npm run check:nlp-architecture
+      - name: Real Postgres RLS proof
+        run: npm run test:postgres-rls
+        env:
+          REAL_POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/problem_studio
       - name: Doc-drift guard
         run: npm run check:docs
