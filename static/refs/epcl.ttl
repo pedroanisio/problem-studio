@@ -1,0 +1,381 @@
+@prefix epcl: <https://w3id.org/epcl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# Ontology header
+# NOTE: the https://w3id.org/epcl# IRI is a PROPOSED placeholder,
+# not a registered/official namespace. It is used here only so the
+# ontology is syntactically well-formed and dereferenceable in
+# principle. Do not treat it as authoritative.
+#################################################################
+
+<https://w3id.org/epcl> a owl:Ontology ;
+    owl:versionInfo "1.1.0-owl-draft" ;
+    dct:title "OWL 2 DL mapping of EPCL (Epistemic Problem Classification Language)" ;
+    dct:source "EPCL v1.1.0, 2025-02-24 (source document supplied to the mapping author)" ;
+    rdfs:comment """PARTIAL mapping. OWL 2 DL captures the EPCL taxonomy, the
+required-field axioms, verdict-critical classification, and the contradiction
+cases of the verdict rules. It does NOT capture: confidence arithmetic (AX-5/§8.2),
+completeness/closure checks (AX-4 'ALL clauses checked'), transition-history
+enforcement (§3.3/§3.4), parameter-range subsumption (AX-7/VU-2), or string-content
+constraints (RULE V-4, E-7). Those require SHACL, SWRL, or external code. See the
+companion documentation.""" .
+
+#################################################################
+# 1. VALUE-SET CLASSES (controlled vocabularies)
+#    Modeled as enumerated classes (owl:oneOf) whose members are
+#    NamedIndividuals. This is the "closed value set" choice; the
+#    Value Partition (subclass) alternative is discussed in the docs.
+#################################################################
+
+epcl:EpistemicStatus a owl:Class ;
+    rdfs:label "Epistemic status (§3.1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( epcl:VRF epcl:RCL epcl:ASR epcl:DRV epcl:CNJ epcl:UNK epcl:OPN epcl:RFT ) ] .
+
+epcl:EvidenceType a owl:Class ;
+    rdfs:label "Evidence quality type (§4)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( epcl:E_PRF epcl:E_CMP epcl:E_ENM epcl:E_REF epcl:E_DRV
+          epcl:E_RCL epcl:E_HEU epcl:E_AUT epcl:E_NIL ) ] .
+
+epcl:VerdictType a owl:Class ;
+    rdfs:label "Verdict type (§5.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( epcl:V_SOL epcl:V_RUV epcl:V_IMP epcl:V_ENC epcl:V_OPN epcl:V_UNA ) ] .
+
+epcl:ClauseType a owl:Class ;
+    rdfs:label "Clause type (§6.1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( epcl:CL_UNV epcl:CL_EXT epcl:CL_POST epcl:CL_INV epcl:CL_PRE ) ] .
+
+epcl:ClauseStatus a owl:Class ;
+    rdfs:label "Clause status (§6.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( epcl:CS_SAT epcl:CS_VIO epcl:CS_UCK epcl:CS_UPV ) ] .
+
+epcl:Method a owl:Class ;
+    rdfs:label "Verification method (RULE S-1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( epcl:BY_PROOF epcl:BY_COMPUTATION epcl:BY_ENUMERATION ) ] .
+
+epcl:ProvenanceType a owl:Class ;
+    rdfs:label "Provenance type (§7.1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( epcl:PT_THEOREM epcl:PT_CONSTRUCTION epcl:PT_ALGORITHM
+          epcl:PT_CONJECTURE epcl:PT_SURVEY ) ] .
+
+# Value-set classes are pairwise disjoint so cross-vocabulary
+# individuals are provably distinct without relying on UNA.
+[] a owl:AllDisjointClasses ; owl:members
+    ( epcl:EpistemicStatus epcl:EvidenceType epcl:VerdictType
+      epcl:ClauseType epcl:ClauseStatus epcl:Method epcl:ProvenanceType ) .
+
+#################################################################
+# 1a. Epistemic status individuals
+#################################################################
+
+epcl:VRF a owl:NamedIndividual, epcl:EpistemicStatus ;
+    rdfs:label "VERIFIED" ; skos:notation "VRF" ;
+    skos:definition "Checked and confirmed by proof or computation." .
+epcl:RCL a owl:NamedIndividual, epcl:EpistemicStatus ;
+    rdfs:label "RECALLED" ; skos:notation "RCL" ;
+    skos:definition "Retrieved from memory/training data, not independently checked." .
+epcl:ASR a owl:NamedIndividual, epcl:EpistemicStatus ;
+    rdfs:label "ASSERTED" ; skos:notation "ASR" .
+epcl:DRV a owl:NamedIndividual, epcl:EpistemicStatus ;
+    rdfs:label "DERIVED" ; skos:notation "DRV" .
+epcl:CNJ a owl:NamedIndividual, epcl:EpistemicStatus ;
+    rdfs:label "CONJECTURED" ; skos:notation "CNJ" .
+epcl:UNK a owl:NamedIndividual, epcl:EpistemicStatus ;
+    rdfs:label "UNKNOWN" ; skos:notation "UNK" .
+epcl:OPN a owl:NamedIndividual, epcl:EpistemicStatus ;
+    rdfs:label "OPEN" ; skos:notation "OPN" .
+epcl:RFT a owl:NamedIndividual, epcl:EpistemicStatus ;
+    rdfs:label "REFUTED" ; skos:notation "RFT" .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( epcl:VRF epcl:RCL epcl:ASR epcl:DRV epcl:CNJ epcl:UNK epcl:OPN epcl:RFT ) .
+
+#################################################################
+# 1b. Evidence type individuals  (strengthRank: 5=Strongest .. 0=None)
+#################################################################
+
+epcl:E_PRF a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "BY_PROOF" ; skos:notation "E:PRF" ; epcl:strengthRank 5 .
+epcl:E_CMP a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "BY_COMPUTATION" ; skos:notation "E:CMP" ; epcl:strengthRank 4 .
+epcl:E_ENM a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "BY_ENUMERATION" ; skos:notation "E:ENM" ; epcl:strengthRank 4 .
+epcl:E_REF a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "BY_REFERENCE" ; skos:notation "E:REF" ; epcl:strengthRank 3 .
+epcl:E_DRV a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "BY_DERIVATION" ; skos:notation "E:DRV" ; epcl:strengthRank 2 .
+epcl:E_RCL a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "BY_RECALL" ; skos:notation "E:RCL" ; epcl:strengthRank 1 .
+epcl:E_HEU a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "BY_HEURISTIC" ; skos:notation "E:HEU" ; epcl:strengthRank 1 .
+epcl:E_AUT a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "BY_AUTHORITY" ; skos:notation "E:AUT" ; epcl:strengthRank 1 .
+epcl:E_NIL a owl:NamedIndividual, epcl:EvidenceType ;
+    rdfs:label "NO_EVIDENCE" ; skos:notation "E:NIL" ; epcl:strengthRank 0 .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( epcl:E_PRF epcl:E_CMP epcl:E_ENM epcl:E_REF epcl:E_DRV
+      epcl:E_RCL epcl:E_HEU epcl:E_AUT epcl:E_NIL ) .
+
+# RULE E-1: evidence strength >= Medium is sufficient to support VRF.
+# The numeric threshold is turned into an enumerated subclass so a DL
+# reasoner can use it (OWL has no arithmetic comparison).
+epcl:VerificationGradeEvidence a owl:Class ;
+    rdfs:label "Evidence of strength Medium or higher (E:PRF,E:CMP,E:ENM,E:REF,E:DRV)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( epcl:E_PRF epcl:E_CMP epcl:E_ENM epcl:E_REF epcl:E_DRV ) ] ;
+    rdfs:subClassOf epcl:EvidenceType .
+
+#################################################################
+# 1c. Verdict, clause, method, provenance-type individuals
+#################################################################
+
+epcl:V_SOL a owl:NamedIndividual, epcl:VerdictType ; rdfs:label "SOLVED" ; skos:notation "V:SOL" .
+epcl:V_RUV a owl:NamedIndividual, epcl:VerdictType ; rdfs:label "RECALLED_UNVERIFIED" ; skos:notation "V:RUV" .
+epcl:V_IMP a owl:NamedIndividual, epcl:VerdictType ; rdfs:label "IMPOSSIBLE" ; skos:notation "V:IMP" .
+epcl:V_ENC a owl:NamedIndividual, epcl:VerdictType ; rdfs:label "EXISTS_NO_CONSTRUCTION" ; skos:notation "V:ENC" .
+epcl:V_OPN a owl:NamedIndividual, epcl:VerdictType ; rdfs:label "OPEN" ; skos:notation "V:OPN" .
+epcl:V_UNA a owl:NamedIndividual, epcl:VerdictType ; rdfs:label "UNABLE" ; skos:notation "V:UNA" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( epcl:V_SOL epcl:V_RUV epcl:V_IMP epcl:V_ENC epcl:V_OPN epcl:V_UNA ) .
+
+# Clause types carry the §6.1 priority rank (1 highest .. 5 lowest)
+epcl:CL_UNV a owl:NamedIndividual, epcl:ClauseType ; rdfs:label "UNIVERSAL" ; skos:notation "CL:UNV" ; epcl:priorityRank 1 .
+epcl:CL_EXT a owl:NamedIndividual, epcl:ClauseType ; rdfs:label "EXISTENTIAL" ; skos:notation "CL:EXT" ; epcl:priorityRank 2 .
+epcl:CL_POST a owl:NamedIndividual, epcl:ClauseType ; rdfs:label "POSTCONDITION" ; skos:notation "CL:POST" ; epcl:priorityRank 3 .
+epcl:CL_INV a owl:NamedIndividual, epcl:ClauseType ; rdfs:label "INVARIANT" ; skos:notation "CL:INV" ; epcl:priorityRank 4 .
+epcl:CL_PRE a owl:NamedIndividual, epcl:ClauseType ; rdfs:label "PRECONDITION" ; skos:notation "CL:PRE" ; epcl:priorityRank 5 .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( epcl:CL_UNV epcl:CL_EXT epcl:CL_POST epcl:CL_INV epcl:CL_PRE ) .
+
+epcl:CS_SAT a owl:NamedIndividual, epcl:ClauseStatus ; rdfs:label "SATISFIED" ; skos:notation "CS:SAT" .
+epcl:CS_VIO a owl:NamedIndividual, epcl:ClauseStatus ; rdfs:label "VIOLATED" ; skos:notation "CS:VIO" .
+epcl:CS_UCK a owl:NamedIndividual, epcl:ClauseStatus ; rdfs:label "UNCHECKED" ; skos:notation "CS:UCK" .
+epcl:CS_UPV a owl:NamedIndividual, epcl:ClauseStatus ; rdfs:label "UNPROVABLE" ; skos:notation "CS:UPV" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( epcl:CS_SAT epcl:CS_VIO epcl:CS_UCK epcl:CS_UPV ) .
+
+epcl:BY_PROOF a owl:NamedIndividual, epcl:Method ; rdfs:label "BY_PROOF" .
+epcl:BY_COMPUTATION a owl:NamedIndividual, epcl:Method ; rdfs:label "BY_COMPUTATION" .
+epcl:BY_ENUMERATION a owl:NamedIndividual, epcl:Method ; rdfs:label "BY_ENUMERATION" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( epcl:BY_PROOF epcl:BY_COMPUTATION epcl:BY_ENUMERATION ) .
+
+epcl:PT_THEOREM a owl:NamedIndividual, epcl:ProvenanceType ; rdfs:label "THEOREM" .
+epcl:PT_CONSTRUCTION a owl:NamedIndividual, epcl:ProvenanceType ; rdfs:label "CONSTRUCTION" .
+epcl:PT_ALGORITHM a owl:NamedIndividual, epcl:ProvenanceType ; rdfs:label "ALGORITHM" .
+epcl:PT_CONJECTURE a owl:NamedIndividual, epcl:ProvenanceType ; rdfs:label "CONJECTURE" .
+epcl:PT_SURVEY a owl:NamedIndividual, epcl:ProvenanceType ; rdfs:label "SURVEY" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( epcl:PT_THEOREM epcl:PT_CONSTRUCTION epcl:PT_ALGORITHM epcl:PT_CONJECTURE epcl:PT_SURVEY ) .
+
+#################################################################
+# 2. DOMAIN OBJECT CLASSES (the runtime artifacts)
+#################################################################
+
+epcl:Analysis a owl:Class ; rdfs:label "An EPCL analysis (the PHASE 0-4 unit, §8.1)" .
+epcl:Claim a owl:Class ; rdfs:label "A claim bearing an epistemic status (§3)" .
+epcl:DecompositionStep a owl:Class ; rdfs:subClassOf epcl:Claim ;
+    rdfs:label "A numbered step (PHASE 2); treated as a status-bearing claim." .
+epcl:Clause a owl:Class ; rdfs:label "A single checkable condition (§6)" .
+epcl:Verdict a owl:Class ; rdfs:label "The final determination (§5, PHASE 4)" .
+epcl:EvidenceItem a owl:Class ; rdfs:label "A piece of evidence with a type and description (§4)" .
+epcl:Provenance a owl:Class ; rdfs:label "A provenance block (§7.1)" .
+
+[] a owl:AllDisjointClasses ; owl:members
+    ( epcl:Analysis epcl:Claim epcl:Clause epcl:Verdict epcl:EvidenceItem epcl:Provenance ) .
+
+#################################################################
+# 3. OBJECT PROPERTIES
+#################################################################
+
+epcl:hasEpistemicStatus a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Claim ; rdfs:range epcl:EpistemicStatus .
+epcl:hasEvidence a owl:ObjectProperty ;
+    rdfs:domain epcl:Claim ; rdfs:range epcl:EvidenceItem .
+epcl:hasMethod a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Claim ; rdfs:range epcl:Method .
+epcl:hasEvidenceType a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:EvidenceItem ; rdfs:range epcl:EvidenceType .
+
+epcl:hasClauseType a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Clause ; rdfs:range epcl:ClauseType .
+epcl:hasClauseStatus a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Clause ; rdfs:range epcl:ClauseStatus .
+epcl:clauseHasEvidence a owl:ObjectProperty ;
+    rdfs:domain epcl:Clause ; rdfs:range epcl:EvidenceItem .
+
+epcl:hasVerdictType a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Verdict ; rdfs:range epcl:VerdictType .
+epcl:hasProvenance a owl:ObjectProperty ;
+    rdfs:domain epcl:Verdict ; rdfs:range epcl:Provenance .
+
+epcl:hasProvenanceType a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Provenance ; rdfs:range epcl:ProvenanceType .
+
+# Composition of an analysis
+epcl:hasClause a owl:ObjectProperty ;
+    rdfs:domain epcl:Analysis ; rdfs:range epcl:Clause .
+epcl:hasDecompositionStep a owl:ObjectProperty ;
+    rdfs:domain epcl:Analysis ; rdfs:range epcl:DecompositionStep .
+epcl:hasVerdict a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Analysis ; rdfs:range epcl:Verdict .
+
+# Status transition graph (§3.3). This is a DECLARATIVE relation over
+# status individuals; it does not enforce a claim's history (see docs).
+epcl:validTransitionTo a owl:ObjectProperty ;
+    rdfs:domain epcl:EpistemicStatus ; rdfs:range epcl:EpistemicStatus ;
+    rdfs:comment "Asserts the transitions §3.3 deems valid." .
+
+#################################################################
+# 4. DATA PROPERTIES
+#################################################################
+
+epcl:strengthRank a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:EvidenceType ; rdfs:range xsd:integer .
+epcl:priorityRank a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:ClauseType ; rdfs:range xsd:integer .
+
+# Confidence is bounded to [0,1] by a custom datatype. The VALUE is NOT
+# computed here -- AX-5 derivation needs SWRL/SHACL/code (see docs).
+epcl:UnitInterval a rdfs:Datatype ;
+    owl:equivalentClass [ a rdfs:Datatype ;
+        owl:onDatatype xsd:decimal ;
+        owl:withRestrictions ( [ xsd:minInclusive "0.0"^^xsd:decimal ]
+                               [ xsd:maxInclusive "1.0"^^xsd:decimal ] ) ] .
+epcl:derivedConfidence a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Verdict ; rdfs:range epcl:UnitInterval .
+epcl:changeCondition a owl:DatatypeProperty ;
+    rdfs:domain epcl:Verdict ; rdfs:range xsd:string .
+
+# Provenance block fields (§7.1)
+epcl:provName a owl:DatatypeProperty ; rdfs:domain epcl:Provenance ; rdfs:range xsd:string .
+epcl:provAuthors a owl:DatatypeProperty ; rdfs:domain epcl:Provenance ; rdfs:range xsd:string .
+epcl:provYear a owl:DatatypeProperty ; rdfs:domain epcl:Provenance ; rdfs:range xsd:integer .
+epcl:provSource a owl:DatatypeProperty ; rdfs:domain epcl:Provenance ; rdfs:range xsd:string .
+epcl:provStatement a owl:DatatypeProperty ; rdfs:domain epcl:Provenance ; rdfs:range xsd:string .
+epcl:provParameterRange a owl:DatatypeProperty ; rdfs:domain epcl:Provenance ; rdfs:range xsd:string .
+epcl:provAppliesBecause a owl:DatatypeProperty ; rdfs:domain epcl:Provenance ; rdfs:range xsd:string .
+epcl:provVerified a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:Provenance ; rdfs:range xsd:boolean .
+epcl:evidenceDescription a owl:DatatypeProperty ;
+    rdfs:domain epcl:EvidenceItem ; rdfs:range xsd:string .
+
+#################################################################
+# 5. STRUCTURAL AXIOMS THAT OWL *CAN* ENFORCE
+#################################################################
+
+# Every claim has exactly one epistemic status (functional + existential).
+epcl:Claim rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty epcl:hasEpistemicStatus ;
+      owl:someValuesFrom epcl:EpistemicStatus ] .
+
+# Every clause has exactly one type and exactly one status.
+epcl:Clause rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty epcl:hasClauseType ;
+      owl:someValuesFrom epcl:ClauseType ] ,
+    [ a owl:Restriction ; owl:onProperty epcl:hasClauseStatus ;
+      owl:someValuesFrom epcl:ClauseStatus ] .
+
+# Every verdict has exactly one verdict type and at least one change condition (PHASE 4).
+epcl:Verdict rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty epcl:hasVerdictType ;
+      owl:someValuesFrom epcl:VerdictType ] ,
+    [ a owl:Restriction ; owl:onProperty epcl:changeCondition ;
+      owl:minCardinality 1 ] .
+
+# RULE S-1 + RULE E-1: a VERIFIED claim must have a method AND
+# evidence of verification grade (>= Medium).
+[ a owl:Class ;
+  owl:intersectionOf ( epcl:Claim
+      [ a owl:Restriction ; owl:onProperty epcl:hasEpistemicStatus ; owl:hasValue epcl:VRF ] ) ]
+  rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty epcl:hasMethod ; owl:someValuesFrom epcl:Method ] ,
+    [ a owl:Restriction ; owl:onProperty epcl:hasEvidence ;
+      owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( epcl:EvidenceItem
+          [ a owl:Restriction ; owl:onProperty epcl:hasEvidenceType ;
+            owl:someValuesFrom epcl:VerificationGradeEvidence ] ) ] ] .
+
+# §5.1 verdict-critical clause as a DEFINED class. A DL reasoner will
+# classify any clause whose type is POST, EXT, or UNV under this class.
+epcl:VerdictCriticalClause a owl:Class ;
+    rdfs:label "Verdict-critical clause (§5.1): type in {CL:POST, CL:EXT, CL:UNV}" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf
+        ( epcl:Clause
+          [ a owl:Restriction ; owl:onProperty epcl:hasClauseType ;
+            owl:someValuesFrom [ a owl:Class ; owl:oneOf ( epcl:CL_POST epcl:CL_EXT epcl:CL_UNV ) ] ] ) ] .
+
+# A satisfied clause (helper defined class).
+epcl:SatisfiedClause a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf
+        ( epcl:Clause
+          [ a owl:Restriction ; owl:onProperty epcl:hasClauseStatus ; owl:hasValue epcl:CS_SAT ] ) ] .
+
+# AX-4 / RULE V-1 (partial, contradiction-detecting form):
+# In an analysis whose verdict is SOLVED, every verdict-critical clause
+# of that analysis must be satisfied. OWL enforces this for explicitly
+# stated clauses (catches CS:VIO/CS:UCK contradictions); it cannot force
+# completeness of the hasClause set (open-world) -- see docs, needs SHACL.
+[ a owl:Class ;
+  owl:intersectionOf ( epcl:Analysis
+      [ a owl:Restriction ; owl:onProperty epcl:hasVerdict ;
+        owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( epcl:Verdict
+            [ a owl:Restriction ; owl:onProperty epcl:hasVerdictType ; owl:hasValue epcl:V_SOL ] ) ] ] ) ]
+  rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty epcl:hasClause ;
+      owl:allValuesFrom [ a owl:Class ; owl:unionOf
+          ( [ a owl:Class ; owl:complementOf epcl:VerdictCriticalClause ]
+            epcl:SatisfiedClause ) ] ] .
+
+# AX-3 / RULE V-3: an IMPOSSIBLE verdict requires a complete THEOREM
+# provenance block. Modeled as a required existential to a defined
+# ImpossibilityProvenance class with the mandatory fields present.
+epcl:ImpossibilityProvenance a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf
+        ( epcl:Provenance
+          [ a owl:Restriction ; owl:onProperty epcl:hasProvenanceType ; owl:hasValue epcl:PT_THEOREM ]
+          [ a owl:Restriction ; owl:onProperty epcl:provName ; owl:minCardinality 1 ]
+          [ a owl:Restriction ; owl:onProperty epcl:provAuthors ; owl:minCardinality 1 ]
+          [ a owl:Restriction ; owl:onProperty epcl:provYear ; owl:minCardinality 1 ]
+          [ a owl:Restriction ; owl:onProperty epcl:provStatement ; owl:minCardinality 1 ] ) ] .
+
+[ a owl:Class ;
+  owl:intersectionOf ( epcl:Verdict
+      [ a owl:Restriction ; owl:onProperty epcl:hasVerdictType ; owl:hasValue epcl:V_IMP ] ) ]
+  rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty epcl:hasProvenance ;
+      owl:someValuesFrom epcl:ImpossibilityProvenance ] .
+
+# RULE P-2 / V:ENC: an EXISTS_NO_CONSTRUCTION verdict requires a
+# THEOREM or CONSTRUCTION provenance. (Parameter-range subsumption,
+# AX-7/VU-2, is NOT enforced here -- needs SWRL/SHACL/code.)
+[ a owl:Class ;
+  owl:intersectionOf ( epcl:Verdict
+      [ a owl:Restriction ; owl:onProperty epcl:hasVerdictType ; owl:hasValue epcl:V_ENC ] ) ]
+  rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty epcl:hasProvenance ;
+      owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( epcl:Provenance
+          [ a owl:Restriction ; owl:onProperty epcl:hasProvenanceType ;
+            owl:someValuesFrom [ a owl:Class ; owl:oneOf ( epcl:PT_THEOREM epcl:PT_CONSTRUCTION ) ] ] ) ] ] .
+
+#################################################################
+# 6. STATUS TRANSITION GRAPH (§3.3 valid transitions)
+#################################################################
+
+epcl:UNK epcl:validTransitionTo epcl:RCL, epcl:OPN, epcl:CNJ .
+epcl:RCL epcl:validTransitionTo epcl:VRF, epcl:RFT .
+epcl:CNJ epcl:validTransitionTo epcl:VRF, epcl:RFT .
+epcl:ASR epcl:validTransitionTo epcl:VRF, epcl:RFT .
+epcl:OPN epcl:validTransitionTo epcl:VRF .

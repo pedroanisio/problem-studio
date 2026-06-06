@@ -1,0 +1,503 @@
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# Ontology header
+# IRI https://w3id.org/breakthrough-cognition# is a PROPOSED placeholder.
+# This is a classification ontology: a TBox of operators/layers and an
+# ABox of historical breakthrough events. Per the source spec's own
+# disclaimer, the operator taxonomy is a CANDIDATE model and the
+# classifications of historical cases are interpretive judgments, open to
+# dispute. Citations are TRANSCRIBED VERBATIM from the source document and
+# are NOT independently verified here.
+#################################################################
+
+<https://w3id.org/breakthrough-cognition> a owl:Ontology ;
+    owl:versionInfo "1.2-owl-draft" ;
+    dct:title "OWL 2 DL mapping of the Breakthrough Cognition Patterns Specification" ;
+    dct:source "Breakthrough Cognition Patterns Specification, v1.2 (supplied document)" ;
+    rdfs:comment """OWL captures most of this spec well, because it is a classification
+model rather than a procedural language. OWL DL handles: the operator taxonomy,
+the S = (O,A,R,C,I,M) layers, operator-to-layer targeting, the breakthrough-event
+ABox with primary/secondary operators and provenance, primary<>secondary
+exclusivity, and the structural part (condition 1) of the minimal breakthrough
+condition (§7). What OWL does NOT supply: conditions 2-4 of §7 (complexity
+reduction, downstream reorganization, non-incrementality) are INTERPRETIVE
+judgments that an annotator must assert -- the ontology uses them but cannot
+derive them; the diagnostic-test answers (§each operator) are human assessments;
+and operator INDEPENDENCE/irreducibility (§6) is an open empirical question, NOT
+asserted here as a logical axiom.""" .
+
+#################################################################
+# 1. STRUCTURAL LAYERS of S = (O, A, R, C, I, M)   (§1.1)
+#    Closed value set of the six tuple components.
+#################################################################
+
+bc:StructuralLayer a owl:Class ; rdfs:label "A structural layer of the problem system S (§1.1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( bc:Ontology_O bc:Axioms_A bc:Representation_R bc:Constraints_C bc:Invariants_I bc:MetaLayer_M ) ] .
+
+bc:Ontology_O a owl:NamedIndividual, bc:StructuralLayer ; rdfs:label "Ontology (O)" ;
+    skos:definition "What objects/entities exist in the domain." .
+bc:Axioms_A a owl:NamedIndividual, bc:StructuralLayer ; rdfs:label "Axioms (A)" ;
+    skos:definition "Foundational assumptions." .
+bc:Representation_R a owl:NamedIndividual, bc:StructuralLayer ; rdfs:label "Representation (R)" ;
+    skos:definition "Symbolic language or encoding." .
+bc:Constraints_C a owl:NamedIndividual, bc:StructuralLayer ; rdfs:label "Constraints (C)" ;
+    skos:definition "Feasible region; boundary conditions." .
+bc:Invariants_I a owl:NamedIndividual, bc:StructuralLayer ; rdfs:label "Invariants (I)" ;
+    skos:definition "Conserved or monotone quantities." .
+bc:MetaLayer_M a owl:NamedIndividual, bc:StructuralLayer ; rdfs:label "Meta-layer (M)" ;
+    skos:definition "Provability, decidability, logical container." .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( bc:Ontology_O bc:Axioms_A bc:Representation_R bc:Constraints_C bc:Invariants_I bc:MetaLayer_M ) .
+
+# Embedding space is the site SBO-3 targets. NOTE: it is NOT one of the six
+# S-tuple layers; the spec says it "interacts with R and O". This is the one
+# place where the "7 operators over 6 layers" mapping is not a clean bijection.
+bc:EmbeddingSpace a owl:Class, owl:NamedIndividual ;
+    rdfs:label "Embedding space (interacts with R and O) -- site of SBO-3" ;
+    bc:interactsWith bc:Representation_R, bc:Ontology_O .
+
+# The search process is the site generative operators act on (not part of S).
+bc:SearchProcess a owl:NamedIndividual ; rdfs:label "Search process over possible structural moves (§3)" .
+
+# A transformation site is any structural layer OR the embedding space.
+bc:TransformationSite a owl:Class ; rdfs:label "Any site an SBO can target" ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf
+        ( bc:StructuralLayer [ a owl:Class ; owl:oneOf ( bc:EmbeddingSpace ) ] ) ] .
+
+#################################################################
+# 2. OPERATORS (§2, §3, §4)   -- 7 structural + 2 generative
+#################################################################
+
+bc:Operator a owl:Class ; rdfs:label "A cognitive transformation operator (§4)" .
+bc:StructuralOperator a owl:Class ; rdfs:subClassOf bc:Operator ;
+    rdfs:label "Directly transforms the problem system S (§2)" .
+bc:GenerativeOperator a owl:Class ; rdfs:subClassOf bc:Operator ;
+    rdfs:label "Operates on the search process, not on S directly (§3)" .
+bc:StructuralOperator owl:disjointWith bc:GenerativeOperator .
+
+bc:Operator owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( bc:SBO_1 bc:SBO_2 bc:SBO_3 bc:SBO_4 bc:SBO_5 bc:SBO_6 bc:SBO_7 bc:GBO_1 bc:GBO_2 ) ] .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( bc:SBO_1 bc:SBO_2 bc:SBO_3 bc:SBO_4 bc:SBO_5 bc:SBO_6 bc:SBO_7 bc:GBO_1 bc:GBO_2 ) .
+
+# --- Structural operators ---
+bc:SBO_1 a owl:NamedIndividual, bc:StructuralOperator ; rdfs:label "Frame Inversion" ; skos:notation "SBO-1" ;
+    bc:targetsPrimarySite bc:Axioms_A ;
+    bc:mechanism "Replace a foundational assumption A with an alternative A' (negation, weakening, restriction, or re-axiomatization)." ;
+    bc:formalSignature "A -> A'; the original problem may become ill-posed or change meaning under A'." ;
+    bc:diagnosticTest "Was a default assumption explicitly rejected or replaced?" ,
+                      "Does the old question become ill-posed or change meaning under the new assumption?" ,
+                      "Is the new assumption not derivable from the old axiom set?" .
+
+bc:SBO_2 a owl:NamedIndividual, bc:StructuralOperator ; rdfs:label "Ontology Expansion" ; skos:notation "SBO-2" ;
+    bc:targetsPrimarySite bc:Ontology_O ;
+    bc:mechanism "Replace object class O with enriched O' such that O is a subset of O'." ;
+    bc:formalSignature "O -> O', O subset O'; old problems become special cases of richer structure." ;
+    bc:diagnosticTest "Were new first-class mathematical or conceptual objects introduced?" ,
+                      "Do previously central objects become special cases of the new ontology?" ,
+                      "Is the new ontology not merely a notational variant of the old one?" .
+
+bc:SBO_3 a owl:NamedIndividual, bc:StructuralOperator ; rdfs:label "Dimensional Lift" ; skos:notation "SBO-3" ;
+    bc:targetsPrimarySite bc:EmbeddingSpace ;
+    bc:mechanism "Introduce a map phi: X -> Y (often higher-dimensional or functional) so the problem becomes linear, convex, or separable in Y." ;
+    bc:formalSignature "P(X) -> P'(Y), dim(Y) > dim(X) or Y has richer algebraic structure." ;
+    bc:discriminatingCriterion "vs SBO-2: in SBO-3 the SAME objects are embedded in a richer ambient space (original recoverable by projection/restriction); in SBO-2 the OBJECT CLASS itself is generalized." ;
+    bc:diagnosticTest "Is there an explicit embedding or lifting map phi: X -> Y?" ,
+                      "Does the target space Y have strictly higher dimension or richer algebraic structure?" ,
+                      "Does the lifted problem have properties (linearity, convexity, separability) absent in X?" .
+
+bc:SBO_4 a owl:NamedIndividual, bc:StructuralOperator ; rdfs:label "Representation Shift" ; skos:notation "SBO-4" ;
+    bc:targetsPrimarySite bc:Representation_R ;
+    bc:mechanism "Change symbolic language or encoding without necessarily altering the ontology: R1(O) -> R2(O)." ;
+    bc:formalSignature "R1(O) -> R2(O); new operations natural; tractability/compositionality change. Often preserves computational power (Turing sense)." ;
+    bc:diagnosticTest "Is the same ontology O being re-encoded in a different formal language?" ,
+                      "Do new operations or simplifications become natural in R2 that were unnatural in R1?" ,
+                      "Is the shift not merely syntactic sugar but enabling structurally new reasoning patterns?" .
+
+bc:SBO_5 a owl:NamedIndividual, bc:StructuralOperator ; rdfs:label "Invariant Discovery" ; skos:notation "SBO-5" ;
+    bc:targetsPrimarySite bc:Invariants_I ;
+    bc:mechanism "Identify a conserved or monotone quantity that controls the system's global behavior." ;
+    bc:formalSignature "Find I constant under group action G (conservation) or monotone along a flow (monotonicity)." ;
+    bc:diagnosticTest "Was a new conserved or monotone quantity identified?" ,
+                      "Does this quantity control or constrain the system's global behavior?" ,
+                      "Was the quantity not previously recognized as structurally significant?" .
+
+bc:SBO_6 a owl:NamedIndividual, bc:StructuralOperator ; rdfs:label "Constraint Relaxation" ; skos:notation "SBO-6" ;
+    bc:targetsPrimarySite bc:Constraints_C ;
+    bc:mechanism "Generalize a constrained problem to a broader domain; the original becomes a limit, special case, or rounding of the relaxed problem." ;
+    bc:formalSignature "C -> C', C subset C'; rigidity removed, continuity or convexity introduced." ;
+    bc:diagnosticTest "Were constraints explicitly weakened or removed?" ,
+                      "Is the original problem recoverable as a special case or limit of the relaxed version?" ,
+                      "Does the relaxed problem have structural properties (continuity, convexity) absent from the original?" .
+
+bc:SBO_7 a owl:NamedIndividual, bc:StructuralOperator ; rdfs:label "Meta-Level Escape" ; skos:notation "SBO-7" ;
+    bc:targetsPrimarySite bc:MetaLayer_M ;
+    bc:mechanism "Move from object-level reasoning within S to reasoning about S in a meta-system M(S); prove undecidability, independence, or impossibility." ;
+    bc:formalSignature "S -> M(S); resolution via impossibility, independence, or undecidability proof." ;
+    bc:diagnosticTest "Is the resolution an impossibility, independence, or undecidability result?" ,
+                      "Is the result proved in a meta-system that reasons about S, rather than within S itself?" ,
+                      "Does the result fundamentally limit what can be proved or computed within S?" .
+
+# --- Generative operators (act on the search process, not S) ---
+bc:GBO_1 a owl:NamedIndividual, bc:GenerativeOperator ; rdfs:label "Structural Analogy Transfer" ; skos:notation "GBO-1" ;
+    bc:actsOn bc:SearchProcess ;
+    bc:mechanism "Map relational structure from a source domain to a target domain (structure-preserving, not surface similarity)." ;
+    bc:formalSignature "phi: R_S -> R_T preserving relational structure (Gentner's structure-mapping theory)." ;
+    bc:diagnosticTest "Is there an explicit mapping of relational structure (not just object similarity) across domains?" ,
+                      "Did the mapping import reasoning patterns or proof strategies from the source domain?" ,
+                      "Would the advance have been unlikely without the cross-domain transfer?" .
+
+bc:GBO_2 a owl:NamedIndividual, bc:GenerativeOperator ; rdfs:label "Aesthetic Compression Detection" ; skos:notation "GBO-2" ;
+    bc:actsOn bc:SearchProcess ;
+    bc:mechanism "Select structures or conjectures by perceived symmetry, simplicity, or inevitability; guides search before formal proof." ;
+    bc:formalSignature "Search guided by compression: prefer low description length relative to explanatory scope." ;
+    bc:formalizationStatus "Least formally grounded of the nine. Kolmogorov complexity and MDL formalize compression as inductive bias, not the phenomenology of aesthetic judgment." ;
+    bc:diagnosticTest "Did the discoverer select a structure on perceived elegance/symmetry/inevitability prior to formal proof?" ,
+                      "Is the resulting structure compressible -- does it unify many phenomena under few principles?" ,
+                      "Was the aesthetic signal a guide to search direction, not merely post-hoc evaluation?" .
+
+# Event-model phase in which each operator type typically fires (§5).
+bc:StructuralOperator rdfs:subClassOf [ a owl:Restriction ; owl:onProperty bc:typicallyFiresIn ; owl:hasValue bc:Phase3_SBOApplication ] .
+bc:GenerativeOperator rdfs:subClassOf [ a owl:Restriction ; owl:onProperty bc:typicallyFiresIn ; owl:hasValue bc:Phase2_GBOActivation ] .
+
+#################################################################
+# 3. BREAKTHROUGH EVENT MODEL PHASES (§5)
+#################################################################
+
+bc:BreakthroughPhase a owl:Class ; rdfs:label "A phase of the breakthrough event model (§5)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( bc:Phase1_AmbiguityTolerance bc:Phase2_GBOActivation bc:Phase3_SBOApplication
+          bc:Phase4_GlobalCoherence bc:Phase5_Formalization ) ] .
+bc:Phase1_AmbiguityTolerance a owl:NamedIndividual, bc:BreakthroughPhase ; bc:phaseOrder 1 ;
+    rdfs:label "Ambiguity tolerance" ; bc:observableArtifact "Extended timelines, failed approaches in notebooks/correspondence." .
+bc:Phase2_GBOActivation a owl:NamedIndividual, bc:BreakthroughPhase ; bc:phaseOrder 2 ;
+    rdfs:label "GBO activation" ; bc:observableArtifact "Cross-domain references, aesthetic language in letters/drafts." .
+bc:Phase3_SBOApplication a owl:NamedIndividual, bc:BreakthroughPhase ; bc:phaseOrder 3 ;
+    rdfs:label "SBO application" ; bc:observableArtifact "Definitional shift in O/A/R/C/I/M documentable in the published work." .
+bc:Phase4_GlobalCoherence a owl:NamedIndividual, bc:BreakthroughPhase ; bc:phaseOrder 4 ;
+    rdfs:label "Global coherence" ; bc:observableArtifact "Unification visible in the paper's theorem structure." .
+bc:Phase5_Formalization a owl:NamedIndividual, bc:BreakthroughPhase ; bc:phaseOrder 5 ;
+    rdfs:label "Formalization" ; bc:observableArtifact "Publication." .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( bc:Phase1_AmbiguityTolerance bc:Phase2_GBOActivation bc:Phase3_SBOApplication
+      bc:Phase4_GlobalCoherence bc:Phase5_Formalization ) .
+
+#################################################################
+# 4. PROPERTIES
+#################################################################
+
+# Operator -> site
+bc:targetsPrimarySite a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain bc:StructuralOperator ; rdfs:range bc:TransformationSite .
+bc:actsOn a owl:ObjectProperty ; rdfs:domain bc:GenerativeOperator .
+bc:interactsWith a owl:ObjectProperty .
+bc:typicallyFiresIn a owl:ObjectProperty ; rdfs:domain bc:Operator ; rdfs:range bc:BreakthroughPhase .
+
+# Event -> operators. hasPrimaryOperator and hasSecondaryOperator are
+# sub-properties of hasOperator so a property chain can reach either.
+bc:hasOperator a owl:ObjectProperty ; rdfs:domain bc:BreakthroughEvent ; rdfs:range bc:Operator .
+bc:hasPrimaryOperator a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf bc:hasOperator ; rdfs:domain bc:BreakthroughEvent ; rdfs:range bc:Operator ;
+    rdfs:comment "§1.2: the single most essential transforming move." .
+bc:hasSecondaryOperator a owl:ObjectProperty ;
+    rdfs:subPropertyOf bc:hasOperator ; rdfs:domain bc:BreakthroughEvent ; rdfs:range bc:Operator ;
+    rdfs:comment "§1.2: layers additionally transformed as consequence or precondition." .
+# §1.2: an operator cannot be both primary and secondary for the same event.
+bc:hasPrimaryOperator owl:propertyDisjointWith bc:hasSecondaryOperator .
+
+bc:hasGenerativeSource a owl:ObjectProperty ;
+    rdfs:domain bc:BreakthroughEvent ; rdfs:range bc:GenerativeOperator ;
+    rdfs:comment "A generative operator that produced the move without itself transforming a layer (e.g., GBO-1 source of Wiles)." .
+bc:exhibitsGenerativeOperator a owl:ObjectProperty ;
+    rdfs:domain bc:BreakthroughEvent ; rdfs:range bc:GenerativeOperator ;
+    rdfs:comment "The case illustrates this generative operator (e.g., GBO-2 phenomenological anchors)." .
+
+# Derived: the structural site(s) an event modifies, via any operator it uses.
+bc:modifiesSite a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( bc:hasOperator bc:targetsPrimarySite ) ;
+    rdfs:domain bc:BreakthroughEvent ; rdfs:range bc:TransformationSite ;
+    rdfs:comment "Derived from the sites targeted by the event's operators." .
+
+# Provenance (transcribed from the source spec)
+bc:author a owl:DatatypeProperty ; rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:string .
+bc:year a owl:DatatypeProperty ; rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:integer .
+bc:workTitle a owl:DatatypeProperty ; rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:string .
+bc:citationText a owl:DatatypeProperty ; rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:string .
+bc:domain a owl:DatatypeProperty ; rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:string .
+bc:classificationNote a owl:DatatypeProperty ; rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:string .
+
+# Operator metadata
+bc:mechanism a owl:DatatypeProperty ; rdfs:domain bc:Operator ; rdfs:range xsd:string .
+bc:formalSignature a owl:DatatypeProperty ; rdfs:domain bc:Operator ; rdfs:range xsd:string .
+bc:diagnosticTest a owl:DatatypeProperty ; rdfs:domain bc:Operator ; rdfs:range xsd:string .
+bc:discriminatingCriterion a owl:DatatypeProperty ; rdfs:domain bc:Operator ; rdfs:range xsd:string .
+bc:formalizationStatus a owl:DatatypeProperty ; rdfs:domain bc:Operator ; rdfs:range xsd:string .
+bc:phaseOrder a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain bc:BreakthroughPhase ; rdfs:range xsd:integer .
+bc:observableArtifact a owl:DatatypeProperty ; rdfs:domain bc:BreakthroughPhase ; rdfs:range xsd:string .
+
+# Minimal breakthrough condition (§7): condition 1 is structural (derived);
+# conditions 2-4 are INTERPRETIVE judgments an annotator asserts.
+bc:reducesComplexity a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:boolean ;
+    rdfs:comment "§7 condition 2 (annotator judgment): reduces global complexity / reveals hidden simplicity." .
+bc:reorganizesDownstream a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:boolean ;
+    rdfs:comment "§7 condition 3 (annotator judgment): reorganizes the approach to a class of problems." .
+bc:incrementalOnly a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain bc:BreakthroughEvent ; rdfs:range xsd:boolean ;
+    rdfs:comment "§7 condition 4 (annotator judgment): true if reducible to incremental optimization within the existing framework." .
+
+#################################################################
+# 5. CLASSIFICATION CLASSES (reasoner-derivable)
+#################################################################
+
+bc:BreakthroughEvent a owl:Class ; rdfs:label "A documented advance under analysis" .
+bc:ClassifiedBreakthrough a owl:Class ; rdfs:subClassOf bc:BreakthroughEvent ;
+    rdfs:label "An event assigned a primary operator under the coding protocol (§9)" .
+
+# Classify events by their PRIMARY operator (direct, no chain needed).
+bc:FrameInversionEvent a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( bc:BreakthroughEvent
+        [ a owl:Restriction ; owl:onProperty bc:hasPrimaryOperator ; owl:hasValue bc:SBO_1 ] ) ] .
+bc:OntologyExpansionEvent a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( bc:BreakthroughEvent
+        [ a owl:Restriction ; owl:onProperty bc:hasPrimaryOperator ; owl:hasValue bc:SBO_2 ] ) ] .
+bc:MetaLevelEscapeEvent a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( bc:BreakthroughEvent
+        [ a owl:Restriction ; owl:onProperty bc:hasPrimaryOperator ; owl:hasValue bc:SBO_7 ] ) ] .
+
+# §7 condition 1, derived: the event transforms at least one structural site.
+bc:StructurallyTransformative a owl:Class ; rdfs:label "Meets §7 condition 1 (modifies >=1 layer)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( bc:BreakthroughEvent
+        [ a owl:Restriction ; owl:onProperty bc:modifiesSite ; owl:someValuesFrom bc:TransformationSite ] ) ] .
+
+# §7 full condition: condition 1 (derived) AND conditions 2-4 (annotator booleans).
+bc:ParadigmLevelBreakthrough a owl:Class ; rdfs:label "Meets all four §7 conditions" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( bc:StructurallyTransformative
+        [ a owl:Restriction ; owl:onProperty bc:reducesComplexity ; owl:hasValue "true"^^xsd:boolean ]
+        [ a owl:Restriction ; owl:onProperty bc:reorganizesDownstream ; owl:hasValue "true"^^xsd:boolean ]
+        [ a owl:Restriction ; owl:onProperty bc:incrementalOnly ; owl:hasValue "false"^^xsd:boolean ] ) ] .
+
+# An advance that is only incremental optimization (fails §7 condition 4).
+bc:IncrementalAdvance a owl:Class ; rdfs:label "Incremental optimization within the existing framework" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( bc:BreakthroughEvent
+        [ a owl:Restriction ; owl:onProperty bc:incrementalOnly ; owl:hasValue "true"^^xsd:boolean ] ) ] .
+bc:IncrementalAdvance owl:disjointWith bc:ParadigmLevelBreakthrough .
+
+#################################################################
+# 6. ABOX -- historical events (classifications per source spec)
+#    NOTE: the three §7 judgment booleans are the SPEC AUTHOR'S
+#    interpretive assessments, transcribed, not derived.
+#################################################################
+
+# ---- SBO-1 ----
+bc:Einstein1905 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Einstein 1905 -- special relativity" ; bc:domain "physics" ;
+    bc:hasPrimaryOperator bc:SBO_1 ; bc:hasSecondaryOperator bc:SBO_4 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "Redefines simultaneity, rejects absolute time; Minkowski spacetime (1907-08) as new representation." ;
+    bc:author "A. Einstein" ; bc:year 1905 ;
+    bc:citationText "A. Einstein, 'Zur Elektrodynamik bewegter Koerper,' Annalen der Physik 17 (1905), 891-921." .
+
+bc:Simon1955 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Simon 1955 -- bounded rationality" ; bc:domain "economics/cognitive science" ;
+    bc:hasPrimaryOperator bc:SBO_1 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "H. A. Simon, 'A Behavioral Model of Rational Choice,' Quarterly Journal of Economics 69.1 (1955), 99-118." .
+
+bc:TverskyKahneman1981 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Tversky & Kahneman 1981 -- framing effects" ; bc:domain "decision theory" ;
+    bc:hasPrimaryOperator bc:SBO_1 ; bc:hasSecondaryOperator bc:GBO_1 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "A. Tversky & D. Kahneman, 'The Framing of Decisions and the Psychology of Choice,' Science 211.4481 (1981), 453-458." .
+
+# ---- SBO-2 ----
+bc:Grothendieck1960 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Grothendieck 1960 -- schemes" ; bc:domain "algebraic geometry" ;
+    bc:hasPrimaryOperator bc:SBO_2 ; bc:exhibitsGenerativeOperator bc:GBO_2 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "Schemes generalize varieties; structural minimalism (GBO-2) as design principle." ;
+    bc:citationText "A. Grothendieck & J. Dieudonne, 'Elements de geometrie algebrique I,' Publ. Math. IHES 4 (1960), 5-228." .
+
+bc:EilenbergMacLane1945 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Eilenberg & Mac Lane 1945 -- category theory" ; bc:domain "mathematics" ;
+    bc:hasPrimaryOperator bc:SBO_2 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "S. Eilenberg & S. Mac Lane, 'General Theory of Natural Equivalences,' Trans. AMS 58 (1945), 231-294." .
+
+bc:Connes1994 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Connes 1994 -- noncommutative geometry" ; bc:domain "mathematics" ;
+    bc:hasPrimaryOperator bc:SBO_2 ; bc:hasSecondaryOperator bc:SBO_6 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "A. Connes, Noncommutative Geometry, Academic Press, 1994." .
+
+# ---- SBO-3 ----
+bc:KernelSVM_CortesVapnik1995 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Kernel methods / SVMs" ; bc:domain "machine learning" ;
+    bc:hasPrimaryOperator bc:SBO_3 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "C. Cortes & V. Vapnik, 'Support-Vector Networks,' Machine Learning 20.3 (1995), 273-297." .
+
+bc:GoemansWilliamson1995 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Goemans & Williamson 1995 -- SDP relaxation for Max-Cut" ; bc:domain "computer science" ;
+    bc:hasPrimaryOperator bc:SBO_3 ; bc:hasSecondaryOperator bc:SBO_6 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "M. X. Goemans & D. P. Williamson, 'Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming,' JACM 42.6 (1995), 1115-1145." .
+
+bc:Wiles1995 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Wiles 1995 -- modular elliptic curves and FLT" ; bc:domain "number theory" ;
+    bc:hasPrimaryOperator bc:SBO_4 ; bc:hasSecondaryOperator bc:SBO_2 ;
+    bc:hasGenerativeSource bc:GBO_1 ; bc:exhibitsGenerativeOperator bc:GBO_2 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "v1.2: SBO-4 primary (recast into modular forms / Galois deformation), SBO-2 secondary (Galois representations as first-class objects), GBO-1 generative source (Langlands bridge). Modularity is an identity, not an analogy." ;
+    bc:citationText "A. Wiles, 'Modular Elliptic Curves and Fermat's Last Theorem,' Annals of Mathematics 141.3 (1995), 443-551." .
+
+# ---- SBO-4 ----
+bc:Heisenberg1925 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Heisenberg 1925 -- matrix mechanics" ; bc:domain "physics" ;
+    bc:hasPrimaryOperator bc:SBO_4 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "W. Heisenberg, 'Ueber quantentheoretische Umdeutung kinematischer und mechanischer Beziehungen,' Zeitschrift fuer Physik 33 (1925), 879-893." .
+
+# Turing 1936 is listed in the spec under BOTH SBO-4 (machine model) and SBO-7
+# (halting undecidability) with DIFFERENT primaries. Since hasPrimaryOperator is
+# functional, these are modeled as TWO distinct breakthroughs in one paper.
+bc:Turing1936_ComputationModel a bc:ClassifiedBreakthrough ;
+    rdfs:label "Turing 1936 -- machine model of effective computation" ; bc:domain "computer science" ;
+    bc:hasPrimaryOperator bc:SBO_4 ; bc:hasSecondaryOperator bc:SBO_7 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "A. M. Turing, 'On Computable Numbers, with an Application to the Entscheidungsproblem,' Proc. London Math. Soc. s2-42.1 (1937), 230-265." .
+bc:Turing1936_Halting a bc:ClassifiedBreakthrough ;
+    rdfs:label "Turing 1936 -- undecidability of the halting problem" ; bc:domain "computer science" ;
+    bc:hasPrimaryOperator bc:SBO_7 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "Modeled separately from the machine-model breakthrough: the paper contains two advances with distinct primary operators; one event with two primaries would violate the functional hasPrimaryOperator." ;
+    bc:citationText "A. M. Turing, 'On Computable Numbers...,' Proc. London Math. Soc. s2-42.1 (1937), 230-265." .
+
+bc:Fourier1822 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Fourier 1822 -- frequency decomposition" ; bc:domain "analysis" ;
+    bc:hasPrimaryOperator bc:SBO_4 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "Change of basis within the same function space; outside the ~150-year scope, included for illustrative value." ;
+    bc:citationText "J. Fourier, Theorie analytique de la chaleur, 1822." .
+
+bc:Backus1978 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Backus 1978 -- functional programming as an algebra of programs" ; bc:domain "computer science" ;
+    bc:hasPrimaryOperator bc:SBO_4 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "J. Backus, 'Can Programming Be Liberated from the von Neumann Style?,' Comm. ACM 21.8 (1978), 613-641." .
+
+# ---- SBO-5 ----
+bc:Noether1918 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Noether 1918 -- symmetry and conservation" ; bc:domain "physics/mathematics" ;
+    bc:hasPrimaryOperator bc:SBO_5 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "E. Noether, 'Invariante Variationsprobleme,' Nachr. Ges. Wiss. Goettingen (1918), 235-257." .
+
+bc:Perelman2002 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Perelman 2002 -- entropy functional for Ricci flow" ; bc:domain "geometry" ;
+    bc:hasPrimaryOperator bc:SBO_5 ; bc:hasSecondaryOperator bc:SBO_6 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "G. Perelman, 'The Entropy Formula for the Ricci Flow and Its Geometric Applications,' arXiv:math/0211159, 2002." .
+
+bc:Lyapunov1892 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Lyapunov 1892 -- stability via monotone functions" ; bc:domain "dynamical systems" ;
+    bc:hasPrimaryOperator bc:SBO_5 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "A. M. Lyapunov, The General Problem of the Stability of Motion, 1892 (English: Taylor & Francis, 1992)." .
+
+# ---- SBO-6 ----
+bc:Schwartz1950 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Schwartz 1950-51 -- distribution theory" ; bc:domain "analysis" ;
+    bc:hasPrimaryOperator bc:SBO_6 ; bc:hasSecondaryOperator bc:SBO_2 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "L. Schwartz, Theorie des distributions, Hermann, 1950-51." .
+
+bc:HomotopyContinuation a bc:ClassifiedBreakthrough ;
+    rdfs:label "Homotopy / continuation methods" ; bc:domain "numerical analysis" ;
+    bc:hasPrimaryOperator bc:SBO_6 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "E. L. Allgower & K. Georg, Numerical Continuation Methods: An Introduction, Springer, 1990." .
+
+# ---- SBO-7 ----
+bc:Godel1931 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Goedel 1931 -- first incompleteness theorem" ; bc:domain "logic" ;
+    bc:hasPrimaryOperator bc:SBO_7 ; bc:hasSecondaryOperator bc:SBO_4 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "Arithmetization of syntax (SBO-4) enables self-reference; incompleteness is the meta-level escape." ;
+    bc:citationText "K. Goedel, 'Ueber formal unentscheidbare Saetze der Principia Mathematica und verwandter Systeme I,' Monatshefte fuer Mathematik und Physik 38 (1931), 173-198." .
+
+bc:Cohen1963 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Cohen 1963 -- independence of CH via forcing" ; bc:domain "set theory" ;
+    bc:hasPrimaryOperator bc:SBO_7 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "P. J. Cohen, 'The Independence of the Continuum Hypothesis,' PNAS 50.6 (1963), 1143-1148." .
+
+bc:Church1936 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Church 1936 -- unsolvability of the Entscheidungsproblem (lambda-calculus)" ; bc:domain "logic" ;
+    bc:hasPrimaryOperator bc:SBO_7 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:citationText "A. Church, 'An Unsolvable Problem of Elementary Number Theory,' American Journal of Mathematics 58.2 (1936), 345-363." .
+
+# ---- GBO-1 ----
+bc:Darwin1859 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Darwin 1859 -- natural selection" ; bc:domain "biology" ;
+    bc:hasPrimaryOperator bc:GBO_1 ; bc:hasSecondaryOperator bc:SBO_1 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "GBO-1 (artificial -> natural selection analogy) is the generative/primary move; SBO-1 (replacing fixity-of-species) is the structural consequence. GBO phase 2 -> SBO phase 3 (§5)." ;
+    bc:citationText "C. Darwin, On the Origin of Species, 1859." .
+
+bc:Einstein1915 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Einstein 1915 -- general relativity" ; bc:domain "physics" ;
+    bc:hasPrimaryOperator bc:SBO_2 ; bc:hasSecondaryOperator bc:SBO_4 ;
+    bc:hasGenerativeSource bc:GBO_1 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "Spacetime geometry becomes a dynamical entity (SBO-2), expressed in differential geometry (SBO-4); geometry->physics transfer (GBO-1) as generative source. Classification noted as debatable in the spec." ;
+    bc:citationText "A. Einstein, 'Die Feldgleichungen der Gravitation,' Sitzungsberichte der Koeniglich Preussischen Akademie der Wissenschaften (1915), 844-847." .
+
+bc:Moggi1991 a bc:ClassifiedBreakthrough ;
+    rdfs:label "Moggi 1991 -- monads for computational effects" ; bc:domain "programming languages" ;
+    bc:hasPrimaryOperator bc:GBO_1 ;
+    bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "Category theory -> programming language semantics." ;
+    bc:citationText "E. Moggi, 'Notions of Computation and Monads,' Information and Computation 93.1 (1991), 55-92." .
+
+# ---- GBO-2 phenomenological anchor (no structural primary assigned) ----
+bc:Poincare a bc:BreakthroughEvent ;
+    rdfs:label "Poincare -- aesthetic illumination in mathematical creation" ; bc:domain "mathematics" ;
+    bc:exhibitsGenerativeOperator bc:GBO_2 ;
+    bc:classificationNote "Phenomenological anchor for GBO-2: sudden global coherence after unconscious work, guided by aesthetic criteria. No structural primary operator assigned by the spec." ;
+    bc:citationText "H. Poincare, Science and Method (1908), chapter on mathematical creation." .
+
+#################################################################
+# 7. NEGATIVE EXAMPLES (§7) -- fail the minimal breakthrough condition
+#    Modeled with the failing judgment booleans so the reasoner can
+#    EXCLUDE them from ParadigmLevelBreakthrough. They have no operators,
+#    so they are not StructurallyTransformative either.
+#################################################################
+
+bc:Karmarkar1984 a bc:BreakthroughEvent ;
+    rdfs:label "Karmarkar 1984 -- interior-point method for LP" ; bc:domain "optimization" ;
+    bc:reducesComplexity false ; bc:incrementalOnly true ;
+    bc:classificationNote "Major algorithmic advance, but operates within the existing LP representation; modifies no structural layer. Fails §7 conditions (1) and (4)." ;
+    bc:citationText "N. Karmarkar, 'A New Polynomial-Time Algorithm for Linear Programming,' Combinatorica 4.4 (1984), 373-395." .
+
+bc:Higgs2012 a bc:BreakthroughEvent ;
+    rdfs:label "Higgs boson detection at CERN 2012" ; bc:domain "physics" ;
+    bc:reorganizesDownstream false ; bc:incrementalOnly true ;
+    bc:classificationNote "Empirical confirmation of existing Standard Model theory; no structural layer changed. Fails §7 conditions (1) and (3)." ;
+    bc:citationText "ATLAS Collaboration, 'Observation of a New Particle in the Search for the Standard Model Higgs Boson,' Phys. Lett. B 716.1 (2012), 1-29." .
+
+bc:ResNet2015 a bc:BreakthroughEvent ;
+    rdfs:label "ResNet skip connections 2015" ; bc:domain "deep learning" ;
+    bc:reducesComplexity false ; bc:incrementalOnly true ;
+    bc:classificationNote "Engineering innovation within an existing paradigm; ontology/representation/framework unchanged. Fails §7 conditions (1) and (4)." ;
+    bc:citationText "K. He et al., 'Deep Residual Learning for Image Recognition,' CVPR (2016), 770-778." .

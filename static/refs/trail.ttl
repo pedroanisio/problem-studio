@@ -1,0 +1,412 @@
+@prefix trail: <https://w3id.org/trail#> .
+@prefix epcl:  <https://w3id.org/epcl#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+
+#################################################################
+# Ontology header
+# IRIs https://w3id.org/trail# and .../epcl# are PROPOSED placeholders,
+# not registered namespaces. This ontology IMPORTS the EPCL mapping and
+# REUSES its value sets (epcl:EpistemicStatus, epcl:EvidenceType,
+# epcl:VerificationGradeEvidence, epcl:Clause, epcl:SatisfiedClause).
+# It does not redefine them, per TRAIL §1 (Compatibility).
+#################################################################
+
+<https://w3id.org/trail> a owl:Ontology ;
+    owl:versionInfo "0.1.0-owl-draft" ;
+    owl:imports <https://w3id.org/epcl> ;
+    dct:title "OWL 2 DL mapping of TRAIL (Trial Record & Insight Language)" ;
+    dct:source "TRAIL v0.1.0 (supplied document); anchored to EPCL v1.1.0" ;
+    rdfs:comment """PARTIAL mapping, same three-layer split as the EPCL mapping.
+OWL 2 DL captures: the 10 controlled vocabularies, the strategy/execution
+distinction (AX-T4) via a property chain, required-field axioms, and the
+contradiction cases of RULE T-4 and RULE TO-1. It does NOT capture: the FRONTIER
+derivation (RULE FR-1/FR-4 -- aggregation over trials, analogous to EPCL's
+confidence), timestamp ordering (RULE T-1/T-2/T-3 -- cross-individual datetime
+comparison), isomorphism detection (AX-T5), append-only immutability (AX-T6), or
+priority ordering (XA-3). Those need SHACL, SWRL, or code. See documentation.""" .
+
+#################################################################
+# 1. CONTROLLED VOCABULARIES (enumerated classes of named individuals)
+#################################################################
+
+trail:StrategyType a owl:Class ; rdfs:label "Strategy type (§4.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:ST_CON trail:ST_RED trail:ST_DEC trail:ST_SEA trail:ST_PRB
+          trail:ST_ALG trail:ST_OBS trail:ST_BND trail:ST_ANA trail:ST_DEL trail:ST_VER ) ] .
+
+trail:StrategyBasis a owl:Class ; rdfs:label "Strategy basis (§4.3)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:SB_TXT trail:SB_LIT trail:SB_DRV trail:SB_HEU trail:SB_ELM trail:SB_CNT trail:SB_EXT ) ] .
+
+trail:Novelty a owl:Class ; rdfs:label "Novelty classification (§4.4)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:NV_NEW trail:NV_VAR trail:NV_RTY trail:NV_ISO ) ] .
+
+trail:HaltReason a owl:Class ; rdfs:label "Halt reason (§5.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:HR_CMP trail:HR_CTR trail:HR_CPX trail:HR_DEP
+          trail:HR_ERR trail:HR_INF trail:HR_ABN trail:HR_EXT ) ] .
+
+trail:OutcomeType a owl:Class ; rdfs:label "Outcome (§6)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:TO_SOL trail:TO_PAR trail:TO_FAL trail:TO_EXC trail:TO_DEF trail:TO_SUP ) ] .
+
+trail:FailureMode a owl:Class ; rdfs:label "Failure mode (§7.1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:FM_SUN trail:FM_SIN trail:FM_PRE trail:FM_EXE
+          trail:FM_EXI trail:FM_CPX trail:FM_KNG trail:FM_UND ) ] .
+
+trail:InsightType a owl:Class ; rdfs:label "Insight type (§8.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:IN_EXC trail:IN_CST trail:IN_RED trail:IN_BND
+          trail:IN_STR trail:IN_TOL trail:IN_NEG trail:IN_BRG ) ] .
+
+trail:InsightScope a owl:Class ; rdfs:label "Insight scope (§8.3)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:IS_LOC trail:IS_FAM trail:IS_UNI trail:IS_TRN ) ] .
+
+trail:ArtifactType a owl:Class ; rdfs:label "Artifact type (§9.3)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:AR_PSL trail:AR_CMP trail:AR_PRF trail:AR_COD
+          trail:AR_RED trail:AR_DAT trail:AR_FRM ) ] .
+
+trail:FrontierStatus a owl:Class ; rdfs:label "Frontier status (§10.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:FR_UNT trail:FR_VIA trail:FR_PRM trail:FR_DED trail:FR_BLK trail:FR_RTY ) ] .
+
+trail:Fault a owl:Class ; rdfs:label "Fault attribution (§7.1 FAULT column)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( trail:FaultStrategy trail:FaultExecution trail:FaultNeither trail:FaultUnknown ) ] .
+
+[] a owl:AllDisjointClasses ; owl:members
+    ( trail:StrategyType trail:StrategyBasis trail:Novelty trail:HaltReason
+      trail:OutcomeType trail:FailureMode trail:InsightType trail:InsightScope
+      trail:ArtifactType trail:FrontierStatus trail:Fault ) .
+
+#################################################################
+# 1a. Individuals
+#################################################################
+
+# Strategy types
+trail:ST_CON a owl:NamedIndividual, trail:StrategyType ; rdfs:label "DIRECT_CONSTRUCTION" ; skos:notation "ST:CON" .
+trail:ST_RED a owl:NamedIndividual, trail:StrategyType ; rdfs:label "REDUCTION" ; skos:notation "ST:RED" .
+trail:ST_DEC a owl:NamedIndividual, trail:StrategyType ; rdfs:label "DECOMPOSITION" ; skos:notation "ST:DEC" .
+trail:ST_SEA a owl:NamedIndividual, trail:StrategyType ; rdfs:label "SEARCH" ; skos:notation "ST:SEA" .
+trail:ST_PRB a owl:NamedIndividual, trail:StrategyType ; rdfs:label "PROBABILISTIC" ; skos:notation "ST:PRB" .
+trail:ST_ALG a owl:NamedIndividual, trail:StrategyType ; rdfs:label "ALGEBRAIC" ; skos:notation "ST:ALG" .
+trail:ST_OBS a owl:NamedIndividual, trail:StrategyType ; rdfs:label "OBSTRUCTION" ; skos:notation "ST:OBS" .
+trail:ST_BND a owl:NamedIndividual, trail:StrategyType ; rdfs:label "BOUND" ; skos:notation "ST:BND" .
+trail:ST_ANA a owl:NamedIndividual, trail:StrategyType ; rdfs:label "ANALOGY" ; skos:notation "ST:ANA" .
+trail:ST_DEL a owl:NamedIndividual, trail:StrategyType ; rdfs:label "DELEGATION" ; skos:notation "ST:DEL" .
+trail:ST_VER a owl:NamedIndividual, trail:StrategyType ; rdfs:label "VERIFICATION" ; skos:notation "ST:VER" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:ST_CON trail:ST_RED trail:ST_DEC trail:ST_SEA trail:ST_PRB trail:ST_ALG
+      trail:ST_OBS trail:ST_BND trail:ST_ANA trail:ST_DEL trail:ST_VER ) .
+
+# Strategy bases
+trail:SB_TXT a owl:NamedIndividual, trail:StrategyBasis ; rdfs:label "TEXTBOOK" ; skos:notation "SB:TXT" .
+trail:SB_LIT a owl:NamedIndividual, trail:StrategyBasis ; rdfs:label "LITERATURE" ; skos:notation "SB:LIT" .
+trail:SB_DRV a owl:NamedIndividual, trail:StrategyBasis ; rdfs:label "DERIVED" ; skos:notation "SB:DRV" .
+trail:SB_HEU a owl:NamedIndividual, trail:StrategyBasis ; rdfs:label "HEURISTIC" ; skos:notation "SB:HEU" .
+trail:SB_ELM a owl:NamedIndividual, trail:StrategyBasis ; rdfs:label "ELIMINATION" ; skos:notation "SB:ELM" .
+trail:SB_CNT a owl:NamedIndividual, trail:StrategyBasis ; rdfs:label "CONTINUATION" ; skos:notation "SB:CNT" .
+trail:SB_EXT a owl:NamedIndividual, trail:StrategyBasis ; rdfs:label "EXTERNAL" ; skos:notation "SB:EXT" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:SB_TXT trail:SB_LIT trail:SB_DRV trail:SB_HEU trail:SB_ELM trail:SB_CNT trail:SB_EXT ) .
+
+# Novelty
+trail:NV_NEW a owl:NamedIndividual, trail:Novelty ; rdfs:label "NOVEL" ; skos:notation "NV:NEW" .
+trail:NV_VAR a owl:NamedIndividual, trail:Novelty ; rdfs:label "VARIANT" ; skos:notation "NV:VAR" .
+trail:NV_RTY a owl:NamedIndividual, trail:Novelty ; rdfs:label "RETRY" ; skos:notation "NV:RTY" .
+trail:NV_ISO a owl:NamedIndividual, trail:Novelty ; rdfs:label "ISOMORPHIC" ; skos:notation "NV:ISO" .
+[] a owl:AllDifferent ; owl:distinctMembers ( trail:NV_NEW trail:NV_VAR trail:NV_RTY trail:NV_ISO ) .
+
+# Halt reasons
+trail:HR_CMP a owl:NamedIndividual, trail:HaltReason ; rdfs:label "COMPLETED" ; skos:notation "HR:CMP" .
+trail:HR_CTR a owl:NamedIndividual, trail:HaltReason ; rdfs:label "CONTRADICTION" ; skos:notation "HR:CTR" .
+trail:HR_CPX a owl:NamedIndividual, trail:HaltReason ; rdfs:label "COMPLEXITY" ; skos:notation "HR:CPX" .
+trail:HR_DEP a owl:NamedIndividual, trail:HaltReason ; rdfs:label "DEPENDENCY" ; skos:notation "HR:DEP" .
+trail:HR_ERR a owl:NamedIndividual, trail:HaltReason ; rdfs:label "ERROR" ; skos:notation "HR:ERR" .
+trail:HR_INF a owl:NamedIndividual, trail:HaltReason ; rdfs:label "INFEASIBLE" ; skos:notation "HR:INF" .
+trail:HR_ABN a owl:NamedIndividual, trail:HaltReason ; rdfs:label "ABANDONED" ; skos:notation "HR:ABN" .
+trail:HR_EXT a owl:NamedIndividual, trail:HaltReason ; rdfs:label "EXTERNAL" ; skos:notation "HR:EXT" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:HR_CMP trail:HR_CTR trail:HR_CPX trail:HR_DEP trail:HR_ERR trail:HR_INF trail:HR_ABN trail:HR_EXT ) .
+
+# Outcomes
+trail:TO_SOL a owl:NamedIndividual, trail:OutcomeType ; rdfs:label "SOLVED" ; skos:notation "TO:SOL" .
+trail:TO_PAR a owl:NamedIndividual, trail:OutcomeType ; rdfs:label "PARTIAL" ; skos:notation "TO:PAR" .
+trail:TO_FAL a owl:NamedIndividual, trail:OutcomeType ; rdfs:label "FAILED" ; skos:notation "TO:FAL" .
+trail:TO_EXC a owl:NamedIndividual, trail:OutcomeType ; rdfs:label "EXCLUDED" ; skos:notation "TO:EXC" .
+trail:TO_DEF a owl:NamedIndividual, trail:OutcomeType ; rdfs:label "DEFERRED" ; skos:notation "TO:DEF" .
+trail:TO_SUP a owl:NamedIndividual, trail:OutcomeType ; rdfs:label "SUPERSEDED" ; skos:notation "TO:SUP" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:TO_SOL trail:TO_PAR trail:TO_FAL trail:TO_EXC trail:TO_DEF trail:TO_SUP ) .
+
+# Failure modes, each with its intrinsic FAULT (§7.1 FAULT column; RULE FM-6)
+trail:FM_SUN a owl:NamedIndividual, trail:FailureMode ; rdfs:label "STRATEGY_UNSOUND" ; skos:notation "FM:SUN" ; trail:hasFault trail:FaultStrategy .
+trail:FM_SIN a owl:NamedIndividual, trail:FailureMode ; rdfs:label "STRATEGY_INCOMPLETE" ; skos:notation "FM:SIN" ; trail:hasFault trail:FaultStrategy .
+trail:FM_PRE a owl:NamedIndividual, trail:FailureMode ; rdfs:label "PREREQUISITE_FALSE" ; skos:notation "FM:PRE" ; trail:hasFault trail:FaultStrategy .
+trail:FM_EXE a owl:NamedIndividual, trail:FailureMode ; rdfs:label "EXECUTION_ERROR" ; skos:notation "FM:EXE" ; trail:hasFault trail:FaultExecution .
+trail:FM_EXI a owl:NamedIndividual, trail:FailureMode ; rdfs:label "EXECUTION_INCOMPLETE" ; skos:notation "FM:EXI" ; trail:hasFault trail:FaultExecution .
+trail:FM_CPX a owl:NamedIndividual, trail:FailureMode ; rdfs:label "COMPLEXITY_BARRIER" ; skos:notation "FM:CPX" ; trail:hasFault trail:FaultNeither .
+trail:FM_KNG a owl:NamedIndividual, trail:FailureMode ; rdfs:label "KNOWLEDGE_GAP" ; skos:notation "FM:KNG" ; trail:hasFault trail:FaultNeither .
+trail:FM_UND a owl:NamedIndividual, trail:FailureMode ; rdfs:label "UNDETERMINED" ; skos:notation "FM:UND" ; trail:hasFault trail:FaultUnknown .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:FM_SUN trail:FM_SIN trail:FM_PRE trail:FM_EXE trail:FM_EXI trail:FM_CPX trail:FM_KNG trail:FM_UND ) .
+
+trail:FaultStrategy a owl:NamedIndividual, trail:Fault ; rdfs:label "Strategy" .
+trail:FaultExecution a owl:NamedIndividual, trail:Fault ; rdfs:label "Execution" .
+trail:FaultNeither a owl:NamedIndividual, trail:Fault ; rdfs:label "Neither" .
+trail:FaultUnknown a owl:NamedIndividual, trail:Fault ; rdfs:label "Unknown" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:FaultStrategy trail:FaultExecution trail:FaultNeither trail:FaultUnknown ) .
+
+# Insight types
+trail:IN_EXC a owl:NamedIndividual, trail:InsightType ; rdfs:label "EXCLUSION" ; skos:notation "IN:EXC" .
+trail:IN_CST a owl:NamedIndividual, trail:InsightType ; rdfs:label "CONSTRAINT" ; skos:notation "IN:CST" .
+trail:IN_RED a owl:NamedIndividual, trail:InsightType ; rdfs:label "REDUCTION" ; skos:notation "IN:RED" .
+trail:IN_BND a owl:NamedIndividual, trail:InsightType ; rdfs:label "BOUND" ; skos:notation "IN:BND" .
+trail:IN_STR a owl:NamedIndividual, trail:InsightType ; rdfs:label "STRUCTURAL" ; skos:notation "IN:STR" .
+trail:IN_TOL a owl:NamedIndividual, trail:InsightType ; rdfs:label "TOOL" ; skos:notation "IN:TOL" .
+trail:IN_NEG a owl:NamedIndividual, trail:InsightType ; rdfs:label "NEGATIVE" ; skos:notation "IN:NEG" .
+trail:IN_BRG a owl:NamedIndividual, trail:InsightType ; rdfs:label "BRIDGE" ; skos:notation "IN:BRG" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:IN_EXC trail:IN_CST trail:IN_RED trail:IN_BND trail:IN_STR trail:IN_TOL trail:IN_NEG trail:IN_BRG ) .
+
+# Insight scopes
+trail:IS_LOC a owl:NamedIndividual, trail:InsightScope ; rdfs:label "LOCAL" ; skos:notation "IS:LOC" .
+trail:IS_FAM a owl:NamedIndividual, trail:InsightScope ; rdfs:label "FAMILY" ; skos:notation "IS:FAM" .
+trail:IS_UNI a owl:NamedIndividual, trail:InsightScope ; rdfs:label "UNIVERSAL" ; skos:notation "IS:UNI" .
+trail:IS_TRN a owl:NamedIndividual, trail:InsightScope ; rdfs:label "TRANSFERABLE" ; skos:notation "IS:TRN" .
+[] a owl:AllDifferent ; owl:distinctMembers ( trail:IS_LOC trail:IS_FAM trail:IS_UNI trail:IS_TRN ) .
+
+# Artifact types
+trail:AR_PSL a owl:NamedIndividual, trail:ArtifactType ; rdfs:label "PARTIAL_SOLUTION" ; skos:notation "AR:PSL" .
+trail:AR_CMP a owl:NamedIndividual, trail:ArtifactType ; rdfs:label "COMPUTATION" ; skos:notation "AR:CMP" .
+trail:AR_PRF a owl:NamedIndividual, trail:ArtifactType ; rdfs:label "PROOF_FRAGMENT" ; skos:notation "AR:PRF" .
+trail:AR_COD a owl:NamedIndividual, trail:ArtifactType ; rdfs:label "CODE" ; skos:notation "AR:COD" .
+trail:AR_RED a owl:NamedIndividual, trail:ArtifactType ; rdfs:label "REDUCTION" ; skos:notation "AR:RED" .
+trail:AR_DAT a owl:NamedIndividual, trail:ArtifactType ; rdfs:label "DATA" ; skos:notation "AR:DAT" .
+trail:AR_FRM a owl:NamedIndividual, trail:ArtifactType ; rdfs:label "FORMULA" ; skos:notation "AR:FRM" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:AR_PSL trail:AR_CMP trail:AR_PRF trail:AR_COD trail:AR_RED trail:AR_DAT trail:AR_FRM ) .
+
+# Frontier statuses; priorityRank encodes the XA-3 pursue order (1=highest).
+# DED and BLK are not in the pursue ordering and carry no rank.
+trail:FR_UNT a owl:NamedIndividual, trail:FrontierStatus ; rdfs:label "UNTRIED" ; skos:notation "FR:UNT" ; trail:priorityRank 4 .
+trail:FR_VIA a owl:NamedIndividual, trail:FrontierStatus ; rdfs:label "VIABLE" ; skos:notation "FR:VIA" ; trail:priorityRank 3 .
+trail:FR_PRM a owl:NamedIndividual, trail:FrontierStatus ; rdfs:label "PROMISING" ; skos:notation "FR:PRM" ; trail:priorityRank 1 .
+trail:FR_DED a owl:NamedIndividual, trail:FrontierStatus ; rdfs:label "DEAD" ; skos:notation "FR:DED" .
+trail:FR_BLK a owl:NamedIndividual, trail:FrontierStatus ; rdfs:label "BLOCKED" ; skos:notation "FR:BLK" .
+trail:FR_RTY a owl:NamedIndividual, trail:FrontierStatus ; rdfs:label "RETRY" ; skos:notation "FR:RTY" ; trail:priorityRank 2 .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( trail:FR_UNT trail:FR_VIA trail:FR_PRM trail:FR_DED trail:FR_BLK trail:FR_RTY ) .
+
+#################################################################
+# 2. DOMAIN OBJECT CLASSES
+#################################################################
+
+trail:TrailRecord a owl:Class ; rdfs:label "An append-only sequence of trials (§3) anchored to an EPCL analysis" .
+trail:Trial a owl:Class ; rdfs:label "One attempt at solving the problem (§3.1)" .
+trail:Strategy a owl:Class ; rdfs:label "What approach was taken (§4.1)" .
+trail:Execution a owl:Class ; rdfs:label "What actually happened (§5.1)" .
+trail:Step a owl:Class ; rdfs:label "One step in an execution trace (§5.3)" .
+trail:Insight a owl:Class ; rdfs:label "Informational yield of a trial (§8.1)" .
+trail:Residue a owl:Class ; rdfs:label "Reusable artifacts left by a trial (§9.1)" .
+trail:Artifact a owl:Class ; rdfs:label "A concrete object produced (§9.2)" .
+trail:FrontierEntry a owl:Class ; rdfs:label "Derived viability of one strategy (§10.1)" .
+
+[] a owl:AllDisjointClasses ; owl:members
+    ( trail:TrailRecord trail:Trial trail:Strategy trail:Execution trail:Step
+      trail:Insight trail:Residue trail:Artifact trail:FrontierEntry ) .
+
+#################################################################
+# 3. OBJECT PROPERTIES
+#################################################################
+
+# TrailRecord composition
+trail:anchoredTo a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain trail:TrailRecord ; rdfs:range epcl:Analysis ;
+    rdfs:comment "§1: a TRAIL record is always anchored to an EPCL assertion (PHASE 0 of an Analysis)." .
+trail:hasTrial a owl:ObjectProperty ; rdfs:domain trail:TrailRecord ; rdfs:range trail:Trial .
+trail:hasFrontierEntry a owl:ObjectProperty ; rdfs:domain trail:TrailRecord ; rdfs:range trail:FrontierEntry .
+
+# Trial structure (§3.1)
+trail:parentTrial a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Trial ; rdfs:range trail:Trial .
+trail:targets a owl:ObjectProperty ; rdfs:domain trail:Trial ; rdfs:range epcl:Clause .
+trail:hasStrategy a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Trial ; rdfs:range trail:Strategy .
+trail:hasExecution a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Trial ; rdfs:range trail:Execution .
+trail:hasOutcome a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Trial ; rdfs:range trail:OutcomeType .
+trail:hasFailureMode a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Trial ; rdfs:range trail:FailureMode .
+trail:hasInsight a owl:ObjectProperty ; rdfs:domain trail:Trial ; rdfs:range trail:Insight .
+trail:hasResidue a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Trial ; rdfs:range trail:Residue .
+trail:supersedes a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Trial ; rdfs:range trail:Trial .
+trail:blockedBy a owl:ObjectProperty ; rdfs:domain trail:Trial ; rdfs:range trail:Trial .
+
+# AX-T4 machinery: fault of a failure mode, lifted to the trial via a property chain.
+trail:hasFault a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain trail:FailureMode ; rdfs:range trail:Fault .
+trail:hasFaultAttribution a owl:ObjectProperty ;
+    rdfs:domain trail:Trial ; rdfs:range trail:Fault ;
+    owl:propertyChainAxiom ( trail:hasFailureMode trail:hasFault ) ;
+    rdfs:comment "Derived: a trial inherits the fault of its failure mode (AX-T4)." .
+
+# Strategy structure (§4.1)
+trail:strategyType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Strategy ; rdfs:range trail:StrategyType .
+trail:strategyBasis a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Strategy ; rdfs:range trail:StrategyBasis .
+trail:novelty a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Strategy ; rdfs:range trail:Novelty .
+trail:variantParent a owl:ObjectProperty ; rdfs:domain trail:Strategy ; rdfs:range trail:Trial ;
+    rdfs:comment "NV:VAR / NV:RTY cite the parent trial (RULE NV-1/NV-3)." .
+
+# Execution structure (§5.1)
+trail:hasStep a owl:ObjectProperty ; rdfs:domain trail:Execution ; rdfs:range trail:Step .
+trail:haltedReason a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Execution ; rdfs:range trail:HaltReason .
+
+# Step output epistemic tagging -- REUSES EPCL value sets (not redefined).
+trail:stepStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Step ; rdfs:range epcl:EpistemicStatus .
+trail:stepEvidenceType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Step ; rdfs:range epcl:EvidenceType .
+
+# Insight structure (§8.1)
+trail:insightType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Insight ; rdfs:range trail:InsightType .
+trail:insightScope a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Insight ; rdfs:range trail:InsightScope .
+trail:insightConfidence a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Insight ; rdfs:range epcl:EvidenceType ;
+    rdfs:comment "Evidence strength of the insight -- an EPCL evidence code (§8.1)." .
+trail:insightTrial a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Insight ; rdfs:range trail:Trial ;
+    rdfs:comment "AX-T7: an insight must be grounded in the trial that produced it." .
+
+# Residue / Artifact (§9)
+trail:hasArtifact a owl:ObjectProperty ; rdfs:domain trail:Residue ; rdfs:range trail:Artifact .
+trail:artifactType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:Artifact ; rdfs:range trail:ArtifactType .
+
+# Frontier (§10.1)
+trail:frontierStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain trail:FrontierEntry ; rdfs:range trail:FrontierStatus .
+trail:frontierBasis a owl:ObjectProperty ; rdfs:domain trail:FrontierEntry ; rdfs:range trail:Trial ;
+    rdfs:comment "RULE FR-1: every frontier entry must trace to specific trials." .
+
+#################################################################
+# 4. DATA PROPERTIES
+#################################################################
+
+trail:timestamp a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:Trial ; rdfs:range xsd:dateTime .
+trail:agent a owl:DatatypeProperty ; rdfs:domain trail:Trial ; rdfs:range xsd:string .
+trail:strategyDescription a owl:DatatypeProperty ; rdfs:domain trail:Strategy ; rdfs:range xsd:string .
+trail:strategyFormal a owl:DatatypeProperty ; rdfs:domain trail:Strategy ; rdfs:range xsd:string .
+trail:prerequisite a owl:DatatypeProperty ; rdfs:domain trail:Strategy ; rdfs:range xsd:string .
+trail:noveltyJustification a owl:DatatypeProperty ; rdfs:domain trail:Strategy ; rdfs:range xsd:string .
+trail:noveltyDiff a owl:DatatypeProperty ; rdfs:domain trail:Strategy ; rdfs:range xsd:string .
+
+trail:stepsCompleted a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:Execution ; rdfs:range xsd:integer .
+trail:stepsTotal a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:Execution ; rdfs:range xsd:integer .
+# wall_time as decimal SECONDS: xsd:duration is NOT in the OWL 2 datatype map.
+trail:wallTimeSeconds a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:Execution ; rdfs:range xsd:decimal .
+trail:resourcesUsed a owl:DatatypeProperty ; rdfs:domain trail:Execution ; rdfs:range xsd:string .
+trail:haltedAt a owl:DatatypeProperty ; rdfs:domain trail:Execution ; rdfs:range xsd:string .
+
+trail:stepIndex a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:Step ; rdfs:range xsd:integer .
+trail:stepAction a owl:DatatypeProperty ; rdfs:domain trail:Step ; rdfs:range xsd:string .
+trail:stepInput a owl:DatatypeProperty ; rdfs:domain trail:Step ; rdfs:range xsd:string .
+trail:stepOutput a owl:DatatypeProperty ; rdfs:domain trail:Step ; rdfs:range xsd:string .
+trail:stepNote a owl:DatatypeProperty ; rdfs:domain trail:Step ; rdfs:range xsd:string .
+
+trail:insightStatement a owl:DatatypeProperty ; rdfs:domain trail:Insight ; rdfs:range xsd:string .
+trail:insightActionable a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:Insight ; rdfs:range xsd:boolean .
+
+trail:residueState a owl:DatatypeProperty ; rdfs:domain trail:Residue ; rdfs:range xsd:string .
+trail:reusable a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:Residue ; rdfs:range xsd:boolean .
+trail:reuseConditions a owl:DatatypeProperty ; rdfs:domain trail:Residue ; rdfs:range xsd:string .
+
+trail:artifactDescription a owl:DatatypeProperty ; rdfs:domain trail:Artifact ; rdfs:range xsd:string .
+trail:artifactLocation a owl:DatatypeProperty ; rdfs:domain trail:Artifact ; rdfs:range xsd:string .
+trail:artifactVerified a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:Artifact ; rdfs:range xsd:boolean .
+
+trail:priorityRank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:FrontierStatus ; rdfs:range xsd:integer .
+trail:frontierStrategyDesc a owl:DatatypeProperty ; rdfs:domain trail:FrontierEntry ; rdfs:range xsd:string .
+trail:frontierPriority a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain trail:FrontierEntry ; rdfs:range xsd:integer .
+trail:frontierNote a owl:DatatypeProperty ; rdfs:domain trail:FrontierEntry ; rdfs:range xsd:string .
+
+#################################################################
+# 5. STRUCTURAL AXIOMS OWL *CAN* ENFORCE
+#################################################################
+
+# Every trial has exactly one strategy, execution, outcome, and timestamp.
+trail:Trial rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty trail:hasStrategy ; owl:someValuesFrom trail:Strategy ] ,
+    [ a owl:Restriction ; owl:onProperty trail:hasExecution ; owl:someValuesFrom trail:Execution ] ,
+    [ a owl:Restriction ; owl:onProperty trail:hasOutcome ; owl:someValuesFrom trail:OutcomeType ] ,
+    [ a owl:Restriction ; owl:onProperty trail:timestamp ; owl:minCardinality 1 ] .
+
+# Every strategy has exactly one type, basis, and novelty.
+trail:Strategy rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty trail:strategyType ; owl:someValuesFrom trail:StrategyType ] ,
+    [ a owl:Restriction ; owl:onProperty trail:strategyBasis ; owl:someValuesFrom trail:StrategyBasis ] ,
+    [ a owl:Restriction ; owl:onProperty trail:novelty ; owl:someValuesFrom trail:Novelty ] .
+
+# Every execution has exactly one halt reason.
+trail:Execution rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty trail:haltedReason ; owl:someValuesFrom trail:HaltReason ] .
+
+# Outcome-defined subclasses (let the reasoner classify trials).
+trail:FailedTrial a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( trail:Trial
+        [ a owl:Restriction ; owl:onProperty trail:hasOutcome ; owl:hasValue trail:TO_FAL ] ) ] .
+trail:SolvedTrial a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( trail:Trial
+        [ a owl:Restriction ; owl:onProperty trail:hasOutcome ; owl:hasValue trail:TO_SOL ] ) ] .
+trail:ExcludedTrial a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( trail:Trial
+        [ a owl:Restriction ; owl:onProperty trail:hasOutcome ; owl:hasValue trail:TO_EXC ] ) ] .
+
+# Fault-defined subclasses via the property chain (AX-T4). A reasoner
+# classifies a trial by the fault of its failure mode.
+trail:StrategyFaultTrial a owl:Class ; rdfs:label "Trial whose failure is the strategy's fault" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( trail:Trial
+        [ a owl:Restriction ; owl:onProperty trail:hasFaultAttribution ; owl:hasValue trail:FaultStrategy ] ) ] .
+trail:ExecutionFaultTrial a owl:Class ; rdfs:label "Trial whose failure is the execution's fault" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( trail:Trial
+        [ a owl:Restriction ; owl:onProperty trail:hasFaultAttribution ; owl:hasValue trail:FaultExecution ] ) ] .
+
+# AX-T1 / RULE TO-2: a FAILED trial must yield at least one insight.
+# (Descriptive under the open-world assumption; absence is not flagged
+# without closure -- see SHACL.)
+trail:FailedTrial rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty trail:hasInsight ; owl:minCardinality 1 ] .
+
+# RULE TO-1: a SOLVED trial's targeted clauses must ALL be satisfied.
+# Reuses epcl:SatisfiedClause. Catches contradictions (a target explicitly
+# not CS:SAT); completeness of the target set needs SHACL.
+trail:SolvedTrial rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty trail:targets ; owl:allValuesFrom epcl:SatisfiedClause ] .
+
+# RULE TO-3: an EXCLUDED trial needs an insight backed by evidence of
+# verification grade (>= Medium). Reuses epcl:VerificationGradeEvidence.
+trail:ExcludedTrial rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty trail:hasInsight ;
+      owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( trail:Insight
+          [ a owl:Restriction ; owl:onProperty trail:insightConfidence ;
+            owl:someValuesFrom epcl:VerificationGradeEvidence ] ) ] ] .
+
+# RULE T-4: blocked_by must point only to FAILED or EXCLUDED trials.
+# NOTE: the spec text says "never OPEN or UNTRIED", but those are not
+# OUTCOME codes (§6); they are frontier statuses. Encoded per intent:
+# the eligible outcomes are exactly TO:FAL and TO:EXC.
+trail:BlockingEligibleTrial a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( trail:Trial
+        [ a owl:Restriction ; owl:onProperty trail:hasOutcome ;
+          owl:someValuesFrom [ a owl:Class ; owl:oneOf ( trail:TO_FAL trail:TO_EXC ) ] ] ) ] .
+trail:Trial rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty trail:blockedBy ; owl:allValuesFrom trail:BlockingEligibleTrial ] .
+
+# RULE NV-1 / NV-3: a RETRY strategy needs a justification; a VARIANT
+# strategy needs a diff. (Descriptive under OWA.)
+[ a owl:Class ; owl:intersectionOf ( trail:Strategy
+    [ a owl:Restriction ; owl:onProperty trail:novelty ; owl:hasValue trail:NV_RTY ] ) ]
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty trail:noveltyJustification ; owl:minCardinality 1 ] .
+[ a owl:Class ; owl:intersectionOf ( trail:Strategy
+    [ a owl:Restriction ; owl:onProperty trail:novelty ; owl:hasValue trail:NV_VAR ] ) ]
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty trail:noveltyDiff ; owl:minCardinality 1 ] .
