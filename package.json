@@ -18,7 +18,9 @@
     "validate:academic-paper": "tsx scripts/validate-academic-paper.ts",
     "check:docs": "node scripts/check-doc-drift.mjs",
     "gen:frame-owl": "tsx scripts/generate-frame-owl.ts",
-    "check:frame-owl": "tsx scripts/generate-frame-owl.ts --check"
+    "check:frame-owl": "tsx scripts/generate-frame-owl.ts --check",
+    "gen:frame-instances": "tsx scripts/generate-frame-instances.ts",
+    "check:frame-instances": "tsx scripts/generate-frame-instances.ts --check"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",
