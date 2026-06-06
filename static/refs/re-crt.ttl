@@ -1,0 +1,323 @@
+@prefix recrt: <https://w3id.org/re-crt#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# Ontology header
+# Placeholder IRI. STANDALONE: RE-CRT is its own framework (proof DAGs,
+# tensors, category theory), unrelated to the epcl/trail/bc/sparc stack, so
+# this ontology imports nothing.
+#
+# SCOPE NOTE. RE-CRT is largely MATHEMATICS ABOUT graph/tensor/categorical
+# structures plus nine theorems. OWL models the ARTIFACTS the protocol
+# manipulates (the typed reason DAG, the obstruction DAG, the three-way
+# open-leaf classification, node-level annotations, the claims/theorem
+# registry), and the contradiction cases of a few structural constraints.
+# OWL does NOT and cannot model: acyclicity (§1.2, D4 -- not expressible in
+# OWL 2 DL, see documentation), connectivity/reachability, the tensor
+# encoding Theta and its operations, weighted-resolution arithmetic (sigma,
+# sigma*, beta propagation), REPLAY / E(v) procedures, the categorical
+# semantics (functoriality, monoidal structure), and the nine theorems --
+# these are recorded as data where useful but are metatheory/algorithms.
+#################################################################
+
+<https://w3id.org/re-crt> a owl:Ontology ;
+    owl:versionInfo "4.5-owl-draft" ;
+    dct:title "OWL 2 DL mapping of RE-CRT 4.5 (artifact layer)" ;
+    dct:source "RE-CRT 4.5 (supplied document)" ;
+    rdfs:comment "Models the reason-DAG / obstruction-DAG artifact schema, the three-way open-leaf classification (§4.9), node-level annotations, and the claims/theorem registry. The protocol's mathematics (theorems, tensors, category theory, propagation, REPLAY, acyclicity) is outside OWL; see documentation." .
+
+#################################################################
+# 1. NODE TYPE VOCABULARIES (§1.2, §1.7)
+#################################################################
+
+recrt:NodeType a owl:Class ; rdfs:label "Proof-DAG node type (§1.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( recrt:T_assumption recrt:T_derived recrt:T_goal recrt:T_condition recrt:T_open ) ] .
+recrt:T_assumption a owl:NamedIndividual, recrt:NodeType ; rdfs:label "assumption" .
+recrt:T_derived a owl:NamedIndividual, recrt:NodeType ; rdfs:label "derived" .
+recrt:T_goal a owl:NamedIndividual, recrt:NodeType ; rdfs:label "goal" .
+recrt:T_condition a owl:NamedIndividual, recrt:NodeType ; rdfs:label "condition" .
+recrt:T_open a owl:NamedIndividual, recrt:NodeType ; rdfs:label "open" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( recrt:T_assumption recrt:T_derived recrt:T_goal recrt:T_condition recrt:T_open ) .
+
+recrt:ObstructionNodeType a owl:Class ; rdfs:label "Obstruction-DAG node type (§1.7)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( recrt:OT_barrier recrt:OT_conditional_barrier recrt:OT_bypass recrt:OT_open_bypass ) ] .
+recrt:OT_barrier a owl:NamedIndividual, recrt:ObstructionNodeType ; rdfs:label "barrier" ; recrt:typicalBlocking 1 .
+recrt:OT_conditional_barrier a owl:NamedIndividual, recrt:ObstructionNodeType ; rdfs:label "conditional_barrier" ; recrt:typicalBlocking 0 ;
+    rdfs:comment "beta in (0,1)." .
+recrt:OT_bypass a owl:NamedIndividual, recrt:ObstructionNodeType ; rdfs:label "bypass" ; recrt:typicalBlocking 0 ;
+    rdfs:comment "Barrier defeated; beta = 0." .
+recrt:OT_open_bypass a owl:NamedIndividual, recrt:ObstructionNodeType ; rdfs:label "open_bypass" ;
+    rdfs:comment "Potential, unvalidated bypass -- obstruction-side analog of an open leaf." .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( recrt:OT_barrier recrt:OT_conditional_barrier recrt:OT_bypass recrt:OT_open_bypass ) .
+
+recrt:VerificationStatus a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( recrt:V_unverified recrt:V_CASchecked recrt:V_proofWitnessed recrt:V_axiom ) ] .
+recrt:V_unverified a owl:NamedIndividual, recrt:VerificationStatus ; rdfs:label "unverified" .
+recrt:V_CASchecked a owl:NamedIndividual, recrt:VerificationStatus ; rdfs:label "CAS-checked" .
+recrt:V_proofWitnessed a owl:NamedIndividual, recrt:VerificationStatus ; rdfs:label "proof-witnessed" .
+recrt:V_axiom a owl:NamedIndividual, recrt:VerificationStatus ; rdfs:label "axiom" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( recrt:V_unverified recrt:V_CASchecked recrt:V_proofWitnessed recrt:V_axiom ) .
+
+#################################################################
+# 2. CORE CLASSES
+#    AbstractNode is the shared superclass: it captures the spec's
+#    parametricity (§1.7, "RE-CRT is parametric over R, so G-perp gets the
+#    machinery for free"). ProofNode and ObstructionNode share structure.
+#################################################################
+
+recrt:AbstractNode a owl:Class ; rdfs:label "A node in a reason or obstruction DAG" .
+recrt:ProofNode a owl:Class ; rdfs:subClassOf recrt:AbstractNode ; rdfs:label "Node of a proof DAG G (§1.2)" .
+recrt:ObstructionNode a owl:Class ; rdfs:subClassOf recrt:AbstractNode ; rdfs:label "Node of an obstruction DAG G-perp (§1.7)" .
+recrt:ProofNode owl:disjointWith recrt:ObstructionNode .
+
+recrt:ReasonDAG a owl:Class ; rdfs:label "A proof DAG G (§1.2)" .
+recrt:ObstructionDAG a owl:Class ; rdfs:label "An obstruction DAG G-perp (§1.7)" .
+recrt:Rule a owl:Class ; rdfs:label "An inference/decomposition rule rho in R (§1.3)" .
+recrt:RuleBasis a owl:Class ; rdfs:label "A rule basis R" .
+recrt:SideCondition a owl:Class ; rdfs:label "A side condition (element of C)" .
+recrt:Claim a owl:Class ; rdfs:label "A claim from the summary table (§9)" .
+recrt:Theorem a owl:Class ; rdfs:label "A theorem (§6); recorded as data, NOT proved by OWL" .
+
+#################################################################
+# 3. PROPERTIES
+#################################################################
+
+# Edges: support -> dependent (§1.2). ASYMMETRIC catches 2-cycles; full
+# acyclicity is NOT expressible in OWL 2 DL (transitive+irreflexive forbidden).
+recrt:supports a owl:ObjectProperty, owl:AsymmetricProperty ;
+    rdfs:domain recrt:AbstractNode ; rdfs:range recrt:AbstractNode ;
+    rdfs:comment "(u,v): u supports v. Asymmetric (catches direct back-edges); general acyclicity needs SHACL/SWRL." .
+recrt:supportedBy a owl:ObjectProperty ; owl:inverseOf recrt:supports ;
+    rdfs:domain recrt:AbstractNode ; rdfs:range recrt:AbstractNode .
+
+recrt:hasNodeType a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:ProofNode ; rdfs:range recrt:NodeType .
+recrt:hasObstructionType a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:ObstructionNode ; rdfs:range recrt:ObstructionNodeType .
+recrt:hasRule a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:AbstractNode ; rdfs:range recrt:Rule ;
+    rdfs:comment "pi_R. Functional => V3 (all incoming edges agree on rule) holds automatically." .
+recrt:hasSideCondition a owl:ObjectProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:SideCondition .
+recrt:hasProvenanceSource a owl:ObjectProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:AbstractNode ;
+    rdfs:comment "pi_S, node-level (the 2D Pi simplification adopted in §3.2)." .
+recrt:verificationStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:VerificationStatus .
+recrt:rootOf a owl:ObjectProperty, owl:InverseFunctionalProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:ReasonDAG .
+recrt:inDAG a owl:ObjectProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:ReasonDAG .
+
+# Duality maps (§1.8): delta and delta-perp. Manually specified.
+recrt:explainedByBarrier a owl:ObjectProperty ;
+    rdfs:domain recrt:ProofNode ; rdfs:range recrt:ObstructionNode ;
+    rdfs:comment "delta: open leaf -> barriers explaining why it is open." .
+recrt:bypassTargets a owl:ObjectProperty ;
+    rdfs:domain recrt:ObstructionNode ; rdfs:range recrt:ProofNode ;
+    rdfs:comment "delta-perp: (open_)bypass -> proof nodes it could exploit." .
+recrt:targetedByBypass a owl:ObjectProperty ; owl:inverseOf recrt:bypassTargets .
+recrt:bypassDefeatsBarrier a owl:ObjectProperty ;
+    rdfs:domain recrt:ObstructionNode ; rdfs:range recrt:ObstructionNode .
+
+# Rule templates (§1.3) -- simplified (the multiset/semantic-obligation detail is beyond plain OWL).
+recrt:requiresPredecessorType a owl:ObjectProperty ; rdfs:domain recrt:Rule ; rdfs:range recrt:NodeType ;
+    rdfs:comment "Req(rho), approximated as the set of required predecessor types." .
+recrt:requiresSideCondition a owl:ObjectProperty ; rdfs:domain recrt:Rule ; rdfs:range recrt:SideCondition ;
+    rdfs:comment "Cond(rho)." .
+recrt:hasRule_basis a owl:ObjectProperty ; rdfs:domain recrt:RuleBasis ; rdfs:range recrt:Rule .
+
+# Data properties
+recrt:payload a owl:DatatypeProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range xsd:string .       # lambda
+recrt:openPayload a owl:DatatypeProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range xsd:string .   # Omega
+recrt:isOpaque a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range xsd:boolean ;
+    rdfs:comment "Psi(v) flagged opaque: pi_R invokes an undecidable procedure (§5). A boundary, not a defect." .
+
+# sigma / beta in [0,1] (values are data; their PROPAGATION is arithmetic, outside OWL).
+recrt:UnitInterval a rdfs:Datatype ; owl:equivalentClass
+    [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ;
+      owl:withRestrictions ( [ xsd:minInclusive "0.0"^^xsd:decimal ] [ xsd:maxInclusive "1.0"^^xsd:decimal ] ) ] .
+recrt:resolution a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain recrt:ProofNode ; rdfs:range recrt:UnitInterval .   # sigma
+recrt:blockingStrength a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain recrt:ObstructionNode ; rdfs:range recrt:UnitInterval .  # beta
+recrt:typicalBlocking a owl:DatatypeProperty ; rdfs:domain recrt:ObstructionNodeType ; rdfs:range xsd:integer .
+
+recrt:isComplete a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain recrt:RuleBasis ; rdfs:range xsd:boolean ;
+    rdfs:comment "Whether R is a sound+complete calculus (Theorem 7 scope, §6.7)." .
+
+#################################################################
+# 4. PROOF-NODE SUBCLASSES (by type) + STRUCTURAL CONSTRAINTS
+#################################################################
+
+recrt:AssumptionNode a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( recrt:ProofNode
+        [ a owl:Restriction ; owl:onProperty recrt:hasNodeType ; owl:hasValue recrt:T_assumption ] ) ] .
+recrt:DerivedNode a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( recrt:ProofNode
+        [ a owl:Restriction ; owl:onProperty recrt:hasNodeType ; owl:hasValue recrt:T_derived ] ) ] .
+recrt:GoalNode a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( recrt:ProofNode
+        [ a owl:Restriction ; owl:onProperty recrt:hasNodeType ; owl:hasValue recrt:T_goal ] ) ] .
+recrt:OpenNode a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( recrt:ProofNode
+        [ a owl:Restriction ; owl:onProperty recrt:hasNodeType ; owl:hasValue recrt:T_open ] ) ] .
+
+# NOTE: T_condition deliberately has no subclass here — condition nodes carry no
+# per-type structural constraint in this mapping; only assumption / derived / open
+# get V-rules below. Add a ConditionNode subclass only if the RE-CRT source spec
+# defines a structural rule for condition nodes (none is asserted here).
+
+# V7: open nodes are leaves (no predecessors / nothing supports them).
+recrt:OpenNode rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty recrt:supportedBy ; owl:maxCardinality 0 ] .
+# Assumptions are leaves AND carry no rule (pi_R = bottom).
+recrt:AssumptionNode rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty recrt:supportedBy ; owl:maxCardinality 0 ] ,
+    [ a owl:Restriction ; owl:onProperty recrt:hasRule ; owl:maxCardinality 0 ] .
+# V5 premise closure: a derived node has >=1 predecessor AND a rule.
+recrt:DerivedNode rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty recrt:supportedBy ; owl:minCardinality 1 ] ,
+    [ a owl:Restriction ; owl:onProperty recrt:hasRule ; owl:someValuesFrom recrt:Rule ] .
+
+#################################################################
+# 5. OBSTRUCTION-NODE SUBCLASSES + THREE-WAY OPEN-LEAF CLASSIFICATION (§4.9)
+#    This is the strongest reasoner-derivable classification in the spec.
+#    OWA CAVEAT: the POSITIVE branches (BlockedOpen, BlockedButBypassed) derive
+#    under the open-world assumption, but the NEGATIVE branches (UnblockedOpen,
+#    BlockedNoBypass) are defined with owl:complementOf and therefore only
+#    classify a node once its barrier/bypass edges are CLOSED (explicit negative
+#    assertions, or a closed-world reasoner). Absent closure a node stays
+#    unclassified rather than being placed in either negative class.
+#################################################################
+
+recrt:ActiveBarrier a owl:Class ; rdfs:label "A barrier that is not defeated (beta > 0): barrier or conditional_barrier" ;
+    rdfs:comment "Type-based, NOT beta-based: relies on the type<->beta invariant (bypass => beta 0, barrier => beta 1, conditional_barrier => beta in (0,1)) that OWL does not enforce. SHACL/code must guarantee it; a degenerate conditional_barrier with beta = 0 would be mis-counted as active." ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:ObstructionNode
+        [ a owl:Restriction ; owl:onProperty recrt:hasObstructionType ;
+          owl:someValuesFrom [ a owl:Class ; owl:oneOf ( recrt:OT_barrier recrt:OT_conditional_barrier ) ] ] ) ] .
+recrt:ValidatedBypass a owl:Class ; rdfs:label "A validated bypass node (beta = 0)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:ObstructionNode
+        [ a owl:Restriction ; owl:onProperty recrt:hasObstructionType ; owl:hasValue recrt:OT_bypass ] ) ] .
+
+# 1. Unblocked open: no active barrier explains it.
+recrt:UnblockedOpen a owl:Class ; rdfs:label "Open leaf with no active obstruction -- most promising target" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:OpenNode
+        [ a owl:Class ; owl:complementOf
+            [ a owl:Restriction ; owl:onProperty recrt:explainedByBarrier ; owl:someValuesFrom recrt:ActiveBarrier ] ] ) ] .
+# Helper: an open leaf that IS blocked by an active barrier.
+recrt:BlockedOpen a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:OpenNode
+        [ a owl:Restriction ; owl:onProperty recrt:explainedByBarrier ; owl:someValuesFrom recrt:ActiveBarrier ] ) ] .
+# 2. Blocked but bypassed: blocked AND a validated bypass targets it.
+recrt:BlockedButBypassed a owl:Class ; rdfs:label "Blocked but a known bypass applies -- requires specific approach" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:BlockedOpen
+        [ a owl:Restriction ; owl:onProperty recrt:targetedByBypass ; owl:someValuesFrom recrt:ValidatedBypass ] ) ] .
+# 3. Blocked, no bypass: blocked AND no validated bypass targets it.
+recrt:BlockedNoBypass a owl:Class ; rdfs:label "Blocked with no known bypass -- hardest target" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:BlockedOpen
+        [ a owl:Class ; owl:complementOf
+            [ a owl:Restriction ; owl:onProperty recrt:targetedByBypass ; owl:someValuesFrom recrt:ValidatedBypass ] ] ) ] .
+
+#################################################################
+# 6. RULE-BASIS COMPLETENESS (Theorem 7 scope, §6.7)
+#################################################################
+
+recrt:CompleteCalculus a owl:Class ; rdfs:label "A sound+complete calculus (limit completeness applies)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:RuleBasis
+        [ a owl:Restriction ; owl:onProperty recrt:isComplete ; owl:hasValue "true"^^xsd:boolean ] ) ] .
+
+recrt:FOL a owl:NamedIndividual, recrt:RuleBasis ; rdfs:label "First-order logic" ; recrt:isComplete true ;
+    rdfs:comment "Goedel completeness theorem (1930)." .
+recrt:PropositionalLogic a owl:NamedIndividual, recrt:RuleBasis ; rdfs:label "Propositional logic" ; recrt:isComplete true .
+recrt:EquationalLogic a owl:NamedIndividual, recrt:RuleBasis ; rdfs:label "Equational logic" ; recrt:isComplete true ;
+    rdfs:comment "Birkhoff completeness." .
+recrt:PeanoArithmetic a owl:NamedIndividual, recrt:RuleBasis ; rdfs:label "Peano arithmetic" ; recrt:isComplete false ;
+    rdfs:comment "Goedel first incompleteness theorem (1931): true-but-unprovable sentences exist." .
+recrt:ZFC a owl:NamedIndividual, recrt:RuleBasis ; rdfs:label "ZFC set theory" ; recrt:isComplete false .
+
+#################################################################
+# 7. CLAIMS REGISTRY (§9) -- the spec's own falsifiability table as data
+#################################################################
+
+recrt:ClaimStatus a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( recrt:CS_verified recrt:CS_established recrt:CS_partial recrt:CS_stated
+      recrt:CS_notFormalized recrt:CS_notEstablished recrt:CS_notVerified ) ] .
+recrt:CS_verified a owl:NamedIndividual, recrt:ClaimStatus ; rdfs:label "Verified" .
+recrt:CS_established a owl:NamedIndividual, recrt:ClaimStatus ; rdfs:label "Established" .
+recrt:CS_partial a owl:NamedIndividual, recrt:ClaimStatus ; rdfs:label "Partially established" .
+recrt:CS_stated a owl:NamedIndividual, recrt:ClaimStatus ; rdfs:label "Stated" .
+recrt:CS_notFormalized a owl:NamedIndividual, recrt:ClaimStatus ; rdfs:label "Not formalized" .
+recrt:CS_notEstablished a owl:NamedIndividual, recrt:ClaimStatus ; rdfs:label "Not established" .
+recrt:CS_notVerified a owl:NamedIndividual, recrt:ClaimStatus ; rdfs:label "Not verified" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( recrt:CS_verified recrt:CS_established recrt:CS_partial recrt:CS_stated
+      recrt:CS_notFormalized recrt:CS_notEstablished recrt:CS_notVerified ) .
+
+recrt:Confidence a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf ( recrt:Conf_High recrt:Conf_Medium recrt:Conf_Low ) ] .
+recrt:Conf_High a owl:NamedIndividual, recrt:Confidence ; rdfs:label "High" .
+recrt:Conf_Medium a owl:NamedIndividual, recrt:Confidence ; rdfs:label "Medium" .
+recrt:Conf_Low a owl:NamedIndividual, recrt:Confidence ; rdfs:label "Low" .
+[] a owl:AllDifferent ; owl:distinctMembers ( recrt:Conf_High recrt:Conf_Medium recrt:Conf_Low ) .
+
+recrt:claimStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain recrt:Claim ; rdfs:range recrt:ClaimStatus .
+recrt:claimConfidence a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain recrt:Claim ; rdfs:range recrt:Confidence .
+recrt:claimFalsifier a owl:DatatypeProperty ; rdfs:domain recrt:Claim ; rdfs:range xsd:string .
+recrt:claimNumber a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain recrt:Claim ; rdfs:range xsd:integer .
+
+# Reasoner-derivable: which claims remain open (status not yet established).
+# Defined over claimStatus (not confidence) to match the label: a claim is open
+# iff its status is not-formalized / not-established / not-verified. (Previously
+# keyed on Conf_Low, which conflated "open" with low confidence — a not-established
+# but medium-confidence claim like Claim28 was wrongly excluded/included by proxy.)
+recrt:OpenClaim a owl:Class ; rdfs:label "A claim not yet established (status not formalized / established / verified)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:Claim
+        [ a owl:Restriction ; owl:onProperty recrt:claimStatus ;
+          owl:someValuesFrom [ a owl:Class ; owl:oneOf
+              ( recrt:CS_notFormalized recrt:CS_notEstablished recrt:CS_notVerified ) ] ] ) ] .
+
+# The five low-confidence / open claims, plus a few representative verified ones.
+recrt:Claim30 a recrt:Claim ; recrt:claimNumber 30 ; recrt:claimStatus recrt:CS_notFormalized ; recrt:claimConfidence recrt:Conf_Low ;
+    rdfs:label "Mixed conj./disj. sigma as monoidal functor" ; recrt:claimFalsifier "Needs product target category or graded structure." .
+recrt:Claim31 a recrt:Claim ; recrt:claimNumber 31 ; recrt:claimStatus recrt:CS_notEstablished ; recrt:claimConfidence recrt:Conf_Low ;
+    rdfs:label "Tensor-algebraic operations (contraction, rank) on proofs" ; recrt:claimFalsifier "Exhibit a tensor contraction corresponding to a proof operation." .
+recrt:Claim37 a recrt:Claim ; recrt:claimNumber 37 ; recrt:claimStatus recrt:CS_notFormalized ; recrt:claimConfidence recrt:Conf_Low ;
+    rdfs:label "Strategy-selective sigma* discounting" ; recrt:claimFalsifier "Provide a formal strategy-type definition." .
+recrt:Claim38 a recrt:Claim ; recrt:claimNumber 38 ; recrt:claimStatus recrt:CS_notEstablished ; recrt:claimConfidence recrt:Conf_Low ;
+    rdfs:label "delta/delta-perp automatically computable" ; recrt:claimFalsifier "Algorithm that determines applicable barriers." .
+recrt:Claim39 a recrt:Claim ; recrt:claimNumber 39 ; recrt:claimStatus recrt:CS_notVerified ; recrt:claimConfidence recrt:Conf_Low ;
+    rdfs:label "Handles large/informal/opaque DAGs" ; recrt:claimFalsifier "Empirical testing needed." .
+recrt:Claim28 a recrt:Claim ; recrt:claimNumber 28 ; recrt:claimStatus recrt:CS_partial ; recrt:claimConfidence recrt:Conf_Medium ;
+    rdfs:label "Transfer = functor between proof categories (hierarchy defined)" ; recrt:claimFalsifier "Algorithms for lax/adjoint cases not yet specified." .
+recrt:Claim1 a recrt:Claim ; recrt:claimNumber 1 ; recrt:claimStatus recrt:CS_verified ; recrt:claimConfidence recrt:Conf_High ;
+    rdfs:label "BUILD defines a constructive procedure" ; recrt:claimFalsifier "Ambiguous or unexecutable step." .
+recrt:Claim25 a recrt:Claim ; recrt:claimNumber 25 ; recrt:claimStatus recrt:CS_verified ; recrt:claimConfidence recrt:Conf_High ;
+    rdfs:label "Composition well-defined via graph-glue (Thm 9)" ; recrt:claimFalsifier "Composable DAGs where glue fails." .
+
+#################################################################
+# 8. THEOREM REGISTRY (§6) -- statements as data; NOT proved by OWL
+#################################################################
+
+recrt:thmStatement a owl:DatatypeProperty ; rdfs:domain recrt:Theorem ; rdfs:range xsd:string .
+recrt:thmFalsifier a owl:DatatypeProperty ; rdfs:domain recrt:Theorem ; rdfs:range xsd:string .
+recrt:Thm1 a recrt:Theorem ; rdfs:label "Reconstruction Soundness (the central theorem)" ;
+    recrt:thmStatement "If G is complete and replay-sufficient, RECONSTRUCT(G) recovers the spec of P up to equivalence." .
+recrt:Thm2 a recrt:Theorem ; rdfs:label "Certification implies completeness" ;
+    recrt:thmStatement "If E(r)=1 then G is complete relative to (R,A,C)." .
+recrt:Thm3 a recrt:Theorem ; rdfs:label "Replay sufficiency by induction" ;
+    recrt:thmStatement "Completeness + sound R + finite => replay-sufficient." .
+recrt:Thm4 a recrt:Theorem ; rdfs:label "Tensor sufficiency (Theta faithful)" ;
+    recrt:thmStatement "Well-formed G with canonical payloads => Theta(G) is tensor-sufficient (injective)." .
+recrt:Thm5 a recrt:Theorem ; rdfs:label "Necessity of C1-C5" ;
+    recrt:thmStatement "Each of C1-C5 is independently necessary for reconstruction." .
+recrt:Thm6 a recrt:Theorem ; rdfs:label "Completeness of BUILD-generated DAGs" .
+recrt:Thm7 a recrt:Theorem ; rdfs:label "Limit completeness under fair enumeration" ;
+    recrt:thmStatement "If R is sound+complete and BUILD is fair, a derivable goal is found at some finite stage. Fails for incomplete R (Goedel 1931)." .
+recrt:Thm8 a recrt:Theorem ; rdfs:label "Computability" ;
+    recrt:thmStatement "All operations terminate in finite time at any bounded stage d (node bound B^d)." .
+recrt:Thm9 a recrt:Theorem ; rdfs:label "Functoriality of Theta" ;
+    recrt:thmStatement "Theta preserves composition as graph-glue (pushout), NOT tensor contraction." .
