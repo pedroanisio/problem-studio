@@ -5,7 +5,7 @@ CREATE TABLE "breakthrough_classifications" (
 	"trial_id" text NOT NULL,
 	"construction_id" text,
 	"session_id" text,
-	"classification_label" text,
+	"classification_label" text NOT NULL,
 	"primary_assignment" jsonb,
 	"secondary" jsonb DEFAULT '[]'::jsonb NOT NULL,
 	"generative" jsonb DEFAULT '[]'::jsonb NOT NULL,

@@ -1,0 +1,1 @@
+ALTER TABLE "breakthrough_classifications" ALTER COLUMN "classification_label" DROP NOT NULL;

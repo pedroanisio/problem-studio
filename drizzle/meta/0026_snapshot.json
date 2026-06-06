@@ -1,5 +1,5 @@
 {
-  "id": "4d848499-4fff-4253-b5b4-b5975d10fc71",
+  "id": "432e7d1b-e2d0-495d-ae12-9eb5277a1bba",
   "prevId": "daaf840e-59d3-4315-a5b1-7d033f6f6927",
   "version": "7",
   "dialect": "postgresql",
@@ -768,7 +768,7 @@
           "name": "classification_label",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "primary_assignment": {
           "name": "primary_assignment",
