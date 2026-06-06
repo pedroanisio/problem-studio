@@ -16,7 +16,7 @@
 <https://example.org/tao-lineage>
   a owl:Ontology ;
   owl:imports
-    <https://w3id.org/idea-lineage/2.0.0> ,
+    <https://w3id.org/idea-lineage> ,
     <https://w3id.org/ktree> ,
     <https://w3id.org/breakthrough-cognition> ;
   dct:title "Terence Tao Idea-Lineage Instance" ;
@@ -132,7 +132,8 @@ ex:TaoIdeaLineageMap
     ex:ErdosDiscrepancySolution ,
     ex:PolymathHandleFormation ,
 
-    ex:TaoFieldsMedal2006 ,
+    ex:TaoFieldsMedal2006 ;
+  il:hasBreakthroughEvent
     ex:TaoSynthesisBreakthrough ,
     ex:GreenTaoBranch ,
     ex:ErdosDiscrepancyBranch ,
@@ -759,7 +760,7 @@ ex:TaoSynthesisBreakthrough
   bc:hasSecondaryOperator bc:SBO_2 ;
   bc:hasSecondaryOperator bc:SBO_5 ;
   bc:hasSecondaryOperator bc:SBO_7 ;
-  bc:hasSecondaryOperator bc:GBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
 
   bc:reducesComplexity true ;
   bc:reorganizesDownstream true ;
@@ -789,9 +790,11 @@ ex:TaoSynthesisBreakthrough
       many direct attacks are replaced by proof architectures that alter the
       ambient model.
 
-    GBO-2 Compression:
-      diverse methods from harmonic analysis, combinatorics, ergodic theory,
-      sieve theory, PDE, and probability are compressed into portable templates.
+  Generative source:
+    GBO-2 Aesthetic Compression: diverse methods from harmonic analysis,
+      combinatorics, ergodic theory, sieve theory, PDE, and probability are
+      compressed into portable templates. A GBO is the generative source, never a
+      structural (primary/secondary) operator (CL-6).
   """ .
 
 ex:GreenTaoBranch
@@ -818,7 +821,7 @@ ex:GreenTaoBranch
 
   bc:hasPrimaryOperator bc:SBO_4 ;
   bc:hasSecondaryOperator bc:SBO_5 ;
-  bc:hasSecondaryOperator bc:GBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
   bc:reducesComplexity true ;
   bc:reorganizesDownstream true ;
   bc:incrementalOnly false .
@@ -846,12 +849,13 @@ ex:ErdosDiscrepancyBranch
   bc:workTitle "The Erdős discrepancy problem" ;
   bc:domain "Analytic number theory / discrepancy theory" ;
 
-  bc:hasPrimaryOperator bc:GBO_2 ;
-  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasPrimaryOperator bc:SBO_4 ;
   bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
   bc:reducesComplexity true ;
   bc:reorganizesDownstream true ;
-  bc:incrementalOnly false .
+  bc:incrementalOnly false ;
+  bc:classificationNote "Primary SBO-4 (reformulation via multiplicative functions / logarithmically-averaged Elliott-type input), SBO-7 secondary (meta-level recombination of Polymath reductions). GBO-2 (the synthesis/compression drive) is the generative source, not the primary -- a GBO is never CL:PRI (BCP-VOCAB CL-6); the prior GBO-2-primary classification was the bug fixed." .
 
 ex:CompressedSensingBranchEvent
   a bc:BreakthroughEvent , il:CognitiveEvent ;
@@ -874,11 +878,13 @@ ex:CompressedSensingBranchEvent
   bc:workTitle "Compressed sensing / uncertainty principle branch" ;
   bc:domain "Harmonic analysis / signal processing" ;
 
-  bc:hasPrimaryOperator bc:GBO_2 ;
+  bc:hasPrimaryOperator bc:SBO_4 ;
   bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
   bc:reducesComplexity true ;
   bc:reorganizesDownstream true ;
-  bc:incrementalOnly false .
+  bc:incrementalOnly false ;
+  bc:classificationNote "Primary SBO-4 (sparse signal recovery re-encoded via convex optimization and harmonic-analytic conditions such as the restricted isometry property), SBO-5 secondary (the RIP/uncertainty bound as the controlling invariant). GBO-2 (cross-domain compression) is the generative source, not the primary (BCP-VOCAB CL-6); the prior GBO-2-primary classification was the bug fixed." .
 
 ex:PolymathCollaborationBranch
   a bc:BreakthroughEvent , il:CognitiveEvent ;
@@ -900,7 +906,7 @@ ex:PolymathCollaborationBranch
   bc:domain "Collaborative mathematics" ;
 
   bc:hasPrimaryOperator bc:SBO_7 ;
-  bc:hasSecondaryOperator bc:GBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
   bc:reducesComplexity true ;
   bc:reorganizesDownstream true ;
   bc:incrementalOnly false .
@@ -1052,9 +1058,9 @@ ex:Evidence_Tao_HEU
 
 ex:c01
   a il:Connection ;
-  il:source ex:Tao ;
+  il:source ex:TaoSynthesisBreakthrough ;
   il:target ex:TaoFieldsMedal2006 ;
-  il:connectionType il:associatedWith ;
+  il:connectionType il:predicts ;
   il:qualityStatus kt:RCL ;
   il:hasEvidence ex:Evidence_Fields_CIT ;
   il:confidence "0.98"^^xsd:decimal ;

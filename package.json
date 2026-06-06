@@ -17,6 +17,7 @@
     "db:migrate": "drizzle-kit migrate",
     "validate:academic-paper": "tsx scripts/validate-academic-paper.ts",
     "check:docs": "node scripts/check-doc-drift.mjs",
+    "check:idea-lineage": "node scripts/check-idea-lineage.mjs",
     "gen:frame-owl": "tsx scripts/generate-frame-owl.ts",
     "check:frame-owl": "tsx scripts/generate-frame-owl.ts --check",
     "gen:frame-instances": "tsx scripts/generate-frame-instances.ts",

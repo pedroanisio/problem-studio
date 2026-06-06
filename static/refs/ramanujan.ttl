@@ -1,0 +1,689 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/ramanujan-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/ramanujan-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ;
+  dct:title "Srinivasa Ramanujan Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Srinivasa Ramanujan's idea-lineage (1887-1920). Three
+  breakthroughs are modelled, sharing one generative engine -- aesthetic
+  compression / intuitive identity-generation (BCP GBO-2):
+
+    1. PARTITION ASYMPTOTICS / CIRCLE METHOD (with Hardy, 1918): partition
+       counting is lifted into complex analysis around the singularities of the
+       generating function. (Primary SBO-3.)
+    2. MOCK THETA FUNCTIONS (last letter, 1920): a new class of functions that
+       imitate modular forms but are not modular -- a genuine ontology expansion,
+       only understood decades later as mock modular forms (Zwegers 2002).
+       (Primary SBO-2.)
+    3. PARTITION CONGRUENCES (1919): hidden divisibility invariants of p(n),
+       e.g. p(5n+4) = 0 mod 5. (Primary SBO-5.)
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; Ramanujan's intuition (GBO-2, with
+  GBO-1 analogy in the circle method) appears as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Ramanujan's private psychology or the role he ascribed to the goddess
+  Namagiri (context-of-discovery; cf. BCP GBO-2). Classifications are an
+  interpretive candidate model; dates/attributions are historical simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:RamanujanIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Srinivasa Ramanujan: Partitions, the Circle Method, Mock Theta, and Congruences" ;
+  il:description """
+  A lineage map from Euler's partition generating functions and Jacobi theta
+  functions, through Ramanujan's intuitive identities, to the Hardy-Ramanujan
+  circle method, partition congruences, and mock theta functions.
+  """ ;
+  il:hasNode
+    ex:Ramanujan , ex:Hardy , ex:Littlewood , ex:Euler , ex:Jacobi , ex:Rogers , ex:Zwegers , ex:Deligne ,
+    ex:NumberTheoryCommunity , ex:AnalysisCommunity ,
+
+    ex:NumberTheoryDomain , ex:AnalyticNumberTheoryDomain , ex:PartitionTheoryDomain ,
+    ex:ModularFormsDomain , ex:CombinatoricsDomain ,
+
+    ex:PartitionGrowthProblem , ex:ArithmeticAnalyticBridgeQuestion ,
+    ex:ModularPatternObservation , ex:PartitionCongruenceObservation ,
+    ex:MockModularObstacle , ex:IntuitiveIdentityObservation , ex:RigorGapObstacle ,
+    ex:TaxicabObservation ,
+
+    ex:OldFormalCombinatorialRepresentation , ex:NewAnalyticModularRepresentation ,
+
+    ex:AnalyticRepresentationShift , ex:CircleMethodDimensionalLift ,
+    ex:CongruenceInvariantDiscovery , ex:MockThetaOntologyExpansion ,
+    ex:AestheticCompression , ex:RigorFormalization ,
+
+    ex:PartitionFunction , ex:GeneratingFunction , ex:ThetaFunction , ex:ModularForm ,
+    ex:QSeries , ex:Singularity , ex:ContourIntegral , ex:CircleMethod ,
+    ex:HardyRamanujanFormula , ex:PartitionCongruences , ex:RamanujanTau ,
+    ex:RogersRamanujanIdentities , ex:MockThetaFunction , ex:MockModularForm ,
+    ex:HighlyCompositeNumber , ex:RamanujanPrime , ex:SeriesForPi , ex:NestedRadical ,
+    ex:TaxicabNumber1729 , ex:RamanujanIntuition , ex:AestheticInevitability ,
+    ex:AnalyticNumberTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 ,
+    ex:c25 , ex:c26 , ex:c27 , ex:c28 , ex:c29 , ex:c30 , ex:c31 , ex:c32 ,
+    ex:c33 , ex:c34 , ex:c35 ;
+  il:hasBreakthroughEvent
+    ex:PartitionAsymptoticsBreakthrough ,
+    ex:MockThetaBreakthrough ,
+    ex:PartitionCongruencesBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Ramanujan a il:Person ; il:name "Srinivasa Ramanujan" ;
+  il:description "Largely self-taught Indian mathematician of extraordinary intuition; partitions, mock theta functions, modular forms, q-series, and number theory." ;
+  il:year "1887"^^xsd:gYear .
+ex:Hardy a il:Person ; il:name "G. H. Hardy" ;
+  il:description "English mathematician; Ramanujan's collaborator at Cambridge, who supplied analytic rigor." ;
+  il:year "1877"^^xsd:gYear .
+ex:Littlewood a il:Person ; il:name "J. E. Littlewood" ;
+  il:description "Hardy's collaborator, involved in assessing Ramanujan's work." ;
+  il:year "1885"^^xsd:gYear .
+ex:Euler a il:Person ; il:name "Leonhard Euler" ;
+  il:description "Originated the generating-function theory of partitions and the pentagonal number theorem." ;
+  il:year "1707"^^xsd:gYear .
+ex:Jacobi a il:Person ; il:name "Carl Gustav Jacob Jacobi" ;
+  il:description "Developed the theory of theta functions and elliptic functions." ;
+  il:year "1804"^^xsd:gYear .
+ex:Rogers a il:Person ; il:name "Leonard James Rogers" ;
+  il:description "Proved the identities later rediscovered by Ramanujan (Rogers-Ramanujan)." ;
+  il:year "1862"^^xsd:gYear .
+ex:Zwegers a il:Person ; il:name "Sander Zwegers" ;
+  il:description "Explained mock theta functions as mock modular forms (2002)." ;
+  il:year "1975"^^xsd:gYear .
+ex:Deligne a il:Person ; il:name "Pierre Deligne" ;
+  il:description "Proved the Ramanujan(-Petersson) bound on the tau function via the Weil conjectures (1974)." ;
+  il:year "1944"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying integers, partitions, primes, and arithmetic functions." .
+ex:AnalysisCommunity a il:Community ; il:name "Analysis community" ;
+  il:description "The community studying complex analysis, modular forms, and asymptotics." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:AnalyticNumberTheoryDomain a il:Domain ; il:name "Analytic number theory" .
+ex:PartitionTheoryDomain a il:Domain ; il:name "Partition theory" .
+ex:ModularFormsDomain a il:Domain ; il:name "Modular forms / q-series" .
+ex:CombinatoricsDomain a il:Domain ; il:name "Combinatorics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES / QUESTIONS
+#################################################################
+
+ex:PartitionGrowthProblem a il:Problem ;
+  il:name "Growth of the partition function" ;
+  il:description "How fast does p(n), the number of partitions of n, grow, and is there an asymptotic (or exact) formula?" ;
+  il:belongsToDomain ex:PartitionTheoryDomain ;
+  il:hasQuestion ex:ArithmeticAnalyticBridgeQuestion .
+
+ex:ArithmeticAnalyticBridgeQuestion a il:Question ;
+  il:name "Can an arithmetic counting function be computed by analysis?" ;
+  il:description "Whether a discrete arithmetic function such as p(n) can be controlled by the complex analysis of its generating function." ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+
+ex:ModularPatternObservation a il:Observation ;
+  il:name "q-series resemble modular forms" ;
+  il:description "Many of Ramanujan's q-series transform like, or are built from, theta/modular forms." ;
+  il:belongsToDomain ex:ModularFormsDomain .
+
+ex:PartitionCongruenceObservation a il:Observation ;
+  il:name "Divisibility patterns in p(n)" ;
+  il:description "Tabulated values of p(n) exhibit striking divisibility regularities (by 5, 7, 11)." ;
+  il:belongsToDomain ex:PartitionTheoryDomain ;
+  il:associatedWith ex:Ramanujan .
+
+ex:MockModularObstacle a il:Obstacle ;
+  il:name "Functions that mimic modular forms but are not modular" ;
+  il:description "Certain q-series behave almost like modular forms yet fail exact modularity, resisting the existing theory." ;
+  il:belongsToDomain ex:ModularFormsDomain .
+
+ex:IntuitiveIdentityObservation a il:Observation ;
+  il:name "A flood of identities without proof" ;
+  il:description "Ramanujan produced vast numbers of exact identities, continued fractions, and series, asserted with conviction but largely without proofs." ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:associatedWith ex:Ramanujan .
+
+ex:RigorGapObstacle a il:Obstacle ;
+  il:name "Rigor gap" ;
+  il:description "Ramanujan's results lacked the rigorous proofs demanded by the mainstream; Hardy supplied the analytic framework." ;
+  il:belongsToDomain ex:AnalysisCommunity .
+
+ex:TaxicabObservation a il:Observation ;
+  il:name "1729 as a sum of two cubes in two ways" ;
+  il:description "Ramanujan's instant recognition that 1729 = 1^3 + 12^3 = 9^3 + 10^3 (the Hardy taxicab anecdote) -- an emblem of his number-sense." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldFormalCombinatorialRepresentation a il:RepresentationState ;
+  il:name "Old representation: arithmetic functions -> formal generating functions" ;
+  il:description "Arithmetic counting functions handled combinatorially via formal power series / generating functions, without analytic control." ;
+  il:representationInput ex:PartitionGrowthProblem ;
+  il:representationPrimitive ex:GeneratingFunction ;
+  il:representationOutput ex:PartitionFunction ;
+  il:representationGoal ex:ArithmeticAnalyticBridgeQuestion .
+
+ex:NewAnalyticModularRepresentation a il:RepresentationState ;
+  il:name "New representation: arithmetic functions -> analytic/modular objects" ;
+  il:description "Arithmetic functions are treated as complex-analytic / modular objects whose singularity structure and modular transformation control their values and asymptotics." ;
+  il:representationInput ex:PartitionGrowthProblem ;
+  il:representationPrimitive ex:ModularForm ;
+  il:representationPrimitive ex:Singularity ;
+  il:representationPrimitive ex:ContourIntegral ;
+  il:representationOutput ex:HardyRamanujanFormula ;
+  il:representationGoal ex:AnalyticNumberTheory .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:PartitionFunction a il:MathematicalObject ; il:name "Partition function" ; il:symbol "p(n)" ;
+  il:description "The number of ways to write n as a sum of positive integers." ; il:belongsToDomain ex:PartitionTheoryDomain .
+ex:GeneratingFunction a il:MathematicalObject ; il:name "Generating function" ; il:symbol "Σ p(n) qⁿ = ∏ 1/(1-qⁿ)" ;
+  il:description "The formal/analytic series encoding a counting sequence; for partitions, an infinite product (Euler)." ;
+  il:createdBy ex:Euler ; il:belongsToDomain ex:CombinatoricsDomain .
+ex:ThetaFunction a il:MathematicalObject ; il:name "Theta function" ;
+  il:description "A quasi-periodic special function central to modular forms and q-series." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:ModularFormsDomain .
+ex:ModularForm a il:MathematicalObject ; il:name "Modular form" ;
+  il:description "A complex-analytic function with prescribed transformation under the modular group." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:QSeries a il:MathematicalObject ; il:name "q-series" ;
+  il:description "A series in a formal/analytic variable q underlying partitions, theta functions, and modular forms." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:Singularity a il:MathematicalObject ; il:name "Singularity on the unit circle" ;
+  il:description "A point where the generating function diverges; the dominant singularities control asymptotics." ; il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+ex:ContourIntegral a il:MathematicalObject ; il:name "Contour integral" ;
+  il:description "A complex line integral used to extract coefficients/asymptotics from a generating function." ; il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+ex:CircleMethod a il:Method ; il:name "Hardy-Ramanujan circle method" ;
+  il:description "Estimating coefficients of a generating function by integrating around the unit circle, with major-arc contributions from rational singularities." ;
+  il:createdBy ex:Hardy ; il:createdBy ex:Ramanujan ; il:belongsToDomain ex:AnalyticNumberTheoryDomain ;
+  il:usesMathematics ex:ContourIntegral ; il:usesMathematics ex:Singularity .
+ex:HardyRamanujanFormula a il:Principle ; il:name "Hardy-Ramanujan asymptotic formula" ; il:symbol "p(n) ~ exp(π√(2n/3)) / (4n√3)" ;
+  il:description "The asymptotic (and, refined by Rademacher, exact) formula for p(n)." ;
+  il:createdBy ex:Hardy ; il:createdBy ex:Ramanujan ; il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+ex:PartitionCongruences a il:Principle ; il:name "Ramanujan partition congruences" ; il:symbol "p(5n+4) ≡ 0 (mod 5)" ;
+  il:description "Divisibility invariants of p(n): p(5n+4)=0 mod 5, p(7n+5)=0 mod 7, p(11n+6)=0 mod 11." ;
+  il:createdBy ex:Ramanujan ; il:belongsToDomain ex:PartitionTheoryDomain .
+ex:RamanujanTau a il:MathematicalObject ; il:name "Ramanujan tau function" ; il:symbol "Δ = q∏(1-qⁿ)²⁴ = Σ τ(n)qⁿ" ;
+  il:description "Coefficients of the discriminant modular form; multiplicativity and the |τ(p)| ≤ 2p^(11/2) bound (Deligne, 1974)." ;
+  il:createdBy ex:Ramanujan ; il:belongsToDomain ex:ModularFormsDomain .
+ex:RogersRamanujanIdentities a il:Principle ; il:name "Rogers-Ramanujan identities" ;
+  il:description "Two q-series identities (Rogers 1894, rediscovered by Ramanujan) linking partitions with congruence conditions to products." ;
+  il:belongsToDomain ex:PartitionTheoryDomain .
+ex:MockThetaFunction a il:MathematicalObject ; il:name "Mock theta function" ;
+  il:description "A class of q-series introduced in Ramanujan's last letter that imitate theta/modular functions without being modular." ;
+  il:createdBy ex:Ramanujan ; il:belongsToDomain ex:ModularFormsDomain .
+ex:MockModularForm a il:MathematicalObject ; il:name "Mock modular form" ;
+  il:description "The modern explanation of mock theta functions: holomorphic parts of harmonic Maass forms (Zwegers, 2002)." ;
+  il:createdBy ex:Zwegers ; il:belongsToDomain ex:ModularFormsDomain .
+ex:HighlyCompositeNumber a il:MathematicalObject ; il:name "Highly composite number" ;
+  il:description "An integer with more divisors than any smaller integer (Ramanujan, 1915)." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:RamanujanPrime a il:MathematicalObject ; il:name "Ramanujan prime" ;
+  il:description "Threshold primes arising from Ramanujan's sharpening of Bertrand's postulate." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:SeriesForPi a il:Principle ; il:name "Ramanujan series for 1/π" ;
+  il:description "Rapidly convergent series for 1/π; the basis of modern high-precision π computation." ; il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+ex:NestedRadical a il:MathematicalObject ; il:name "Nested radical identity" ;
+  il:description "Identities evaluating infinitely nested radicals (e.g. 3 = √(1+2√(1+3√(1+…))))." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:TaxicabNumber1729 a il:MathematicalObject ; il:name "Taxicab number 1729" ; il:symbol "1729 = 1³+12³ = 9³+10³" ;
+  il:description "The smallest number expressible as a sum of two positive cubes in two distinct ways." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:RamanujanIntuition a il:Concept ; il:name "Ramanujan's intuition" ;
+  il:description "The faculty of detecting deep, compressible identities directly, prior to (and often without) proof." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:AestheticInevitability a il:Concept ; il:name "Aesthetic inevitability" ;
+  il:description "A formula's perceived correctness from its compression/elegance, used as a search signal before proof (BCP GBO-2 phenomenology)." .
+ex:AnalyticNumberTheory a il:Theory ; il:name "Analytic number theory" ;
+  il:description "The study of arithmetic functions and primes via complex analysis; the circle method is one of its engines." ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain ;
+  il:usesMathematics ex:CircleMethod ; il:usesMathematics ex:ModularForm ;
+  il:addressesProblem ex:PartitionGrowthProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ArithmeticToAnalytic a il:ObjectToTransformationPattern ;
+  il:name "Arithmetic-to-analytic pattern" ;
+  il:description "A discrete arithmetic function is studied through the complex analysis of its generating function." .
+ex:Pattern_DiscreteToContourLift a il:LocalToGlobalPattern ;
+  il:name "Discrete-to-contour-lift pattern" ;
+  il:description "A coefficient-extraction problem is lifted into integration over a complex contour." .
+ex:Pattern_PatternToCongruence a il:InstanceToInvariantPattern ;
+  il:name "Pattern-to-congruence pattern" ;
+  il:description "Tabulated regularities are crystallized into exact arithmetic invariants (congruences)." .
+ex:Pattern_MimicToNewObject a il:RelationToObjectPattern ;
+  il:name "Mimic-to-new-object pattern" ;
+  il:description "Objects that imitate a known class but fail its defining property are recognized as a genuinely new class." .
+ex:Pattern_AestheticCompression a il:ProblemToMetaProblemPattern ;
+  il:name "Aesthetic-compression pattern" ;
+  il:description "Many special cases are compressed into a single elegant identity selected by perceived inevitability." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:AnalyticRepresentationShift a il:RepresentationShift ;
+  il:name "Arithmetic-to-analytic representation shift" ;
+  il:description "Arithmetic counting functions are re-represented as complex-analytic/modular objects controlled by singularities and modular transformation." ;
+  il:performedBy ex:Ramanujan ;
+  il:triggeredBy ex:PartitionGrowthProblem ;
+  il:triggeredBy ex:ModularPatternObservation ;
+  il:hasInput ex:OldFormalCombinatorialRepresentation ;
+  il:hasOutput ex:NewAnalyticModularRepresentation ;
+  il:oldRepresentation ex:OldFormalCombinatorialRepresentation ;
+  il:newRepresentation ex:NewAnalyticModularRepresentation ;
+  il:replacesPrimitive ex:GeneratingFunction ;
+  il:introducesPrimitive ex:ModularForm ;
+  il:introducesPrimitive ex:Singularity ;
+  il:hasCognitivePattern ex:Pattern_ArithmeticToAnalytic ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:CircleMethodDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Circle-method dimensional lift" ;
+  il:description "Estimating p(n) is lifted from real coefficient bookkeeping into a complex contour integral around the singularities on the unit circle." ;
+  il:performedBy ex:Hardy ;
+  il:performedBy ex:Ramanujan ;
+  il:hasInput ex:PartitionGrowthProblem ;
+  il:hasInput ex:GeneratingFunction ;
+  il:hasOutput ex:CircleMethod ;
+  il:liftsInto ex:ContourIntegral ;
+  il:liftsInto ex:AnalyticNumberTheoryDomain ;
+  il:hasCognitivePattern ex:Pattern_DiscreteToContourLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CongruenceInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Partition-congruence invariant discovery" ;
+  il:description "Striking divisibility regularities in p(n) are recognized as exact congruence invariants modulo 5, 7, and 11." ;
+  il:performedBy ex:Ramanujan ;
+  il:hasInput ex:PartitionCongruenceObservation ;
+  il:hasInput ex:PartitionFunction ;
+  il:hasOutput ex:PartitionCongruences ;
+  il:discoversInvariant ex:PartitionCongruences ;
+  il:hasCognitivePattern ex:Pattern_PatternToCongruence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MockThetaOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Mock theta ontology expansion" ;
+  il:description "A new class of q-series -- mock theta functions -- is introduced, expanding the ontology of modular-like functions beyond modular forms." ;
+  il:performedBy ex:Ramanujan ;
+  il:hasInput ex:MockModularObstacle ;
+  il:hasOutput ex:MockThetaFunction ;
+  il:expandsOntologyWith ex:MockThetaFunction ;
+  il:hasCognitivePattern ex:Pattern_MimicToNewObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AestheticCompression a il:CompressionEvent ;
+  il:name "Aesthetic compression of identities" ;
+  il:description "Ramanujan's signature move: vast families of special cases are compressed into single exact identities, selected by perceived inevitability before proof." ;
+  il:performedBy ex:Ramanujan ;
+  il:hasInput ex:IntuitiveIdentityObservation ;
+  il:hasOutput ex:RogersRamanujanIdentities ;
+  il:hasOutput ex:SeriesForPi ;
+  il:compressesFamily ex:IntuitiveIdentityObservation ;
+  il:compressedBy ex:AestheticInevitability ;
+  il:hasCognitivePattern ex:Pattern_AestheticCompression ;
+  il:hasExplanatoryStatus il:InterpretiveReconstruction ;
+  il:typicallyInPhase bc:Phase2_GBOActivation .
+
+ex:RigorFormalization a il:FormalizationEvent ;
+  il:name "Hardy's analytic formalization" ;
+  il:description "Hardy supplies the rigorous analytic framework that proves and situates Ramanujan's intuitive results (the circle method, asymptotics)." ;
+  il:performedBy ex:Hardy ;
+  il:hasInput ex:RigorGapObstacle ;
+  il:hasInput ex:CircleMethod ;
+  il:hasOutput ex:HardyRamanujanFormula ;
+  il:producesConcept ex:AnalyticNumberTheory ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase5_Formalization .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:PartitionAsymptoticsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Partition asymptotics / circle method breakthrough" ;
+  il:description "The Hardy-Ramanujan determination of the growth of p(n) by lifting the problem into complex analysis -- the birth of the circle method." ;
+  il:performedBy ex:Ramanujan ;
+  il:performedBy ex:Hardy ;
+  il:hasInput ex:PartitionGrowthProblem ;
+  il:hasInput ex:GeneratingFunction ;
+  il:hasOutput ex:CircleMethod ;
+  il:hasOutput ex:HardyRamanujanFormula ;
+  il:hasOutput ex:AnalyticNumberTheory ;
+  il:hasCognitivePattern ex:Pattern_DiscreteToContourLift ;
+  il:hasCognitivePattern ex:Pattern_ArithmeticToAnalytic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "G. H. Hardy and Srinivasa Ramanujan" ;
+  bc:year 1918 ;
+  bc:workTitle "Asymptotic Formulae in Combinatory Analysis" ;
+  bc:domain "Analytic number theory / partition theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Coefficient extraction for p(n) is lifted into
+  a complex contour integral around the singularities of the generating function
+  on the unit circle; the original arithmetic problem is recovered from the
+  major-arc contributions.
+
+  Secondary:
+    SBO-4 Representation Shift: arithmetic counting is re-encoded analytically.
+    SBO-5 Invariant Discovery: the dominant-singularity behaviour is the invariant
+      controlling the asymptotics.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: analytic methods are imported into a
+      combinatorial/arithmetic problem.
+    GBO-2 Aesthetic Compression: Ramanujan's intuition for the exact form of the
+      answer (a GBO is the generative source, never primary -- CL-6).
+  """ .
+
+ex:MockThetaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mock theta functions breakthrough" ;
+  il:description "The introduction of mock theta functions in Ramanujan's last letter -- a new class of functions imitating modular forms, understood as mock modular forms only decades later." ;
+  il:performedBy ex:Ramanujan ;
+  il:hasInput ex:MockModularObstacle ;
+  il:hasInput ex:ModularPatternObservation ;
+  il:hasOutput ex:MockThetaFunction ;
+  il:hasCognitivePattern ex:Pattern_MimicToNewObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Srinivasa Ramanujan" ;
+  bc:year 1920 ;
+  bc:workTitle "Last letter to G. H. Hardy" ;
+  bc:domain "Modular forms / q-series" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Mock theta functions are introduced as a
+  genuinely new class of q-series objects, beyond the existing ontology of
+  modular forms. (Their modern explanation as mock modular forms / harmonic Maass
+  forms came with Zwegers, 2002.)
+
+  Secondary:
+    SBO-4 Representation Shift: the objects are specified through their q-series form.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the new functions were recognized by their form,
+      with conviction but no proof (a GBO is never primary -- CL-6).
+  """ .
+
+ex:PartitionCongruencesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Partition congruences breakthrough" ;
+  il:description "The discovery of exact divisibility invariants of the partition function (p(5n+4)=0 mod 5, etc.)." ;
+  il:performedBy ex:Ramanujan ;
+  il:hasInput ex:PartitionCongruenceObservation ;
+  il:hasInput ex:PartitionFunction ;
+  il:hasOutput ex:PartitionCongruences ;
+  il:hasCognitivePattern ex:Pattern_PatternToCongruence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Srinivasa Ramanujan" ;
+  bc:year 1919 ;
+  bc:workTitle "Some Properties of p(n), the Number of Partitions of n" ;
+  bc:domain "Partition theory / number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Hidden arithmetic invariants of p(n) are
+  found: p(5n+4) = 0 mod 5, p(7n+5) = 0 mod 7, p(11n+6) = 0 mod 11.
+
+  Secondary:
+    SBO-2 Ontology Expansion: explaining the congruences brought modular-forms
+      structure (and later the theory of partition congruences) into play.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the congruences were spotted as patterns in
+      tabulated values before proof (a GBO is never primary -- CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_PartitionGrowth a il:Trigger ;
+  il:roleEntity ex:PartitionGrowthProblem ; il:roleInBreakthrough ex:PartitionAsymptoticsBreakthrough ;
+  il:roleDescription "The growth of p(n) is the problem the circle method solves." .
+ex:Role_PriorTool_GeneratingFunction a il:PriorToolRole ;
+  il:roleEntity ex:GeneratingFunction ; il:roleInBreakthrough ex:PartitionAsymptoticsBreakthrough ;
+  il:roleDescription "Euler's partition generating function is the prior object the analysis acts on." .
+ex:Role_Obstacle_RigorGap a il:ObstacleRole ;
+  il:roleEntity ex:RigorGapObstacle ; il:roleInBreakthrough ex:PartitionAsymptoticsBreakthrough ;
+  il:roleDescription "The rigor gap is the obstacle Hardy's analytic framework removes." .
+ex:Role_NewPrimitive_CircleMethod a il:NewPrimitiveRole ;
+  il:roleEntity ex:CircleMethod ; il:roleInBreakthrough ex:PartitionAsymptoticsBreakthrough ;
+  il:roleDescription "The circle method is the new primitive technique." .
+ex:Role_Invariant_HardyRamanujan a il:InvariantRole ;
+  il:roleEntity ex:HardyRamanujanFormula ; il:roleInBreakthrough ex:PartitionAsymptoticsBreakthrough ;
+  il:roleDescription "The asymptotic formula is the invariant controlling p(n)'s growth." .
+ex:Role_ResultingTheory_ANT a il:ResultingTheoryRole ;
+  il:roleEntity ex:AnalyticNumberTheory ; il:roleInBreakthrough ex:PartitionAsymptoticsBreakthrough ;
+  il:roleDescription "Analytic number theory is a downstream framework." .
+
+ex:Role_NewPrimitive_MockTheta a il:NewPrimitiveRole ;
+  il:roleEntity ex:MockThetaFunction ; il:roleInBreakthrough ex:MockThetaBreakthrough ;
+  il:roleDescription "Mock theta functions are the new primitive objects." .
+ex:Role_Obstacle_MockModular a il:ObstacleRole ;
+  il:roleEntity ex:MockModularObstacle ; il:roleInBreakthrough ex:MockThetaBreakthrough ;
+  il:roleDescription "Non-modular q-series resisting the existing theory are the obstacle the new class names." .
+
+ex:Role_Invariant_Congruences a il:InvariantRole ;
+  il:roleEntity ex:PartitionCongruences ; il:roleInBreakthrough ex:PartitionCongruencesBreakthrough ;
+  il:roleDescription "The congruences are the invariant divisibility structure of p(n)." .
+
+#################################################################
+# 11. TEXT SOURCES
+#################################################################
+
+ex:Source_HardyRamanujan1918 a il:TextSource ;
+  il:name "Hardy and Ramanujan, Asymptotic Formulae in Combinatory Analysis (1918)" ;
+  il:description "The paper introducing the circle method and the asymptotics of p(n)." ;
+  il:year "1918"^^xsd:gYear .
+ex:Source_Ramanujan1919Congruences a il:TextSource ;
+  il:name "Ramanujan, Some Properties of p(n) (1919)" ;
+  il:description "The paper announcing the partition congruences mod 5, 7, 11." ;
+  il:year "1919"^^xsd:gYear .
+ex:Source_RamanujanLastLetter1920 a il:TextSource ;
+  il:name "Ramanujan's last letter to Hardy (January 1920)" ;
+  il:description "The letter introducing the mock theta functions." ;
+  il:year "1920"^^xsd:gYear .
+ex:Source_Zwegers2002 a il:TextSource ;
+  il:name "Zwegers, Mock Theta Functions (2002)" ;
+  il:description "Doctoral thesis explaining mock theta functions as mock modular forms." ;
+  il:year "2002"^^xsd:gYear .
+ex:Source_RamanujanNotebooks a il:TextSource ;
+  il:name "Ramanujan's Notebooks (and the Lost Notebook)" ;
+  il:description "Reference source for the corpus of Ramanujan's identities, including the lost notebook rediscovered in 1976." .
+
+#################################################################
+# 12. EVIDENCE INDIVIDUALS
+#################################################################
+
+ex:Evidence_HardyRamanujan_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Hardy-Ramanujan 1918" ;
+  il:description "Source evidence for the circle method and the asymptotic formula." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_HardyRamanujan1918 .
+ex:Evidence_Congruences_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: partition congruences 1919" ;
+  il:description "Source evidence for the partition congruences." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_Ramanujan1919Congruences .
+ex:Evidence_MockTheta_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: mock theta functions" ;
+  il:description "Source evidence for the mock theta functions and their later explanation." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_RamanujanLastLetter1920 ;
+  il:derivedFromSource ex:Source_Zwegers2002 .
+ex:Evidence_Ramanujan_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies from generating functions to contour integration, asymptotics, and congruences." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Ramanujan_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for classifying Ramanujan's move as dimensional lift, ontology expansion, invariant discovery, and aesthetic compression." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 13. REIFIED CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Euler ; il:target ex:GeneratingFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Euler created the generating-function theory of partitions." .
+ex:c02 a il:Connection ; il:source ex:Jacobi ; il:target ex:ThetaFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Jacobi developed theta functions." .
+ex:c03 a il:Connection ; il:source ex:GeneratingFunction ; il:target ex:PartitionFunction ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Ramanujan_DER ;
+  il:confidence "0.98"^^xsd:decimal ; il:note "The product generating function encodes p(n)." .
+ex:c04 a il:Connection ; il:source ex:PartitionGrowthProblem ; il:target ex:ArithmeticAnalyticBridgeQuestion ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Ramanujan_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Asking for p(n)'s growth raises whether analysis can compute an arithmetic function." .
+ex:c05 a il:Connection ; il:source ex:OldFormalCombinatorialRepresentation ; il:target ex:AnalyticRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Ramanujan_HEU ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The formal/combinatorial representation is reformulated analytically." .
+ex:c06 a il:Connection ; il:source ex:AnalyticRepresentationShift ; il:target ex:NewAnalyticModularRepresentation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Ramanujan_HEU ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The shift produces the analytic/modular representation." .
+ex:c07 a il:Connection ; il:source ex:GeneratingFunction ; il:target ex:Singularity ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "The generating function's singularities on the unit circle control growth." .
+ex:c08 a il:Connection ; il:source ex:Singularity ; il:target ex:CircleMethodDimensionalLift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Dominant singularities motivate integrating around the unit circle." .
+ex:c09 a il:Connection ; il:source ex:CircleMethodDimensionalLift ; il:target ex:CircleMethod ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "The lift into contour integration yields the circle method." .
+ex:c10 a il:Connection ; il:source ex:CircleMethod ; il:target ex:HardyRamanujanFormula ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.98"^^xsd:decimal ; il:note "The circle method yields the asymptotic formula for p(n)." .
+ex:c11 a il:Connection ; il:source ex:ContourIntegral ; il:target ex:CircleMethod ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Ramanujan_DER ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "The circle method requires complex contour integration." .
+ex:c12 a il:Connection ; il:source ex:RigorGapObstacle ; il:target ex:RigorFormalization ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The lack of proofs motivates Hardy's analytic formalization." .
+ex:c13 a il:Connection ; il:source ex:Hardy ; il:target ex:RigorFormalization ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Hardy supplied the rigorous analytic framework." .
+ex:c14 a il:Connection ; il:source ex:RigorFormalization ; il:target ex:HardyRamanujanFormula ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "Hardy's framework proves the asymptotic formula." .
+ex:c15 a il:Connection ; il:source ex:HardyRamanujanFormula ; il:target ex:AnalyticNumberTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_HardyRamanujan_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The circle method becomes an engine of analytic number theory." .
+ex:c16 a il:Connection ; il:source ex:PartitionCongruenceObservation ; il:target ex:CongruenceInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Congruences_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Tabulated divisibility patterns motivate the search for exact congruences." .
+ex:c17 a il:Connection ; il:source ex:CongruenceInvariantDiscovery ; il:target ex:PartitionCongruences ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Congruences_CIT ;
+  il:confidence "0.97"^^xsd:decimal ; il:note "The discovery yields p(5n+4)=0 mod 5 and its companions." .
+ex:c18 a il:Connection ; il:source ex:PartitionCongruences ; il:target ex:PartitionFunction ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Ramanujan_DER ;
+  il:confidence "0.97"^^xsd:decimal ; il:note "The congruences constrain the values of p(n)." .
+ex:c19 a il:Connection ; il:source ex:ModularForm ; il:target ex:PartitionCongruences ;
+  il:connectionType il:explains ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Ramanujan_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Modular-forms structure later explains the partition congruences." .
+ex:c20 a il:Connection ; il:source ex:MockModularObstacle ; il:target ex:MockThetaOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_MockTheta_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Non-modular q-series motivate naming a new class of functions." .
+ex:c21 a il:Connection ; il:source ex:MockThetaOntologyExpansion ; il:target ex:MockThetaFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_MockTheta_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The ontology expansion introduces mock theta functions." .
+ex:c22 a il:Connection ; il:source ex:MockThetaFunction ; il:target ex:ModularForm ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MockTheta_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Mock theta functions imitate modular forms without being modular." .
+ex:c23 a il:Connection ; il:source ex:Zwegers ; il:target ex:MockModularForm ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_MockTheta_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Zwegers explained mock theta functions as mock modular forms (2002)." .
+ex:c24 a il:Connection ; il:source ex:MockThetaFunction ; il:target ex:MockModularForm ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MockTheta_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Mock theta functions are the holomorphic parts of mock modular / harmonic Maass forms." .
+ex:c25 a il:Connection ; il:source ex:IntuitiveIdentityObservation ; il:target ex:AestheticCompression ;
+  il:connectionType il:motivates ; il:qualityStatus kt:CNJ ; il:hasEvidence ex:Evidence_Ramanujan_HEU ;
+  il:confidence "0.80"^^xsd:decimal ; il:note "Ramanujan's flood of identities is modelled as aesthetic compression." .
+ex:c26 a il:Connection ; il:source ex:RamanujanIntuition ; il:target ex:AestheticCompression ;
+  il:connectionType il:enables ; il:qualityStatus kt:CNJ ; il:hasEvidence ex:Evidence_Ramanujan_HEU ;
+  il:confidence "0.74"^^xsd:decimal ; il:note "His intuition is the engine of the compression (a context-of-discovery faculty, not explained here)." .
+ex:c27 a il:Connection ; il:source ex:AestheticInevitability ; il:target ex:AestheticCompression ;
+  il:connectionType il:constrains ; il:qualityStatus kt:CNJ ; il:hasEvidence ex:Evidence_Ramanujan_HEU ;
+  il:confidence "0.72"^^xsd:decimal ; il:note "Perceived inevitability is the selection signal (BCP GBO-2)." .
+ex:c28 a il:Connection ; il:source ex:AestheticCompression ; il:target ex:RogersRamanujanIdentities ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Ramanujan_HEU ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "The Rogers-Ramanujan identities exemplify the compressed-identity output." .
+ex:c29 a il:Connection ; il:source ex:Rogers ; il:target ex:RogersRamanujanIdentities ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Ramanujan_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Rogers first proved the identities (1894), independently rediscovered by Ramanujan." .
+ex:c30 a il:Connection ; il:source ex:AestheticCompression ; il:target ex:SeriesForPi ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Ramanujan_HEU ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Ramanujan's rapidly convergent series for 1/π are another compressed-identity output." .
+ex:c31 a il:Connection ; il:source ex:RamanujanTau ; il:target ex:ModularForm ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Ramanujan_DER ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The tau function is read off the discriminant modular form." .
+ex:c32 a il:Connection ; il:source ex:Deligne ; il:target ex:RamanujanTau ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Ramanujan_DER ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "Deligne proved the Ramanujan bound |τ(p)| ≤ 2p^(11/2) via the Weil conjectures (1974)." .
+ex:c33 a il:Connection ; il:source ex:PartitionAsymptoticsBreakthrough ; il:target ex:CircleMethod ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Ramanujan_HEU ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The breakthrough is modelled as producing the circle method via a dimensional lift." .
+ex:c34 a il:Connection ; il:source ex:MockThetaBreakthrough ; il:target ex:MockThetaFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MockTheta_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The mock theta breakthrough introduces the new function class." .
+ex:c35 a il:Connection ; il:source ex:PartitionCongruencesBreakthrough ; il:target ex:PartitionCongruences ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Congruences_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The congruences breakthrough produces the divisibility invariants." .
