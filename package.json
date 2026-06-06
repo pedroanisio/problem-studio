@@ -24,7 +24,9 @@
     "gen:frame-epcl-align": "tsx scripts/generate-frame-epcl-align.ts",
     "check:frame-epcl-align": "tsx scripts/generate-frame-epcl-align.ts --check",
     "gen:frame-trail-align": "tsx scripts/generate-frame-trail-align.ts",
-    "check:frame-trail-align": "tsx scripts/generate-frame-trail-align.ts --check"
+    "check:frame-trail-align": "tsx scripts/generate-frame-trail-align.ts --check",
+    "gen:frame-bcp-align": "tsx scripts/generate-frame-bcp-align.ts",
+    "check:frame-bcp-align": "tsx scripts/generate-frame-bcp-align.ts --check"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",

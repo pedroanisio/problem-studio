@@ -130,8 +130,10 @@ Ref: H. A. Simon, "A Behavioral Model of Rational Choice,"
 preferences depend on problem description, violating the
 classical assumption that rational choice is frame-invariant.
 Primary: SBO-1 (descriptive failure of invariance axiom).
-Secondary: GBO-1 (structural analogy from psychophysics to
-decision-making, via prospect theory).
+Generative source: GBO-1 (structural analogy from psychophysics to
+decision-making, via prospect theory). A GBO is the generative source,
+not a secondary structural operator (AX-B5 / CL-6: secondary labels are
+for additionally-transformed *layers*; a GBO transforms none).
 Ref: A. Tversky & D. Kahneman, "The Framing of Decisions and
 the Psychology of Choice," *Science* 211.4481 (1981), 453–458.
 
@@ -472,11 +474,13 @@ D. Gentner, "Structure-Mapping: A Theoretical Framework for Analogy,"
 
 **Darwin** — structural analogy from artificial selection (deliberate
 breeding) to natural selection (environmental fitness pressure).
-Primary: GBO-1 (the analogy is the generative move).
-Structural consequence: SBO-1 (replacement of the fixity-of-species
-axiom with variation + selection). This is consistent with the
-Breakthrough Event Model (§5): GBO fires in phase 2, SBO follows
-in phase 3.
+Primary: SBO-1 (replacement of the fixity-of-species axiom with
+variation + selection). Generative source: GBO-1 (the artificial →
+natural selection analogy — the move that *produced* the structural
+one). A GBO is never the primary operator (AX-B5; BCP-VOCAB CL-6/AP-B3):
+the analogy is the generative source, the axiom replacement is the
+load-bearing structural transformation. This matches the Breakthrough
+Event Model (§5): GBO fires in phase 2, SBO follows in phase 3.
 Note: Darwin (1859) predates the ~150-year scope of this spec;
 included, like Fourier (1822), for its canonical illustrative value.
 Ref: C. Darwin, *On the Origin of Species*, 1859.
@@ -501,7 +505,11 @@ Wissenschaften* (1915), 844–847.
 **Moggi, 1991** — monads from category theory applied to
 programming language semantics, providing a unified framework
 for computational effects.
-Primary: GBO-1 (category theory → programming).
+Primary: SBO-4 (computational effects re-encoded in monadic /
+categorical language — a representation shift). Generative source:
+GBO-1 (category theory → programming-language semantics). As with
+Darwin, the cross-domain analogy is the generative source (CL:GEN),
+not the primary operator (AX-B5 / CL-6).
 Ref: E. Moggi, "Notions of Computation and Monads,"
 *Information and Computation* 93.1 (1991), 55–92.
 

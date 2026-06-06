@@ -315,8 +315,9 @@ bc:Simon1955 a bc:ClassifiedBreakthrough ;
 
 bc:TverskyKahneman1981 a bc:ClassifiedBreakthrough ;
     rdfs:label "Tversky & Kahneman 1981 -- framing effects" ; bc:domain "decision theory" ;
-    bc:hasPrimaryOperator bc:SBO_1 ; bc:hasSecondaryOperator bc:GBO_1 ;
+    bc:hasPrimaryOperator bc:SBO_1 ; bc:hasGenerativeSource bc:GBO_1 ;
     bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
+    bc:classificationNote "v1.2 (vocab-conformant): GBO-1 (psychophysics -> decision-making analogy) is the generative source, not a secondary structural operator (BCP-VOCAB CL-6)." ;
     bc:citationText "A. Tversky & D. Kahneman, 'The Framing of Decisions and the Psychology of Choice,' Science 211.4481 (1981), 453-458." .
 
 # ---- SBO-2 ----
@@ -450,9 +451,9 @@ bc:Church1936 a bc:ClassifiedBreakthrough ;
 # ---- GBO-1 ----
 bc:Darwin1859 a bc:ClassifiedBreakthrough ;
     rdfs:label "Darwin 1859 -- natural selection" ; bc:domain "biology" ;
-    bc:hasPrimaryOperator bc:GBO_1 ; bc:hasSecondaryOperator bc:SBO_1 ;
+    bc:hasPrimaryOperator bc:SBO_1 ; bc:hasGenerativeSource bc:GBO_1 ;
     bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
-    bc:classificationNote "GBO-1 (artificial -> natural selection analogy) is the generative/primary move; SBO-1 (replacing fixity-of-species) is the structural consequence. GBO phase 2 -> SBO phase 3 (§5)." ;
+    bc:classificationNote "v1.2 (vocab-conformant): SBO-1 (replacing the fixity-of-species axiom) is primary; GBO-1 (artificial -> natural selection analogy) is the generative SOURCE, not primary (a GBO is never primary -- BCP-VOCAB CL-6/AP-B3). GBO phase 2 -> SBO phase 3 (§5)." ;
     bc:citationText "C. Darwin, On the Origin of Species, 1859." .
 
 bc:Einstein1915 a bc:ClassifiedBreakthrough ;
@@ -465,9 +466,9 @@ bc:Einstein1915 a bc:ClassifiedBreakthrough ;
 
 bc:Moggi1991 a bc:ClassifiedBreakthrough ;
     rdfs:label "Moggi 1991 -- monads for computational effects" ; bc:domain "programming languages" ;
-    bc:hasPrimaryOperator bc:GBO_1 ;
+    bc:hasPrimaryOperator bc:SBO_4 ; bc:hasGenerativeSource bc:GBO_1 ;
     bc:reducesComplexity true ; bc:reorganizesDownstream true ; bc:incrementalOnly false ;
-    bc:classificationNote "Category theory -> programming language semantics." ;
+    bc:classificationNote "v1.2 (vocab-conformant): SBO-4 (computational effects re-encoded monadically -- representation shift) is primary; GBO-1 (category theory -> PL semantics) is the generative source, not primary (BCP-VOCAB CL-6)." ;
     bc:citationText "E. Moggi, 'Notions of Computation and Monads,' Information and Computation 93.1 (1991), 55-92." .
 
 # ---- GBO-2 phenomenological anchor (no structural primary assigned) ----

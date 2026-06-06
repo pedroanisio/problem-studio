@@ -384,6 +384,7 @@ BCP classifications can be attached to EPCL analyses. The mapping:
 | Disputed classification | V:UNA | CL:DIS is the BCP analog of honest inability to determine |
 | Reclassification | NEW_CLAIM after RFT | Old assignment preserved; new one supersedes |
 | Negative example | V:UNA + CHANGE_CONDITION | Advance fails MBC; conditions for requalification stated |
+| (TRAIL outcome of a negative example) | `TO:SOL` without breakthrough | A trial that *solves* its problem but is not a paradigm shift (see §11.2) |
 
 ### 11.2 Mapping to TRAIL
 
@@ -394,7 +395,7 @@ BCP operator identification can appear in TRAIL insight records:
 | SBO application | STRATEGY.type | An SBO move during problem-solving maps to a strategy classification |
 | GBO-1 (analogy) | ST:ANA | Structural analogy transfer maps to the ANALOGY strategy type |
 | Operator composition | Multi-trial record | Complex breakthroughs with multiple SBOs may correspond to multi-trial sequences |
-| Negative example (NQ:*) | Outcome TO:SUC without breakthrough | Successful trial that solves the problem but does not constitute a paradigm shift |
+| Negative example (NQ:*) | Outcome TO:SOL without breakthrough | Successful trial that solves the problem but does not constitute a paradigm shift |
 
 ### 11.3 Integration Rules
 
@@ -438,14 +439,14 @@ RULE INT-3: A BCP reclassification does not alter the EPCL
 | S | EPCL: ASSERTION | The problem system: the tuple (O, A, R, C, I, M) |
 | S:O through S:M | EPCL: CLAUSE types | The six layers of a problem system |
 | SBO-1 through SBO-7 | TRAIL: STRATEGY types | Structural breakthrough operators (act on S) |
-| GBO-1, GBO-2 | TRAIL: STRATEGY.basis | Generative breakthrough operators (act on search) |
+| GBO-1, GBO-2 | TRAIL: STRATEGY.type (GBO-1 ↔ ST:ANA) | Generative breakthrough operators (act on search) |
 | CL:PRI | Primary diagnosis | The load-bearing structural operator |
 | CL:SEC | Secondary finding | Supporting structural transformation |
 | CL:GEN | Causal factor | The generative source (how the SBO was found) |
 | CL:DIS | EPCL: V:UNA | Honest inability to determine primary operator |
 | CL:UNC | EPCL: UNK | Classification not yet attempted |
 | MBC-1 through MBC-4 | EPCL: verdict-critical clauses | The four conditions gating breakthrough qualification |
-| NQ:* | TRAIL: TO:FAL + FM:* | Why an advance fails the minimal breakthrough condition |
+| NQ:* | TRAIL: TO:SOL without breakthrough | Why a *solved* advance still fails the minimal breakthrough condition (it succeeded, but is not a paradigm shift — not a TO:FAL trial) |
 | PH-1 through PH-5 | TRAIL: trial phases | The five phases of a breakthrough event |
 | MC-1 through MC-4 | — | Cognitive characteristics of breakthrough agents |
 | IND:CBS | — | The candidate-basis-set claim for operator independence |
