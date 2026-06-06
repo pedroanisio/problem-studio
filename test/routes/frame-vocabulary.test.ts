@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 import * as schema from "../../src/generated/db/schema.js";
+import { liveCodeFamilies } from "../../src/application/frame/vocabulary.js";
 
 async function get() {
   const { app } = await getRouteHarness();
@@ -46,6 +47,15 @@ describe("GET /frame/vocabulary", () => {
       "gate_code",
       "clause_status",
       "clause_type",
+      "any_operator",
+      "assignment_status",
+      "breakthrough_operator",
+      "classification_label",
+      "decomposition_rule",
+      "generative_operator",
+      "mbc_condition",
+      "nq_code",
+      "structural_operator",
     ];
     for (const name of documented) {
       const values = body.enums[name] as string[] | undefined;
@@ -77,7 +87,7 @@ describe("GET /frame/vocabulary — regression", () => {
 
   it("exposes EVERY schema pgEnum — a newly added enum is served automatically", async () => {
     const body = await get();
-    const expected = schemaEnumNames();
+    const expected = new Set([...schemaEnumNames(), ...Object.keys(liveCodeFamilies())]);
     expect(new Set(Object.keys(body.enums))).toEqual(expected);
     expect(expected.size).toBeGreaterThan(30);
   });
@@ -92,10 +102,18 @@ describe("GET /frame/vocabulary — regression", () => {
     }
   });
 
+  it("serves runtime FRAME code families that are enforced outside pgEnum columns", async () => {
+    const body = await get();
+    for (const [name, values] of Object.entries(liveCodeFamilies())) {
+      expect(body.enums[name], name).toEqual(values);
+    }
+  });
+
   it("declares its source of truth and the required response shape", async () => {
     const body = await get();
     expect(body.frame?.name).toBe("FRAME");
     expect(body.sourceOfTruth.enums).toContain("schema.ts");
+    expect(body.sourceOfTruth.enums).toContain("frame-core.ts");
     expect(body.sourceOfTruth.vocabulary).toBe("static/refs/frame-vocabulary.md");
     expect(body.sourceOfTruth.method).toBe("static/refs/frame-method.md");
     expect(body.documents).toHaveProperty("vocabulary");

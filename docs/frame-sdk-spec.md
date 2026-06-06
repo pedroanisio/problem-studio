@@ -1,7 +1,7 @@
 ---
 title: "FRAME SDK — Architecture Specification & Drift-Guard Register"
 author: Claude (Anthropic), under the system-architect skill
-date: "2026-06-05"
+date: "2026-06-06"
 disclaimer: |
   Nothing in this document should be taken for granted. Any statement,
   premise, or citation not backed by a verifiable reference or a real
@@ -15,6 +15,17 @@ status: proposal
 ---
 
 # FRAME SDK — Architecture Specification & Drift-Guard Register
+
+> **Refresh log (2026-06-06).** Updated against the working tree at `364b67d`:
+> (a) the SDK-internal decision records were re-scoped `ADR-000N → SDK-ADR-N` to
+> stop colliding with the repo's `docs/adr/` registry ([0001](adr/0001-agent-actionable-error-envelope.md),
+> [0002](adr/0002-operator-owned-codebase.md)); (b) corrected F4 — `/openapi.json`
+> is a **static literal mutated at boot**, not codegen-from-Zod (new F7); (c) added
+> F7 (`static/refs/frame-schema.ts` is imported by nothing in `src/`) and F8
+> (controlled-vocabulary code families are jsonb + app-validated, invisible to
+> OpenAPI enums); (d) added the **B6 `BreakthroughClassification`** entity (BCP-VOCAB)
+> to the method layer and VL preflight; (e) added drift seam **S9** and cross-linked
+> the [drift-risk-map](../drift-risk-map.md). Entity count corrected ~45 → **43**.
 
 ## Disclaimer
 
@@ -45,10 +56,12 @@ needs more than most.
 |---|---|---|---|
 | F1 | The canonical derivations the server **runs** live in `src/domain/frame-core.ts` (`deriveFrontier`, `frameConfidenceFromClauses`, `monitorWatches`). | [src/domain/frame-core.ts:289,484,569](../src/domain/frame-core.ts); imported by [src/application/frontier.ts:12](../src/application/frontier.ts#L12) | The SDK's reference derivation source is `frame-core.ts`, **not** the ref doc. |
 | F2 | `static/refs/frame-derive.ts` is a **second copy** of the same derivation logic. | [static/refs/frame-derive.ts](../static/refs/frame-derive.ts) vs F1 | A drift seam **exists today** (S2). The SDK must not add a third copy. |
-| F3 | The Python migrator **refuses to re-implement** derivation/validation; it replays through CRUD and lets the server's domain laws derive, citing PALS's Law. | [scripts/load_unified_fixture.py:1-40](../scripts/load_unified_fixture.py) | The project has already chosen *delegate, never port* for Python. ADR-0002 follows that precedent. |
-| F4 | The contract is generated and served as OpenAPI 3.1 at `GET /openapi.json` from the same Zod + Drizzle definitions storage uses. | backend (`src/generated/openapi.ts`), per [frame-method.md §6](../static/refs/frame-method.md) | A language-neutral source-of-truth for data shapes already exists — usable by both TS and Python codegen. |
-| F5 | The error envelope is a **machine contract** (RFC 9457 + FRAME extensions): branch on `code`, act on `remediation.action`, retry iff `retryable`. | [frame-vocabulary.md §12](../static/refs/frame-vocabulary.md); `src/generated/errors.ts` | A typed **remediation engine** is the SDK's highest-value layer (§5.2). |
-| F6 | Server package is `problem_studio@1.0.0`, ESM, no `exports` map. | [package.json](../package.json) | To publish a shared core, an `exports` entry and an extracted package are prerequisites (ADR-0004). |
+| F3 | The Python migrator **refuses to re-implement** derivation/validation; it replays through CRUD and lets the server's domain laws derive, citing PALS's Law. | [scripts/load_unified_fixture.py:1-40](../scripts/load_unified_fixture.py) | The project has already chosen *delegate, never port* for Python. SDK-ADR-2 follows that precedent. |
+| F4 | OpenAPI 3.1 is served at `GET /openapi.json`, but `src/generated/openapi.ts` is a **static checked-in object literal** that `register.ts` **mutates at boot** — CRUD entity paths + component schemas are *injected at runtime* (`injectOpenApi`/`registerComponentSchemas`), not codegen'd from Zod. | [src/application/crud/register.ts:232-309](../src/application/crud/register.ts#L232); `npm run build` = `tsc` only (no generator) | The contract snapshot for SDK codegen **must be captured from the running server** (after boot injection), not from the static `openapi.ts` file, which is incomplete by design. Corrects the earlier "generated from Zod" framing. |
+| F5 | The error envelope is a **machine contract** (RFC 9457 + FRAME extensions): branch on `code`, act on `remediation.action`, retry iff `retryable`. The taxonomy is registry-projected (`ERROR_REGISTRY`) with drift tests. | [frame-vocabulary.md §12](../static/refs/frame-vocabulary.md); [src/generated/errors.ts](../src/generated/errors.ts); [docs/adr/0001](adr/0001-agent-actionable-error-envelope.md) | A typed **remediation engine** is the SDK's highest-value layer (§5.2). |
+| F6 | Server package is `problem_studio@1.0.0`, ESM, no `exports` map. | [package.json](../package.json) | To publish a shared core, an `exports` entry and an extracted package are prerequisites (SDK-ADR-4). |
+| F7 | `static/refs/frame-schema.ts` (the declared "convergence target") is **imported by nothing in `src/`** — it is a reference contract, not the runtime. The Zod the server actually validates against lives in [src/application/crud/entities.ts](../src/application/crud/entities.ts), built from Drizzle `pgEnum.enumValues` ([ADR-0002, operator-owned](adr/0002-operator-owned-codebase.md)). | grep: `frame-schema` appears only in comments under `src/`; `db/schema.ts` is canonical (repo ADR-0002) | The `@frame/core` extraction target is `db/schema.ts` + `entities.ts` + `frame-core.ts` — **not** `frame-schema.ts`. `frame-schema.ts` is itself an unguarded copy (drift-risk-map #2, CRITICAL) and must not be treated as the SDK's source. |
+| F8 | The controlled-vocabulary **code families** — breakthrough operators (`SBO`/`GBO`), decomposition rules (`LDR`/`GEN`), and the new BCP-VOCAB families (`CL:*`, `NQ:*`, assignment statuses, `MBC-*`) — are **stored as jsonb and validated only at the app layer** (`z.enum` over `frame-core.ts` constants), *not* as Postgres `pgEnum`s. | [src/domain/frame-core.ts:73-99](../src/domain/frame-core.ts#L73); jsonb columns in [src/generated/db/schema.ts](../src/generated/db/schema.ts) | OpenAPI codegen types these as **free strings** (no enum component) → the SDK loses them unless it sources them from `@frame/core`. New drift seam **S9**; also unguarded server-side (drift-risk-map #1, CRITICAL). |
 
 > RFC 9457 = *Problem Details for HTTP APIs* (IETF, 2023). ISO/IEC/IEEE 42010 = *Systems and software engineering — Architecture description* (2011/2022). Both should be verified by the reader.
 
@@ -57,8 +70,10 @@ needs more than most.
 ## 1. Problem restatement
 
 Build two client libraries that let a caller — frequently an **LLM agent** — drive FRAME
-correctly: create and read the ~45 flat CRUD resources, call the ~12 non-CRUD endpoints,
-recover deterministically from the `ER:*` error envelope, and run FRAME's *method* (the
+correctly: create and read the **43** flat CRUD resources (now including the BCP-VOCAB
+`BreakthroughClassification` — B6 — that classifies an executed attack), call the ~12
+non-CRUD endpoints, recover deterministically from the `ER:*` error envelope, and run
+FRAME's *method* (the
 §3 attempt protocol, the Verification Law, the derived frontier/confidence, the living
 monitor, resumption discipline) — **without any of these surfaces silently drifting** from
 the server they mirror or from each other across two languages.
@@ -76,8 +91,8 @@ no defense against the drift seams that a two-language, full-method SDK opens (�
 |---|---|---|
 | **AI agent author** (largest consumer) | Deterministic write/recover loop; the SDK won't let it emit an invalid claim; method helpers it can't easily get wrong | Remediation engine (§5.2), VL preflight (§5.4), method layer (§5.5) |
 | **Human SDK developer** | Faithful types, ergonomic resources, honest errors | Codegen from OpenAPI (§4), typed `ER:*` classes |
-| **Backend maintainer** | The SDK must not become a second source of truth that contradicts the server | Single-core extraction (ADR-0004), drift register (§7) |
-| **Release/operator** | Versioned compatibility; loud failure on contract mismatch, not silent corruption | Runtime version guard (ADR-0005), CI freshness gates (§7) |
+| **Backend maintainer** | The SDK must not become a second source of truth that contradicts the server | Single-core extraction (SDK-ADR-4), drift register (§7) |
+| **Release/operator** | Versioned compatibility; loud failure on contract mismatch, not silent corruption | Runtime version guard (SDK-ADR-5), CI freshness gates (§7) |
 | **Safety / verification owner** | PALS's Law holds at the SDK boundary (the SDK is where an untrusted producer enters) | VL preflight, evidence-grade checks, no-LLM-in-trusted-path |
 
 *Concern without a stakeholder gets dropped:* the **drift between TS and Python method
@@ -98,7 +113,7 @@ explicit CI owner (the conformance corpus). This is the concern most likely to r
 
 The central tension: **portability vs. fidelity for the method layer.** Data shapes have a
 neutral source (OpenAPI). The derivations and invariants do **not** — they are TypeScript
-functions. Resolving that without recreating drift is the whole architecture (ADR-0002).
+functions. Resolving that without recreating drift is the whole architecture (SDK-ADR-2).
 
 ---
 
@@ -130,7 +145,7 @@ graph TD
     PT["transport · errors · remediation (ported)"]
     PR["resources/ (codegen from OAS)"]
     PE["endpoints/"]
-    PD["derive+invariants = DELEGATED to @frame/core (ADR-0002)"]
+    PD["derive+invariants = DELEGATED to @frame/core (SDK-ADR-2)"]
     PW["workflow/"]
   end
 
@@ -177,16 +192,22 @@ vocabulary §12 contract — *branch on `code`, act on `remediation.action`, ret
 quality-attribute scenario (§6.3) and a drift seam (S5).
 
 ### 5.3 Resources (CRUD) — codegen
-~45 entities × 5 ops, generated from the `frame-contract` OpenAPI snapshot. Each create/
+43 entities × 5 ops, generated from the `frame-contract` OpenAPI snapshot. Each create/
 update validates input *before the wire* against the contract schema (TS: Zod from
-`@frame/core`; Python: generated pydantic models).
+`@frame/core`; Python: generated pydantic models). **Caveat (F8):** the jsonb-embedded
+code families (operators, `CL:*`, `NQ:*`, `MBC-*`, assignment statuses) are typed as free
+strings by OpenAPI codegen — the SDK must enforce their legal value sets and the cross-field
+gating rules from `@frame/core` at §5.4 preflight, exactly as it does the other invariants.
 
 ### 5.4 Verification-Law preflight
 The SDK is the boundary an untrusted producer (human or LLM) crosses (PALS's Law). Before a
 write it runs the canonical invariants from `@frame/core` — `assertClaimEvidenceConsistency`,
-`assertClaimDagAcyclic`, `isLegalClaimState`, `assertStableAtSessionBoundary` — so a `VRF`
-claim with no `{E:PRF,E:CMP,E:ENM,E:REF}` evidence is rejected locally with the same law the
-server would cite, not after a round-trip. Preflight is *advisory and identical to* the
+`assertClaimDagAcyclic`, `isLegalClaimState`, `assertStableAtSessionBoundary`,
+`problemVerdictErrors`, and `breakthroughClassificationErrors` (the BCP-VOCAB gate: one `SBO`
+primary for a qualifying breakthrough, `GBO`-only generative, the MBC bar ⇔ `nqCode`) — so a
+`VRF` claim with no `{E:PRF,E:CMP,E:ENM,E:REF}` evidence, or a `BreakthroughClassification`
+that violates the MBC gate, is rejected locally with the same law the server would cite, not
+after a round-trip. Preflight is *advisory and identical to* the
 server check (same code), never a *substitute* for it.
 
 ### 5.5 Method layer (the "full method" deliverable)
@@ -197,7 +218,8 @@ server check (same code), never a *substitute* for it.
 | **Confidence/verdict view** | `frameConfidenceFromClauses` over verdict-critical clauses | `@frame/core` |
 | **Living-monitor eval** | `monitorWatches`; weak evidence (`E:HEU`/`E:NIL`) fires nothing | `@frame/core` |
 | **Resumption guard** | a resuming caller must read the `Resumption` brief and refuse strategies isomorphic to an `FR:DED` one | frame-method §3.4 |
-| **Structural-scan helper** | persist the BCP operator scan (`sTuple`, assessments, ranked candidates) | frame-schema `StructuralScanCreate` |
+| **Structural-scan helper** | persist the *forward* BCP operator scan (`sTuple`, assessments, ranked candidates) | `frame-core` enums + `StructuralScanCreate` shape |
+| **Breakthrough classification helper** (B6) | classify an *executed* attack (`Trial`) by the structural move it embodied — primary `SBO`, secondary/generative, the `MBC-*` gate, `NQ:*` for non-breakthroughs; defeasible (status + changelog) | `frame-core` `breakthroughClassificationErrors` + `BreakthroughClassificationCreate` shape |
 
 ### 5.6 Non-CRUD endpoints (typed, hand-written)
 `frontier`, `generativeness`, `metrics`, `brief`, `reasoning.extract/infer` + `resolve`,
@@ -244,34 +266,49 @@ a latent contradiction.
 | ID | Seam (what can diverge) | Guard | Mechanism | CI/Runtime gate | Failure mode if unguarded |
 |---|---|---|---|---|---|
 | **S1** | Server contract ↔ SDK CRUD types | **Pinned snapshot + freshness diff** | `frame-contract/openapi.json` is committed; a job fetches live `/openapi.json` and structurally diffs | CI fail on diff (build) + nightly alert (staging) | SDK silently omits/ misshapes new endpoints |
-| **S2** | Canonical derivation single-source ↔ its copies (`frame-core.ts`, `static/refs/frame-derive.ts`, any SDK copy) — **exists today (F2)** | **Extract `@frame/core`; ban duplicate impls** | Server + TS SDK import the one module; a lint/grep gate forbids a second definition of `deriveFrontier`/`frameConfidenceFromClauses`/`monitorWatches`; `static/refs/*` reduced to a generated, byte-checked mirror or deleted | CI fail if a duplicate symbol definition appears outside `@frame/core` | Two derivations disagree; "derived, not asserted" is violated at the root |
-| **S3** | TS derivation ↔ Python derivation | **Delegation (no port) by default; vectors if ported** | Python `derive` calls `@frame/core` (ADR-0002): server endpoint or embedded JS/subprocess. If a pure-Python port is opted in, it is gated by S4 | CI conformance run (§6.2) | Python computes a frontier/confidence the server would not |
+| **S2** | Canonical derivation single-source ↔ its copies (`frame-core.ts`, `static/refs/frame-derive.ts` — **still a live duplicate, F2**, and the reference Zod in `static/refs/frame-schema.ts`, which `src/` imports **nowhere**, F7) | **Extract `@frame/core`; ban duplicate impls; demote or generate the `static/refs/*` mirrors** | Server + TS SDK import the one module; a lint/grep gate forbids a second definition of `deriveFrontier`/`frameConfidenceFromClauses`/`monitorWatches`; `static/refs/frame-derive.ts` and `static/refs/frame-schema.ts` are reduced to a generated, byte-checked mirror or banner-marked non-authoritative | CI fail if a duplicate symbol definition appears outside `@frame/core` | Two derivations disagree; the "convergence target" silently describes a contract the server no longer implements |
+| **S3** | TS derivation ↔ Python derivation | **Delegation (no port) by default; vectors if ported** | Python `derive` calls `@frame/core` (SDK-ADR-2): server endpoint or embedded JS/subprocess. If a pure-Python port is opted in, it is gated by S4 | CI conformance run (§6.2) | Python computes a frontier/confidence the server would not |
 | **S4** | Golden vectors ↔ reference impl | **Generated, never authored** | `frame-contract/vectors/` is regenerated deterministically from `@frame/core` in CI; a staleness check regenerates and diffs | CI fail if regenerated vectors differ from committed | Tests pin stale behavior and pass while wrong |
 | **S5** | `ER:*` taxonomy ↔ SDK error classes | **Generated map + exhaustiveness test** | Error-class table generated from the server registry / OpenAPI error components; a test asserts every `ER:*` code has a class and a remediation handler | CI fail on unhandled/extra code | An agent meets an `ER:*` the SDK can't classify → falls back to prose parsing |
 | **S6** | Model ↔ instance (does the whole thing round-trip?) | **H(668) round-trip equality** | Load `static/fixture/frame-hadamard-consolidated.json` via the SDK, export, assert structural equality (the framework's own completeness bar) | CI integration test | Lossy SDK serialization undetected |
-| **S7** | Contract semver ↔ SDK compatibility range — **runtime** | **Version preflight assertion** | SDK ships `minContract`/`maxContract`; at init it reads `/openapi.json` `info.version` (or `/healthz` build) and asserts compatibility | Runtime: throw/warn on mismatch (ADR-0005) | Silent corruption against an incompatible deployment |
+| **S7** | Contract semver ↔ SDK compatibility range — **runtime** | **Version preflight assertion** | SDK ships `minContract`/`maxContract`; at init it reads `/openapi.json` `info.version` (or `/healthz` build) and asserts compatibility | Runtime: throw/warn on mismatch (SDK-ADR-5) | Silent corruption against an incompatible deployment |
 | **S8** | Docs/examples ↔ real API | **Runnable doctests** | README/code examples executed against a live backend in CI | CI fail on broken example | Docs lie (the failure mode FRAME's own doc-hygiene warns of) |
+| **S9** | Controlled-vocabulary **code families** (operators `SBO`/`GBO`, `LDR`/`GEN`, BCP `CL:*`/`NQ:*`/`MBC-*`/assignment-status) ↔ their 3–4 hand-mirrors (vocab doc, `frame-core.ts`, `frame-schema.ts`, `entities.ts`) — **unguarded today** (drift-risk-map #1) | **Single source `@frame/core`; exhaustiveness vector** | These are jsonb + app-validated, so OpenAPI carries no enum for them (F8). The SDK sources each family from `@frame/core` and a golden vector asserts the served `/frame/vocabulary` set ≡ the doc ≡ the SDK enum | CI fail if any family member is in one mirror but not another | The SDK accepts/emits an operator or `CL:`/`NQ:`/`MBC` code the server (or the doc) does not recognize |
 
-**Owner assignment.** S2, S3, S4 (the multi-language method-logic seams) are owned by the
-`frame-contract` CI pipeline, *not* by either language team — this is the concern §2 flagged
-as ownerless. S1/S7 are owned by release engineering. S5/S6/S8 by each SDK's CI.
+**Owner assignment.** S2, S3, S4, **S9** (the method-logic / vocabulary seams that have no
+natural language-team owner) are owned by the `frame-contract` CI pipeline — the concern §2
+flagged as ownerless. S1/S7 are owned by release engineering. S5/S6/S8 by each SDK's CI.
+
+> **Server-side CI gap to inherit-around (drift-risk-map #3).** Two server guards that the
+> SDK's contract freshness leans on — `check:db-generate` (schema ↔ migration idempotency)
+> and `test:postgres-rls` (tenant isolation) — exist but are **not wired into `ci.yml`**
+> (which runs only `build` + `test:coverage` + `check:docs`). Until they are, S1's "snapshot
+> is faithful to the server" assumption rests on guards that can be green-on-stale. M0 should
+> wire them in, or the SDK pins a snapshot the server's own CI never fully verified.
 
 ---
 
 ## 8. Architecture Decision Records
 
-### ADR-0001: Data shapes are codegen'd from the OpenAPI 3.1 snapshot, not from Zod reuse
+> **Scope note.** These decisions are **SDK-internal** and numbered `SDK-ADR-N` to avoid
+> collision with the repository's accepted ADR registry under `docs/adr/`
+> ([0001 error envelope](adr/0001-agent-actionable-error-envelope.md),
+> [0002 operator-owned](adr/0002-operator-owned-codebase.md)) — per the convention that
+> registry promotion takes the next free `docs/adr/` number. They were `ADR-000N` in the
+> 2026-06-05 draft; the renumbering is cosmetic (no decision changed).
+
+### SDK-ADR-1: Data shapes are codegen'd from the OpenAPI 3.1 snapshot, not from Zod reuse
 - **Status:** proposed · **Date:** 2026-06-05
-- **Context:** Two language targets (TS + Python). The Zod contract is TypeScript-only; Python cannot import it. A single neutral source for *data shapes* is required. The server already emits OpenAPI 3.1 (F4). Quality attributes in tension: portability vs. fidelity/ergonomics.
+- **Context:** Two language targets (TS + Python). The Zod contract is TypeScript-only; Python cannot import it. A single neutral source for *data shapes* is required. The server serves OpenAPI 3.1, but the document is assembled at **boot** by runtime injection over a static base (F4) — so the snapshot must be captured from a *running* server, and it carries **no enum component for the jsonb code families** (F8). Quality attributes in tension: portability vs. fidelity/ergonomics.
 - **Options considered:**
   - **A — OpenAPI codegen for both languages.** Pros: one neutral source; Python first-class; bumps are one regen. Cons: generated TS types are less precise than the source Zod (e.g. `superRefine` cross-field rules vanish).
   - **B — Zod reuse for TS, OpenAPI codegen for Python.** Pros: best TS fidelity. Cons: two sources for "the same" types → a TS/Python shape seam with no cheap guard.
   - **C — Hand-write both.** Rejected outright: 45×5×2 surfaces maintained by hand is folklore generation.
-- **Decision:** **A**, with one refinement — TS *augments* the generated CRUD types by re-exporting the cross-field **invariants** from `@frame/core` (ADR-0002), so the rules Zod's `superRefine` encodes are enforced via §5.4 preflight rather than lost. Data *shapes*: one source (OpenAPI). Data *laws*: one source (`@frame/core`).
+- **Decision:** **A**, with two refinements — (i) TS *augments* the generated CRUD types by re-exporting the cross-field **invariants** from `@frame/core` (SDK-ADR-2), so the rules Zod's `superRefine` encodes are enforced via §5.4 preflight rather than lost; (ii) the **code-family value sets** that OpenAPI flattens to strings (F8) are likewise sourced from `@frame/core` and guarded by S9. Data *shapes*: one source (the running server's OpenAPI). Data *laws and code families*: one source (`@frame/core`).
 - **Consequences:** +Python is first-class with no shape seam. +Contract bump = regenerate `frame-contract` once. −Generated TS types are nominally weaker than raw Zod; mitigated by preflight. Commits us to keeping `/openapi.json` complete (see §10 risk R1).
 - **Compliance/verification:** S1 (freshness diff). Signal it was wrong: recurring need to hand-edit generated types ⇒ the OpenAPI doc is under-specified; fix the generator, not the SDK.
 
-### ADR-0002: Canonical derivations/invariants have one implementation (`@frame/core`); Python delegates, never ports
+### SDK-ADR-2: Canonical derivations/invariants have one implementation (`@frame/core`); Python delegates, never ports
 - **Status:** proposed · **Date:** 2026-06-05
 - **Context:** `deriveFrontier`, `frameConfidenceFromClauses`, `monitorWatches`, and the `assert*` invariants are TypeScript with no OpenAPI representation. "Derived, not asserted — one implementation, every consumer calls it" is FRAME's stated root principle. A naïve Python port creates a second implementation — precisely the drift FRAME forbids. The project's own Python migrator already refuses to re-implement and delegates to the server (F3).
 - **Options considered:**
@@ -282,7 +319,7 @@ as ownerless. S1/S7 are owned by release engineering. S5/S6/S8 by each SDK's CI.
 - **Consequences:** +The dominant drift risk (S3) is *eliminated*, not merely *detected*, on the default path. +Consistency with existing tooling (F3). −Python offline requires shipping a JS bundle or runtime dependency; documented and version-pinned. −The frontier-drift feature requires the local path (B-ii or A), so a C-only deployment loses it.
 - **Compliance/verification:** S3 + S4. Signal it was wrong: if the JS-runtime dependency proves intolerable in real Python deployments *and* offline cross-check is unused, collapse to **C**.
 
-### ADR-0003: The remediation engine is a first-class layer, opt-in and bounded
+### SDK-ADR-3: The remediation engine is a first-class layer, opt-in and bounded
 - **Status:** proposed · **Date:** 2026-06-05
 - **Context:** F5 — the `ER:*` envelope is designed for deterministic machine recovery. Hidden/unbounded retries, however, mask real failures and break idempotency assumptions for stochastic (LLM) callers.
 - **Options considered:**
@@ -293,18 +330,18 @@ as ownerless. S1/S7 are owned by release engineering. S5/S6/S8 by each SDK's CI.
 - **Consequences:** +Deterministic, auditable recovery. +Same behavior both languages (cross-language golden trace, §6.3). −Callers must opt in to get the headline benefit; documented prominently.
 - **Compliance/verification:** §6.3 scenario; S5 exhaustiveness.
 
-### ADR-0004: Topology — extract `@frame/core`; ship `frame-contract` + two SDK packages
+### SDK-ADR-4: Topology — extract `@frame/core`; ship `frame-contract` + two SDK packages
 - **Status:** proposed · **Date:** 2026-06-05
 - **Context:** Operator chose separately published packages. The server today is a single private `problem_studio` package with no `exports` map (F6) and *two* copies of the derivation logic (F2).
 - **Options considered:**
   - **A — Vendor a copy of the derivation into each SDK.** Rejected: institutionalizes S2/S3 drift.
-  - **B — Extract `@frame/core` (enums, `frame-schema` Zod, derivations, invariants) as a published package; server and TS SDK depend on it; `frame-contract` (OpenAPI snapshot + vectors + fixtures) is generated from it; Python SDK delegates to it.**
+  - **B — Extract `@frame/core` (the `frame-core.ts` enums/derivations/invariants/code-families + the runtime request schemas) as a published package; server and TS SDK depend on it; `frame-contract` (OpenAPI snapshot + vectors + fixtures) is generated from it; Python SDK delegates to it.** *(Correction per F7: the runtime contract is `src/generated/db/schema.ts` + `src/application/crud/entities.ts` + `src/domain/frame-core.ts` — the canonical, operator-owned source per repo ADR-0002 — **not** `static/refs/frame-schema.ts`, which is an unimported reference copy and a drift seam in its own right, S2/F7.)*
   - **C — Keep everything in the server repo; SDKs live as monorepo packages.** Pros: lockstep. Cons: operator chose separate repos; also doesn't by itself fix F2.
-- **Decision:** **B.** First close the *existing* S2 drift inside the server repo: make `src/domain/frame-core.ts` the sole definition, reduce `static/refs/frame-derive.ts` to a generated/byte-checked mirror or delete it, then extract `@frame/core`. `frame-contract` is a pure build artifact of `@frame/core` + a server snapshot.
-- **Consequences:** +One source feeds server, both SDKs, and the contract artifacts. +Fixing F2 removes a *present* defect. −Three release trains to coordinate (versioning policy in ADR-0005). −Requires adding an `exports` map and a publish pipeline to the server repo.
+- **Decision:** **B.** First close the *existing* S2 drift inside the server repo: make `src/domain/frame-core.ts` + `src/application/crud/entities.ts` the sole runtime definitions, reduce `static/refs/frame-derive.ts` **and** `static/refs/frame-schema.ts` to generated/byte-checked mirrors (or banner them non-authoritative and delete the duplication), then extract `@frame/core`. `frame-contract` is a pure build artifact of `@frame/core` + a *running*-server snapshot.
+- **Consequences:** +One source feeds server, both SDKs, and the contract artifacts. +Fixing F2 removes a *present* defect. −Three release trains to coordinate (versioning policy in SDK-ADR-5). −Requires adding an `exports` map and a publish pipeline to the server repo.
 - **Compliance/verification:** S2 grep/lint gate; S1/S4 generation gates.
 
-### ADR-0005: Runtime contract-compatibility guard + semver policy
+### SDK-ADR-5: Runtime contract-compatibility guard + semver policy
 - **Status:** proposed · **Date:** 2026-06-05
 - **Context:** Three independently versioned trains can be deployed in incompatible combinations. CI guards catch build-time drift; nothing catches a *deployment-time* mismatch (an SDK pointed at an older/newer server).
 - **Options considered:**
@@ -316,7 +353,7 @@ as ownerless. S1/S7 are owned by release engineering. S5/S6/S8 by each SDK's CI.
 
 ---
 
-## 9. Trade-off matrix — method-logic source of truth (ADR-0002 crux)
+## 9. Trade-off matrix — method-logic source of truth (SDK-ADR-2 crux)
 
 | Quality attribute | A: Hand-port + vectors | B: Delegate to `@frame/core` *(chosen)* | C: Server-only |
 |---|---|---|---|
@@ -336,11 +373,12 @@ honors the project's own precedent.
 
 ## 10. Risks & uncertainties (marked)
 
-- **R1 (well-grounded):** ADR-0001 assumes `/openapi.json` fully documents the ~12 *non-CRUD* routes and the complete `ER:*` error schema. The non-CRUD routes are hand-registered; if any omit OpenAPI metadata, codegen silently drops them. **Mitigation:** Milestone M0 verifies snapshot completeness against the route modules *before* any codegen. This is a blocking prerequisite.
-- **R2 (well-grounded):** F2 — the existing `frame-core.ts` vs `frame-derive.ts` duplication — means S2 is a *present* defect, not a hypothetical. The SDK work should not start until ADR-0004's "close S2 first" step is done, else the SDK inherits an already-forked source.
-- **R3 (interpretive, my judgment):** ADR-0002's embedded-JS path for Python adds operational weight to the Python wheel. I judge this acceptable because the project already shells to TS from Python tooling (F3), but I have not benchmarked startup/throughput of an embedded-JS call vs a server round-trip; the operator should measure at M4 before committing the offline path.
+- **R1 (well-grounded):** SDK-ADR-1 assumes a captured `/openapi.json` fully documents the ~12 *non-CRUD* routes and the complete `ER:*` error schema. Because the document is **assembled at boot** (F4), the snapshot must be taken from a *running* server — the static `src/generated/openapi.ts` file is incomplete by design and must not be the codegen input. The non-CRUD routes are hand-registered; if any omit OpenAPI metadata, codegen silently drops them. **Mitigation:** Milestone M0 boots the server, captures `/openapi.json`, and verifies completeness against the route modules *before* any codegen. Blocking prerequisite.
+- **R2 (well-grounded):** F2 — the existing `frame-core.ts` vs `frame-derive.ts` duplication — means S2 is a *present* defect, not a hypothetical. The SDK work should not start until SDK-ADR-4's "close S2 first" step is done, else the SDK inherits an already-forked source.
+- **R3 (interpretive, my judgment):** SDK-ADR-2's embedded-JS path for Python adds operational weight to the Python wheel. I judge this acceptable because the project already shells to TS from Python tooling (F3), but I have not benchmarked startup/throughput of an embedded-JS call vs a server round-trip; the operator should measure at M4 before committing the offline path.
 - **R4 (interpretive):** The "full method layer" is the largest, least-codegen-able surface and the one most likely to lag the server's evolving method docs. Its only real guard is S6 (H(668) round-trip) + human review; there is no cheap automatic gate for "the Session runner still matches frame-method §3." Treat method-layer changes as requiring doc-linked review.
-- **R5 (well-grounded):** Three release trains raise coordination cost. ADR-0005's semver policy bounds it but does not remove it; a contract MAJOR is a fan-out event across both SDKs.
+- **R5 (well-grounded):** Three release trains raise coordination cost. SDK-ADR-5's semver policy bounds it but does not remove it; a contract MAJOR is a fan-out event across both SDKs.
+- **R6 (well-grounded):** F8 — the jsonb code families (operators, `CL:*`, `NQ:*`, `MBC-*`, assignment statuses) are absent from OpenAPI as enums, are unguarded across their 3–4 mirrors server-side today (drift-risk-map #1), and the BCP family was *just added*, widening the surface. An OpenAPI-only SDK would type them as free strings and accept illegal codes. **Mitigation:** S9 — source from `@frame/core`, add the exhaustiveness vector; do not start CRUD codegen for entities carrying these fields (`Trial`, `StructuralScan`, `BreakthroughClassification`, `ProposedTrial`) without it.
 
 ---
 
@@ -348,11 +386,11 @@ honors the project's own precedent.
 
 | ID | Size | Deliverable | Exit gate |
 |---|---|---|---|
-| **M0** | XS | Verify `/openapi.json` completeness vs route modules (R1); resolve F2 by making `frame-core.ts` the sole derivation source (R2) | Snapshot documents 100% of CRUD + non-CRUD + `ER:*`; no duplicate derivation symbol (S2) |
+| **M0** | XS | Capture `/openapi.json` from a running server + verify completeness vs route modules (R1); resolve F2/F7 by making `frame-core.ts` + `entities.ts` the sole runtime source and demoting `static/refs/frame-derive.ts`/`frame-schema.ts`; inventory the F8 code families; wire `check:db-generate` + `test:postgres-rls` into `ci.yml` | Snapshot documents 100% of CRUD + non-CRUD + `ER:*`; no duplicate derivation symbol (S2); every F8 family enumerated for S9; server-side freshness guards run in CI |
 | **M1** | S | `@frame/core` extracted & published; `frame-contract` (OpenAPI snapshot + generated golden vectors + H(668) fixture) | S1/S4 generation gates green |
 | **M2** | M | TS SDK core: transport, typed `ER:*` errors, CRUD codegen, remediation engine; derive/invariants re-export `@frame/core` | §6.3 + S5 pass |
 | **M3** | M | TS method layer: Session runner, VL preflight, frontier drift, monitor, resumption guard | S6 H(668) round-trip passes |
-| **M4** | L | Python SDK: CRUD codegen; ported transport/errors/remediation; **derive/invariants delegated to `@frame/core` (ADR-0002)**; method layer; benchmark embedded-JS vs server mode (R3) | §6.2 conformance + cross-language remediation trace pass |
+| **M4** | L | Python SDK: CRUD codegen; ported transport/errors/remediation; **derive/invariants delegated to `@frame/core` (SDK-ADR-2)**; method layer; benchmark embedded-JS vs server mode (R3) | §6.2 conformance + cross-language remediation trace pass |
 | **M5** | S | Packaging & release: dual TS build (ESM/CJS), Python wheel, both READMEs with `@DISCLAIMER.md` + frontmatter, runtime version guard (S7), CI wiring all of §7 | All §7 gates wired; S8 doctests pass |
 
 ---
@@ -376,4 +414,6 @@ the deliverable.
 - M. Nygard, *Documenting Architecture Decisions*, 2011 (ADR format).
 - SEI, *quality-attribute scenario* and *ATAM* — Bass, Clements, Kazman, *Software Architecture in Practice*, 4th ed., Addison-Wesley, 2021.
 - M. Conway, "How Do Committees Invent?", *Datamation*, 1968 (Conway's Law).
-- Project-internal (this repo, verify against the cited paths): [frame-method.md](../static/refs/frame-method.md), [frame-vocabulary.md](../static/refs/frame-vocabulary.md), [frame-schema.ts](../static/refs/frame-schema.ts), [src/domain/frame-core.ts](../src/domain/frame-core.ts), [scripts/load_unified_fixture.py](../scripts/load_unified_fixture.py).
+- Project-internal (this repo, verify against the cited paths): [frame-method.md](../static/refs/frame-method.md), [frame-vocabulary.md](../static/refs/frame-vocabulary.md) (incl. §6.3 BCP-VOCAB), [frame-schema.ts](../static/refs/frame-schema.ts) *(reference copy — unimported, F7)*, [src/domain/frame-core.ts](../src/domain/frame-core.ts), [src/application/crud/entities.ts](../src/application/crud/entities.ts), [src/application/crud/register.ts](../src/application/crud/register.ts), [scripts/load_unified_fixture.py](../scripts/load_unified_fixture.py).
+- Repo decision registry (distinct from this doc's SDK-ADRs): [docs/adr/0001 — error envelope](adr/0001-agent-actionable-error-envelope.md), [docs/adr/0002 — operator-owned codebase](adr/0002-operator-owned-codebase.md).
+- Companion drift analysis (this refresh draws on it): [drift-risk-map.md](../drift-risk-map.md) / [drift-risk-map.svg](../drift-risk-map.svg).

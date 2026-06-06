@@ -1,10 +1,16 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FRAME — Contract Schemas (Zod / @hono/zod-openapi)
+// FRAME — Contract Schemas (Zod design reference)
 //
 // Disclaimer: nothing here should be taken for granted. These are the contract
 // schemas for the consolidation in FRAME-Umbrella-Consolidation.md. Terms are
 // defined in frame-vocabulary.md and are NOT redefined here. The Drizzle
 // storage columns mirror these; see the migration notes at the foot of the file.
+//
+// Runtime authority note (ADR-0002): this file is a convergence target and
+// design reference, not the active server contract. The operator-owned runtime
+// contract is `src/generated/db/schema.ts` + `src/application/crud/entities.ts`
+// + `src/domain/frame-core.ts`. Regression tests import this module to keep
+// its mirrored code families aligned with those runtime sources.
 //
 // Scope of change vs. the current Substrate:
 //   • Claim gains the 2D state (qualityStatus + lifecyclePhase); the old
@@ -15,7 +21,16 @@
 //   • NEW entities: Trial, FrontierEntry (derived), Resumption, Limitation.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { z } from "@hono/zod-openapi";
+import { z } from "zod";
+
+// This design reference historically used @hono/zod-openapi's `.openapi()`
+// annotation method. The backend does not depend on that package at runtime, so
+// keep the annotations as no-op metadata calls when this file is imported by
+// drift-guard tests.
+const zodTypePrototype = (z.ZodType as unknown as { prototype: { openapi?: (name?: string) => unknown } }).prototype;
+zodTypePrototype.openapi ??= function openapi() {
+  return this;
+};
 
 // ── Shared scalars ───────────────────────────────────────────────────────────
 const Id = z.string();

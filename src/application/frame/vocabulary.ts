@@ -25,6 +25,18 @@ import type { FastifyInstance } from "fastify";
 
 import { openapi } from "../../generated/openapi.js";
 import * as schema from "../../generated/db/schema.js";
+import {
+  ANY_OPERATORS,
+  ASSIGNMENT_STATUSES,
+  BREAKTHROUGH_OPERATORS,
+  CLASSIFICATION_LABELS,
+  DECOMPOSITION_RULES,
+  GENERATIVE_OPERATORS,
+  MBC_CONDITIONS,
+  NQ_CODES,
+  S_LAYERS,
+  STRUCTURAL_OPERATORS,
+} from "../../domain/frame-core.js";
 
 /** Read every Drizzle pgEnum exported by the schema → { enumName: values }. */
 export function liveEnums(): Record<string, string[]> {
@@ -35,7 +47,26 @@ export function liveEnums(): Record<string, string[]> {
       out[e.enumName] = [...(e.enumValues as string[])];
     }
   }
+  Object.assign(out, liveCodeFamilies());
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/** Runtime-enforced FRAME code families that intentionally live in jsonb/app
+ * validators rather than Drizzle pgEnums. They must still be exposed through
+ * the mechanized vocabulary endpoint so doc/schema mirrors cannot drift. */
+export function liveCodeFamilies(): Record<string, string[]> {
+  return {
+    any_operator: [...ANY_OPERATORS],
+    assignment_status: [...ASSIGNMENT_STATUSES],
+    breakthrough_operator: [...BREAKTHROUGH_OPERATORS],
+    classification_label: [...CLASSIFICATION_LABELS],
+    decomposition_rule: [...DECOMPOSITION_RULES],
+    generative_operator: [...GENERATIVE_OPERATORS],
+    mbc_condition: [...MBC_CONDITIONS],
+    nq_code: [...NQ_CODES],
+    s_layer: [...S_LAYERS],
+    structural_operator: [...STRUCTURAL_OPERATORS],
+  };
 }
 
 const DOC_FILES = {
@@ -68,11 +99,11 @@ export function buildFrameVocabulary() {
       name: "FRAME",
       summary:
         "FRAME ubiquitous language and rules. Code taxonomies are read live from "
-        + "the enforced schema enums; the prose is the canonical documentation verbatim. "
+        + "the enforced schema enums and runtime FRAME code families; the prose is the canonical documentation verbatim. "
         + "Both are single-source, so this view cannot drift from what the API enforces.",
     },
     sourceOfTruth: {
-      enums: "src/generated/db/schema.ts (live Drizzle pgEnums, read at request time)",
+      enums: "src/generated/db/schema.ts (live Drizzle pgEnums) + src/domain/frame-core.ts (runtime FRAME code families)",
       vocabulary: DOC_FILES.vocabulary,
       method: DOC_FILES.method,
     },
