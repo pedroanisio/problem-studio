@@ -1,6 +1,7 @@
 ---
 title: "Breakthrough Cognition Patterns Specification"
 version: "1.2"
+date: "2026-06-06"
 scope: "Cross-domain paradigm-shifting cognition (math, physics, CS, biology, philosophy, AI)"
 disclaimer: >
   No information within this document should be taken for granted.
@@ -476,6 +477,8 @@ Structural consequence: SBO-1 (replacement of the fixity-of-species
 axiom with variation + selection). This is consistent with the
 Breakthrough Event Model (§5): GBO fires in phase 2, SBO follows
 in phase 3.
+Note: Darwin (1859) predates the ~150-year scope of this spec;
+included, like Fourier (1822), for its canonical illustrative value.
 Ref: C. Darwin, *On the Origin of Species*, 1859.
 
 **Einstein, 1915** — general relativity expresses gravitational
@@ -486,6 +489,9 @@ geometry and gravity involves genuine structural *identification*
 best classified as GBO-1 (geometry → physics transfer) or as
 SBO-2 + SBO-4 (spacetime curvature as new dynamical object +
 representation in differential geometry) is debatable.
+(It appears in this GBO-1 section as a *generative-source* example:
+per the classification below, its primary operator is structural —
+SBO-2 — with GBO-1 as the generative source, not the primary.)
 Primary: SBO-2 (spacetime geometry becomes a dynamical entity).
 Secondary: SBO-4, with GBO-1 as generative source.
 Ref: A. Einstein, "Die Feldgleichungen der Gravitation,"
