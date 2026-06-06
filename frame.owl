@@ -1,0 +1,207 @@
+@prefix frame: <https://frame.dev/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+frame:FRAMEOntology a owl:Ontology ;
+  rdfs:label "FRAME Research Verification Ontology" .
+
+#################################################################
+# Core epistemic objects
+#################################################################
+
+frame:Problem a owl:Class .
+frame:Claim a owl:Class .
+frame:Fact a owl:Class .
+frame:Evidence a owl:Class .
+frame:Work a owl:Class .
+frame:Quotation a owl:Class .
+frame:Agent a owl:Class .
+
+frame:Trial a owl:Class .
+frame:GateRecord a owl:Class .
+frame:Clause a owl:Class .
+frame:Construction a owl:Class .
+frame:Obstruction a owl:Class .
+frame:Reduction a owl:Class .
+frame:FormalModel a owl:Class .
+frame:Finding a owl:Class .
+frame:Limitation a owl:Class .
+
+frame:Direction a owl:Class .
+frame:ProposedTrial a owl:Class .
+frame:AttackPlan a owl:Class .
+frame:Resumption a owl:Class .
+frame:StructuralScan a owl:Class .
+frame:BreakthroughClassification a owl:Class .
+
+frame:Correction a owl:Class .
+frame:Dispute a owl:Class .
+frame:Verification a owl:Class .
+frame:WatchCondition a owl:Class .
+frame:Observation a owl:Class .
+
+#################################################################
+# Epistemic status classes
+#################################################################
+
+frame:Verified a owl:Class .
+frame:Recalled a owl:Class .
+frame:Asserted a owl:Class .
+frame:Derived a owl:Class .
+frame:Conjectural a owl:Class .
+frame:Unknown a owl:Class .
+frame:Open a owl:Class .
+frame:Refuted a owl:Class .
+
+frame:Verified owl:disjointWith frame:Refuted .
+frame:Verified owl:disjointWith frame:Unknown .
+frame:Refuted owl:disjointWith frame:Open .
+
+#################################################################
+# Claim / Fact distinction
+#################################################################
+
+frame:Claim
+  rdfs:comment "An asserted or hypothesized statement, not necessarily true." .
+
+frame:Fact
+  rdfs:comment "A claim promoted through verification, derivation, or trusted evidence." .
+
+frame:UntrustedClaim
+  owl:equivalentClass [
+    a owl:Class ;
+    owl:intersectionOf (
+      frame:Claim
+      [ a owl:Restriction ;
+        owl:onProperty frame:hasQualityStatus ;
+        owl:hasValue frame:ASR
+      ]
+    )
+  ] .
+
+frame:VerifiedClaim
+  owl:equivalentClass [
+    a owl:Class ;
+    owl:intersectionOf (
+      frame:Claim
+      [ a owl:Restriction ;
+        owl:onProperty frame:hasQualityStatus ;
+        owl:hasValue frame:VRF
+      ]
+    )
+  ] .
+
+#################################################################
+# Core object properties
+#################################################################
+
+frame:hasClaim a owl:ObjectProperty ;
+  rdfs:domain frame:Problem ;
+  rdfs:range frame:Claim .
+
+frame:hasFact a owl:ObjectProperty ;
+  rdfs:domain frame:Problem ;
+  rdfs:range frame:Fact .
+
+frame:hasEvidence a owl:ObjectProperty ;
+  rdfs:domain frame:Claim ;
+  rdfs:range frame:Evidence .
+
+frame:supports a owl:ObjectProperty ;
+  rdfs:domain frame:Evidence ;
+  rdfs:range frame:Claim .
+
+frame:refutes a owl:ObjectProperty ;
+  rdfs:domain frame:Evidence ;
+  rdfs:range frame:Claim .
+
+frame:derivedFrom a owl:ObjectProperty ;
+  rdfs:domain frame:Fact ;
+  rdfs:range frame:Fact .
+
+frame:hasClause a owl:ObjectProperty ;
+  rdfs:domain frame:Problem ;
+  rdfs:range frame:Clause .
+
+frame:hasTrial a owl:ObjectProperty ;
+  rdfs:domain frame:Problem ;
+  rdfs:range frame:Trial .
+
+frame:hasGateRecord a owl:ObjectProperty ;
+  rdfs:domain frame:Trial ;
+  rdfs:range frame:GateRecord .
+
+frame:hasDirection a owl:ObjectProperty ;
+  rdfs:domain frame:Problem ;
+  rdfs:range frame:Direction .
+
+frame:hasObstruction a owl:ObjectProperty ;
+  rdfs:domain frame:Problem ;
+  rdfs:range frame:Obstruction .
+
+frame:blocks a owl:ObjectProperty ;
+  rdfs:domain frame:Obstruction ;
+  rdfs:range frame:Direction .
+
+frame:supersedes a owl:ObjectProperty .
+frame:corrects a owl:ObjectProperty .
+frame:disputes a owl:ObjectProperty .
+frame:verifies a owl:ObjectProperty .
+
+#################################################################
+# Data properties / enum values
+#################################################################
+
+frame:statement a owl:DatatypeProperty ;
+  rdfs:range xsd:string .
+
+frame:formalExpression a owl:DatatypeProperty ;
+  rdfs:range xsd:string .
+
+frame:verdictConfidence a owl:DatatypeProperty ;
+  rdfs:range xsd:decimal .
+
+frame:version a owl:DatatypeProperty ;
+  rdfs:range xsd:integer .
+
+frame:createdAt a owl:DatatypeProperty ;
+  rdfs:range xsd:dateTime .
+
+frame:updatedAt a owl:DatatypeProperty ;
+  rdfs:range xsd:dateTime .
+
+#################################################################
+# Controlled vocabulary individuals
+#################################################################
+
+frame:VRF a owl:NamedIndividual .
+frame:RCL a owl:NamedIndividual .
+frame:ASR a owl:NamedIndividual .
+frame:DRV a owl:NamedIndividual .
+frame:CNJ a owl:NamedIndividual .
+frame:UNK a owl:NamedIndividual .
+frame:OPN a owl:NamedIndividual .
+frame:RFT a owl:NamedIndividual .
+
+frame:E_PRF a owl:NamedIndividual .
+frame:E_CMP a owl:NamedIndividual .
+frame:E_ENM a owl:NamedIndividual .
+frame:E_REF a owl:NamedIndividual .
+frame:E_DRV a owl:NamedIndividual .
+frame:E_WIT a owl:NamedIndividual .
+frame:E_HEU a owl:NamedIndividual .
+frame:E_CTR a owl:NamedIndividual .
+
+frame:V_SOL a owl:NamedIndividual .
+frame:V_RUV a owl:NamedIndividual .
+frame:V_IMP a owl:NamedIndividual .
+frame:V_ENC a owl:NamedIndividual .
+frame:V_OPN a owl:NamedIndividual .
+frame:V_UNA a owl:NamedIndividual .
+
+frame:GT_1 a owl:NamedIndividual .
+frame:GT_2 a owl:NamedIndividual .
+frame:GT_3 a owl:NamedIndividual .
+frame:GT_4 a owl:NamedIndividual .
+frame:GT_5 a owl:NamedIndividual .
