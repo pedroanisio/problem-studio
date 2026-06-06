@@ -16,7 +16,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "validate:academic-paper": "tsx scripts/validate-academic-paper.ts",
-    "check:docs": "node scripts/check-doc-drift.mjs"
+    "check:docs": "node scripts/check-doc-drift.mjs",
+    "gen:frame-owl": "tsx scripts/generate-frame-owl.ts",
+    "check:frame-owl": "tsx scripts/generate-frame-owl.ts --check"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",
