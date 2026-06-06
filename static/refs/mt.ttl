@@ -1,0 +1,1440 @@
+@prefix il:    <https://w3id.org/idea-lineage#> .
+@prefix ex:    <https://example.org/tegmark-lineage#> .
+@prefix kt:    <https://w3id.org/ktree#> .
+@prefix bc:    <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/tegmark-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ;
+  dct:title "Max Tegmark Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Max Tegmark's main idea-lineage around the Mathematical
+  Universe Hypothesis, the multiverse hierarchy, and a secondary branch toward
+  Life 3.0 / AI safety.
+
+  The central breakthrough modeled here is:
+    mathematics as description of reality
+      -> physical reality as mathematical structure.
+
+  This instance separates:
+    1. historical/intellectual lineage,
+    2. cosmological motivation,
+    3. representational transformation,
+    4. breakthrough classification,
+    5. multiverse hierarchy,
+    6. AI-safety / Life 3.0 branch,
+    7. evidence and quality status.
+
+  It does not claim to reconstruct Tegmark's private psychology. It records
+  the structural form of the representational moves.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:TegmarkIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Max Tegmark: Mathematical Universe, Multiverse, and Life 3.0" ;
+  il:description """
+  A lineage map showing how physics, cosmology, mathematical realism,
+  information processing, and AI-safety concerns connect in Tegmark's work.
+  """ ;
+  il:hasNode
+    ex:Tegmark ,
+    ex:PhysicsCommunity ,
+    ex:CosmologyCommunity ,
+    ex:MathematicalPlatonismCommunity ,
+    ex:AISafetyCommunity ,
+
+    ex:PhysicsDomain ,
+    ex:CosmologyDomain ,
+    ex:PhilosophyOfMathematicsDomain ,
+    ex:InformationTheoryDomain ,
+    ex:AISafetyDomain ,
+
+    ex:PhysicalRealityProblem ,
+    ex:UnreasonableEffectivenessObservation ,
+    ex:ExternalRealityHypothesis ,
+    ex:MathematicalDescriptionProblem ,
+    ex:FineTuningProblem ,
+    ex:MultiverseMotivation ,
+    ex:MeasureProblem ,
+    ex:TestabilityProblem ,
+    ex:ConsciousObserverSelectionProblem ,
+
+    ex:OldMathAsDescriptionRepresentation ,
+    ex:NewRealityAsMathStructureRepresentation ,
+
+    ex:TegmarkMUHRepresentationShift ,
+    ex:RealityObjectificationAsStructure ,
+    ex:PhysicsAsMathematicalStructureStructuralization ,
+    ex:ObserverSelectionInvariantDiscovery ,
+    ex:MultiverseOntologyExpansion ,
+    ex:LevelIVMetaLevelEscape ,
+    ex:MUHCompression ,
+
+    ex:MathematicalStructure ,
+    ex:PhysicalWorld ,
+    ex:ExternalReality ,
+    ex:Observer ,
+    ex:SelfAwareSubstructure ,
+    ex:AnthropicSelection ,
+    ex:PhysicalLaw ,
+    ex:InitialCondition ,
+    ex:FundamentalEquation ,
+    ex:Universe ,
+    ex:Multiverse ,
+    ex:LevelIMultiverse ,
+    ex:LevelIIMultiverse ,
+    ex:LevelIIIMultiverse ,
+    ex:LevelIVMultiverse ,
+    ex:MathematicalUniverseHypothesis ,
+    ex:MultiverseHierarchy ,
+    ex:OurMathematicalUniverseBook ,
+
+    ex:LifeAsInformationProcessingProblem ,
+    ex:Life10 ,
+    ex:Life20 ,
+    ex:Life30 ,
+    ex:AIAlignmentProblem ,
+    ex:ControlProblem ,
+    ex:ExistentialRisk ,
+    ex:BeneficialAI ,
+    ex:FutureOfLifeInstitute ,
+    ex:Life30Book ,
+    ex:AIRepresentationShift ,
+    ex:AIControlMetaLevelEscape ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 ,
+    ex:c06 , ex:c07 , ex:c08 , ex:c09 , ex:c10 ,
+    ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 ,
+    ex:c16 , ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
+    ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ,
+    ex:c26 , ex:c27 , ex:c28 , ex:c29 , ex:c30 ,
+    ex:c31 , ex:c32 , ex:c33 , ex:c34 , ex:c35 ,
+    ex:c36 , ex:c37 , ex:c38 ;
+  il:hasBreakthroughEvent ex:TegmarkMUHBreakthrough , ex:TegmarkAIThoughtBranch .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Tegmark
+  a il:Person ;
+  il:name "Max Tegmark" ;
+  il:description """
+  Physicist, cosmologist, author, and AI-safety advocate associated with the
+  Mathematical Universe Hypothesis, multiverse hierarchy, Life 3.0, and the
+  Future of Life Institute.
+  """ ;
+  il:year "1967"^^xsd:gYear .
+
+ex:PhysicsCommunity
+  a il:Community ;
+  il:name "Physics community" ;
+  il:description "The community studying physical laws, matter, spacetime, cosmology, and fundamental theory." .
+
+ex:CosmologyCommunity
+  a il:Community ;
+  il:name "Cosmology community" ;
+  il:description "The community studying the origin, structure, and large-scale behavior of the universe." .
+
+ex:MathematicalPlatonismCommunity
+  a il:Community ;
+  il:name "Mathematical realism / Platonism community" ;
+  il:description "The philosophical community concerned with the status of mathematical objects and structures." .
+
+ex:AISafetyCommunity
+  a il:Community ;
+  il:name "AI safety community" ;
+  il:description "The community studying risks, alignment, control, and beneficial outcomes for advanced AI." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:PhysicsDomain
+  a il:Domain ;
+  il:name "Physics" .
+
+ex:CosmologyDomain
+  a il:Domain ;
+  il:name "Cosmology" .
+
+ex:PhilosophyOfMathematicsDomain
+  a il:Domain ;
+  il:name "Philosophy of mathematics" .
+
+ex:InformationTheoryDomain
+  a il:Domain ;
+  il:name "Information theory" .
+
+ex:AISafetyDomain
+  a il:Domain ;
+  il:name "AI safety" .
+
+#################################################################
+# 4. HISTORICAL / PROBLEM / OBSERVATION NODES
+#################################################################
+
+ex:PhysicalRealityProblem
+  a il:Problem ;
+  il:name "Nature of physical reality problem" ;
+  il:description """
+  The problem of explaining what physical reality ultimately is, beyond
+  particular empirical models and human descriptions.
+  """ ;
+  il:belongsToDomain ex:PhysicsDomain ;
+  il:associatedWith ex:PhysicsCommunity ;
+  il:hasQuestion ex:RealityOntologyQuestion .
+
+ex:RealityOntologyQuestion
+  a il:Question ;
+  il:name "What is physical reality made of at the most fundamental level?" ;
+  il:description """
+  The ontological question whether physical reality is made of objects,
+  fields, laws, information, mathematical structure, or something else.
+  """ ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:UnreasonableEffectivenessObservation
+  a il:Observation ;
+  il:name "Unreasonable effectiveness of mathematics in physics" ;
+  il:description """
+  The recurring observation that mathematical structures describe physical
+  phenomena with surprising depth, precision, and generality.
+  """ ;
+  il:belongsToDomain ex:PhysicsDomain ;
+  il:belongsToDomain ex:PhilosophyOfMathematicsDomain .
+
+ex:ExternalRealityHypothesis
+  a il:Principle ;
+  il:name "External Reality Hypothesis" ;
+  il:description """
+  The hypothesis that there exists an external physical reality independent
+  of human observers.
+  """ ;
+  il:belongsToDomain ex:PhysicsDomain ;
+  il:associatedWith ex:Tegmark .
+
+ex:MathematicalDescriptionProblem
+  a il:Problem ;
+  il:name "Mathematical description problem" ;
+  il:description """
+  The problem of explaining why mathematical descriptions apply so deeply to
+  physical reality.
+  """ ;
+  il:belongsToDomain ex:PhysicsDomain ;
+  il:belongsToDomain ex:PhilosophyOfMathematicsDomain .
+
+ex:FineTuningProblem
+  a il:Problem ;
+  il:name "Fine-tuning problem" ;
+  il:description """
+  The problem that physical constants, laws, or initial conditions appear
+  compatible with life only in a narrow range.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain .
+
+ex:MultiverseMotivation
+  a il:Question ;
+  il:name "Why this universe rather than another?" ;
+  il:description """
+  The question whether the observed universe is one member of a larger ensemble
+  of physically or mathematically possible realities.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain .
+
+ex:MeasureProblem
+  a il:Obstacle ;
+  il:name "Measure problem" ;
+  il:description """
+  The difficulty of assigning probabilities or typicality measures over very
+  large, infinite, or abstract ensembles of universes.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain .
+
+ex:TestabilityProblem
+  a il:Obstacle ;
+  il:name "Testability problem" ;
+  il:description """
+  The problem of determining which multiverse or mathematical-universe claims
+  make empirical or indirect scientific predictions.
+  """ ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:ConsciousObserverSelectionProblem
+  a il:Problem ;
+  il:name "Observer selection problem" ;
+  il:description """
+  The problem of explaining why observers experience the kind of reality they
+  do within a vast ensemble of possible structures.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain ;
+  il:belongsToDomain ex:InformationTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldMathAsDescriptionRepresentation
+  a il:RepresentationState ;
+  il:name "Old representation: physical world → mathematical description" ;
+  il:description """
+  The standard representation treats mathematics as a language or model used
+  to describe an independently given physical world.
+  """ ;
+  il:representationInput ex:PhysicalWorld ;
+  il:representationPrimitive ex:PhysicalObject ;
+  il:representationPrimitive ex:PhysicalLaw ;
+  il:representationOutput ex:MathematicalModel ;
+  il:representationGoal ex:AccuratePhysicalDescription .
+
+ex:NewRealityAsMathStructureRepresentation
+  a il:RepresentationState ;
+  il:name "New representation: physical world = mathematical structure" ;
+  il:description """
+  The Tegmark/MUH representation identifies physical reality itself with a
+  mathematical structure, rather than treating mathematics merely as an
+  external description of reality.
+  """ ;
+  il:representationInput ex:ExternalRealityHypothesis ;
+  il:representationPrimitive ex:MathematicalStructure ;
+  il:representationOutput ex:MathematicalUniverseHypothesis ;
+  il:representationGoal ex:OntologyOfRealityAsStructure .
+
+#################################################################
+# 6. AUXILIARY CONCEPTS / MATHEMATICAL OBJECTS
+#################################################################
+
+ex:PhysicalObject
+  a il:Concept ;
+  il:name "Physical object" ;
+  il:description "A thing or entity treated as physically existing within ordinary physical ontology." ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:MathematicalModel
+  a il:MathematicalObject ;
+  il:name "Mathematical model" ;
+  il:description "A mathematical description, representation, or model of some physical system." ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:AccuratePhysicalDescription
+  a il:Concept ;
+  il:name "Accurate physical description" ;
+  il:description "A successful mathematical representation of observed physical phenomena." .
+
+ex:OntologyOfRealityAsStructure
+  a il:Concept ;
+  il:name "Ontology of reality as structure" ;
+  il:description "The view that what exists fundamentally is a mathematical structure." ;
+  il:belongsToDomain ex:PhilosophyOfMathematicsDomain .
+
+ex:MathematicalStructure
+  a il:MathematicalObject ;
+  il:name "Mathematical structure" ;
+  il:description """
+  An abstract structure consisting of objects and relations satisfying some
+  formal specification.
+  """ ;
+  il:belongsToDomain ex:PhilosophyOfMathematicsDomain .
+
+ex:PhysicalWorld
+  a il:Concept ;
+  il:name "Physical world" ;
+  il:description "The world studied by physics, usually treated as external to the observer." ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:ExternalReality
+  a il:Concept ;
+  il:name "External reality" ;
+  il:description "Observer-independent physical reality." ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:Observer
+  a il:Concept ;
+  il:name "Observer" ;
+  il:description "An entity capable of having observations or experiences within a physical or mathematical structure." .
+
+ex:SelfAwareSubstructure
+  a il:Concept ;
+  il:name "Self-aware substructure" ;
+  il:description """
+  A substructure within a mathematical structure that has observer-like or
+  self-aware properties.
+  """ ;
+  il:belongsToDomain ex:InformationTheoryDomain .
+
+ex:AnthropicSelection
+  a il:Principle ;
+  il:name "Anthropic selection" ;
+  il:description """
+  The principle that observations are conditioned by the existence and
+  location of observers.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain .
+
+ex:PhysicalLaw
+  a il:Concept ;
+  il:name "Physical law" ;
+  il:description "A regularity or equation-like structure governing physical phenomena." ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:InitialCondition
+  a il:Concept ;
+  il:name "Initial condition" ;
+  il:description "A specification of the state of a system or universe at some initial time." ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:FundamentalEquation
+  a il:Equation ;
+  il:name "Fundamental equation" ;
+  il:description "An equation expressing basic physical law." ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:Universe
+  a il:Concept ;
+  il:name "Universe" ;
+  il:description "A connected physical reality or cosmological domain." ;
+  il:belongsToDomain ex:CosmologyDomain .
+
+ex:Multiverse
+  a il:Concept ;
+  il:name "Multiverse" ;
+  il:description "An ensemble of universes or universe-like domains." ;
+  il:belongsToDomain ex:CosmologyDomain .
+
+ex:LevelIMultiverse
+  a il:Concept ;
+  il:name "Level I multiverse" ;
+  il:description """
+  A multiverse level associated with regions beyond our observable universe,
+  sharing the same laws but differing in initial conditions.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain .
+
+ex:LevelIIMultiverse
+  a il:Concept ;
+  il:name "Level II multiverse" ;
+  il:description """
+  A multiverse level associated with different physical constants, dimensions,
+  or low-energy effective laws.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain .
+
+ex:LevelIIIMultiverse
+  a il:Concept ;
+  il:name "Level III multiverse" ;
+  il:description """
+  A multiverse level associated with branches of the quantum wavefunction.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain ;
+  il:belongsToDomain ex:PhysicsDomain .
+
+ex:LevelIVMultiverse
+  a il:Concept ;
+  il:name "Level IV multiverse" ;
+  il:description """
+  A multiverse level in which other mathematical structures correspond to
+  other physical realities.
+  """ ;
+  il:belongsToDomain ex:CosmologyDomain ;
+  il:belongsToDomain ex:PhilosophyOfMathematicsDomain .
+
+ex:MathematicalUniverseHypothesis
+  a il:Theory ;
+  il:name "Mathematical Universe Hypothesis" ;
+  il:description """
+  The hypothesis that the external physical world is an abstract mathematical
+  structure.
+  """ ;
+  il:createdBy ex:Tegmark ;
+  il:belongsToDomain ex:PhysicsDomain ;
+  il:belongsToDomain ex:PhilosophyOfMathematicsDomain ;
+  il:usesMathematics ex:MathematicalStructure ;
+  il:addressesProblem ex:PhysicalRealityProblem ;
+  il:addressesProblem ex:MathematicalDescriptionProblem .
+
+ex:MultiverseHierarchy
+  a il:Theory ;
+  il:name "Multiverse hierarchy" ;
+  il:description """
+  A four-level hierarchy of multiverse hypotheses ordered by increasing
+  diversity of physical or mathematical possibility.
+  """ ;
+  il:createdBy ex:Tegmark ;
+  il:belongsToDomain ex:CosmologyDomain ;
+  il:usesMathematics ex:LevelIMultiverse ;
+  il:usesMathematics ex:LevelIIMultiverse ;
+  il:usesMathematics ex:LevelIIIMultiverse ;
+  il:usesMathematics ex:LevelIVMultiverse ;
+  il:addressesProblem ex:MultiverseMotivation .
+
+ex:OurMathematicalUniverseBook
+  a il:TextSource ;
+  il:name "Our Mathematical Universe" ;
+  il:description """
+  Tegmark's popular book presenting the mathematical-universe and multiverse
+  ideas to a broader audience.
+  """ ;
+  il:year "2014"^^xsd:gYear .
+
+#################################################################
+# 7. AI / LIFE 3.0 BRANCH OBJECTS
+#################################################################
+
+ex:LifeAsInformationProcessingProblem
+  a il:Problem ;
+  il:name "Life as information-processing problem" ;
+  il:description """
+  The problem of representing life not only as biological chemistry, but as
+  information processing capable of preserving, copying, and improving itself.
+  """ ;
+  il:belongsToDomain ex:InformationTheoryDomain ;
+  il:belongsToDomain ex:AISafetyDomain .
+
+ex:Life10
+  a il:Concept ;
+  il:name "Life 1.0" ;
+  il:description "Biological life whose hardware and software are largely evolved rather than deliberately designed." .
+
+ex:Life20
+  a il:Concept ;
+  il:name "Life 2.0" ;
+  il:description "Cultural life that can redesign much of its software through learning and culture." .
+
+ex:Life30
+  a il:Concept ;
+  il:name "Life 3.0" ;
+  il:description "Technological life capable of redesigning both software and hardware." ;
+  il:belongsToDomain ex:AISafetyDomain .
+
+ex:AIAlignmentProblem
+  a il:Problem ;
+  il:name "AI alignment problem" ;
+  il:description "The problem of ensuring advanced AI systems pursue goals aligned with human values and beneficial outcomes." ;
+  il:belongsToDomain ex:AISafetyDomain .
+
+ex:ControlProblem
+  a il:Problem ;
+  il:name "AI control problem" ;
+  il:description "The problem of ensuring advanced AI systems remain controllable, corrigible, and safe." ;
+  il:belongsToDomain ex:AISafetyDomain .
+
+ex:ExistentialRisk
+  a il:Obstacle ;
+  il:name "Existential risk" ;
+  il:description "A risk that threatens the long-term survival or flourishing of humanity." ;
+  il:belongsToDomain ex:AISafetyDomain .
+
+ex:BeneficialAI
+  a il:Principle ;
+  il:name "Beneficial AI" ;
+  il:description "The goal of developing AI systems that robustly benefit humanity." ;
+  il:belongsToDomain ex:AISafetyDomain .
+
+ex:FutureOfLifeInstitute
+  a il:Community ;
+  il:name "Future of Life Institute" ;
+  il:description "Organization associated with research and advocacy on beneficial technology and AI safety." .
+
+ex:Life30Book
+  a il:TextSource ;
+  il:name "Life 3.0" ;
+  il:description "Tegmark's book about artificial intelligence, humanity, and future technological life." ;
+  il:year "2017"^^xsd:gYear .
+
+#################################################################
+# 8. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_DescriptionToIdentity
+  a il:RelationToObjectPattern ;
+  il:name "Description-to-identity pattern" ;
+  il:description """
+  A model previously treated as a description is reinterpreted as identical
+  with the target object.
+  """ .
+
+ex:Pattern_PhysicsToMathematicalStructure
+  a il:ObjectToTransformationPattern ;
+  il:name "Physics-to-mathematical-structure pattern" ;
+  il:description """
+  Physical reality is re-encoded as mathematical structure rather than as
+  material substance plus mathematical description.
+  """ .
+
+ex:Pattern_LawToEnsemble
+  a il:LocalToGlobalPattern ;
+  il:name "Law-to-ensemble pattern" ;
+  il:description """
+  A single universe governed by one set of laws is lifted into an ensemble of
+  universes with different laws, constants, branches, or structures.
+  """ .
+
+ex:Pattern_ObservedUniverseToSelection
+  a il:InstanceToInvariantPattern ;
+  il:name "Observed-universe-to-selection pattern" ;
+  il:description """
+  Observed reality is interpreted through observer selection inside a larger
+  ensemble of possibilities.
+  """ .
+
+ex:Pattern_PhysicalQuestionToMetaOntology
+  a il:ProblemToMetaProblemPattern ;
+  il:name "Physical-question-to-meta-ontology pattern" ;
+  il:description """
+  The question shifts from which physical laws hold to what kind of thing
+  physical reality is.
+  """ .
+
+ex:Pattern_LifeToInformationProcessing
+  a il:RelationToObjectPattern ;
+  il:name "Life-to-information-processing pattern" ;
+  il:description """
+  Life is re-encoded as information processing, self-replication, learning,
+  and capacity for self-modification.
+  """ .
+
+ex:Pattern_ToolToAgentRisk
+  a il:ProblemToMetaProblemPattern ;
+  il:name "Tool-to-agent-risk pattern" ;
+  il:description """
+  AI is re-seen not merely as a tool but as a possible autonomous agent class
+  whose goals and control properties become central.
+  """ .
+
+#################################################################
+# 9. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:TegmarkMUHRepresentationShift
+  a il:RepresentationShift ;
+  il:name "Tegmark MUH representation shift" ;
+  il:description """
+  The decisive shift from mathematics as a language describing physics to
+  physical reality as an abstract mathematical structure.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:triggeredBy ex:ExternalRealityHypothesis ;
+  il:triggeredBy ex:UnreasonableEffectivenessObservation ;
+  il:hasInput ex:OldMathAsDescriptionRepresentation ;
+  il:hasInput ex:MathematicalDescriptionProblem ;
+  il:hasOutput ex:NewRealityAsMathStructureRepresentation ;
+  il:oldRepresentation ex:OldMathAsDescriptionRepresentation ;
+  il:newRepresentation ex:NewRealityAsMathStructureRepresentation ;
+  il:replacesPrimitive ex:PhysicalObject ;
+  il:introducesPrimitive ex:MathematicalStructure ;
+  il:hasCognitivePattern ex:Pattern_DescriptionToIdentity ;
+  il:hasCognitivePattern ex:Pattern_PhysicsToMathematicalStructure ;
+  il:hasCognitivePattern ex:Pattern_PhysicalQuestionToMetaOntology ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:RealityObjectificationAsStructure
+  a il:ObjectificationEvent ;
+  il:name "Reality objectified as mathematical structure" ;
+  il:description """
+  Physical reality is objectified not as material substance with mathematical
+  attributes, but as a mathematical structure.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:ExternalReality ;
+  il:hasOutput ex:MathematicalStructure ;
+  il:objectifies ex:ExternalReality ;
+  il:expandsOntologyWith ex:MathematicalStructure ;
+  il:hasCognitivePattern ex:Pattern_DescriptionToIdentity ;
+  il:hasExplanatoryStatus il:InterpretiveReconstruction ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:PhysicsAsMathematicalStructureStructuralization
+  a il:StructuralizationEvent ;
+  il:name "Physics structuralized as mathematical structure" ;
+  il:description """
+  Laws, constants, particles, fields, and spacetime are treated as components
+  of an abstract mathematical structure.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:PhysicalLaw ;
+  il:hasInput ex:FundamentalEquation ;
+  il:hasOutput ex:MathematicalUniverseHypothesis ;
+  il:structuralizes ex:PhysicalLaw ;
+  il:structuralizes ex:FundamentalEquation ;
+  il:hasCognitivePattern ex:Pattern_PhysicsToMathematicalStructure ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:ObserverSelectionInvariantDiscovery
+  a il:InvariantDiscoveryEvent ;
+  il:name "Observer-selection invariant discovery" ;
+  il:description """
+  Observer selection becomes a controlling principle for why observers find
+  themselves inside one compatible part of a larger ensemble.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:ConsciousObserverSelectionProblem ;
+  il:hasInput ex:Multiverse ;
+  il:hasOutput ex:AnthropicSelection ;
+  il:discoversInvariant ex:AnthropicSelection ;
+  il:hasCognitivePattern ex:Pattern_ObservedUniverseToSelection ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:MultiverseOntologyExpansion
+  a il:OntologyExpansionEvent ;
+  il:name "Multiverse ontology expansion" ;
+  il:description """
+  The ontology expands from one universe to a hierarchy of possible universes:
+  regions, bubbles, quantum branches, and mathematical structures.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:Universe ;
+  il:hasInput ex:FineTuningProblem ;
+  il:hasOutput ex:MultiverseHierarchy ;
+  il:expandsOntologyWith ex:LevelIMultiverse ;
+  il:expandsOntologyWith ex:LevelIIMultiverse ;
+  il:expandsOntologyWith ex:LevelIIIMultiverse ;
+  il:expandsOntologyWith ex:LevelIVMultiverse ;
+  il:hasCognitivePattern ex:Pattern_LawToEnsemble ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LevelIVMetaLevelEscape
+  a il:MetaLevelEscapeEvent ;
+  il:name "From physical-law selection to mathematical-structure ensemble" ;
+  il:description """
+  The question escapes from 'which physical law is ours?' to 'which mathematical
+  structures instantiate possible physical realities?'
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:MultiverseMotivation ;
+  il:hasInput ex:FineTuningProblem ;
+  il:hasOutput ex:LevelIVMultiverse ;
+  il:escapesMetaLevelOf ex:PhysicalRealityProblem ;
+  il:hasCognitivePattern ex:Pattern_PhysicalQuestionToMetaOntology ;
+  il:hasExplanatoryStatus il:InterpretiveReconstruction .
+
+ex:MUHCompression
+  a il:CompressionEvent ;
+  il:name "Compression of laws, constants, and worlds into mathematical structure" ;
+  il:description """
+  Many distinct features of reality—laws, constants, initial conditions, and
+  possible universes—are compressed into the general category of mathematical
+  structures.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:PhysicalLaw ;
+  il:hasInput ex:InitialCondition ;
+  il:hasInput ex:Universe ;
+  il:hasOutput ex:MathematicalUniverseHypothesis ;
+  il:compressesFamily ex:Universe ;
+  il:compressedBy ex:MathematicalStructure ;
+  il:hasCognitivePattern ex:Pattern_PhysicsToMathematicalStructure ;
+  il:hasExplanatoryStatus il:InterpretiveReconstruction .
+
+ex:AIRepresentationShift
+  a il:RepresentationShift ;
+  il:name "Life 3.0 representation shift" ;
+  il:description """
+  Life is re-represented from biological organism to information-processing
+  system capable of redesigning software and eventually hardware.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:triggeredBy ex:LifeAsInformationProcessingProblem ;
+  il:hasInput ex:Life10 ;
+  il:hasInput ex:Life20 ;
+  il:hasOutput ex:Life30 ;
+  il:replacesPrimitive ex:BiologicalOrganism ;
+  il:introducesPrimitive ex:InformationProcessingAgent ;
+  il:hasCognitivePattern ex:Pattern_LifeToInformationProcessing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AIControlMetaLevelEscape
+  a il:MetaLevelEscapeEvent ;
+  il:name "From AI capability to AI control problem" ;
+  il:description """
+  The inquiry moves from what AI can do to whether increasingly capable AI
+  remains aligned, controllable, and beneficial.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:AIAlignmentProblem ;
+  il:hasInput ex:ControlProblem ;
+  il:hasOutput ex:BeneficialAI ;
+  il:escapesMetaLevelOf ex:AIAlignmentProblem ;
+  il:hasCognitivePattern ex:Pattern_ToolToAgentRisk ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:BiologicalOrganism
+  a il:Concept ;
+  il:name "Biological organism" ;
+  il:description "Life represented primarily through biological embodiment." .
+
+ex:InformationProcessingAgent
+  a il:Concept ;
+  il:name "Information-processing agent" ;
+  il:description "An agent represented through information processing, learning, goals, and self-modification." .
+
+#################################################################
+# 10. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:TegmarkMUHBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mathematical Universe Hypothesis breakthrough" ;
+  il:description """
+  Breakthrough event classifying the MUH as a representational shift from
+  mathematics-as-description to physical-reality-as-mathematical-structure.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:ExternalRealityHypothesis ;
+  il:hasInput ex:UnreasonableEffectivenessObservation ;
+  il:hasInput ex:MathematicalDescriptionProblem ;
+  il:hasOutput ex:MathematicalUniverseHypothesis ;
+  il:hasOutput ex:LevelIVMultiverse ;
+  il:hasCognitivePattern ex:Pattern_DescriptionToIdentity ;
+  il:hasCognitivePattern ex:Pattern_PhysicsToMathematicalStructure ;
+  il:hasCognitivePattern ex:Pattern_PhysicalQuestionToMetaOntology ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Max Tegmark" ;
+  bc:year 2007 ;
+  bc:workTitle "The Mathematical Universe" ;
+  bc:domain "Physics / Cosmology / Philosophy of mathematics" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary classification: SBO-4 Representation Shift.
+
+  Old representation:
+    physical world -> mathematical description.
+
+  New representation:
+    physical world = mathematical structure.
+
+  Secondary operators:
+    SBO-2 Ontology Expansion:
+      the ontology expands from one physical universe to a hierarchy of
+      multiverses and ultimately a Level IV ensemble of mathematical structures.
+
+    SBO-5 Invariant Discovery:
+      observer-selection reasoning and structural invariance become central
+      to explaining why observers see specific physical laws.
+
+    SBO-7 Meta-Level Escape:
+      the question moves from which laws describe our universe to what kind of
+      structure physical reality is.
+
+    GBO-2 Compression:
+      laws, constants, initial conditions, and possible universes are compressed
+      into the single organizing notion of mathematical structure.
+  """ .
+
+ex:TegmarkAIThoughtBranch
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Life 3.0 and beneficial AI branch" ;
+  il:description """
+  Secondary idea branch classifying Tegmark's AI-safety thought as a shift
+  from AI capability to agency, control, alignment, and existential-risk
+  reasoning.
+  """ ;
+  il:performedBy ex:Tegmark ;
+  il:hasInput ex:LifeAsInformationProcessingProblem ;
+  il:hasInput ex:AIAlignmentProblem ;
+  il:hasInput ex:ControlProblem ;
+  il:hasOutput ex:Life30 ;
+  il:hasOutput ex:BeneficialAI ;
+  il:hasCognitivePattern ex:Pattern_LifeToInformationProcessing ;
+  il:hasCognitivePattern ex:Pattern_ToolToAgentRisk ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Max Tegmark" ;
+  bc:year 2017 ;
+  bc:workTitle "Life 3.0" ;
+  bc:domain "AI safety / Information theory / Future studies" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary classification: SBO-4 Representation Shift.
+
+  Old representation:
+    AI as tool or software artifact.
+
+  New representation:
+    advanced AI as potentially autonomous information-processing agency,
+    requiring alignment, control, and governance.
+
+  Secondary operators:
+    SBO-7 Meta-Level Escape:
+      the focus shifts from building capabilities to controlling the class
+      of systems that may exceed human capability.
+
+    GBO-2 Compression:
+      many technical, ethical, political, and existential concerns are
+      organized under the beneficial-AI / alignment frame.
+  """ .
+
+#################################################################
+# 11. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_UnreasonableEffectiveness
+  a il:Trigger ;
+  il:roleEntity ex:UnreasonableEffectivenessObservation ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "The effectiveness of mathematics in physics motivates a stronger ontological reading of mathematical structure." .
+
+ex:Role_Assumption_ExternalReality
+  a il:PriorToolRole ;
+  il:roleEntity ex:ExternalRealityHypothesis ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "The External Reality Hypothesis acts as the starting assumption for the MUH argument." .
+
+ex:Role_Obstacle_Testability
+  a il:ObstacleRole ;
+  il:roleEntity ex:TestabilityProblem ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "Testability is a central challenge for MUH and multiverse claims." .
+
+ex:Role_Obstacle_Measure
+  a il:ObstacleRole ;
+  il:roleEntity ex:MeasureProblem ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "Measure and typicality problems constrain explanatory use of multiverse ensembles." .
+
+ex:Role_NewPrimitive_MathematicalStructure
+  a il:NewPrimitiveRole ;
+  il:roleEntity ex:MathematicalStructure ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "Mathematical structure becomes the primitive ontology of reality." .
+
+ex:Role_NewPrimitive_LevelIV
+  a il:NewPrimitiveRole ;
+  il:roleEntity ex:LevelIVMultiverse ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "Level IV multiverse becomes the broadest ontology of possible structures." .
+
+ex:Role_Invariant_ObserverSelection
+  a il:InvariantRole ;
+  il:roleEntity ex:AnthropicSelection ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "Observer selection acts as a regularizing principle over large ensembles." .
+
+ex:Role_ResultingTheory_MUH
+  a il:ResultingTheoryRole ;
+  il:roleEntity ex:MathematicalUniverseHypothesis ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "MUH is the main resulting theory of the representational shift." .
+
+ex:Role_ResultingTheory_MultiverseHierarchy
+  a il:ResultingTheoryRole ;
+  il:roleEntity ex:MultiverseHierarchy ;
+  il:roleInBreakthrough ex:TegmarkMUHBreakthrough ;
+  il:roleDescription "The multiverse hierarchy is the organized downstream structure of the broader cosmological frame." .
+
+ex:Role_AI_Obstacle_ControlProblem
+  a il:ObstacleRole ;
+  il:roleEntity ex:ControlProblem ;
+  il:roleInBreakthrough ex:TegmarkAIThoughtBranch ;
+  il:roleDescription "The AI control problem is the central obstacle in the Life 3.0 / beneficial-AI branch." .
+
+ex:Role_AI_ResultingPrinciple_BeneficialAI
+  a il:ResultingTheoryRole ;
+  il:roleEntity ex:BeneficialAI ;
+  il:roleInBreakthrough ex:TegmarkAIThoughtBranch ;
+  il:roleDescription "Beneficial AI is the normative organizing principle of the AI-safety branch." .
+
+#################################################################
+# 12. TEXT SOURCES
+#################################################################
+
+ex:Source_Tegmark2007_MathematicalUniverse
+  a il:TextSource ;
+  il:name "Max Tegmark, The Mathematical Universe" ;
+  il:description "Paper presenting the External Reality Hypothesis and Mathematical Universe Hypothesis." ;
+  il:year "2007"^^xsd:gYear .
+
+ex:Source_Tegmark2009_MultiverseHierarchy
+  a il:TextSource ;
+  il:name "Max Tegmark, The Multiverse Hierarchy" ;
+  il:description "Paper presenting a four-level hierarchy of multiverse hypotheses." ;
+  il:year "2009"^^xsd:gYear .
+
+ex:Source_Tegmark2014_OurMathematicalUniverse
+  a il:TextSource ;
+  il:name "Our Mathematical Universe" ;
+  il:description "Book presenting the mathematical universe and multiverse ideas to a broad audience." ;
+  il:year "2014"^^xsd:gYear .
+
+ex:Source_Tegmark2017_Life30
+  a il:TextSource ;
+  il:name "Life 3.0" ;
+  il:description "Book discussing AI, life as information processing, and humanity's future with artificial intelligence." ;
+  il:year "2017"^^xsd:gYear .
+
+ex:Source_FutureOfLife_TegmarkProfile
+  a il:TextSource ;
+  il:name "Future of Life Institute profile of Max Tegmark" ;
+  il:description "Profile identifying Tegmark's work in AI, physics, publications, and Future of Life Institute role." .
+
+#################################################################
+# 13. EVIDENCE INDIVIDUALS
+#################################################################
+
+ex:Evidence_Tegmark2007_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Tegmark 2007 Mathematical Universe" ;
+  il:description "Source evidence for ERH, MUH, and the claim that physical reality is a mathematical structure." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Tegmark2007_MathematicalUniverse .
+
+ex:Evidence_Tegmark2009_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Tegmark 2009 Multiverse Hierarchy" ;
+  il:description "Source evidence for the Level I-IV multiverse hierarchy." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Tegmark2009_MultiverseHierarchy .
+
+ex:Evidence_Tegmark2014_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Our Mathematical Universe" ;
+  il:description "Source evidence for the popular presentation of MUH and the multiverse hierarchy." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Tegmark2014_OurMathematicalUniverse .
+
+ex:Evidence_TegmarkAI_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Life 3.0 and FLI profile" ;
+  il:description "Source evidence for Tegmark's Life 3.0 / AI-safety branch." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Tegmark2017_Life30 ;
+  il:derivedFromSource ex:Source_FutureOfLife_TegmarkProfile .
+
+ex:Evidence_MUH_DER
+  a il:InferenceEvidence ;
+  il:name "Mathematical-universe reconstruction evidence" ;
+  il:description """
+  Derived reconstruction of the dependency from external reality and the
+  effectiveness of mathematics to MUH and Level IV multiverse ontology.
+  """ ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Tegmark_Heuristic
+  a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description """
+  Heuristic evidence for classifying Tegmark's core move as representation
+  shift, ontology expansion, invariant discovery, meta-level escape, and
+  compression.
+  """ ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 14. REIFIED CONNECTIONS
+#################################################################
+
+ex:c01
+  a il:Connection ;
+  il:source ex:PhysicalRealityProblem ;
+  il:target ex:RealityOntologyQuestion ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MUH_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The problem of physical reality creates the ontological question of what reality fundamentally is." .
+
+ex:c02
+  a il:Connection ;
+  il:source ex:UnreasonableEffectivenessObservation ;
+  il:target ex:MathematicalDescriptionProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2007_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The deep success of mathematics motivates the problem of why mathematical descriptions work." .
+
+ex:c03
+  a il:Connection ;
+  il:source ex:ExternalRealityHypothesis ;
+  il:target ex:TegmarkMUHRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2007_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "ERH is the starting assumption in Tegmark's MUH argument." .
+
+ex:c04
+  a il:Connection ;
+  il:source ex:MathematicalDescriptionProblem ;
+  il:target ex:TegmarkMUHRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MUH_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The description problem motivates the shift from mathematics as description to mathematics as ontology." .
+
+ex:c05
+  a il:Connection ;
+  il:source ex:OldMathAsDescriptionRepresentation ;
+  il:target ex:TegmarkMUHRepresentationShift ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tegmark_Heuristic ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The old math-as-description representation is reformulated." .
+
+ex:c06
+  a il:Connection ;
+  il:source ex:TegmarkMUHRepresentationShift ;
+  il:target ex:NewRealityAsMathStructureRepresentation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tegmark_Heuristic ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The representation shift creates the new reality-as-mathematical-structure representation." .
+
+ex:c07
+  a il:Connection ;
+  il:source ex:NewRealityAsMathStructureRepresentation ;
+  il:target ex:MathematicalUniverseHypothesis ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2007_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The new representation is formalized as MUH." .
+
+ex:c08
+  a il:Connection ;
+  il:source ex:RealityObjectificationAsStructure ;
+  il:target ex:MathematicalStructure ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tegmark_Heuristic ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Reality is objectified as a mathematical structure." .
+
+ex:c09
+  a il:Connection ;
+  il:source ex:PhysicsAsMathematicalStructureStructuralization ;
+  il:target ex:MathematicalUniverseHypothesis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MUH_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Structuralizing physical law as mathematical structure enables the MUH formulation." .
+
+ex:c10
+  a il:Connection ;
+  il:source ex:FineTuningProblem ;
+  il:target ex:MultiverseMotivation ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Fine-tuning motivates multiverse-style explanations." .
+
+ex:c11
+  a il:Connection ;
+  il:source ex:MultiverseMotivation ;
+  il:target ex:MultiverseOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The question of why this universe motivates ontology expansion into multiverse levels." .
+
+ex:c12
+  a il:Connection ;
+  il:source ex:MultiverseOntologyExpansion ;
+  il:target ex:MultiverseHierarchy ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The ontology expansion produces the multiverse hierarchy." .
+
+ex:c13
+  a il:Connection ;
+  il:source ex:MultiverseHierarchy ;
+  il:target ex:LevelIMultiverse ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Level I is part of the four-level multiverse hierarchy." .
+
+ex:c14
+  a il:Connection ;
+  il:source ex:MultiverseHierarchy ;
+  il:target ex:LevelIIMultiverse ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Level II is part of the four-level multiverse hierarchy." .
+
+ex:c15
+  a il:Connection ;
+  il:source ex:MultiverseHierarchy ;
+  il:target ex:LevelIIIMultiverse ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Level III is part of the four-level multiverse hierarchy." .
+
+ex:c16
+  a il:Connection ;
+  il:source ex:MultiverseHierarchy ;
+  il:target ex:LevelIVMultiverse ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Level IV is the mathematical-structure level of the hierarchy." .
+
+ex:c17
+  a il:Connection ;
+  il:source ex:LevelIVMultiverse ;
+  il:target ex:MathematicalUniverseHypothesis ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MUH_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Level IV generalizes physical reality to an ensemble of mathematical structures." .
+
+ex:c18
+  a il:Connection ;
+  il:source ex:ConsciousObserverSelectionProblem ;
+  il:target ex:ObserverSelectionInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MUH_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Observer selection motivates identifying selection effects as explanatory invariants." .
+
+ex:c19
+  a il:Connection ;
+  il:source ex:ObserverSelectionInvariantDiscovery ;
+  il:target ex:AnthropicSelection ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:CNJ ;
+  il:hasEvidence ex:Evidence_Tegmark_Heuristic ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "Anthropic selection is modeled as an interpretive invariant." .
+
+ex:c20
+  a il:Connection ;
+  il:source ex:SelfAwareSubstructure ;
+  il:target ex:Observer ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:CNJ ;
+  il:hasEvidence ex:Evidence_Tegmark_Heuristic ;
+  il:confidence "0.74"^^xsd:decimal ;
+  il:note "Self-aware substructures are used as an interpretive bridge from structure to observer." .
+
+ex:c21
+  a il:Connection ;
+  il:source ex:MeasureProblem ;
+  il:target ex:MultiverseHierarchy ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Measure problems constrain the scientific use of multiverse ensembles." .
+
+ex:c22
+  a il:Connection ;
+  il:source ex:TestabilityProblem ;
+  il:target ex:MathematicalUniverseHypothesis ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2007_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Testability constrains MUH as a scientific hypothesis." .
+
+ex:c23
+  a il:Connection ;
+  il:source ex:MUHCompression ;
+  il:target ex:MathematicalUniverseHypothesis ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tegmark_Heuristic ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "MUH compresses physical laws and possible universes into mathematical structure." .
+
+ex:c24
+  a il:Connection ;
+  il:source ex:TegmarkMUHBreakthrough ;
+  il:target ex:MathematicalUniverseHypothesis ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2007_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The MUH breakthrough produces the Mathematical Universe Hypothesis." .
+
+ex:c25
+  a il:Connection ;
+  il:source ex:TegmarkMUHBreakthrough ;
+  il:target ex:MultiverseHierarchy ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2009_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The MUH frame supports the broadest level of the multiverse hierarchy." .
+
+ex:c26
+  a il:Connection ;
+  il:source ex:MathematicalUniverseHypothesis ;
+  il:target ex:OurMathematicalUniverseBook ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Tegmark2014_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The MUH is a core idea presented in Our Mathematical Universe." .
+
+ex:c27
+  a il:Connection ;
+  il:source ex:LifeAsInformationProcessingProblem ;
+  il:target ex:AIRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Representing life informationally motivates the Life 3.0 branch." .
+
+ex:c28
+  a il:Connection ;
+  il:source ex:AIRepresentationShift ;
+  il:target ex:Life30 ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The representation shift produces the Life 3.0 category." .
+
+ex:c29
+  a il:Connection ;
+  il:source ex:Life10 ;
+  il:target ex:Life20 ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Life 2.0 extends the life taxonomy beyond biological evolution to cultural software redesign." .
+
+ex:c30
+  a il:Connection ;
+  il:source ex:Life20 ;
+  il:target ex:Life30 ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Life 3.0 extends the taxonomy to technological redesign of both software and hardware." .
+
+ex:c31
+  a il:Connection ;
+  il:source ex:Life30 ;
+  il:target ex:AIAlignmentProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Technological life motivates questions of alignment and goals." .
+
+ex:c32
+  a il:Connection ;
+  il:source ex:AIAlignmentProblem ;
+  il:target ex:ControlProblem ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Alignment work requires addressing control and governance problems." .
+
+ex:c33
+  a il:Connection ;
+  il:source ex:ControlProblem ;
+  il:target ex:ExistentialRisk ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Control failures are framed as possible existential risks." .
+
+ex:c34
+  a il:Connection ;
+  il:source ex:AIControlMetaLevelEscape ;
+  il:target ex:BeneficialAI ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The AI-safety meta-level move creates the beneficial-AI organizing principle." .
+
+ex:c35
+  a il:Connection ;
+  il:source ex:TegmarkAIThoughtBranch ;
+  il:target ex:Life30Book ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The AI branch is expressed in Life 3.0." .
+
+ex:c36
+  a il:Connection ;
+  il:source ex:TegmarkAIThoughtBranch ;
+  il:target ex:BeneficialAI ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The AI branch supports the beneficial-AI frame." .
+
+ex:c37
+  a il:Connection ;
+  il:source ex:Tegmark ;
+  il:target ex:FutureOfLifeInstitute ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Tegmark co-founded the Future of Life Institute. (Fixed: il:associatedWith is an idea-level property, not a ConnectionType; il:creates is the valid edge type.)" .
+
+ex:c38
+  a il:Connection ;
+  il:source ex:FutureOfLifeInstitute ;
+  il:target ex:AISafetyCommunity ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_TegmarkAI_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "FLI participates in the broader AI-safety community." .

@@ -1,0 +1,1145 @@
+@prefix il:    <https://w3id.org/idea-lineage#> .
+@prefix ex:    <https://example.org/hilbert-space-lineage#> .
+@prefix kt:    <https://w3id.org/ktree#> .
+@prefix bc:    <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/hilbert-space-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ;
+  dct:title "Hilbert Space Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing the emergence of Hilbert space as a representational
+  breakthrough: the move from finite-dimensional coordinate geometry and
+  concrete function manipulation to abstract complete inner-product spaces,
+  where functions, sequences, states, and observables can be treated through
+  geometry, orthogonality, projection, and operators.
+
+  This instance separates:
+    1. historical lineage,
+    2. mathematical reconstruction,
+    3. representational transformation,
+    4. breakthrough classification,
+    5. evidence and quality status.
+
+  It does not claim to reconstruct Hilbert's private psychology. It records
+  the structural form of the idea formation.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:HilbertSpaceIdeaLineageMap
+  a il:GraphMap ;
+  il:name "How Hilbert Space Emerged" ;
+  il:description """
+  A lineage map showing how finite-dimensional geometry, Fourier analysis,
+  integral equations, infinite systems, orthogonality, completeness, and
+  operator thinking converge into the abstract notion of Hilbert space.
+  """ ;
+  il:hasNode
+    ex:Hilbert ,
+    ex:Fourier ,
+    ex:Frechet ,
+    ex:Riesz ,
+    ex:Schmidt ,
+    ex:vonNeumann ,
+    ex:Dirac ,
+
+    ex:AnalysisCommunity ,
+    ex:GeometryCommunity ,
+    ex:QuantumMechanicsCommunity ,
+
+    ex:GeometryDomain ,
+    ex:FunctionalAnalysisDomain ,
+    ex:SpectralTheoryDomain ,
+    ex:QuantumTheoryDomain ,
+
+    ex:FiniteEuclideanGeometry ,
+    ex:FourierSeriesProblem ,
+    ex:InfiniteDimensionalFunctionProblem ,
+    ex:IntegralEquationProblem ,
+    ex:OrthogonalityObservation ,
+    ex:CompletenessNeed ,
+    ex:OperatorEigenvalueAnalogy ,
+    ex:QuantumStateFormalizationProblem ,
+
+    ex:OldFiniteCoordinateRepresentation ,
+    ex:NewAbstractInnerProductSpaceRepresentation ,
+
+    ex:HilbertSpaceRepresentationShift ,
+    ex:FunctionAsVectorObjectification ,
+    ex:OrthogonalityStructuralization ,
+    ex:CompletenessInvariantDiscovery ,
+    ex:OperatorOntologyExpansion ,
+    ex:HilbertSpaceCompression ,
+    ex:QuantumMetaLevelEscape ,
+    ex:HilbertSpaceTheoryFormation ,
+
+    ex:Vector ,
+    ex:Function ,
+    ex:Sequence ,
+    ex:InnerProduct ,
+    ex:Norm ,
+    ex:Metric ,
+    ex:Completeness ,
+    ex:Orthogonality ,
+    ex:Projection ,
+    ex:LinearOperator ,
+    ex:SelfAdjointOperator ,
+    ex:SpectralDecomposition ,
+    ex:HilbertSpace ,
+    ex:FunctionalAnalysis ,
+    ex:QuantumStateSpace ,
+    ex:ObservableAsOperator ,
+    ex:QuantumMechanicsFormalism ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 ,
+    ex:c06 , ex:c07 , ex:c08 , ex:c09 , ex:c10 ,
+    ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 ,
+    ex:c16 , ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
+    ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ,
+    ex:c26 , ex:c27 , ex:c28 , ex:c29 , ex:c30 ;
+  il:hasBreakthroughEvent ex:HilbertSpaceBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Hilbert
+  a il:Person ;
+  il:name "David Hilbert" ;
+  il:description """
+  Mathematician associated with the development of integral equation theory,
+  axiomatic methods, and the mathematical lineage that gave rise to Hilbert space.
+  """ ;
+  il:year "1862"^^xsd:gYear .
+
+ex:Fourier
+  a il:Person ;
+  il:name "Joseph Fourier" ;
+  il:description """
+  Mathematician whose work on Fourier series supplied a major source of
+  orthogonal expansion thinking.
+  """ ;
+  il:year "1768"^^xsd:gYear .
+
+ex:Schmidt
+  a il:Person ;
+  il:name "Erhard Schmidt" ;
+  il:description """
+  Mathematician associated with integral equations and what became Hilbert
+  space methods.
+  """ ;
+  il:year "1876"^^xsd:gYear .
+
+ex:Riesz
+  a il:Person ;
+  il:name "Frigyes Riesz" ;
+  il:description """
+  Mathematician associated with functional analysis and representation ideas
+  for linear functionals.
+  """ ;
+  il:year "1880"^^xsd:gYear .
+
+ex:Frechet
+  a il:Person ;
+  il:name "Maurice Fréchet" ;
+  il:description """
+  Mathematician associated with abstract metric and topological spaces.
+  """ ;
+  il:year "1878"^^xsd:gYear .
+
+ex:vonNeumann
+  a il:Person ;
+  il:name "John von Neumann" ;
+  il:description """
+  Mathematician who gave a rigorous Hilbert-space formulation of quantum mechanics.
+  """ ;
+  il:year "1903"^^xsd:gYear .
+
+ex:Dirac
+  a il:Person ;
+  il:name "Paul Dirac" ;
+  il:description """
+  Physicist associated with the bra-ket formalism and quantum state-vector notation.
+  """ ;
+  il:year "1902"^^xsd:gYear .
+
+ex:AnalysisCommunity
+  a il:Community ;
+  il:name "Analysis community" ;
+  il:description "The mathematical community studying functions, convergence, operators, equations, and infinite processes." .
+
+ex:GeometryCommunity
+  a il:Community ;
+  il:name "Geometry community" ;
+  il:description "The mathematical community studying geometric structure, distance, angle, orthogonality, and dimension." .
+
+ex:QuantumMechanicsCommunity
+  a il:Community ;
+  il:name "Quantum mechanics community" ;
+  il:description "The physics community formalizing states, observables, spectra, and measurement." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:GeometryDomain
+  a il:Domain ;
+  il:name "Geometry" .
+
+ex:FunctionalAnalysisDomain
+  a il:Domain ;
+  il:name "Functional analysis" .
+
+ex:SpectralTheoryDomain
+  a il:Domain ;
+  il:name "Spectral theory" .
+
+ex:QuantumTheoryDomain
+  a il:Domain ;
+  il:name "Quantum theory" .
+
+#################################################################
+# 4. HISTORICAL PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:FiniteEuclideanGeometry
+  a il:Concept ;
+  il:name "Finite-dimensional Euclidean geometry" ;
+  il:description """
+  Geometry of finite-dimensional vector spaces with distance, angle, inner
+  product, orthogonality, projection, and coordinates.
+  """ ;
+  il:belongsToDomain ex:GeometryDomain ;
+  il:associatedWith ex:GeometryCommunity .
+
+ex:FourierSeriesProblem
+  a il:Problem ;
+  il:name "Fourier series expansion problem" ;
+  il:description """
+  The problem of representing functions as infinite sums of orthogonal basis
+  functions.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain ;
+  il:associatedWith ex:Fourier .
+
+ex:InfiniteDimensionalFunctionProblem
+  a il:Problem ;
+  il:name "Infinite-dimensional function problem" ;
+  il:description """
+  The need to reason about functions, sequences, and infinite systems as
+  structured mathematical objects rather than as mere formulas or pointwise
+  rules.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:IntegralEquationProblem
+  a il:Problem ;
+  il:name "Integral equation problem" ;
+  il:description """
+  Problems where unknown functions appear under integral operators, motivating
+  operator-based and spectral methods.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain ;
+  il:associatedWith ex:Hilbert ;
+  il:associatedWith ex:Schmidt .
+
+ex:OrthogonalityObservation
+  a il:Observation ;
+  il:name "Orthogonality organizes expansions" ;
+  il:description """
+  Orthogonality allows complicated functions or states to be decomposed into
+  independent components, analogous to perpendicular axes in Euclidean space.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:CompletenessNeed
+  a il:Obstacle ;
+  il:name "Completeness need" ;
+  il:description """
+  Infinite limiting processes require a space where Cauchy sequences converge
+  inside the space; otherwise analysis leaks outside its own object domain.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:OperatorEigenvalueAnalogy
+  a il:Observation ;
+  il:name "Operator eigenvalue analogy" ;
+  il:description """
+  Linear operators on functions behave analogously to matrices acting on
+  finite-dimensional vectors, with eigenvalues and eigenvectors generalized
+  to spectral theory.
+  """ ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+ex:QuantumStateFormalizationProblem
+  a il:Problem ;
+  il:name "Quantum state formalization problem" ;
+  il:description """
+  The problem of giving a rigorous mathematical setting for quantum states,
+  observables, superposition, spectra, and measurement probabilities.
+  """ ;
+  il:belongsToDomain ex:QuantumTheoryDomain ;
+  il:associatedWith ex:QuantumMechanicsCommunity .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldFiniteCoordinateRepresentation
+  a il:RepresentationState ;
+  il:name "Old representation: finite vectors → coordinates → geometry" ;
+  il:description """
+  The older representation treats geometry primarily through finite-dimensional
+  coordinate vectors, where distance, angle, orthogonality, and projection are
+  finite-coordinate operations.
+  """ ;
+  il:representationInput ex:FiniteEuclideanGeometry ;
+  il:representationPrimitive ex:Vector ;
+  il:representationOutput ex:CoordinateGeometry ;
+  il:representationGoal ex:FiniteGeometricCalculation .
+
+ex:NewAbstractInnerProductSpaceRepresentation
+  a il:RepresentationState ;
+  il:name "New representation: functions/sequences → inner product → complete vector space" ;
+  il:description """
+  The Hilbert-space representation treats functions, sequences, and states as
+  vectors in a complete inner-product space, allowing geometric reasoning in
+  infinite dimensions.
+  """ ;
+  il:representationInput ex:InfiniteDimensionalFunctionProblem ;
+  il:representationPrimitive ex:Function ;
+  il:representationPrimitive ex:Sequence ;
+  il:representationPrimitive ex:InnerProduct ;
+  il:representationPrimitive ex:Completeness ;
+  il:representationOutput ex:HilbertSpace ;
+  il:representationGoal ex:InfiniteDimensionalGeometry .
+
+#################################################################
+# 6. AUXILIARY CONCEPTS / MATHEMATICAL OBJECTS
+#################################################################
+
+ex:Vector
+  a il:MathematicalObject ;
+  il:name "Vector" ;
+  il:description "An object that can be added and scaled." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:Function
+  a il:MathematicalObject ;
+  il:name "Function" ;
+  il:description "A mapping from inputs to outputs; in Hilbert-space thinking, functions can be treated as vectors." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:Sequence
+  a il:MathematicalObject ;
+  il:name "Sequence" ;
+  il:description "An ordered list of mathematical objects; sequences are key to convergence and completeness." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:InnerProduct
+  a il:MathematicalObject ;
+  il:name "Inner product" ;
+  il:symbol "⟨x,y⟩" ;
+  il:description """
+  A structure assigning a scalar to a pair of vectors, supporting notions of
+  length, angle, orthogonality, and projection.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:Norm
+  a il:MathematicalObject ;
+  il:name "Norm" ;
+  il:symbol "||x||" ;
+  il:description "A length function, induced by the inner product in Hilbert spaces." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:Metric
+  a il:MathematicalObject ;
+  il:name "Metric" ;
+  il:description "A distance function used to define convergence and completeness." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:Completeness
+  a il:Invariant ;
+  il:name "Completeness" ;
+  il:description """
+  The property that every Cauchy sequence converges to an element within the
+  same space.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:Orthogonality
+  a il:Invariant ;
+  il:name "Orthogonality" ;
+  il:description "The generalized notion of perpendicularity expressed by zero inner product." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:Projection
+  a il:Transformation ;
+  il:name "Projection" ;
+  il:description "A transformation mapping an object onto a subspace or component." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:LinearOperator
+  a il:Transformation ;
+  il:name "Linear operator" ;
+  il:description "A linear transformation between vector spaces, generalized from matrices." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:SelfAdjointOperator
+  a il:Transformation ;
+  il:name "Self-adjoint operator" ;
+  il:description "An operator equal to its adjoint; central to spectral theory and quantum observables." ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+ex:SpectralDecomposition
+  a il:Principle ;
+  il:name "Spectral decomposition" ;
+  il:description """
+  A decomposition of an operator in terms of spectral data, generalizing
+  eigenvalue decomposition from finite matrices.
+  """ ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+ex:CoordinateGeometry
+  a il:Concept ;
+  il:name "Coordinate geometry" ;
+  il:description "Geometry represented through finite coordinate systems." .
+
+ex:FiniteGeometricCalculation
+  a il:Concept ;
+  il:name "Finite geometric calculation" ;
+  il:description "Calculation of distances, angles, projections, and coordinates in finite dimensions." .
+
+ex:InfiniteDimensionalGeometry
+  a il:Concept ;
+  il:name "Infinite-dimensional geometry" ;
+  il:description "Geometric reasoning extended to infinite-dimensional spaces of functions, sequences, or states." .
+
+ex:HilbertSpace
+  a il:MathematicalObject ;
+  il:name "Hilbert space" ;
+  il:description """
+  A complete inner-product space. It permits geometry, orthogonality,
+  projection, convergence, and operators in finite or infinite dimensions.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain ;
+  il:usesMathematics ex:InnerProduct ;
+  il:usesMathematics ex:Completeness ;
+  il:hasInvariant ex:Orthogonality ;
+  il:hasInvariant ex:Completeness ;
+  il:hasTransformation ex:Projection ;
+  il:hasTransformation ex:LinearOperator .
+
+ex:FunctionalAnalysis
+  a il:Theory ;
+  il:name "Functional analysis" ;
+  il:description """
+  The theory of vector spaces of functions and operators acting on them.
+  Hilbert spaces are central objects in this field.
+  """ ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain ;
+  il:usesMathematics ex:HilbertSpace ;
+  il:usesMathematics ex:LinearOperator .
+
+ex:QuantumStateSpace
+  a il:Concept ;
+  il:name "Quantum state space" ;
+  il:description "The Hilbert-space representation of possible quantum states." ;
+  il:belongsToDomain ex:QuantumTheoryDomain ;
+  il:usesMathematics ex:HilbertSpace .
+
+ex:ObservableAsOperator
+  a il:Concept ;
+  il:name "Observable as operator" ;
+  il:description "The quantum representation of physical observables as suitable operators on Hilbert space." ;
+  il:belongsToDomain ex:QuantumTheoryDomain ;
+  il:usesMathematics ex:SelfAdjointOperator .
+
+ex:QuantumMechanicsFormalism
+  a il:Theory ;
+  il:name "Hilbert-space formalism of quantum mechanics" ;
+  il:description """
+  The rigorous formalism in which quantum states are represented by vectors or
+  rays in Hilbert space and observables by operators.
+  """ ;
+  il:belongsToDomain ex:QuantumTheoryDomain ;
+  il:usesMathematics ex:HilbertSpace ;
+  il:usesMathematics ex:SelfAdjointOperator ;
+  il:addressesProblem ex:QuantumStateFormalizationProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_FunctionToVector
+  a il:RelationToObjectPattern ;
+  il:name "Function-to-vector pattern" ;
+  il:description "Functions cease to be only formulas or mappings and become vector-like objects." .
+
+ex:Pattern_FiniteToInfiniteGeometry
+  a il:LocalToGlobalPattern ;
+  il:name "Finite-to-infinite geometry pattern" ;
+  il:description "Finite-dimensional geometric concepts are lifted to infinite-dimensional spaces." .
+
+ex:Pattern_AnalysisToGeometry
+  a il:ObjectToTransformationPattern ;
+  il:name "Analysis-to-geometry representation pattern" ;
+  il:description "Analytic problems about functions are re-encoded geometrically through vectors, inner products, and projections." .
+
+ex:Pattern_OperatorAsGeneralizedMatrix
+  a il:ProcessToStructurePattern ;
+  il:name "Operator-as-generalized-matrix pattern" ;
+  il:description "Operations on functions are structuralized as linear operators analogous to matrices." .
+
+ex:Pattern_CompletenessAsClosureInvariant
+  a il:InstanceToInvariantPattern ;
+  il:name "Completeness-as-closure-invariant pattern" ;
+  il:description "The space must preserve limits of Cauchy sequences as internal objects." .
+
+ex:Pattern_StateAsVector
+  a il:RelationToObjectPattern ;
+  il:name "Quantum-state-as-vector pattern" ;
+  il:description "A physical state is represented as a vector/ray in an abstract state space." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:HilbertSpaceRepresentationShift
+  a il:RepresentationShift ;
+  il:name "Hilbert space representation shift" ;
+  il:description """
+  The decisive shift from finite coordinate geometry and concrete function
+  manipulation to abstract complete inner-product spaces, allowing functions
+  and sequences to be treated geometrically as vectors.
+  """ ;
+  il:performedBy ex:Hilbert ;
+  il:triggeredBy ex:FourierSeriesProblem ;
+  il:triggeredBy ex:IntegralEquationProblem ;
+  il:triggeredBy ex:CompletenessNeed ;
+  il:hasInput ex:OldFiniteCoordinateRepresentation ;
+  il:hasInput ex:InfiniteDimensionalFunctionProblem ;
+  il:hasOutput ex:NewAbstractInnerProductSpaceRepresentation ;
+  il:oldRepresentation ex:OldFiniteCoordinateRepresentation ;
+  il:newRepresentation ex:NewAbstractInnerProductSpaceRepresentation ;
+  il:replacesPrimitive ex:CoordinateGeometry ;
+  il:introducesPrimitive ex:Function ;
+  il:introducesPrimitive ex:InnerProduct ;
+  il:introducesPrimitive ex:Completeness ;
+  il:hasCognitivePattern ex:Pattern_FunctionToVector ;
+  il:hasCognitivePattern ex:Pattern_FiniteToInfiniteGeometry ;
+  il:hasCognitivePattern ex:Pattern_AnalysisToGeometry ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:FunctionAsVectorObjectification
+  a il:ObjectificationEvent ;
+  il:name "Function as vector objectification" ;
+  il:description """
+  Functions are objectified as vector-like elements of a space, allowing
+  geometric operations such as distance, angle, orthogonality, and projection.
+  """ ;
+  il:performedBy ex:Hilbert ;
+  il:hasInput ex:Function ;
+  il:hasInput ex:FourierSeriesProblem ;
+  il:hasOutput ex:HilbertSpace ;
+  il:objectifies ex:Function ;
+  il:expandsOntologyWith ex:HilbertSpace ;
+  il:hasCognitivePattern ex:Pattern_FunctionToVector ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:OrthogonalityStructuralization
+  a il:StructuralizationEvent ;
+  il:name "Orthogonality structuralization" ;
+  il:description """
+  Orthogonality is elevated from a finite geometric relation to a general
+  organizing structure for function spaces and expansions.
+  """ ;
+  il:performedBy ex:Hilbert ;
+  il:hasInput ex:OrthogonalityObservation ;
+  il:hasInput ex:InnerProduct ;
+  il:hasOutput ex:Orthogonality ;
+  il:structuralizes ex:OrthogonalityObservation ;
+  il:structuralizes ex:InnerProduct ;
+  il:hasCognitivePattern ex:Pattern_AnalysisToGeometry ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:CompletenessInvariantDiscovery
+  a il:InvariantDiscoveryEvent ;
+  il:name "Completeness as closure invariant" ;
+  il:description """
+  Completeness becomes the invariant that keeps limits internal to the space,
+  making infinite-dimensional analysis stable.
+  """ ;
+  il:performedBy ex:Hilbert ;
+  il:hasInput ex:CompletenessNeed ;
+  il:hasInput ex:Sequence ;
+  il:hasOutput ex:Completeness ;
+  il:discoversInvariant ex:Completeness ;
+  il:hasCognitivePattern ex:Pattern_CompletenessAsClosureInvariant ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:OperatorOntologyExpansion
+  a il:OntologyExpansionEvent ;
+  il:name "Operator ontology expansion" ;
+  il:description """
+  The ontology expands from functions and equations to spaces and operators
+  acting on those spaces.
+  """ ;
+  il:performedBy ex:Hilbert ;
+  il:hasInput ex:IntegralEquationProblem ;
+  il:hasInput ex:OperatorEigenvalueAnalogy ;
+  il:hasOutput ex:LinearOperator ;
+  il:hasOutput ex:SelfAdjointOperator ;
+  il:hasOutput ex:SpectralDecomposition ;
+  il:expandsOntologyWith ex:LinearOperator ;
+  il:expandsOntologyWith ex:SelfAdjointOperator ;
+  il:expandsOntologyWith ex:SpectralDecomposition ;
+  il:hasCognitivePattern ex:Pattern_OperatorAsGeneralizedMatrix ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:HilbertSpaceCompression
+  a il:CompressionEvent ;
+  il:name "Compression of analysis and geometry into Hilbert space" ;
+  il:description """
+  Many phenomena—Fourier expansions, orthogonality, projections, integral
+  equations, convergence, and spectral decomposition—are compressed into the
+  single structure of complete inner-product space.
+  """ ;
+  il:performedBy ex:Hilbert ;
+  il:hasInput ex:FourierSeriesProblem ;
+  il:hasInput ex:IntegralEquationProblem ;
+  il:hasInput ex:FiniteEuclideanGeometry ;
+  il:hasOutput ex:HilbertSpace ;
+  il:compressesFamily ex:FourierSeriesProblem ;
+  il:compressesFamily ex:IntegralEquationProblem ;
+  il:compressedBy ex:HilbertSpace ;
+  il:hasCognitivePattern ex:Pattern_FiniteToInfiniteGeometry ;
+  il:hasCognitivePattern ex:Pattern_CompletenessAsClosureInvariant ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:QuantumMetaLevelEscape
+  a il:MetaLevelEscapeEvent ;
+  il:name "From wave formulas to abstract state space" ;
+  il:description """
+  In quantum mechanics, the Hilbert-space formalism escapes from particular
+  wave formulas into a general abstract state-space representation.
+  """ ;
+  il:performedBy ex:vonNeumann ;
+  il:hasInput ex:QuantumStateFormalizationProblem ;
+  il:hasInput ex:HilbertSpace ;
+  il:hasOutput ex:QuantumMechanicsFormalism ;
+  il:escapesMetaLevelOf ex:QuantumStateFormalizationProblem ;
+  il:hasCognitivePattern ex:Pattern_StateAsVector ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HilbertSpaceTheoryFormation
+  a il:TheoryFormationEvent ;
+  il:name "Hilbert-space theory formation" ;
+  il:description """
+  Hilbert-space ideas become part of functional analysis and later the formal
+  mathematical language of quantum mechanics.
+  """ ;
+  il:performedBy ex:AnalysisCommunity ;
+  il:hasInput ex:HilbertSpace ;
+  il:hasInput ex:LinearOperator ;
+  il:hasOutput ex:FunctionalAnalysis ;
+  il:producesTheory ex:FunctionalAnalysis ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase5_Formalization .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:HilbertSpaceBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hilbert space breakthrough" ;
+  il:description """
+  Breakthrough event classifying the emergence of Hilbert space as the move
+  from finite-coordinate/concrete-function reasoning to abstract complete
+  inner-product-space reasoning.
+  """ ;
+  il:performedBy ex:Hilbert ;
+  il:hasInput ex:FiniteEuclideanGeometry ;
+  il:hasInput ex:FourierSeriesProblem ;
+  il:hasInput ex:IntegralEquationProblem ;
+  il:hasInput ex:CompletenessNeed ;
+  il:hasOutput ex:HilbertSpace ;
+  il:hasOutput ex:FunctionalAnalysis ;
+  il:hasCognitivePattern ex:Pattern_FunctionToVector ;
+  il:hasCognitivePattern ex:Pattern_FiniteToInfiniteGeometry ;
+  il:hasCognitivePattern ex:Pattern_AnalysisToGeometry ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+
+  bc:author "David Hilbert / Hilbert school / functional analysis lineage" ;
+  bc:year 1906 ;
+  bc:workTitle "Integral equation and infinite-dimensional geometry lineage" ;
+  bc:domain "Functional analysis / Geometry / Quantum theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary classification: SBO-4 Representation Shift.
+
+  Old representation:
+    finite vector -> coordinates -> Euclidean geometry.
+
+  New representation:
+    functions/sequences/states -> inner product -> complete vector space
+    -> infinite-dimensional geometry.
+
+  Secondary operators:
+    SBO-2 Ontology Expansion:
+      functions, sequences, states, and operators become elements/transformations
+      inside an abstract space.
+
+    SBO-3 Dimensional Lift:
+      finite-dimensional geometry is lifted into infinite-dimensional spaces.
+
+    SBO-5 Invariant Discovery:
+      inner product, orthogonality, norm, and completeness become the
+      controlling invariants.
+
+    GBO-2 Compression:
+      Fourier analysis, integral equations, projections, convergence, and
+      spectral theory are compressed into one abstract structure.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_IntegralEquations
+  a il:Trigger ;
+  il:roleEntity ex:IntegralEquationProblem ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Integral equations supply a historical pressure for operator and infinite-dimensional methods." .
+
+ex:Role_Trigger_FourierSeries
+  a il:Trigger ;
+  il:roleEntity ex:FourierSeriesProblem ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Fourier series supply the model of decomposing functions by orthogonal components." .
+
+ex:Role_Obstacle_Completeness
+  a il:ObstacleRole ;
+  il:roleEntity ex:CompletenessNeed ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Completeness is the obstruction: without closure under limits, infinite-dimensional analysis is unstable." .
+
+ex:Role_PriorTool_EuclideanGeometry
+  a il:PriorToolRole ;
+  il:roleEntity ex:FiniteEuclideanGeometry ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Finite-dimensional Euclidean geometry provides the prior tool: inner product, norm, angle, projection." .
+
+ex:Role_NewPrimitive_InnerProduct
+  a il:NewPrimitiveRole ;
+  il:roleEntity ex:InnerProduct ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Inner product becomes the primitive that transports geometry into function spaces." .
+
+ex:Role_NewPrimitive_CompleteSpace
+  a il:NewPrimitiveRole ;
+  il:roleEntity ex:Completeness ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Completeness becomes a primitive condition for stable infinite-dimensional reasoning." .
+
+ex:Role_Invariant_Orthogonality
+  a il:InvariantRole ;
+  il:roleEntity ex:Orthogonality ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Orthogonality is the invariant relation enabling decomposition and projection." .
+
+ex:Role_ResultingTheory_FunctionalAnalysis
+  a il:ResultingTheoryRole ;
+  il:roleEntity ex:FunctionalAnalysis ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Functional analysis is one downstream theory organized around Hilbert and Banach space methods." .
+
+ex:Role_ResultingTheory_QuantumFormalism
+  a il:ResultingTheoryRole ;
+  il:roleEntity ex:QuantumMechanicsFormalism ;
+  il:roleInBreakthrough ex:HilbertSpaceBreakthrough ;
+  il:roleDescription "Hilbert-space quantum mechanics is a major downstream formalization." .
+
+#################################################################
+# 11. TEXT SOURCES
+#################################################################
+
+ex:Source_HilbertIntegralEquations
+  a il:TextSource ;
+  il:name "Hilbert integral equation lineage" ;
+  il:description "Historical source placeholder for Hilbert's work on integral equations and infinite-dimensional methods." .
+
+ex:Source_FunctionalAnalysisReference
+  a il:TextSource ;
+  il:name "Functional analysis reference" ;
+  il:description "Reference placeholder for Hilbert spaces, completeness, inner products, and operator theory." .
+
+ex:Source_QuantumHilbertFormalism
+  a il:TextSource ;
+  il:name "Quantum mechanics Hilbert-space formalism reference" ;
+  il:description "Reference placeholder for von Neumann/Dirac-style quantum formalization using Hilbert spaces." .
+
+#################################################################
+# 12. EVIDENCE INDIVIDUALS
+#################################################################
+
+ex:Evidence_HistoricalCitation_Hilbert
+  a il:SourceEvidence ;
+  il:name "Historical citation: Hilbert-space lineage" ;
+  il:description "Source evidence for the historical emergence of Hilbert-space methods from integral equations and analysis." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_HilbertIntegralEquations .
+
+ex:Evidence_FunctionalAnalysis_Derivation
+  a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Derived reconstruction of the dependency from inner product, completeness, and function-as-vector thinking to Hilbert space." ;
+  il:hasEvidenceType kt:DER ;
+  il:derivedFromSource ex:Source_FunctionalAnalysisReference .
+
+ex:Evidence_Quantum_Formalism
+  a il:SourceEvidence ;
+  il:name "Quantum formalism citation evidence" ;
+  il:description "Source evidence for Hilbert space as a formal setting for quantum mechanics." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_QuantumHilbertFormalism .
+
+ex:Evidence_InterpretiveHeuristic_HilbertSpace
+  a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for classifying Hilbert space as representation shift, dimensional lift, ontology expansion, invariant discovery, and compression." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 13. REIFIED CONNECTIONS
+#################################################################
+
+ex:c01
+  a il:Connection ;
+  il:source ex:FiniteEuclideanGeometry ;
+  il:target ex:OldFiniteCoordinateRepresentation ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Finite Euclidean geometry supplies the old coordinate/geometric representation." .
+
+ex:c02
+  a il:Connection ;
+  il:source ex:FourierSeriesProblem ;
+  il:target ex:OrthogonalityObservation ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_HistoricalCitation_Hilbert ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Fourier series reveal that orthogonal expansions organize functions." .
+
+ex:c03
+  a il:Connection ;
+  il:source ex:OrthogonalityObservation ;
+  il:target ex:InnerProduct ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Orthogonality is formalized through the inner product." .
+
+ex:c04
+  a il:Connection ;
+  il:source ex:InnerProduct ;
+  il:target ex:Norm ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "In an inner-product space, the inner product induces a norm." .
+
+ex:c05
+  a il:Connection ;
+  il:source ex:Norm ;
+  il:target ex:Metric ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "A norm induces a metric, supporting convergence." .
+
+ex:c06
+  a il:Connection ;
+  il:source ex:Metric ;
+  il:target ex:Completeness ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "Metric convergence makes completeness expressible." .
+
+ex:c07
+  a il:Connection ;
+  il:source ex:CompletenessNeed ;
+  il:target ex:CompletenessInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The need to keep limits internal motivates completeness as an invariant." .
+
+ex:c08
+  a il:Connection ;
+  il:source ex:CompletenessInvariantDiscovery ;
+  il:target ex:Completeness ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Completeness becomes the closure invariant for infinite-dimensional analysis." .
+
+ex:c09
+  a il:Connection ;
+  il:source ex:Function ;
+  il:target ex:FunctionAsVectorObjectification ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_InterpretiveHeuristic_HilbertSpace ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Functions are transformed from formulas into vector-like objects." .
+
+ex:c10
+  a il:Connection ;
+  il:source ex:FunctionAsVectorObjectification ;
+  il:target ex:HilbertSpace ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Function-as-vector thinking abstracts toward Hilbert space." .
+
+ex:c11
+  a il:Connection ;
+  il:source ex:OldFiniteCoordinateRepresentation ;
+  il:target ex:HilbertSpaceRepresentationShift ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_InterpretiveHeuristic_HilbertSpace ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Finite-coordinate geometry is reformulated as abstract inner-product geometry." .
+
+ex:c12
+  a il:Connection ;
+  il:source ex:HilbertSpaceRepresentationShift ;
+  il:target ex:NewAbstractInnerProductSpaceRepresentation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_InterpretiveHeuristic_HilbertSpace ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The representation shift creates the complete inner-product-space representation." .
+
+ex:c13
+  a il:Connection ;
+  il:source ex:NewAbstractInnerProductSpaceRepresentation ;
+  il:target ex:HilbertSpace ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The new representation is formalized as Hilbert space." .
+
+ex:c14
+  a il:Connection ;
+  il:source ex:InnerProduct ;
+  il:target ex:HilbertSpace ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.99"^^xsd:decimal ;
+  il:note "Hilbert space requires an inner product." .
+
+ex:c15
+  a il:Connection ;
+  il:source ex:Completeness ;
+  il:target ex:HilbertSpace ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.99"^^xsd:decimal ;
+  il:note "Hilbert space requires completeness." .
+
+ex:c16
+  a il:Connection ;
+  il:source ex:Orthogonality ;
+  il:target ex:Projection ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Orthogonality supports projection." .
+
+ex:c17
+  a il:Connection ;
+  il:source ex:Projection ;
+  il:target ex:HilbertSpace ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Projection is one of the key geometric operations made available by Hilbert-space structure." .
+
+ex:c18
+  a il:Connection ;
+  il:source ex:IntegralEquationProblem ;
+  il:target ex:OperatorOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_HistoricalCitation_Hilbert ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Integral equations motivate operator thinking." .
+
+ex:c19
+  a il:Connection ;
+  il:source ex:OperatorEigenvalueAnalogy ;
+  il:target ex:LinearOperator ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The matrix/eigenvalue analogy is generalized as operator theory." .
+
+ex:c20
+  a il:Connection ;
+  il:source ex:LinearOperator ;
+  il:target ex:SelfAdjointOperator ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Self-adjoint operators are a special and central class of linear operators." .
+
+ex:c21
+  a il:Connection ;
+  il:source ex:SelfAdjointOperator ;
+  il:target ex:SpectralDecomposition ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Self-adjoint operators support spectral decomposition under suitable conditions." .
+
+ex:c22
+  a il:Connection ;
+  il:source ex:HilbertSpace ;
+  il:target ex:FunctionalAnalysis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_FunctionalAnalysis_Derivation ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Hilbert spaces become central objects in functional analysis." .
+
+ex:c23
+  a il:Connection ;
+  il:source ex:HilbertSpaceCompression ;
+  il:target ex:HilbertSpace ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_InterpretiveHeuristic_HilbertSpace ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The compression event models Hilbert space as a compact structure unifying several analytic/geometric ideas." .
+
+ex:c24
+  a il:Connection ;
+  il:source ex:HilbertSpace ;
+  il:target ex:QuantumStateSpace ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Quantum_Formalism ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Hilbert space enables the abstract state-space formulation of quantum mechanics." .
+
+ex:c25
+  a il:Connection ;
+  il:source ex:QuantumStateSpace ;
+  il:target ex:ObservableAsOperator ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Quantum_Formalism ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The state-space formalism pairs states with operator-represented observables." .
+
+ex:c26
+  a il:Connection ;
+  il:source ex:SelfAdjointOperator ;
+  il:target ex:ObservableAsOperator ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Quantum_Formalism ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Quantum observables are represented by suitable self-adjoint operators." .
+
+ex:c27
+  a il:Connection ;
+  il:source ex:QuantumMetaLevelEscape ;
+  il:target ex:QuantumMechanicsFormalism ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Quantum_Formalism ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The quantum meta-level move creates a general Hilbert-space formalism." .
+
+ex:c28
+  a il:Connection ;
+  il:source ex:vonNeumann ;
+  il:target ex:QuantumMechanicsFormalism ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Quantum_Formalism ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Von Neumann is associated with the rigorous Hilbert-space formalism of quantum mechanics." .
+
+ex:c29
+  a il:Connection ;
+  il:source ex:Dirac ;
+  il:target ex:QuantumStateSpace ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Quantum_Formalism ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Dirac notation expresses quantum states and duals in a Hilbert-space-like language." .
+
+ex:c30
+  a il:Connection ;
+  il:source ex:HilbertSpaceBreakthrough ;
+  il:target ex:HilbertSpace ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_InterpretiveHeuristic_HilbertSpace ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The breakthrough event is modeled as producing the Hilbert-space representation through representation shift, dimensional lift, invariant discovery, ontology expansion, and compression." .

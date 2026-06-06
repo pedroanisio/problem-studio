@@ -1,0 +1,1491 @@
+@prefix il:    <https://w3id.org/idea-lineage#> .
+@prefix ex:    <https://example.org/tao-lineage#> .
+@prefix kt:    <https://w3id.org/ktree#> .
+@prefix bc:    <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/tao-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage/2.0.0> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ;
+  dct:title "Terence Tao Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Terence Tao's idea-lineage around structure/randomness,
+  transference, additive combinatorics, harmonic analysis, PDE, compressed
+  sensing, the Green-Tao theorem, the Erdos discrepancy problem, and
+  polymath-style collaborative mathematics.
+
+  The central breakthrough modeled here is methodological:
+    difficult object
+      -> structured component + pseudorandom component
+      -> transfer from dense/clean model to sparse/rough model
+      -> quantitative estimates
+      -> cross-domain theorem.
+
+  This instance separates:
+    1. historical/intellectual lineage,
+    2. mathematical reconstruction,
+    3. representational transformation,
+    4. breakthrough classification,
+    5. downstream theorem branches,
+    6. evidence and quality status.
+
+  It does not claim to reconstruct Tao's private psychology. It records the
+  structural form of his recurring representational moves.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:TaoIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Terence Tao: Structure/Randomness, Transference, and Cross-Domain Synthesis" ;
+  il:description """
+  A lineage map showing Tao's synthesis of harmonic analysis, additive
+  combinatorics, number theory, PDE, compressed sensing, and collaborative
+  proof methods.
+  """ ;
+  il:hasNode
+    ex:Tao ,
+    ex:Green ,
+    ex:Vu ,
+    ex:BenGreen ,
+    ex:Gowers ,
+    ex:Matomaki ,
+    ex:Radziwill ,
+    ex:PolymathCommunity ,
+    ex:HarmonicAnalysisCommunity ,
+    ex:AdditiveCombinatoricsCommunity ,
+    ex:NumberTheoryCommunity ,
+    ex:PDECommunity ,
+
+    ex:HarmonicAnalysisDomain ,
+    ex:AdditiveCombinatoricsDomain ,
+    ex:AnalyticNumberTheoryDomain ,
+    ex:PDEDomain ,
+    ex:CompressedSensingDomain ,
+    ex:CollaborativeMathematicsDomain ,
+
+    ex:SparsePrimesObstacle ,
+    ex:DenseCombinatoricsTemplate ,
+    ex:ArithmeticProgressionsInPrimesProblem ,
+    ex:StructureRandomnessDichotomy ,
+    ex:TransferencePrinciple ,
+    ex:PseudorandomMajorant ,
+    ex:RestrictionEstimate ,
+    ex:GowersNormControl ,
+    ex:SzemerediTheorem ,
+    ex:GreenTaoTheorem ,
+
+    ex:OldSingleDomainRepresentation ,
+    ex:NewTransferSynthesisRepresentation ,
+
+    ex:TaoSynthesisRepresentationShift ,
+    ex:StructureRandomnessDecomposition ,
+    ex:TransferenceObjectification ,
+    ex:PseudorandomnessInvariantDiscovery ,
+    ex:AdditiveCombinatoricsOntologyExpansion ,
+    ex:CrossDomainCompression ,
+    ex:CollaborativeMetaLevelEscape ,
+
+    ex:AdditiveCombinatoricsTheory ,
+    ex:ArithmeticCombinatorics ,
+    ex:Sumset ,
+    ex:InverseTheorem ,
+    ex:Pseudorandomness ,
+    ex:StructuredComponent ,
+    ex:RandomComponent ,
+    ex:DenseModel ,
+    ex:SparseModel ,
+    ex:PrimeNumbers ,
+    ex:ArithmeticProgression ,
+    ex:ErgodicTheoryMethods ,
+    ex:SieveTheory ,
+    ex:HarmonicRestrictionTheory ,
+
+    ex:CompressedSensingProblem ,
+    ex:SparseRecovery ,
+    ex:UncertaintyPrinciple ,
+    ex:RandomMatrixMethods ,
+    ex:CompressedSensingBranch ,
+
+    ex:NonlinearPDEProblem ,
+    ex:DispersiveEstimate ,
+    ex:RegularityBlowupDichotomy ,
+    ex:PDESynthesisBranch ,
+
+    ex:ErdosDiscrepancyProblem ,
+    ex:MultiplicativeReduction ,
+    ex:LogAveragedElliottInput ,
+    ex:ErdosDiscrepancySolution ,
+    ex:PolymathHandleFormation ,
+
+    ex:TaoFieldsMedal2006 ,
+    ex:TaoSynthesisBreakthrough ,
+    ex:GreenTaoBranch ,
+    ex:ErdosDiscrepancyBranch ,
+    ex:CompressedSensingBranchEvent ,
+    ex:PolymathCollaborationBranch ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 ,
+    ex:c06 , ex:c07 , ex:c08 , ex:c09 , ex:c10 ,
+    ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 ,
+    ex:c16 , ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
+    ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ,
+    ex:c26 , ex:c27 , ex:c28 , ex:c29 , ex:c30 ,
+    ex:c31 , ex:c32 , ex:c33 , ex:c34 , ex:c35 ,
+    ex:c36 , ex:c37 , ex:c38 , ex:c39 , ex:c40 ,
+    ex:c41 , ex:c42 , ex:c43 , ex:c44 .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Tao
+  a il:Person ;
+  il:name "Terence Tao" ;
+  il:description """
+  Mathematician associated with harmonic analysis, PDE, additive combinatorics,
+  arithmetic combinatorics, analytic number theory, compressed sensing, and
+  collaborative mathematics.
+  """ ;
+  il:year "1975"^^xsd:gYear .
+
+ex:BenGreen
+  a il:Person ;
+  il:name "Ben Green" ;
+  il:description "Mathematician who collaborated with Tao on the Green-Tao theorem." .
+
+ex:Green
+  owl:sameAs ex:BenGreen .
+
+ex:Vu
+  a il:Person ;
+  il:name "Van H. Vu" ;
+  il:description "Mathematician who coauthored work and the book Additive Combinatorics with Tao." .
+
+ex:Gowers
+  a il:Person ;
+  il:name "Timothy Gowers" ;
+  il:description "Mathematician associated with the Polymath project and collaborative mathematics." .
+
+ex:Matomaki
+  a il:Person ;
+  il:name "Kaisa Matomäki" ;
+  il:description "Mathematician whose work with Radziwiłł on multiplicative functions influenced Tao's route to the Erdős discrepancy problem." .
+
+ex:Radziwill
+  a il:Person ;
+  il:name "Maksym Radziwiłł" ;
+  il:description "Mathematician whose work with Matomäki on multiplicative functions influenced Tao's route to the Erdős discrepancy problem." .
+
+ex:PolymathCommunity
+  a il:Community ;
+  il:name "Polymath community" ;
+  il:description "Online collaborative mathematics community associated with distributed problem solving." .
+
+ex:HarmonicAnalysisCommunity
+  a il:Community ;
+  il:name "Harmonic analysis community" .
+
+ex:AdditiveCombinatoricsCommunity
+  a il:Community ;
+  il:name "Additive combinatorics community" .
+
+ex:NumberTheoryCommunity
+  a il:Community ;
+  il:name "Number theory community" .
+
+ex:PDECommunity
+  a il:Community ;
+  il:name "Partial differential equations community" .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:HarmonicAnalysisDomain
+  a il:Domain ;
+  il:name "Harmonic analysis" .
+
+ex:AdditiveCombinatoricsDomain
+  a il:Domain ;
+  il:name "Additive combinatorics" .
+
+ex:AnalyticNumberTheoryDomain
+  a il:Domain ;
+  il:name "Analytic number theory" .
+
+ex:PDEDomain
+  a il:Domain ;
+  il:name "Partial differential equations" .
+
+ex:CompressedSensingDomain
+  a il:Domain ;
+  il:name "Compressed sensing" .
+
+ex:CollaborativeMathematicsDomain
+  a il:Domain ;
+  il:name "Collaborative mathematics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ArithmeticProgressionsInPrimesProblem
+  a il:Problem ;
+  il:name "Arithmetic progressions in the primes" ;
+  il:description """
+  The problem of proving that the prime numbers contain arbitrarily long
+  arithmetic progressions.
+  """ ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain ;
+  il:hasObstacle ex:SparsePrimesObstacle .
+
+ex:SparsePrimesObstacle
+  a il:Obstacle ;
+  il:name "Sparse primes obstacle" ;
+  il:description """
+  The primes have zero density in the integers, so dense combinatorial
+  theorems such as Szemeredi's theorem do not apply directly.
+  """ ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+
+ex:DenseCombinatoricsTemplate
+  a il:Observation ;
+  il:name "Dense combinatorics template" ;
+  il:description """
+  Dense combinatorial results provide templates for finding arithmetic
+  progressions in sets of positive density.
+  """ ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+
+ex:StructureRandomnessDichotomy
+  a il:Principle ;
+  il:name "Structure/randomness dichotomy" ;
+  il:description """
+  A principle that mathematical objects can often be decomposed into a
+  structured low-complexity component and a pseudorandom component.
+  """ ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:TransferencePrinciple
+  a il:Principle ;
+  il:name "Transference principle" ;
+  il:description """
+  A principle allowing a theorem from a dense or idealized setting to be
+  transferred into a sparse setting under suitable pseudorandomness conditions.
+  """ ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+
+ex:PseudorandomMajorant
+  a il:MathematicalObject ;
+  il:name "Pseudorandom majorant" ;
+  il:description """
+  A majorizing function that controls a sparse object while behaving randomly
+  enough to support dense-model transfer arguments.
+  """ ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+
+ex:RestrictionEstimate
+  a il:Principle ;
+  il:name "Restriction estimate" ;
+  il:description """
+  A harmonic-analysis style estimate controlling Fourier behavior, used in
+  transfer and pseudorandomness arguments.
+  """ ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:GowersNormControl
+  a il:MathematicalObject ;
+  il:name "Gowers norm control" ;
+  il:description "Uniformity norms used to measure pseudorandomness and control arithmetic progressions." ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+
+ex:SzemerediTheorem
+  a il:Principle ;
+  il:name "Szemerédi theorem" ;
+  il:description "Dense subsets of the integers contain arbitrarily long arithmetic progressions." ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+
+ex:ErdosDiscrepancyProblem
+  a il:Problem ;
+  il:name "Erdős discrepancy problem" ;
+  il:description """
+  The problem of proving that every +/-1 sequence has unbounded discrepancy
+  on homogeneous arithmetic progressions.
+  """ ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+
+ex:CompressedSensingProblem
+  a il:Problem ;
+  il:name "Compressed sensing problem" ;
+  il:description """
+  The problem of recovering sparse signals from surprisingly few measurements.
+  """ ;
+  il:belongsToDomain ex:CompressedSensingDomain .
+
+ex:NonlinearPDEProblem
+  a il:Problem ;
+  il:name "Nonlinear PDE regularity/scattering problem" ;
+  il:description """
+  A family of problems about controlling nonlinear PDE behavior, regularity,
+  blowup, dispersion, and scattering.
+  """ ;
+  il:belongsToDomain ex:PDEDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldSingleDomainRepresentation
+  a il:RepresentationState ;
+  il:name "Old representation: problem solved inside its native domain" ;
+  il:description """
+  The older representation treats each problem as belonging mainly to one
+  domain: number theory, PDE, combinatorics, harmonic analysis, or probability.
+  """ ;
+  il:representationInput ex:ArithmeticProgressionsInPrimesProblem ;
+  il:representationPrimitive ex:NativeDomainTechnique ;
+  il:representationOutput ex:DomainSpecificProof ;
+  il:representationGoal ex:SolveProblemDirectly .
+
+ex:NewTransferSynthesisRepresentation
+  a il:RepresentationState ;
+  il:name "New representation: decompose → transfer → estimate → recombine" ;
+  il:description """
+  The Tao-style representation treats hard problems as candidates for
+  decomposition into structured and pseudorandom components, transfer between
+  settings, quantitative estimates, and cross-domain recombination.
+  """ ;
+  il:representationInput ex:SparsePrimesObstacle ;
+  il:representationPrimitive ex:StructureRandomnessDichotomy ;
+  il:representationPrimitive ex:TransferencePrinciple ;
+  il:representationPrimitive ex:Pseudorandomness ;
+  il:representationOutput ex:CrossDomainProof ;
+  il:representationGoal ex:PortableMathematicalMethod .
+
+#################################################################
+# 6. CORE MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:NativeDomainTechnique
+  a il:Concept ;
+  il:name "Native-domain technique" ;
+  il:description "A method internal to one mathematical domain." .
+
+ex:DomainSpecificProof
+  a il:Concept ;
+  il:name "Domain-specific proof" .
+
+ex:SolveProblemDirectly
+  a il:Concept ;
+  il:name "Solve problem directly" .
+
+ex:CrossDomainProof
+  a il:Concept ;
+  il:name "Cross-domain proof" ;
+  il:description "A proof constructed by recombining tools from multiple mathematical domains." .
+
+ex:PortableMathematicalMethod
+  a il:Concept ;
+  il:name "Portable mathematical method" ;
+  il:description "A method abstract enough to move across domains." .
+
+ex:Pseudorandomness
+  a il:Invariant ;
+  il:name "Pseudorandomness" ;
+  il:description "A controlled absence of exploitable structure, sufficient for transfer arguments." .
+
+ex:StructuredComponent
+  a il:Structure ;
+  il:name "Structured component" ;
+  il:description "The low-complexity or organized part of a decomposed object." .
+
+ex:RandomComponent
+  a il:Structure ;
+  il:name "Random component" ;
+  il:description "The uniform or pseudorandom remainder of a decomposed object." .
+
+ex:DenseModel
+  a il:MathematicalObject ;
+  il:name "Dense model" ;
+  il:description "A model in a dense setting where classical combinatorial theorems apply." .
+
+ex:SparseModel
+  a il:MathematicalObject ;
+  il:name "Sparse model" ;
+  il:description "A sparse setting, such as the primes, controlled by pseudorandomness." .
+
+ex:PrimeNumbers
+  a il:MathematicalObject ;
+  il:name "Prime numbers" ;
+  il:description "The sequence of positive integers divisible only by 1 and themselves." ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+
+ex:ArithmeticProgression
+  a il:MathematicalObject ;
+  il:name "Arithmetic progression" ;
+  il:description "A sequence with constant difference between consecutive terms." .
+
+ex:ErgodicTheoryMethods
+  a il:Method ;
+  il:name "Ergodic theory methods" ;
+  il:description "Dynamical systems methods used in additive combinatorics and Szemerédi-type theorems." .
+
+ex:SieveTheory
+  a il:Method ;
+  il:name "Sieve theory" ;
+  il:description "Number-theoretic methods for controlling prime-like sets and majorants." .
+
+ex:HarmonicRestrictionTheory
+  a il:Method ;
+  il:name "Harmonic restriction theory" ;
+  il:description "Harmonic analysis methods controlling Fourier transforms on restricted sets." .
+
+ex:GreenTaoTheorem
+  a il:Theory ;
+  il:name "Green–Tao theorem" ;
+  il:description """
+  The theorem, proved by Ben Green and Terence Tao, that the primes contain
+  arbitrarily long arithmetic progressions.
+  """ ;
+  il:createdBy ex:BenGreen ;
+  il:createdBy ex:Tao ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain ;
+  il:usesMathematics ex:SzemerediTheorem ;
+  il:usesMathematics ex:TransferencePrinciple ;
+  il:usesMathematics ex:PseudorandomMajorant ;
+  il:addressesProblem ex:ArithmeticProgressionsInPrimesProblem .
+
+ex:AdditiveCombinatoricsTheory
+  a il:Theory ;
+  il:name "Additive combinatorics" ;
+  il:description "The field studying additive structure in sets, including sumsets, progressions, and inverse theorems." ;
+  il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+
+ex:ArithmeticCombinatorics
+  a il:Theory ;
+  il:name "Arithmetic combinatorics" ;
+  il:description "The interaction of additive combinatorics with arithmetic and number-theoretic structure." .
+
+ex:Sumset
+  a il:MathematicalObject ;
+  il:name "Sumset" ;
+  il:description "A set formed by adding elements of two sets." .
+
+ex:InverseTheorem
+  a il:Principle ;
+  il:name "Inverse theorem" ;
+  il:description "A theorem that recovers structure from unusually large norm, correlation, or additive behavior." .
+
+ex:SparseRecovery
+  a il:Concept ;
+  il:name "Sparse recovery" ;
+  il:description "Recovery of sparse signals from limited measurements." .
+
+ex:UncertaintyPrinciple
+  a il:Principle ;
+  il:name "Uncertainty principle" ;
+  il:description "A principle limiting simultaneous concentration in dual representations." .
+
+ex:RandomMatrixMethods
+  a il:Method ;
+  il:name "Random matrix methods" ;
+  il:description "Probabilistic linear algebra tools used in compressed sensing and related fields." .
+
+ex:CompressedSensingBranch
+  a il:Theory ;
+  il:name "Compressed sensing branch" ;
+  il:description "Tao's branch of work connecting sparse recovery, uncertainty principles, and random matrix techniques." .
+
+ex:DispersiveEstimate
+  a il:Principle ;
+  il:name "Dispersive estimate" ;
+  il:description "An estimate controlling spreading/decay of waves or solutions." .
+
+ex:RegularityBlowupDichotomy
+  a il:Principle ;
+  il:name "Regularity/blowup dichotomy" ;
+  il:description "A dichotomy between controlled global behavior and singularity formation." .
+
+ex:PDESynthesisBranch
+  a il:Theory ;
+  il:name "PDE synthesis branch" ;
+  il:description "Tao's cross-domain work in nonlinear dispersive PDE and related analysis." .
+
+ex:MultiplicativeReduction
+  a il:Method ;
+  il:name "Multiplicative reduction" ;
+  il:description "Reduction of the Erdős discrepancy problem to multiplicative or stochastic multiplicative functions." .
+
+ex:LogAveragedElliottInput
+  a il:Principle ;
+  il:name "Logarithmically averaged Elliott input" ;
+  il:description "A number-theoretic input used in Tao's proof of the Erdős discrepancy problem." .
+
+ex:ErdosDiscrepancySolution
+  a il:Theory ;
+  il:name "Tao solution of the Erdős discrepancy problem" ;
+  il:description "Tao's 2015 proof that every +/-1 sequence has unbounded discrepancy." ;
+  il:createdBy ex:Tao ;
+  il:addressesProblem ex:ErdosDiscrepancyProblem .
+
+ex:PolymathHandleFormation
+  a il:Concept ;
+  il:name "Polymath handle formation" ;
+  il:description """
+  The process by which partial collaborative progress gives a previously
+  smooth hard problem usable handles for later attack.
+  """ .
+
+ex:TaoFieldsMedal2006
+  a il:TextSource ;
+  il:name "Fields Medal 2006 citation for Terence Tao" ;
+  il:description "Citation recognizing Tao's contributions to PDE, combinatorics, harmonic analysis, and additive number theory." ;
+  il:year "2006"^^xsd:gYear .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_StructureRandomness
+  a il:InstanceToInvariantPattern ;
+  il:name "Structure/randomness pattern" ;
+  il:description "A hard object is decomposed into structured and pseudorandom components." .
+
+ex:Pattern_Transference
+  a il:ObjectToTransformationPattern ;
+  il:name "Transference pattern" ;
+  il:description "A theorem from a clean/dense model is moved into a rough/sparse model." .
+
+ex:Pattern_CrossDomainSynthesis
+  a il:ProcessToStructurePattern ;
+  il:name "Cross-domain synthesis pattern" ;
+  il:description "Tools from multiple domains are assembled into a portable proof architecture." .
+
+ex:Pattern_DenseToSparse
+  a il:LocalToGlobalPattern ;
+  il:name "Dense-to-sparse transfer pattern" ;
+  il:description "Dense combinatorial regularity is transferred into sparse arithmetic settings." .
+
+ex:Pattern_ProblemHandles
+  a il:ProblemToMetaProblemPattern ;
+  il:name "Problem-handle formation pattern" ;
+  il:description "A large unsolved problem becomes tractable after partial reductions create usable handles." .
+
+ex:Pattern_CollaborativeDecomposition
+  a il:ProblemToMetaProblemPattern ;
+  il:name "Collaborative decomposition pattern" ;
+  il:description "A problem is decomposed into public subproblems so a distributed community can attack it." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:TaoSynthesisRepresentationShift
+  a il:RepresentationShift ;
+  il:name "Tao synthesis representation shift" ;
+  il:description """
+  The recurring Tao-style shift from solving a problem inside one native domain
+  to decomposing it into structured and pseudorandom pieces, transferring
+  results across models, and recombining estimates from multiple domains.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:triggeredBy ex:SparsePrimesObstacle ;
+  il:triggeredBy ex:DenseCombinatoricsTemplate ;
+  il:hasInput ex:OldSingleDomainRepresentation ;
+  il:hasInput ex:StructureRandomnessDichotomy ;
+  il:hasOutput ex:NewTransferSynthesisRepresentation ;
+  il:oldRepresentation ex:OldSingleDomainRepresentation ;
+  il:newRepresentation ex:NewTransferSynthesisRepresentation ;
+  il:replacesPrimitive ex:NativeDomainTechnique ;
+  il:introducesPrimitive ex:StructureRandomnessDichotomy ;
+  il:introducesPrimitive ex:TransferencePrinciple ;
+  il:introducesPrimitive ex:Pseudorandomness ;
+  il:hasCognitivePattern ex:Pattern_StructureRandomness ;
+  il:hasCognitivePattern ex:Pattern_Transference ;
+  il:hasCognitivePattern ex:Pattern_CrossDomainSynthesis ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:StructureRandomnessDecomposition
+  a il:StructuralizationEvent ;
+  il:name "Structure/randomness decomposition" ;
+  il:description """
+  Mathematical objects are structuralized as combinations of an organized
+  component and a pseudorandom component.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:StructureRandomnessDichotomy ;
+  il:hasOutput ex:StructuredComponent ;
+  il:hasOutput ex:RandomComponent ;
+  il:structuralizes ex:StructureRandomnessDichotomy ;
+  il:hasCognitivePattern ex:Pattern_StructureRandomness ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:TransferenceObjectification
+  a il:ObjectificationEvent ;
+  il:name "Transference objectification" ;
+  il:description """
+  Transfer is objectified as a reusable proof mechanism: dense results can be
+  moved into sparse settings when pseudorandomness supplies the missing density.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:DenseModel ;
+  il:hasInput ex:SparseModel ;
+  il:hasOutput ex:TransferencePrinciple ;
+  il:objectifies ex:TransferencePrinciple ;
+  il:expandsOntologyWith ex:DenseModel ;
+  il:expandsOntologyWith ex:SparseModel ;
+  il:hasCognitivePattern ex:Pattern_Transference ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:PseudorandomnessInvariantDiscovery
+  a il:InvariantDiscoveryEvent ;
+  il:name "Pseudorandomness as transfer invariant" ;
+  il:description """
+  Pseudorandomness becomes the invariant property that allows a sparse object
+  to behave like a dense model for the purposes of counting configurations.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:SparseModel ;
+  il:hasInput ex:PseudorandomMajorant ;
+  il:hasOutput ex:Pseudorandomness ;
+  il:discoversInvariant ex:Pseudorandomness ;
+  il:hasCognitivePattern ex:Pattern_DenseToSparse ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:AdditiveCombinatoricsOntologyExpansion
+  a il:OntologyExpansionEvent ;
+  il:name "Additive-combinatorics ontology expansion" ;
+  il:description """
+  The ontology expands to include uniformity norms, inverse theorems, dense
+  models, pseudorandom majorants, sumsets, and transference principles as
+  reusable proof objects.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:AdditiveCombinatoricsTheory ;
+  il:hasOutput ex:ArithmeticCombinatorics ;
+  il:expandsOntologyWith ex:GowersNormControl ;
+  il:expandsOntologyWith ex:InverseTheorem ;
+  il:expandsOntologyWith ex:PseudorandomMajorant ;
+  il:expandsOntologyWith ex:TransferencePrinciple ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CrossDomainCompression
+  a il:CompressionEvent ;
+  il:name "Cross-domain compression of proof methods" ;
+  il:description """
+  Many methods from harmonic analysis, ergodic theory, sieve theory,
+  combinatorics, probability, and number theory are compressed into reusable
+  proof architectures.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:HarmonicRestrictionTheory ;
+  il:hasInput ex:ErgodicTheoryMethods ;
+  il:hasInput ex:SieveTheory ;
+  il:hasInput ex:StructureRandomnessDichotomy ;
+  il:hasOutput ex:PortableMathematicalMethod ;
+  il:compressesFamily ex:HarmonicAnalysisDomain ;
+  il:compressesFamily ex:AdditiveCombinatoricsDomain ;
+  il:compressesFamily ex:AnalyticNumberTheoryDomain ;
+  il:compressedBy ex:NewTransferSynthesisRepresentation ;
+  il:hasCognitivePattern ex:Pattern_CrossDomainSynthesis ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:CollaborativeMetaLevelEscape
+  a il:MetaLevelEscapeEvent ;
+  il:name "Collaborative meta-level escape" ;
+  il:description """
+  Instead of treating proof production as a private linear process, the problem
+  is lifted into a public decomposition where partial lemmas, reductions, and
+  failed paths become reusable shared state.
+  """ ;
+  il:performedBy ex:PolymathCommunity ;
+  il:hasInput ex:ErdosDiscrepancyProblem ;
+  il:hasOutput ex:PolymathHandleFormation ;
+  il:escapesMetaLevelOf ex:ErdosDiscrepancyProblem ;
+  il:hasCognitivePattern ex:Pattern_CollaborativeDecomposition ;
+  il:hasCognitivePattern ex:Pattern_ProblemHandles ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:TaoSynthesisBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Tao transfer-synthesis breakthrough pattern" ;
+  il:description """
+  Breakthrough event classifying Tao's recurring mathematical mode as a
+  representation shift from native-domain problem solving to decompositional,
+  transference-based, cross-domain synthesis.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:StructureRandomnessDichotomy ;
+  il:hasInput ex:HarmonicRestrictionTheory ;
+  il:hasInput ex:AdditiveCombinatoricsTheory ;
+  il:hasInput ex:AnalyticNumberTheoryDomain ;
+  il:hasOutput ex:NewTransferSynthesisRepresentation ;
+  il:hasOutput ex:PortableMathematicalMethod ;
+  il:hasCognitivePattern ex:Pattern_StructureRandomness ;
+  il:hasCognitivePattern ex:Pattern_Transference ;
+  il:hasCognitivePattern ex:Pattern_CrossDomainSynthesis ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+
+  bc:author "Terence Tao" ;
+  bc:year 2006 ;
+  bc:workTitle "Cross-domain synthesis across harmonic analysis, PDE, combinatorics, and additive number theory" ;
+  bc:domain "Harmonic analysis / PDE / additive combinatorics / analytic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary classification: SBO-4 Representation Shift.
+
+  Old representation:
+    solve each hard problem inside its native domain.
+
+  New representation:
+    decompose into structure and randomness; transfer theorems between dense
+    and sparse models; control the transfer through quantitative estimates;
+    recombine methods from multiple fields.
+
+  Secondary operators:
+    SBO-2 Ontology Expansion:
+      dense models, sparse models, pseudorandom majorants, uniformity norms,
+      inverse theorems, and transference principles become first-class proof
+      objects.
+
+    SBO-5 Invariant Discovery:
+      pseudorandomness/uniformity becomes the invariant that permits transfer.
+
+    SBO-7 Meta-Level Escape:
+      many direct attacks are replaced by proof architectures that alter the
+      ambient model.
+
+    GBO-2 Compression:
+      diverse methods from harmonic analysis, combinatorics, ergodic theory,
+      sieve theory, PDE, and probability are compressed into portable templates.
+  """ .
+
+ex:GreenTaoBranch
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Green–Tao theorem branch" ;
+  il:description """
+  Branch classifying the Green–Tao theorem as a dense-to-sparse transference
+  achievement proving arbitrarily long arithmetic progressions in the primes.
+  """ ;
+  il:performedBy ex:BenGreen ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:SparsePrimesObstacle ;
+  il:hasInput ex:SzemerediTheorem ;
+  il:hasInput ex:PseudorandomMajorant ;
+  il:hasOutput ex:GreenTaoTheorem ;
+  il:hasCognitivePattern ex:Pattern_DenseToSparse ;
+  il:hasCognitivePattern ex:Pattern_Transference ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ben Green and Terence Tao" ;
+  bc:year 2004 ;
+  bc:workTitle "The primes contain arbitrarily long arithmetic progressions" ;
+  bc:domain "Additive combinatorics / analytic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:GBO_2 ;
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false .
+
+ex:ErdosDiscrepancyBranch
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Erdős discrepancy solution branch" ;
+  il:description """
+  Branch classifying Tao's proof of the Erdős discrepancy problem as the
+  recombination of Polymath reductions, multiplicative-function reduction,
+  logarithmically averaged Elliott-type input, and discrepancy arguments.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:ErdosDiscrepancyProblem ;
+  il:hasInput ex:MultiplicativeReduction ;
+  il:hasInput ex:LogAveragedElliottInput ;
+  il:hasInput ex:PolymathHandleFormation ;
+  il:hasOutput ex:ErdosDiscrepancySolution ;
+  il:hasCognitivePattern ex:Pattern_ProblemHandles ;
+  il:hasCognitivePattern ex:Pattern_CrossDomainSynthesis ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Terence Tao" ;
+  bc:year 2015 ;
+  bc:workTitle "The Erdős discrepancy problem" ;
+  bc:domain "Analytic number theory / discrepancy theory" ;
+
+  bc:hasPrimaryOperator bc:GBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false .
+
+ex:CompressedSensingBranchEvent
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Compressed sensing branch" ;
+  il:description """
+  Branch classifying Tao's compressed-sensing work as a transfer of harmonic
+  analysis, uncertainty, probability, and sparse recovery into signal recovery.
+  """ ;
+  il:performedBy ex:Tao ;
+  il:hasInput ex:CompressedSensingProblem ;
+  il:hasInput ex:UncertaintyPrinciple ;
+  il:hasInput ex:RandomMatrixMethods ;
+  il:hasOutput ex:SparseRecovery ;
+  il:hasOutput ex:CompressedSensingBranch ;
+  il:hasCognitivePattern ex:Pattern_CrossDomainSynthesis ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Terence Tao and collaborators" ;
+  bc:year 2004 ;
+  bc:workTitle "Compressed sensing / uncertainty principle branch" ;
+  bc:domain "Harmonic analysis / signal processing" ;
+
+  bc:hasPrimaryOperator bc:GBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false .
+
+ex:PolymathCollaborationBranch
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Polymath collaboration branch" ;
+  il:description """
+  Branch classifying polymath-style collaboration as a meta-level shift in
+  proof production: from private proof search to public, distributed,
+  stateful decomposition.
+  """ ;
+  il:performedBy ex:PolymathCommunity ;
+  il:hasInput ex:ErdosDiscrepancyProblem ;
+  il:hasOutput ex:PolymathHandleFormation ;
+  il:hasCognitivePattern ex:Pattern_CollaborativeDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Polymath community including Tao" ;
+  bc:year 2010 ;
+  bc:workTitle "Polymath-style collaborative mathematics" ;
+  bc:domain "Collaborative mathematics" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:GBO_2 ;
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SparsePrimesObstacle
+  a il:Trigger ;
+  il:roleEntity ex:SparsePrimesObstacle ;
+  il:roleInBreakthrough ex:GreenTaoBranch ;
+  il:roleDescription "The zero-density nature of the primes forces a transfer from dense to sparse combinatorics." .
+
+ex:Role_PriorTool_Szemeredi
+  a il:PriorToolRole ;
+  il:roleEntity ex:SzemerediTheorem ;
+  il:roleInBreakthrough ex:GreenTaoBranch ;
+  il:roleDescription "Szemerédi's theorem supplies the dense combinatorial template." .
+
+ex:Role_NewPrimitive_Transference
+  a il:NewPrimitiveRole ;
+  il:roleEntity ex:TransferencePrinciple ;
+  il:roleInBreakthrough ex:TaoSynthesisBreakthrough ;
+  il:roleDescription "Transference becomes a reusable proof primitive." .
+
+ex:Role_Invariant_Pseudorandomness
+  a il:InvariantRole ;
+  il:roleEntity ex:Pseudorandomness ;
+  il:roleInBreakthrough ex:TaoSynthesisBreakthrough ;
+  il:roleDescription "Pseudorandomness is the invariant allowing sparse models to simulate dense behavior." .
+
+ex:Role_ResultingTheory_GreenTao
+  a il:ResultingTheoryRole ;
+  il:roleEntity ex:GreenTaoTheorem ;
+  il:roleInBreakthrough ex:GreenTaoBranch ;
+  il:roleDescription "The Green–Tao theorem is the flagship dense-to-sparse transfer result." .
+
+ex:Role_ResultingTheory_AdditiveCombinatorics
+  a il:ResultingTheoryRole ;
+  il:roleEntity ex:ArithmeticCombinatorics ;
+  il:roleInBreakthrough ex:TaoSynthesisBreakthrough ;
+  il:roleDescription "Arithmetic combinatorics is a downstream domain organized by these tools." .
+
+ex:Role_CollaborativeHandle_Polymath
+  a il:PriorToolRole ;
+  il:roleEntity ex:PolymathHandleFormation ;
+  il:roleInBreakthrough ex:ErdosDiscrepancyBranch ;
+  il:roleDescription "Polymath created partial reductions and handles later used in the final proof architecture." .
+
+#################################################################
+# 11. TEXT SOURCES
+#################################################################
+
+ex:Source_FieldsMedal2006
+  a il:TextSource ;
+  il:name "IMU Fields Medal 2006 citation for Terence Tao" ;
+  il:description "Citation recognizing Tao's contributions to PDE, combinatorics, harmonic analysis, and additive number theory." ;
+  il:year "2006"^^xsd:gYear .
+
+ex:Source_TaoUCLAProfile
+  a il:TextSource ;
+  il:name "Terence Tao UCLA profile" ;
+  il:description "Tao's UCLA page listing his primary research areas." .
+
+ex:Source_GreenTaoTheorem
+  a il:TextSource ;
+  il:name "Green and Tao, The primes contain arbitrarily long arithmetic progressions" ;
+  il:description "Paper proving that the primes contain arbitrarily long arithmetic progressions." ;
+  il:year "2004"^^xsd:gYear .
+
+ex:Source_TaoStructureRandomness
+  a il:TextSource ;
+  il:name "Tao, The dichotomy between structure and randomness" ;
+  il:description "Survey describing structure/randomness decompositions across combinatorics, harmonic analysis, ergodic theory, and number theory." ;
+  il:year "2005"^^xsd:gYear .
+
+ex:Source_TaoErdosDiscrepancy
+  a il:TextSource ;
+  il:name "Tao, The Erdős discrepancy problem" ;
+  il:description "Paper proving the Erdős discrepancy conjecture." ;
+  il:year "2015"^^xsd:gYear .
+
+ex:Source_PolymathErdosDiscrepancy
+  a il:TextSource ;
+  il:name "Polymath / Erdős discrepancy background" ;
+  il:description "Reference for the Polymath reductions and later influence on Tao's solution." .
+
+#################################################################
+# 12. EVIDENCE INDIVIDUALS
+#################################################################
+
+ex:Evidence_Fields_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Fields Medal 2006" ;
+  il:description "Source evidence for Tao's recognized domains of contribution." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_FieldsMedal2006 .
+
+ex:Evidence_UCLA_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Tao UCLA profile" ;
+  il:description "Source evidence for Tao's listed research areas." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_TaoUCLAProfile .
+
+ex:Evidence_GreenTao_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Green–Tao theorem" ;
+  il:description "Source evidence for the theorem that primes contain arbitrarily long arithmetic progressions." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_GreenTaoTheorem .
+
+ex:Evidence_StructureRandomness_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: structure/randomness dichotomy" ;
+  il:description "Source evidence for Tao's structure/randomness framing." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_TaoStructureRandomness .
+
+ex:Evidence_ErdosDiscrepancy_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Erdős discrepancy solution" ;
+  il:description "Source evidence for Tao's proof of the Erdős discrepancy problem." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_TaoErdosDiscrepancy .
+
+ex:Evidence_Tao_DER
+  a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description """
+  Derived reconstruction of the recurring dependency from structure/randomness
+  decomposition to transference, pseudorandom control, and cross-domain proof.
+  """ ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Tao_HEU
+  a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description """
+  Heuristic evidence for classifying Tao's core mode as representation shift,
+  ontology expansion, invariant discovery, meta-level escape, and compression.
+  """ ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 13. REIFIED CONNECTIONS
+#################################################################
+
+ex:c01
+  a il:Connection ;
+  il:source ex:Tao ;
+  il:target ex:TaoFieldsMedal2006 ;
+  il:connectionType il:associatedWith ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "Tao received the Fields Medal in 2006 for contributions across PDE, combinatorics, harmonic analysis, and additive number theory." .
+
+ex:c02
+  a il:Connection ;
+  il:source ex:HarmonicAnalysisDomain ;
+  il:target ex:TaoSynthesisBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Harmonic analysis is one of Tao's core domains." .
+
+ex:c03
+  a il:Connection ;
+  il:source ex:AdditiveCombinatoricsDomain ;
+  il:target ex:TaoSynthesisBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Additive combinatorics is central to the synthesis pattern." .
+
+ex:c04
+  a il:Connection ;
+  il:source ex:PDEDomain ;
+  il:target ex:TaoSynthesisBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "PDE is another major Tao domain recognized by the Fields citation." .
+
+ex:c05
+  a il:Connection ;
+  il:source ex:OldSingleDomainRepresentation ;
+  il:target ex:TaoSynthesisRepresentationShift ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_HEU ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The old native-domain representation is reformulated into a transfer-synthesis representation." .
+
+ex:c06
+  a il:Connection ;
+  il:source ex:TaoSynthesisRepresentationShift ;
+  il:target ex:NewTransferSynthesisRepresentation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_HEU ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The representation shift creates the decompose-transfer-estimate-recombine view." .
+
+ex:c07
+  a il:Connection ;
+  il:source ex:StructureRandomnessDichotomy ;
+  il:target ex:StructureRandomnessDecomposition ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_StructureRandomness_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Tao explicitly identifies structure/randomness as a unifying dichotomy." .
+
+ex:c08
+  a il:Connection ;
+  il:source ex:StructureRandomnessDecomposition ;
+  il:target ex:StructuredComponent ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The decomposition creates the structured component." .
+
+ex:c09
+  a il:Connection ;
+  il:source ex:StructureRandomnessDecomposition ;
+  il:target ex:RandomComponent ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The decomposition creates the pseudorandom/random component." .
+
+ex:c10
+  a il:Connection ;
+  il:source ex:PseudorandomnessInvariantDiscovery ;
+  il:target ex:Pseudorandomness ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Pseudorandomness is modeled as the invariant enabling transfer." .
+
+ex:c11
+  a il:Connection ;
+  il:source ex:TransferenceObjectification ;
+  il:target ex:TransferencePrinciple ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Transference becomes a reusable proof object." .
+
+ex:c12
+  a il:Connection ;
+  il:source ex:TransferencePrinciple ;
+  il:target ex:DenseModel ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Transference relates a dense model to the target sparse model." .
+
+ex:c13
+  a il:Connection ;
+  il:source ex:TransferencePrinciple ;
+  il:target ex:SparseModel ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Transference requires a controlled sparse model." .
+
+ex:c14
+  a il:Connection ;
+  il:source ex:SparsePrimesObstacle ;
+  il:target ex:GreenTaoBranch ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_GreenTao_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The zero-density obstacle motivates dense-to-sparse transfer in the Green-Tao theorem." .
+
+ex:c15
+  a il:Connection ;
+  il:source ex:SzemerediTheorem ;
+  il:target ex:GreenTaoBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_GreenTao_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The proof extends a Szemerédi-style theorem to the primes." .
+
+ex:c16
+  a il:Connection ;
+  il:source ex:PseudorandomMajorant ;
+  il:target ex:GreenTaoBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_GreenTao_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Pseudorandom majorants are part of the transfer architecture." .
+
+ex:c17
+  a il:Connection ;
+  il:source ex:RestrictionEstimate ;
+  il:target ex:PseudorandomMajorant ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_GreenTao_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Restriction estimates help control Fourier behavior of majorants." .
+
+ex:c18
+  a il:Connection ;
+  il:source ex:GreenTaoBranch ;
+  il:target ex:GreenTaoTheorem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_GreenTao_CIT ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The Green-Tao branch produces the Green-Tao theorem." .
+
+ex:c19
+  a il:Connection ;
+  il:source ex:PrimeNumbers ;
+  il:target ex:GreenTaoTheorem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_GreenTao_CIT ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The theorem concerns arithmetic progressions in the primes." .
+
+ex:c20
+  a il:Connection ;
+  il:source ex:ArithmeticProgression ;
+  il:target ex:GreenTaoTheorem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_GreenTao_CIT ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The target configurations are arbitrarily long arithmetic progressions." .
+
+ex:c21
+  a il:Connection ;
+  il:source ex:TaoSynthesisBreakthrough ;
+  il:target ex:GreenTaoBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_HEU ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The broader synthesis pattern supports the Green-Tao theorem branch." .
+
+ex:c22
+  a il:Connection ;
+  il:source ex:AdditiveCombinatoricsOntologyExpansion ;
+  il:target ex:ArithmeticCombinatorics ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Tao's work contributes to additive/arithmetic combinatorics as a field." .
+
+ex:c23
+  a il:Connection ;
+  il:source ex:Sumset ;
+  il:target ex:AdditiveCombinatoricsTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Sumsets are basic objects in additive combinatorics." .
+
+ex:c24
+  a il:Connection ;
+  il:source ex:InverseTheorem ;
+  il:target ex:AdditiveCombinatoricsTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Inverse theorems are central structural tools." .
+
+ex:c25
+  a il:Connection ;
+  il:source ex:CompressedSensingProblem ;
+  il:target ex:CompressedSensingBranchEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_UCLA_CIT ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Compressed sensing is one of Tao's research topics and a branch of his cross-domain work." .
+
+ex:c26
+  a il:Connection ;
+  il:source ex:UncertaintyPrinciple ;
+  il:target ex:CompressedSensingBranchEvent ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Uncertainty principles help formalize sparse recovery constraints." .
+
+ex:c27
+  a il:Connection ;
+  il:source ex:RandomMatrixMethods ;
+  il:target ex:CompressedSensingBranchEvent ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Random matrix methods support compressed sensing guarantees." .
+
+ex:c28
+  a il:Connection ;
+  il:source ex:CompressedSensingBranchEvent ;
+  il:target ex:SparseRecovery ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_UCLA_CIT ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The compressed sensing branch targets sparse recovery." .
+
+ex:c29
+  a il:Connection ;
+  il:source ex:NonlinearPDEProblem ;
+  il:target ex:PDESynthesisBranch ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "PDE problems are one core part of Tao's recognized work." .
+
+ex:c30
+  a il:Connection ;
+  il:source ex:DispersiveEstimate ;
+  il:target ex:PDESynthesisBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Dispersive estimates are core tools in nonlinear dispersive PDE." .
+
+ex:c31
+  a il:Connection ;
+  il:source ex:RegularityBlowupDichotomy ;
+  il:target ex:PDESynthesisBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Regularity/blowup dichotomies structure PDE proof strategies." .
+
+ex:c32
+  a il:Connection ;
+  il:source ex:ErdosDiscrepancyProblem ;
+  il:target ex:PolymathCollaborationBranch ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_ErdosDiscrepancy_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Erdős discrepancy problem was a Polymath project and later solved by Tao." .
+
+ex:c33
+  a il:Connection ;
+  il:source ex:PolymathCollaborationBranch ;
+  il:target ex:PolymathHandleFormation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_ErdosDiscrepancy_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Polymath work created reductions and partial handles." .
+
+ex:c34
+  a il:Connection ;
+  il:source ex:PolymathHandleFormation ;
+  il:target ex:ErdosDiscrepancyBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_ErdosDiscrepancy_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Polymath reductions enabled part of Tao's later proof route." .
+
+ex:c35
+  a il:Connection ;
+  il:source ex:MultiplicativeReduction ;
+  il:target ex:ErdosDiscrepancyBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_ErdosDiscrepancy_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Tao's proof uses a reduction to multiplicative functions." .
+
+ex:c36
+  a il:Connection ;
+  il:source ex:LogAveragedElliottInput ;
+  il:target ex:ErdosDiscrepancyBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_ErdosDiscrepancy_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Tao's proof uses a logarithmically averaged Elliott-type input." .
+
+ex:c37
+  a il:Connection ;
+  il:source ex:ErdosDiscrepancyBranch ;
+  il:target ex:ErdosDiscrepancySolution ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_ErdosDiscrepancy_CIT ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The branch produces Tao's solution to the Erdős discrepancy problem." .
+
+ex:c38
+  a il:Connection ;
+  il:source ex:CollaborativeMetaLevelEscape ;
+  il:target ex:PolymathHandleFormation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_ErdosDiscrepancy_CIT ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Collaborative decomposition creates partial handles for later proof." .
+
+ex:c39
+  a il:Connection ;
+  il:source ex:CrossDomainCompression ;
+  il:target ex:PortableMathematicalMethod ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_HEU ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Cross-domain compression creates a reusable proof-method architecture." .
+
+ex:c40
+  a il:Connection ;
+  il:source ex:TaoSynthesisBreakthrough ;
+  il:target ex:ArithmeticCombinatorics ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Tao's synthesis contributes to arithmetic combinatorics." .
+
+ex:c41
+  a il:Connection ;
+  il:source ex:TaoSynthesisBreakthrough ;
+  il:target ex:PDESynthesisBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The synthesis pattern also appears in Tao's PDE work." .
+
+ex:c42
+  a il:Connection ;
+  il:source ex:TaoSynthesisBreakthrough ;
+  il:target ex:CompressedSensingBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_UCLA_CIT ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The synthesis pattern supports Tao's compressed sensing work." .
+
+ex:c43
+  a il:Connection ;
+  il:source ex:TaoSynthesisBreakthrough ;
+  il:target ex:ErdosDiscrepancyBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tao_HEU ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The same recombinatory style is modeled as enabling the Erdős discrepancy branch." .
+
+ex:c44
+  a il:Connection ;
+  il:source ex:TaoSynthesisBreakthrough ;
+  il:target ex:TaoFieldsMedal2006 ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fields_CIT ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The synthesis pattern explains why Tao's recognized contributions span multiple fields." .
