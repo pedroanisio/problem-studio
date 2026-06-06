@@ -1,0 +1,828 @@
+@prefix : <https://w3id.org/idea-lineage#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix kt: <https://w3id.org/ktree#> .
+@prefix bc: <https://w3id.org/breakthrough-cognition#> .
+
+:IdeaLineageOntology a owl:Ontology ;
+  owl:imports <https://w3id.org/ktree> , <https://w3id.org/breakthrough-cognition> ;
+  rdfs:label "General Idea Lineage and Cognitive Formation Ontology" ;
+  rdfs:comment """
+  Models the GENEALOGY and TOPOLOGY of idea formation: what ideas connect to
+  what, and through which cognitive events (problems, observations, failures,
+  questions, analogies, abstractions, reformulations, conceptual leaps).
+
+  Builds on the existing family rather than re-declaring it:
+    - claim/connection quality REUSES kt:Quality (not a free string);
+    - evidence REUSES kt:EvidenceType;
+    - structural connection types align to BCP operators, and cognitive events
+      align to the BCP Breakthrough Event Model phases (see section 11).
+
+  SCOPE NOTE. This records the SHAPE of idea formation (events, typed
+  connections, lineage), NOT its generative mechanism. The cognitive content of
+  an insight -- WHY/HOW a leap actually occurs -- is out of scope: the
+  context-of-discovery problem (cf. BCP GBO-2). These records are descriptive,
+  not explanatory.
+  """ .
+
+#################################################################
+# 1. TOP LEVEL
+#################################################################
+
+:Entity a owl:Class .
+
+:Agent a owl:Class ;
+  rdfs:subClassOf :Entity .
+
+:Person a owl:Class ;
+  rdfs:subClassOf :Agent .
+
+:Community a owl:Class ;
+  rdfs:subClassOf :Agent .
+
+:IntellectualObject a owl:Class ;
+  rdfs:subClassOf :Entity .
+
+:CognitiveEvent a owl:Class ;
+  rdfs:subClassOf :Entity .
+
+:GraphMap a owl:Class ;
+  rdfs:subClassOf :Entity .
+
+:Connection a owl:Class ;
+  rdfs:subClassOf :Entity ;
+  rdfs:comment "A reified edge. Used when a relation needs type, confidence, year, source, note, or evidence." .
+
+#################################################################
+# 2. INTELLECTUAL OBJECTS
+#################################################################
+
+:Problem a owl:Class ;
+  rdfs:subClassOf :IntellectualObject .
+
+:Question a owl:Class ;
+  rdfs:subClassOf :IntellectualObject .
+
+:Obstacle a owl:Class ;
+  rdfs:subClassOf :IntellectualObject .
+
+:Failure a owl:Class ;
+  rdfs:subClassOf :Obstacle .
+
+:Observation a owl:Class ;
+  rdfs:subClassOf :IntellectualObject .
+
+:Concept a owl:Class ;
+  rdfs:subClassOf :IntellectualObject .
+
+:Theory a owl:Class ;
+  rdfs:subClassOf :Concept .
+
+:Method a owl:Class ;
+  rdfs:subClassOf :Concept .
+
+:Principle a owl:Class ;
+  rdfs:subClassOf :Concept .
+
+:MathematicalObject a owl:Class ;
+  rdfs:subClassOf :IntellectualObject .
+
+:Structure a owl:Class ;
+  rdfs:subClassOf :MathematicalObject .
+
+:Equation a owl:Class ;
+  rdfs:subClassOf :MathematicalObject .
+
+:Symmetry a owl:Class ;
+  rdfs:subClassOf :Concept .
+
+:Transformation a owl:Class ;
+  rdfs:subClassOf :MathematicalObject .
+
+:Invariant a owl:Class ;
+  rdfs:subClassOf :MathematicalObject .
+
+:Domain a owl:Class ;
+  rdfs:subClassOf :IntellectualObject .
+
+:TextSource a owl:Class ;
+  rdfs:subClassOf :IntellectualObject .
+
+#################################################################
+# 3. COGNITIVE FORMATION EVENTS
+#################################################################
+
+:ProblemRecognition a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:ObservationEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:FailureEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:QuestionFormation a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:ReformulationEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:AnalogyEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:AbstractionEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:GeneralizationEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:FormalizationEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:InsightEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:UnificationEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+:TheoryFormationEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent .
+
+#################################################################
+# 4. CONNECTION TYPES
+#################################################################
+
+:ConnectionType a owl:Class .
+
+:motivates a :ConnectionType .
+:enables a :ConnectionType .
+:requires a :ConnectionType .
+:addresses a :ConnectionType .
+:solves a :ConnectionType .
+:blocks a :ConnectionType .
+:refutes a :ConnectionType .
+:reformulates a :ConnectionType .
+:abstractsFrom a :ConnectionType .
+:generalizes a :ConnectionType .
+:formalizes a :ConnectionType .
+:analogizesWith a :ConnectionType .
+:dependsOn a :ConnectionType .
+:explains a :ConnectionType .
+:predicts a :ConnectionType .
+:unifies a :ConnectionType .
+:contradicts a :ConnectionType .
+:preserves a :ConnectionType .
+:transforms a :ConnectionType .
+:reveals a :ConnectionType .
+:constrains a :ConnectionType .
+:creates a :ConnectionType .
+
+#################################################################
+# 5. GRAPH STRUCTURE
+#################################################################
+
+:hasNode a owl:ObjectProperty ;
+  rdfs:domain :GraphMap ;
+  rdfs:range :Entity .
+
+:hasConnection a owl:ObjectProperty ;
+  rdfs:domain :GraphMap ;
+  rdfs:range :Connection .
+
+:source a owl:ObjectProperty ;
+  rdfs:domain :Connection ;
+  rdfs:range :Entity .
+
+:target a owl:ObjectProperty ;
+  rdfs:domain :Connection ;
+  rdfs:range :Entity .
+
+:connectionType a owl:ObjectProperty ;
+  rdfs:domain :Connection ;
+  rdfs:range :ConnectionType .
+
+#################################################################
+# 6. EVENT SEMANTICS
+#################################################################
+
+:performedBy a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Agent .
+
+:hasInput a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Entity .
+
+:hasOutput a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Entity .
+
+:triggeredBy a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Entity .
+
+:respondsTo a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Problem .
+
+:overcomes a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Obstacle .
+
+:usesMethod a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Method .
+
+:producesQuestion a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Question .
+
+:producesConcept a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Concept .
+
+:producesTheory a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :Theory .
+
+:producesMathematicalObject a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :MathematicalObject .
+
+#################################################################
+# 7. IDEA-LEVEL RELATIONS
+#################################################################
+
+:createdBy a owl:ObjectProperty ;
+  rdfs:domain :IntellectualObject ;
+  rdfs:range :Agent .
+
+:associatedWith a owl:ObjectProperty ;
+  rdfs:domain :IntellectualObject ;
+  rdfs:range :Agent .
+
+:belongsToDomain a owl:ObjectProperty ;
+  rdfs:domain :IntellectualObject ;
+  rdfs:range :Domain .
+
+:addressesProblem a owl:ObjectProperty ;
+  rdfs:domain :IntellectualObject ;
+  rdfs:range :Problem .
+
+:hasObstacle a owl:ObjectProperty ;
+  rdfs:domain :Problem ;
+  rdfs:range :Obstacle .
+
+:hasQuestion a owl:ObjectProperty ;
+  rdfs:domain :Problem ;
+  rdfs:range :Question .
+
+:usesMathematics a owl:ObjectProperty ;
+  rdfs:domain :Concept ;
+  rdfs:range :MathematicalObject .
+
+:hasInvariant a owl:ObjectProperty ;
+  rdfs:domain :Concept ;
+  rdfs:range :Invariant .
+
+:hasTransformation a owl:ObjectProperty ;
+  rdfs:domain :Concept ;
+  rdfs:range :Transformation .
+
+:preservesStructure a owl:ObjectProperty ;
+  rdfs:domain :Transformation ;
+  rdfs:range :Structure .
+
+:hasSymmetry a owl:ObjectProperty ;
+  rdfs:domain :Concept ;
+  rdfs:range :Symmetry .
+
+:precedes a owl:ObjectProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range :Entity ;
+  owl:inverseOf :follows .
+
+:follows a owl:ObjectProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range :Entity .
+
+#################################################################
+# 8. EVIDENCE / QUALITY LAYER
+#################################################################
+
+:Evidence a owl:Class ;
+  rdfs:subClassOf :Entity .
+
+:SourceEvidence a owl:Class ;
+  rdfs:subClassOf :Evidence .
+
+:InferenceEvidence a owl:Class ;
+  rdfs:subClassOf :Evidence .
+
+:HeuristicEvidence a owl:Class ;
+  rdfs:subClassOf :Evidence .
+
+# REUSE the canonical evidence taxonomy: an Evidence item carries a
+# kt:EvidenceType (PRF/MCK/CIT/DER/ANL/HEU/EMP/CTR/TST/WIT, with weights and
+# admissible statuses). The coarse Source/Inference/Heuristic split is a 3-way
+# view of that finer vocabulary.
+:hasEvidenceType a owl:ObjectProperty ;
+  rdfs:domain :Evidence ;
+  rdfs:range kt:EvidenceType .
+:SourceEvidence    skos:closeMatch kt:CIT .
+:InferenceEvidence skos:closeMatch kt:DER .
+:HeuristicEvidence skos:closeMatch kt:HEU .
+
+:hasEvidence a owl:ObjectProperty ;
+  rdfs:domain :Connection ;
+  rdfs:range :Evidence .
+
+:derivedFromSource a owl:ObjectProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range :TextSource .
+
+:qualityStatus a owl:ObjectProperty ;
+  rdfs:domain :Connection ;
+  rdfs:range kt:Quality ;
+  rdfs:comment "REUSES the canonical kt:Quality vocabulary (VRF/RCL/ASR/DRV/CNJ/UNK/OPN/RFT) instead of a free string, so values are validated and carry kt:strengthRank." .
+
+#################################################################
+# 9. DATA PROPERTIES
+#################################################################
+
+:name a owl:DatatypeProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range xsd:string .
+
+:description a owl:DatatypeProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range xsd:string .
+
+:year a owl:DatatypeProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range xsd:gYear .
+
+:startYear a owl:DatatypeProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range xsd:gYear .
+
+:endYear a owl:DatatypeProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range xsd:gYear .
+
+:formula a owl:DatatypeProperty ;
+  rdfs:domain :Equation ;
+  rdfs:range xsd:string .
+
+:symbol a owl:DatatypeProperty ;
+  rdfs:domain :MathematicalObject ;
+  rdfs:range xsd:string .
+
+:note a owl:DatatypeProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range xsd:string .
+
+:confidence a owl:DatatypeProperty ;
+  rdfs:domain :Connection ;
+  rdfs:range xsd:decimal .
+
+#################################################################
+# 10. RESTRICTIONS
+#################################################################
+
+:Connection
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :source ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :Entity
+  ] ;
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :target ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :Entity
+  ] ;
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :connectionType ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :ConnectionType
+  ] .
+
+:CognitiveEvent
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :hasOutput ;
+    owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :Entity
+  ] .
+
+#################################################################
+# 11. ALIGNMENT TO THE KTREE / BCP FAMILY (reuse, not re-declaration)
+#   Correspondences use skos:closeMatch / rdfs:seeAlso, deliberately NOT
+#   owl:sameAs: a noidea connection-type/event is the same KIND of move as a
+#   BCP operator/phase, but the two are different-granularity lineages.
+#################################################################
+
+# Structural connection types <-> BCP structural / generative operators.
+:analogizesWith skos:closeMatch bc:GBO_1 .   # structural analogy transfer
+:abstractsFrom  skos:closeMatch bc:SBO_2 .   # ontology expansion
+:generalizes    skos:closeMatch bc:SBO_2 .   # ontology expansion
+:reformulates   skos:closeMatch bc:SBO_4 .   # representation shift
+
+# Cognitive events <-> the BCP Breakthrough Event Model phases (BCP §5).
+# Instance-level link; range REUSES bc:BreakthroughPhase.
+:typicallyInPhase a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ; rdfs:range bc:BreakthroughPhase ;
+  rdfs:comment "Which BCP phase a given event realizes. Per-class correspondences below use rdfs:seeAlso, not a hasValue restriction, because BCP §5 phases are a typical pattern, not a universal law." .
+:ProblemRecognition  rdfs:seeAlso bc:Phase1_AmbiguityTolerance .
+:AnalogyEvent        rdfs:seeAlso bc:Phase2_GBOActivation .
+:AbstractionEvent    rdfs:seeAlso bc:Phase3_SBOApplication .
+:GeneralizationEvent rdfs:seeAlso bc:Phase3_SBOApplication .
+:UnificationEvent    rdfs:seeAlso bc:Phase4_GlobalCoherence .
+:FormalizationEvent  rdfs:seeAlso bc:Phase5_Formalization .
+
+#################################################################
+# 12. REPRESENTATIONAL / GENIUS LAYER
+#     This does NOT claim to explain how genius is generated.
+#     It records the structural form of the representational change.
+#################################################################
+
+:RepresentationState a owl:Class ;
+  rdfs:subClassOf :IntellectualObject ;
+  rdfs:label "Representation State" ;
+  rdfs:comment """
+  A way of encoding or framing a problem domain.
+  Example: equation -> roots -> formula.
+  """ .
+
+:RepresentationShift a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent ;
+  skos:closeMatch bc:SBO_4 ;
+  rdfs:label "Representation Shift" ;
+  rdfs:comment """
+  A cognitive event where the same problem is re-encoded in a different
+  representational space.
+  Example: equation -> roots -> formula becomes
+  equation -> transformations -> group -> solvability.
+  """ .
+
+:ObjectificationEvent a owl:Class ;
+  rdfs:subClassOf :RepresentationShift ;
+  rdfs:label "Objectification Event" ;
+  rdfs:comment """
+  A shift where something previously treated as a relation, process,
+  operation, or tool becomes a first-class object of study.
+  Example: permutations become objects, not merely operations.
+  """ .
+
+:StructuralizationEvent a owl:Class ;
+  rdfs:subClassOf :RepresentationShift ;
+  rdfs:label "Structuralization Event" ;
+  rdfs:comment """
+  A shift from individual objects to the structure governing a family of objects.
+  Example: roots are replaced by the group structure of root transformations.
+  """ .
+
+:InversionEvent a owl:Class ;
+  rdfs:subClassOf :RepresentationShift ;
+  rdfs:label "Inversion Event" ;
+  rdfs:comment """
+  A shift where the explanatory direction is reversed.
+  Example: instead of formulas explaining roots, transformation structure
+  explains whether formulas can exist.
+  """ .
+
+:InvariantDiscoveryEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent ;
+  skos:closeMatch bc:SBO_5 ;
+  rdfs:label "Invariant Discovery Event" ;
+  rdfs:comment """
+  A cognitive event where some preserved quantity, relation, structure,
+  or constraint becomes the controlling object of explanation.
+  """ .
+
+:OntologyExpansionEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent ;
+  skos:closeMatch bc:SBO_2 ;
+  rdfs:label "Ontology Expansion Event" ;
+  rdfs:comment """
+  A cognitive event where the domain gains a new kind of object.
+  Example: group, field extension, gauge symmetry, computation, category.
+  """ .
+
+:MetaLevelEscapeEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent ;
+  skos:closeMatch bc:SBO_7 ;
+  rdfs:label "Meta-Level Escape Event" ;
+  rdfs:comment """
+  A shift from trying to solve inside a system to explaining the limits,
+  conditions, or possibility space of that system.
+  Example: instead of solving the quintic, explain when equations are solvable.
+  """ .
+
+:CompressionEvent a owl:Class ;
+  rdfs:subClassOf :CognitiveEvent ;
+  rdfs:label "Compression Event" ;
+  rdfs:comment """
+  A cognitive event where many cases are unified under a smaller generative
+  structure, law, invariant, or abstraction.
+  """ .
+
+:DualizationEvent a owl:Class ;
+  rdfs:subClassOf :RepresentationShift ;
+  rdfs:label "Dualization Event" ;
+  rdfs:comment """
+  A representational shift where a domain is understood through a dual object,
+  opposite construction, adjoint viewpoint, or reversed morphism direction.
+  """ .
+
+  #################################################################
+# 13. REPRESENTATION STATE PROPERTIES
+#################################################################
+
+:oldRepresentation a owl:ObjectProperty ;
+  rdfs:domain :RepresentationShift ;
+  rdfs:range :RepresentationState ;
+  rdfs:label "old representation" .
+
+:newRepresentation a owl:ObjectProperty ;
+  rdfs:domain :RepresentationShift ;
+  rdfs:range :RepresentationState ;
+  rdfs:label "new representation" .
+
+:representationInput a owl:ObjectProperty ;
+  rdfs:domain :RepresentationState ;
+  rdfs:range :Entity ;
+  rdfs:label "representation input" .
+
+:representationOutput a owl:ObjectProperty ;
+  rdfs:domain :RepresentationState ;
+  rdfs:range :Entity ;
+  rdfs:label "representation output" .
+
+:representationPrimitive a owl:ObjectProperty ;
+  rdfs:domain :RepresentationState ;
+  rdfs:range :Entity ;
+  rdfs:label "representation primitive" ;
+  rdfs:comment """
+  The object type considered primitive in this representation.
+  Example: root, force, geometry, symmetry, computation, morphism.
+  """ .
+
+:representationGoal a owl:ObjectProperty ;
+  rdfs:domain :RepresentationState ;
+  rdfs:range :Entity ;
+  rdfs:label "representation goal" .
+
+:replacesPrimitive a owl:ObjectProperty ;
+  rdfs:domain :RepresentationShift ;
+  rdfs:range :Entity ;
+  rdfs:label "replaces primitive" .
+
+:introducesPrimitive a owl:ObjectProperty ;
+  rdfs:domain :RepresentationShift ;
+  rdfs:range :Entity ;
+  rdfs:label "introduces primitive" .
+
+:changesExplanatoryDirectionFrom a owl:ObjectProperty ;
+  rdfs:domain :InversionEvent ;
+  rdfs:range :RepresentationState .
+
+:changesExplanatoryDirectionTo a owl:ObjectProperty ;
+  rdfs:domain :InversionEvent ;
+  rdfs:range :RepresentationState .
+
+:objectifies a owl:ObjectProperty ;
+  rdfs:domain :ObjectificationEvent ;
+  rdfs:range :Entity ;
+  rdfs:label "objectifies" ;
+  rdfs:comment "The relation, operation, process, or constraint made into an object." .
+
+:structuralizes a owl:ObjectProperty ;
+  rdfs:domain :StructuralizationEvent ;
+  rdfs:range :Entity ;
+  rdfs:label "structuralizes" .
+
+:discoversInvariant a owl:ObjectProperty ;
+  rdfs:domain :InvariantDiscoveryEvent ;
+  rdfs:range :Invariant ;
+  rdfs:label "discovers invariant" .
+
+:expandsOntologyWith a owl:ObjectProperty ;
+  rdfs:domain :OntologyExpansionEvent ;
+  rdfs:range :Entity ;
+  rdfs:label "expands ontology with" .
+
+:escapesMetaLevelOf a owl:ObjectProperty ;
+  rdfs:domain :MetaLevelEscapeEvent ;
+  rdfs:range :Problem ;
+  rdfs:label "escapes meta-level of" .
+
+:compressesFamily a owl:ObjectProperty ;
+  rdfs:domain :CompressionEvent ;
+  rdfs:range :Entity ;
+  rdfs:label "compresses family" .
+
+:compressedBy a owl:ObjectProperty ;
+  rdfs:domain :CompressionEvent ;
+  rdfs:range :Entity ;
+  rdfs:label "compressed by" .
+
+#################################################################
+# 14. BREAKTHROUGH ROLE MODEL
+#################################################################
+
+:BreakthroughRole a owl:Class ;
+  rdfs:subClassOf :Entity ;
+  rdfs:label "Breakthrough Role" .
+
+:Trigger a owl:Class ;
+  rdfs:subClassOf :BreakthroughRole .
+
+:ObstacleRole a owl:Class ;
+  rdfs:subClassOf :BreakthroughRole .
+
+:PriorToolRole a owl:Class ;
+  rdfs:subClassOf :BreakthroughRole .
+
+:MissingConceptRole a owl:Class ;
+  rdfs:subClassOf :BreakthroughRole .
+
+:NewPrimitiveRole a owl:Class ;
+  rdfs:subClassOf :BreakthroughRole .
+
+:InvariantRole a owl:Class ;
+  rdfs:subClassOf :BreakthroughRole .
+
+:ResultingTheoryRole a owl:Class ;
+  rdfs:subClassOf :BreakthroughRole .
+
+:hasBreakthroughRole a owl:ObjectProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range :BreakthroughRole .
+
+:playsRoleInBreakthrough a owl:ObjectProperty ;
+  rdfs:domain :Entity ;
+  rdfs:range bc:BreakthroughEvent .
+
+:roleEntity a owl:ObjectProperty ;
+  rdfs:domain :BreakthroughRole ;
+  rdfs:range :Entity .
+
+:roleInBreakthrough a owl:ObjectProperty ;
+  rdfs:domain :BreakthroughRole ;
+  rdfs:range bc:BreakthroughEvent .
+
+:roleDescription a owl:DatatypeProperty ;
+  rdfs:domain :BreakthroughRole ;
+  rdfs:range xsd:string .
+
+#################################################################
+# 15. COGNITIVE PATTERN TAXONOMY
+#################################################################
+
+:CognitivePattern a owl:Class ;
+  rdfs:subClassOf :IntellectualObject ;
+  rdfs:label "Cognitive Pattern" .
+
+:RelationToObjectPattern a owl:Class ;
+  rdfs:subClassOf :CognitivePattern ;
+  rdfs:label "Relation-to-object pattern" .
+
+:ProcessToStructurePattern a owl:Class ;
+  rdfs:subClassOf :CognitivePattern ;
+  rdfs:label "Process-to-structure pattern" .
+
+:LocalToGlobalPattern a owl:Class ;
+  rdfs:subClassOf :CognitivePattern ;
+  rdfs:label "Local-to-global pattern" .
+
+:InstanceToInvariantPattern a owl:Class ;
+  rdfs:subClassOf :CognitivePattern ;
+  rdfs:label "Instance-to-invariant pattern" .
+
+:ObjectToTransformationPattern a owl:Class ;
+  rdfs:subClassOf :CognitivePattern ;
+  rdfs:label "Object-to-transformation pattern" .
+
+:SolutionToSolvabilityPattern a owl:Class ;
+  rdfs:subClassOf :CognitivePattern ;
+  rdfs:label "Solution-to-solvability pattern" .
+
+:ProblemToMetaProblemPattern a owl:Class ;
+  rdfs:subClassOf :CognitivePattern ;
+  rdfs:label "Problem-to-meta-problem pattern" .
+
+:hasCognitivePattern a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :CognitivePattern .
+
+:patternInputKind a owl:ObjectProperty ;
+  rdfs:domain :CognitivePattern ;
+  rdfs:range :Entity .
+
+:patternOutputKind a owl:ObjectProperty ;
+  rdfs:domain :CognitivePattern ;
+  rdfs:range :Entity .
+
+#################################################################
+# 16. EXPLANATORY STATUS
+#################################################################
+
+:ExplanatoryStatus a owl:Class ;
+  rdfs:subClassOf :Entity .
+
+:HistoricallyAttested a :ExplanatoryStatus ;
+  rdfs:label "Historically attested" .
+
+:MathematicallyReconstructed a :ExplanatoryStatus ;
+  rdfs:label "Mathematically reconstructed" .
+
+:InterpretiveReconstruction a :ExplanatoryStatus ;
+  rdfs:label "Interpretive reconstruction" .
+
+:SpeculativeReconstruction a :ExplanatoryStatus ;
+  rdfs:label "Speculative reconstruction" .
+
+:UnknownExplanation a :ExplanatoryStatus ;
+  rdfs:label "Unknown explanation" .
+
+:hasExplanatoryStatus a owl:ObjectProperty ;
+  rdfs:domain :CognitiveEvent ;
+  rdfs:range :ExplanatoryStatus ;
+  rdfs:comment """
+  Indicates whether the cognitive event is historically attested,
+  mathematically reconstructed, interpretive, speculative, or unknown.
+  This complements kt:Quality, which evaluates claim strength.
+  """ .
+
+#################################################################
+# 17. RESTRICTIONS FOR REPRESENTATIONAL EVENTS
+#################################################################
+
+:RepresentationShift
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :oldRepresentation ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :RepresentationState
+  ] ;
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :newRepresentation ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :RepresentationState
+  ] .
+
+:ObjectificationEvent
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :objectifies ;
+    owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :Entity
+  ] .
+
+:InvariantDiscoveryEvent
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :discoversInvariant ;
+    owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :Invariant
+  ] .
+
+:OntologyExpansionEvent
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :expandsOntologyWith ;
+    owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :Entity
+  ] .
+
+:MetaLevelEscapeEvent
+  rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :escapesMetaLevelOf ;
+    owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :Problem
+  ] .
+
+#################################################################
+# 18. ADDITIONAL BCP ALIGNMENT
+#################################################################
+
+:RepresentationShift skos:closeMatch bc:SBO_4 .
+:ObjectificationEvent skos:closeMatch bc:SBO_2 .
+:StructuralizationEvent skos:closeMatch bc:SBO_2 .
+:InvariantDiscoveryEvent skos:closeMatch bc:SBO_5 .
+:OntologyExpansionEvent skos:closeMatch bc:SBO_2 .
+:MetaLevelEscapeEvent skos:closeMatch bc:SBO_7 .
+
+:RelationToObjectPattern skos:closeMatch bc:SBO_2 .
+:ObjectToTransformationPattern skos:closeMatch bc:SBO_4 .
+:SolutionToSolvabilityPattern skos:closeMatch bc:SBO_7 .
+:InstanceToInvariantPattern skos:closeMatch bc:SBO_5 .
