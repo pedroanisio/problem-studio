@@ -20,7 +20,11 @@
     "gen:frame-owl": "tsx scripts/generate-frame-owl.ts",
     "check:frame-owl": "tsx scripts/generate-frame-owl.ts --check",
     "gen:frame-instances": "tsx scripts/generate-frame-instances.ts",
-    "check:frame-instances": "tsx scripts/generate-frame-instances.ts --check"
+    "check:frame-instances": "tsx scripts/generate-frame-instances.ts --check",
+    "gen:frame-epcl-align": "tsx scripts/generate-frame-epcl-align.ts",
+    "check:frame-epcl-align": "tsx scripts/generate-frame-epcl-align.ts --check",
+    "gen:frame-trail-align": "tsx scripts/generate-frame-trail-align.ts",
+    "check:frame-trail-align": "tsx scripts/generate-frame-trail-align.ts --check"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",
