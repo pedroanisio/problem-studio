@@ -11,6 +11,10 @@ disclaimer: >
   established theory. Classifications of historical breakthroughs
   reflect the author's interpretive judgment and are open to dispute.
 changelog:
+  - "1.2 (additive): added §6A 'Related Work — Situating the Taxonomy' (each
+    operator vs. its closest prior construct, with a duplicates/refines/contradicts
+    verdict), grounded in the BCP reference & concept-expansion report
+    (static/refs/BCP-Research Report.pdf). No operator definitions changed."
   - "1.1 → 1.2: SBO-3/SBO-2 boundary sharpened with explicit discriminating
     criterion (same objects embedded vs. object class generalized); Wiles
     reclassified to SBO-4 primary / SBO-2 secondary / GBO-1 generative;
@@ -633,6 +637,56 @@ primary layer, but real breakthroughs often compose multiple operators
 any operator can be shown to be a systematic composition of others —
 is an open question that would require empirical validation (e.g.,
 inter-rater agreement on a benchmark corpus of historical cases).
+
+---
+
+# 6A. Related Work — Situating the Taxonomy
+
+This taxonomy operationalizes constructs the philosophy of science and the
+cognitive science of creativity have developed over ~60 years; it should be
+read as *situating* itself among them, not as a set of novel primitives. Per
+AX-B3 (TAXONOMY ≠ ONTOLOGY) the mappings below are interpretive, not proven
+identities. The dominant relationship is **refines**: the S = (O, A, R, C, I, M)
+decomposition is a finer-grained, layer-addressable restatement of vaguer prior
+constructs — it lets one say *which component* of a paradigm changed.
+
+Source: the BCP reference & concept-expansion report
+(`static/refs/BCP-Research Report.pdf`). The Source column lists the canonical
+works; verify page-level details against the originals.
+
+| Operator / feature | Closest prior construct | Source | Relationship |
+|--------------------|-------------------------|--------|--------------|
+| **SBO-1** Frame Inversion | Kuhn paradigm shift; Lakatos "attack on the hard core" | Kuhn 1962; Lakatos 1970 | refines (strong overlap with Kuhn; decomposes *which* layer changed) |
+| **SBO-2** Ontology Expansion | Thagard "adding a new kind" / "branch jumping" | Thagard 1992 | refines (Thagard is finer on kind-change; spec adds the R/I/C/M axes) |
+| **SBO-3** Dimensional Lift | Boden *exploratory* creativity (new points in a space) | Boden 1990/2004 | refines |
+| **SBO-4** Representation Shift | Nersessian model-based reasoning; abstraction/idealization | Nersessian 2008; Cartwright 1983 | refines (abstraction may be a distinct sibling — see §9) |
+| **SBO-5** Invariant Discovery | Boden *exploratory* creativity | Boden 1990/2004 | refines |
+| **SBO-6** Constraint Relaxation | Boden *transformational* creativity (drop a defining dimension) | Boden 1990/2004 | refines |
+| **SBO-7** Meta-Level Escape | Boden *transformational* at the meta-level; Thagard "tree switching" | Boden 2004; Thagard 1992 | refines |
+| **GBO-1** Structural Analogy Transfer | Gentner structure-mapping **vs.** Koestler bisociation (rival accounts) | Gentner 1983; Koestler 1964; Holyoak & Thagard 1995 | refines / **contested** (see note) |
+| **GBO-2** Aesthetic Compression Detection | MDL / compression-progress; explanatory unification; mathematical-beauty introspection | Solomonoff 1964; Kolmogorov 1965; Rissanen 1978; Schmidhuber 2009; Friedman 1974; Kitcher 1981; Poincaré 1908; Hadamard 1945; Hardy 1940; Zeki et al. 2014 | refines (analogous, **not** proven identical) |
+| Structural vs. generative split | Context of *justification* vs. context of *discovery* | Reichenbach 1938 | refines (operationalizes Reichenbach's distinction as concrete operators) |
+| Breakthrough event model (§5) | Kuhn crisis → gestalt switch; Boden's three creativity types | Kuhn 1962; Boden 1990/2004 | refines |
+| Discrete-operator "event" model (overall) | Toulmin/Hull: gradual, *populational* conceptual change | Toulmin 1972; Hull 1988 | **contradicts** (operators coarse-grain continuous selection) |
+| "S + operators" formalism | Discovery as heuristic search (BACON) | Simon, Langley, Bradshaw & Żytkow 1987 | refines (the direct ancestor of discovery-as-operator-application-on-a-state) |
+
+Two relationships are **not** "refines":
+
+- **Gentner vs. Koestler (GBO-1)** is a genuine fork — structure-*mapping*
+  (systematic relational alignment) and *bisociation* (collision of incompatible
+  frames) predict different things. The spec currently commits only to Gentner
+  (§3, GBO-1); a future version should make that commitment explicit.
+- **Toulmin/Hull** directly challenge the discrete-event framing: conceptual
+  change may be continuous populational selection, of which the operator model is
+  a coarse-graining. Acknowledged here, not resolved.
+
+**Open gap (deferred).** The minimal breakthrough condition (§7) lacks a
+*selection criterion* — an account of *why* a post-breakthrough state wins.
+Lakatos's progressive/degenerating distinction and Thagard's explanatory
+coherence (ECHO) are the candidate imports. Candidate *missing operators* —
+Mechanism Discovery (Machamer, Darden & Craver 2000) and Tool/Instrument-Driven
+Discovery (Galison 1997) — are likewise left to a future version; the former may
+require extending S with a process/dynamics layer.
 
 ---
 

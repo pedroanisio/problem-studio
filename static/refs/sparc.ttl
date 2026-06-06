@@ -1,0 +1,331 @@
+@prefix sparc: <https://w3id.org/sparc#> .
+@prefix epcl:  <https://w3id.org/epcl#> .
+@prefix trail: <https://w3id.org/trail#> .
+@prefix bc:    <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+
+#################################################################
+# Ontology header
+# Placeholder IRIs. SPARC IMPORTS the three prior ontologies and reuses
+# their terms: epcl evidence types/verdicts/clauses, trail trial/frontier,
+# bc operators. It is the most PROCEDURAL of the four specs: its static
+# tables (tool->evidence, gate->tool, level->ceiling, composition->operators)
+# map directly to RDF relations, but its execution loops, runtime gate
+# sequencing, and downgrade dynamics are procedural and need code/SHACL.
+#################################################################
+
+<https://w3id.org/sparc> a owl:Ontology ;
+    owl:versionInfo "0.1.0-owl-draft" ;
+    owl:imports <https://w3id.org/epcl> , <https://w3id.org/trail> , <https://w3id.org/breakthrough-cognition> ;
+    dct:title "OWL 2 DL mapping of SPARC (Structured Problem Attack with Recursive Cognition)" ;
+    dct:source "SPARC v0.1.0 (supplied document); orchestrates EPCL v1.1.0, TRAIL v0.1.0, BCP v1.2" ;
+    rdfs:comment """OWL 2 DL captures: the tool/gate/level/composition/termination/anti-pattern
+vocabularies; the declarative relation tables (§3.1, §3.3, §4.1, §6.1, §8.1);
+the evidence<->tool and level<->ceiling relationships; and the
+contradiction case that FL-0/FL-1 cannot yield V:SOL (FLR-4). It does NOT
+capture: the execution loop and gate SEQUENCING ('call the tool BEFORE
+proceeding', §5); the downgrade DYNAMICS (§4.3 rewrites E:CMP->E:HEU etc.);
+evidence-ceiling enforcement by rank comparison (needs SHACL over epcl:strengthRank);
+the RL-1 'declare a resource limit' completeness check (SHACL); and resource
+monitoring (code). See the companion documentation.""" .
+
+#################################################################
+# 1. TOOL CLASSES (§3.1) and what evidence each produces
+#################################################################
+
+sparc:ToolClass a owl:Class ; rdfs:label "A class of external tool (§3.1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( sparc:TL_CAS sparc:TL_FV sparc:TL_LIT sparc:TL_SAT sparc:TL_STO ) ] .
+
+sparc:TL_CAS a owl:NamedIndividual, sparc:ToolClass ; rdfs:label "Symbolic Computation" ; skos:notation "TL:CAS" ;
+    sparc:producesEvidence epcl:E_CMP, epcl:E_ENM ;
+    sparc:toolExample "SageMath, Mathematica, SymPy, GAP" .
+sparc:TL_FV a owl:NamedIndividual, sparc:ToolClass ; rdfs:label "Formal Verification" ; skos:notation "TL:FV" ;
+    sparc:producesEvidence epcl:E_PRF ;
+    sparc:toolExample "Lean, Coq, Isabelle, Agda" .
+sparc:TL_LIT a owl:NamedIndividual, sparc:ToolClass ; rdfs:label "Literature Search" ; skos:notation "TL:LIT" ;
+    sparc:producesEvidence epcl:E_REF ;
+    sparc:toolExample "arXiv, MathSciNet, Semantic Scholar, OEIS, zbMATH, web search" .
+sparc:TL_SAT a owl:NamedIndividual, sparc:ToolClass ; rdfs:label "Constraint Solving" ; skos:notation "TL:SAT" ;
+    sparc:producesEvidence epcl:E_CMP, epcl:E_ENM ;
+    sparc:toolExample "Z3, CaDiCaL, Gurobi, CPLEX, DRAT checkers" .
+sparc:TL_STO a owl:NamedIndividual, sparc:ToolClass ; rdfs:label "State Persistence" ; skos:notation "TL:STO" ;
+    sparc:toolExample "File system, database, structured storage" ;
+    rdfs:comment "Infrastructure: produces no EPCL evidence type." .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( sparc:TL_CAS sparc:TL_FV sparc:TL_LIT sparc:TL_SAT sparc:TL_STO ) .
+
+#################################################################
+# 2. EVIDENCE-TO-TOOL MAPPING (§3.3) -- enforcement substrate for AX-S2
+#    Reuses epcl evidence types; adds the required-tool and downgrade graph.
+#################################################################
+
+sparc:requiresAnyToolClass a owl:ObjectProperty ;
+    rdfs:domain epcl:EvidenceType ; rdfs:range sparc:ToolClass ;
+    rdfs:comment "Evidence of this type is only valid if backed by a tool call of one of these classes (AX-S2)." .
+sparc:downgradesToWithoutTool a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain epcl:EvidenceType ; rdfs:range epcl:EvidenceType ;
+    rdfs:comment "If the required tool is absent, the evidence type is replaced by this weaker type (§3.3)." .
+
+epcl:E_PRF sparc:requiresAnyToolClass sparc:TL_FV, sparc:TL_CAS ; sparc:downgradesToWithoutTool epcl:E_DRV .
+epcl:E_CMP sparc:requiresAnyToolClass sparc:TL_CAS, sparc:TL_SAT ; sparc:downgradesToWithoutTool epcl:E_HEU .
+epcl:E_ENM sparc:requiresAnyToolClass sparc:TL_CAS, sparc:TL_SAT ; sparc:downgradesToWithoutTool epcl:E_HEU .
+epcl:E_REF sparc:requiresAnyToolClass sparc:TL_LIT ; sparc:downgradesToWithoutTool epcl:E_RCL .
+# E:DRV, E:RCL, E:HEU, E:AUT, E:NIL require no tool and do not downgrade.
+
+#################################################################
+# 3. GATES (§4) -- GT-1..GT-5 are gates; GT-6 is a failure-handling RULE.
+#################################################################
+
+sparc:Gate a owl:Class ; rdfs:label "A mandatory tool-call checkpoint (§4)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( sparc:GT_1 sparc:GT_2 sparc:GT_3 sparc:GT_4 sparc:GT_5 ) ] .
+
+sparc:GT_1 a owl:NamedIndividual, sparc:Gate ; rdfs:label "Literature Gate" ; skos:notation "GT-1" ;
+    sparc:satisfiableByToolClass sparc:TL_LIT ; sparc:firesInLoop sparc:Loop1 ;
+    sparc:gatePrevents sparc:AP_S1 ;
+    sparc:note "Before filing the EPCL assertion; populates EPCL Phase 1 BOUNDARY." .
+sparc:GT_2 a owl:NamedIndividual, sparc:Gate ; rdfs:label "Computation Gate" ; skos:notation "GT-2" ;
+    sparc:satisfiableByToolClass sparc:TL_CAS, sparc:TL_SAT ;
+    sparc:gateGuardsEvidence epcl:E_CMP ; sparc:gatePrevents sparc:AP_S2 .
+sparc:GT_3 a owl:NamedIndividual, sparc:Gate ; rdfs:label "Verification Gate" ; skos:notation "GT-3" ;
+    sparc:satisfiableByToolClass sparc:TL_CAS, sparc:TL_SAT, sparc:TL_FV ;
+    sparc:gateGuardsVerdict epcl:V_SOL ; sparc:gatePrevents sparc:AP_S3 .
+sparc:GT_4 a owl:NamedIndividual, sparc:Gate ; rdfs:label "Reference Gate" ; skos:notation "GT-4" ;
+    sparc:satisfiableByToolClass sparc:TL_LIT ;
+    sparc:gateGuardsEvidence epcl:E_REF ; sparc:gatePrevents sparc:AP_S4 .
+sparc:GT_5 a owl:NamedIndividual, sparc:Gate ; rdfs:label "Persistence Gate" ; skos:notation "GT-5" ;
+    sparc:satisfiableByToolClass sparc:TL_STO ;
+    sparc:note "After every completed TRAIL trial." .
+[] a owl:AllDifferent ; owl:distinctMembers ( sparc:GT_1 sparc:GT_2 sparc:GT_3 sparc:GT_4 sparc:GT_5 ) .
+
+sparc:GT_6 a owl:NamedIndividual, sparc:ProtocolRule ; rdfs:label "Gate-failure handling rule" ; skos:notation "GT-6" ;
+    sparc:ruleStatement "On gate failure (tool unavailable/errors/unexpected), record a TRAIL execution step with halt reason (HR:ERR/HR:CPX/HR:DEP); never bypass. Retry with different parameters or downgrade the evidence and proceed with reduced verdict ceiling." .
+
+sparc:satisfiableByToolClass a owl:ObjectProperty ; rdfs:domain sparc:Gate ; rdfs:range sparc:ToolClass ;
+    rdfs:comment "The gate is passed by a tool call of at least one of these classes." .
+sparc:firesInLoop a owl:ObjectProperty ; rdfs:domain sparc:Gate ; rdfs:range sparc:ProtocolLoop .
+sparc:gateGuardsEvidence a owl:ObjectProperty ; rdfs:domain sparc:Gate ; rdfs:range epcl:EvidenceType .
+sparc:gateGuardsVerdict a owl:ObjectProperty ; rdfs:domain sparc:Gate ; rdfs:range epcl:VerdictType .
+sparc:gatePrevents a owl:ObjectProperty ; rdfs:domain sparc:Gate ; rdfs:range sparc:AntiPattern .
+
+#################################################################
+# 4. PROTOCOL LOOPS (§5)
+#################################################################
+
+sparc:ProtocolLoop a owl:Class ; rdfs:label "A SPARC execution loop (§5)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf ( sparc:Loop1 sparc:Loop2 sparc:Loop3 sparc:Loop4 ) ] .
+sparc:Loop1 a owl:NamedIndividual, sparc:ProtocolLoop ; rdfs:label "Problem Formalization" ; sparc:loopOrder 1 ;
+    sparc:loopMandatoryGate sparc:GT_1, sparc:GT_4 ; sparc:realizes "EPCL Phase 0-1" .
+sparc:Loop2 a owl:NamedIndividual, sparc:ProtocolLoop ; rdfs:label "Structural Scan" ; sparc:loopOrder 2 ;
+    sparc:realizes "BCP structural scan" ;
+    rdfs:comment "Reasoning phase: NO mandatory gate (tool calls optional)." .
+sparc:Loop3 a owl:NamedIndividual, sparc:ProtocolLoop ; rdfs:label "Attempt Execution" ; sparc:loopOrder 3 ;
+    sparc:loopMandatoryGate sparc:GT_2, sparc:GT_4, sparc:GT_5 ; sparc:realizes "TRAIL trial" .
+sparc:Loop4 a owl:NamedIndividual, sparc:ProtocolLoop ; rdfs:label "Verdict Check" ; sparc:loopOrder 4 ;
+    sparc:loopMandatoryGate sparc:GT_2, sparc:GT_3, sparc:GT_4 ; sparc:realizes "EPCL Phase 3-4" .
+[] a owl:AllDifferent ; owl:distinctMembers ( sparc:Loop1 sparc:Loop2 sparc:Loop3 sparc:Loop4 ) .
+
+sparc:loopOrder a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain sparc:ProtocolLoop ; rdfs:range xsd:integer .
+sparc:loopMandatoryGate a owl:ObjectProperty ; rdfs:domain sparc:ProtocolLoop ; rdfs:range sparc:Gate .
+sparc:realizes a owl:DatatypeProperty ; rdfs:domain sparc:ProtocolLoop ; rdfs:range xsd:string .
+
+#################################################################
+# 5. FORMALIZATION LEVELS (§8) -- tools required, ceilings
+#################################################################
+
+sparc:FormalizationLevel a owl:Class ; rdfs:label "A level of rigor (§8.1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( sparc:FL_0 sparc:FL_1 sparc:FL_2 sparc:FL_3 sparc:FL_4 ) ] .
+
+sparc:FL_0 a owl:NamedIndividual, sparc:FormalizationLevel ; rdfs:label "Reasoning Only" ; skos:notation "FL-0" ;
+    sparc:requiresTools sparc:TL_STO ;
+    sparc:evidenceCeiling epcl:E_DRV ; sparc:evidenceCeilingRank 2 ; sparc:permitsSolvedVerdict false .
+sparc:FL_1 a owl:NamedIndividual, sparc:FormalizationLevel ; rdfs:label "Literature-Verified" ; skos:notation "FL-1" ;
+    sparc:requiresTools sparc:TL_LIT, sparc:TL_STO ;
+    sparc:evidenceCeiling epcl:E_REF ; sparc:evidenceCeilingRank 3 ; sparc:permitsSolvedVerdict false .
+sparc:FL_2 a owl:NamedIndividual, sparc:FormalizationLevel ; rdfs:label "Computation-Verified" ; skos:notation "FL-2" ;
+    sparc:requiresTools sparc:TL_LIT, sparc:TL_CAS, sparc:TL_STO ;
+    sparc:evidenceCeiling epcl:E_CMP ; sparc:evidenceCeilingRank 4 ; sparc:permitsSolvedVerdict true .
+sparc:FL_3 a owl:NamedIndividual, sparc:FormalizationLevel ; rdfs:label "Solver-Augmented" ; skos:notation "FL-3" ;
+    sparc:requiresTools sparc:TL_LIT, sparc:TL_CAS, sparc:TL_SAT, sparc:TL_STO ;
+    sparc:evidenceCeiling epcl:E_ENM ; sparc:evidenceCeilingRank 4 ; sparc:permitsSolvedVerdict true .
+sparc:FL_4 a owl:NamedIndividual, sparc:FormalizationLevel ; rdfs:label "Formally Verified" ; skos:notation "FL-4" ;
+    sparc:requiresTools sparc:TL_LIT, sparc:TL_CAS, sparc:TL_SAT, sparc:TL_FV, sparc:TL_STO ;
+    sparc:evidenceCeiling epcl:E_PRF ; sparc:evidenceCeilingRank 5 ; sparc:permitsSolvedVerdict true .
+[] a owl:AllDifferent ; owl:distinctMembers ( sparc:FL_0 sparc:FL_1 sparc:FL_2 sparc:FL_3 sparc:FL_4 ) .
+
+sparc:requiresTools a owl:ObjectProperty ; rdfs:domain sparc:FormalizationLevel ; rdfs:range sparc:ToolClass .
+sparc:evidenceCeiling a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:FormalizationLevel ; rdfs:range epcl:EvidenceType .
+sparc:evidenceCeilingRank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain sparc:FormalizationLevel ; rdfs:range xsd:integer .
+sparc:permitsSolvedVerdict a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain sparc:FormalizationLevel ; rdfs:range xsd:boolean .
+
+# Reasoner-derivable: which levels can reach V:SOL (FLR-4).
+sparc:SolvedCapableLevel a owl:Class ; rdfs:label "A level that permits V:SOL" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( sparc:FormalizationLevel
+        [ a owl:Restriction ; owl:onProperty sparc:permitsSolvedVerdict ; owl:hasValue "true"^^xsd:boolean ] ) ] .
+sparc:NonSolvedLevel a owl:Class ; rdfs:label "A level that cannot reach V:SOL (FL-0, FL-1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( sparc:FormalizationLevel
+        [ a owl:Restriction ; owl:onProperty sparc:permitsSolvedVerdict ; owl:hasValue "false"^^xsd:boolean ] ) ] .
+
+#################################################################
+# 6. COMPOSITION PATTERNS (§6.1) -- reuse bc operators
+#################################################################
+
+sparc:CompositionPattern a owl:Class ; rdfs:label "A named operator-composition pattern (§6.1)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( sparc:CP_1 sparc:CP_2 sparc:CP_3 sparc:CP_4 sparc:CP_5 sparc:CP_6 ) ] .
+sparc:firstOperator a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:CompositionPattern ; rdfs:range bc:Operator .
+sparc:secondOperator a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:CompositionPattern ; rdfs:range bc:Operator .
+sparc:patternPrecedent a owl:DatatypeProperty ; rdfs:domain sparc:CompositionPattern ; rdfs:range xsd:string .
+
+sparc:CP_1 a owl:NamedIndividual, sparc:CompositionPattern ; rdfs:label "Relax-then-recover" ; skos:notation "CP-1" ;
+    sparc:firstOperator bc:SBO_6 ; sparc:secondOperator bc:SBO_5 ;
+    sparc:patternPrecedent "Relax constraints, find invariant in relaxed space, recover original solution." .
+sparc:CP_2 a owl:NamedIndividual, sparc:CompositionPattern ; rdfs:label "Lift-then-relax" ; skos:notation "CP-2" ;
+    sparc:firstOperator bc:SBO_3 ; sparc:secondOperator bc:SBO_6 ;
+    sparc:patternPrecedent "Embed into higher space, relax integrality, round back (Goemans-Williamson)." .
+sparc:CP_3 a owl:NamedIndividual, sparc:CompositionPattern ; rdfs:label "Re-encode-then-escape" ; skos:notation "CP-3" ;
+    sparc:firstOperator bc:SBO_4 ; sparc:secondOperator bc:SBO_7 ;
+    sparc:patternPrecedent "Change representation to enable a meta-level argument (Goedel arithmetization)." .
+sparc:CP_4 a owl:NamedIndividual, sparc:CompositionPattern ; rdfs:label "Expand-then-specialize" ; skos:notation "CP-4" ;
+    sparc:firstOperator bc:SBO_2 ; sparc:secondOperator bc:SBO_6 ;
+    sparc:patternPrecedent "Introduce richer objects, solve in enriched ontology, restrict to original (Schwartz)." .
+sparc:CP_5 a owl:NamedIndividual, sparc:CompositionPattern ; rdfs:label "Invert-then-re-encode" ; skos:notation "CP-5" ;
+    sparc:firstOperator bc:SBO_1 ; sparc:secondOperator bc:SBO_4 ;
+    sparc:patternPrecedent "Replace a foundational assumption, then find the natural representation (relativity -> Minkowski)." .
+sparc:CP_6 a owl:NamedIndividual, sparc:CompositionPattern ; rdfs:label "Analogy-guided shift" ; skos:notation "CP-6" ;
+    sparc:firstOperator bc:GBO_1 ; sparc:secondOperator bc:SBO_4 ;
+    sparc:patternPrecedent "Use cross-domain analogy to identify which representation to shift to (category theory -> programming)." .
+[] a owl:AllDifferent ; owl:distinctMembers ( sparc:CP_1 sparc:CP_2 sparc:CP_3 sparc:CP_4 sparc:CP_5 sparc:CP_6 ) .
+
+#################################################################
+# 7. TERMINATION CONDITIONS (§11)
+#################################################################
+
+sparc:TerminationCondition a owl:Class ; rdfs:label "A session termination condition (§11)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( sparc:TM_1 sparc:TM_2 sparc:TM_3 sparc:TM_4 sparc:TM_5 sparc:TM_6 ) ] .
+sparc:terminationVerdict a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:TerminationCondition ; rdfs:range epcl:VerdictType .
+sparc:terminationRequiresGate a owl:ObjectProperty ; rdfs:domain sparc:TerminationCondition ; rdfs:range sparc:Gate .
+
+sparc:TM_1 a owl:NamedIndividual, sparc:TerminationCondition ; rdfs:label "Solution found and verified" ; skos:notation "TM-1" ;
+    sparc:terminationVerdict epcl:V_SOL ; sparc:terminationRequiresGate sparc:GT_3 .
+sparc:TM_2 a owl:NamedIndividual, sparc:TerminationCondition ; rdfs:label "Impossibility proved" ; skos:notation "TM-2" ;
+    sparc:terminationVerdict epcl:V_IMP ; sparc:note "Requires full PROVENANCE (EPCL RULE V-3)." .
+sparc:TM_3 a owl:NamedIndividual, sparc:TerminationCondition ; rdfs:label "Frontier exhausted (agent out of ideas)" ; skos:notation "TM-3" ;
+    sparc:terminationVerdict epcl:V_UNA ; sparc:note "All strategies FR:DED. NOT the same as TM-6." .
+sparc:TM_4 a owl:NamedIndividual, sparc:TerminationCondition ; rdfs:label "Resource limit reached" ; skos:notation "TM-4" ;
+    sparc:note "Verdict is the best current one (no fixed verdict). Preserve frontier for handoff." .
+sparc:TM_5 a owl:NamedIndividual, sparc:TerminationCondition ; rdfs:label "User interrupt" ; skos:notation "TM-5" ;
+    sparc:note "Verdict is the best current one (no fixed verdict). Preserve frontier for handoff." .
+sparc:TM_6 a owl:NamedIndividual, sparc:TerminationCondition ; rdfs:label "Recognized open problem (field has not solved it)" ; skos:notation "TM-6" ;
+    sparc:terminationVerdict epcl:V_OPN ; sparc:note "Agent lacked the capability, not the strategy. NOT the same as TM-3." .
+[] a owl:AllDifferent ; owl:distinctMembers ( sparc:TM_1 sparc:TM_2 sparc:TM_3 sparc:TM_4 sparc:TM_5 sparc:TM_6 ) .
+
+#################################################################
+# 8. RESOURCE DIMENSIONS (§11.2) and ANTI-PATTERNS (§10), AXIOMS (§2)
+#################################################################
+
+sparc:ResourceDimension a owl:Class ; rdfs:label "A declarable resource-limit dimension (§11.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( sparc:RD_Token sparc:RD_WallClock sparc:RD_TrialCount sparc:RD_ToolCallCount sparc:RD_ToolClassBudget ) ] .
+sparc:RD_Token a owl:NamedIndividual, sparc:ResourceDimension ; rdfs:label "Token budget" ; sparc:exampleThreshold "100k output tokens" .
+sparc:RD_WallClock a owl:NamedIndividual, sparc:ResourceDimension ; rdfs:label "Wall-clock time" ; sparc:exampleThreshold "30 minutes" .
+sparc:RD_TrialCount a owl:NamedIndividual, sparc:ResourceDimension ; rdfs:label "Trial count" ; sparc:exampleThreshold "5 trials" .
+sparc:RD_ToolCallCount a owl:NamedIndividual, sparc:ResourceDimension ; rdfs:label "Tool-call count" ; sparc:exampleThreshold "50 calls" .
+sparc:RD_ToolClassBudget a owl:NamedIndividual, sparc:ResourceDimension ; rdfs:label "Tool-class budget" ; sparc:exampleThreshold "10 TL:CAS calls" .
+sparc:exampleThreshold a owl:DatatypeProperty ; rdfs:domain sparc:ResourceDimension ; rdfs:range xsd:string .
+
+sparc:Axiom a owl:Class ; rdfs:label "A SPARC core axiom (§2)" .
+sparc:axiomStatement a owl:DatatypeProperty ; rdfs:domain sparc:Axiom ; rdfs:range xsd:string .
+sparc:AX_S1 a owl:NamedIndividual, sparc:Axiom ; skos:notation "AX-S1" ; sparc:axiomStatement "REASONING != VERIFICATION: LLM text is reasoning, not verification; verification requires an external tool producing an independently checkable result." .
+sparc:AX_S2 a owl:NamedIndividual, sparc:Axiom ; skos:notation "AX-S2" ; sparc:axiomStatement "TOOLS ARE EVIDENCE SOURCES: every evidence type above E:HEU implies a tool call; without it the evidence is E:HEU." .
+sparc:AX_S3 a owl:NamedIndividual, sparc:Axiom ; skos:notation "AX-S3" ; sparc:axiomStatement "GATES ARE MANDATORY: skipping a gate makes the output INVALID under SPARC even if correct." .
+sparc:AX_S4 a owl:NamedIndividual, sparc:Axiom ; skos:notation "AX-S4" ; sparc:axiomStatement "CHEAP REASONING, EXPENSIVE VERIFICATION: reason freely while searching; when a claim becomes asserted, a tool must validate it." .
+sparc:AX_S5 a owl:NamedIndividual, sparc:Axiom ; skos:notation "AX-S5" ; sparc:axiomStatement "STRUCTURED FAILURE > UNSTRUCTURED SUCCESS: a clean TRAIL record with verified insights beats a claimed solution with unverified clauses." .
+sparc:AX_S6 a owl:NamedIndividual, sparc:Axiom ; skos:notation "AX-S6" ; sparc:axiomStatement "STATE MUST PERSIST: EPCL assertion, S-tuple, BCP scan, and TRAIL record persist across turns/agents; else AX-T5 cannot be enforced." .
+sparc:AX_S7 a owl:NamedIndividual, sparc:Axiom ; skos:notation "AX-S7" ; sparc:axiomStatement "TOOL FAILURE IS INFORMATION: errors/timeouts/empty searches are recorded as TRAIL steps; never silently dropped (mirrors TRAIL AX-T1)." .
+
+sparc:ProtocolRule a owl:Class ; rdfs:label "A SPARC rule (gate-failure, composition, FL, resource)" .
+sparc:ruleStatement a owl:DatatypeProperty ; rdfs:domain sparc:ProtocolRule ; rdfs:range xsd:string .
+
+# Generic SPARC note. Intentionally has NO rdfs:domain so it can annotate any
+# SPARC term (gates, termination conditions, ...) without inferring a spurious
+# type on its subject. (Replaces an earlier misuse of bc:classificationNote,
+# whose rdfs:domain bc:BreakthroughEvent would have typed SPARC gates and
+# termination conditions as breakthrough events.)
+sparc:note a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "SPARC annotation note" .
+
+sparc:AntiPattern a owl:Class ; rdfs:label "A SPARC anti-pattern (§10)" ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf
+        ( sparc:AP_S1 sparc:AP_S2 sparc:AP_S3 sparc:AP_S4 sparc:AP_S5 sparc:AP_S6
+          sparc:AP_S7 sparc:AP_S8 sparc:AP_S9 sparc:AP_S10 sparc:AP_S11 sparc:AP_S12 ) ] .
+sparc:apEffect a owl:DatatypeProperty ; rdfs:domain sparc:AntiPattern ; rdfs:range xsd:string .
+sparc:apAlternative a owl:DatatypeProperty ; rdfs:domain sparc:AntiPattern ; rdfs:range xsd:string .
+sparc:apViolatesAxiom a owl:ObjectProperty ; rdfs:domain sparc:AntiPattern ; rdfs:range sparc:Axiom .
+
+sparc:AP_S1 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S1" ; sparc:apEffect "Skipping GT-1: attacking a solved problem or mis-stating known results." ; sparc:apAlternative "Search first, always." .
+sparc:AP_S2 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S2" ; sparc:apEffect "Claiming E:CMP without a tool call (EPCL AP-11)." ; sparc:apAlternative "Call TL:CAS; record result." ; sparc:apViolatesAxiom sparc:AX_S2 .
+sparc:AP_S3 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S3" ; sparc:apEffect "Issuing V:SOL without GT-3 (EPCL AP-2)." ; sparc:apAlternative "Verify all verdict-critical clauses with tools." ; sparc:apViolatesAxiom sparc:AX_S3 .
+sparc:AP_S4 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S4" ; sparc:apEffect "Citing a paper not retrieved (EPCL AP-10)." ; sparc:apAlternative "Call TL:LIT; retrieve and confirm." .
+sparc:AP_S5 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S5" ; sparc:apEffect "Reasoning through a computation instead of computing; LLM arithmetic is E:HEU." ; sparc:apAlternative "Use TL:CAS for ALL arithmetic." ; sparc:apViolatesAxiom sparc:AX_S1 .
+sparc:AP_S6 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S6" ; sparc:apEffect "Skipping Loop 2: unstructured search; likely repeats dead approaches." ; sparc:apAlternative "Evaluate all 7 SBOs systematically." .
+sparc:AP_S7 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S7" ; sparc:apEffect "Starting from scratch after a handoff (violates TRAIL XA-1)." ; sparc:apAlternative "Read full handoff artifact first." .
+sparc:AP_S8 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S8" ; sparc:apEffect "Treating BCP classification as a proof strategy." ; sparc:apAlternative "BCP identifies move TYPE; execution needs domain expertise." .
+sparc:AP_S9 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S9" ; sparc:apEffect "Operating at FL-0 and claiming V:SOL." ; sparc:apAlternative "FL-0 ceiling is V:RUV; be honest." ; sparc:apViolatesAxiom sparc:AX_S3 .
+sparc:AP_S10 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S10" ; sparc:apEffect "Silently dropping tool errors (violates AX-S7)." ; sparc:apAlternative "Record tool failure as a TRAIL execution step." ; sparc:apViolatesAxiom sparc:AX_S7 .
+sparc:AP_S11 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S11" ; sparc:apEffect "Running Loop 3 without Loop 2." ; sparc:apAlternative "Structural scan first, even if brief." .
+sparc:AP_S12 a owl:NamedIndividual, sparc:AntiPattern ; skos:notation "AP-S12" ; sparc:apEffect "Applying GBO-2 as if formalized; overstates confidence." ; sparc:apAlternative "Label GBO-2 insights as CNJ; never VRF." .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( sparc:AP_S1 sparc:AP_S2 sparc:AP_S3 sparc:AP_S4 sparc:AP_S5 sparc:AP_S6
+      sparc:AP_S7 sparc:AP_S8 sparc:AP_S9 sparc:AP_S10 sparc:AP_S11 sparc:AP_S12 ) .
+
+#################################################################
+# 9. SESSION + TOOL CALL + the OWL-checkable constraints
+#################################################################
+
+sparc:ToolCall a owl:Class ; rdfs:label "A recorded invocation of a tool" .
+sparc:usesToolClass a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:ToolCall ; rdfs:range sparc:ToolClass .
+
+sparc:Session a owl:Class ; rdfs:label "A SPARC session (§9)" .
+sparc:declaresLevel a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:Session ; rdfs:range sparc:FormalizationLevel .
+sparc:hasAvailableTool a owl:ObjectProperty ; rdfs:domain sparc:Session ; rdfs:range sparc:ToolClass .
+sparc:formalizes a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:Session ; rdfs:range epcl:Analysis .
+sparc:hasTrailRecord a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:Session ; rdfs:range trail:TrailRecord .
+sparc:hasVerdict a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:Session ; rdfs:range epcl:VerdictType .
+sparc:terminatedBy a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain sparc:Session ; rdfs:range sparc:TerminationCondition .
+sparc:passedGate a owl:ObjectProperty ; rdfs:domain sparc:Session ; rdfs:range sparc:Gate .
+sparc:hasResourceLimit a owl:ObjectProperty ; rdfs:domain sparc:Session ; rdfs:range sparc:ResourceDimension .
+sparc:producedEvidence a owl:ObjectProperty ; rdfs:domain sparc:Session ; rdfs:range epcl:EvidenceItem .
+sparc:backedByToolCall a owl:ObjectProperty ; rdfs:domain epcl:EvidenceItem ; rdfs:range sparc:ToolCall .
+
+# Derived: a session's evidence ceiling, via its declared level.
+sparc:sessionEvidenceCeiling a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( sparc:declaresLevel sparc:evidenceCeiling ) ;
+    rdfs:domain sparc:Session ; rdfs:range epcl:EvidenceType .
+
+# FLR-4 / AP-S9: a session whose level cannot reach V:SOL must not have verdict V:SOL.
+sparc:SolvedClaimingSession a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( sparc:Session
+        [ a owl:Restriction ; owl:onProperty sparc:hasVerdict ; owl:hasValue epcl:V_SOL ] ) ] .
+sparc:UnverifiableLevelSession a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( sparc:Session
+        [ a owl:Restriction ; owl:onProperty sparc:declaresLevel ; owl:someValuesFrom sparc:NonSolvedLevel ] ) ] .
+sparc:SolvedClaimingSession owl:disjointWith sparc:UnverifiableLevelSession .
+
+# AX-S2: a valid E:CMP evidence item is backed by a TL:CAS or TL:SAT tool call.
+# (Descriptive under OWA; catches contradictions only when backing is closed.)
+sparc:ValidComputationEvidence a owl:Class ;
+    rdfs:label "An E:CMP evidence item properly backed by a computation tool call" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( epcl:EvidenceItem
+        [ a owl:Restriction ; owl:onProperty epcl:hasEvidenceType ; owl:hasValue epcl:E_CMP ]
+        [ a owl:Restriction ; owl:onProperty sparc:backedByToolCall ;
+          owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( sparc:ToolCall
+              [ a owl:Restriction ; owl:onProperty sparc:usesToolClass ;
+                owl:someValuesFrom [ a owl:Class ; owl:oneOf ( sparc:TL_CAS sparc:TL_SAT ) ] ] ) ] ] ) ] .
