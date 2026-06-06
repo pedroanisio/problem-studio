@@ -11,8 +11,8 @@
 
 :IdeaLineageOntology a owl:Ontology ;
   owl:imports <https://w3id.org/ktree> , <https://w3id.org/breakthrough-cognition> ;
-  owl:versionIRI <https://w3id.org/idea-lineage/2.0.0> ;
-  owl:versionInfo "2.0.0" ;
+  owl:versionIRI <https://w3id.org/idea-lineage/2.0.1> ;
+  owl:versionInfo "2.0.1" ;
   owl:priorVersion <https://w3id.org/idea-lineage/1.0.0> ;
   vann:preferredNamespacePrefix "idl" ;
   vann:preferredNamespaceUri "https://w3id.org/idea-lineage#" ;
@@ -53,7 +53,15 @@
   event-level counterpart. v2.0.0 adds event classes and alignments to close
   this gap (see sections 12 and 18). The proposed BCP extension operators
   (Mechanism Decomposition; Instrument-Driven Reframing) are NOT yet aligned
-  here; forward-compatible stubs are provided, commented out, in section 19.
+  here; forward-compatible stubs are provided, commented out, in section 20.
+
+  v2.0.1. Added :hasBreakthroughEvent (GraphMap -> bc:BreakthroughEvent), required
+  by instance data (the lineage map culminates in a BCP breakthrough event).
+  Re-parented :ObjectificationEvent and :StructuralizationEvent under
+  :CognitiveEvent (not :RepresentationShift): they introduce a first-class
+  object/structure, so they align to BCP SBO-2 (ontology), not SBO-4
+  (representation). Deduplicated the section-12 inline alignments; the canonical
+  alignment block is section 18.
   """ .
 
 #################################################################
@@ -219,6 +227,11 @@
 :hasConnection a owl:ObjectProperty ;
   rdfs:domain :GraphMap ;
   rdfs:range :Connection .
+
+:hasBreakthroughEvent a owl:ObjectProperty ;
+  rdfs:domain :GraphMap ;
+  rdfs:range bc:BreakthroughEvent ;
+  rdfs:comment "Links a lineage map to the bc:BreakthroughEvent it culminates in. REUSES the BCP breakthrough entity rather than re-declaring one." .
 
 :source a owl:ObjectProperty ;
   rdfs:domain :Connection ;
@@ -490,7 +503,6 @@
 
 :RepresentationShift a owl:Class ;
   rdfs:subClassOf :CognitiveEvent ;
-  skos:closeMatch bc:SBO_4 ;
   rdfs:label "Representation Shift" ;
   rdfs:comment """
   A cognitive event where the same problem is re-encoded in a different
@@ -500,7 +512,7 @@
   """ .
 
 :ObjectificationEvent a owl:Class ;
-  rdfs:subClassOf :RepresentationShift ;
+  rdfs:subClassOf :CognitiveEvent ;   # v2.0.1: was :RepresentationShift; objectification is an SBO-2 ontology move, not SBO-4
   rdfs:label "Objectification Event" ;
   rdfs:comment """
   A shift where something previously treated as a relation, process,
@@ -509,7 +521,7 @@
   """ .
 
 :StructuralizationEvent a owl:Class ;
-  rdfs:subClassOf :RepresentationShift ;
+  rdfs:subClassOf :CognitiveEvent ;   # v2.0.1: was :RepresentationShift; structuralization is an SBO-2 ontology move, not SBO-4
   rdfs:label "Structuralization Event" ;
   rdfs:comment """
   A shift from individual objects to the structure governing a family of objects.
@@ -527,7 +539,6 @@
 
 :InvariantDiscoveryEvent a owl:Class ;
   rdfs:subClassOf :CognitiveEvent ;
-  skos:closeMatch bc:SBO_5 ;
   rdfs:label "Invariant Discovery Event" ;
   rdfs:comment """
   A cognitive event where some preserved quantity, relation, structure,
@@ -536,7 +547,6 @@
 
 :OntologyExpansionEvent a owl:Class ;
   rdfs:subClassOf :CognitiveEvent ;
-  skos:closeMatch bc:SBO_2 ;
   rdfs:label "Ontology Expansion Event" ;
   rdfs:comment """
   A cognitive event where the domain gains a new kind of object.
@@ -545,7 +555,6 @@
 
 :MetaLevelEscapeEvent a owl:Class ;
   rdfs:subClassOf :CognitiveEvent ;
-  skos:closeMatch bc:SBO_7 ;
   rdfs:label "Meta-Level Escape Event" ;
   rdfs:comment """
   A shift from trying to solve inside a system to explaining the limits,

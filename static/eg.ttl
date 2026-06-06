@@ -1,0 +1,889 @@
+@prefix il:    <https://w3id.org/idea-lineage#> .
+@prefix ex:    <https://example.org/galois-lineage#> .
+@prefix kt:    <https://w3id.org/ktree#> .
+@prefix bc:    <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/galois-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage>
+    , <https://w3id.org/ktree>
+    , <https://w3id.org/breakthrough-cognition> ;
+  dct:title "Galois Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing the emergence of Galois theory as an idea-lineage map.
+
+  The model intentionally distinguishes:
+    1. historical lineage,
+    2. mathematical reconstruction,
+    3. representational transformation,
+    4. breakthrough classification,
+    5. evidence and quality status.
+
+  It does NOT claim to know the private psychological mechanism by which
+  Galois generated the insight. It records the structural shape of the
+  breakthrough: the move from equation-root-formula reasoning to
+  transformation-group-solvability reasoning.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:GaloisIdeaLineageMap
+  a il:GraphMap ;
+  il:name "How Galois Arrived at Galois Theory" ;
+  il:description """
+  A lineage map showing how the problem of solving polynomial equations
+  evolved through formulas, root permutations, impossibility results,
+  representation shift, objectification of transformations, group structure,
+  invariants, and solvability criteria.
+  """ ;
+  il:hasNode
+    ex:PolynomialFormulaProgram ,
+    ex:CubicQuarticSuccess ,
+    ex:QuinticObstacle ,
+    ex:LagrangeResolventMethod ,
+    ex:LagrangeRootPermutationObservation ,
+    ex:AbelImpossibilityResult ,
+    ex:SolvabilityMetaQuestion ,
+
+    ex:OldEquationRootFormulaRepresentation ,
+    ex:NewTransformationGroupSolvabilityRepresentation ,
+
+    ex:GaloisRepresentationShift ,
+    ex:PermutationObjectification ,
+    ex:RootSymmetryStructuralization ,
+    ex:PreservedRelationInvariantDiscovery ,
+    ex:SolvabilityMetaLevelEscape ,
+    ex:GaloisOntologyExpansion ,
+    ex:GaloisCompression ,
+
+    ex:Root ,
+    ex:Permutation ,
+    ex:Transformation ,
+    ex:AlgebraicRelation ,
+    ex:PreservedAlgebraicRelation ,
+    ex:GroupStructure ,
+    ex:GaloisGroup ,
+    ex:SolvableGroup ,
+    ex:FieldExtension ,
+    ex:SplittingField ,
+    ex:GaloisCorrespondence ,
+    ex:SolvabilityCriterion ,
+    ex:GaloisTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 ,
+    ex:c06 , ex:c07 , ex:c08 , ex:c09 , ex:c10 ,
+    ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 ,
+    ex:c16 , ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
+    ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ;
+  il:hasBreakthroughEvent ex:GaloisBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Galois
+  a il:Person ;
+  il:name "Évariste Galois" ;
+  il:description "French mathematician associated with the theory connecting polynomial equations, groups, field extensions, and solvability by radicals." ;
+  il:year "1811"^^xsd:gYear .
+
+ex:Lagrange
+  a il:Person ;
+  il:name "Joseph-Louis Lagrange" ;
+  il:description "Mathematician whose work on resolvents revealed the significance of permutations of roots in algebraic solution formulas." ;
+  il:year "1736"^^xsd:gYear .
+
+ex:Abel
+  a il:Person ;
+  il:name "Niels Henrik Abel" ;
+  il:description "Mathematician associated with the proof that the general quintic equation is not solvable by radicals." ;
+  il:year "1802"^^xsd:gYear .
+
+ex:AlgebraCommunity
+  a il:Community ;
+  il:name "Algebraic equation tradition" ;
+  il:description "The historical mathematical community concerned with solving polynomial equations by explicit algebraic formulas." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:Algebra
+  a il:Domain ;
+  il:name "Algebra" .
+
+ex:PolynomialTheory
+  a il:Domain ;
+  il:name "Polynomial theory" .
+
+ex:GroupTheory
+  a il:Domain ;
+  il:name "Group theory" .
+
+ex:FieldTheory
+  a il:Domain ;
+  il:name "Field theory" .
+
+#################################################################
+# 4. HISTORICAL PROBLEM / OBSERVATION / OBSTACLE NODES
+#################################################################
+
+ex:PolynomialFormulaProgram
+  a il:Problem ;
+  il:name "Polynomial formula program" ;
+  il:description """
+  The historical program of finding explicit radical formulas for the roots
+  of polynomial equations.
+  """ ;
+  il:belongsToDomain ex:Algebra ;
+  il:associatedWith ex:AlgebraCommunity ;
+  il:hasQuestion ex:FormulaExistenceQuestion .
+
+ex:FormulaExistenceQuestion
+  a il:Question ;
+  il:name "Does every polynomial degree admit a radical formula?" ;
+  il:description "The question whether equations of arbitrary degree can be solved by formulas using arithmetic operations and extraction of roots." .
+
+ex:CubicQuarticSuccess
+  a il:Observation ;
+  il:name "Cubic and quartic success" ;
+  il:description """
+  Cubic and quartic equations had known solution formulas, reinforcing the
+  expectation that higher-degree equations might also admit radical formulas.
+  """ ;
+  il:belongsToDomain ex:PolynomialTheory .
+
+ex:QuinticObstacle
+  a il:Obstacle ;
+  il:name "Quintic obstacle" ;
+  il:description """
+  The general fifth-degree polynomial resisted solution by radicals.
+  This became a central obstruction for the formula program.
+  """ ;
+  il:belongsToDomain ex:PolynomialTheory .
+
+ex:LagrangeResolventMethod
+  a il:Method ;
+  il:name "Lagrange resolvents" ;
+  il:description """
+  Special expressions in the roots used to study how algebraic solution
+  formulas behave under permutations of those roots.
+  """ ;
+  il:createdBy ex:Lagrange ;
+  il:belongsToDomain ex:PolynomialTheory .
+
+ex:LagrangeRootPermutationObservation
+  a il:Observation ;
+  il:name "Root permutations matter" ;
+  il:description """
+  The observation that the structure of solution formulas depends on how
+  expressions in the roots transform when the roots are permuted.
+  """ ;
+  il:associatedWith ex:Lagrange ;
+  il:belongsToDomain ex:PolynomialTheory .
+
+ex:AbelImpossibilityResult
+  a il:Failure ;
+  il:name "Abel impossibility result" ;
+  il:description """
+  The general quintic equation cannot be solved by radicals.
+  In the lineage, this converts a search problem into a structural
+  explanation problem.
+  """ ;
+  il:associatedWith ex:Abel ;
+  il:belongsToDomain ex:PolynomialTheory .
+
+ex:SolvabilityMetaQuestion
+  a il:Question ;
+  il:name "What determines solvability by radicals?" ;
+  il:description """
+  The reformulated question: not 'what is the universal formula?',
+  but 'what structural condition determines whether such a formula can exist?'
+  """ ;
+  il:belongsToDomain ex:Algebra .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldEquationRootFormulaRepresentation
+  a il:RepresentationState ;
+  il:name "Old representation: equation → roots → formula" ;
+  il:description """
+  The classical representation treats the polynomial equation as an object
+  whose roots should be directly expressible through a radical formula.
+  """ ;
+  il:representationInput ex:PolynomialFormulaProgram ;
+  il:representationPrimitive ex:Root ;
+  il:representationOutput ex:FormulaByRadicals ;
+  il:representationGoal ex:RadicalSolution .
+
+ex:NewTransformationGroupSolvabilityRepresentation
+  a il:RepresentationState ;
+  il:name "New representation: equation → transformations → group → solvability" ;
+  il:description """
+  The Galois representation treats admissible transformations of roots,
+  and the structure of those transformations, as the object that controls
+  solvability.
+  """ ;
+  il:representationInput ex:PolynomialFormulaProgram ;
+  il:representationPrimitive ex:Transformation ;
+  il:representationPrimitive ex:GroupStructure ;
+  il:representationOutput ex:SolvabilityCriterion ;
+  il:representationGoal ex:StructuralSolvabilityExplanation .
+
+#################################################################
+# 6. BASIC MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Root
+  a il:MathematicalObject ;
+  il:name "Root" ;
+  il:description "A value satisfying a polynomial equation." ;
+  il:belongsToDomain ex:PolynomialTheory .
+
+ex:Permutation
+  a il:Transformation ;
+  il:name "Permutation" ;
+  il:description "A rearrangement of roots or symbols." ;
+  il:belongsToDomain ex:Algebra .
+
+ex:Transformation
+  a il:MathematicalObject ;
+  il:name "Transformation" ;
+  il:description "An operation that maps objects to objects while possibly preserving selected structure." .
+
+ex:AlgebraicRelation
+  a il:Structure ;
+  il:name "Algebraic relation" ;
+  il:description "A relation among roots or quantities expressible algebraically." .
+
+ex:PreservedAlgebraicRelation
+  a il:Invariant ;
+  il:name "Preserved algebraic relation" ;
+  il:description """
+  An algebraic relation among roots that remains stable under admissible
+  transformations. In the Galois perspective, preserved relations become
+  the controlling invariants.
+  """ .
+
+ex:FormulaByRadicals
+  a il:Concept ;
+  il:name "Formula by radicals" ;
+  il:description "An expression built from coefficients using arithmetic operations and extraction of roots." .
+
+ex:RadicalSolution
+  a il:Concept ;
+  il:name "Radical solution" ;
+  il:description "A solution expressible by radicals." .
+
+ex:StructuralSolvabilityExplanation
+  a il:Concept ;
+  il:name "Structural solvability explanation" ;
+  il:description "An explanation of solvability based on the structure of transformations rather than direct construction of a formula." .
+
+ex:GroupStructure
+  a il:Structure ;
+  il:name "Group structure" ;
+  il:description "A structure consisting of composable transformations with identity and inverses." ;
+  il:belongsToDomain ex:GroupTheory .
+
+ex:GaloisGroup
+  a il:MathematicalObject ;
+  il:name "Galois group" ;
+  il:description """
+  The group of admissible automorphisms or transformations preserving
+  the algebraic relations relevant to a polynomial over a base field.
+  """ ;
+  il:belongsToDomain ex:GroupTheory ;
+  il:usesMathematics ex:GroupStructure ;
+  il:hasInvariant ex:PreservedAlgebraicRelation .
+
+ex:SolvableGroup
+  a il:Structure ;
+  il:name "Solvable group" ;
+  il:description "A group whose structure permits a chain of reductions with abelian quotients; classically tied to solvability by radicals." ;
+  il:belongsToDomain ex:GroupTheory .
+
+ex:FieldExtension
+  a il:MathematicalObject ;
+  il:name "Field extension" ;
+  il:description "A larger field containing a smaller base field." ;
+  il:belongsToDomain ex:FieldTheory .
+
+ex:SplittingField
+  a il:MathematicalObject ;
+  il:name "Splitting field" ;
+  il:description "A field over which a polynomial decomposes completely into linear factors." ;
+  il:belongsToDomain ex:FieldTheory .
+
+ex:GaloisCorrespondence
+  a il:Principle ;
+  il:name "Galois correspondence" ;
+  il:description "A correspondence between intermediate fields and subgroups of the Galois group." ;
+  il:belongsToDomain ex:FieldTheory .
+
+ex:SolvabilityCriterion
+  a il:Principle ;
+  il:name "Solvability criterion" ;
+  il:description """
+  Solvability by radicals is controlled by the structure of the associated
+  Galois group, classically through the condition that the relevant group
+  be solvable.
+  """ ;
+  il:belongsToDomain ex:Algebra .
+
+ex:GaloisTheory
+  a il:Theory ;
+  il:name "Galois theory" ;
+  il:description """
+  The theory connecting polynomial equations, field extensions, automorphism
+  groups, invariants, and solvability by radicals.
+  """ ;
+  il:createdBy ex:Galois ;
+  il:belongsToDomain ex:Algebra ;
+  il:usesMathematics ex:GaloisGroup ;
+  il:usesMathematics ex:FieldExtension ;
+  il:usesMathematics ex:GaloisCorrespondence ;
+  il:addressesProblem ex:PolynomialFormulaProgram .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ObjectToTransformation
+  a il:ObjectToTransformationPattern ;
+  il:name "Object-to-transformation pattern" ;
+  il:description "The problem is re-seen by studying transformations of objects rather than the objects alone." .
+
+ex:Pattern_RelationToObject
+  a il:RelationToObjectPattern ;
+  il:name "Relation-to-object pattern" ;
+  il:description "A relation, operation, or process becomes a first-class object of study." .
+
+ex:Pattern_ProcessToStructure
+  a il:ProcessToStructurePattern ;
+  il:name "Process-to-structure pattern" ;
+  il:description "A procedural manipulation is replaced by a structural object." .
+
+ex:Pattern_SolutionToSolvability
+  a il:SolutionToSolvabilityPattern ;
+  il:name "Solution-to-solvability pattern" ;
+  il:description "The focus shifts from finding a solution to characterizing when solutions are possible." .
+
+ex:Pattern_InstanceToInvariant
+  a il:InstanceToInvariantPattern ;
+  il:name "Instance-to-invariant pattern" ;
+  il:description "The explanation shifts from individual cases to preserved structure." .
+
+ex:Pattern_ProblemToMetaProblem
+  a il:ProblemToMetaProblemPattern ;
+  il:name "Problem-to-meta-problem pattern" ;
+  il:description "The problem is lifted to a question about the limits or conditions of the problem itself." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:GaloisRepresentationShift
+  a il:RepresentationShift ;
+  il:name "Galois representation shift" ;
+  il:description """
+  The decisive shift from equation-root-formula reasoning to
+  transformation-group-solvability reasoning.
+  """ ;
+  il:performedBy ex:Galois ;
+  il:triggeredBy ex:AbelImpossibilityResult ;
+  il:triggeredBy ex:LagrangeRootPermutationObservation ;
+  il:hasInput ex:OldEquationRootFormulaRepresentation ;
+  il:hasInput ex:SolvabilityMetaQuestion ;
+  il:hasOutput ex:NewTransformationGroupSolvabilityRepresentation ;
+  il:oldRepresentation ex:OldEquationRootFormulaRepresentation ;
+  il:newRepresentation ex:NewTransformationGroupSolvabilityRepresentation ;
+  il:replacesPrimitive ex:Root ;
+  il:introducesPrimitive ex:Transformation ;
+  il:introducesPrimitive ex:GroupStructure ;
+  il:hasCognitivePattern ex:Pattern_ObjectToTransformation ;
+  il:hasCognitivePattern ex:Pattern_SolutionToSolvability ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:PermutationObjectification
+  a il:ObjectificationEvent ;
+  il:name "Permutation objectification" ;
+  il:description """
+  Permutations cease to be merely operations performed during solution attempts;
+  they become objects whose structure is studied directly.
+  """ ;
+  il:performedBy ex:Galois ;
+  il:hasInput ex:Permutation ;
+  il:hasOutput ex:GroupStructure ;
+  il:objectifies ex:Permutation ;
+  il:expandsOntologyWith ex:GroupStructure ;
+  il:hasCognitivePattern ex:Pattern_RelationToObject ;
+  il:hasCognitivePattern ex:Pattern_ProcessToStructure ;
+  il:hasExplanatoryStatus il:InterpretiveReconstruction ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:RootSymmetryStructuralization
+  a il:StructuralizationEvent ;
+  il:name "Root-symmetry structuralization" ;
+  il:description """
+  The individual behavior of roots is replaced by the structure of the
+  admissible transformations of roots.
+  """ ;
+  il:performedBy ex:Galois ;
+  il:hasInput ex:LagrangeRootPermutationObservation ;
+  il:hasInput ex:Permutation ;
+  il:hasOutput ex:GaloisGroup ;
+  il:structuralizes ex:Permutation ;
+  il:structuralizes ex:AlgebraicRelation ;
+  il:hasCognitivePattern ex:Pattern_ProcessToStructure ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:PreservedRelationInvariantDiscovery
+  a il:InvariantDiscoveryEvent ;
+  il:name "Preserved algebraic relation as invariant" ;
+  il:description """
+  The preserved relations among roots become the invariant that determines
+  which transformations are admissible and therefore which solvability
+  structure is present.
+  """ ;
+  il:performedBy ex:Galois ;
+  il:hasInput ex:AlgebraicRelation ;
+  il:hasInput ex:Permutation ;
+  il:hasOutput ex:PreservedAlgebraicRelation ;
+  il:discoversInvariant ex:PreservedAlgebraicRelation ;
+  il:hasCognitivePattern ex:Pattern_InstanceToInvariant ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:SolvabilityMetaLevelEscape
+  a il:MetaLevelEscapeEvent ;
+  il:name "From solving to solvability" ;
+  il:description """
+  The inquiry escapes the direct search for a formula and becomes a
+  meta-level classification of when a formula can exist.
+  """ ;
+  il:performedBy ex:Galois ;
+  il:hasInput ex:PolynomialFormulaProgram ;
+  il:hasInput ex:AbelImpossibilityResult ;
+  il:hasOutput ex:SolvabilityCriterion ;
+  il:escapesMetaLevelOf ex:PolynomialFormulaProgram ;
+  il:hasCognitivePattern ex:Pattern_SolutionToSolvability ;
+  il:hasCognitivePattern ex:Pattern_ProblemToMetaProblem ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:GaloisOntologyExpansion
+  a il:OntologyExpansionEvent ;
+  il:name "Algebraic ontology expansion" ;
+  il:description """
+  The ontology of the problem expands: besides equations, roots, and formulas,
+  the domain now contains transformation groups, fields, and correspondence
+  structures as first-class objects.
+  """ ;
+  il:performedBy ex:Galois ;
+  il:hasInput ex:PolynomialFormulaProgram ;
+  il:hasOutput ex:GaloisGroup ;
+  il:hasOutput ex:FieldExtension ;
+  il:hasOutput ex:GaloisCorrespondence ;
+  il:expandsOntologyWith ex:GaloisGroup ;
+  il:expandsOntologyWith ex:FieldExtension ;
+  il:expandsOntologyWith ex:GaloisCorrespondence ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:GaloisCompression
+  a il:CompressionEvent ;
+  il:name "Compression of equation cases into group structure" ;
+  il:description """
+  Many separate polynomial-solvability cases are compressed into a structural
+  criterion expressed through the associated group.
+  """ ;
+  il:performedBy ex:Galois ;
+  il:hasInput ex:PolynomialFormulaProgram ;
+  il:hasInput ex:GaloisGroup ;
+  il:hasOutput ex:SolvabilityCriterion ;
+  il:compressesFamily ex:PolynomialFormulaProgram ;
+  il:compressedBy ex:GaloisGroup ;
+  il:hasCognitivePattern ex:Pattern_InstanceToInvariant ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:GaloisBreakthrough
+  a bc:BreakthroughEvent ;
+  bc:author "Évariste Galois" ;
+  bc:year 1832 ;
+  bc:workTitle "Mémoire sur les conditions de résolubilité des équations par radicaux" ;
+  bc:domain "Mathematics / Algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary classification: SBO-4 Representation Shift.
+
+  The old representation was:
+    equation -> roots -> radical formula.
+
+  The new representation was:
+    equation -> admissible transformations of roots
+             -> group structure
+             -> solvability criterion.
+
+  Secondary operators:
+    SBO-2 Ontology Expansion:
+      groups, field extensions, and correspondences become first-class objects.
+
+    SBO-5 Invariant Discovery:
+      preserved algebraic relations under admissible root transformations
+      become the controlling invariants.
+
+    SBO-7 Meta-Level Escape:
+      the breakthrough explains when radical solution is possible or impossible,
+      rather than merely attempting to find formulas case by case.
+
+  This classification is interpretive but structurally grounded.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_QuinticObstacle
+  a il:Trigger ;
+  il:roleEntity ex:QuinticObstacle ;
+  il:roleInBreakthrough ex:GaloisBreakthrough ;
+  il:roleDescription "The unsolved quintic problem provides the historical pressure for a new explanatory framework." .
+
+ex:Role_Obstacle_AbelResult
+  a il:ObstacleRole ;
+  il:roleEntity ex:AbelImpossibilityResult ;
+  il:roleInBreakthrough ex:GaloisBreakthrough ;
+  il:roleDescription "Abel's impossibility result blocks the naive universal-formula program." .
+
+ex:Role_PriorTool_LagrangeResolvents
+  a il:PriorToolRole ;
+  il:roleEntity ex:LagrangeResolventMethod ;
+  il:roleInBreakthrough ex:GaloisBreakthrough ;
+  il:roleDescription "Lagrange's resolvents provide a prior technical tool that exposed root permutations." .
+
+ex:Role_MissingConcept_Group
+  a il:MissingConceptRole ;
+  il:roleEntity ex:GroupStructure ;
+  il:roleInBreakthrough ex:GaloisBreakthrough ;
+  il:roleDescription "The missing concept was a first-class structure of admissible transformations." .
+
+ex:Role_NewPrimitive_Transformation
+  a il:NewPrimitiveRole ;
+  il:roleEntity ex:Transformation ;
+  il:roleInBreakthrough ex:GaloisBreakthrough ;
+  il:roleDescription "Transformation becomes a primitive explanatory object." .
+
+ex:Role_Invariant_PreservedRelations
+  a il:InvariantRole ;
+  il:roleEntity ex:PreservedAlgebraicRelation ;
+  il:roleInBreakthrough ex:GaloisBreakthrough ;
+  il:roleDescription "Preserved algebraic relations become the invariant controlling admissible transformations." .
+
+ex:Role_ResultingTheory_GaloisTheory
+  a il:ResultingTheoryRole ;
+  il:roleEntity ex:GaloisTheory ;
+  il:roleInBreakthrough ex:GaloisBreakthrough ;
+  il:roleDescription "Galois theory is the downstream theory produced by the representational shift." .
+
+#################################################################
+# 11. EVIDENCE INDIVIDUALS
+#################################################################
+
+ex:Evidence_HistoricalCitation_Generic
+  a il:SourceEvidence ;
+  il:name "Historical source evidence" ;
+  il:description "Placeholder source evidence for historically recalled claims about Lagrange, Abel, and Galois." ;
+  il:hasEvidenceType kt:CIT .
+
+ex:Evidence_MathematicalDerivation_Generic
+  a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Derived mathematical reconstruction of the dependency from root permutations to groups and solvability." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_InterpretiveHeuristic_Generic
+  a il:HeuristicEvidence ;
+  il:name "Interpretive reconstruction evidence" ;
+  il:description "Heuristic evidence used for classifying the cognitive pattern of the breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. REIFIED CONNECTIONS
+#################################################################
+
+ex:c01
+  a il:Connection ;
+  il:source ex:PolynomialFormulaProgram ;
+  il:target ex:CubicQuarticSuccess ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Known formulas for lower degrees reinforced the broader formula program." .
+
+ex:c02
+  a il:Connection ;
+  il:source ex:CubicQuarticSuccess ;
+  il:target ex:QuinticObstacle ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "After success in degrees three and four, the fifth degree became the next natural target." .
+
+ex:c03
+  a il:Connection ;
+  il:source ex:PolynomialFormulaProgram ;
+  il:target ex:FormulaExistenceQuestion ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The program naturally creates the question of universal radical solvability." .
+
+ex:c04
+  a il:Connection ;
+  il:source ex:Lagrange ;
+  il:target ex:LagrangeResolventMethod ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Lagrange developed resolvent methods in studying algebraic equations." .
+
+ex:c05
+  a il:Connection ;
+  il:source ex:LagrangeResolventMethod ;
+  il:target ex:LagrangeRootPermutationObservation ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Resolvents reveal that root permutations matter to algebraic solution formulas." .
+
+ex:c06
+  a il:Connection ;
+  il:source ex:QuinticObstacle ;
+  il:target ex:AbelImpossibilityResult ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The obstacle becomes a theorem: the general quintic is not solvable by radicals." .
+
+ex:c07
+  a il:Connection ;
+  il:source ex:Abel ;
+  il:target ex:AbelImpossibilityResult ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "Abel is associated with the impossibility result." .
+
+ex:c08
+  a il:Connection ;
+  il:source ex:AbelImpossibilityResult ;
+  il:target ex:SolvabilityMetaQuestion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Impossibility changes the problem from finding formulas to explaining solvability conditions." .
+
+ex:c09
+  a il:Connection ;
+  il:source ex:OldEquationRootFormulaRepresentation ;
+  il:target ex:GaloisRepresentationShift ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The old representation is the object being reformulated." .
+
+ex:c10
+  a il:Connection ;
+  il:source ex:SolvabilityMetaQuestion ;
+  il:target ex:GaloisRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The meta-question motivates the representation shift." .
+
+ex:c11
+  a il:Connection ;
+  il:source ex:LagrangeRootPermutationObservation ;
+  il:target ex:GaloisRepresentationShift ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The observation that root permutations matter enables the shift toward transformation structure." .
+
+ex:c12
+  a il:Connection ;
+  il:source ex:GaloisRepresentationShift ;
+  il:target ex:NewTransformationGroupSolvabilityRepresentation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The shift produces a new representation of the problem." .
+
+ex:c13
+  a il:Connection ;
+  il:source ex:Permutation ;
+  il:target ex:PermutationObjectification ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_InterpretiveHeuristic_Generic ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Permutations are transformed from operations into objects of study." .
+
+ex:c14
+  a il:Connection ;
+  il:source ex:PermutationObjectification ;
+  il:target ex:GroupStructure ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The objectified permutations are abstracted as group structure." .
+
+ex:c15
+  a il:Connection ;
+  il:source ex:RootSymmetryStructuralization ;
+  il:target ex:GaloisGroup ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "Root symmetries are formalized as a Galois group." .
+
+ex:c16
+  a il:Connection ;
+  il:source ex:PreservedRelationInvariantDiscovery ;
+  il:target ex:PreservedAlgebraicRelation ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant-discovery event reveals preserved algebraic relations as controlling structure." .
+
+ex:c17
+  a il:Connection ;
+  il:source ex:PreservedAlgebraicRelation ;
+  il:target ex:GaloisGroup ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The Galois group is constrained by transformations preserving the relevant algebraic relations." .
+
+ex:c18
+  a il:Connection ;
+  il:source ex:SplittingField ;
+  il:target ex:GaloisGroup ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The automorphisms of a splitting field over the base field form the relevant group in modern formulation." .
+
+ex:c19
+  a il:Connection ;
+  il:source ex:FieldExtension ;
+  il:target ex:SplittingField ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "A splitting field is a particular field extension generated by the roots." .
+
+ex:c20
+  a il:Connection ;
+  il:source ex:GaloisGroup ;
+  il:target ex:SolvabilityCriterion ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.99"^^xsd:decimal ;
+  il:note "The structure of the Galois group explains solvability by radicals." .
+
+ex:c21
+  a il:Connection ;
+  il:source ex:SolvabilityCriterion ;
+  il:target ex:SolvableGroup ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The criterion is formalized through the notion of solvable group." .
+
+ex:c22
+  a il:Connection ;
+  il:source ex:GaloisGroup ;
+  il:target ex:GaloisCorrespondence ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The group structure enables the subgroup-field correspondence." .
+
+ex:c23
+  a il:Connection ;
+  il:source ex:SolvabilityCriterion ;
+  il:target ex:GaloisTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The solvability criterion is a central component of Galois theory." .
+
+ex:c24
+  a il:Connection ;
+  il:source ex:GaloisCorrespondence ;
+  il:target ex:GaloisTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The correspondence is a central organizing principle of Galois theory." .
+
+ex:c25
+  a il:Connection ;
+  il:source ex:GaloisBreakthrough ;
+  il:target ex:GaloisTheory ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_InterpretiveHeuristic_Generic ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The breakthrough event is modeled as producing the theory through representation shift, ontology expansion, invariant discovery, and meta-level escape." .
