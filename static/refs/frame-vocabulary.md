@@ -1,6 +1,6 @@
 ---
 title: "FRAME Vocabulary — the ubiquitous language"
-date: 2026-06-04
+date: 2026-06-06
 disclaimer: |
   Nothing in this document should be taken for granted. Any term not backed
   by a real logical definition may be invalid. This is the single source of
@@ -163,6 +163,80 @@ Logical sub-problem generation (formerly the colliding `SBO/GBO` of KTREE-SPEC
 | `GEN-1` | Auxiliary construction |
 | `GEN-2` | Proof-structure analogy transfer |
 
+### 6.3 BCP classification of attacks — `breakthroughClassification` (BCP-VOCAB v1.0)
+
+A **retrospective** layer over §6.1: the operators say *what move is available*; a
+classification says *which structural move an executed attack (`Trial`) actually
+embodied, and whether that attack cleared the paradigm-breakthrough bar*. It answers
+a different question from the forward `StructuralScan` (§10 B4) — "what caused this
+breakthrough", not "what should we try" — and **reuses** the §6.1 operators, the
+system layers (§9 / `SLayer`), the scan's `Diagnostic` tests, and
+`Rank`/`compositionPattern` rather than redefining them (BCP-VOCAB design principle:
+one term, one meaning). Every assignment is **defeasible** — it carries an epistemic
+status and is open to reclassification, which the changelog records rather than edits
+(AX-B7); a classification is a judgment, not a theorem (AX-B1: classification ≠
+explanation).
+
+**Classification label** `classificationLabel` — the role an operator plays:
+
+| Code | Meaning |
+|---|---|
+| `CL:PRI` | Primary — the single load-bearing structural operator (exactly one; must be an `SBO`) |
+| `CL:SEC` | Secondary — a layer additionally transformed (optional, repeatable) |
+| `CL:GEN` | Generative source — a `GBO` that guided the discoverer to the move; **never** primary |
+| `CL:UNC` | Unclassified — assignment not yet attempted |
+| `CL:DIS` | Disputed — ≥2 plausible primaries, no principled resolution (always valid; mirrors `V:UNA`) |
+
+**Assignment status** `assignmentStatus` — confidence in an assignment, reusing the
+EPCL quality codes (§1.1); only `DISPUTED` is net-new:
+
+| Code | Meaning |
+|---|---|
+| `VRF` | All 3 diagnostic tests affirmative **and** supported by primary literature |
+| `DRV` | Follows from verified analysis of the attack's structure |
+| `CNJ` | Plausible; < 2 diagnostics conclusively affirmative (must list the alternative reading) |
+| `DISPUTED` | Multiple valid readings coexist without principled resolution |
+
+**Minimal breakthrough condition** `mbcCheck` — all four must hold or the attack is
+**not** a paradigm breakthrough (a successful-but-incremental attack is the norm, not
+a defect):
+
+| Code | Condition |
+|---|---|
+| `MBC-1` | A structural layer of the system was transformed |
+| `MBC-2` | Global complexity reduced / hidden simplicity revealed |
+| `MBC-3` | The approach to a *class* of problems changed, not one result |
+| `MBC-4` | Not reducible to incremental optimization within the existing frame |
+
+**Negative-qualification** `nqCode` — *why* a successful attack fails the MBC bar
+(required iff `mbcCheck` is not all-true; the attack's `Trial.outcome` may still be
+`TO:SOL`):
+
+| Code | Meaning | Fails |
+|---|---|---|
+| `NQ:WFR` | Operates entirely within the existing system; no layer transformed | MBC-1 |
+| `NQ:CNF` | Empirically confirms existing theory; no structural change | MBC-1, MBC-3 |
+| `NQ:ENG` | Practical impact, no transformation of the system | MBC-1, MBC-4 |
+| `NQ:REF` | Refines a known result (tighter bound, faster algorithm), same approach | MBC-4 |
+
+**Enforced gating rules** (the operational core; `breakthroughClassificationErrors`):
+a primary, when present, must be an `SBO` not a `GBO` (AX-B5 / AP-B3); a **qualifying**
+breakthrough (`mbcCheck` all-true) must name exactly one primary `SBO` (GO-4 — a
+`GBO`-only classification is incomplete), whereas a **non-qualifying** attack (a
+negative example — no layer transformed) carries no primary and no `classificationLabel`,
+only its `nqCode`; every generative entry must be a `GBO` (CL-6); `mbcCheck` all-true
+⇔ `qualifies` ∧ no `nqCode`, else a `nqCode` is **required** (AP-B4); a `CNJ` primary
+must list ≥1 disputed alternative (CL-4); a `GBO-2` generative entry may not be `VRF`
+(GO-3 / AP-B9 — aesthetic selection is the least formally grounded operator).
+
+**Descriptive (non-enforced) families** — documented for classification practice,
+**not** wire-validated: axioms `AX-B1..B7`, breakthrough phases `PH-1..5`
+(ambiguity-tolerance → GBO-activation → SBO-application → global-coherence →
+formalization; only `PH-3` is mandatory), meta-cognitive characteristics `MC-1..4`,
+independence terms `IND:CBS/APX/CMP`, and anti-patterns `AP-B1..B10`. These stay prose
+because they characterize cognition or guide judgment rather than gate a write.
+Source: BCP-VOCAB v1.0.0 (companion to BCP v1.2; compatible with EPCL v1.1.0, TRAIL v0.1.0).
+
 ## 7. Attempt vocabulary (TRAIL)
 
 - **Outcome** `outcome`: `TO:SOL` solved · `TO:PAR` partial · `TO:FAL` failed · `TO:EXC` excluded · `TO:DEF` deferred · `TO:SUP` superseded.
@@ -211,6 +285,7 @@ The Substrate side records what is *known*; these record how it is *attacked*.
   - **Plan layer vs. record layer.** `attackPlan.plannedGates` carry *descriptive* ids (`gate:GT-LIT-001`, `gate:GT-CMP-001`, `gate:GT-SAT-001`, `gate:GT-FV-001`) — these are plan annotations, **not** `GateRecord` rows, and the label is **not** the `gate` enum value. Materializing a planned gate into a `GateRecord` splits the label into `(gate, tool)`, keeping the descriptive label in the record `id`: `GT-LIT`→(`GT-1`,`TL:LIT`), `GT-CMP`→(`GT-2`,`TL:CAS`), `GT-SAT`→(`GT-2`,`TL:SAT`), `GT-FV`→(`GT-3`,`TL:FV`). (`GT-CMP` and `GT-SAT` are both the computation gate `GT-2`, differing only in `tool`.)
 - **StructuralScan** (B4) — the BCP operator scan, persisted: `sTuple` (the system layers `S:O/A/R/C/I/M` with an epistemic status each), `operatorAssessments` (per `SBO/GBO`: diagnostics, `affirmativeCount`, `rank` ∈ {HIGH, MEDIUM, LOW}), and `rankedCandidates` (the ranked attack directions, with `primaryOperator`, `supportingOperators`, and a `compositionPattern` ∈ `CP-1..6`).
 - **Session** (B5) — one attack run: `formalizationLevel` ∈ `FL-0..4`, `toolsAvailable`/`toolsUnavailable`, `resourceLimits`, and the Loop-4 outputs (`verdict`, `confidence`, `changeCondition`, `terminationReason` ∈ `TM-1..6`). Boundary facts carry a `kind` ∈ {KNOWN, OPEN, MISCONCEPTION, THEOREM} when mapped to claims/facts.
+- **BreakthroughClassification** (B6, BCP-VOCAB) — classifies an executed attack (`trialId` → the `Trial`; optional `constructionId`) by the structural move it embodied: a `primary` (`CL:PRI` — one `SBO`, its `targetLayer` ∈ `SLayer`, `diagnostics`, `assignmentStatus`), optional `secondary[]` (`CL:SEC`) and `generative[]` (`CL:GEN` — `GBO` only), an `mbcCheck` (`MBC-1..4`) with a derived `qualifies`, an optional `nqCode` when the attack fails the bar, a `disputed` flag with `disputedAlternatives[]`, a reclassification `changelog`, and a `ref` (primary source). Distinct from `StructuralScan` (B4): the scan ranks *candidate* directions forward; this classifies the *outcome* of an attack. See §6.3.
 
 ### Roots & enforced invariants (C1, C2, C5, C6, C7)
 
@@ -236,6 +311,7 @@ The Substrate side records what is *known*; these record how it is *attacked*.
 | problem tuple | KTREE-SPEC §8.1 | inference rules `R` → `Ru` |
 | Obstruction, Construction, Reduction, ClaimRelationship, FormalModel, progressMetric | — (gaps surfaced by the H(668) instance) | added A1–A5: obstructions/constructions/reductions made first-class; claim DAG restored; `[R]` layer un-deferred as an opaque attachment |
 | ProposedTrial, Clause/ClauseStatusUpdate, GateRecord, StructuralScan, Session, ToolClass | SPARC v0.1.0 (gaps surfaced by the attack-session instance) | added B1–B5: the forward plan, clause/gate audit trails, the persisted scan, and the session container — FRAME now records attacks, not only knowledge |
+| BreakthroughClassification (B6); `classificationLabel` (`CL:*`), `assignmentStatus`, `mbcCheck` (`MBC-1..4`), `nqCode` (`NQ:*`) | BCP-VOCAB v1.0.0 (companion to BCP v1.2) | added B6 — the BCP operators (§6.1) gain a retrospective classification of attacks: which `SBO` was load-bearing and whether the attack cleared the minimal breakthrough condition. Operational-core codes are wire-enforced; axioms/phases/MC/IND/anti-patterns are documented only (§6.3) |
 | Error envelope `ER:*` (C7) | — (gap surfaced by the unified-fixture load: opaque `500`s and silently dangling references) | added C7 — a machine-actionable failure contract so an untrusted producer (human or LLM) self-corrects without parsing prose |
 
 ## 12. Errors — the agent-actionable failure envelope (`ER:*`, C7)

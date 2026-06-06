@@ -1694,6 +1694,50 @@ export const structuralScans = pgTable(
   }),
 );
 
+// ── B6 — breakthrough_classifications (BCP-VOCAB §6.3) ───────────────────────
+// Classifies an executed attack (a Trial) by the structural move it embodied and
+// whether it cleared the minimal breakthrough condition. Sibling of structural_scans
+// (B4): the scan ranks candidate directions forward; this classifies an outcome.
+// The BCP-vocab payload is stored as jsonb + scalar discriminators (mirroring how
+// the SBO/GBO operators are stored in the scan), validated at the write layer by
+// frame-core `breakthroughClassificationErrors`. Problem-scoped → tenant RLS.
+export const breakthroughClassifications = pgTable(
+  "breakthrough_classifications",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    trialId: text("trial_id")
+      .notNull()
+      .references(() => trials.id, { onDelete: "cascade" }),
+    constructionId: text("construction_id").references(() => constructions.id, { onDelete: "set null" }),
+    sessionId: text("session_id").references(() => frameSessions.id, { onDelete: "set null" }),
+    classificationLabel: text("classification_label").notNull(),
+    primary: jsonb("primary_assignment"),
+    secondary: jsonb("secondary").notNull().default(sql`'[]'::jsonb`),
+    generative: jsonb("generative").notNull().default(sql`'[]'::jsonb`),
+    compositionPattern: text("composition_pattern"),
+    mbcCheck: jsonb("mbc_check"),
+    qualifies: boolean("qualifies"),
+    nqCode: text("nq_code"),
+    disputed: boolean("disputed").notNull().default(false),
+    disputedAlternatives: jsonb("disputed_alternatives").notNull().default(sql`'[]'::jsonb`),
+    changelog: jsonb("changelog").notNull().default(sql`'[]'::jsonb`),
+    ref: text("ref"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byTenant: index("breakthrough_classifications_tenant_idx").on(t.tenantId),
+    byProblem: index("breakthrough_classifications_problem_idx").on(t.problemId),
+    byTrial: index("breakthrough_classifications_trial_idx").on(t.trialId),
+    bySession: index("breakthrough_classifications_session_idx").on(t.sessionId),
+  }),
+);
+
 // ═══════════════════════════════════════════════════════════════════════════
 // FRAME PHASE 0 — deduplication audit trail (product-definition §7.1). Every
 // accept/reject decision is logged here so "why is this row a duplicate?" is

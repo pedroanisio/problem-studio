@@ -15,6 +15,29 @@ export const RUNTIME_CONFIG = {
   tenantRateLimitRps: Number(process.env.TENANT_RATE_LIMIT_RPS || 0),
 } as const;
 
+function nonNegativeIntegerEnv(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw == null || raw === "") return fallback;
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
 export function tenantExternalReasoningMonthlySpendLimitCents(): number {
   return Number(process.env.TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS || 0);
+}
+
+export function tenantBackupExpiryWindowDays(): number {
+  return nonNegativeIntegerEnv("TENANT_BACKUP_EXPIRY_WINDOW_DAYS", 30);
+}
+
+export function tenantBackupRpoMinutes(): number {
+  return nonNegativeIntegerEnv("TENANT_BACKUP_RPO_MINUTES", 15);
+}
+
+export function tenantBackupRtoMinutes(): number {
+  return nonNegativeIntegerEnv("TENANT_BACKUP_RTO_MINUTES", 240);
+}
+
+export function tenantRestoreDrillIntervalDays(): number {
+  return nonNegativeIntegerEnv("TENANT_RESTORE_DRILL_INTERVAL_DAYS", 90);
 }

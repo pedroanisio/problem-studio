@@ -18,6 +18,7 @@ import { ERROR_REGISTRY, type ErrorClass } from "../../generated/errors.js";
 import { openapi } from "../../generated/openapi.js";
 import { APPLICATION_AUTH_SCHEMES } from "../../generated/middleware/auth.js";
 import { POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
+import { PII_FIELDS_BY_ENTITY } from "../../generated/piiRegistry.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
 import { makeCrudHandlers } from "./factory.js";
 
@@ -167,6 +168,18 @@ function toJsonSchema(schema: z.ZodTypeAny): JsonSchema {
   return js;
 }
 
+function annotatePiiProperties(schema: JsonSchema, entityName: string): void {
+  const piiFields = PII_FIELDS_BY_ENTITY[entityName] ?? [];
+  const properties = schema.properties as Record<string, unknown> | undefined;
+  if (!properties) return;
+  for (const field of piiFields) {
+    const property = properties[field];
+    if (property && typeof property === "object") {
+      (property as Record<string, unknown>)["x-pii"] = true;
+    }
+  }
+}
+
 /**
  * Build the three component schemas for an entity from the SOURCE OF TRUTH
  * (its Zod create/update schemas + the Drizzle table columns):
@@ -185,6 +198,8 @@ function entityComponentSchemas(entity: EntityDef): {
   const create = toJsonSchema(entity.create);
   const update = toJsonSchema(entity.update);
   const colKeys = new Set(Object.keys(getTableColumns(entity.table)));
+  annotatePiiProperties(create, entity.name);
+  annotatePiiProperties(update, entity.name);
 
   const props: Record<string, unknown> = {
     id: { type: "string", description: "Opaque identifier (UUID)." },
@@ -210,6 +225,7 @@ function entityComponentSchemas(entity: EntityDef): {
     required,
     additionalProperties: false,
   };
+  annotatePiiProperties(read, entity.name);
   return { read, create, update };
 }
 

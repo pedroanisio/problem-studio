@@ -7,10 +7,9 @@
 // resolves to the harness's injected pg-mem pool (db.js binds the pool at module
 // load; a static top-level import would bind the default pool before the harness
 // runs).
-import http from "node:http";
 import { randomUUID } from "node:crypto";
 
-import { afterAll, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 
@@ -19,32 +18,29 @@ const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer 
 interface Received {
   signature: string | undefined;
   body: string;
+  url: string;
 }
 
-async function startSink(): Promise<{ url: string; received: Received[]; close: () => Promise<void> }> {
+function stubWebhookSink(): { url: string; received: Received[] } {
   const received: Received[] = [];
-  const server = http.createServer((req, res) => {
-    let body = "";
-    req.on("data", (c) => (body += c));
-    req.on("end", () => {
-      received.push({ signature: req.headers["x-webhook-signature"] as string | undefined, body });
-      res.statusCode = 200;
-      res.end("ok");
+  const url = "https://webhook.test/hook";
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const headers = init?.headers as Record<string, string> | undefined;
+    received.push({
+      url: String(input),
+      signature: headers?.["x-webhook-signature"],
+      body: typeof init?.body === "string" ? init.body : "",
     });
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const addr = server.address();
-  const port = typeof addr === "object" && addr ? addr.port : 0;
-  return {
-    url: `http://127.0.0.1:${port}/hook`,
-    received,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
-  };
+    return new Response("ok", { status: 200 });
+  }));
+  return { url, received };
 }
 
 let cleanup: (() => Promise<void>) | null = null;
-afterAll(async () => {
+afterEach(async () => {
   if (cleanup) await cleanup();
+  cleanup = null;
+  vi.unstubAllGlobals();
 });
 
 describe("event relay (transactional outbox + webhook delivery)", () => {
@@ -58,7 +54,7 @@ describe("event relay (transactional outbox + webhook delivery)", () => {
       sub: "relay",
     });
 
-    const sink = await startSink();
+    const sink = stubWebhookSink();
     const subId = randomUUID();
     const subName = "relay-test-" + subId;
     await pool.query(
@@ -72,7 +68,6 @@ describe("event relay (transactional outbox + webhook delivery)", () => {
     // events never target a closed sink.
     cleanup = async () => {
       await pool.query(`UPDATE "webhook_subscriptions" SET "active" = false WHERE "id" = $1`, [subId]);
-      await sink.close();
     };
 
     const created = await app.inject({
@@ -96,6 +91,7 @@ describe("event relay (transactional outbox + webhook delivery)", () => {
 
     // The sink received a signed POST.
     expect(sink.received.length).toBeGreaterThan(0);
+    expect(sink.received[0].url).toBe(sink.url);
     expect(sink.received[0].signature).toMatch(/^t=\d+,v1=[0-9a-f]{64}$/);
     expect(JSON.parse(sink.received[0].body).event).toBe("ProblemCreated");
 

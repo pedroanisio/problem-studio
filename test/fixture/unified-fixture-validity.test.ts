@@ -8,12 +8,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import {
+  breakthroughClassificationErrors,
+  GENERATIVE_OPERATORS,
+  STRUCTURAL_OPERATORS,
+} from "../../src/domain/frame-core.js";
+
 const fixture = JSON.parse(
-  readFileSync("static/fixture/frame-book-ramsey-4n-2_unified.json", "utf8"),
+  readFileSync("static/fixture/frame-book-ramsey-4n-2_unified.v3.json", "utf8"),
 ) as {
   agents: Array<Record<string, unknown>>;
   facts: Array<Record<string, unknown>>;
-  trials: Array<{ strategy?: Record<string, unknown> }>;
+  trials: Array<{ id?: string; strategy?: Record<string, unknown> }>;
 };
 
 describe("unified fixture — agent identity (defect: kind:'ai')", () => {
@@ -97,6 +103,61 @@ describe("unified fixture — reference & taxonomy defects (load-blocking)", () 
     ]);
     for (const p of [...full.proposedTrials, ...full.supersededProposedTrials]) {
       expect(defined.has(p.directionId), `directionId ${p.directionId} is not a defined direction`).toBe(true);
+    }
+  });
+});
+
+describe("unified fixture — BCP classifications (B6, BCP-VOCAB §6.3)", () => {
+  type Assignment = { operator?: string; status?: string };
+  type Classification = {
+    id?: string;
+    trialId?: string;
+    primary?: Assignment;
+    generative?: Assignment[];
+    qualifies?: boolean;
+    nqCode?: string;
+    ref?: string;
+  };
+  const classifications = (fixture as unknown as { breakthroughClassifications?: Classification[] })
+    .breakthroughClassifications ?? [];
+  const trialIds = new Set(fixture.trials.map((t) => t.id).filter(Boolean) as string[]);
+
+  it("ships at least one qualifying breakthrough and one negative (NQ) control", () => {
+    expect(classifications.some((c) => c.qualifies === true)).toBe(true);
+    expect(classifications.some((c) => c.qualifies === false && typeof c.nqCode === "string")).toBe(true);
+  });
+
+  it("every classification passes the operational-core gating rules (the live validator)", () => {
+    for (const c of classifications) {
+      expect(breakthroughClassificationErrors(c), `${c.id}: ${JSON.stringify(breakthroughClassificationErrors(c))}`).toEqual([]);
+    }
+  });
+
+  it("every classification targets an attack (trialId resolves to a defined trial)", () => {
+    for (const c of classifications) {
+      expect(trialIds.has(c.trialId as string), `${c.id}: trialId ${c.trialId} is not a defined trial`).toBe(true);
+    }
+  });
+
+  it("primary operators are SBOs; generative operators are GBOs", () => {
+    for (const c of classifications) {
+      if (c.primary?.operator) {
+        expect(STRUCTURAL_OPERATORS as readonly string[]).toContain(c.primary.operator);
+      }
+      for (const g of c.generative ?? []) {
+        if (g.operator) expect(GENERATIVE_OPERATORS as readonly string[]).toContain(g.operator);
+      }
+    }
+  });
+
+  it("PALS's LAW: no assignment is asserted VRF without a primary-source ref", () => {
+    for (const c of classifications) {
+      const assignments = [c.primary, ...(c.generative ?? [])].filter(Boolean) as Assignment[];
+      for (const a of assignments) {
+        if (a.status === "VRF") {
+          expect(typeof c.ref === "string" && c.ref.length > 0, `${c.id}: VRF assignment lacks a ref`).toBe(true);
+        }
+      }
     }
   });
 });

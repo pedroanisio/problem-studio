@@ -2482,6 +2482,54 @@ adminPaths["/admin/tenants/{id}/usage"] = {
   },
 };
 
+adminPaths["/admin/tenants/{id}/recovery-policy"] = {
+  "get": {
+    "operationId": "GetTenantRecoveryPolicy",
+    "summary": "Read tenant backup and disaster-recovery targets",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+    "responses": {
+      "200": {
+        "description": "Tenant recovery policy",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenantId": { "type": "string" },
+                "backup": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "pitrRequired": { "type": "boolean", "const": true },
+                    "backupExpiryWindowDays": { "type": "integer", "minimum": 0, "default": 30 },
+                    "rpoMinutes": { "type": "integer", "minimum": 0, "default": 15 },
+                    "rtoMinutes": { "type": "integer", "minimum": 0, "default": 240 },
+                    "restoreDrillIntervalDays": { "type": "integer", "minimum": 0, "default": 90 },
+                  },
+                  "required": [
+                    "pitrRequired",
+                    "backupExpiryWindowDays",
+                    "rpoMinutes",
+                    "rtoMinutes",
+                    "restoreDrillIntervalDays",
+                  ],
+                },
+              },
+              "required": ["tenantId", "backup"],
+            },
+          },
+        },
+      },
+      "401": problemResponse,
+      "403": problemResponse,
+      "404": problemResponse,
+    },
+  },
+};
+
 adminPaths["/admin/tenants/{id}/model-configs/{service}"] = {
   "put": {
     "operationId": "UpsertTenantModelConfig",
@@ -2586,8 +2634,28 @@ adminPaths["/admin/tenants/{id}/offboard"] = {
                           "type": "object",
                           "additionalProperties": { "type": "integer", "minimum": 0 },
                         },
+                        "graphDeletion": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "configured": { "type": "boolean" },
+                            "skipped": { "type": "boolean" },
+                            "attempted": { "type": "integer", "minimum": 0 },
+                            "deleted": { "type": "integer", "minimum": 0 },
+                            "failed": { "type": "integer", "minimum": 0 },
+                            "problemGraphCount": { "type": "integer", "minimum": 0 },
+                          },
+                          "required": [
+                            "configured",
+                            "skipped",
+                            "attempted",
+                            "deleted",
+                            "failed",
+                            "problemGraphCount",
+                          ],
+                        },
                       },
-                      "required": ["sqlResidualRows", "sqlResidualRowsByTable"],
+                      "required": ["sqlResidualRows", "sqlResidualRowsByTable", "graphDeletion"],
                     },
                     "createdAt": { "type": "string", "format": "date-time" },
                   },

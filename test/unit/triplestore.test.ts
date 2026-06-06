@@ -5,6 +5,8 @@ import {
   isEnabled,
   problemClaimsQuery,
   problemGraphIri,
+  deleteProblemGraph,
+  deleteProblemGraphs,
   queryProblemClaims,
   loadProblemGraph,
   sparqlQuery,
@@ -39,10 +41,22 @@ describe("triplestore config gating", () => {
     expect(isEnabled(cfg())).toBe(true);
   });
 
-  it("loadProblemGraph / sparqlQuery throw TripleStoreDisabledError when disabled", async () => {
+  it("loadProblemGraph / deleteProblemGraph / sparqlQuery throw TripleStoreDisabledError when disabled", async () => {
     await expect(loadProblemGraph("tenant-a", "p1", "@prefix x: <y> .", cfg({ url: undefined }))).rejects.toBeInstanceOf(TripleStoreDisabledError);
+    await expect(deleteProblemGraph("tenant-a", "p1", cfg({ url: undefined }))).rejects.toBeInstanceOf(TripleStoreDisabledError);
     await expect(sparqlQuery("ASK {}", cfg({ url: undefined }))).rejects.toBeInstanceOf(TripleStoreDisabledError);
     await expect(queryProblemClaims("tenant-a", "p1", cfg({ url: undefined }))).rejects.toBeInstanceOf(TripleStoreDisabledError);
+  });
+
+  it("deleteProblemGraphs records explicit skipped evidence when disabled", async () => {
+    await expect(deleteProblemGraphs("tenant-a", ["p1"], cfg({ url: undefined }))).resolves.toEqual({
+      configured: false,
+      skipped: true,
+      attempted: 0,
+      deleted: 0,
+      failed: 0,
+      problemGraphCount: 1,
+    });
   });
 
   it("problemGraphIri is stable, URL-safe, and tenant-scoped", () => {
@@ -60,6 +74,28 @@ describe("triplestore requests (stubbed fetch)", () => {
     expect(calls[0].init.headers["content-type"]).toContain("text/turtle");
     expect(calls[0].init.headers.authorization).toMatch(/^Basic /);
     expect(calls[0].init.body).toContain("@prefix ap:");
+  });
+
+  it("deleteProblemGraph DELETEs the problem's named graph through the GSP endpoint", async () => {
+    const calls: any[] = [];
+    await deleteProblemGraph("tenant-a", "p1", cfg(), stubFetch(calls));
+    expect(calls).toHaveLength(1);
+    expect(calls[0].init.method).toBe("DELETE");
+    expect(calls[0].url).toBe("http://fuseki:3030/frame/data?graph=https%3A%2F%2Fframe.local%2Ftenant%2Ftenant-a%2Fproblem%2Fp1");
+    expect(calls[0].init.headers.authorization).toMatch(/^Basic /);
+  });
+
+  it("deleteProblemGraphs records attempted/deleted evidence for each tenant graph", async () => {
+    const calls: any[] = [];
+    await expect(deleteProblemGraphs("tenant-a", ["p1", "p2"], cfg(), stubFetch(calls))).resolves.toEqual({
+      configured: true,
+      skipped: false,
+      attempted: 2,
+      deleted: 2,
+      failed: 0,
+      problemGraphCount: 2,
+    });
+    expect(calls.map((call) => call.init.method)).toEqual(["DELETE", "DELETE"]);
   });
 
   it("queryProblemClaims POSTs a hard-coded tenant/problem-scoped query", async () => {
@@ -92,5 +128,8 @@ describe("triplestore requests (stubbed fetch)", () => {
   it("throws on a non-ok response", async () => {
     const calls: any[] = [];
     await expect(sparqlQuery("bad", cfg(), stubFetch(calls, { ok: false, status: 400 }))).rejects.toThrow(/fuseki query failed: 400/);
+    await expect(deleteProblemGraph("tenant-a", "p1", cfg(), stubFetch(calls, { ok: false, status: 500 }))).rejects.toThrow(
+      /fuseki graph delete failed: 500/,
+    );
   });
 });

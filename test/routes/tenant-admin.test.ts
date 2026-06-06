@@ -80,7 +80,18 @@ describe("tenant admin offboarding helpers", () => {
       deletedAt: "2026-06-05T00:00:00.000Z",
       backupExpiresAt: "2026-07-05T00:00:00.000Z",
       backupExpiryWindowDays: 30,
-      verificationSummary: { sqlResidualRows: 0, sqlResidualRowsByTable: {} },
+      verificationSummary: {
+        sqlResidualRows: 0,
+        sqlResidualRowsByTable: {},
+        graphDeletion: {
+          configured: false,
+          skipped: true,
+          attempted: 0,
+          deleted: 0,
+          failed: 0,
+          problemGraphCount: 0,
+        },
+      },
       createdAt: "2026-06-05T00:00:00.000Z",
     })).toMatchObject({
       tenantId: "tenant-1",
@@ -322,86 +333,164 @@ describe("tenant admin control plane", () => {
     expect(missingTenant.statusCode, missingTenant.body).toBe(404);
   });
 
+  it("exposes env-backed backup and disaster-recovery targets for a tenant", async () => {
+    const { app, signTestJwt } = await getRouteHarness();
+    const id = suffix();
+    const previous = {
+      TENANT_BACKUP_EXPIRY_WINDOW_DAYS: process.env.TENANT_BACKUP_EXPIRY_WINDOW_DAYS,
+      TENANT_BACKUP_RPO_MINUTES: process.env.TENANT_BACKUP_RPO_MINUTES,
+      TENANT_BACKUP_RTO_MINUTES: process.env.TENANT_BACKUP_RTO_MINUTES,
+      TENANT_RESTORE_DRILL_INTERVAL_DAYS: process.env.TENANT_RESTORE_DRILL_INTERVAL_DAYS,
+    };
+
+    try {
+      process.env.TENANT_BACKUP_EXPIRY_WINDOW_DAYS = "45";
+      process.env.TENANT_BACKUP_RPO_MINUTES = "10";
+      process.env.TENANT_BACKUP_RTO_MINUTES = "120";
+      process.env.TENANT_RESTORE_DRILL_INTERVAL_DAYS = "30";
+
+      const provision = await app.inject({
+        method: "POST",
+        url: "/admin/tenants",
+        headers: auth(await opsJwt(signTestJwt)),
+        payload: { id, name: "Recovery policy tenant", ownerUserId: `owner-${id}` },
+      });
+      expect(provision.statusCode, provision.body).toBe(201);
+
+      const policy = await app.inject({
+        method: "GET",
+        url: `/admin/tenants/${id}/recovery-policy`,
+        headers: auth(await opsJwt(signTestJwt)),
+      });
+      expect(policy.statusCode, policy.body).toBe(200);
+      expect(policy.json()).toEqual({
+        tenantId: id,
+        backup: {
+          pitrRequired: true,
+          backupExpiryWindowDays: 45,
+          rpoMinutes: 10,
+          rtoMinutes: 120,
+          restoreDrillIntervalDays: 30,
+        },
+      });
+
+      const missing = await app.inject({
+        method: "GET",
+        url: `/admin/tenants/${id}-missing/recovery-policy`,
+        headers: auth(await opsJwt(signTestJwt)),
+      });
+      expect(missing.statusCode, missing.body).toBe(404);
+    } finally {
+      for (const [key, value] of Object.entries(previous)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
   it("offboards tenants by deleting tenant-owned SQL rows and retaining a deletion certificate", async () => {
     const { app, pool, signTestJwt } = await getRouteHarness();
     const id = suffix();
+    const previousFusekiUrl = process.env.FUSEKI_URL;
+    delete process.env.FUSEKI_URL;
 
-    const provision = await app.inject({
-      method: "POST",
-      url: "/admin/tenants",
-      headers: auth(await opsJwt(signTestJwt)),
-      payload: { id, name: "Offboarded tenant", ownerUserId: `owner-${id}` },
-    });
-    expect(provision.statusCode, provision.body).toBe(201);
+    try {
+      const provision = await app.inject({
+        method: "POST",
+        url: "/admin/tenants",
+        headers: auth(await opsJwt(signTestJwt)),
+        payload: { id, name: "Offboarded tenant", ownerUserId: `owner-${id}` },
+      });
+      expect(provision.statusCode, provision.body).toBe(201);
 
-    const tenantJwt = await signTestJwt({
-      tenant_id: id,
-      role: "researcher",
-      roles: ["researcher"],
-      sub: `researcher-${id}`,
-    });
-    const created = await app.inject({
-      method: "POST",
-      url: "/problems",
-      headers: auth(tenantJwt),
-      payload: { title: "Delete me", domain: "math", target: "proof" },
-    });
-    expect(created.statusCode, created.body).toBe(201);
+      const tenantJwt = await signTestJwt({
+        tenant_id: id,
+        role: "researcher",
+        roles: ["researcher"],
+        sub: `researcher-${id}`,
+      });
+      const created = await app.inject({
+        method: "POST",
+        url: "/problems",
+        headers: auth(tenantJwt),
+        payload: { title: "Delete me", domain: "math", target: "proof" },
+      });
+      expect(created.statusCode, created.body).toBe(201);
 
-    const offboard = await app.inject({
-      method: "POST",
-      url: `/admin/tenants/${id}/offboard`,
-      headers: auth(await opsJwt(signTestJwt)),
-    });
-    expect(offboard.statusCode, offboard.body).toBe(200);
-    const offboardBody = offboard.json();
-    expect(offboardBody).toMatchObject({
-      id,
-      status: "offboarded",
-      deletionCertificate: {
-        tenantId: id,
-        tenantName: "Offboarded tenant",
-        status: "completed",
-        backupExpiryWindowDays: 30,
-        verificationSummary: {
-          sqlResidualRows: 0,
-          sqlResidualRowsByTable: {},
+      const offboard = await app.inject({
+        method: "POST",
+        url: `/admin/tenants/${id}/offboard`,
+        headers: auth(await opsJwt(signTestJwt)),
+      });
+      expect(offboard.statusCode, offboard.body).toBe(200);
+      const offboardBody = offboard.json();
+      expect(offboardBody).toMatchObject({
+        id,
+        status: "offboarded",
+        deletionCertificate: {
+          tenantId: id,
+          tenantName: "Offboarded tenant",
+          status: "completed",
+          backupExpiryWindowDays: 30,
+          verificationSummary: {
+            sqlResidualRows: 0,
+            sqlResidualRowsByTable: {},
+            graphDeletion: {
+              configured: false,
+              skipped: true,
+              attempted: 0,
+              deleted: 0,
+              failed: 0,
+              problemGraphCount: 1,
+            },
+          },
         },
-      },
-    });
-    expect(offboardBody.deletionCertificate.id).toEqual(expect.any(String));
-    expect(Date.parse(offboardBody.deletionCertificate.deletedAt)).not.toBeNaN();
-    expect(Date.parse(offboardBody.deletionCertificate.backupExpiresAt)).not.toBeNaN();
-    expect(Date.parse(offboardBody.deletionCertificate.backupExpiresAt)).toBeGreaterThan(
-      Date.parse(offboardBody.deletionCertificate.deletedAt),
-    );
+      });
+      expect(offboardBody.deletionCertificate.id).toEqual(expect.any(String));
+      expect(Date.parse(offboardBody.deletionCertificate.deletedAt)).not.toBeNaN();
+      expect(Date.parse(offboardBody.deletionCertificate.backupExpiresAt)).not.toBeNaN();
+      expect(Date.parse(offboardBody.deletionCertificate.backupExpiresAt)).toBeGreaterThan(
+        Date.parse(offboardBody.deletionCertificate.deletedAt),
+      );
 
-    const tenantRows = await pool.query('SELECT id FROM "tenants" WHERE id = $1', [id]);
-    expect(tenantRows.rows).toEqual([]);
-    const problemRows = await pool.query('SELECT id FROM "problems" WHERE tenant_id = $1', [id]);
-    expect(problemRows.rows).toEqual([]);
-    const certificateRows = await pool.query(
-      'SELECT id, tenant_id, tenant_name, status, backup_expiry_window_days, verification_summary FROM "tenant_deletion_certificates" WHERE tenant_id = $1',
-      [id],
-    );
-    expect(certificateRows.rows).toHaveLength(1);
-    expect(certificateRows.rows[0]).toMatchObject({
-      id: offboardBody.deletionCertificate.id,
-      tenant_id: id,
-      tenant_name: "Offboarded tenant",
-      status: "completed",
-      backup_expiry_window_days: 30,
-    });
-    expect(certificateRows.rows[0].verification_summary).toMatchObject({
-      sqlResidualRows: 0,
-      sqlResidualRowsByTable: {},
-    });
+      const tenantRows = await pool.query('SELECT id FROM "tenants" WHERE id = $1', [id]);
+      expect(tenantRows.rows).toEqual([]);
+      const problemRows = await pool.query('SELECT id FROM "problems" WHERE tenant_id = $1', [id]);
+      expect(problemRows.rows).toEqual([]);
+      const certificateRows = await pool.query(
+        'SELECT id, tenant_id, tenant_name, status, backup_expiry_window_days, verification_summary FROM "tenant_deletion_certificates" WHERE tenant_id = $1',
+        [id],
+      );
+      expect(certificateRows.rows).toHaveLength(1);
+      expect(certificateRows.rows[0]).toMatchObject({
+        id: offboardBody.deletionCertificate.id,
+        tenant_id: id,
+        tenant_name: "Offboarded tenant",
+        status: "completed",
+        backup_expiry_window_days: 30,
+      });
+      expect(certificateRows.rows[0].verification_summary).toMatchObject({
+        sqlResidualRows: 0,
+        sqlResidualRowsByTable: {},
+        graphDeletion: {
+          configured: false,
+          skipped: true,
+          attempted: 0,
+          deleted: 0,
+          failed: 0,
+          problemGraphCount: 1,
+        },
+      });
 
-    const deniedRead = await app.inject({
-      method: "GET",
-      url: `/problems/${created.json().id}`,
-      headers: auth(tenantJwt),
-    });
-    expect(deniedRead.statusCode, deniedRead.body).toBe(403);
+      const deniedRead = await app.inject({
+        method: "GET",
+        url: `/problems/${created.json().id}`,
+        headers: auth(tenantJwt),
+      });
+      expect(deniedRead.statusCode, deniedRead.body).toBe(403);
+    } finally {
+      if (previousFusekiUrl === undefined) delete process.env.FUSEKI_URL;
+      else process.env.FUSEKI_URL = previousFusekiUrl;
+    }
   });
 });

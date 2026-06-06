@@ -98,7 +98,7 @@ Event relay (no stubs):
 | `src/generated/handlers/commands/*` | Command handlers (echo). Claim-transition commands kept alongside; plain create/get for problems/claims/facts retired in favor of the CRUD layer |
 | `src/generated/handlers/queries/*` | Query handlers (nested lists kept alongside) |
 | `src/generated/middleware/*` | Auth, tenancy, idempotency, concurrency, observability |
-| `src/generated/outbox.ts` | Logger-only stub under `mvp` / `production`, DB-backed outbox under `event_driven` |
+| `src/generated/outbox.ts` | DB-backed outbox enqueue path for all profiles; Kafka fan-out is added under `event_driven` |
 | `src/application/crud/*` | Uniform CRUD surface for the `frame_core` domain — Zod schemas (`entities.ts`), real-persistence handlers (`factory.ts`), route/RBAC/OpenAPI registration (`register.ts`) |
 | `src/application/reasoning/routes.ts` | FRAME Phase 2 reasoning API: advisory canonical-triple extraction, OWL-style inference, and reviewed SQL propagation |
 | `src/domain`, `src/infrastructure` | Reserved extension zones for additional code |

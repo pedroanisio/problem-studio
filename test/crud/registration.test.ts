@@ -105,6 +105,16 @@ describe("OpenAPI component schemas are fully specified (no empty stubs)", () =>
     expect(agent.properties.type.enum).toEqual(["human", "ai_model"]);
   });
 
+  it("annotates Agent PII fields in read/create/update schemas", () => {
+    registerCrudRoutes(Fastify());
+    const schemas = (openapi as any).components.schemas;
+    for (const schemaName of ["Agent", "AgentCreate", "AgentUpdate"]) {
+      for (const field of ["email", "organization", "credentials", "notes"]) {
+        expect(schemas[schemaName].properties[field]?.["x-pii"], `${schemaName}.${field}`).toBe(true);
+      }
+    }
+  });
+
   it("does not advertise the removed claim-transition endpoints (no phantom surface)", () => {
     registerCrudRoutes(Fastify());
     const paths = (openapi as any).paths;

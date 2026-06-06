@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const SAAS_1_DB_MODULES = [
@@ -39,6 +39,63 @@ const TENANT_BOUND_REQUEST_MODULES = [
   "src/generated/handlers/queries/ListFactsForProblem.ts",
   "src/generated/handlers/queries/ListSourcesForProblem.ts",
   "src/generated/handlers/queries/ListStudiosForProblem.ts",
+] as const;
+
+function tenantOwnedTablesFromPostgresProof(): string[] {
+  const source = readFileSync("test/integration/tenant-rls.postgres.test.ts", "utf8");
+  const match = source.match(/const tenantOwnedTables = \[([\s\S]*?)\] as const;/);
+  if (!match) throw new Error("tenantOwnedTables list not found in real Postgres proof");
+  return [...match[1].matchAll(/"([^"]+)"/g)].map((table) => table[1]);
+}
+
+const PROBLEM_SCOPED_TENANT_STAMPS = [
+  ["claims", "problem_id"],
+  ["facts", "problem_id"],
+  ["evidence", "problem_id"],
+  ["citations", "problem_id"],
+  ["quotations", "problem_id"],
+  ["findings", "problem_id"],
+  ["limitations", "problem_id"],
+  ["claim_relationships", "problem_id"],
+  ["clauses", "problem_id"],
+  ["constructions", "problem_id"],
+  ["obstructions", "problem_id"],
+  ["reductions", "problem_id"],
+  ["formal_models", "problem_id"],
+  ["watch_conditions", "problem_id"],
+  ["observations", "problem_id"],
+  ["claim_corrections", "problem_id"],
+  ["frame_sessions", "problem_id"],
+  ["proposed_trials", "problem_id"],
+  ["status_corrections", "problem_id"],
+  ["directions", "problem_id"],
+  ["resumptions", "problem_id"],
+  ["attack_plans", "problem_id"],
+  ["review_patches", "problem_id"],
+  ["tooling_updates", "problem_id"],
+  ["archived_records", "problem_id"],
+  ["trials", "problem_id"],
+  ["gate_records", "problem_id"],
+  ["structural_scans", "problem_id"],
+  ["entity_equivalences", "problem_id"],
+  ["property_equivalences", "problem_id"],
+  ["ontology_axioms", "problem_id"],
+  ["canonical_triple_candidates", "problem_id"],
+  ["reasoning_inferences", "problem_id"],
+  ["studios", "problemId"],
+  ["questions", "problemId"],
+  ["sources", "problemId"],
+  ["problem_fragments", "problemId"],
+] as const;
+
+const PARENT_SCOPED_TENANT_STAMPS = [
+  ["sessions", "studios", "studioId"],
+  ["verifications", "claims", "claim_id"],
+  ["disputes", "claims", "claim_id_1"],
+  ["claim_resolutions", "claims", "claim_id"],
+  ["claim_audit_log", "claims", "claim_id"],
+  ["fact_relationships", "facts", "fact_id_1"],
+  ["clause_status_updates", "clauses", "clause_id"],
 ] as const;
 
 describe("SaaS readiness architecture", () => {
@@ -102,6 +159,27 @@ describe("SaaS readiness architecture", () => {
     expect(observability).toContain('?? "none"');
   });
 
+  it("keeps Agent PII classification wired into redaction and OpenAPI contracts", () => {
+    const registry = readFileSync("src/generated/piiRegistry.ts", "utf8");
+    const observability = readFileSync("src/generated/middleware/observability.ts", "utf8");
+    const crudRegister = readFileSync("src/application/crud/register.ts", "utf8");
+    const crudFactory = readFileSync("src/application/crud/factory.ts", "utf8");
+    const encryption = readFileSync("src/application/compliance/piiEncryption.ts", "utf8");
+
+    for (const field of ["email", "organization", "credentials", "notes"]) {
+      expect(registry).toContain(`"${field}"`);
+    }
+    expect(registry).toContain("Agent");
+    expect(observability).toContain("LOGGER_REDACT_PATHS");
+    expect(observability).toContain("loggerRedactPaths(PII_FIELD_NAMES)");
+    expect(crudRegister).toContain('"x-pii"');
+    expect(crudRegister).toContain("PII_FIELDS_BY_ENTITY");
+    expect(encryption).toContain("PII_ENCRYPTION_KEY_BASE64");
+    expect(encryption).toContain("aes-256-gcm");
+    expect(crudFactory).toContain("encryptEntityPiiForStorage");
+    expect(crudFactory).toContain("decryptEntityPiiForResponse");
+  });
+
   it("records tenant usage events and enforces tenant quota keys", () => {
     const crudFactory = readFileSync("src/application/crud/factory.ts", "utf8");
     const rateLimit = readFileSync("src/generated/middleware/rateLimit.ts", "utf8");
@@ -160,21 +238,91 @@ describe("SaaS readiness architecture", () => {
   it("emits retained deletion certificates with backup expiry evidence for QAS-4 offboarding", () => {
     const schema = readFileSync("src/generated/db/schema.ts", "utf8");
     const tenancyRoutes = readFileSync("src/application/tenancy/routes.ts", "utf8");
+    const triplestore = readFileSync("src/infrastructure/triplestore.ts", "utf8");
     const openapi = readFileSync("src/generated/openapi.ts", "utf8");
 
     expect(schema).toContain("tenantDeletionCertificates");
     expect(schema).toContain("backupExpiresAt");
     expect(schema).toContain("verificationSummary");
+    expect(triplestore).toContain("deleteProblemGraph");
+    expect(triplestore).toContain("deleteProblemGraphs");
     expect(tenancyRoutes).toContain("createDeletionCertificate");
+    expect(tenancyRoutes).toContain("tenantProblemIds");
+    expect(tenancyRoutes).toContain("deleteProblemGraphs");
     expect(tenancyRoutes).toContain("backupExpiryWindowDays");
     expect(tenancyRoutes).toContain("sqlResidualRows");
+    expect(tenancyRoutes).toContain("graphDeletion");
     expect(openapi).toContain("deletionCertificate");
     expect(openapi).toContain("backupExpiresAt");
+    expect(openapi).toContain("graphDeletion");
+    expect(openapi).toContain("problemGraphCount");
+  });
+
+  it("makes Backup/DR targets a concrete ops contract instead of an unspecified gap", () => {
+    const config = readFileSync("src/generated/config.ts", "utf8");
+    const tenancyRoutes = readFileSync("src/application/tenancy/routes.ts", "utf8");
+    const openapi = readFileSync("src/generated/openapi.ts", "utf8");
+    const docs = readFileSync("docs/saas-readiness-architecture.md", "utf8");
+
+    for (const envName of [
+      "TENANT_BACKUP_EXPIRY_WINDOW_DAYS",
+      "TENANT_BACKUP_RPO_MINUTES",
+      "TENANT_BACKUP_RTO_MINUTES",
+      "TENANT_RESTORE_DRILL_INTERVAL_DAYS",
+    ]) {
+      expect(config).toContain(envName);
+    }
+    expect(tenancyRoutes).toContain("tenantRecoveryPolicy");
+    expect(tenancyRoutes).toContain("/admin/tenants/:id/recovery-policy");
+    expect(openapi).toContain("/admin/tenants/{id}/recovery-policy");
+    expect(openapi).toContain("GetTenantRecoveryPolicy");
+    expect(docs).toContain("recovery-policy");
+    expect(docs).not.toContain("| **Backup / DR** | unspecified |");
+  });
+
+  it("makes db:generate idempotency and Drizzle snapshot hygiene a checked release gate", () => {
+    const packageJson = readFileSync("package.json", "utf8");
+    const docs = readFileSync("docs/saas-readiness-architecture.md", "utf8");
+    const checkerPath = "scripts/check-db-generate-idempotent.mjs";
+    const journal = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")) as {
+      entries: Array<{ idx: number }>;
+    };
+
+    expect(packageJson).toContain('"check:db-generate"');
+    expect(existsSync(checkerPath)).toBe(true);
+    expect(readFileSync(checkerPath, "utf8")).toContain("drizzle-kit generate");
+    expect(docs).toContain("check:db-generate");
+
+    const latest = journal.entries.at(-1);
+    expect(latest).toBeDefined();
+    expect(existsSync(`drizzle/meta/${String(latest!.idx).padStart(4, "0")}_snapshot.json`)).toBe(true);
+
+    const journalIndexes = new Set(journal.entries.map((entry) => entry.idx));
+    const snapshotFiles = readdirSync("drizzle/meta")
+      .filter((file) => /^\d{4}_snapshot\.json$/.test(file))
+      .sort()
+      .map((file) => `drizzle/meta/${file}`);
+
+    expect(snapshotFiles.length).toBeGreaterThan(0);
+    for (const snapshotPath of snapshotFiles) {
+      expect(journalIndexes.has(Number(snapshotPath.slice("drizzle/meta/".length, "drizzle/meta/0000".length)))).toBe(true);
+    }
+
+    let previousId = "00000000-0000-0000-0000-000000000000";
+    const ids = new Set<string>();
+    for (const snapshotPath of snapshotFiles) {
+      const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8")) as { id: string; prevId: string };
+      expect(ids.has(snapshot.id), `${snapshotPath} must have a unique snapshot id`).toBe(false);
+      expect(snapshot.prevId, `${snapshotPath} must point to the previous committed snapshot id`).toBe(previousId);
+      ids.add(snapshot.id);
+      previousId = snapshot.id;
+    }
   });
 
   it("keeps QAS-1 tenant isolation proof on a real Postgres gate", () => {
     const packageJson = readFileSync("package.json", "utf8");
     const testSource = readFileSync("test/integration/tenant-rls.postgres.test.ts", "utf8");
+    const dbSource = readFileSync("src/generated/db.ts", "utf8");
 
     expect(packageJson).toContain("test:postgres-rls");
     expect(packageJson).toContain("REAL_POSTGRES_DATABASE_URL");
@@ -182,5 +330,86 @@ describe("SaaS readiness architecture", () => {
     expect(testSource).toContain("SET LOCAL ROLE problem_studio_app");
     expect(testSource).toContain("withTenant");
     expect(testSource).toContain("app.tenant_id");
+    expect(testSource).toContain("seedTenantOwnedRows");
+    expect(testSource).toContain("tableIsolationCases");
+    expect(testSource).toContain("for (const tableCase of tableIsolationCases)");
+    expect(testSource).toContain("SELECT id FROM");
+    expect(testSource).toContain("UPDATE");
+    expect(testSource).toContain("DELETE FROM");
+    expect(dbSource).toContain("SET LOCAL ROLE problem_studio_app");
+    expect(dbSource).toContain("SPECFORGE_SKIP_APP_ROLE");
+  });
+
+  it("keeps the RLS migration contract aligned with the real Postgres tenant-owned table list", () => {
+    const tenantIdExpandMigration = readFileSync("drizzle/0021_tenant_id_expand.sql", "utf8");
+    const migration = readFileSync("drizzle/0022_tenant_rls_enforce.sql", "utf8");
+    const tenantOwnedTables = tenantOwnedTablesFromPostgresProof();
+
+    expect(tenantOwnedTables.length).toBeGreaterThan(40);
+    expect(migration).toContain("CREATE ROLE problem_studio_app NOLOGIN");
+    expect(migration).toContain("GRANT USAGE ON SCHEMA public TO problem_studio_app");
+    expect(migration).not.toMatch(/\bBYPASSRLS\b/i);
+
+    for (const table of tenantOwnedTables) {
+      expect(migration, `${table} must reject null tenant backfill before NOT NULL`).toContain(`reject_null_tenant_id('${table}')`);
+      expect(migration, `${table} must make tenant_id required`).toContain(`ALTER TABLE "${table}" ALTER COLUMN "tenant_id" SET NOT NULL`);
+      expect(migration, `${table} must enable row-level security`).toContain(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY`);
+      expect(migration, `${table} must force row-level security`).toContain(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY`);
+      expect(migration, `${table} must install a tenant isolation policy`).toContain(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`);
+      expect(migration, `${table} policy must bind app.tenant_id`).toContain(`"tenant_id" = current_setting('app.tenant_id', true)`);
+      expect(migration, `${table} policy must preserve explicit ops_admin access`).toContain(
+        `current_setting('app.role', true) = 'ops_admin'`,
+      );
+      expect(migration, `${table} must grant app role DML access through RLS`).toContain(
+        `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "${table}" TO problem_studio_app`,
+      );
+      expect(tenantIdExpandMigration, `${table} must have a tenant-leading index for RLS predicate performance`).toContain(
+        `CREATE INDEX "${table}_tenant_idx" ON "${table}" USING btree ("tenant_id")`,
+      );
+    }
+  });
+
+  it("installs DB trigger backstops for Appendix A.2 tenant stamp invariants", () => {
+    const migration = readFileSync("drizzle/0022_tenant_rls_enforce.sql", "utf8");
+
+    expect(migration).toContain("CREATE OR REPLACE FUNCTION stamp_problem_scoped_tenant_id()");
+    expect(migration).toContain("CREATE OR REPLACE FUNCTION stamp_parent_scoped_tenant_id()");
+    expect(migration).toContain("CREATE OR REPLACE FUNCTION stamp_deduplication_result_tenant_id()");
+
+    for (const [table, column] of PROBLEM_SCOPED_TENANT_STAMPS) {
+      expect(migration, `${table} must install a problem-scoped tenant stamp trigger`).toContain(
+        `CREATE TRIGGER "${table}_stamp_tenant_id"`,
+      );
+      expect(migration, `${table} trigger must fire when parent or tenant changes`).toContain(
+        `BEFORE INSERT OR UPDATE OF "${column}", "tenant_id" ON "${table}"`,
+      );
+      expect(migration, `${table} trigger must stamp from its problems parent`).toContain(
+        `EXECUTE FUNCTION stamp_problem_scoped_tenant_id('${column}')`,
+      );
+    }
+
+    for (const [table, parent, column] of PARENT_SCOPED_TENANT_STAMPS) {
+      expect(migration, `${table} must install a parent-scoped tenant stamp trigger`).toContain(
+        `CREATE TRIGGER "${table}_stamp_tenant_id"`,
+      );
+      expect(migration, `${table} trigger must fire when parent or tenant changes`).toContain(
+        `BEFORE INSERT OR UPDATE OF "${column}", "tenant_id" ON "${table}"`,
+      );
+      expect(migration, `${table} trigger must stamp from its already-stamped parent`).toContain(
+        `EXECUTE FUNCTION stamp_parent_scoped_tenant_id('${parent}', '${column}')`,
+      );
+    }
+
+    expect(migration).toContain('CREATE TRIGGER "deduplication_results_stamp_tenant_id"');
+    expect(migration).toContain(
+      'BEFORE INSERT OR UPDATE OF "source_table", "source_id", "tenant_id" ON "deduplication_results"',
+    );
+    expect(migration).toContain("EXECUTE FUNCTION stamp_deduplication_result_tenant_id()");
+
+    for (const directTenantTable of ["problems", "agents", "works"]) {
+      expect(migration, `${directTenantTable} is directly tenant-owned and should not derive tenant_id`).not.toContain(
+        `CREATE TRIGGER "${directTenantTable}_stamp_tenant_id"`,
+      );
+    }
   });
 });

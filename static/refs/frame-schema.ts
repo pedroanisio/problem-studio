@@ -72,6 +72,24 @@ export const BreakthroughOperator = z.enum([
 export const DecompositionRule = z.enum([
   "LDR-1", "LDR-2", "LDR-3", "LDR-4", "LDR-5", "LDR-6", "LDR-7", "GEN-1", "GEN-2",
 ]).openapi("DecompositionRule");
+// BCP-VOCAB §6.1 partition of BreakthroughOperator: structural (SBO, may be
+// CL:PRI) vs. generative (GBO, only ever CL:GEN). Used by §6.3 classification.
+export const StructuralOperator = z.enum([
+  "SBO-1", "SBO-2", "SBO-3", "SBO-4", "SBO-5", "SBO-6", "SBO-7",
+]).openapi("StructuralOperator");
+export const GenerativeOperator = z.enum([
+  "GBO-1", "GBO-2",
+]).openapi("GenerativeOperator");
+// BCP-VOCAB §6.3 operational-core code families.
+export const AssignmentStatus = z.enum([
+  "VRF", "DRV", "CNJ", "DISPUTED",
+]).openapi("AssignmentStatus"); // VRF/DRV/CNJ reuse EPCL quality codes; DISPUTED is net-new
+export const ClassificationLabel = z.enum([
+  "CL:PRI", "CL:SEC", "CL:GEN", "CL:UNC", "CL:DIS",
+]).openapi("ClassificationLabel");
+export const NqCode = z.enum([
+  "NQ:WFR", "NQ:CNF", "NQ:ENG", "NQ:REF",
+]).openapi("NqCode");
 
 // A proposed/executed move may use either family: breakthrough (SBO/GBO) or
 // decomposition (LDR/GEN). A decomposition-strategy plan must be able to name
@@ -556,6 +574,45 @@ export const StructuralScanCreate = z.object({
 }).openapi("StructuralScanCreate");
 export const StructuralScan = StructuralScanCreate.extend({ id: Id, ...FrameMeta }).openapi("StructuralScan");
 
+// ── B6 — BreakthroughClassification (BCP-VOCAB §6.3; classifies an attack) ─────
+// Retrospective classification of an executed attack (Trial) by the structural
+// move it embodied. Reuses StructuralScan's Diagnostic/SLayer/operator vocab; the
+// gating rules (breakthroughClassificationErrors) are enforced at the write layer.
+export const ClassificationAssignment = z.object({
+  operator: BreakthroughOperator,         // SBO for primary/secondary; GBO for generative (CL-6)
+  status: AssignmentStatus,
+  layer: SLayer.optional(),               // the S layer this assignment targets (n/a for generative)
+  affirmativeCount: z.number().int().nonnegative().optional(),
+  diagnostics: z.array(Diagnostic).default([]),
+}).openapi("ClassificationAssignment");
+export const MbcCheck = z.object({
+  "MBC-1": z.boolean(), "MBC-2": z.boolean(), "MBC-3": z.boolean(), "MBC-4": z.boolean(),
+}).openapi("MbcCheck");
+export const ReclassificationEntry = z.object({
+  date: z.string(), fromPrimary: z.string().optional(), toPrimary: z.string(), reason: z.string(),
+}).openapi("ReclassificationEntry"); // AX-B7: corrections are new entries, never edits
+export const BreakthroughClassificationCreate = z.object({
+  problemId: Id,
+  trialId: Id,                            // THE ATTACK being classified
+  constructionId: Id.optional(),
+  sessionId: Id.optional(),
+  classificationLabel: ClassificationLabel.optional(),  // record-level disposition; omitted for a determined negative example
+  primary: ClassificationAssignment.optional(),   // required only for a qualifying breakthrough
+  secondary: z.array(ClassificationAssignment).default([]),
+  generative: z.array(ClassificationAssignment).default([]),
+  compositionPattern: CompositionPattern.optional(),
+  mbcCheck: MbcCheck.optional(),          // required unless CL:UNC
+  qualifies: z.boolean().optional(),      // derived = MBC-1..4 conjunction
+  nqCode: NqCode.optional(),              // required iff !qualifies
+  disputed: z.boolean().default(false),
+  disputedAlternatives: z.array(z.string()).default([]),
+  changelog: z.array(ReclassificationEntry).default([]),
+  ref: z.string().optional(),             // primary source for a VRF assignment
+}).openapi("BreakthroughClassificationCreate");
+export const BreakthroughClassification = BreakthroughClassificationCreate
+  .extend({ id: Id, ...FrameMeta })
+  .openapi("BreakthroughClassification");
+
 // ── B1 — ProposedTrial (the forward plan; mirror of TRAIL's executed Trial) ───
 export const ProposedTrialCreate = z.object({
   problemId: Id,
@@ -796,6 +853,7 @@ export type TFormalModel = z.infer<typeof FormalModel>;
 export type TClause = z.infer<typeof Clause>;
 export type TGateRecord = z.infer<typeof GateRecord>;
 export type TStructuralScan = z.infer<typeof StructuralScan>;
+export type TBreakthroughClassification = z.infer<typeof BreakthroughClassification>;
 export type TProposedTrial = z.infer<typeof ProposedTrial>;
 export type TSession = z.infer<typeof Session>;
 export type TProblem = z.infer<typeof Problem>;

@@ -1,59 +1,24 @@
 // shared HTTP test harness (boots emitted buildApp atop pg-mem)
 //
-// CR22 (rc4 N-1): the harness spins up an in-process JWKS server, mints
-// an RS256 keypair, and exposes `signTestJwt(claims)` so route tests can
-// produce a Bearer token the real authenticate() will accept. Pre-fix the
-// harness sent "Bearer test-jwt-placeholder" against the real verifier
-// and got 401 on every request, so all 15 generated POST route tests
-// failed unconditionally.
+// Shared HTTP test harness. It boots the emitted buildApp atop pg-mem and
+// exposes `signTestJwt(claims)` so route tests can produce a Bearer token the
+// real authenticate() accepts. The harness uses auth.ts's local HMAC bearer path
+// instead of a loopback JWKS server so route tests do not need listen()
+// permissions in sandboxed CI.
 import fs from "node:fs";
-import http from "node:http";
 import path from "node:path";
+import { createHmac } from "node:crypto";
 import { newDb } from "pg-mem";
-import { generateKeyPair, exportJWK, SignJWT, type KeyLike } from "jose";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import * as schema from "../../src/generated/db/schema.js";
 
+const TEST_AUTH_SECRET = "problem-studio-route-harness-secret";
 
-/**
- * CR22: in-process JWKS server. Generates an RS256 keypair, serves the
- * public JWK at /.well-known/jwks.json, and sets process.env.JWKS_URI
- * (and per-region variants) before buildApp() initialises auth.ts. The
- * `sign` callback returns Bearer-compatible JWTs route tests can pass
- * to req.inject().
- */
-async function startJwksServer(): Promise<{
-  url: string;
-  privateKey: KeyLike;
-  publicJwk: Record<string, unknown>;
-  close: () => Promise<void>;
-}> {
-  const { publicKey, privateKey } = await generateKeyPair("RS256");
-  const publicJwk = await exportJWK(publicKey);
-  publicJwk.alg = "RS256";
-  publicJwk.use = "sig";
-  publicJwk.kid = "test-key-1";
-  const jwks = { keys: [publicJwk] };
-  const server = http.createServer((req, res) => {
-    if (req.url && req.url.endsWith("/.well-known/jwks.json")) {
-      res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify(jwks));
-    } else {
-      res.statusCode = 404;
-      res.end();
-    }
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const addr = server.address();
-  const port = typeof addr === "object" && addr ? addr.port : 0;
-  const url = "http://127.0.0.1:" + port + "/.well-known/jwks.json";
-  return {
-    url,
-    privateKey,
-    publicJwk,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
-  };
+function signLocalBearer(payload: Record<string, unknown>): string {
+  const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const signature = createHmac("sha256", TEST_AUTH_SECRET).update(`local.${body}`).digest("hex");
+  return `local.${body}.${signature}`;
 }
 
 let __cachedHarness: Promise<{ app: any; pool: any; signTestJwt: (claims?: Record<string, unknown>) => Promise<string> }> | null = null;
@@ -262,20 +227,16 @@ export async function getRouteHarness(): Promise<{
 }> {
   if (!__cachedHarness) {
     __cachedHarness = (async () => {
-      // CR22: start the JWKS server FIRST so process.env.JWKS_URI is set
-      // before buildApp() imports auth.ts (which evaluates JWKS_URI at
-      // module load).
-      const jwksServer = await startJwksServer();
-      const TEST_AUDIENCE = "test-audience";
-      const TEST_ISSUER = "https://test-issuer.example";
-      // Single-bearer specs read JWKS_URI / OAUTH_AUDIENCE / OIDC_ISSUER_URL
-      // unsuffixed; multi-bearer specs read JWKS_URI__<NAME> etc. We seed
-      // both forms so either generator output works against this harness.
-      process.env.JWKS_URI = jwksServer.url;
-      process.env.OAUTH_AUDIENCE = TEST_AUDIENCE;
-      process.env.OIDC_ISSUER_URL = TEST_ISSUER;
+      // Set auth env before buildApp() imports auth.ts, which snapshots
+      // AUTH_ACCESS_TOKEN_SECRET at module load. Clear JWKS envs so the
+      // verifier uses the same local bearer fallback route tests sign below.
+      process.env.AUTH_ACCESS_TOKEN_SECRET = TEST_AUTH_SECRET;
+      delete process.env.JWKS_URI;
+      delete process.env.OAUTH_AUDIENCE;
+      delete process.env.OIDC_ISSUER_URL;
       // Discover any per-region SCHEME_VERIFIERS env vars referenced by
-      // the emitted auth.ts so multi-region specs (CR23) also resolve.
+      // the emitted auth.ts so multi-region specs (CR23) do not inherit
+      // listener-backed JWKS values from an outer environment.
       try {
         const authSource = fs.readFileSync(
           path.resolve(process.cwd(), "src/generated/middleware/auth.ts"),
@@ -285,9 +246,7 @@ export async function getRouteHarness(): Promise<{
           [...authSource.matchAll(/JWKS_URI__[A-Z0-9_]+|OAUTH_AUDIENCE__[A-Z0-9_]+|OIDC_ISSUER_URL__[A-Z0-9_]+/g)].map((m) => m[0]),
         );
         for (const name of envRefs) {
-          if (name.startsWith("JWKS_URI")) process.env[name] = jwksServer.url;
-          else if (name.startsWith("OAUTH_AUDIENCE")) process.env[name] = TEST_AUDIENCE;
-          else if (name.startsWith("OIDC_ISSUER_URL")) process.env[name] = TEST_ISSUER;
+          delete process.env[name];
         }
       } catch {
         // best-effort: if auth.ts doesn't exist (mvp profile) we don't
@@ -304,8 +263,9 @@ export async function getRouteHarness(): Promise<{
       const app = await mod.buildApp({ log: false, pool });
       await app.ready();
 
-      // CR22: signTestJwt(claims) returns an RS256 JWT signed with the
-      // harness's private key, suitable for "Bearer <token>" headers.
+      // signTestJwt(claims) returns a local HMAC bearer token suitable for
+      // "Bearer <token>" headers. This still exercises authenticate() and the
+      // tenant/membership path without requiring a network JWKS listener.
       // Default claims include sub/tenant_id/role so RBAC predicates that
       // read principal.role / principal.tenant_id evaluate sensibly.
       const signTestJwt = async (claims: Record<string, unknown> = {}) => {
@@ -346,11 +306,7 @@ export async function getRouteHarness(): Promise<{
             }
           }
         }
-        return await new SignJWT(payload)
-          .setProtectedHeader({ alg: "RS256", kid: "test-key-1" })
-          .setIssuer(TEST_ISSUER)
-          .setAudience(TEST_AUDIENCE)
-          .sign(jwksServer.privateKey);
+        return signLocalBearer(payload);
       };
 
       return { app, pool, signTestJwt };

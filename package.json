@@ -12,6 +12,7 @@
     "test:postgres-rls": "REAL_POSTGRES_DATABASE_URL=${REAL_POSTGRES_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/problem_studio} vitest run test/integration/tenant-rls.postgres.test.ts",
     "test:phase2-services": "vitest run test/external-services/canonical-extractor-service.test.ts test/external-services/provider-adapters.test.ts test/external-services/owl-reasoner-service.test.ts test/external-services/provider-fixtures.test.ts",
     "check:nlp-architecture": "node scripts/check-nlp-architecture.mjs",
+    "check:db-generate": "node scripts/check-db-generate-idempotent.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "validate:academic-paper": "tsx scripts/validate-academic-paper.ts",

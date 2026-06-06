@@ -120,6 +120,7 @@ LOAD_PLAN: list[tuple[str, str, str]] = [
     ("supersededProposedTrials", "proposed-trials", "list"),
     ("gateRecords", "gate-records", "list"),
     ("structuralScan", "structural-scans", "single"),
+    ("breakthroughClassifications", "breakthrough-classifications", "list"),  # B6 — refs trials
     ("reviewPatch", "review-patches", "single"),
     ("toolingUpdate", "tooling-updates", "single"),
     ("supersededEntities", "archived-records", "list"),

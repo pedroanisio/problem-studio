@@ -9,6 +9,7 @@ const pool = injectedPool ?? new Pool({
   connectionString: process.env.DATABASE_URL || "postgres://postgres:postgres@localhost:5432/postgres",
   max: Number(process.env.PG_MAX || 20),
 });
+const shouldSetAppRole = !injectedPool && process.env.SPECFORGE_SKIP_APP_ROLE !== "1";
 
 export const db = drizzle(pool);
 type Database = typeof db;
@@ -30,6 +31,9 @@ export async function withTenant<T>(
   fn: () => Promise<T>,
 ): Promise<T> {
   return db.transaction(async (tx) => {
+    if (shouldSetAppRole) {
+      await tx.execute(sql.raw("SET LOCAL ROLE problem_studio_app"));
+    }
     await tx.execute(sql`
       SELECT
         set_config('app.tenant_id', ${tenantId}, true),

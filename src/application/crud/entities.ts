@@ -16,6 +16,7 @@ import {
   agentType,
   archivedRecords,
   attackPlans,
+  breakthroughClassifications,
   canonicalTripleCandidates,
   citationKind,
   citations,
@@ -98,7 +99,17 @@ import {
   works,
   workKind,
 } from "../../generated/db/schema.js";
-import { ANY_OPERATORS, trialHistoryErrors } from "../../domain/frame-core.js";
+import {
+  ANY_OPERATORS,
+  ASSIGNMENT_STATUSES,
+  BREAKTHROUGH_OPERATORS,
+  breakthroughClassificationErrors,
+  CLASSIFICATION_LABELS,
+  COMPOSITION_PATTERNS,
+  NQ_CODES,
+  S_LAYERS,
+  trialHistoryErrors,
+} from "../../domain/frame-core.js";
 import type { ReferenceDescriptor } from "./references.js";
 
 // ── Field builders ──────────────────────────────────────────────────────────
@@ -164,6 +175,28 @@ const watchAffectsSchema = z
     claimId: optText,
     factId: optText,
   })
+  .strict();
+// BCP-VOCAB §6.3 — one operator assignment (CL:PRI/SEC/GEN). The operator family
+// (SBO vs GBO) and status legality are cross-checked by breakthroughClassificationErrors.
+const classificationAssignmentSchema = z
+  .object({
+    operator: z.enum(BREAKTHROUGH_OPERATORS),
+    status: z.enum(ASSIGNMENT_STATUSES),
+    layer: z.enum(S_LAYERS).optional(),
+    affirmativeCount: z.coerce.number().int().nonnegative().optional(),
+    diagnostics: z.array(z.record(z.string(), z.unknown())).optional(),
+  })
+  .strict();
+const mbcCheckSchema = z
+  .object({
+    "MBC-1": z.boolean(),
+    "MBC-2": z.boolean(),
+    "MBC-3": z.boolean(),
+    "MBC-4": z.boolean(),
+  })
+  .strict();
+const reclassificationEntrySchema = z
+  .object({ date: reqText, fromPrimary: optText, toPrimary: reqText, reason: reqText })
   .strict();
 
 /** A CRUD entity: its table, REST resource name, and request schemas. */
@@ -1044,6 +1077,45 @@ export const ENTITIES: EntityDef[] = [
       gboAnalysis: z.array(z.record(z.string(), z.unknown())).optional(),
       rankedCandidates: z.array(z.record(z.string(), z.unknown())),
     }),
+  },
+  {
+    // B6 — BCP-VOCAB classification of an executed attack (Trial). The structural
+    // gating rules (one SBO primary, GBO-only generative, the MBC bar, NQ codes)
+    // are enforced by breakthroughClassificationErrors; PALS's LAW at the boundary.
+    name: "BreakthroughClassification",
+    resource: "breakthrough-classifications",
+    table: breakthroughClassifications,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "trialId", target: "trials", policy: "STRICT" },
+      { field: "constructionId", target: "constructions", policy: "ADVISORY" },
+      { field: "sessionId", target: "frame-sessions", policy: "ADVISORY" },
+    ],
+    ...schemas(
+      {
+        problemId: reqText,
+        trialId: reqText,
+        constructionId: optText,
+        sessionId: optText,
+        classificationLabel: z.enum(CLASSIFICATION_LABELS).optional(),
+        primary: classificationAssignmentSchema.optional(),
+        secondary: z.array(classificationAssignmentSchema).optional(),
+        generative: z.array(classificationAssignmentSchema).optional(),
+        compositionPattern: z.enum(COMPOSITION_PATTERNS).optional(),
+        mbcCheck: mbcCheckSchema.optional(),
+        qualifies: z.boolean().optional(),
+        nqCode: z.enum(NQ_CODES).optional(),
+        disputed: z.boolean().optional(),
+        disputedAlternatives: z.array(reqText).optional(),
+        changelog: z.array(reclassificationEntrySchema).optional(),
+        ref: optText,
+      },
+      (data, ctx) => {
+        for (const message of breakthroughClassificationErrors(data)) {
+          ctx.addIssue({ code: "custom", message, path: ["classificationLabel"] });
+        }
+      },
+    ),
   },
   {
     name: "FactRelationship",

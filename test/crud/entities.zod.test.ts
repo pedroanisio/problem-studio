@@ -11,8 +11,8 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 42 frame_core/FRAME entities with create + update schemas", () => {
-    expect(ENTITIES).toHaveLength(42);
+  it("registers all 43 frame_core/FRAME entities with create + update schemas", () => {
+    expect(ENTITIES).toHaveLength(43);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
       expect(e.update, e.name).toBeDefined();
@@ -34,8 +34,58 @@ describe("entity registry", () => {
         "review-patches",
         "tooling-updates",
         "archived-records",
+        "breakthrough-classifications",
       ]),
     );
+  });
+});
+
+describe("BreakthroughClassification schema (BCP-VOCAB §6.3)", () => {
+  const { create } = entity("BreakthroughClassification");
+  const valid = {
+    problemId: "problem:p1",
+    trialId: "trial:t1",
+    classificationLabel: "CL:PRI",
+    primary: { operator: "SBO-4", status: "DRV", layer: "S:R", diagnostics: [] },
+    generative: [{ operator: "GBO-1", status: "CNJ" }],
+    mbcCheck: { "MBC-1": true, "MBC-2": true, "MBC-3": true, "MBC-4": true },
+    qualifies: true,
+    ref: "Rousseau & Sheehan (1978)",
+  };
+
+  it("accepts a well-formed qualifying classification", () => {
+    expect(create.safeParse(valid).success).toBe(true);
+  });
+
+  it("rejects a GBO as the primary operator (AX-B5/AP-B3)", () => {
+    const r = create.safeParse({ ...valid, primary: { operator: "GBO-1", status: "DRV" } });
+    expect(r.success).toBe(false);
+  });
+
+  it("rejects a qualifying breakthrough that also carries an nqCode (AP-B4)", () => {
+    const r = create.safeParse({ ...valid, nqCode: "NQ:REF" });
+    expect(r.success).toBe(false);
+  });
+
+  it("accepts a successful-but-incremental attack tagged with an nqCode", () => {
+    const r = create.safeParse({
+      ...valid,
+      primary: { operator: "SBO-4", status: "DRV", layer: "S:R" },
+      mbcCheck: { "MBC-1": true, "MBC-2": false, "MBC-3": false, "MBC-4": false },
+      qualifies: false,
+      nqCode: "NQ:REF",
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("rejects an unknown classification label (closed enum)", () => {
+    const r = create.safeParse({ ...valid, classificationLabel: "CL:BOGUS" });
+    expect(r.success).toBe(false);
+  });
+
+  it("rejects unknown keys (strict)", () => {
+    const r = create.safeParse({ ...valid, bogus: 1 });
+    expect(r.success).toBe(false);
   });
 });
 

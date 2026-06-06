@@ -83,6 +83,73 @@ export async function loadProblemGraph(
   }
 }
 
+export interface GraphDeletionSummary {
+  configured: boolean;
+  skipped: boolean;
+  attempted: number;
+  deleted: number;
+  failed: number;
+  problemGraphCount: number;
+}
+
+/**
+ * Delete a problem's named graph through the SPARQL Graph Store Protocol.
+ * Throws TripleStoreDisabledError when the store is not configured.
+ */
+export async function deleteProblemGraph(
+  tenantId: string,
+  problemId: string,
+  cfg: TripleStoreConfig = tripleStoreConfig(),
+  doFetch: FetchLike = fetch,
+): Promise<void> {
+  if (!isEnabled(cfg)) throw new TripleStoreDisabledError();
+  const url = `${base(cfg)}/data?graph=${encodeURIComponent(problemGraphIri(tenantId, problemId))}`;
+  const res = await doFetch(url, {
+    method: "DELETE",
+    headers: authHeader(cfg),
+  });
+  if (!res.ok) {
+    throw new Error(`fuseki graph delete failed: ${res.status} ${await safeText(res)}`);
+  }
+}
+
+/**
+ * Delete all known problem graphs for a tenant and return certificate evidence.
+ * Disabled Fuseki is an explicit skipped state, not an implicit success.
+ */
+export async function deleteProblemGraphs(
+  tenantId: string,
+  problemIds: string[],
+  cfg: TripleStoreConfig = tripleStoreConfig(),
+  doFetch: FetchLike = fetch,
+): Promise<GraphDeletionSummary> {
+  if (!isEnabled(cfg)) {
+    return {
+      configured: false,
+      skipped: true,
+      attempted: 0,
+      deleted: 0,
+      failed: 0,
+      problemGraphCount: problemIds.length,
+    };
+  }
+
+  let deleted = 0;
+  for (const problemId of problemIds) {
+    await deleteProblemGraph(tenantId, problemId, cfg, doFetch);
+    deleted += 1;
+  }
+
+  return {
+    configured: true,
+    skipped: false,
+    attempted: problemIds.length,
+    deleted,
+    failed: 0,
+    problemGraphCount: problemIds.length,
+  };
+}
+
 export interface SparqlResults {
   head: { vars: string[] };
   results: { bindings: Array<Record<string, { type: string; value: string }>> };

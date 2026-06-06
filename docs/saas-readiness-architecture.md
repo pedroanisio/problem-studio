@@ -9,15 +9,15 @@ disclaimer: |
   References are cited in good faith; the reader is expected to verify
   them independently. Code claims were checked against the repository at
   authoring time and may drift.
-status: proposal
+status: implementation-in-progress
 ---
 
 # FRAME Backend — SaaS Operation Readiness
 
 > **Scope (ISO/IEC/IEEE 42010 views).** This document spans the **data**,
-> **deployment**, **security**, and **operations** views. It is an architectural
-> deliverable — constraints, models, decisions, and trade-offs — **not** an
-> implementation. Where it prescribes code, that is a hand-off, not done work.
+> **deployment**, **security**, and **operations** views. It started as an
+> architectural deliverable — constraints, models, decisions, and trade-offs —
+> and is now the implementation contract for the backend SaaS-readiness work.
 > Frontend is out of scope (see `product-definition-frame-frontend.md`).
 >
 > **Implementation readiness.** The critical path (§10 steps 1–3) is specified to
@@ -26,22 +26,35 @@ status: proposal
 > `currentDb` transaction wrapper, the fail-closed `attachTenant`, and the
 > real-Postgres test strategy) — an engineer can start step 1 with no open
 > decisions. Counts re-verified against the schema 2026-06-05.
+>
+> **Implementation status (2026-06-05).** The live tree has implemented the
+> local critical-path contracts for fail-closed tenant context, first-party
+> tenant control-plane tables and routes, tenant-scoped roles/API keys,
+> denormalized tenant IDs, app-role/FORCE-RLS migration contracts,
+> `withTenant`/`currentDb`, tenant-scoped RDF access, metering/quota surfaces,
+> per-tenant external-reasoning config and spend limits, PII-at-rest encryption,
+> deletion certificates with SQL residual and named-graph deletion evidence, DB
+> trigger backstops for tenant stamping, and an ops-visible
+> `/admin/tenants/{id}/recovery-policy` Backup/DR target contract. The remaining
+> unproven gate in this environment is the real-Postgres QAS-1 / pool-bleed
+> proof in Appendix A.6; pg-mem cannot prove RLS.
 
-## 0. The one-sentence finding
+## 0. Baseline finding
 
-The backend is **tenant-aware at the request envelope but single-tenant at the
-data plane**: authentication carries a tenant claim and the idempotency/eventing
-tables are tenant-scoped, **but the domain tables (`problems`, `claims`, `facts`,
-…) have no tenant column and the CRUD layer does not filter by tenant.** Becoming
-a SaaS is therefore not a feature; it is a **plane split** (introduce a control
-plane) plus a **data-isolation retrofit** (partition the application plane).
-Everything else (metering, quotas, lifecycle, ops hardening) hangs off those two.
+The pre-retrofit backend was **tenant-aware at the request envelope but
+single-tenant at the data plane**: authentication carried a tenant claim and the
+idempotency/eventing tables were tenant-scoped, **but the domain tables
+(`problems`, `claims`, `facts`, …) had no tenant column and the CRUD layer did
+not filter by tenant.** Becoming a SaaS was therefore not a feature; it was a
+**plane split** (introduce a control plane) plus a **data-isolation retrofit**
+(partition the application plane). Everything else (metering, quotas, lifecycle,
+ops hardening) hangs off those two.
 
 ---
 
-## 1. Stakeholders & concerns
+## 1. Baseline stakeholders & concerns
 
-| Stakeholder | Primary concern | Is it defended today? |
+| Stakeholder | Primary concern | Baseline defense before the SaaS retrofit |
 |---|---|---|
 | **Tenant (customer org)** | My data is isolated, available, deletable on exit | ❌ no data-plane isolation |
 | **End user (researcher)** | Auth, role-appropriate access, latency | ⚠️ auth + RBAC exist; not tenant-scoped roles |
@@ -50,9 +63,10 @@ Everything else (metering, quotas, lifecycle, ops hardening) hangs off those two
 | **Security / compliance** | Tenant isolation proof, PII encryption, audit, data residency, prompt-injection containment | ⚠️ partial (RBAC, log redaction); ❌ isolation, encryption-at-rest |
 | **Safety / eval owner (AI)** | Per-tenant cost ceilings, eval of stochastic extract/infer, injection blast radius | ❌ external model hooks unmetered, unbounded |
 
-> A concern with no stakeholder is undefended. **Tenant isolation currently has
+> A concern with no stakeholder is undefended. At baseline, **tenant isolation had
 > no enforcing mechanism** — the gravest gap, because it is a correctness/security
-> property, not a feature.
+> property, not a feature. Current implementation status is summarized at the top
+> of this document; the real-Postgres RLS proof remains the hard gate.
 
 ---
 
@@ -76,7 +90,7 @@ SaaS is a negotiation between attributes, not a checklist. The dominant tensions
 
 ---
 
-## 3. Current architecture (as built)
+## 3. Baseline architecture (pre-retrofit)
 
 ```mermaid
 flowchart TB
@@ -108,7 +122,7 @@ transactional outbox + webhook relay, Prometheus `/metrics`, `/healthz`/`/readyz
 PII **log** redaction (`piiRegistry`), and an environment **profile** system
 (`mvp` / `production` / `event_driven`) gating middleware.
 
-**The single-tenant truth (verified in code):**
+**The single-tenant truth at baseline (verified in code at authoring time):**
 - `attachTenant` reads `auth.tenantId` and now **fails closed** when the claim is
   absent; the former `"problem_studio-single-tenant"` fallback has been removed.
 - `enforceTenant(rowTenant, ctx)` is defined **but unused on domain rows** — they
@@ -148,8 +162,9 @@ The change is **three layers**:
 
 1. **Control plane.** Tenant/identity/plan/usage data model + admin API +
    onboarding & offboarding workflows. The additive `tenants`/`memberships`/
-   `api_keys` schema foundation exists; admin workflows, metering, quotas, and
-   offboarding remain.
+   `api_keys` schema foundation now has first-party tenant admin routes,
+   membership/API-key enforcement, usage metering, model config, suspension,
+   offboarding, deletion certificates, and recovery-policy targets.
 2. **Tenant-context layer (harden existing).** Make tenant context **mandatory**
    (remove the single-tenant default), and **enforce** it in the data path.
 3. **Data plane (retrofit).** A tenant scope on every tenant-owned table
@@ -209,7 +224,7 @@ RLS); promote `works` to an opt-in shared corpus later if a product reason appea
 | **Migrations / release** | drizzle chain (2 drift bugs seen) | expand/contract, zero-downtime discipline, snapshot hygiene | Medium |
 | **Per-tenant observability** | global Prometheus | tenant label on metrics/traces/logs; per-tenant SLOs | Medium |
 | **Secrets / BYO model keys** | env-global `OWL_REASONER_URL` etc. | per-tenant secret store; cost attribution; tenancy of external calls | Medium |
-| **Backup / DR** | unspecified | PITR, RPO/RTO targets, restore drills | Medium |
+| **Backup / DR** | target contract exists | `/admin/tenants/{id}/recovery-policy` exposes PITR-required status, backup expiry window, RPO/RTO targets, and restore-drill cadence from env-backed runtime config | Medium |
 
 ---
 
@@ -237,7 +252,8 @@ Environment: normal
 Artifact: control plane
 Response: tenant becomes usable (identity, default quotas, isolated data scope)
 Response measure: < T minutes, fully automated, no schema migration, no redeploy
-                  (T to be set by the business; today: not possible)
+                  (T to be set by the business; current admin API path:
+                  POST /admin/tenants)
 ```
 
 **QAS-3 — Noisy neighbor (availability/fairness).**
@@ -258,7 +274,8 @@ Environment: normal
 Artifact: data plane (PG + Fuseki + outbox + backups)
 Response: all tenant rows + named graphs + derived artifacts removed/anonymized
 Response measure: verifiable zero residual rows for tenant_id; documented backup
-                  expiry window; certificate of deletion emitted
+                  expiry window; graph deletion configured/skipped/attempted/
+                  deleted counts; certificate of deletion emitted
 ```
 
 ---
@@ -361,8 +378,10 @@ isolation/residency → trigger the Bridge path.
 - Status: proposed
 - Date: 2026-06-05
 
-**Context.** There is no `tenants`/`users` model and no onboarding. Roles are
-global, not tenant-scoped.
+**Baseline context.** There was no `tenants`/`users` model and no onboarding.
+Roles were global, not tenant-scoped. Current implementation provides
+`tenants`, `memberships`, API-key auth, tenant admin routes, and tenant-resolved
+request roles.
 
 **Options considered.**
 - **A — Build a minimal first-party control plane** (`tenants`, `users`,
@@ -486,15 +505,16 @@ multi-tenant operation:
   deterministic extractor are already the fallback — keep them the default and
   make the external model opt-in per plan).
 - **Prompt-injection blast radius is now cross-tenant-relevant (in kind).** The
-  extractor/reasoner ingest untrusted text. Today the **advisory, human-gated**
-  design (candidates/inferences are `pending`, never auto-applied — verified) is
-  the right containment: a successful injection can at worst propose a bad triple
+  extractor/reasoner ingest untrusted text. The **advisory, human-gated** design
+  (candidates/inferences are `pending`, never auto-applied — verified) is the
+  right containment: a successful injection can at worst propose a bad triple
   that a human must accept. **Preserve this invariant as a tenancy control** —
   never let an external model's output auto-mutate a tenant's claims/facts.
 - **Per-tenant model config / BYO-key.** `OWL_REASONER_URL` /
-  `CANONICAL_EXTRACTOR_URL` are global env today; SaaS needs them **per-tenant**
-  (a tenant's key, endpoint, and spend) via the control-plane secret store
-  (SAAS-2/SAAS-3).
+  `CANONICAL_EXTRACTOR_URL` remain the global fallback, and tenant-specific
+  endpoint/secret references are configured through
+  `/admin/tenants/{id}/model-configs/{service}` so a tenant's endpoint, key
+  reference, and spend are owned by the control plane (SAAS-2/SAAS-3).
 - **Eval harness as a per-tenant artifact.** Extraction/inference quality must be
   measurable per tenant (acceptance/rejection rates already flow through the
   review tables and the new `/metrics` endpoint — extend with tenant labels).
@@ -536,9 +556,12 @@ Each step is independently shippable and keeps the suite green (the house style)
 5. **Metering & quotas (M).** Usage events via the outbox; per-tenant token-bucket;
    **LLM spend ceiling per tenant** (SAAS-3).
 6. **Compliance & ops (M).** Encryption-at-rest for PII columns; tenant
-   offboarding/erasure (QAS-4); per-tenant observability labels; backup/DR targets;
-   migration snapshot hygiene (we hit drift twice — make `db:generate` idempotency
-   a CI check).
+   offboarding/erasure (QAS-4), including SQL residual checks and Fuseki named
+   graph deletion evidence in the retained deletion certificate; per-tenant
+   observability labels; Backup/DR targets surfaced by
+   `/admin/tenants/{id}/recovery-policy`; migration snapshot hygiene enforced by
+   `npm run check:db-generate` (we hit drift twice — make `db:generate`
+   idempotency a CI check).
 
 Steps 1→3 are the critical path: **without them the product is not multi-tenant,
 regardless of how much of 4–6 is done.**
@@ -763,8 +786,10 @@ service or `@testcontainers/postgresql`), as a separate integration job:
 
 Expand/contract: 3a ships nullable + backfill while the old path still works; 3b
 flips `NOT NULL` + RLS only after backfill verifies zero NULL `tenant_id`. Never a
-single big-bang migration. `db:generate` idempotency becomes a CI check (the doc's
-two drift bugs).
+single big-bang migration. `npm run check:db-generate` validates that committed
+Drizzle snapshots form a non-colliding chain, the latest journal entry has a
+snapshot, and `db:generate` is idempotent against a copied metadata folder (the
+doc's two drift bugs).
 
 ### A.8 Definition of done (critical path)
 - `attachTenant` fails closed; no single-tenant default anywhere.

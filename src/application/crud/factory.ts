@@ -72,6 +72,7 @@ import { authorize } from "../../generated/middleware/rbac.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, enforceTenant, withRequestTenant, type TenantContext } from "../../generated/middleware/tenant.js";
 import { RUNTIME_CONFIG } from "../../generated/config.js";
+import { decryptEntityPiiForResponse, encryptEntityPiiForStorage } from "../compliance/piiEncryption.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
 import { assertReferencesExist } from "./references.js";
 import type { DanglingAdvisoryReference } from "./references.js";
@@ -822,7 +823,8 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       // before the row is written; stamp the dedup columns onto the row on a miss.
       const dedupCols = entity.dedup ? await dedupCreateGate(entity, data, id, req.tenant?.tenantId) : {};
 
-      const row: Record<string, unknown> = { id, ...data, ...dedupCols };
+      const storageData = encryptEntityPiiForStorage(entity.name, data);
+      const row: Record<string, unknown> = { id, ...storageData, ...dedupCols };
       if (cols.hasCreatedAt && row.createdAt === undefined) row.createdAt = now;
       if (cols.hasUpdatedAt && row.updatedAt === undefined) row.updatedAt = now;
       if (cols.hasVersion && row.version === undefined) row.version = 1;
@@ -900,7 +902,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
           });
         }
       }
-      const payload = serializeRow(inserted[0]);
+      const payload = decryptEntityPiiForResponse(entity.name, serializeRow(inserted[0]));
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Created`, payload, req.tenant?.tenantId ?? null);
       reply.code(201);
@@ -931,7 +933,9 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const rows = cols.hasTenantId && !req.tenant?.isAdmin
         ? await ANY(currentDb().select().from(table)).where(eq(tenantIdCol, req.tenant!.tenantId)).limit(limit).offset(offset)
         : await ANY(currentDb().select().from(table)).limit(limit).offset(offset);
-      const items = (rows as Record<string, unknown>[]).map(serializeRow);
+      const items = (rows as Record<string, unknown>[]).map((row) =>
+        decryptEntityPiiForResponse(entity.name, serializeRow(row)),
+      );
       reply.code(200);
       await recordApiCallUsage(req, entity, "List", 200);
       return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
@@ -948,7 +952,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasTenantId) enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
       reply.code(200);
       await recordApiCallUsage(req, entity, "Get", 200);
-      return serializeRow(rows[0]);
+      return decryptEntityPiiForResponse(entity.name, serializeRow(rows[0]));
       });
     },
 
@@ -1005,12 +1009,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
 
       let updatedRow: Record<string, unknown>;
       try {
-        updatedRow = await applyUpdate(entity, id, patch, control);
+        updatedRow = await applyUpdate(entity, id, encryptEntityPiiForStorage(entity.name, patch), control);
       } catch (error) {
         rethrowPersistenceError(error);
       }
       if (entity.name === "Clause") await recomputeProblemVerdict(updatedRow.problemId as string);
-      const payload = serializeRow(updatedRow);
+      const payload = decryptEntityPiiForResponse(entity.name, serializeRow(updatedRow));
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Updated`, payload, req.tenant?.tenantId ?? null);
       reply.code(200);

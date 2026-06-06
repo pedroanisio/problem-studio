@@ -15,10 +15,24 @@ import {
   instrumentRequests,
   mountMetricsEndpoint,
   spanName,
+  LOGGER_REDACT_PATHS,
+  PII_FIELD_NAMES,
   type Tracer,
 } from "../../src/generated/middleware/observability.js";
 
 beforeEach(() => metrics.__reset());
+
+describe("PII redaction configuration", () => {
+  it("derives logger redaction paths from the PII registry", () => {
+    expect(PII_FIELD_NAMES).toEqual(["email", "organization", "credentials", "notes"]);
+    for (const field of PII_FIELD_NAMES) {
+      expect(LOGGER_REDACT_PATHS).toContain(field);
+      expect(LOGGER_REDACT_PATHS).toContain(`*.${field}`);
+      expect(LOGGER_REDACT_PATHS).toContain(`payload.${field}`);
+      expect(LOGGER_REDACT_PATHS).toContain(`req.body.${field}`);
+    }
+  });
+});
 
 describe("Counter", () => {
   it("accumulates per label set and renders exposition text", () => {

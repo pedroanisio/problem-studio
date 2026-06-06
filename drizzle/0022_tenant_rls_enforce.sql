@@ -62,6 +62,72 @@ BEGIN
   END IF;
 END;
 $$;--> statement-breakpoint
+CREATE OR REPLACE FUNCTION stamp_problem_scoped_tenant_id() RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  parent_id text;
+  parent_tenant_id text;
+BEGIN
+  EXECUTE format('SELECT ($1).%I::text', TG_ARGV[0]) USING NEW INTO parent_id;
+  IF parent_id IS NULL OR parent_id = '' THEN
+    RAISE EXCEPTION 'tenant stamp requires % on %', TG_ARGV[0], TG_TABLE_NAME;
+  END IF;
+
+  SELECT tenant_id INTO parent_tenant_id FROM problems WHERE id = parent_id;
+  IF parent_tenant_id IS NULL THEN
+    RAISE EXCEPTION 'tenant stamp parent problem not found for %.%=%', TG_TABLE_NAME, TG_ARGV[0], parent_id;
+  END IF;
+
+  NEW.tenant_id := parent_tenant_id;
+  RETURN NEW;
+END;
+$$;--> statement-breakpoint
+CREATE OR REPLACE FUNCTION stamp_parent_scoped_tenant_id() RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  parent_id text;
+  parent_tenant_id text;
+BEGIN
+  EXECUTE format('SELECT ($1).%I::text', TG_ARGV[1]) USING NEW INTO parent_id;
+  IF parent_id IS NULL OR parent_id = '' THEN
+    RAISE EXCEPTION 'tenant stamp requires % on %', TG_ARGV[1], TG_TABLE_NAME;
+  END IF;
+
+  EXECUTE format('SELECT tenant_id FROM %I WHERE id = $1', TG_ARGV[0])
+    INTO parent_tenant_id
+    USING parent_id;
+  IF parent_tenant_id IS NULL THEN
+    RAISE EXCEPTION 'tenant stamp parent % not found for %.%=%', TG_ARGV[0], TG_TABLE_NAME, TG_ARGV[1], parent_id;
+  END IF;
+
+  NEW.tenant_id := parent_tenant_id;
+  RETURN NEW;
+END;
+$$;--> statement-breakpoint
+CREATE OR REPLACE FUNCTION stamp_deduplication_result_tenant_id() RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  parent_tenant_id text;
+BEGIN
+  IF NEW.source_table = 'claims' THEN
+    SELECT tenant_id INTO parent_tenant_id FROM claims WHERE id = NEW.source_id;
+  ELSIF NEW.source_table = 'facts' THEN
+    SELECT tenant_id INTO parent_tenant_id FROM facts WHERE id = NEW.source_id;
+  ELSE
+    parent_tenant_id := NEW.tenant_id;
+  END IF;
+
+  IF parent_tenant_id IS NULL THEN
+    RAISE EXCEPTION 'tenant stamp source not found for deduplication_results %.%', NEW.source_table, NEW.source_id;
+  END IF;
+
+  NEW.tenant_id := parent_tenant_id;
+  RETURN NEW;
+END;
+$$;--> statement-breakpoint
 UPDATE "problems" SET "tenant_id" = 'problem_studio_legacy' WHERE "tenant_id" IS NULL;--> statement-breakpoint
 UPDATE "agents" SET "tenant_id" = 'problem_studio_legacy' WHERE "tenant_id" IS NULL;--> statement-breakpoint
 UPDATE "works" SET "tenant_id" = 'problem_studio_legacy' WHERE "tenant_id" IS NULL;--> statement-breakpoint
@@ -590,3 +656,183 @@ CREATE POLICY "clause_status_updates_tenant_isolation" ON "clause_status_updates
   USING ("tenant_id" = current_setting('app.tenant_id', true) OR current_setting('app.role', true) = 'ops_admin')
   WITH CHECK ("tenant_id" = current_setting('app.tenant_id', true) OR current_setting('app.role', true) = 'ops_admin');--> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "clause_status_updates" TO problem_studio_app;--> statement-breakpoint
+DROP TRIGGER IF EXISTS "claims_stamp_tenant_id" ON "claims";--> statement-breakpoint
+CREATE TRIGGER "claims_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "claims"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "facts_stamp_tenant_id" ON "facts";--> statement-breakpoint
+CREATE TRIGGER "facts_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "facts"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "evidence_stamp_tenant_id" ON "evidence";--> statement-breakpoint
+CREATE TRIGGER "evidence_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "evidence"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "citations_stamp_tenant_id" ON "citations";--> statement-breakpoint
+CREATE TRIGGER "citations_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "citations"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "quotations_stamp_tenant_id" ON "quotations";--> statement-breakpoint
+CREATE TRIGGER "quotations_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "quotations"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "findings_stamp_tenant_id" ON "findings";--> statement-breakpoint
+CREATE TRIGGER "findings_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "findings"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "limitations_stamp_tenant_id" ON "limitations";--> statement-breakpoint
+CREATE TRIGGER "limitations_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "limitations"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "claim_relationships_stamp_tenant_id" ON "claim_relationships";--> statement-breakpoint
+CREATE TRIGGER "claim_relationships_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "claim_relationships"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "clauses_stamp_tenant_id" ON "clauses";--> statement-breakpoint
+CREATE TRIGGER "clauses_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "clauses"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "constructions_stamp_tenant_id" ON "constructions";--> statement-breakpoint
+CREATE TRIGGER "constructions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "constructions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "obstructions_stamp_tenant_id" ON "obstructions";--> statement-breakpoint
+CREATE TRIGGER "obstructions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "obstructions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "reductions_stamp_tenant_id" ON "reductions";--> statement-breakpoint
+CREATE TRIGGER "reductions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "reductions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "formal_models_stamp_tenant_id" ON "formal_models";--> statement-breakpoint
+CREATE TRIGGER "formal_models_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "formal_models"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "watch_conditions_stamp_tenant_id" ON "watch_conditions";--> statement-breakpoint
+CREATE TRIGGER "watch_conditions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "watch_conditions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "observations_stamp_tenant_id" ON "observations";--> statement-breakpoint
+CREATE TRIGGER "observations_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "observations"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "claim_corrections_stamp_tenant_id" ON "claim_corrections";--> statement-breakpoint
+CREATE TRIGGER "claim_corrections_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "claim_corrections"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "frame_sessions_stamp_tenant_id" ON "frame_sessions";--> statement-breakpoint
+CREATE TRIGGER "frame_sessions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "frame_sessions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "proposed_trials_stamp_tenant_id" ON "proposed_trials";--> statement-breakpoint
+CREATE TRIGGER "proposed_trials_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "proposed_trials"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "status_corrections_stamp_tenant_id" ON "status_corrections";--> statement-breakpoint
+CREATE TRIGGER "status_corrections_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "status_corrections"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "directions_stamp_tenant_id" ON "directions";--> statement-breakpoint
+CREATE TRIGGER "directions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "directions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "resumptions_stamp_tenant_id" ON "resumptions";--> statement-breakpoint
+CREATE TRIGGER "resumptions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "resumptions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "attack_plans_stamp_tenant_id" ON "attack_plans";--> statement-breakpoint
+CREATE TRIGGER "attack_plans_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "attack_plans"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "review_patches_stamp_tenant_id" ON "review_patches";--> statement-breakpoint
+CREATE TRIGGER "review_patches_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "review_patches"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "tooling_updates_stamp_tenant_id" ON "tooling_updates";--> statement-breakpoint
+CREATE TRIGGER "tooling_updates_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "tooling_updates"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "archived_records_stamp_tenant_id" ON "archived_records";--> statement-breakpoint
+CREATE TRIGGER "archived_records_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "archived_records"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "trials_stamp_tenant_id" ON "trials";--> statement-breakpoint
+CREATE TRIGGER "trials_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "trials"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "gate_records_stamp_tenant_id" ON "gate_records";--> statement-breakpoint
+CREATE TRIGGER "gate_records_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "gate_records"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "structural_scans_stamp_tenant_id" ON "structural_scans";--> statement-breakpoint
+CREATE TRIGGER "structural_scans_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "structural_scans"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "entity_equivalences_stamp_tenant_id" ON "entity_equivalences";--> statement-breakpoint
+CREATE TRIGGER "entity_equivalences_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "entity_equivalences"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "property_equivalences_stamp_tenant_id" ON "property_equivalences";--> statement-breakpoint
+CREATE TRIGGER "property_equivalences_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "property_equivalences"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "ontology_axioms_stamp_tenant_id" ON "ontology_axioms";--> statement-breakpoint
+CREATE TRIGGER "ontology_axioms_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "ontology_axioms"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "canonical_triple_candidates_stamp_tenant_id" ON "canonical_triple_candidates";--> statement-breakpoint
+CREATE TRIGGER "canonical_triple_candidates_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "canonical_triple_candidates"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "reasoning_inferences_stamp_tenant_id" ON "reasoning_inferences";--> statement-breakpoint
+CREATE TRIGGER "reasoning_inferences_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problem_id", "tenant_id" ON "reasoning_inferences"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problem_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "studios_stamp_tenant_id" ON "studios";--> statement-breakpoint
+CREATE TRIGGER "studios_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problemId", "tenant_id" ON "studios"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problemId');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "questions_stamp_tenant_id" ON "questions";--> statement-breakpoint
+CREATE TRIGGER "questions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problemId", "tenant_id" ON "questions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problemId');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "sources_stamp_tenant_id" ON "sources";--> statement-breakpoint
+CREATE TRIGGER "sources_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problemId", "tenant_id" ON "sources"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problemId');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "problem_fragments_stamp_tenant_id" ON "problem_fragments";--> statement-breakpoint
+CREATE TRIGGER "problem_fragments_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "problemId", "tenant_id" ON "problem_fragments"
+  FOR EACH ROW EXECUTE FUNCTION stamp_problem_scoped_tenant_id('problemId');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "sessions_stamp_tenant_id" ON "sessions";--> statement-breakpoint
+CREATE TRIGGER "sessions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "studioId", "tenant_id" ON "sessions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_parent_scoped_tenant_id('studios', 'studioId');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "verifications_stamp_tenant_id" ON "verifications";--> statement-breakpoint
+CREATE TRIGGER "verifications_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "claim_id", "tenant_id" ON "verifications"
+  FOR EACH ROW EXECUTE FUNCTION stamp_parent_scoped_tenant_id('claims', 'claim_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "disputes_stamp_tenant_id" ON "disputes";--> statement-breakpoint
+CREATE TRIGGER "disputes_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "claim_id_1", "tenant_id" ON "disputes"
+  FOR EACH ROW EXECUTE FUNCTION stamp_parent_scoped_tenant_id('claims', 'claim_id_1');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "claim_resolutions_stamp_tenant_id" ON "claim_resolutions";--> statement-breakpoint
+CREATE TRIGGER "claim_resolutions_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "claim_id", "tenant_id" ON "claim_resolutions"
+  FOR EACH ROW EXECUTE FUNCTION stamp_parent_scoped_tenant_id('claims', 'claim_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "claim_audit_log_stamp_tenant_id" ON "claim_audit_log";--> statement-breakpoint
+CREATE TRIGGER "claim_audit_log_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "claim_id", "tenant_id" ON "claim_audit_log"
+  FOR EACH ROW EXECUTE FUNCTION stamp_parent_scoped_tenant_id('claims', 'claim_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "fact_relationships_stamp_tenant_id" ON "fact_relationships";--> statement-breakpoint
+CREATE TRIGGER "fact_relationships_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "fact_id_1", "tenant_id" ON "fact_relationships"
+  FOR EACH ROW EXECUTE FUNCTION stamp_parent_scoped_tenant_id('facts', 'fact_id_1');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "clause_status_updates_stamp_tenant_id" ON "clause_status_updates";--> statement-breakpoint
+CREATE TRIGGER "clause_status_updates_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "clause_id", "tenant_id" ON "clause_status_updates"
+  FOR EACH ROW EXECUTE FUNCTION stamp_parent_scoped_tenant_id('clauses', 'clause_id');--> statement-breakpoint
+DROP TRIGGER IF EXISTS "deduplication_results_stamp_tenant_id" ON "deduplication_results";--> statement-breakpoint
+CREATE TRIGGER "deduplication_results_stamp_tenant_id"
+  BEFORE INSERT OR UPDATE OF "source_table", "source_id", "tenant_id" ON "deduplication_results"
+  FOR EACH ROW EXECUTE FUNCTION stamp_deduplication_result_tenant_id();--> statement-breakpoint

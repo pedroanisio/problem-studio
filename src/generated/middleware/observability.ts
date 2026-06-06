@@ -21,11 +21,25 @@
 import pino from "pino";
 import { PII_FIELD_NAMES } from "../piiRegistry.js";
 
-const redactPaths: string[] = [];
+function loggerRedactPaths(fieldNames: readonly string[]): string[] {
+  const paths = new Set<string>();
+  for (const field of fieldNames) {
+    paths.add(field);
+    paths.add(`*.${field}`);
+    paths.add(`payload.${field}`);
+    paths.add(`payload.*.${field}`);
+    paths.add(`req.body.${field}`);
+    paths.add(`request.body.${field}`);
+    paths.add(`body.${field}`);
+  }
+  return [...paths];
+}
+
+export const LOGGER_REDACT_PATHS: readonly string[] = loggerRedactPaths(PII_FIELD_NAMES);
 
 export const log = pino({
   level: process.env.LOG_LEVEL || "info",
-  redact: redactPaths.length > 0 ? { paths: redactPaths, censor: "[REDACTED]" } : undefined,
+  redact: LOGGER_REDACT_PATHS.length > 0 ? { paths: [...LOGGER_REDACT_PATHS], censor: "[REDACTED]" } : undefined,
 });
 
 export function spanName(opKind: string, op: string) {

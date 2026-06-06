@@ -11,7 +11,9 @@
 //   3. The OpenAPI emitter annotates each PII property with `x-pii: true`
 //      so generated clients can surface the contract at the API edge.
 
-export const PII_FIELDS_BY_ENTITY: Readonly<Record<string, readonly string[]>> = {} as const;
+export const PII_FIELDS_BY_ENTITY: Readonly<Record<string, readonly string[]>> = {
+  Agent: ["email", "organization", "credentials", "notes"],
+} as const;
 export const PII_FIELDS_BY_COMMAND: Readonly<Record<string, readonly string[]>> = {} as const;
 export const PII_FIELDS_BY_QUERY: Readonly<Record<string, readonly string[]>> = {} as const;
 export const PII_FIELDS_BY_EVENT: Readonly<Record<string, readonly string[]>> = {} as const;
@@ -21,7 +23,7 @@ export const PII_FIELDS_BY_EVENT: Readonly<Record<string, readonly string[]>> = 
  * `redact.paths`; the redact() helper consumes it for ad-hoc payload
  * masking outside the logger.
  */
-export const PII_FIELD_NAMES: readonly string[] = [] as const;
+export const PII_FIELD_NAMES: readonly string[] = ["email", "organization", "credentials", "notes"] as const;
 
 const PII_SET: ReadonlySet<string> = new Set(PII_FIELD_NAMES);
 const REDACTED = "[REDACTED]" as const;

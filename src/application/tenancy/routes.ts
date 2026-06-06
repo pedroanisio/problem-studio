@@ -5,23 +5,30 @@ import { PgTable } from "drizzle-orm/pg-core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
+import {
+  tenantBackupExpiryWindowDays,
+  tenantBackupRpoMinutes,
+  tenantBackupRtoMinutes,
+  tenantRestoreDrillIntervalDays,
+} from "../../generated/config.js";
 import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import * as schema from "../../generated/db/schema.js";
 import {
   apiKeys,
   eventsOutbox,
   memberships,
+  problems,
   tenantDeletionCertificates,
   tenantModelConfigs,
   tenants,
 } from "../../generated/db/schema.js";
 import { authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
+import { deleteProblemGraphs, type GraphDeletionSummary } from "../../infrastructure/triplestore.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod } from "../errors/validation.js";
 
 const ANY = (value: unknown) => value as any;
-const TENANT_BACKUP_EXPIRY_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const provisionTenantBody = z.object({
@@ -143,6 +150,14 @@ async function tenantResidualCounts(
   };
 }
 
+async function tenantProblemIds(database: ReturnType<typeof currentDb>, tenantId: string): Promise<string[]> {
+  const rows = await database
+    .select({ id: problems.id })
+    .from(problems)
+    .where(eq(problems.tenantId, tenantId));
+  return rows.map((row) => row.id);
+}
+
 function serializeDeletionCertificate(row: Record<string, unknown>): Record<string, unknown> {
   return {
     id: row.id,
@@ -158,15 +173,33 @@ function serializeDeletionCertificate(row: Record<string, unknown>): Record<stri
   };
 }
 
+function recoveryPolicyForTenant(tenantId: string): Record<string, unknown> {
+  return {
+    tenantId,
+    backup: {
+      pitrRequired: true,
+      backupExpiryWindowDays: tenantBackupExpiryWindowDays(),
+      rpoMinutes: tenantBackupRpoMinutes(),
+      rtoMinutes: tenantBackupRtoMinutes(),
+      restoreDrillIntervalDays: tenantRestoreDrillIntervalDays(),
+    },
+  };
+}
+
 async function createDeletionCertificate(
   database: ReturnType<typeof currentDb>,
   req: FastifyRequest,
   tenant: Record<string, unknown>,
+  graphDeletion: GraphDeletionSummary,
 ): Promise<Record<string, unknown>> {
   const deletedAt = new Date();
-  const backupExpiresAt = new Date(deletedAt.getTime() + TENANT_BACKUP_EXPIRY_WINDOW_DAYS * DAY_MS);
+  const backupExpiryWindowDays = tenantBackupExpiryWindowDays();
+  const backupExpiresAt = new Date(deletedAt.getTime() + backupExpiryWindowDays * DAY_MS);
   const deletedTenantId = String(tenant.id);
-  const verificationSummary = await tenantResidualCounts(database, deletedTenantId);
+  const verificationSummary = {
+    ...(await tenantResidualCounts(database, deletedTenantId)),
+    graphDeletion,
+  };
   const rows = await database
     .insert(tenantDeletionCertificates)
     .values({
@@ -177,7 +210,7 @@ async function createDeletionCertificate(
       status: "completed",
       deletedAt,
       backupExpiresAt,
-      backupExpiryWindowDays: TENANT_BACKUP_EXPIRY_WINDOW_DAYS,
+      backupExpiryWindowDays,
       verificationSummary,
       createdAt: deletedAt,
     })
@@ -246,13 +279,16 @@ async function offboardTenant(req: FastifyRequest, reply: FastifyReply) {
   const existing = await findTenant(id);
   if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
 
+  const problemIds = await tenantProblemIds(currentDb(), id);
+  const graphDeletion = await deleteProblemGraphs(id, problemIds);
+
   const deletionCertificate = await withCurrentTransaction(async (tx) => {
     await tx.update(tenants).set({ status: "offboarding", updatedAt: new Date() }).where(eq(tenants.id, id));
     await deleteTenantScopedRows(tx, id);
     await cleanupInfraRows(tx, id);
     await tx.delete(tenants).where(eq(tenants.id, id));
     await deleteTenantScopedRows(tx, id);
-    return createDeletionCertificate(tx, req, existing as Record<string, unknown>);
+    return createDeletionCertificate(tx, req, existing as Record<string, unknown>, graphDeletion);
   });
 
   return { id, status: "offboarded", deletionCertificate };
@@ -322,6 +358,14 @@ async function tenantUsage(req: FastifyRequest, reply: FastifyReply) {
       byService: Array.from(externalByService.values()).sort((a, b) => a.service.localeCompare(b.service)),
     },
   };
+}
+
+async function tenantRecoveryPolicy(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const existing = await findTenant(id);
+  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  return recoveryPolicyForTenant(id);
 }
 
 function serviceParam(req: FastifyRequest): "canonical_extractor" | "owl_reasoner" {
@@ -395,6 +439,7 @@ async function upsertTenantModelConfig(req: FastifyRequest, reply: FastifyReply)
 export function registerTenantAdminRoutes(app: FastifyInstance<any, any, any, any, any>): void {
   app.post("/admin/tenants", provisionTenant);
   app.get("/admin/tenants/:id/usage", tenantUsage);
+  app.get("/admin/tenants/:id/recovery-policy", tenantRecoveryPolicy);
   app.put("/admin/tenants/:id/model-configs/:service", upsertTenantModelConfig);
   app.post("/admin/tenants/:id/suspend", suspendTenant);
   app.post("/admin/tenants/:id/offboard", offboardTenant);
@@ -403,6 +448,8 @@ export function registerTenantAdminRoutes(app: FastifyInstance<any, any, any, an
 export const __tenantAdminInternals = {
   deleteTenantScopedRows,
   idParam,
+  recoveryPolicyForTenant,
   serializeDeletionCertificate,
   serializeTenantModelConfig,
+  tenantProblemIds,
 };

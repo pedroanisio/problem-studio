@@ -247,6 +247,56 @@
       "qualityStatus": "VRF",
       "lifecyclePhase": "ACT",
       "statement": "For Cay(D_q,S) with S={r^a:a in R} u {s r^b:b in J} (degree |R|+|J|, N=2q), the codegrees decompose as rotation cr(k)=|R cap (R+k)|+|J cap (J+k)| and reflection cf(k)=2*#{(i,j) in RxJ:i+j=k}. Restricting R,J to order-e cyclotomic classes makes both class-constant closed-form (difference table (a,b)_e for autocorr; sum/Jacobi table <a,b>_e=#{u in C_a:1-u in C_b} for the reflection convolution), giving an exact O(2^{2e}) decision. Validated vs cayley_graph+verifier. RESULT n=100 (q=199): the D_199 cyclotomic slice is EMPTY at e=3,9,11 (UNSAT; 63/262143/4194303 candidates, <=24s each)."
+    },
+    {
+      "id": "claim:penalty2-barrier-refuted",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "domainContext": "refutation of the penalty-2 barrier",
+      "kind": "postulate",
+      "qualityStatus": "VRF",
+      "lifecyclePhase": "ACT",
+      "statement": "The 'universal penalty-2 barrier' for the 2-block circulant class (ResearchGate 2026-04-10, work:ramsey-2block-coverage-2026) is FALSE. All five claimed-barrier cases n in {36,38,39,41,43} have valid EXTREMAL 2-block circulant witnesses in Turturean's archive, independently re-verified (edge and non-edge bounds saturated exactly). Decisive counterexample: the n=36 witness has EXACTLY the biregular degree split {69,71} the paper claims forces '+2 overshoot', yet achieves ZERO overshoot (edge 34/34, non-edge 35/35). The degree-parity inference 'biregular {69,71} => +2' is invalid (same fallacy as 'must be irregular'); the barrier is an artifact of the paper's restricted search (fixed |D11|=n-2, symmetric-D11-only SA), since the real witnesses use |D11|=n."
+    },
+    {
+      "id": "claim:n100-paley-anchor",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "domainContext": "N-1 Paley anchor for n=100",
+      "kind": "postulate",
+      "qualityStatus": "VRF",
+      "lifecyclePhase": "ACT",
+      "statement": "For n=100, N-1 = 4n-3 = 397 is prime and ==1 mod 4, so the Paley graph P(397)=SRG(397,198,98,99) is well-defined and SATISFIES BOTH book-Ramsey codegree bounds on N-1=397 vertices: every edge has exactly 98=n-2 common neighbours (tight) and every non-edge has exactly 98 common non-neighbours (<= n-1=99, slack 1). Independently VERIFIED (E:CMP). Hence a valid n=100 configuration exists on 397 vertices => r(B_99,B_100) >= 4n-2 = 398. n=100 is NOT 'outside all families' -- it is ONE VERTEX SHORT of a classical SRG that already clears both bounds. (General: holds whenever 4n-3 is a prime power.)"
+    },
+    {
+      "id": "claim:switching-closure-refuted",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "domainContext": "refutation of the conference-two-graph switching route",
+      "kind": "postulate",
+      "qualityStatus": "VRF",
+      "lifecyclePhase": "ACT",
+      "statement": "The PT-paley-anchor-switching closure (reach a 4n-1 witness by Seidel switching the order-(4n-2) Paley conference two-graph) is REFUTED. SPECTRAL EXCLUSION (proven, all n, verified here): any (2n-2)-regular witness has Seidel eigenvalue N-1-2(2n-2)=1, but the conference two-graph's Seidel spectrum is exactly {+-sqrt(N-1)} (verified two-valued for n=5,10,25,100: +-19.92 at n=100), and 1 not in {+-sqrt(N-1)} for N>=3; since switching preserves the Seidel spectrum, NO regular witness lies in the class. EXHAUSTIVE (parallel session): the entire switching class is witness-free for n=3 (512 members) and n=5 (131072). The anchor lower bound (P(4n-3) => r>=4n-2) SURVIVES; only the +1-by-switching closure is dead."
+    },
+    {
+      "id": "claim:difference-family-reframing",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "domainContext": "design-theory reframing of the witness",
+      "kind": "postulate",
+      "qualityStatus": "CNJ",
+      "lifecyclePhase": "ACT",
+      "statement": "The q==3 mod4 2-block witness (symmetric A, C=A^c, asymmetric cross B, |A|=n, |B|=n-1) is, up to the exact codegree bookkeeping, a CYCLIC DIFFERENCE FAMILY on Z_q with base blocks {A,A^c,B} and a TWO-LEVEL combined autocorrelation (n-2 on edge lags, n-1 on non-edge lags). In isolation the asymmetric B is an ALMOST DIFFERENCE SET / optimal-autocorrelation binary sequence -- a named object with cyclotomic construction families for q==3 mod4 prime (Sidelnikov; Ding-Helleseth-Martinsen order-4; Ding-Helleseth-Lam). CAVEAT (bounded transfer, NOT isomorphism): the exact (A,A^c,B) system is not a flat textbook SDS -- the naive parameter equation lambda(v-1)=r^2+s^2-s fails on the known n=6 witness -- so the literature transfers CANDIDATE constructions (verified in-domain), not existence theorems wholesale."
+    },
+    {
+      "id": "claim:second-moment-necessary-condition",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "domainContext": "SBO-5 spectral necessary condition",
+      "kind": "postulate",
+      "qualityStatus": "VRF",
+      "lifecyclePhase": "ACT",
+      "statement": "RIGOROUS necessary condition (SBO-5 invariant): the within-block codegree a(d)=Delta(A,A,d)+Delta(B,B,d) is the inverse-DFT of the nonnegative joint power spectrum P(chi)=|A^(chi)|^2+|B^(chi)|^2, so Cauchy-Schwarz forces sum_{d!=0} a(d)^2 >= [(r^2+s^2)^2 + (q(r+s)-(r^2+s^2))^2/(q-1)]/q - (r+s)^2 (r=|A|,s=|B|), while the codegree caps (a<=n-2 on edges, a<=(n-1)-(N-2)+2(r+s) on non-edges) bound it above; a witness requires lower<=upper in BOTH blocks (B and C=A^c). VALIDATED (E:CMP): does not falsely forbid the known witnesses n=6,8,10,12,14 (real sizes (n,n-1) feasible)."
     }
   ],
   "evidence": [
@@ -526,6 +576,46 @@
       "addedByAgentId": "agent:claude-opus-4-8",
       "addedAt": "2026-06-05T20:30:00.000Z",
       "note": "book_ramsey/dihedral.py: exact exhaustive decision of the order-e cyclotomic D_199 slice for n=100 -> e in {3,9,11} all UNSAT (63/262143/4194303 candidates). Closed form validated vs cayley_graph+verifier on q=11 e=5 (1024), q=13 e=3 (64), q=23 e=11 (3000) - exact match. 5 tests pass."
+    },
+    {
+      "problemId": "problem:book-ramsey-4n-2",
+      "claimId": "claim:penalty2-barrier-refuted",
+      "supports": true,
+      "kind": "data",
+      "evidenceType": "E:CMP",
+      "addedByAgentId": "agent:claude-opus-4-8",
+      "addedAt": "2026-06-05T23:30:00.000Z",
+      "note": "verify_string over Turturean's all_solutions.csv: n=36,38,39,41,43 all VALID and tight. n=36 degree multiset {69:71, 71:71} (biregular, |D11|=36=n) achieves edge 34/34, non-edge 35/35 -- the exact {69,71} split the paper claims obstructed, at zero overshoot."
+    },
+    {
+      "problemId": "problem:book-ramsey-4n-2",
+      "claimId": "claim:n100-paley-anchor",
+      "supports": true,
+      "kind": "computation",
+      "evidenceType": "E:CMP",
+      "addedByAgentId": "agent:claude-opus-4-8",
+      "addedAt": "2026-06-06T00:15:00.000Z",
+      "note": "Built P(397) on GF(397) (x~y iff x-y a nonzero square); edge codegree=98 (=n-2, tight), non-edge co-codegree=98 (<=n-1=99), mu=99. Matches SRG(397,198,98,99). From book_ramsey/step-change-n100-paley-anchor.md (C1)."
+    },
+    {
+      "problemId": "problem:book-ramsey-4n-2",
+      "claimId": "claim:switching-closure-refuted",
+      "supports": true,
+      "kind": "computation",
+      "evidenceType": "E:CMP",
+      "addedByAgentId": "agent:claude-opus-4-8",
+      "addedAt": "2026-06-06T01:00:00.000Z",
+      "note": "Verified: conference two-graph (P(4n-3)+iso, q prime) Seidel spectrum two-valued +-sqrt(N-1) for n=5,10,25,100; regular witness Seidel eigenvalue=1 (Family-1, n=3,5,7,13); 1 not in {+-sqrt(397)} at n=100. Switching preserves Seidel spectrum -> regular witnesses excluded. Exhaustive small-n UNSAT from parallel review."
+    },
+    {
+      "problemId": "problem:book-ramsey-4n-2",
+      "claimId": "claim:second-moment-necessary-condition",
+      "supports": true,
+      "kind": "computation",
+      "evidenceType": "E:CMP",
+      "addedByAgentId": "agent:claude-opus-4-8",
+      "addedAt": "2026-06-06T06:00:00.000Z",
+      "note": "Validated: feasibility region nonempty and includes the real witness sizing (r=n,s=n-1) for n=6,8,10,12,14 (a buggy hardcoded-constant first version was caught by this check and fixed). Derivation via Parseval + Cauchy-Schwarz on the joint power spectrum."
     }
   ],
   "facts": [
@@ -785,6 +875,86 @@
       "truthValue": "true",
       "domainContext": "n=100 dihedral obstruction",
       "statement": "n=100 (q=199): the dihedral D_199 cyclotomic Cayley slice is exhaustively EMPTY at orders e=3,9,11 (UNSAT via book_ramsey/dihedral.py, ~4.5M candidates, <=24s). The reflection codegree is cf(k)=2*#{(i,j) in RxJ:i+j=k}; the rotation codegree adds the autocorrelations of R and J. Upgrades the sampled dihedral negative (E:HEU) to E:ENM for the cyclotomic slice. n=100 remains open (non-cyclotomic and higher-order dihedral connection sets undecided)."
+    },
+    {
+      "id": "fact:n100-highorder-cyclotomic-open",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "high-order cyclotomic search (heuristic)",
+      "statement": "n=100: directed annealing over the order-33 and order-99 cyclotomic 2-block slices found no witness (best codegree-overage 151 at e=33, 247 at e=99). This is a HEURISTIC negative (E:HEU), NOT a proof - unlike the exact e<=11 emptiness, annealing is incomplete and a missed witness could exist. Combined with the exact low-order emptiness, a circulant witness (if any) is neither low-order cyclotomic (proven empty) nor easily-reachable high-order cyclotomic (searched), pointing to non-cyclotomic / non-circulant constructions."
+    },
+    {
+      "id": "fact:n100-general-anneal-open",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "general non-cyclotomic search (heuristic)",
+      "statement": "n=100: directed annealing over the GENERAL non-cyclotomic complementary 2-block found no witness (best violation 480, worse than the cyclotomic 151) -- unstructured local search is too weak for the ~99-orbit x 198-bit space. The FFT violation is validated (Turturean's n=6,8,12 score 0; n=6 recovered). E:HEU, not a proof. Reinforces the spectral knife-edge: a witness must be structured, but the accessible structured families are proven empty (low-order) or searched (high-order)."
+    },
+    {
+      "id": "fact:single-challenge-n49",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "FrontierMath tier (cited)",
+      "statement": "The FrontierMath book-graph SINGLE-CHALLENGE tier is n=49 (warm-up tier {24,25}), per the ResearchGate 2026-04-10 coverage paper (work:ramsey-2block-coverage-2026). This CONFIRMS the earlier downgrade of 'single challenge = n=100' to recalled/unconfirmed: n=100 is a hard family-uncovered value in the full-problem range, not the designated single challenge."
+    },
+    {
+      "id": "fact:autocorr-parity-identity",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "autocorrelation parity (verified)",
+      "statement": "For a symmetric set S=-S in Z_q (q odd prime), the autocorrelation AC_S(d)=|S cap (S+d)| satisfies AC_S(d) = [d/2 in S] (mod 2) (involution s -> d-s on S cap (S+d) has its only fixed point at s=d/2). Independently VERIFIED (E:CMP) for q=11,19,199. This is the building block of the literature's degree-parity / penalty-2 obstruction; it does not by itself prove the barrier."
+    },
+    {
+      "id": "fact:2block-algebraic-identities-verified",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "2-block sum/complement identities (verified)",
+      "statement": "Independently re-derived and VERIFIED (E:CMP) the 2-block circulant identities from the ResearchGate 2026-04-10 paper: Sum_a(d)=2(n-2)^2, Sum_alpha=(n-2)(n-3), Sum_gamma=(n-1)(n-2) (all from Sum AC_S=|S|^2-|S|), and the complement identity beta(d)=alpha(d)+(q-2|D11|)-2*[d not in D11]. These are correct and useful; they do NOT imply the (refuted) penalty-2 barrier."
+    },
+    {
+      "id": "fact:q3-2block-viable",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "q==3 mod4 2-block viability (canary)",
+      "statement": "CANARY RESULT (E:CMP): the q==3 mod4 2-block circulant family is NON-EMPTY. n=6 (q=11), 8 (15), 10 (19), 12 (23), 14 (27) -- all q==3 mod4 -- have verified EXTREMAL 2-block witnesses (both bounds saturated), re-verified here. n=4 (q=7) is the LONE small exception (no 2-block; a general witness exists). Hence the q==3 structured-construction program is VIABLE, refuting the 'n=4 => q==3 empty' worry. Implication: n=100's obstacle is SEARCH-HARDNESS at q=199 (outside Families 1/2/3, beyond Turturean's n<=56 reach), NOT a structural q==3 emptiness -- a 2-block witness very likely EXISTS for n=100."
+    },
+    {
+      "id": "fact:asymmetric-B-required",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "cross-set asymmetry / cyclotomic-ansatz scope",
+      "statement": "VERIFIED (E:CMP): every Turturean q==3 mod4 2-block witness (n=6,8,10,12,14,22) has a SYMMETRIC diagonal A but an ASYMMETRIC cross-set B (B != -B; e.g. n=6 B={1,3,4,7,10}). For odd order e | 99 the cyclotomic classes are {x,-x} pairs, so every class-union is SYMMETRIC -- the odd-e cyclotomic ansatz CANNOT represent an asymmetric B. CONSEQUENCE: the cyclotomic 2-block obstructions (obst:n100-cyclotomic-empty e=3,9,11 exact; e=33,99 annealed) and the dihedral one decide only the SYMMETRIC-B sub-family, which a-priori cannot contain a q==3 witness. The real witness search needs ASYMMETRIC B (free B, or even-order e (e not | 99) cyclotomy where QR is asymmetric)."
+    },
+    {
+      "id": "fact:n100-skew-paley-open",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "skew-Paley fixed-B search (heuristic)",
+      "statement": "n=100: the fixed-B skew-Paley search (B=QR-type asymmetric cross, anneal symmetric A at the verified profile |A|~100) found NO witness; best codegree-overage 328 (over B in {QR,QNR,cosets}). Fixing B=QR is too restrictive -- the real q==3 witness cross is asymmetric but not a QR-coset. E:HEU, not an emptiness proof. Annealing remains too weak at q=199 across all family parametrizations (free-both 480, cyclotomic-symmetric-B 151/247, skew-fixed-B 328) -- consistent with Turturean's own SA stall at n>=57: n=100 is beyond heuristic-search reach."
+    },
+    {
+      "id": "fact:n100-ads-import-open",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "cyclotomic ADS import (heuristic)",
+      "statement": "n=100: importing cyclotomic almost-difference-set crosses B (QR/QNR/order-6/18/22 class-unions) and annealing the symmetric diagonal A found NO witness (best 336, B=QR). The literature-structured B did not beat blind search; flat QR was locally best, higher-order structure worse. E:HEU. Confirms the campaign-wide finding: at q=199 annealing is too weak across ALL family parametrizations (free-both 480, cyclotomic-symmetric-B 151, skew-fixed-B 328, ADS-import 336) -- n=100 is beyond heuristic-search reach regardless of family. CAVEAT: Sidelnikov/DHM proper (length q-1/2p) not yet tested in their native lengths; only their Z_199 cyclotomic analogue."
+    },
+    {
+      "id": "fact:n100-second-moment-band",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "given",
+      "truthValue": "true",
+      "domainContext": "n=100 sizing band (SBO-5)",
+      "statement": "n=100: the second-moment spectral necessary condition (claim:second-moment-necessary-condition) does NOT forbid a 2-block witness -- 394 (r,s) pairs pass, with |A| in [94,120] (includes the verified profile |A|=100, |B|=99). So the invariant is RIGOROUS but INCONCLUSIVE: it narrows the witness sizing band but does not close the problem. A sharper 4th-moment / additive-energy bound would be needed to possibly forbid; the Cauchy-Schwarz 2nd moment is insufficient. SBO-5 track: real necessary condition, non-decisive for n=100."
     }
   ],
   "obstructions": [
@@ -930,7 +1100,7 @@
         "cons:cyclotomic-reduction (low-order branch)",
         "order<=11 cyclotomic 2-block route at n=100"
       ],
-      "description": "For n=100 (q=199) there is NO 2-block circulant witness whose diagonals/cross are unions of order-3, order-9, or order-11 cyclotomic classes: all 3 slices are exhaustively UNSAT (closed-form decision over 4.5M total candidates). A 2-block witness for n=100, if one exists, must use higher-order cyclotomy (e=33,99,198; brute-infeasible, needs LP/branch-and-bound) or NON-cyclotomic diagonals / a non-circulant construction.",
+      "description": "For n=100 (q=199) there is NO 2-block circulant witness whose diagonals/cross are unions of order-3, order-9, or order-11 cyclotomic classes: all 3 slices are exhaustively UNSAT (closed-form decision over 4.5M total candidates). A 2-block witness for n=100, if one exists, must use higher-order cyclotomy (e=33,99,198; brute-infeasible, needs LP/branch-and-bound) or NON-cyclotomic diagonals / a non-circulant construction. SCOPE [2026-06-06]: this decides only the SYMMETRIC-B cyclotomic sub-family (odd e|99 => class-unions symmetric); it does NOT bound asymmetric-B 2-blocks, where the verified q==3 witnesses actually live (see fact:asymmetric-B-required). Real-witness existence for n=100 is NOT constrained by this obstruction.",
       "formalStatement": "q=199, e in {3,9,11}: no union-of-order-e-classes (A,A^c,B) satisfies the codegree bounds (exhaustive)."
     },
     {
@@ -945,8 +1115,37 @@
         "D-n100-dihedral (cyclotomic branch)",
         "order<=11 cyclotomic dihedral D_199 route at n=100"
       ],
-      "description": "Dihedral D_199 is the only order-398 Cayley lattice untouched by the abelian obstructions. For n=100 there is NO D_199 Cayley witness whose rotation part R and reflection part J are unions of order-3, order-9, or order-11 cyclotomic classes: all 3 slices are exhaustively UNSAT (closed-form decision, ~4.5M candidates). This upgrades the prior SAMPLED dihedral negative (E:HEU) to proof-grade emptiness (E:ENM) for the cyclotomic slice. A D_199 witness, if any, must use NON-cyclotomic R/J or higher-order cyclotomy (e=33,99; brute-infeasible).",
+      "description": "Dihedral D_199 is the only order-398 Cayley lattice untouched by the abelian obstructions. For n=100 there is NO D_199 Cayley witness whose rotation part R and reflection part J are unions of order-3, order-9, or order-11 cyclotomic classes: all 3 slices are exhaustively UNSAT (closed-form decision, ~4.5M candidates). This upgrades the prior SAMPLED dihedral negative (E:HEU) to proof-grade emptiness (E:ENM) for the cyclotomic slice. A D_199 witness, if any, must use NON-cyclotomic R/J or higher-order cyclotomy (e=33,99; brute-infeasible). SCOPE [2026-06-06]: this decides only the SYMMETRIC-B cyclotomic sub-family (odd e|99 => class-unions symmetric); it does NOT bound asymmetric-B 2-blocks, where the verified q==3 witnesses actually live (see fact:asymmetric-B-required). Real-witness existence for n=100 is NOT constrained by this obstruction.",
       "formalStatement": "q=199, e in {3,9,11}: no cyclotomic (R,J) gives a valid Cay(D_199,S) (exhaustive)."
+    },
+    {
+      "id": "obst:2block-degree-parity-penalty2",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "NumberTheoretic",
+      "severity": "Partial",
+      "qualityStatus": "RFT",
+      "evidenceType": "E:CMP",
+      "verifiedBy": "claim:penalty2-barrier-refuted",
+      "blocks": [
+        "2-block circulant constructions for the remaining (algebraically-uncovered) n"
+      ],
+      "description": "REFUTED 2026-06-05. The literature 'universal penalty-2 barrier' for 2-block circulants (ResearchGate 2026-04-10) is disproved: n=36,38,39,41,43 all have valid extremal 2-block witnesses (Turturean, re-verified), and the n=36 {69,71} biregular witness -- the exact split the paper claims obstructed -- achieves zero overshoot. The barrier was a restricted-search artifact (fixed |D11|=n-2, symmetric-D11-only SA). NOTE: the paper's ALGEBRAIC IDENTITIES are correct and retained (fact:2block-algebraic-identities-verified); only the barrier CONCLUSION is refuted.",
+      "formalStatement": "AC_S(d) = [d/2 in S] (mod 2) (verified); penalty-2 barrier recalled, not reproduced."
+    },
+    {
+      "id": "obst:conference-class-no-witness",
+      "problemId": "problem:book-ramsey-4n-2",
+      "kind": "Algebraic",
+      "severity": "Partial",
+      "qualityStatus": "VRF",
+      "evidenceType": "E:CMP",
+      "verifiedBy": "claim:switching-closure-refuted",
+      "blocks": [
+        "PT-paley-anchor-switching",
+        "Seidel-switching closure of the conference two-graph"
+      ],
+      "description": "The order-(4n-2) Paley conference two-graph's switching class systematically EXCLUDES book-Ramsey witnesses: regular witnesses by Seidel-spectrum mismatch (1 vs +-sqrt(N-1), proven all n); all witnesses exhaustively for n=3,5 (UNSAT over 2^{N-1} members). Tells future searchers where NOT to look: a 398-witness must be irregular, non-circulant, AND outside this switching class. Anchor lower bound unaffected.",
+      "formalStatement": "Seidel spec(conference)={+-sqrt(N-1)}; regular witness has Seidel eig 1; switching preserves spectrum."
     }
   ],
   "constructions": [
@@ -1770,6 +1969,74 @@
           "statement": "Dihedral D_199 is the only order-398 Cayley lattice no current obstruction touches (abelian order-398 == Z_398 == Z_2 x Z_199 already excluded; for order 2p only Z_2p and D_p exist). A sampled randomised search over symmetric connection sets found no witness; on the small analogue n=6 the best candidate missed by margin 1. SAMPLED, not exhaustive: E:HEU, not E:ENM."
         }
       ]
+    },
+    {
+      "id": "trial:t-n100-highorder-cyclotomic",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "timestamp": "2026-06-05T21:30:00.000Z",
+      "provenance": "this session",
+      "targets": [
+        "claim:exists-all-n"
+      ],
+      "strategy": {
+        "type": "ST:SEA",
+        "description": "Directed simulated annealing over order-e cyclotomic class-selectors (A, C=A^c, B) for e=33 and e=99, evaluated by the validated closed-form codegree, verifier-gated. Probes the high-order structured slices where exact enumeration (2^66, 2^198) is infeasible.",
+        "novelty": "NV:VAR",
+        "operator": "SBO-4",
+        "basis": "SB:ELM"
+      },
+      "execution": {
+        "stepsCompleted": 2,
+        "stepsTotal": 2,
+        "haltedReason": "HR:CMP",
+        "steps": []
+      },
+      "outcome": "TO:PAR",
+      "insights": [
+        {
+          "id": "I-HIORD-1",
+          "type": "IN:NEG",
+          "scope": "IS:FAM",
+          "actionable": true,
+          "confidence": "E:HEU",
+          "statement": "Directed annealing over the high-order cyclotomic 2-block slices found NO n=100 witness: e=33 best codegree-overage 151 (120k iters), e=99 best 247 (48k iters). Annealer validated (recovers n=3 Paley at violation 0; reports OPEN on the proven-empty e=3 slice). HEURISTIC negative (E:HEU), NOT a proof - the search is incomplete. e=33 (66-bit, most optimizable) is the informative probe: even tuned structured candidates overshoot the bounds by ~151, consistent with the spectral knife-edge."
+        }
+      ]
+    },
+    {
+      "id": "trial:t-n100-general-anneal",
+      "problemId": "problem:book-ramsey-4n-2",
+      "agentId": "agent:claude-opus-4-8",
+      "timestamp": "2026-06-05T22:15:00.000Z",
+      "provenance": "this session",
+      "targets": [
+        "claim:exists-all-n"
+      ],
+      "strategy": {
+        "type": "ST:SEA",
+        "description": "Directed FFT-based simulated annealing over the GENERAL non-cyclotomic complementary 2-block (symmetric A, C=A^c, B), the space the cyclotomic obstructions leave open. Violation by FFT codegree (validated vs codegree_counts). book_ramsey/anneal2block.py.",
+        "novelty": "NV:VAR",
+        "operator": "SBO-4",
+        "basis": "SB:ELM"
+      },
+      "execution": {
+        "stepsCompleted": 1,
+        "stepsTotal": 1,
+        "haltedReason": "HR:CMP",
+        "steps": []
+      },
+      "outcome": "TO:PAR",
+      "insights": [
+        {
+          "id": "I-GENANNEAL-1",
+          "type": "IN:NEG",
+          "scope": "IS:UNI",
+          "actionable": true,
+          "confidence": "E:HEU",
+          "statement": "Directed annealing over the general non-cyclotomic 2-block found NO n=100 witness, best violation 480 (640k iters) -- WORSE than the structured cyclotomic annealing (e=33 reached 151). Removing cyclotomic structure HURT the search: the ~99-orbit x 198-bit space is too large/rugged for SA. Calibration (PALS): the FFT violation is validated vs codegree_counts, and Turturean's verified n=6,8,12 witnesses score violation 0 in this convention (so they ARE in the search space) and n=6 is recovered. This empirically confirms the spectral knife-edge: an n=100 witness must be STRUCTURED; unstructured local search is the wrong tool. E:HEU - not an emptiness proof."
+        }
+      ]
     }
   ],
   "structuralScan": {
@@ -1894,6 +2161,55 @@
     "createdAt": "2026-06-04T00:00:00Z",
     "updatedAt": "2026-06-04T00:00:00Z"
   },
+  "breakthroughClassifications": [
+    {
+      "id": "bcp:class-reduce",
+      "problemId": "problem:book-ramsey-4n-2",
+      "trialId": "trial:t-reduce",
+      "classificationLabel": "CL:PRI",
+      "primary": {
+        "operator": "SBO-4",
+        "status": "DRV",
+        "layer": "S:R",
+        "affirmativeCount": 3,
+        "diagnostics": [
+          {
+            "question": "representation shift?",
+            "answer": "Book-avoidance is re-encoded as codegree bounds — a new formal language over the same ontology, exposing the complete-bipartite/circulant/conference families.",
+            "affirmative": true
+          }
+        ]
+      },
+      "secondary": [],
+      "generative": [
+        { "operator": "GBO-1", "status": "CNJ" }
+      ],
+      "mbcCheck": { "MBC-1": true, "MBC-2": true, "MBC-3": true, "MBC-4": true },
+      "qualifies": true,
+      "disputed": false,
+      "disputedAlternatives": [],
+      "changelog": [],
+      "ref": "trial:t-reduce — codegree reduction (proven in-attack core asset; DRV, not VRF: no external primary-source citation)",
+      "createdAt": "2026-06-06T00:00:00Z",
+      "updatedAt": "2026-06-06T00:00:00Z"
+    },
+    {
+      "id": "bcp:class-block-search",
+      "problemId": "problem:book-ramsey-4n-2",
+      "trialId": "trial:t-block-search",
+      "secondary": [],
+      "generative": [],
+      "mbcCheck": { "MBC-1": false, "MBC-2": false, "MBC-3": false, "MBC-4": false },
+      "qualifies": false,
+      "nqCode": "NQ:WFR",
+      "disputed": false,
+      "disputedAlternatives": [],
+      "changelog": [],
+      "ref": "trial:t-block-search — within-framework search of the existing 2-block-circulant representation; extends verified coverage but transforms no layer of S (negative control)",
+      "createdAt": "2026-06-06T00:00:00Z",
+      "updatedAt": "2026-06-06T00:00:00Z"
+    }
+  ],
   "directionFrontier": [
     {
       "directionId": "D-reduction",
@@ -2217,6 +2533,121 @@
       "note": "In-repo Python package: codec, verifier (PALS's-Law trust boundary), field (GF(q)), paley, twoblock, search (full-space SAT), circulant2block (orbit-compressed 2-block SAT + CP-SAT), gpu_search (CuPy RTX-3050 parallel annealing), coverage, cli; 80+ pytest tests. E:COD; runs produce E:CMP/E:ENM/E:WIT.",
       "createdAt": "2026-06-05T00:00:00Z",
       "updatedAt": "2026-06-05T00:00:00Z"
+    },
+    {
+      "id": "work:ramsey-2block-coverage-2026",
+      "kind": "preprint",
+      "title": "A 46-100 Verified Coverage of the FrontierMath Ramsey Book-Graph Problem via 2-Block Circulant Construction",
+      "authorsFreeText": [
+        "(authors not retrieved - ResearchGate 403)"
+      ],
+      "year": 2026,
+      "venue": "ResearchGate (posted 2026-04-10)",
+      "peerReview": "preprint",
+      "url": "https://www.researchgate.net/publication/403659551",
+      "note": "Existence/abstract confirmed via web search 2026-06-05; full text 403-blocked. States R(B_{n-1},B_n)>4n-2 for 46/100 incl. warm-up {24,25} and SINGLE-CHALLENGE n=49; derives complement-identity lemma, cross-book sum identity, and a degree-parity obstruction explaining a universal penalty-2 barrier for 2-block circulants. REVIEW 2026-06-05 (full text): algebraic identities (sec 4.1) CORRECT and independently verified; but the headline penalty-2 BARRIER is REFUTED (Turturean has extremal witnesses for all 5 cases). 46/100 superseded by Turturean's verified 71/100. AI-coauthored (Claude Opus 4.6 + Angulo), not peer-reviewed."
+    },
+    {
+      "id": "work:step-change-paley-anchor-2026",
+      "kind": "report",
+      "title": "Step-Change Contribution: Book-Ramsey n=100 (N-1 Paley anchor + conference two-graph switching)",
+      "authorsFreeText": [
+        "Claude (step-change-contributor)"
+      ],
+      "year": 2026,
+      "venue": "in-repo: book_ramsey/step-change-n100-paley-anchor.md",
+      "peerReview": "unpublished",
+      "note": "In-repo step-change analysis; C1 anchor independently verified (P(397) meets both bounds)."
+    },
+    {
+      "id": "work:review-switching-refutation-2026",
+      "kind": "report",
+      "title": "Review: refutation of the conference-two-graph switching closure for n=100",
+      "authorsFreeText": [
+        "Claude (parallel review session)"
+      ],
+      "year": 2026,
+      "venue": "in-session review",
+      "peerReview": "unpublished",
+      "note": "Spectral exclusion (regular, all n) + exhaustive switching-class UNSAT (n=3,5); anchor survives."
+    },
+    {
+      "id": "work:ding-helleseth-martinsen-2001",
+      "kind": "journal-article",
+      "title": "New families of binary sequences with optimal three-level autocorrelation",
+      "authorsFreeText": [
+        "C. Ding",
+        "T. Helleseth",
+        "H. Martinsen"
+      ],
+      "year": 2001,
+      "venue": "IEEE Trans. Inf. Theory 47(7), 2001",
+      "peerReview": "peer-reviewed",
+      "note": "DHM construction: almost difference sets from unions of order-4 cyclotomic classes over GF(q), q==3 mod4. Candidate asymmetric B. Verify exact autocorrelation params at source."
+    },
+    {
+      "id": "work:sidelnikov-1969",
+      "kind": "journal-article",
+      "title": "Some k-valued pseudo-random sequences and nearly equidistant codes",
+      "authorsFreeText": [
+        "V. M. Sidelnikov"
+      ],
+      "year": 1969,
+      "venue": "Probl. Peredachi Inf. 5, 1969",
+      "peerReview": "peer-reviewed",
+      "note": "Sidelnikov sequences: q==3 mod4 prime power, two/three-level autocorrelation. Candidate asymmetric B. Verify params."
+    },
+    {
+      "id": "work:ding-helleseth-lam-1999",
+      "kind": "journal-article",
+      "title": "Several classes of binary sequences with three-level autocorrelation",
+      "authorsFreeText": [
+        "C. Ding",
+        "T. Helleseth",
+        "K. Y. Lam"
+      ],
+      "year": 1999,
+      "venue": "IEEE Trans. Inf. Theory 45(7), 1999",
+      "peerReview": "peer-reviewed",
+      "note": "Three-level autocorrelation sequences <-> almost difference sets. Source of candidate B families."
+    },
+    {
+      "id": "work:ads-survey-2014",
+      "kind": "preprint",
+      "title": "A survey on Almost Difference Sets",
+      "authorsFreeText": [
+        "K. T. Arasu (attrib.) - verify authors"
+      ],
+      "year": 2014,
+      "venue": "arXiv:1409.0114",
+      "peerReview": "preprint",
+      "note": "Umbrella survey of ADS constructions/parameters. Verify exact author list and statements at source."
+    },
+    {
+      "id": "work:kotsireas-koukouvinos-2cdf",
+      "kind": "journal-article",
+      "title": "Cyclic (v; r,s; lambda) difference families with two base blocks and v <= 50",
+      "authorsFreeText": [
+        "I. Kotsireas",
+        "C. Koukouvinos",
+        "et al. - verify"
+      ],
+      "year": 2011,
+      "venue": "Ann. Comb. (2011); arXiv:0707.2173",
+      "peerReview": "peer-reviewed",
+      "note": "Two-base-block cyclic difference families (the (A,B) paired object), tabulated v<=50. Verify and extend toward v=199."
+    },
+    {
+      "id": "work:cdf-v3mod4-prime",
+      "kind": "preprint",
+      "title": "A class of cyclic (v;k1,k2,k3;lambda) difference families with v == 3 (mod 4) a prime",
+      "authorsFreeText": [
+        "(verify authors)"
+      ],
+      "year": 2015,
+      "venue": "arXiv:1511.08734",
+      "peerReview": "preprint",
+      "note": "Three-base-block cyclic difference families for v==3 mod4 prime -- exactly the (A,A^c,B) regime at v=199. Highest-relevance construction; verify applicability to v=199."
     }
   ],
   "_confidence": {
@@ -2367,6 +2798,30 @@
       "reason": "E:CMP '71/71 pass' was not re-checkable from the fixture alone.",
       "oldLabel": "71/71 verified (strings external, no hash)",
       "newLabel": "71/71 verified; all_solutions.csv SHA-256=b6c318b52be4337c... embedded"
+    },
+    {
+      "id": "corr:penalty2-refuted",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Refuted the penalty-2 barrier after reading the full paper (had been entered as RCL from the abstract).",
+      "reason": "Turturean's verified extremal 2-block witnesses for all 5 barrier cases; n=36 {69,71} biregular counterexample at zero overshoot; the degree-parity inference is invalid.",
+      "oldLabel": "degree-parity / universal penalty-2 barrier (RCL, recalled from literature)",
+      "newLabel": "penalty-2 barrier REFUTED (RFT, E:CTR); algebraic identities retained as verified"
+    },
+    {
+      "id": "corr:switching-closure-refuted",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Refuted the conference-two-graph switching closure (PT-paley-anchor-switching) after a spectral + exhaustive check.",
+      "reason": "Seidel spectrum of the conference two-graph is {+-sqrt(N-1)}; regular witnesses have Seidel eig 1 (excluded); exhaustive UNSAT n=3,5. The switching search (launched, then stopped) was aimed at a witness-free class.",
+      "oldLabel": "PT-paley-anchor-switching queued rank 1 (FR:VIA)",
+      "newLabel": "REFUTED (FR:RFT); anchor lower bound r>=4n-2 survives; +1 closure dead"
+    },
+    {
+      "id": "corr:cyclotomic-symmetric-B-scope",
+      "problemId": "problem:book-ramsey-4n-2",
+      "statement": "Scoped the cyclotomic 2-block/dihedral obstructions to the SYMMETRIC-B sub-family.",
+      "reason": "Verified all q==3 2-block witnesses use asymmetric B; odd-e (e|99) cyclotomy can only express symmetric B, so those exact UNSATs do not bound the asymmetric-B family where witnesses live. Caught while reviewing a proposal to anneal e=33/99 (same symmetric-B blind spot).",
+      "oldLabel": "cyclotomic 2-block slices empty (read as bounding 2-block witnesses)",
+      "newLabel": "empty for SYMMETRIC-B cyclotomic only; asymmetric-B family (real witnesses) unconstrained"
     }
   ],
   "proposedTrials": [
@@ -2624,6 +3079,299 @@
       },
       "createdAt": "2026-06-05T00:00:00Z",
       "updatedAt": "2026-06-05T00:00:00Z"
+    },
+    {
+      "id": "proposal:PT-paley-anchor-switching",
+      "problemId": "problem:book-ramsey-4n-2",
+      "directionId": "D-n100-paley-anchor",
+      "label": "N-1 Paley anchor + conference two-graph switching",
+      "strategyType": "ST:SEA",
+      "basis": "SB:DRV",
+      "novelty": "NV:NEW",
+      "operator": "SBO-5",
+      "targetClauses": [
+        "CL-ALL-N-GENERALIZATION"
+      ],
+      "prerequisites": [],
+      "plannedSteps": [
+        "Verify P(397) anchor (DONE: edge 98, non-edge 98).",
+        "A1 anchored bounded-repair from P(397)+v (verifier-gated).",
+        "A2 search the order-398 Paley conference two-graph switching class up to PSigmaL(2,397).",
+        "Verify any member with the codegree checker."
+      ],
+      "toolNeeds": [
+        "TL:STO",
+        "TL:CAS"
+      ],
+      "expectedLeverage": "high",
+      "risk": "medium-high",
+      "frontier": "FR:VIA",
+      "dependsOn": [],
+      "rank": 9,
+      "successCriterion": "A 398-vertex switching-class member passing both codegree bounds (verifier) -> solves n=100, r>=399.",
+      "predictedFailureMode": {
+        "code": "FM:EXI",
+        "fault": "Execution",
+        "detail": "Literature theorem may be cited but not fully formalized."
+      },
+      "createdAt": "2026-06-06T00:15:00.000Z",
+      "updatedAt": "2026-06-06T00:15:00.000Z",
+      "note": "From step-change-n100-paley-anchor.md C1 (leverage 80, Uniqueness 5). Anchor VERIFIED. || REFUTED 2026-06-06: conference-two-graph switching class excludes witnesses (spectral, proven; exhaustive n=3,5). Do NOT pursue; aim switching elsewhere. Anchor lower bound survives."
+    },
+    {
+      "id": "proposal:PT-n100-sds",
+      "problemId": "problem:book-ramsey-4n-2",
+      "directionId": "D-n100-paley-anchor",
+      "label": "Supplementary-difference-set reframing (C4, complementary to anchor)",
+      "strategyType": "ST:SEA",
+      "basis": "SB:DRV",
+      "novelty": "NV:NEW",
+      "operator": "SBO-5",
+      "targetClauses": [
+        "CL-ALL-N-GENERALIZATION"
+      ],
+      "prerequisites": [],
+      "plannedSteps": [
+        "State the flat 2-block witness as a 2-{199;99,99;98} SDS in Z_199.",
+        "Targeted symmetry-reduced SDS search / literature match (Hadamard/SDS)."
+      ],
+      "toolNeeds": [
+        "TL:STO",
+        "TL:CAS"
+      ],
+      "expectedLeverage": "high",
+      "risk": "medium-high",
+      "frontier": "FR:VIA",
+      "dependsOn": [],
+      "rank": 2,
+      "successCriterion": "An SDS with the parameters -> a 2-block witness for n=100.",
+      "predictedFailureMode": {
+        "code": "FM:EXI",
+        "fault": "Execution",
+        "detail": "Literature theorem may be cited but not fully formalized."
+      },
+      "createdAt": "2026-06-06T00:15:00.000Z",
+      "updatedAt": "2026-06-06T00:15:00.000Z",
+      "note": "From step-change C4 (leverage 48); separates object-existence from Szekeres recipe."
+    },
+    {
+      "id": "proposal:PT-n100-miqcp",
+      "problemId": "problem:book-ramsey-4n-2",
+      "directionId": "D-n100-2block",
+      "label": "Cyclotomic MIQCP (C2): 0/1 quadratically-constrained program, LP-relaxation B&B",
+      "strategyType": "ST:SEA",
+      "basis": "SB:DRV",
+      "novelty": "NV:NEW",
+      "operator": "SBO-5",
+      "targetClauses": [
+        "CL-ALL-N-GENERALIZATION"
+      ],
+      "prerequisites": [],
+      "plannedSteps": [
+        "Encode symmetric 2-block over GF(199) as ~200 binaries with cyclotomic-number quadratic coefficients.",
+        "Solve via MIQCP (SCIP/Gurobi); UNSAT = non-existence certificate, else a witness."
+      ],
+      "toolNeeds": [
+        "TL:STO",
+        "TL:CAS"
+      ],
+      "expectedLeverage": "high",
+      "risk": "medium-high",
+      "frontier": "FR:VIA",
+      "dependsOn": [],
+      "rank": 2,
+      "successCriterion": "MIQCP returns a witness (solves n=100) or UNSAT (non-existence certificate for symmetric 2-block).",
+      "predictedFailureMode": {
+        "code": "FM:EXI",
+        "fault": "Execution",
+        "detail": "Literature theorem may be cited but not fully formalized."
+      },
+      "createdAt": "2026-06-06T00:15:00.000Z",
+      "updatedAt": "2026-06-06T00:15:00.000Z",
+      "note": "From step-change C2 (leverage 36); a true LP-relaxation route not yet tried."
+    },
+    {
+      "id": "proposal:PT-n100-delsarte",
+      "problemId": "problem:book-ramsey-4n-2",
+      "directionId": "D-n100-2block",
+      "label": "Delsarte/association-scheme LP non-existence bound (C5)",
+      "strategyType": "ST:SEA",
+      "basis": "SB:DRV",
+      "novelty": "NV:NEW",
+      "operator": "SBO-5",
+      "targetClauses": [
+        "CL-ALL-N-GENERALIZATION"
+      ],
+      "prerequisites": [],
+      "plannedSteps": [
+        "Build the Delsarte LP over the relevant scheme.",
+        "Certify no vertex-transitive (Cayley) order-398 witness exists -> unify the cyclotomic UNSATs into one theorem."
+      ],
+      "toolNeeds": [
+        "TL:STO",
+        "TL:CAS"
+      ],
+      "expectedLeverage": "high",
+      "risk": "medium-high",
+      "frontier": "FR:VIA",
+      "dependsOn": [],
+      "rank": 3,
+      "successCriterion": "LP infeasibility certifies no Cayley witness on any order-398 group.",
+      "predictedFailureMode": {
+        "code": "FM:EXI",
+        "fault": "Execution",
+        "detail": "Literature theorem may be cited but not fully formalized."
+      },
+      "createdAt": "2026-06-06T00:15:00.000Z",
+      "updatedAt": "2026-06-06T00:15:00.000Z",
+      "note": "From step-change C5 (leverage 36); turns scattered cyclotomic UNSATs into a structural non-existence."
+    },
+    {
+      "id": "proposal:PT-skew-sds-canary",
+      "problemId": "problem:book-ramsey-4n-2",
+      "directionId": "D-n100-2block",
+      "label": "Skew-Hadamard/SDS q==3 canary (test at n=4, q=7) [review lean (a)]",
+      "strategyType": "ST:SEA",
+      "basis": "SB:DRV",
+      "novelty": "NV:VAR",
+      "operator": "SBO-5",
+      "targetClauses": [
+        "CL-ALL-N-GENERALIZATION"
+      ],
+      "prerequisites": [],
+      "plannedSteps": [
+        "Exhaustively test whether ANY 2-block / skew-SDS witness exists at the q==3 canary n=4 (q=7).",
+        "If empty (as the frame's n=4 no-2-block fact suggests), the q==3 structured-construction program is likely dead; if not, characterize the object."
+      ],
+      "toolNeeds": [
+        "TL:CAS",
+        "TL:STO"
+      ],
+      "expectedLeverage": "medium",
+      "risk": "medium",
+      "frontier": "FR:VIA",
+      "dependsOn": [],
+      "rank": 8,
+      "successCriterion": "A q==3 structured (skew/SDS) witness at n=4 -> the program is viable; else cheaply kill it.",
+      "predictedFailureMode": {
+        "code": "FM:EXI",
+        "fault": "Execution",
+        "detail": "n=4 q=7 has no such witness (consistent with existing no-2-block fact) -> q==3 structured route empty."
+      },
+      "createdAt": "2026-06-06T01:00:00.000Z",
+      "updatedAt": "2026-06-06T01:00:00.000Z",
+      "note": "From parallel review (cheapest viability test for the q==3 program). || EXECUTED 2026-06-06: q==3 2-block family NON-EMPTY (n=6,8,10,12,14 verified); program VIABLE, not empty. n=4 special. Redirects n=100 to stronger SEARCH, not abandonment."
+    },
+    {
+      "id": "proposal:PT-srg-398-scan",
+      "problemId": "problem:book-ramsey-4n-2",
+      "directionId": "D-conference",
+      "label": "Scan strongly-regular-graph parameter tables on ~398 vertices [review lean (b)]",
+      "strategyType": "ST:SEA",
+      "basis": "SB:DRV",
+      "novelty": "NV:VAR",
+      "operator": "SBO-5",
+      "targetClauses": [
+        "CL-ALL-N-GENERALIZATION"
+      ],
+      "prerequisites": [],
+      "plannedSteps": [
+        "Enumerate feasible SRG parameter sets on v in [140,398] meeting the codegree bounds.",
+        "Check Brouwer SRG tables for existence of any near-witness; verifier-gate any construction."
+      ],
+      "toolNeeds": [
+        "TL:CAS",
+        "TL:STO"
+      ],
+      "expectedLeverage": "medium",
+      "risk": "medium",
+      "frontier": "FR:VIA",
+      "dependsOn": [],
+      "rank": 3,
+      "successCriterion": "An SRG on 398 (or a near-witness) meeting both bounds.",
+      "predictedFailureMode": {
+        "code": "FM:EXI",
+        "fault": "Execution",
+        "detail": "No feasible SRG params on 398 clear both bounds (likely, per OBST-SRG-EXACT)."
+      },
+      "createdAt": "2026-06-06T01:00:00.000Z",
+      "updatedAt": "2026-06-06T01:00:00.000Z",
+      "note": "From parallel review lean (b)."
+    },
+    {
+      "id": "proposal:PT-n100-scaled-search",
+      "problemId": "problem:book-ramsey-4n-2",
+      "directionId": "D-n100-2block",
+      "label": "Scaled LP-screen + intensive SA for the (likely-existing) n=100 2-block witness",
+      "strategyType": "ST:SEA",
+      "basis": "SB:ELM",
+      "novelty": "NV:VAR",
+      "operator": "SBO-4",
+      "targetClauses": [
+        "CL-ALL-N-GENERALIZATION"
+      ],
+      "prerequisites": [],
+      "plannedSteps": [
+        "Use the validated Wiener-Khinchin LP to find an LP-feasible diagonal A for q=199 (broaden beyond the 5 tested).",
+        "Run intensive simulated annealing on B for each LP-feasible A (Turturean's method, scaled).",
+        "Verifier-gate any hit."
+      ],
+      "toolNeeds": [
+        "TL:STO",
+        "TL:CAS"
+      ],
+      "expectedLeverage": "high",
+      "risk": "high",
+      "frontier": "FR:VIA",
+      "dependsOn": [],
+      "rank": 1,
+      "successCriterion": "An LP-feasible A whose SA finds a B -> n=100 witness (r>=399).",
+      "predictedFailureMode": {
+        "code": "FM:EXI",
+        "fault": "Execution",
+        "detail": "Search walls at q=199 as it did for Turturean at n>=57 (compute-bound, not obstruction)."
+      },
+      "createdAt": "2026-06-06T01:45:00.000Z",
+      "updatedAt": "2026-06-06T01:45:00.000Z",
+      "note": "Recalibrated rank-1 after the canary confirmed q==3 viability: the witness likely exists; this is a search-scale problem. || NOTE: this correctly searches FREE (asymmetric) B -- the right family per fact:asymmetric-B-required; the odd-e cyclotomic searches (e=33,99) were stuck in the symmetric-B blind spot."
+    },
+    {
+      "id": "proposal:PT-ads-import",
+      "problemId": "problem:book-ramsey-4n-2",
+      "directionId": "D-n100-2block",
+      "label": "Import cyclotomic ADS (Sidelnikov / DHM order-4) as asymmetric cross B at q=199",
+      "strategyType": "ST:ANA",
+      "basis": "SB:LIT",
+      "novelty": "NV:NEW",
+      "operator": "SBO-2",
+      "targetClauses": [
+        "CL-ALL-N-GENERALIZATION"
+      ],
+      "prerequisites": [],
+      "plannedSteps": [
+        "Build Sidelnikov + order-4 DHM cyclotomic almost-difference-sets over GF(199) as B (|B|~99).",
+        "Pair with swept symmetric cyclotomic diagonals A (C=A^c).",
+        "Verifier-gate every (A,A^c,B).",
+        "On failure, dump per-lag Delta(B,B,d)-budget(d) to name the deficient cyclotomic order."
+      ],
+      "toolNeeds": [
+        "TL:CAS",
+        "TL:STO"
+      ],
+      "expectedLeverage": "high",
+      "risk": "medium",
+      "frontier": "FR:VIA",
+      "dependsOn": [],
+      "rank": 7,
+      "successCriterion": "A (A,A^c,B) from an imported ADS passes the codegree verifier -> n=100 witness (r>=399).",
+      "predictedFailureMode": {
+        "code": "FM:EXI",
+        "fault": "Execution",
+        "detail": "Imported family's autocorrelation sidelobes exceed the book-Ramsey per-lag budget at v=199; failure is diagnostic (names the deficient lag/order)."
+      },
+      "createdAt": "2026-06-06T04:30:00.000Z",
+      "updatedAt": "2026-06-06T04:30:00.000Z",
+      "note": "From step-change C1 (leverage 80). GBO-1 analogy transfer to sequence design; bounded transfer (verify in-domain). || EXECUTED 2026-06-06: no witness, best 336 (QR). Z_199-native cyclotomic-ADS import did not beat blind search; structured B insufficient. E:HEU."
     }
   ],
   "clauses": [
@@ -2847,6 +3595,24 @@
         "trial:t-n100-reframing"
       ],
       "proposed": true
+    },
+    {
+      "directionId": "D-n100-paley-anchor",
+      "status": "FR:VIA",
+      "label": "N-1 Paley anchor + order-398 conference two-graph SWITCHING. P(397) already clears both bounds on N-1=397 vertices (verified); close the one-vertex parity gap by Seidel switching on the Paley conference two-graph of order 398 (P(397) is a descendant). Non-circulant/irregular region -- exactly what the exhausted circulant/cyclotomic/Cayley methods do not cover. Reduce by Aut = PSigmaL(2,397) (2-transitive). || UPDATE 2026-06-06: the switching CLOSURE is REFUTED (conference class excludes witnesses); the anchor LOWER BOUND (r>=398) survives as a verified partial result.",
+      "basis": [
+        "claim:n100-paley-anchor"
+      ],
+      "proposed": true
+    },
+    {
+      "directionId": "D-n100-difference-family",
+      "status": "FR:VIA",
+      "label": "Reframe n=100 as a CYCLIC DIFFERENCE FAMILY / almost-difference-set existence problem and import q==3 mod4 cyclotomic ADS families (Sidelnikov, DHM order-4) as the asymmetric cross B + cyclotomic A. The first attack aimed by NAME at the object the witness provably is; see claim:difference-family-reframing.",
+      "basis": [
+        "claim:difference-family-reframing"
+      ],
+      "proposed": true
     }
   ],
   "attackPlan": {
@@ -3047,7 +3813,19 @@
     "updates": [
       "2026-06-05: Turturean provenance confirmed (FM_OP write-up + archive); 71/71 constructions independently verified (E:CMP); convention corrected to complementary diagonals (A,A^c,B); quarantine lifted; n=50 solved, n=100 open.",
       "2026-06-05: exact cyclotomic reduction (cyclotomic.py) added; closed form validated vs verifier; n=100 order-3/9/11 cyclotomic 2-block slices proven UNSAT (obstruction); redirects to higher-order cyclotomy or non-cyclotomic/non-circulant. V:OPN unchanged.",
-      "2026-06-05: dihedral.py exact cyclotomic reduction for D_199; closed form validated vs verifier; n=100 order-3/9/11 cyclotomic dihedral slices proven UNSAT (E:ENM, upgrades the sampled E:HEU); V:OPN unchanged."
+      "2026-06-05: dihedral.py exact cyclotomic reduction for D_199; closed form validated vs verifier; n=100 order-3/9/11 cyclotomic dihedral slices proven UNSAT (E:ENM, upgrades the sampled E:HEU); V:OPN unchanged.",
+      "2026-06-05: high-order cyclotomic directed annealing (anneal_cyclotomic_slice) - e=33/99 found no n=100 witness (best viol 151/247); E:HEU negative, not a proof; V:OPN unchanged.",
+      "2026-06-05: general non-cyclotomic 2-block annealing (anneal2block.py, FFT-validated) - n=100 no witness, best viol 480 (worse than cyclotomic); confirms structure is required; E:HEU; V:OPN unchanged.",
+      "2026-06-05: confirmed the literature degree-parity/penalty-2 obstruction paper (ResearchGate 2026-04-10, 46/100, single-challenge n=49); recorded as RCL/E:REF (full proof not reproduced, 403). Independently VERIFIED the autocorrelation parity identity AC_S(d)=[d/2 in S] (mod2) (E:CMP). Strengthens n=100-single-challenge recall.",
+      "2026-06-05: read full ResearchGate paper -> penalty-2 barrier REFUTED (obst flipped RCL->RFT, E:CTR); n=36 {69,71} extremal counterexample; algebraic identities verified+retained; 46/100 < Turturean 71/100.",
+      "2026-06-06: VERIFIED the N-1 Paley anchor (P(397)=SRG(397,198,98,99) clears both bounds -> r(B_99,B_100)>=398, n=100 one vertex short); queued the conference two-graph SWITCHING attack (C1) + C4/C2/C5 to the attack queue; recorded LP-screen result (n=100 tested diagonals all LP-infeasible, E:CMP).",
+      "2026-06-06: PT-paley-anchor-switching REFUTED (conference two-graph switching class excludes book-Ramsey witnesses: spectral 1 vs +-sqrt(N-1) proven all n + verified n=100; exhaustive UNSAT n=3,5). Launched then stopped the switching search. Anchor r>=398 survives. Queued review next-steps: skew/SDS q==3 canary (rank1), SRG-398 scan.",
+      "2026-06-06: q==3 canary EXECUTED -> q==3 2-block family NON-EMPTY (n=6,8,10,12,14 verified extremal); program VIABLE. n=100 reframed as search-hard (witness likely exists), not q==3-empty. Queued scaled LP+SA search (rank1).",
+      "2026-06-06: reviewed an e=33/99 cyclotomic-annealing proposal -> caught that odd-e (e|99) cyclotomy forces SYMMETRIC B, but all verified q==3 witnesses have ASYMMETRIC B. Scoped the cyclotomic obstructions to symmetric-B; the asymmetric-B family (real witnesses) is unconstrained. Right search = free B (PT-n100-scaled-search).",
+      "2026-06-06: fixed-B skew-Paley search executed -> no n=100 witness (best 328; B=QR too restrictive). E:HEU. All heuristic families now tried (free 480, cyclotomic-symm-B 151, skew-fixed-B 328); n=100 beyond SA reach. V:OPN.",
+      "2026-06-06: step-change C1 queued -> reframe witness as cyclic difference family / almost-difference-set; cite Sidelnikov/DHM/Ding-Helleseth-Lam/Kotsireas-Koukouvinos/arXiv:1511.08734; rank-1 trial = import cyclotomic ADS as asymmetric B at q=199 (PT-ads-import). Bounded-transfer (verify in-domain).",
+      "2026-06-06: executed PT-ads-import (cyclotomic ADS crosses) -> no n=100 witness, best 336 (QR); structured B import did not beat blind search. All heuristic families now negative. V:OPN. Untested: Sidelnikov/DHM in native lengths.",
+      "2026-06-06: SBO-5 attempt -> derived+VALIDATED a second-moment (Parseval/C-S) necessary condition (doesn't falsely forbid n=6..14). For n=100 it is INCONCLUSIVE: feasible band |A| in [94,120] (incl. |A|=100); does not forbid. Narrows sizing; does not close. V:OPN."
     ]
   },
   "supersededEntities": [
@@ -3526,6 +4304,56 @@
       "result": "Built book_ramsey/{spectral.py, skew_paley.py, cayley.py, n100.py} (18 tests, 161 total green). Findings: (1) expander-mixing knife-edge - no integer degree near 199 has both slacks >=0; (2) skew-Paley bipartite double covers are triangle-free but complement co-codegree 247 >> 99; (3) dihedral D_199 is the only untried order-398 Cayley lattice, sampled search found no witness. n=100 remains open.",
       "producesEvidence": "E:CMP",
       "createdAt": "2026-06-05T00:00:00Z"
+    },
+    {
+      "id": "gate:GT-HIORD-001",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
+      "tool": "TL:STO",
+      "query": "Directed simulated annealing over order-e cyclotomic class-selectors (e=33,99) for the n=100 2-block (A,C=A^c,B), minimizing closed-form codegree violation; verifier-gated.",
+      "result": "No witness. e=33 best violation 151 (120k iters, 18s); e=99 best 247 (48k iters, 176s). Annealer validated on n=3 (SAT, viol 0) and proven-empty e=3 (OPEN). E:HEU negative - not an emptiness proof. book_ramsey/cyclotomic.py::anneal_cyclotomic_slice.",
+      "producesEvidence": "E:HEU",
+      "createdAt": "2026-06-05T21:30:00.000Z"
+    },
+    {
+      "id": "gate:GT-ANNEAL-GEN",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
+      "tool": "TL:STO",
+      "query": "FFT-directed SA over general non-cyclotomic complementary 2-block for n=100; verifier-gated.",
+      "result": "No witness; best violation 480 (worse than cyclotomic 151). FFT codegree validated vs codegree_counts (q=13,19,23,37); Turturean n=6,8,12 witnesses score 0 (in-space), n=6 recovered. E:HEU negative. book_ramsey/anneal2block.py.",
+      "producesEvidence": "E:HEU",
+      "createdAt": "2026-06-05T22:15:00.000Z"
+    },
+    {
+      "id": "gate:GT-LP-SCREEN",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
+      "tool": "TL:STO",
+      "query": "Wiener-Khinchin LP feasibility screen (Turturean necessary oracle) for n=100 over candidate diagonals A.",
+      "result": "LP VALIDATED: n=36 real witness A is LP-feasible at margin 0 (tight), 0 over-budget lags. For n=100, the 5 tested diagonals (QR-symmetrized, cyclotomic-e11, 3x random-symmetric, |A| 86-198) are ALL LP-INFEASIBLE -> no cross-set B exists for them. Rigorous per-A screen (E:CMP); NOT an impossibility (only 5 of 2^99 A tested). scripts/lp_screen_n100.py.",
+      "producesEvidence": "E:CMP",
+      "createdAt": "2026-06-06T00:15:00.000Z"
+    },
+    {
+      "id": "gate:GT-SKEW-PALEY",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
+      "tool": "TL:STO",
+      "query": "Fixed-B skew-Paley search for n=100: fix B to a QR-type asymmetric cross (QR/QNR/cosets), anneal only the symmetric diagonal A (C=A^c); FFT codegree, verifier-gated.",
+      "result": "No witness. Best violation: B=QR 352, QNR 356, coset*3 328, coset*7 340 (best 328). The structured fixed-B helped vs free-both annealing (480) but did NOT reach 0; B=pure-QR is too restrictive -- the real q==3 witness B is asymmetric but NOT a QR-coset (e.g. n=6 B={1,3,4,7,10}). E:HEU negative. scripts/skew_paley_search_n100.py.",
+      "producesEvidence": "E:HEU",
+      "createdAt": "2026-06-06T03:15:00.000Z"
+    },
+    {
+      "id": "gate:GT-ADS-IMPORT",
+      "problemId": "problem:book-ramsey-4n-2",
+      "gate": "GT-2",
+      "tool": "TL:STO",
+      "query": "Import cyclotomic almost-difference-set candidates as asymmetric cross B (QR/QNR + order-6/18/22 class-unions, |B|~99), anneal symmetric A, verifier-gate. scripts/ads_import_n100.py.",
+      "result": "No witness. Best violation by B: QR 336, QNR 368, e6{0,1,2} 484, e6{0,2,4} 340, e18 0..8 456, e18 evens 344, e22 0..10 484. BEST = QR (336) -- the simplest flat-autocorrelation ADS; higher-order structure did NOT help. Imported sequence-design families do not beat blind search (cf. skew-fixed-B 328, free-both 480). E:HEU. Note: Sidelnikov/DHM proper are length q-1/2p, not Z_199-native, so the in-group analogue (cyclotomic class-unions) was used.",
+      "producesEvidence": "E:HEU",
+      "createdAt": "2026-06-06T05:15:00.000Z"
     }
   ],
   "toolingUpdate": {

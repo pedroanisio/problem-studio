@@ -73,6 +73,19 @@ export const STRATEGY_TYPES = [
 export const BREAKTHROUGH_OPERATORS = ["SBO-1", "SBO-2", "SBO-3", "SBO-4", "SBO-5", "SBO-6", "SBO-7", "GBO-1", "GBO-2"] as const;
 export const DECOMPOSITION_RULES = ["LDR-1", "LDR-2", "LDR-3", "LDR-4", "LDR-5", "LDR-6", "LDR-7", "GEN-1", "GEN-2"] as const;
 export const ANY_OPERATORS = [...BREAKTHROUGH_OPERATORS, ...DECOMPOSITION_RULES] as const;
+// BCP-VOCAB §6.1 partitions BREAKTHROUGH_OPERATORS into the structural operators
+// (SBO-*, which transform a layer of S and may be CL:PRI) and the generative
+// operators (GBO-*, which describe HOW a move was found and are only ever CL:GEN).
+export const STRUCTURAL_OPERATORS = ["SBO-1", "SBO-2", "SBO-3", "SBO-4", "SBO-5", "SBO-6", "SBO-7"] as const;
+export const GENERATIVE_OPERATORS = ["GBO-1", "GBO-2"] as const;
+// The six problem-system layers (BCP-VOCAB §3.1 / frame-vocabulary §9), the
+// target of a structural operator and of a classification assignment.
+export const S_LAYERS = ["S:O", "S:A", "S:R", "S:C", "S:I", "S:M"] as const;
+// BCP-VOCAB §6.3 operational-core code families (enforced contract).
+export const ASSIGNMENT_STATUSES = ["VRF", "DRV", "CNJ", "DISPUTED"] as const;
+export const CLASSIFICATION_LABELS = ["CL:PRI", "CL:SEC", "CL:GEN", "CL:UNC", "CL:DIS"] as const;
+export const MBC_CONDITIONS = ["MBC-1", "MBC-2", "MBC-3", "MBC-4"] as const;
+export const NQ_CODES = ["NQ:WFR", "NQ:CNF", "NQ:ENG", "NQ:REF"] as const;
 export const TRIAL_OUTCOMES = ["TO:SOL", "TO:PAR", "TO:FAL", "TO:EXC", "TO:DEF", "TO:SUP"] as const;
 export const FAILURE_MODE_CODES = ["FM:SUN", "FM:SIN", "FM:PRE", "FM:EXE", "FM:EXI", "FM:CPX", "FM:KNG", "FM:UND"] as const;
 export const FAULT_TYPES = ["Strategy", "Execution", "Neither", "Unknown"] as const;
@@ -127,6 +140,13 @@ export type StrategyType = (typeof STRATEGY_TYPES)[number];
 export type BreakthroughOperator = (typeof BREAKTHROUGH_OPERATORS)[number];
 export type DecompositionRule = (typeof DECOMPOSITION_RULES)[number];
 export type AnyOperator = (typeof ANY_OPERATORS)[number];
+export type StructuralOperator = (typeof STRUCTURAL_OPERATORS)[number];
+export type GenerativeOperator = (typeof GENERATIVE_OPERATORS)[number];
+export type SLayer = (typeof S_LAYERS)[number];
+export type AssignmentStatus = (typeof ASSIGNMENT_STATUSES)[number];
+export type ClassificationLabel = (typeof CLASSIFICATION_LABELS)[number];
+export type MbcCondition = (typeof MBC_CONDITIONS)[number];
+export type NqCode = (typeof NQ_CODES)[number];
 export type TrialOutcome = (typeof TRIAL_OUTCOMES)[number];
 export type FailureModeCode = (typeof FAILURE_MODE_CODES)[number];
 export type FaultType = (typeof FAULT_TYPES)[number];
@@ -542,6 +562,142 @@ export function trialHistoryErrors(trial: {
   if (trial.outcome === "TO:FAL" && trial.failureMode == null) {
     errors.push("TO:FAL requires a failureMode");
   }
+  return errors;
+}
+
+const STRUCTURAL_OPERATOR_SET = new Set<string>(STRUCTURAL_OPERATORS);
+const GENERATIVE_OPERATOR_SET = new Set<string>(GENERATIVE_OPERATORS);
+
+/** A single operator assignment within a BCP classification (CL:PRI/SEC/GEN). */
+export interface ClassificationAssignment {
+  operator?: string | null;
+  status?: string | null;
+  layer?: string | null;
+  affirmativeCount?: number | null;
+  diagnostics?: unknown[] | null;
+}
+
+/** Input to {@link breakthroughClassificationErrors} (the create-body fields). */
+export interface BreakthroughClassificationInput {
+  classificationLabel?: string | null;
+  primary?: ClassificationAssignment | null;
+  secondary?: ClassificationAssignment[] | null;
+  generative?: ClassificationAssignment[] | null;
+  mbcCheck?: Partial<Record<MbcCondition, boolean>> | null;
+  qualifies?: boolean | null;
+  nqCode?: string | null;
+  disputed?: boolean | null;
+  disputedAlternatives?: string[] | null;
+}
+
+/**
+ * ⚠ ARCHITECTURAL CONTRACT (PALS's LAW) — BCP CLASSIFICATIONS ARE UNVERIFIED BY DEFAULT
+ *
+ * A breakthrough classification is an interpretive judgment about an attack, not
+ * a theorem (BCP-VOCAB AX-B1: classification ≠ explanation). An LLM that emits
+ * one will produce mis-assignments, vacuous "all-seven-operators" labels, and
+ * GBO/SBO confusions as a statistical property of the model class. Persisting an
+ * unvalidated classification is therefore an architectural omission, not a
+ * downstream bug. This gate is the verification layer: it enforces the
+ * operational-core gating rules of BCP-VOCAB §6.3 (CL-1/CL-4/CL-6, GO-3/GO-4,
+ * AX-B5, the MBC bar, AP-B3/AP-B4/AP-B9). All assignments remain defeasible — the
+ * gate checks structural validity, never the historical truth of the judgment.
+ */
+export function breakthroughClassificationErrors(input: BreakthroughClassificationInput): string[] {
+  const errors: string[] = [];
+  const label = input.classificationLabel ?? null;
+
+  // CL:UNC is an explicit "not yet attempted" placeholder: it carries no
+  // operator/MBC obligations (the BCP analog of EPCL UNK — always legal).
+  if (label === "CL:UNC") {
+    if (input.primary?.operator) errors.push("CL:UNC (unclassified) must not carry a primary operator");
+    return errors;
+  }
+
+  const disputed = input.disputed === true || label === "CL:DIS";
+  const altCount = input.disputedAlternatives?.length ?? 0;
+
+  // MBC gate (RULE MBC-1 / AP-B4): all four conditions must be recorded; their
+  // four-of-four conjunction is the paradigm-breakthrough bar. Evaluated first
+  // because the primary-operator requirement (GO-4) depends on it.
+  const mbc = input.mbcCheck ?? null;
+  let mbcComplete = false;
+  let qualifies = false;
+  if (!mbc) {
+    errors.push("mbcCheck is required (MBC-1..4); a classification must check the minimal breakthrough condition");
+  } else {
+    const missing = MBC_CONDITIONS.filter((c) => typeof mbc[c] !== "boolean");
+    if (missing.length > 0) {
+      errors.push(`mbcCheck must record all four conditions as booleans; missing/invalid: ${missing.join(", ")}`);
+    } else {
+      mbcComplete = true;
+      qualifies = MBC_CONDITIONS.every((c) => mbc[c] === true);
+    }
+  }
+
+  // CL-1 / GO-4 / AX-B5 / AP-B3: a load-bearing primary must be a structural
+  // operator (SBO). A *qualifying* breakthrough must name exactly one; a
+  // non-qualifying attack (a negative example — no layer transformed) need not,
+  // and a disputed classification records competing readings instead.
+  const primaryOp = input.primary?.operator ?? null;
+  if (primaryOp) {
+    if (!STRUCTURAL_OPERATOR_SET.has(primaryOp)) {
+      errors.push(
+        `primary operator must be a structural operator (SBO-1..7), got ${primaryOp} ` +
+          "(AX-B5/AP-B3: a GBO is generative, never primary)",
+      );
+    }
+  } else if (!disputed && mbcComplete && qualifies) {
+    errors.push(
+      "a qualifying breakthrough requires a primary SBO (GO-4: a GBO-only or operator-less " +
+        "classification is incomplete); use CL:DIS to record a genuine dispute",
+    );
+  }
+
+  // CL-6 / GO-3 / AP-B9: every generative entry records HOW the move was found and
+  // must be a GBO; GBO-2 (aesthetic compression) is the least grounded operator and
+  // may never be asserted as VRF.
+  for (const gen of input.generative ?? []) {
+    const op = gen?.operator ?? null;
+    if (op && !GENERATIVE_OPERATOR_SET.has(op)) {
+      errors.push(`generative operator must be a generative operator (GBO-1/GBO-2), got ${op} (CL-6)`);
+    }
+    if (op === "GBO-2" && gen?.status === "VRF") {
+      errors.push(
+        "GBO-2 generative entry may not have status VRF (GO-3/AP-B9: aesthetic selection is not VRF-grounded; use CNJ)",
+      );
+    }
+  }
+
+  // CL:DIS is always valid, but a bare dispute with no competing readings is not
+  // auditable. CL-4: a CNJ primary must likewise name the alternative reading that
+  // applies if the primary is rejected.
+  if (disputed && altCount < 1) {
+    errors.push("a disputed classification (disputed=true or CL:DIS) requires ≥1 disputedAlternatives");
+  }
+  if (primaryOp && input.primary?.status === "CNJ" && altCount < 1) {
+    errors.push("a CNJ primary assignment requires ≥1 disputedAlternatives (CL-4: state the alternative reading)");
+  }
+
+  // `qualifies` is derived and may not contradict the MBC check; an attack that
+  // fails the bar must say WHY via an nqCode; a qualifying one must not.
+  if (mbcComplete) {
+    if (typeof input.qualifies === "boolean" && input.qualifies !== qualifies) {
+      errors.push(
+        `qualifies (${input.qualifies}) must equal the MBC-1..4 conjunction (${qualifies}); it is derived, not asserted`,
+      );
+    }
+    if (qualifies && input.nqCode) {
+      errors.push(`a qualifying breakthrough (MBC-1..4 all true) must not carry an nqCode (got ${input.nqCode})`);
+    }
+    if (!qualifies && !input.nqCode) {
+      errors.push(
+        "a non-qualifying attack (some MBC condition false) requires an nqCode " +
+          "(NQ:WFR/CNF/ENG/REF) stating why it fails the bar",
+      );
+    }
+  }
+
   return errors;
 }
 

@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   ANY_OPERATORS,
+  ASSIGNMENT_STATUSES,
   assertClaimDagAcyclic,
   assertClaimEvidenceConsistency,
   assertStableAtSessionBoundary,
+  breakthroughClassificationErrors,
   canonicalClaimStateFromLifecycle,
+  CLASSIFICATION_LABELS,
   claimStateErrors,
   defaultVerdictCritical,
   deriveFrontier,
@@ -14,13 +17,33 @@ import {
   frameConfidenceFromClauses,
   frameConfidenceLevel,
   frameLifecycleLabel,
+  GENERATIVE_OPERATORS,
   isJudgmentVerdict,
+  MBC_CONDITIONS,
   monitorWatches,
+  NQ_CODES,
   normalizeClaimState,
   problemVerdictErrors,
+  STRUCTURAL_OPERATORS,
   trialHistoryErrors,
   trialToFrontierStatus,
 } from "../../src/domain/frame-core.js";
+
+// A well-formed, qualifying classification used as the baseline; individual
+// tests mutate one field to exercise each gating rule.
+function validClassification() {
+  return {
+    classificationLabel: "CL:PRI",
+    primary: { operator: "SBO-4", status: "DRV", layer: "S:R", affirmativeCount: 1, diagnostics: [] },
+    secondary: [],
+    generative: [{ operator: "GBO-1", status: "CNJ" }],
+    mbcCheck: { "MBC-1": true, "MBC-2": true, "MBC-3": true, "MBC-4": true },
+    qualifies: true,
+    nqCode: undefined as string | undefined,
+    disputed: false,
+    disputedAlternatives: [] as string[],
+  };
+}
 
 describe("FRAME build-2 vocabulary constants", () => {
   it("accepts code artifacts as evidence without making them proof-grade by themselves", () => {
@@ -475,5 +498,134 @@ describe("deriveProblemVerdictFromClauses — preserves asserted judgment verdic
     expect(deriveProblemVerdictFromClauses([{ status: "CS:UCK", verdictCritical: true }]).problemVerdict).toBe(
       "V:RUV",
     );
+  });
+});
+
+describe("BCP-VOCAB — breakthrough classification of attacks", () => {
+  it("exposes the operational-core code families, partitioning the BCP operators", () => {
+    expect(STRUCTURAL_OPERATORS).toEqual(["SBO-1", "SBO-2", "SBO-3", "SBO-4", "SBO-5", "SBO-6", "SBO-7"]);
+    expect(GENERATIVE_OPERATORS).toEqual(["GBO-1", "GBO-2"]);
+    expect(ASSIGNMENT_STATUSES).toEqual(["VRF", "DRV", "CNJ", "DISPUTED"]);
+    expect(CLASSIFICATION_LABELS).toEqual(["CL:PRI", "CL:SEC", "CL:GEN", "CL:UNC", "CL:DIS"]);
+    expect(MBC_CONDITIONS).toEqual(["MBC-1", "MBC-2", "MBC-3", "MBC-4"]);
+    expect(NQ_CODES).toEqual(["NQ:WFR", "NQ:CNF", "NQ:ENG", "NQ:REF"]);
+  });
+
+  it("accepts a well-formed, qualifying classification", () => {
+    expect(breakthroughClassificationErrors(validClassification())).toEqual([]);
+  });
+
+  it("CL-1/AX-B5/AP-B3: rejects a GBO (or any non-SBO) as the primary operator", () => {
+    const c = validClassification();
+    c.primary.operator = "GBO-1";
+    expect(breakthroughClassificationErrors(c)).toEqual([
+      expect.stringContaining("primary operator must be a structural operator"),
+    ]);
+  });
+
+  it("GO-4: a classified attack requires a primary SBO", () => {
+    const c = validClassification();
+    c.primary.operator = "";
+    expect(breakthroughClassificationErrors(c)).toContainEqual(
+      expect.stringContaining("requires a primary SBO"),
+    );
+  });
+
+  it("CL-6: rejects a non-GBO in the generative slot", () => {
+    const c = validClassification();
+    c.generative = [{ operator: "SBO-2", status: "CNJ" }];
+    expect(breakthroughClassificationErrors(c)).toContainEqual(
+      expect.stringContaining("generative operator must be a generative operator"),
+    );
+  });
+
+  it("GO-3/AP-B9: rejects a GBO-2 generative entry asserted as VRF", () => {
+    const c = validClassification();
+    c.generative = [{ operator: "GBO-2", status: "VRF" }];
+    expect(breakthroughClassificationErrors(c)).toContainEqual(
+      expect.stringContaining("GBO-2 generative entry may not have status VRF"),
+    );
+  });
+
+  it("AP-B4: a qualifying breakthrough must not carry an nqCode", () => {
+    const c = validClassification();
+    c.nqCode = "NQ:REF";
+    expect(breakthroughClassificationErrors(c)).toContainEqual(
+      expect.stringContaining("must not carry an nqCode"),
+    );
+  });
+
+  it("AP-B4: a non-qualifying attack requires an nqCode and derives qualifies=false", () => {
+    const c = validClassification();
+    c.mbcCheck["MBC-4"] = false;
+    c.qualifies = false;
+    // missing nqCode → error
+    expect(breakthroughClassificationErrors(c)).toContainEqual(expect.stringContaining("requires an nqCode"));
+    // with a valid nqCode → clean
+    c.nqCode = "NQ:REF";
+    expect(breakthroughClassificationErrors(c)).toEqual([]);
+  });
+
+  it("accepts a negative example: no layer transformed, no primary SBO, just an nqCode", () => {
+    // A within-framework search (e.g. extending verified coverage) is a successful
+    // attack that is not a paradigm breakthrough — BCP's negative-example template
+    // assigns no operator. GO-4 must not force a primary here.
+    expect(
+      breakthroughClassificationErrors({
+        primary: null,
+        generative: [],
+        mbcCheck: { "MBC-1": false, "MBC-2": false, "MBC-3": false, "MBC-4": false },
+        qualifies: false,
+        nqCode: "NQ:WFR",
+      }),
+    ).toEqual([]);
+  });
+
+  it("derived qualifies may not contradict the MBC-1..4 conjunction", () => {
+    const c = validClassification();
+    c.mbcCheck["MBC-2"] = false;
+    c.nqCode = "NQ:WFR";
+    c.qualifies = true; // lie: a false condition cannot qualify
+    expect(breakthroughClassificationErrors(c)).toContainEqual(
+      expect.stringContaining("must equal the MBC-1..4 conjunction"),
+    );
+  });
+
+  it("requires all four MBC conditions to be present as booleans", () => {
+    const c = validClassification();
+    delete (c.mbcCheck as Record<string, unknown>)["MBC-3"];
+    expect(breakthroughClassificationErrors(c)).toContainEqual(
+      expect.stringContaining("missing/invalid: MBC-3"),
+    );
+  });
+
+  it("CL-4: a CNJ primary must list the alternative reading", () => {
+    const c = validClassification();
+    c.primary.status = "CNJ";
+    expect(breakthroughClassificationErrors(c)).toContainEqual(
+      expect.stringContaining("CNJ primary assignment requires ≥1 disputedAlternatives"),
+    );
+    c.disputedAlternatives = ["SBO-6 (constraint relaxation) if the reduction is read as broadening the feasible set"];
+    expect(breakthroughClassificationErrors(c)).toEqual([]);
+  });
+
+  it("CL:DIS is always valid but must name the competing readings, and may omit a primary", () => {
+    const c = validClassification();
+    c.classificationLabel = "CL:DIS";
+    c.disputed = true;
+    c.primary.operator = ""; // no single load-bearing move
+    // no alternatives → error
+    expect(breakthroughClassificationErrors(c)).toContainEqual(
+      expect.stringContaining("requires ≥1 disputedAlternatives"),
+    );
+    c.disputedAlternatives = ["SBO-4 representation shift", "SBO-6 constraint relaxation"];
+    expect(breakthroughClassificationErrors(c)).toEqual([]);
+  });
+
+  it("CL:UNC is a placeholder: no operator/MBC obligations, but must not assert a primary", () => {
+    expect(breakthroughClassificationErrors({ classificationLabel: "CL:UNC" })).toEqual([]);
+    expect(
+      breakthroughClassificationErrors({ classificationLabel: "CL:UNC", primary: { operator: "SBO-4" } }),
+    ).toContainEqual(expect.stringContaining("CL:UNC (unclassified) must not carry a primary operator"));
   });
 });
