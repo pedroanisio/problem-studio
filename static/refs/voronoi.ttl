@@ -1,0 +1,549 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/voronoi-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/voronoi-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ;
+  dct:title "Georgy Voronoy Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Georgy Feodosevich Voronoy's idea-lineage (1868-1908). Three
+  landmark breakthroughs are modelled, with diverse operators:
+
+    1. VORONOI DIAGRAM (1908): the partition of space into nearest-site cells (the
+       Voronoi tessellation), generalizing Dirichlet's domains. (Primary SBO-4.)
+    2. VORONOI SUMMATION FORMULA (1904): a duality relating sums of an arithmetic
+       function (e.g. the divisor function) to a dual sum, via lattice points.
+       (Primary SBO-5.)
+    3. REDUCTION OF QUADRATIC FORMS (1908): the reduction theory of positive
+       definite quadratic forms -- perfect forms and the Voronoi algorithm.
+       (Primary SBO-2.)
+
+  Voronoi's reduction theory extends Gauss's theory of quadratic forms (the
+  Disquisitiones); this instance owl:imports the Gauss lineage. His diagram is dual
+  to the Delaunay triangulation of his student Delone; his conjecture on
+  parallelohedra remains open in general.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Voronoy's private psychology. Voronoi diagrams generalize Dirichlet's earlier
+  domains; classifications are an interpretive candidate model; dates are
+  simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:VoronoiIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Georgy Voronoy: the Voronoi Diagram, the Summation Formula, and Quadratic-Form Reduction" ;
+  il:description """
+  A lineage map from Dirichlet's domains and Gauss's quadratic forms, through the
+  Voronoi tessellation, the Voronoi summation formula, and the reduction theory of
+  positive definite quadratic forms (perfect forms and the Voronoi algorithm).
+  """ ;
+  il:hasNode
+    ex:Voronoi , ex:Markov , ex:Dirichlet , ex:Delaunay , ex:Minkowski ,
+    ex:NumberTheoryCommunity , ex:GeometryCommunity ,
+
+    ex:ComputationalGeometryDomain , ex:NumberTheoryDomain , ex:GeometryOfNumbersDomain ,
+    ex:QuadraticFormsDomain , ex:LatticeTheoryDomain ,
+
+    ex:ProximityPartitionProblem , ex:LatticePointCountingProblem , ex:FormReductionProblem ,
+    ex:NearestSiteObservation ,
+
+    ex:OldPointListRep , ex:NewCellPartitionRep ,
+
+    ex:ProximityCellRepresentationShift , ex:SummationDualityInvariantDiscovery ,
+    ex:PerfectFormOntologyExpansion ,
+
+    ex:PointSite , ex:EuclideanSpace , ex:VoronoiCell , ex:VoronoiDiagram , ex:DirichletDomain ,
+    ex:DelaunayTriangulation , ex:Parallelohedron , ex:VoronoiConjecture , ex:DivisorFunction ,
+    ex:LatticePointCount , ex:VoronoiSummationFormula , ex:BesselFunction , ex:QuadraticForm ,
+    ex:PositiveDefiniteForm , ex:PerfectForm , ex:ReductionTheory , ex:Lattice , ex:SpherePacking ,
+    ex:VoronoiAlgorithm , ex:GeometryOfNumbers , ex:ComputationalGeometry ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 ,
+    ex:x01 , ex:x02 ;   # x## = cross-instance edges (Gauss lineage)
+  il:hasBreakthroughEvent
+    ex:VoronoiDiagramBreakthrough ,
+    ex:VoronoiSummationBreakthrough ,
+    ex:QuadraticFormReductionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Voronoi a il:Person ; il:name "Georgy Feodosevich Voronoy" ;
+  il:description "Russian/Ukrainian mathematician; Voronoi diagrams, the summation formula, and the geometry of numbers." ;
+  il:year "1868"^^xsd:gYear .
+ex:Markov a il:Person ; il:name "Andrey Markov" ;
+  il:description "Voronoy's doctoral advisor at St. Petersburg." ;
+  il:year "1856"^^xsd:gYear .
+ex:Dirichlet a il:Person ; il:name "Peter Gustav Lejeune Dirichlet" ;
+  il:description "His domains (nearest-point regions of a lattice) are the predecessor of Voronoi cells." ;
+  il:year "1805"^^xsd:gYear .
+ex:Delaunay a il:Person ; il:name "Boris Delaunay (Delone)" ;
+  il:description "Voronoy's student; the Delaunay triangulation is dual to the Voronoi diagram." ;
+  il:year "1890"^^xsd:gYear .
+ex:Minkowski a il:Person ; il:name "Hermann Minkowski" ;
+  il:description "Founder of the geometry of numbers, a contemporary framework for lattices and forms." ;
+  il:year "1864"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying quadratic forms, lattices, and lattice-point problems." .
+ex:GeometryCommunity a il:Community ; il:name "Geometry community" ;
+  il:description "The community studying tessellations, packings, and discrete geometry." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ComputationalGeometryDomain a il:Domain ; il:name "Discrete / computational geometry" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:GeometryOfNumbersDomain a il:Domain ; il:name "Geometry of numbers" .
+ex:QuadraticFormsDomain a il:Domain ; il:name "Quadratic forms" .
+ex:LatticeTheoryDomain a il:Domain ; il:name "Lattice theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ProximityPartitionProblem a il:Problem ;
+  il:name "Partitioning space by proximity" ;
+  il:description "Given a set of sites, assign each point of space to its nearest site." ;
+  il:belongsToDomain ex:ComputationalGeometryDomain ;
+  il:hasQuestion ex:NearestSiteObservation .
+
+ex:NearestSiteObservation a il:Observation ;
+  il:name "Nearest-site regions are convex polytopes" ;
+  il:description "The set of points closest to a given site is a convex region bounded by perpendicular bisectors." ;
+  il:belongsToDomain ex:ComputationalGeometryDomain .
+
+ex:LatticePointCountingProblem a il:Problem ;
+  il:name "Counting lattice points and divisor sums" ;
+  il:description "Estimating sums of arithmetic functions (e.g. the divisor function) and lattice points in regions." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:FormReductionProblem a il:Problem ;
+  il:name "Reducing positive definite quadratic forms" ;
+  il:description "Finding canonical representatives of equivalence classes of positive definite quadratic forms (lattices)." ;
+  il:belongsToDomain ex:QuadraticFormsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldPointListRep a il:RepresentationState ;
+  il:name "Old representation: a configuration as a list of sites" ;
+  il:description "A spatial configuration handled as an unstructured set of points." ;
+  il:representationInput ex:ProximityPartitionProblem ;
+  il:representationPrimitive ex:PointSite ;
+  il:representationOutput ex:VoronoiDiagram ;
+  il:representationGoal ex:VoronoiDiagram .
+
+ex:NewCellPartitionRep a il:RepresentationState ;
+  il:name "New representation: a configuration as its proximity cells" ;
+  il:description "The configuration is re-encoded as the partition of space into nearest-site Voronoi cells." ;
+  il:representationInput ex:ProximityPartitionProblem ;
+  il:representationPrimitive ex:VoronoiCell ;
+  il:representationPrimitive ex:VoronoiDiagram ;
+  il:representationOutput ex:VoronoiDiagram ;
+  il:representationGoal ex:ComputationalGeometry .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:PointSite a il:MathematicalObject ; il:name "Site (generator point)" ;
+  il:description "A point that generates a Voronoi cell." ; il:belongsToDomain ex:ComputationalGeometryDomain .
+ex:EuclideanSpace a il:MathematicalObject ; il:name "Euclidean space" ;
+  il:description "The ambient space partitioned by the diagram." ; il:belongsToDomain ex:ComputationalGeometryDomain .
+ex:VoronoiCell a il:MathematicalObject ; il:name "Voronoi cell" ;
+  il:description "The set of points closest to a given site; a convex polytope." ; il:createdBy ex:Voronoi ; il:belongsToDomain ex:ComputationalGeometryDomain .
+ex:VoronoiDiagram a il:MathematicalObject ; il:name "Voronoi diagram" ;
+  il:description "The partition of space into Voronoi cells of a set of sites." ; il:createdBy ex:Voronoi ; il:belongsToDomain ex:ComputationalGeometryDomain .
+ex:DirichletDomain a il:MathematicalObject ; il:name "Dirichlet domain" ;
+  il:description "The nearest-point region of a lattice point; the predecessor of the Voronoi cell." ; il:createdBy ex:Dirichlet ; il:belongsToDomain ex:GeometryOfNumbersDomain .
+ex:DelaunayTriangulation a il:MathematicalObject ; il:name "Delaunay triangulation" ;
+  il:description "The dual of the Voronoi diagram, due to Voronoy's student Delone." ; il:createdBy ex:Delaunay ; il:belongsToDomain ex:ComputationalGeometryDomain .
+ex:Parallelohedron a il:MathematicalObject ; il:name "Parallelohedron" ;
+  il:description "A convex polytope that tiles space by translations." ; il:belongsToDomain ex:ComputationalGeometryDomain .
+ex:VoronoiConjecture a il:Question ; il:name "Voronoi's parallelohedron conjecture" ;
+  il:description "Every parallelohedron is affinely equivalent to the Voronoi cell of some lattice (open in general)." ;
+  il:createdBy ex:Voronoi ; il:belongsToDomain ex:GeometryOfNumbersDomain .
+ex:DivisorFunction a il:MathematicalObject ; il:name "Divisor function" ; il:symbol "d(n)" ;
+  il:description "The number of divisors of n; its summatory function is the object of the divisor problem." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:LatticePointCount a il:Concept ; il:name "Lattice-point count" ;
+  il:description "The number of lattice points in a region, related to divisor sums." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:VoronoiSummationFormula a il:Principle ; il:name "Voronoi summation formula" ;
+  il:description "A duality expressing Σ d(n) f(n) via a dual sum with Bessel-type kernels." ; il:createdBy ex:Voronoi ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:BesselFunction a il:MathematicalObject ; il:name "Bessel function" ;
+  il:description "The special function appearing in the kernel of the summation formula." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:QuadraticForm a il:MathematicalObject ; il:name "Quadratic form" ;
+  il:description "A homogeneous degree-two polynomial; encodes a lattice's geometry." ; il:belongsToDomain ex:QuadraticFormsDomain .
+ex:PositiveDefiniteForm a il:MathematicalObject ; il:name "Positive definite quadratic form" ;
+  il:description "A form taking positive values, corresponding to a Euclidean lattice." ; il:belongsToDomain ex:QuadraticFormsDomain .
+ex:PerfectForm a il:MathematicalObject ; il:name "Perfect form" ;
+  il:description "A positive definite form determined by its minimal vectors; the vertices of Voronoi's reduction theory." ; il:createdBy ex:Voronoi ; il:belongsToDomain ex:QuadraticFormsDomain .
+ex:ReductionTheory a il:Method ; il:name "Voronoi reduction theory" ;
+  il:description "A canonical reduction of positive definite forms via perfect forms and adjacency." ; il:createdBy ex:Voronoi ; il:belongsToDomain ex:QuadraticFormsDomain .
+ex:Lattice a il:MathematicalObject ; il:name "Lattice" ;
+  il:description "A discrete subgroup of Euclidean space; the geometric counterpart of a quadratic form." ; il:belongsToDomain ex:LatticeTheoryDomain .
+ex:SpherePacking a il:Concept ; il:name "Sphere packing / covering" ;
+  il:description "Optimal lattice packings and coverings, enumerated via perfect forms." ; il:belongsToDomain ex:LatticeTheoryDomain .
+ex:VoronoiAlgorithm a il:Method ; il:name "Voronoi algorithm" ;
+  il:description "The algorithm enumerating perfect forms by walking between adjacent reduction domains." ; il:createdBy ex:Voronoi ; il:belongsToDomain ex:QuadraticFormsDomain .
+ex:GeometryOfNumbers a il:Theory ; il:name "Geometry of numbers" ;
+  il:description "The study of lattices and quadratic forms by geometric methods." ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain ;
+  il:usesMathematics ex:Lattice ; il:usesMathematics ex:QuadraticForm ;
+  il:addressesProblem ex:FormReductionProblem .
+ex:ComputationalGeometry a il:Theory ; il:name "Discrete / computational geometry" ;
+  il:description "The geometry of point configurations, tessellations, and their duals, seeded by the Voronoi diagram." ;
+  il:createdBy ex:Voronoi ; il:belongsToDomain ex:ComputationalGeometryDomain ;
+  il:usesMathematics ex:VoronoiDiagram ; il:usesMathematics ex:DelaunayTriangulation ;
+  il:addressesProblem ex:ProximityPartitionProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ProximityPartition a il:ProcessToStructurePattern ;
+  il:name "Proximity-partition pattern" ;
+  il:description "A point configuration induces a structured partition of space by nearest-neighbor regions." .
+ex:Pattern_SumToDualSum a il:InstanceToInvariantPattern ;
+  il:name "Sum-to-dual-sum pattern" ;
+  il:description "A sum of an arithmetic function is converted into a dual sum via a transform." .
+ex:Pattern_CanonicalReduction a il:RelationToObjectPattern ;
+  il:name "Canonical-reduction pattern" ;
+  il:description "Equivalence classes are organized by canonical representatives and adjacency." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:ProximityCellRepresentationShift a il:RepresentationShift ;
+  il:name "Proximity-cell representation shift" ;
+  il:description "A configuration of sites is re-represented as the partition of space into nearest-site cells." ;
+  il:performedBy ex:Voronoi ;
+  il:triggeredBy ex:ProximityPartitionProblem ;
+  il:hasInput ex:OldPointListRep ;
+  il:hasOutput ex:NewCellPartitionRep ;
+  il:oldRepresentation ex:OldPointListRep ;
+  il:newRepresentation ex:NewCellPartitionRep ;
+  il:introducesPrimitive ex:VoronoiCell ;
+  il:introducesPrimitive ex:VoronoiDiagram ;
+  il:hasCognitivePattern ex:Pattern_ProximityPartition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:SummationDualityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Summation-duality invariant discovery" ;
+  il:description "Sums of the divisor function are shown to equal a dual sum with Bessel kernels -- the Voronoi summation invariant." ;
+  il:performedBy ex:Voronoi ;
+  il:hasInput ex:LatticePointCountingProblem ;
+  il:hasInput ex:DivisorFunction ;
+  il:hasOutput ex:VoronoiSummationFormula ;
+  il:discoversInvariant ex:VoronoiSummationFormula ;
+  il:hasCognitivePattern ex:Pattern_SumToDualSum ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:PerfectFormOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Perfect-form ontology expansion" ;
+  il:description "Perfect forms and the reduction domain are introduced, giving a canonical reduction of positive definite forms." ;
+  il:performedBy ex:Voronoi ;
+  il:hasInput ex:FormReductionProblem ;
+  il:hasOutput ex:PerfectForm ;
+  il:expandsOntologyWith ex:PerfectForm ;
+  il:expandsOntologyWith ex:ReductionTheory ;
+  il:hasCognitivePattern ex:Pattern_CanonicalReduction ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:VoronoiDiagramBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Voronoi diagram breakthrough" ;
+  il:description "Voronoy's partition of space into nearest-site cells (the Voronoi tessellation), generalizing Dirichlet's domains." ;
+  il:performedBy ex:Voronoi ;
+  il:hasInput ex:ProximityPartitionProblem ;
+  il:hasOutput ex:VoronoiDiagram ;
+  il:hasOutput ex:VoronoiCell ;
+  il:hasOutput ex:ComputationalGeometry ;
+  il:hasCognitivePattern ex:Pattern_ProximityPartition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Georgy Voronoy" ;
+  bc:year 1908 ;
+  bc:workTitle "Nouvelles applications des paramètres continus... (Voronoi tessellation)" ;
+  bc:domain "Discrete / computational geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. A configuration of sites is re-encoded as the
+  partition of space into nearest-site cells.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Voronoi cell and diagram (and the dual Delaunay
+      triangulation) become first-class objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one tessellation captures all proximity relations
+      (a GBO is never primary -- CL-6).
+
+  Generalizes Dirichlet's domains; foundational across computational geometry,
+  crystallography, and the geometry of numbers.
+  """ .
+
+ex:VoronoiSummationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Voronoi summation formula breakthrough" ;
+  il:description "Voronoy's 1904 summation formula relating divisor sums to a dual sum with Bessel kernels." ;
+  il:performedBy ex:Voronoi ;
+  il:hasInput ex:LatticePointCountingProblem ;
+  il:hasOutput ex:VoronoiSummationFormula ;
+  il:hasCognitivePattern ex:Pattern_SumToDualSum ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Georgy Voronoy" ;
+  bc:year 1904 ;
+  bc:workTitle "Sur une fonction transcendante et ses applications... (summation formula)" ;
+  bc:domain "Analytic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The summation formula is the duality invariant
+  equating a divisor sum with a Bessel-kernel dual sum.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the arithmetic sum is lifted into a transform (harmonic)
+      setting to expose the duality.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: from Poisson-summation-type dualities
+      (a GBO is never primary -- CL-6).
+
+  Central to the Dirichlet divisor problem and lattice-point estimates.
+  """ .
+
+ex:QuadraticFormReductionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Quadratic-form reduction breakthrough" ;
+  il:description "Voronoy's reduction theory of positive definite quadratic forms -- perfect forms and the enumerating algorithm." ;
+  il:performedBy ex:Voronoi ;
+  il:hasInput ex:FormReductionProblem ;
+  il:hasOutput ex:PerfectForm ;
+  il:hasOutput ex:ReductionTheory ;
+  il:hasOutput ex:GeometryOfNumbers ;
+  il:hasCognitivePattern ex:Pattern_CanonicalReduction ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Georgy Voronoy" ;
+  bc:year 1908 ;
+  bc:workTitle "Nouvelles applications des paramètres continus à la théorie des formes quadratiques" ;
+  bc:domain "Geometry of numbers / quadratic forms" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Perfect forms and the reduction domain are
+  introduced as new objects organizing positive definite quadratic forms.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the canonical reduced (perfect) form is the invariant
+      of each equivalence class.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: extending Gauss/Hermite reduction to n
+      variables (a GBO is never primary -- CL-6).
+
+  Cross-link: extends the theory of quadratic forms in Gauss's Disquisitiones
+  (gau:NumberTheoryDiscipline).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Proximity a il:Trigger ;
+  il:roleEntity ex:ProximityPartitionProblem ; il:roleInBreakthrough ex:VoronoiDiagramBreakthrough ;
+  il:roleDescription "Partitioning by proximity is the problem the diagram solves." .
+ex:Role_NewPrimitive_Cell a il:NewPrimitiveRole ;
+  il:roleEntity ex:VoronoiCell ; il:roleInBreakthrough ex:VoronoiDiagramBreakthrough ;
+  il:roleDescription "The Voronoi cell is the new primitive." .
+ex:Role_PriorTool_Dirichlet a il:PriorToolRole ;
+  il:roleEntity ex:DirichletDomain ; il:roleInBreakthrough ex:VoronoiDiagramBreakthrough ;
+  il:roleDescription "Dirichlet domains are the prior special case." .
+ex:Role_Invariant_Summation a il:InvariantRole ;
+  il:roleEntity ex:VoronoiSummationFormula ; il:roleInBreakthrough ex:VoronoiSummationBreakthrough ;
+  il:roleDescription "The summation formula is the duality invariant." .
+ex:Role_NewPrimitive_PerfectForm a il:NewPrimitiveRole ;
+  il:roleEntity ex:PerfectForm ; il:roleInBreakthrough ex:QuadraticFormReductionBreakthrough ;
+  il:roleDescription "Perfect forms are the new primitive of reduction theory." .
+ex:Role_ResultingTheory_GoN a il:ResultingTheoryRole ;
+  il:roleEntity ex:GeometryOfNumbers ; il:roleInBreakthrough ex:QuadraticFormReductionBreakthrough ;
+  il:roleDescription "The geometry of numbers is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Voronoi1904 a il:TextSource ;
+  il:name "Voronoy, on a transcendental function and the divisor problem (1904)" ;
+  il:description "The Voronoi summation formula." ;
+  il:year "1904"^^xsd:gYear .
+ex:Source_Voronoi1908 a il:TextSource ;
+  il:name "Voronoy, Nouvelles applications des paramètres continus... (1908)" ;
+  il:description "The reduction of quadratic forms and the Voronoi tessellation." ;
+  il:year "1908"^^xsd:gYear .
+
+ex:Evidence_Voronoi_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Voronoy's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Voronoi1904 ;
+  il:derivedFromSource ex:Source_Voronoi1908 .
+ex:Evidence_Voronoi_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Voronoy's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Voronoi_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Voronoy breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss lineage)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:QuadraticFormReductionBreakthrough ; il:target gau:NumberTheoryDiscipline ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Voronoy's reduction theory extends the theory of quadratic forms in Gauss's Disquisitiones (gau:NumberTheoryDiscipline)." .
+ex:x02 a il:Connection ;
+  il:source gau:Gauss ; il:target ex:QuadraticForm ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Gauss (gau:Gauss) founded the theory of (binary) quadratic forms that Voronoy generalized to n variables." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Markov ; il:target ex:Voronoi ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Voronoi_CIT ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Markov advised Voronoy at St. Petersburg." .
+ex:c02 a il:Connection ; il:source ex:Dirichlet ; il:target ex:DirichletDomain ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Dirichlet introduced the nearest-point domains of a lattice." .
+ex:c03 a il:Connection ; il:source ex:DirichletDomain ; il:target ex:VoronoiCell ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Voronoi cells generalize Dirichlet domains to arbitrary site sets." .
+ex:c04 a il:Connection ; il:source ex:ProximityPartitionProblem ; il:target ex:NearestSiteObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The partition problem surfaces the convex nearest-site regions." .
+ex:c05 a il:Connection ; il:source ex:ProximityPartitionProblem ; il:target ex:ProximityCellRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The partition problem motivates the cell representation." .
+ex:c06 a il:Connection ; il:source ex:ProximityCellRepresentationShift ; il:target ex:VoronoiDiagram ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The shift produces the Voronoi diagram." .
+ex:c07 a il:Connection ; il:source ex:PointSite ; il:target ex:VoronoiCell ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Each site generates a Voronoi cell." .
+ex:c08 a il:Connection ; il:source ex:VoronoiCell ; il:target ex:VoronoiDiagram ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The cells tile space to form the diagram." .
+ex:c09 a il:Connection ; il:source ex:VoronoiDiagram ; il:target ex:DelaunayTriangulation ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Delaunay triangulation is the dual of the Voronoi diagram." .
+ex:c10 a il:Connection ; il:source ex:Delaunay ; il:target ex:DelaunayTriangulation ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Delone (Voronoy's student) introduced the dual triangulation." .
+ex:c11 a il:Connection ; il:source ex:VoronoiDiagram ; il:target ex:ComputationalGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The diagram seeds discrete/computational geometry." .
+ex:c12 a il:Connection ; il:source ex:Parallelohedron ; il:target ex:VoronoiConjecture ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The conjecture concerns which parallelohedra are lattice Voronoi cells." .
+ex:c13 a il:Connection ; il:source ex:VoronoiCell ; il:target ex:Parallelohedron ;
+  il:connectionType il:explains ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Lattice Voronoi cells are parallelohedra." .
+ex:c14 a il:Connection ; il:source ex:LatticePointCountingProblem ; il:target ex:SummationDualityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Lattice-point/divisor sums motivate the summation formula." .
+ex:c15 a il:Connection ; il:source ex:DivisorFunction ; il:target ex:LatticePointCount ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Divisor sums count lattice points under a hyperbola." .
+ex:c16 a il:Connection ; il:source ex:SummationDualityInvariantDiscovery ; il:target ex:VoronoiSummationFormula ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the summation formula." .
+ex:c17 a il:Connection ; il:source ex:BesselFunction ; il:target ex:VoronoiSummationFormula ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Bessel functions appear in the dual-sum kernel." .
+ex:c18 a il:Connection ; il:source ex:FormReductionProblem ; il:target ex:PerfectFormOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Reducing forms motivates perfect forms." .
+ex:c19 a il:Connection ; il:source ex:PerfectFormOntologyExpansion ; il:target ex:PerfectForm ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces perfect forms." .
+ex:c20 a il:Connection ; il:source ex:PerfectForm ; il:target ex:ReductionTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Perfect forms are the vertices of the reduction theory." .
+ex:c21 a il:Connection ; il:source ex:ReductionTheory ; il:target ex:VoronoiAlgorithm ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The reduction theory yields the enumerating algorithm." .
+ex:c22 a il:Connection ; il:source ex:QuadraticForm ; il:target ex:Lattice ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Positive definite forms correspond to lattices." .
+ex:c23 a il:Connection ; il:source ex:ReductionTheory ; il:target ex:SpherePacking ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Perfect forms enumerate extreme lattice packings/coverings." .
+ex:c24 a il:Connection ; il:source ex:Minkowski ; il:target ex:GeometryOfNumbers ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Voronoi_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Minkowski founded the geometry of numbers, the framework Voronoy worked within." .

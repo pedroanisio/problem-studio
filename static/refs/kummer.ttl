@@ -1,0 +1,557 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/kummer-lineage#> .
+@prefix noe:  <https://example.org/noether-lineage#> .
+@prefix hen:  <https://example.org/hensel-lineage#> .
+@prefix ar:   <https://example.org/artin-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/kummer-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/noether-lineage> ,
+    <https://example.org/hensel-lineage> ,
+    <https://example.org/artin-lineage> ;
+  dct:title "Ernst Kummer Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Ernst Eduard Kummer's idea-lineage (1810-1893). Three landmark
+  breakthroughs are modelled, with diverse operators:
+
+    1. IDEAL NUMBERS (1847): ideal numbers restoring unique factorization in
+       cyclotomic integers where ordinary factorization fails. (Primary SBO-2.)
+    2. FERMAT'S LAST THEOREM FOR REGULAR PRIMES (1850): a proof of FLT for regular
+       primes, via the class-number / Bernoulli regularity criterion. (Primary SBO-5.)
+    3. KUMMER THEORY: the Galois theory of radical (cyclic) extensions over fields
+       containing roots of unity. (Primary SBO-4.)
+
+  Kummer is a deep ancestor in the corpus: his ideal numbers are the precursor of
+  Noether's ideals and the ground of Hensel's algebraic number theory; Kummer
+  theory is a precursor of Artin's class field theory. It owl:imports the Noether,
+  Hensel, and Artin lineages. (The Kummer hypergeometric function relates to the
+  Beukers-Heckman monodromy theory, modelled here as a node.)
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Kummer's private psychology. Ideal numbers were recast as ideals by Dedekind;
+  classifications are an interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:KummerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Ernst Kummer: Ideal Numbers, FLT for Regular Primes, and Kummer Theory" ;
+  il:description """
+  A lineage map from the failure of unique factorization in cyclotomic integers,
+  through ideal numbers and the class-number regularity criterion proving FLT for
+  regular primes, to the Galois theory of radical extensions.
+  """ ;
+  il:hasNode
+    ex:Kummer , ex:Dirichlet , ex:Dedekind , ex:Kronecker , ex:Fermat ,
+    ex:NumberTheoryCommunity , ex:BerlinSchool ,
+
+    ex:AlgebraicNumberTheoryDomain , ex:NumberTheoryDomain , ex:GaloisTheoryDomain ,
+    ex:CyclotomicFieldsDomain , ex:AlgebraDomain ,
+
+    ex:FactorizationFailureProblem , ex:FermatProblem , ex:RadicalExtensionProblem ,
+    ex:NonUniqueFactorizationObservation ,
+
+    ex:OldAbstractExtensionRep , ex:NewRadicalKummerRep ,
+
+    ex:IdealNumberOntologyExpansion , ex:RegularityInvariantDiscovery ,
+    ex:RadicalExtensionRepresentationShift ,
+
+    ex:CyclotomicInteger , ex:UniqueFactorization , ex:IdealNumber , ex:ClassNumber ,
+    ex:RegularPrime , ex:IrregularPrime , ex:BernoulliNumber , ex:RegularityCriterion ,
+    ex:FermatLastTheorem , ex:FLTRegularPrimes , ex:RadicalExtension , ex:KummerPairing ,
+    ex:KummerTheory , ex:RootOfUnity , ex:CyclicExtension , ex:KummerCongruence ,
+    ex:KummerSurface , ex:KummerHypergeometric , ex:AlgebraicNumberTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Noether / Hensel / Artin)
+  il:hasBreakthroughEvent
+    ex:IdealNumbersBreakthrough ,
+    ex:FLTRegularPrimesBreakthrough ,
+    ex:KummerTheoryBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Kummer a il:Person ; il:name "Ernst Eduard Kummer" ;
+  il:description "German mathematician; ideal numbers, FLT for regular primes, Kummer theory, and the Kummer surface." ;
+  il:year "1810"^^xsd:gYear .
+ex:Dirichlet a il:Person ; il:name "Peter Gustav Lejeune Dirichlet" ;
+  il:description "Influenced Kummer; units, L-functions, and analytic number theory." ;
+  il:year "1805"^^xsd:gYear .
+ex:Dedekind a il:Person ; il:name "Richard Dedekind" ;
+  il:description "Recast Kummer's ideal numbers as ideals, founding modern algebraic number theory." ;
+  il:year "1831"^^xsd:gYear .
+ex:Kronecker a il:Person ; il:name "Leopold Kronecker" ;
+  il:description "Kummer's student; divisor theory and arithmetic." ;
+  il:year "1823"^^xsd:gYear .
+ex:Fermat a il:Person ; il:name "Pierre de Fermat" ;
+  il:description "Posed the Last Theorem Kummer proved for regular primes." ;
+  il:year "1607"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying algebraic numbers, factorization, and Fermat's problem." .
+ex:BerlinSchool a il:Community ; il:name "Berlin school" ;
+  il:description "The Berlin circle of Dirichlet, Kummer, Kronecker, and Weierstrass." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraicNumberTheoryDomain a il:Domain ; il:name "Algebraic number theory" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:GaloisTheoryDomain a il:Domain ; il:name "Galois theory" .
+ex:CyclotomicFieldsDomain a il:Domain ; il:name "Cyclotomic fields" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:FactorizationFailureProblem a il:Problem ;
+  il:name "Failure of unique factorization" ;
+  il:description "In cyclotomic integers ℤ[ζ_p], factorization into irreducibles is not unique -- breaking classical arguments." ;
+  il:belongsToDomain ex:CyclotomicFieldsDomain ;
+  il:hasObstacle ex:NonUniqueFactorizationObservation .
+
+ex:NonUniqueFactorizationObservation a il:Obstacle ;
+  il:name "Non-unique factorization" ;
+  il:description "The same cyclotomic integer can factor into irreducibles in essentially different ways." ;
+  il:belongsToDomain ex:CyclotomicFieldsDomain .
+
+ex:FermatProblem a il:Problem ;
+  il:name "Fermat's Last Theorem" ;
+  il:description "Whether x^p + y^p = z^p has nontrivial integer solutions for p > 2." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:RadicalExtensionProblem a il:Problem ;
+  il:name "Galois theory of radical extensions" ;
+  il:description "Describe the cyclic extensions obtained by adjoining n-th roots over a field containing roots of unity." ;
+  il:belongsToDomain ex:GaloisTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldAbstractExtensionRep a il:RepresentationState ;
+  il:name "Old representation: cyclic extensions abstractly" ;
+  il:description "Cyclic field extensions handled abstractly, without explicit generators." ;
+  il:representationInput ex:RadicalExtensionProblem ;
+  il:representationPrimitive ex:CyclicExtension ;
+  il:representationOutput ex:KummerTheory ;
+  il:representationGoal ex:KummerTheory .
+
+ex:NewRadicalKummerRep a il:RepresentationState ;
+  il:name "New representation: cyclic extensions by radicals (Kummer)" ;
+  il:description "A cyclic extension is generated by an n-th root, with the Kummer pairing relating subgroups and field elements." ;
+  il:representationInput ex:RadicalExtensionProblem ;
+  il:representationPrimitive ex:RadicalExtension ;
+  il:representationPrimitive ex:KummerPairing ;
+  il:representationOutput ex:KummerTheory ;
+  il:representationGoal ex:GaloisTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:CyclotomicInteger a il:MathematicalObject ; il:name "Cyclotomic integer" ; il:symbol "ℤ[ζ_p]" ;
+  il:description "Integers in a cyclotomic field, where unique factorization can fail." ; il:belongsToDomain ex:CyclotomicFieldsDomain .
+ex:UniqueFactorization a il:Invariant ; il:name "Unique factorization" ;
+  il:description "The property that factorization into primes is essentially unique -- to be restored by ideal numbers." ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:IdealNumber a il:MathematicalObject ; il:name "Ideal number" ;
+  il:description "Kummer's ideal divisors that restore unique factorization in cyclotomic integers." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:ClassNumber a il:Invariant ; il:name "Class number" ;
+  il:description "The number of ideal classes; measures the failure of unique factorization." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:RegularPrime a il:MathematicalObject ; il:name "Regular prime" ;
+  il:description "A prime p not dividing the class number of ℚ(ζ_p); FLT holds for these." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:IrregularPrime a il:MathematicalObject ; il:name "Irregular prime" ;
+  il:description "A prime dividing the class number (e.g. 37, 59, 67)." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:BernoulliNumber a il:MathematicalObject ; il:name "Bernoulli number" ;
+  il:description "The numbers whose numerators detect irregular primes (the regularity criterion)." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:RegularityCriterion a il:Principle ; il:name "Regularity criterion" ;
+  il:description "p is regular iff it divides none of the numerators of B_2, ..., B_{p-3}." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:FermatLastTheorem a il:Principle ; il:name "Fermat's Last Theorem" ;
+  il:description "x^n + y^n = z^n has no nontrivial integer solutions for n > 2." ; il:createdBy ex:Fermat ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:FLTRegularPrimes a il:Principle ; il:name "FLT for regular primes" ;
+  il:description "Kummer's proof of Fermat's Last Theorem for all regular prime exponents." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:RadicalExtension a il:MathematicalObject ; il:name "Radical extension" ;
+  il:description "A field extension generated by an n-th root." ; il:belongsToDomain ex:GaloisTheoryDomain .
+ex:KummerPairing a il:Invariant ; il:name "Kummer pairing" ;
+  il:description "The perfect pairing between A/Aⁿ and the Galois group, classifying cyclic extensions." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:GaloisTheoryDomain .
+ex:KummerTheory a il:Theory ; il:name "Kummer theory" ;
+  il:description "The Galois theory of radical/cyclic extensions over a field with roots of unity." ;
+  il:createdBy ex:Kummer ; il:belongsToDomain ex:GaloisTheoryDomain ;
+  il:usesMathematics ex:RadicalExtension ; il:usesMathematics ex:KummerPairing ;
+  il:addressesProblem ex:RadicalExtensionProblem .
+ex:RootOfUnity a il:MathematicalObject ; il:name "Root of unity" ;
+  il:description "The roots of unity the base field must contain for Kummer theory." ; il:belongsToDomain ex:GaloisTheoryDomain .
+ex:CyclicExtension a il:MathematicalObject ; il:name "Cyclic extension" ;
+  il:description "A Galois extension with cyclic Galois group, classified by Kummer theory." ; il:belongsToDomain ex:GaloisTheoryDomain .
+ex:KummerCongruence a il:Principle ; il:name "Kummer's congruences" ;
+  il:description "Congruences among Bernoulli numbers modulo prime powers (a precursor of p-adic L-functions)." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:KummerSurface a il:MathematicalObject ; il:name "Kummer surface" ;
+  il:description "A quartic surface with 16 nodal singular points (a further contribution)." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:AlgebraDomain .
+ex:KummerHypergeometric a il:MathematicalObject ; il:name "Kummer's hypergeometric solutions" ;
+  il:description "Kummer's 24 solutions and transformations of the hypergeometric equation (related to hypergeometric monodromy)." ; il:createdBy ex:Kummer ; il:belongsToDomain ex:AlgebraDomain .
+ex:AlgebraicNumberTheory a il:Theory ; il:name "Algebraic number theory" ;
+  il:description "The arithmetic of number fields, founded on ideal numbers / ideals and class numbers." ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain ;
+  il:usesMathematics ex:IdealNumber ; il:usesMathematics ex:ClassNumber ;
+  il:addressesProblem ex:FactorizationFailureProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_IdealElementsRepair a il:RelationToObjectPattern ;
+  il:name "Ideal-elements-repair pattern" ;
+  il:description "When a property fails for actual objects, ideal objects are introduced to restore it." .
+ex:Pattern_CriterionForCase a il:InstanceToInvariantPattern ;
+  il:name "Criterion-for-case pattern" ;
+  il:description "A hard case is settled by an arithmetic criterion (regularity) that an invariant satisfies." .
+ex:Pattern_ExtensionViaRadicals a il:ObjectToTransformationPattern ;
+  il:name "Extension-via-radicals pattern" ;
+  il:description "Cyclic extensions are re-encoded explicitly by adjoining radicals, with a pairing to the Galois group." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:IdealNumberOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Ideal-number ontology expansion" ;
+  il:description "Ideal numbers are introduced as new divisors restoring unique factorization in cyclotomic integers." ;
+  il:performedBy ex:Kummer ;
+  il:hasInput ex:FactorizationFailureProblem ;
+  il:hasOutput ex:IdealNumber ;
+  il:expandsOntologyWith ex:IdealNumber ;
+  il:expandsOntologyWith ex:ClassNumber ;
+  il:hasCognitivePattern ex:Pattern_IdealElementsRepair ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:RegularityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Regularity-criterion invariant discovery" ;
+  il:description "Regular primes -- those not dividing the class number (equivalently certain Bernoulli numerators) -- are the invariant condition under which FLT is provable." ;
+  il:performedBy ex:Kummer ;
+  il:hasInput ex:FermatProblem ;
+  il:hasInput ex:IdealNumber ;
+  il:hasOutput ex:RegularityCriterion ;
+  il:hasOutput ex:FLTRegularPrimes ;
+  il:discoversInvariant ex:RegularityCriterion ;
+  il:hasCognitivePattern ex:Pattern_CriterionForCase ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:RadicalExtensionRepresentationShift a il:RepresentationShift ;
+  il:name "Radical-extension representation shift" ;
+  il:description "Cyclic extensions are re-represented explicitly by radicals, with the Kummer pairing to the Galois group." ;
+  il:performedBy ex:Kummer ;
+  il:triggeredBy ex:RadicalExtensionProblem ;
+  il:hasInput ex:OldAbstractExtensionRep ;
+  il:hasOutput ex:NewRadicalKummerRep ;
+  il:oldRepresentation ex:OldAbstractExtensionRep ;
+  il:newRepresentation ex:NewRadicalKummerRep ;
+  il:introducesPrimitive ex:RadicalExtension ;
+  il:introducesPrimitive ex:KummerPairing ;
+  il:hasCognitivePattern ex:Pattern_ExtensionViaRadicals ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:IdealNumbersBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Ideal numbers breakthrough" ;
+  il:description "Kummer's 1847 ideal numbers restoring unique factorization in cyclotomic integers." ;
+  il:performedBy ex:Kummer ;
+  il:hasInput ex:FactorizationFailureProblem ;
+  il:hasOutput ex:IdealNumber ;
+  il:hasOutput ex:ClassNumber ;
+  il:hasOutput ex:AlgebraicNumberTheory ;
+  il:hasCognitivePattern ex:Pattern_IdealElementsRepair ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ernst Kummer" ;
+  bc:year 1847 ;
+  bc:workTitle "Zur Theorie der complexen Zahlen (ideal numbers)" ;
+  bc:domain "Algebraic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Ideal numbers are introduced as new divisors,
+  restoring unique factorization where actual elements fail it.
+
+  Secondary:
+    SBO-1 Frame Inversion: when factorization fails for real elements, the frame is
+      inverted to factor by ideal elements instead.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: analogy with ordinary prime factorization
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the precursor of Noether's ideals and the ground of Hensel's algebraic
+  number theory.
+  """ .
+
+ex:FLTRegularPrimesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "FLT for regular primes breakthrough" ;
+  il:description "Kummer's 1850 proof of Fermat's Last Theorem for regular primes, via the class-number/Bernoulli regularity criterion." ;
+  il:performedBy ex:Kummer ;
+  il:hasInput ex:FermatProblem ;
+  il:hasOutput ex:RegularityCriterion ;
+  il:hasOutput ex:FLTRegularPrimes ;
+  il:hasCognitivePattern ex:Pattern_CriterionForCase ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ernst Kummer" ;
+  bc:year 1850 ;
+  bc:workTitle "Allgemeiner Beweis des Fermat'schen Satzes... (regular primes)" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Regularity -- p not dividing the class number
+  (equivalently certain Bernoulli numerators) -- is the invariant condition under
+  which FLT is proved.
+
+  Secondary:
+    SBO-4 Representation Shift: FLT is re-encoded through the arithmetic of ideal
+      numbers in the cyclotomic field.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the descent argument transferred into the
+      cyclotomic / ideal-number setting (a GBO is never primary -- CL-6).
+
+  Kummer's congruences for Bernoulli numbers later seeded p-adic L-functions.
+  """ .
+
+ex:KummerTheoryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Kummer theory breakthrough" ;
+  il:description "Kummer's Galois theory of radical (cyclic) extensions, with the Kummer pairing." ;
+  il:performedBy ex:Kummer ;
+  il:hasInput ex:RadicalExtensionProblem ;
+  il:hasOutput ex:KummerTheory ;
+  il:hasOutput ex:KummerPairing ;
+  il:hasCognitivePattern ex:Pattern_ExtensionViaRadicals ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ernst Kummer" ;
+  bc:year 1855 ;
+  bc:workTitle "Theory of cyclic (Kummer) extensions" ;
+  bc:domain "Galois theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Cyclic extensions are re-encoded explicitly
+  by adjoining radicals, with the Kummer pairing relating field elements to the
+  Galois group.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the Kummer pairing is the duality classifying cyclic
+      extensions.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: extending the solvability-by-radicals idea
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: a precursor of the abelian extensions of Artin's class field theory.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Obstacle_Factorization a il:ObstacleRole ;
+  il:roleEntity ex:NonUniqueFactorizationObservation ; il:roleInBreakthrough ex:IdealNumbersBreakthrough ;
+  il:roleDescription "Non-unique factorization is the obstacle ideal numbers repair." .
+ex:Role_NewPrimitive_IdealNumber a il:NewPrimitiveRole ;
+  il:roleEntity ex:IdealNumber ; il:roleInBreakthrough ex:IdealNumbersBreakthrough ;
+  il:roleDescription "The ideal number is the new primitive divisor." .
+ex:Role_ResultingTheory_ANT a il:ResultingTheoryRole ;
+  il:roleEntity ex:AlgebraicNumberTheory ; il:roleInBreakthrough ex:IdealNumbersBreakthrough ;
+  il:roleDescription "Algebraic number theory is the downstream framework." .
+ex:Role_Trigger_Fermat a il:Trigger ;
+  il:roleEntity ex:FermatProblem ; il:roleInBreakthrough ex:FLTRegularPrimesBreakthrough ;
+  il:roleDescription "Fermat's Last Theorem is the problem the regularity criterion attacks." .
+ex:Role_Invariant_Regularity a il:InvariantRole ;
+  il:roleEntity ex:RegularityCriterion ; il:roleInBreakthrough ex:FLTRegularPrimesBreakthrough ;
+  il:roleDescription "Regularity is the invariant condition for the proof." .
+ex:Role_NewPrimitive_KummerPairing a il:NewPrimitiveRole ;
+  il:roleEntity ex:KummerPairing ; il:roleInBreakthrough ex:KummerTheoryBreakthrough ;
+  il:roleDescription "The Kummer pairing is the classifying primitive." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_IdealNumbers1847 a il:TextSource ;
+  il:name "Kummer, Zur Theorie der complexen Zahlen (1847)" ;
+  il:description "The theory of ideal numbers." ;
+  il:year "1847"^^xsd:gYear .
+ex:Source_FLT1850 a il:TextSource ;
+  il:name "Kummer, on Fermat's theorem for regular primes (1850)" ;
+  il:description "FLT for regular primes and the regularity criterion." ;
+  il:year "1850"^^xsd:gYear .
+ex:Source_KummerCongruences1851 a il:TextSource ;
+  il:name "Kummer, congruences for Bernoulli numbers (1851)" ;
+  il:description "Kummer's congruences." ;
+  il:year "1851"^^xsd:gYear .
+
+ex:Evidence_Kummer_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Kummer's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_IdealNumbers1847 ;
+  il:derivedFromSource ex:Source_FLT1850 ;
+  il:derivedFromSource ex:Source_KummerCongruences1851 .
+ex:Evidence_Kummer_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Kummer's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Kummer_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Kummer breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Noether / Hensel / Artin)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:IdealNumber ; il:target noe:Ideal ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Kummer's ideal numbers are the precursor recast by Dedekind as ideals (noe:Ideal) in Noether's ideal theory." .
+ex:x02 a il:Connection ;
+  il:source ex:IdealNumber ; il:target hen:AlgebraicNumberTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Ideal numbers and class numbers ground the algebraic number theory of the Hensel lineage (hen:AlgebraicNumberTheory)." .
+ex:x03 a il:Connection ;
+  il:source ex:KummerTheory ; il:target ar:AbelianExtension ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Kummer theory describes the radical/cyclic abelian extensions (ar:AbelianExtension) that class field theory classifies." .
+ex:x04 a il:Connection ;
+  il:source ex:KummerTheory ; il:target ar:ArtinReciprocity ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Kummer theory is a precursor of the reciprocity of class field theory (ar:ArtinReciprocity)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:CyclotomicInteger ; il:target ex:FactorizationFailureProblem ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Cyclotomic integers are where factorization fails." .
+ex:c02 a il:Connection ; il:source ex:FactorizationFailureProblem ; il:target ex:NonUniqueFactorizationObservation ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Non-uniqueness blocks classical arguments." .
+ex:c03 a il:Connection ; il:source ex:FactorizationFailureProblem ; il:target ex:IdealNumberOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The failure motivates ideal numbers." .
+ex:c04 a il:Connection ; il:source ex:IdealNumberOntologyExpansion ; il:target ex:IdealNumber ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces ideal numbers." .
+ex:c05 a il:Connection ; il:source ex:IdealNumber ; il:target ex:UniqueFactorization ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Ideal numbers restore unique factorization." .
+ex:c06 a il:Connection ; il:source ex:IdealNumber ; il:target ex:ClassNumber ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The class number measures the ideal classes." .
+ex:c07 a il:Connection ; il:source ex:IdealNumber ; il:target ex:AlgebraicNumberTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kummer_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Ideal numbers found algebraic number theory." .
+ex:c08 a il:Connection ; il:source ex:Dedekind ; il:target ex:IdealNumber ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Dedekind recast ideal numbers as ideals." .
+ex:c09 a il:Connection ; il:source ex:FermatProblem ; il:target ex:RegularityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Fermat's problem drives the regularity criterion." .
+ex:c10 a il:Connection ; il:source ex:IdealNumber ; il:target ex:RegularityInvariantDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Ideal-number arithmetic enables the FLT proof." .
+ex:c11 a il:Connection ; il:source ex:RegularityInvariantDiscovery ; il:target ex:RegularityCriterion ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery yields the regularity criterion." .
+ex:c12 a il:Connection ; il:source ex:BernoulliNumber ; il:target ex:RegularityCriterion ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Bernoulli numerators detect irregular primes." .
+ex:c13 a il:Connection ; il:source ex:RegularPrime ; il:target ex:RegularityCriterion ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Regular primes are defined by the criterion." .
+ex:c14 a il:Connection ; il:source ex:IrregularPrime ; il:target ex:RegularPrime ;
+  il:connectionType il:contradicts ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Irregular primes are the complement (37, 59, 67, ...)." .
+ex:c15 a il:Connection ; il:source ex:RegularityCriterion ; il:target ex:FLTRegularPrimes ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "Regularity yields FLT for those exponents." .
+ex:c16 a il:Connection ; il:source ex:FLTRegularPrimes ; il:target ex:FermatLastTheorem ;
+  il:connectionType il:addresses ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It settles FLT for the regular case." .
+ex:c17 a il:Connection ; il:source ex:BernoulliNumber ; il:target ex:KummerCongruence ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Kummer's congruences relate Bernoulli numbers mod prime powers." .
+ex:c18 a il:Connection ; il:source ex:RadicalExtensionProblem ; il:target ex:RadicalExtensionRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The extension problem motivates the radical representation." .
+ex:c19 a il:Connection ; il:source ex:RadicalExtensionRepresentationShift ; il:target ex:KummerTheory ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The shift produces Kummer theory." .
+ex:c20 a il:Connection ; il:source ex:RootOfUnity ; il:target ex:KummerTheory ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Kummer theory requires the base field to contain roots of unity." .
+ex:c21 a il:Connection ; il:source ex:KummerPairing ; il:target ex:CyclicExtension ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The pairing classifies cyclic extensions." .
+ex:c22 a il:Connection ; il:source ex:Dirichlet ; il:target ex:Kummer ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kummer_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Dirichlet's analytic number theory influenced Kummer." .

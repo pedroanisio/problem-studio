@@ -1,0 +1,648 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/artin-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix ta:   <https://example.org/tate-lineage#> .
+@prefix fox:  <https://example.org/fox-lineage#> .
+@prefix noe:  <https://example.org/noether-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/artin-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/tate-lineage> ,
+    <https://example.org/fox-lineage> ,
+    <https://example.org/noether-lineage> ;
+  dct:title "Emil Artin Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Emil Artin's idea-lineage (1898-1962). Four landmark
+  breakthroughs are modelled, with four distinct primary operators:
+
+    1. ARTIN RECIPROCITY (1927): the main theorem of abelian class field theory; the
+       Artin map generalizes all reciprocity laws (Hilbert's 9th problem).
+       (Primary SBO-5.)
+    2. ARTIN L-FUNCTIONS (1923): L-functions attached to Galois representations,
+       extending Dirichlet/Hecke L-functions to the nonabelian case. (Primary SBO-2.)
+    3. BRAID GROUPS (1925): the braid group B_n with its braid relations. (Primary
+       SBO-4.)
+    4. ARTINIAN RINGS / ARTIN-WEDDERBURN (1927): the descending chain condition and
+       the classification of semisimple rings. (Primary SBO-1.)
+
+  Artin is a connective hub: reciprocity generalizes Gauss's quadratic reciprocity;
+  class field theory and L-functions lead to his student Tate; braid groups seed
+  Fox's knot theory; Artinian rings invert Noether's ascending chain condition. It
+  owl:imports the Gauss, Tate, Fox, and Noether lineages; ex:Artin owl:sameAs
+  ta:Artin and fox:Artin.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Artin's private psychology. Artin-Wedderburn extends Wedderburn; Artin-Schreier
+  is joint with Schreier. Classifications are an interpretive candidate model; dates
+  are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:ArtinIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Emil Artin: Reciprocity, L-Functions, Braid Groups, and Artinian Rings" ;
+  il:description """
+  A lineage map across Artin's reciprocity law (the summit of class field theory),
+  the L-functions of Galois representations, the braid groups, and the descending
+  chain condition with the Artin-Wedderburn classification.
+  """ ;
+  il:hasNode
+    ex:Artin , ex:Hilbert , ex:Wedderburn , ex:Hasse , ex:Schreier ,
+    ex:AlgebraCommunity , ex:NumberTheoryCommunity , ex:HamburgSchool ,
+
+    ex:ClassFieldTheoryDomain , ex:AlgebraicNumberTheoryDomain , ex:AlgebraDomain ,
+    ex:KnotTheoryDomain , ex:LFunctionsDomain ,
+
+    ex:ReciprocityProblem , ex:LFunctionGeneralizationProblem , ex:BraidingProblem ,
+    ex:RingStructureProblem , ex:AscendingChainAssumption ,
+
+    ex:OldGeometricBraidRep , ex:NewAlgebraicBraidRep ,
+
+    ex:ReciprocityInvariantDiscovery , ex:LFunctionOntologyExpansion ,
+    ex:BraidRepresentationShift , ex:DescendingChainFrameInversion ,
+
+    ex:ArtinMap , ex:ArtinSymbol , ex:ArtinReciprocity , ex:AbelianExtension , ex:IdeleClassGroup ,
+    ex:GaloisGroup , ex:GaloisRepresentation , ex:ArtinLFunction , ex:ArtinConjecture ,
+    ex:BraidGroup , ex:BraidRelation , ex:ArtinianRing , ex:DescendingChainCondition ,
+    ex:SemisimpleAlgebra , ex:ArtinWedderburn , ex:MatrixAlgebra , ex:ClassFieldTheory ,
+    ex:GaloisTheory , ex:ArtinSchreierTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges
+  il:hasBreakthroughEvent
+    ex:ArtinReciprocityBreakthrough ,
+    ex:ArtinLFunctionsBreakthrough ,
+    ex:BraidGroupsBreakthrough ,
+    ex:ArtinWedderburnBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Artin a il:Person ; il:name "Emil Artin" ;
+  il:description "Austrian-American mathematician; class field theory, L-functions, braid groups, and the structure of rings." ;
+  il:year "1898"^^xsd:gYear ;
+  owl:sameAs ta:Artin , fox:Artin .
+ex:Hilbert a il:Person ; il:name "David Hilbert" ;
+  il:description "Posed the reciprocity (9th) and sum-of-squares (17th) problems Artin solved." ;
+  il:year "1862"^^xsd:gYear .
+ex:Wedderburn a il:Person ; il:name "Joseph Wedderburn" ;
+  il:description "Classified semisimple algebras; extended by Artin to semisimple rings." ;
+  il:year "1882"^^xsd:gYear .
+ex:Hasse a il:Person ; il:name "Helmut Hasse" ;
+  il:description "Collaborator on class field theory and the local-global principle." ;
+  il:year "1898"^^xsd:gYear .
+ex:Schreier a il:Person ; il:name "Otto Schreier" ;
+  il:description "Co-developer of Artin-Schreier theory of real fields." ;
+  il:year "1901"^^xsd:gYear .
+
+ex:AlgebraCommunity a il:Community ; il:name "Algebra community" ;
+  il:description "The community studying rings, fields, and Galois theory." .
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying class field theory and L-functions." .
+ex:HamburgSchool a il:Community ; il:name "Hamburg school" ;
+  il:description "Artin's circle at Hamburg (with Hecke, Schreier)." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ClassFieldTheoryDomain a il:Domain ; il:name "Class field theory" .
+ex:AlgebraicNumberTheoryDomain a il:Domain ; il:name "Algebraic number theory" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra (rings and fields)" .
+ex:KnotTheoryDomain a il:Domain ; il:name "Knot theory / topology" .
+ex:LFunctionsDomain a il:Domain ; il:name "L-functions" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ReciprocityProblem a il:Problem ;
+  il:name "A general reciprocity law" ;
+  il:description "Find the law governing how primes split in abelian extensions, generalizing quadratic and higher reciprocity (Hilbert's 9th problem)." ;
+  il:belongsToDomain ex:ClassFieldTheoryDomain .
+
+ex:LFunctionGeneralizationProblem a il:Problem ;
+  il:name "L-functions for nonabelian Galois groups" ;
+  il:description "How to attach an L-function to an arbitrary representation of a Galois group." ;
+  il:belongsToDomain ex:LFunctionsDomain .
+
+ex:BraidingProblem a il:Problem ;
+  il:name "Algebraic description of braiding" ;
+  il:description "How to capture the braiding of strands algebraically." ;
+  il:belongsToDomain ex:KnotTheoryDomain .
+
+ex:RingStructureProblem a il:Problem ;
+  il:name "Structure of semisimple rings" ;
+  il:description "Classify the structure of semisimple rings/algebras." ;
+  il:belongsToDomain ex:AlgebraDomain ;
+  il:hasObstacle ex:AscendingChainAssumption .
+
+ex:AscendingChainAssumption a il:Obstacle ;
+  il:name "Ascending chain condition as the finiteness condition" ;
+  il:description "The assumption that the ascending chain condition (Noetherian) is the natural finiteness hypothesis for ring structure." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldGeometricBraidRep a il:RepresentationState ;
+  il:name "Old representation: braids as geometric pictures" ;
+  il:description "Braiding handled by drawings of crossing strands, without an algebraic structure." ;
+  il:representationInput ex:BraidingProblem ;
+  il:representationPrimitive ex:BraidGroup ;
+  il:representationOutput ex:BraidGroup ;
+  il:representationGoal ex:KnotTheoryDomain .
+
+ex:NewAlgebraicBraidRep a il:RepresentationState ;
+  il:name "New representation: braids as a presented group" ;
+  il:description "Braiding is encoded as the group B_n with generators σ_i and the braid relations." ;
+  il:representationInput ex:BraidingProblem ;
+  il:representationPrimitive ex:BraidGenerator ;
+  il:representationPrimitive ex:BraidRelation ;
+  il:representationOutput ex:BraidGroup ;
+  il:representationGoal ex:KnotTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ArtinMap a il:MathematicalObject ; il:name "Artin map" ;
+  il:description "The homomorphism from a generalized ideal/idele class group to the Galois group of an abelian extension." ; il:createdBy ex:Artin ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:ArtinSymbol a il:MathematicalObject ; il:name "Artin symbol" ;
+  il:description "The Frobenius-valued symbol generalizing the Legendre symbol." ; il:createdBy ex:Artin ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:ArtinReciprocity a il:Principle ; il:name "Artin reciprocity law" ;
+  il:description "The Artin map is an isomorphism describing abelian extensions; the general reciprocity law." ; il:createdBy ex:Artin ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:AbelianExtension a il:MathematicalObject ; il:name "Abelian extension" ;
+  il:description "A Galois extension with abelian Galois group, classified by class field theory." ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:IdeleClassGroup a il:MathematicalObject ; il:name "Idele class group" ;
+  il:description "The class group whose quotients the Artin map sends to Galois groups." ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:GaloisGroup a il:MathematicalObject ; il:name "Galois group" ;
+  il:description "The automorphism group of a field extension." ; il:belongsToDomain ex:AlgebraDomain .
+ex:GaloisRepresentation a il:MathematicalObject ; il:name "Galois representation" ;
+  il:description "A representation of a Galois group, the input of an Artin L-function." ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:ArtinLFunction a il:MathematicalObject ; il:name "Artin L-function" ;
+  il:description "The L-function attached to a Galois representation." ; il:createdBy ex:Artin ; il:belongsToDomain ex:LFunctionsDomain .
+ex:ArtinConjecture a il:Question ; il:name "Artin's conjecture" ;
+  il:description "Nontrivial Artin L-functions are entire (holomorphic) -- still open in general." ; il:createdBy ex:Artin ; il:belongsToDomain ex:LFunctionsDomain .
+ex:BraidGroup a il:MathematicalObject ; il:name "Braid group" ; il:symbol "B_n" ;
+  il:description "The group of braids on n strands, with generators σ_i." ; il:createdBy ex:Artin ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:BraidGenerator a il:MathematicalObject ; il:name "Braid generator" ; il:symbol "σ_i" ;
+  il:description "The elementary braid crossing strand i over i+1." ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:BraidRelation a il:Principle ; il:name "Braid relations" ; il:symbol "σ_iσ_{i+1}σ_i = σ_{i+1}σ_iσ_{i+1}" ;
+  il:description "The defining relations of the braid group." ; il:createdBy ex:Artin ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:ArtinianRing a il:MathematicalObject ; il:name "Artinian ring" ;
+  il:description "A ring satisfying the descending chain condition on ideals." ; il:createdBy ex:Artin ; il:belongsToDomain ex:AlgebraDomain .
+ex:DescendingChainCondition a il:Invariant ; il:name "Descending chain condition" ; il:symbol "DCC" ;
+  il:description "Every decreasing chain of ideals stabilizes; the dual of the ascending chain condition." ; il:createdBy ex:Artin ; il:belongsToDomain ex:AlgebraDomain .
+ex:SemisimpleAlgebra a il:MathematicalObject ; il:name "Semisimple algebra" ;
+  il:description "An algebra that is a product of simple ones; classified by Artin-Wedderburn." ; il:belongsToDomain ex:AlgebraDomain .
+ex:ArtinWedderburn a il:Principle ; il:name "Artin-Wedderburn theorem" ;
+  il:description "A semisimple ring is a finite product of matrix rings over division rings." ; il:createdBy ex:Artin ; il:createdBy ex:Wedderburn ; il:belongsToDomain ex:AlgebraDomain .
+ex:MatrixAlgebra a il:MathematicalObject ; il:name "Matrix algebra over a division ring" ;
+  il:description "The building block of semisimple rings in the Artin-Wedderburn classification." ; il:belongsToDomain ex:AlgebraDomain .
+ex:ClassFieldTheory a il:Theory ; il:name "Class field theory (Artin reciprocity)" ;
+  il:description "The theory of abelian extensions of number fields, crowned by Artin reciprocity." ;
+  il:createdBy ex:Artin ; il:belongsToDomain ex:ClassFieldTheoryDomain ;
+  il:usesMathematics ex:ArtinMap ; il:usesMathematics ex:ArtinReciprocity ;
+  il:addressesProblem ex:ReciprocityProblem .
+ex:GaloisTheory a il:Theory ; il:name "Galois theory (Artin's formulation)" ;
+  il:description "The modern, linear-algebraic formulation of Galois theory due to Artin." ;
+  il:createdBy ex:Artin ; il:belongsToDomain ex:AlgebraDomain ;
+  il:usesMathematics ex:GaloisGroup .
+ex:ArtinSchreierTheory a il:Theory ; il:name "Artin-Schreier theory" ;
+  il:description "The theory of formally real fields; solved Hilbert's 17th problem." ;
+  il:createdBy ex:Artin ; il:createdBy ex:Schreier ; il:belongsToDomain ex:AlgebraDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_UnifyReciprocity a il:InstanceToInvariantPattern ;
+  il:name "Unify-reciprocity pattern" ;
+  il:description "Many special reciprocity laws are unified by one map-valued invariant." .
+ex:Pattern_LFunctionFromRepresentation a il:RelationToObjectPattern ;
+  il:name "L-function-from-representation pattern" ;
+  il:description "An L-function is attached to each representation of a symmetry group." .
+ex:Pattern_BraidingAsGroup a il:ObjectToTransformationPattern ;
+  il:name "Braiding-as-group pattern" ;
+  il:description "A geometric operation (braiding) is encoded as a presented group." .
+ex:Pattern_InvertChainDirection a il:RelationToObjectPattern ;
+  il:name "Invert-chain-direction pattern" ;
+  il:description "A finiteness condition is dualized by reversing the chain direction." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:ReciprocityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Reciprocity invariant discovery" ;
+  il:description "The Artin map is found to be the invariant correspondence describing abelian extensions -- the general reciprocity law." ;
+  il:performedBy ex:Artin ;
+  il:hasInput ex:ReciprocityProblem ;
+  il:hasOutput ex:ArtinReciprocity ;
+  il:hasOutput ex:ArtinMap ;
+  il:discoversInvariant ex:ArtinReciprocity ;
+  il:hasCognitivePattern ex:Pattern_UnifyReciprocity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LFunctionOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Artin L-function ontology expansion" ;
+  il:description "L-functions are attached to Galois representations, extending the L-function ontology beyond the abelian case." ;
+  il:performedBy ex:Artin ;
+  il:hasInput ex:LFunctionGeneralizationProblem ;
+  il:hasOutput ex:ArtinLFunction ;
+  il:expandsOntologyWith ex:ArtinLFunction ;
+  il:expandsOntologyWith ex:GaloisRepresentation ;
+  il:hasCognitivePattern ex:Pattern_LFunctionFromRepresentation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:BraidRepresentationShift a il:RepresentationShift ;
+  il:name "Braid representation shift" ;
+  il:description "Braiding is re-represented from geometric pictures to the presented group B_n with the braid relations." ;
+  il:performedBy ex:Artin ;
+  il:triggeredBy ex:BraidingProblem ;
+  il:hasInput ex:OldGeometricBraidRep ;
+  il:hasOutput ex:NewAlgebraicBraidRep ;
+  il:oldRepresentation ex:OldGeometricBraidRep ;
+  il:newRepresentation ex:NewAlgebraicBraidRep ;
+  il:introducesPrimitive ex:BraidGenerator ;
+  il:introducesPrimitive ex:BraidRelation ;
+  il:hasCognitivePattern ex:Pattern_BraidingAsGroup ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:DescendingChainFrameInversion a il:FrameInversionEvent ;
+  il:name "Descending-chain frame inversion" ;
+  il:description "The assumption that the ascending chain condition is the right finiteness hypothesis is inverted: the descending chain condition (Artinian) is taken instead, yielding a powerful structure theory." ;
+  il:performedBy ex:Artin ;
+  il:triggeredBy ex:RingStructureProblem ;
+  il:hasInput ex:AscendingChainAssumption ;
+  il:hasOutput ex:ArtinianRing ;
+  il:hasOutput ex:ArtinWedderburn ;
+  il:invertsAssumption ex:AscendingChainAssumption ;
+  il:hasCognitivePattern ex:Pattern_InvertChainDirection ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ArtinReciprocityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Artin reciprocity breakthrough" ;
+  il:description "Artin's 1927 reciprocity law: the Artin map describes abelian extensions, unifying all reciprocity laws." ;
+  il:performedBy ex:Artin ;
+  il:hasInput ex:ReciprocityProblem ;
+  il:hasOutput ex:ArtinReciprocity ;
+  il:hasOutput ex:ArtinMap ;
+  il:hasOutput ex:ClassFieldTheory ;
+  il:hasCognitivePattern ex:Pattern_UnifyReciprocity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emil Artin" ;
+  bc:year 1927 ;
+  bc:workTitle "Beweis des allgemeinen Reziprozitätsgesetzes" ;
+  bc:domain "Class field theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The Artin map is the invariant correspondence
+  describing abelian extensions -- the general reciprocity law.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Artin map and Artin symbol become first-class
+      objects of class field theory.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: generalizing quadratic and higher reciprocity
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: generalizes Gauss's quadratic reciprocity and founds the class field
+  theory the Tate lineage cohomologically reformulates.
+  """ .
+
+ex:ArtinLFunctionsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Artin L-functions breakthrough" ;
+  il:description "Artin's 1923 L-functions attached to Galois representations, extending L-functions to the nonabelian case." ;
+  il:performedBy ex:Artin ;
+  il:hasInput ex:LFunctionGeneralizationProblem ;
+  il:hasOutput ex:ArtinLFunction ;
+  il:hasOutput ex:ArtinConjecture ;
+  il:hasCognitivePattern ex:Pattern_LFunctionFromRepresentation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emil Artin" ;
+  bc:year 1923 ;
+  bc:workTitle "Über eine neue Art von L-Reihen" ;
+  bc:domain "L-functions / number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. L-functions are attached to Galois
+  representations, a new class of objects beyond Dirichlet/Hecke L-functions.
+
+  Secondary:
+    SBO-4 Representation Shift: an arithmetic L-function is encoded from a linear
+      representation of the Galois group.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: from abelian (Dirichlet) L-functions to the
+      representation-theoretic setting (a GBO is never primary -- CL-6).
+
+  Cross-link: among the L-functions Tate's thesis treats analytically; the Artin
+  conjecture remains open.
+  """ .
+
+ex:BraidGroupsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Braid groups breakthrough" ;
+  il:description "Artin's 1925 braid group B_n with the braid relations, an algebraic encoding of braiding." ;
+  il:performedBy ex:Artin ;
+  il:hasInput ex:BraidingProblem ;
+  il:hasOutput ex:BraidGroup ;
+  il:hasOutput ex:BraidRelation ;
+  il:hasCognitivePattern ex:Pattern_BraidingAsGroup ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emil Artin" ;
+  bc:year 1925 ;
+  bc:workTitle "Theorie der Zöpfe" ;
+  bc:domain "Topology / group theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Braiding is re-represented from geometric
+  pictures to the presented group B_n.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the braid group and its generators/relations become
+      new objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a few relations capture all braiding (a GBO is never
+      primary -- CL-6).
+
+  Cross-link: foundational to the knot theory of the Fox lineage.
+  """ .
+
+ex:ArtinWedderburnBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Artinian rings / Artin-Wedderburn breakthrough" ;
+  il:description "Artin's descending chain condition (Artinian rings) and the classification of semisimple rings." ;
+  il:performedBy ex:Artin ;
+  il:hasInput ex:RingStructureProblem ;
+  il:hasInput ex:AscendingChainAssumption ;
+  il:hasOutput ex:ArtinianRing ;
+  il:hasOutput ex:ArtinWedderburn ;
+  il:hasCognitivePattern ex:Pattern_InvertChainDirection ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emil Artin" ;
+  bc:year 1927 ;
+  bc:workTitle "Zur Theorie der hyperkomplexen Zahlen" ;
+  bc:domain "Algebra (ring theory)" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that the ascending chain condition
+  is the right finiteness hypothesis is inverted: the descending chain condition
+  (Artinian) is adopted instead.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the Artin-Wedderburn classification (semisimple = a
+      product of matrix algebras over division rings) is the structural invariant.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: dualizing Noether's ascending chain condition
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the dual of Noether's ascending chain condition (noe:AscendingChainCondition).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Reciprocity a il:Trigger ;
+  il:roleEntity ex:ReciprocityProblem ; il:roleInBreakthrough ex:ArtinReciprocityBreakthrough ;
+  il:roleDescription "A general reciprocity law is the problem Artin solves." .
+ex:Role_NewPrimitive_ArtinMap a il:NewPrimitiveRole ;
+  il:roleEntity ex:ArtinMap ; il:roleInBreakthrough ex:ArtinReciprocityBreakthrough ;
+  il:roleDescription "The Artin map is the new primitive." .
+ex:Role_Invariant_Reciprocity a il:InvariantRole ;
+  il:roleEntity ex:ArtinReciprocity ; il:roleInBreakthrough ex:ArtinReciprocityBreakthrough ;
+  il:roleDescription "Reciprocity is the invariant correspondence." .
+ex:Role_NewPrimitive_ArtinL a il:NewPrimitiveRole ;
+  il:roleEntity ex:ArtinLFunction ; il:roleInBreakthrough ex:ArtinLFunctionsBreakthrough ;
+  il:roleDescription "The Artin L-function is the new object." .
+ex:Role_NewPrimitive_BraidGroup a il:NewPrimitiveRole ;
+  il:roleEntity ex:BraidGroup ; il:roleInBreakthrough ex:BraidGroupsBreakthrough ;
+  il:roleDescription "The braid group is the new primitive." .
+ex:Role_Obstacle_ACC a il:ObstacleRole ;
+  il:roleEntity ex:AscendingChainAssumption ; il:roleInBreakthrough ex:ArtinWedderburnBreakthrough ;
+  il:roleDescription "The ACC assumption is the frame Artin inverts." .
+ex:Role_Invariant_Wedderburn a il:InvariantRole ;
+  il:roleEntity ex:ArtinWedderburn ; il:roleInBreakthrough ex:ArtinWedderburnBreakthrough ;
+  il:roleDescription "The Wedderburn classification is the structural invariant." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ArtinReciprocity1927 a il:TextSource ;
+  il:name "Artin, Beweis des allgemeinen Reziprozitätsgesetzes (1927)" ;
+  il:description "The Artin reciprocity law." ;
+  il:year "1927"^^xsd:gYear .
+ex:Source_ArtinLSeries1923 a il:TextSource ;
+  il:name "Artin, Über eine neue Art von L-Reihen (1923)" ;
+  il:description "Artin L-functions." ;
+  il:year "1923"^^xsd:gYear .
+ex:Source_Zoepfe1925 a il:TextSource ;
+  il:name "Artin, Theorie der Zöpfe (1925)" ;
+  il:description "The braid groups." ;
+  il:year "1925"^^xsd:gYear .
+
+ex:Evidence_Artin_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Artin's works" ;
+  il:description "Source evidence for the four breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ArtinReciprocity1927 ;
+  il:derivedFromSource ex:Source_ArtinLSeries1923 ;
+  il:derivedFromSource ex:Source_Zoepfe1925 .
+ex:Evidence_Artin_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Artin's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Artin_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Artin breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss / Tate / Fox / Noether)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ArtinReciprocity ; il:target gau:QuadraticReciprocity ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Artin reciprocity generalizes Gauss's quadratic reciprocity (gau:QuadraticReciprocity) and all higher reciprocity laws." .
+ex:x02 a il:Connection ;
+  il:source ex:ArtinReciprocity ; il:target ta:ClassFieldTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Artin reciprocity is the main theorem of the class field theory the Tate lineage reformulates cohomologically (ta:ClassFieldTheory)." .
+ex:x03 a il:Connection ;
+  il:source ex:ArtinLFunction ; il:target ta:TatesThesis ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Artin L-functions are among those Tate's thesis (ta:TatesThesis) treats analytically." .
+ex:x04 a il:Connection ;
+  il:source ex:BraidGroup ; il:target fox:KnotTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Braid groups are foundational to the knot theory of the Fox lineage (fox:KnotTheory)." .
+ex:x05 a il:Connection ;
+  il:source ex:DescendingChainCondition ; il:target noe:AscendingChainCondition ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Artinian DCC is the dual/inversion of Noether's ascending chain condition (noe:AscendingChainCondition)." .
+ex:x06 a il:Connection ;
+  il:source ex:Artin ; il:target ta:Tate ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Artin was the doctoral advisor of John Tate (ta:Tate)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Hilbert ; il:target ex:ReciprocityProblem ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Artin_CIT ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Hilbert's 9th problem posed the general reciprocity law." .
+ex:c02 a il:Connection ; il:source ex:ReciprocityProblem ; il:target ex:ReciprocityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The reciprocity problem drives the discovery." .
+ex:c03 a il:Connection ; il:source ex:ReciprocityInvariantDiscovery ; il:target ex:ArtinReciprocity ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the reciprocity law." .
+ex:c04 a il:Connection ; il:source ex:ArtinMap ; il:target ex:ArtinReciprocity ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Reciprocity is stated via the Artin map." .
+ex:c05 a il:Connection ; il:source ex:ArtinSymbol ; il:target ex:ArtinMap ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The Artin symbol builds the Artin map." .
+ex:c06 a il:Connection ; il:source ex:IdeleClassGroup ; il:target ex:ArtinMap ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Artin map is defined on the idele class group." .
+ex:c07 a il:Connection ; il:source ex:ArtinMap ; il:target ex:AbelianExtension ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It describes the abelian extensions." .
+ex:c08 a il:Connection ; il:source ex:ArtinReciprocity ; il:target ex:ClassFieldTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Artin_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Reciprocity crowns class field theory." .
+ex:c09 a il:Connection ; il:source ex:LFunctionGeneralizationProblem ; il:target ex:LFunctionOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Generalizing L-functions drives the expansion." .
+ex:c10 a il:Connection ; il:source ex:GaloisRepresentation ; il:target ex:ArtinLFunction ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Each Galois representation gives an Artin L-function." .
+ex:c11 a il:Connection ; il:source ex:LFunctionOntologyExpansion ; il:target ex:ArtinLFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces Artin L-functions." .
+ex:c12 a il:Connection ; il:source ex:ArtinLFunction ; il:target ex:ArtinConjecture ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Their holomorphy is the Artin conjecture (open)." .
+ex:c13 a il:Connection ; il:source ex:ArtinReciprocity ; il:target ex:ArtinLFunction ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Reciprocity proves abelian Artin L-functions are Hecke L-functions (hence entire)." .
+ex:c14 a il:Connection ; il:source ex:BraidingProblem ; il:target ex:BraidRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The braiding problem motivates the algebraic encoding." .
+ex:c15 a il:Connection ; il:source ex:OldGeometricBraidRep ; il:target ex:BraidRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Artin_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Geometric braids are reformulated as a group." .
+ex:c16 a il:Connection ; il:source ex:BraidRepresentationShift ; il:target ex:BraidGroup ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The shift yields the braid group." .
+ex:c17 a il:Connection ; il:source ex:BraidGenerator ; il:target ex:BraidRelation ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The generators satisfy the braid relations." .
+ex:c18 a il:Connection ; il:source ex:BraidRelation ; il:target ex:BraidGroup ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The relations present the braid group." .
+ex:c19 a il:Connection ; il:source ex:RingStructureProblem ; il:target ex:DescendingChainFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Structuring semisimple rings motivates the chain inversion." .
+ex:c20 a il:Connection ; il:source ex:DescendingChainFrameInversion ; il:target ex:ArtinianRing ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The inversion introduces Artinian rings (DCC)." .
+ex:c21 a il:Connection ; il:source ex:DescendingChainCondition ; il:target ex:ArtinianRing ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The DCC defines Artinian rings." .
+ex:c22 a il:Connection ; il:source ex:ArtinianRing ; il:target ex:ArtinWedderburn ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Semisimple Artinian rings are classified by Artin-Wedderburn." .
+ex:c23 a il:Connection ; il:source ex:ArtinWedderburn ; il:target ex:MatrixAlgebra ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Semisimple rings are products of matrix algebras over division rings." .
+ex:c24 a il:Connection ; il:source ex:Wedderburn ; il:target ex:SemisimpleAlgebra ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Artin_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Wedderburn classified semisimple algebras; Artin extended to rings." .

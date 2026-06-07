@@ -1,0 +1,558 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/hensel-lineage#> .
+@prefix ta:   <https://example.org/tate-lineage#> .
+@prefix sz:   <https://example.org/scholze-lineage#> .
+@prefix new:  <https://example.org/newton-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/hensel-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/tate-lineage> ,
+    <https://example.org/scholze-lineage> ,
+    <https://example.org/newton-lineage> ;
+  dct:title "Kurt Hensel Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Kurt Hensel's idea-lineage (1861-1941), inventor of the
+  p-adic numbers. Three breakthroughs are modelled, with diverse operators:
+
+    1. p-ADIC NUMBERS (1897): a new number system ℚ_p completing ℚ with respect to
+       the p-adic absolute value, born of the number-field / function-field analogy.
+       (Primary SBO-2.)
+    2. HENSEL'S LEMMA: a simple root of a polynomial mod p lifts uniquely to a
+       p-adic root -- a p-adic Newton's method. (Primary SBO-5.)
+    3. VALUATION FRAMEWORK: the non-archimedean (ultrametric) absolute value and
+       p-adic expansions founding valuation theory. (Primary SBO-4.)
+
+  Hensel is an ancestor in the corpus: the p-adic numbers are the ground beneath
+  the Tate lineage (rigid geometry, p-adic Hodge theory) and the Scholze lineage
+  (perfectoid spaces); Hensel's lemma is the p-adic analogue of the Newton-Raphson
+  method (Newton lineage). It owl:imports the Tate, Scholze, and Newton lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Hensel's private psychology. The number-field/function-field analogy is shared
+  with Dedekind-Weber; classifications are an interpretive candidate model; dates
+  are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:HenselIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Kurt Hensel: the p-adic Numbers, Hensel's Lemma, and Valuation Theory" ;
+  il:description """
+  A lineage map from the number-field / function-field analogy, through the p-adic
+  absolute value and the p-adic numbers, Hensel's root-lifting lemma, and the
+  non-archimedean valuation framework -- the ground beneath modern p-adic geometry.
+  """ ;
+  il:hasNode
+    ex:Hensel , ex:Kronecker , ex:Weierstrass , ex:Ostrowski , ex:Hasse ,
+    ex:NumberTheoryCommunity , ex:AlgebraCommunity ,
+
+    ex:NumberTheoryDomain , ex:PadicAnalysisDomain , ex:ValuationTheoryDomain ,
+    ex:AlgebraicNumberTheoryDomain ,
+
+    ex:CompletionProblem , ex:RootLiftingProblem , ex:AbsoluteValueProblem , ex:FunctionFieldAnalogy ,
+
+    ex:OldDecimalRep , ex:NewPadicExpansionRep ,
+
+    ex:PadicNumberOntologyExpansion , ex:LiftingInvariantDiscovery ,
+    ex:PadicExpansionRepresentationShift ,
+
+    ex:RationalNumbers , ex:PadicAbsoluteValue , ex:PadicValuation , ex:Ultrametric ,
+    ex:PadicNumbers , ex:PadicIntegers , ex:PadicExpansion , ex:HenselsLemma ,
+    ex:PolynomialCongruence , ex:SimpleRoot , ex:RootLifting , ex:NonArchimedeanValue ,
+    ex:ValuationTheory , ex:OstrowskiTheorem , ex:PadicAnalysis , ex:AlgebraicNumberTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Tate / Scholze / Newton)
+  il:hasBreakthroughEvent
+    ex:PadicNumbersBreakthrough ,
+    ex:HenselsLemmaBreakthrough ,
+    ex:ValuationFrameworkBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Hensel a il:Person ; il:name "Kurt Hensel" ;
+  il:description "German mathematician; inventor of the p-adic numbers, Hensel's lemma, and the valuation-theoretic view of arithmetic." ;
+  il:year "1861"^^xsd:gYear .
+ex:Kronecker a il:Person ; il:name "Leopold Kronecker" ;
+  il:description "Hensel's teacher; arithmetic and the theory of algebraic numbers." ;
+  il:year "1823"^^xsd:gYear .
+ex:Weierstrass a il:Person ; il:name "Karl Weierstrass" ;
+  il:description "Hensel's teacher; power-series methods, the analogy Hensel transferred to arithmetic." ;
+  il:year "1815"^^xsd:gYear .
+ex:Ostrowski a il:Person ; il:name "Alexander Ostrowski" ;
+  il:description "Classified the absolute values on the rationals as the real and p-adic ones." ;
+  il:year "1893"^^xsd:gYear .
+ex:Hasse a il:Person ; il:name "Helmut Hasse" ;
+  il:description "Hensel's student; the local-global (Hasse) principle built on p-adic methods." ;
+  il:year "1898"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying algebraic numbers, primes, and p-adic methods." .
+ex:AlgebraCommunity a il:Community ; il:name "Algebra / valuation theory community" ;
+  il:description "The community studying valuations, fields, and local methods." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:PadicAnalysisDomain a il:Domain ; il:name "p-adic analysis" .
+ex:ValuationTheoryDomain a il:Domain ; il:name "Valuation theory" .
+ex:AlgebraicNumberTheoryDomain a il:Domain ; il:name "Algebraic number theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:CompletionProblem a il:Problem ;
+  il:name "Completing the rationals beyond the reals" ;
+  il:description "Are there completions of ℚ other than the real numbers, suited to arithmetic at a prime?" ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:hasQuestion ex:FunctionFieldAnalogy .
+
+ex:FunctionFieldAnalogy a il:Observation ;
+  il:name "Number fields behave like function fields" ;
+  il:description "Primes resemble points on a curve and p-adic expansions resemble Laurent (power-series) expansions of functions." ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain ;
+  il:associatedWith ex:Hensel .
+
+ex:RootLiftingProblem a il:Problem ;
+  il:name "Lifting solutions of congruences" ;
+  il:description "When does a solution of a polynomial congruence mod p lift to a solution in the p-adic integers?" ;
+  il:belongsToDomain ex:PadicAnalysisDomain .
+
+ex:AbsoluteValueProblem a il:Problem ;
+  il:name "Which absolute values does ℚ admit?" ;
+  il:description "What are the possible notions of size/distance on the rationals?" ;
+  il:belongsToDomain ex:ValuationTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDecimalRep a il:RepresentationState ;
+  il:name "Old representation: numbers by decimal (archimedean) expansion" ;
+  il:description "Rationals approximated by their real/decimal expansions under the usual absolute value." ;
+  il:representationInput ex:CompletionProblem ;
+  il:representationPrimitive ex:RationalNumbers ;
+  il:representationOutput ex:PadicNumbers ;
+  il:representationGoal ex:PadicNumbers .
+ex:NewPadicExpansionRep a il:RepresentationState ;
+  il:name "New representation: numbers by p-adic expansion" ;
+  il:description "Numbers expanded in powers of p (a₀ + a₁p + a₂p² + …), small when divisible by high powers of p." ;
+  il:representationInput ex:CompletionProblem ;
+  il:representationPrimitive ex:PadicExpansion ;
+  il:representationPrimitive ex:PadicAbsoluteValue ;
+  il:representationOutput ex:PadicNumbers ;
+  il:representationGoal ex:PadicAnalysis .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:RationalNumbers a il:MathematicalObject ; il:name "Rational numbers" ; il:symbol "ℚ" ;
+  il:description "The field completed to form the p-adic numbers." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:PadicAbsoluteValue a il:MathematicalObject ; il:name "p-adic absolute value" ; il:symbol "|·|_p" ;
+  il:description "The valuation-based size where high powers of p are small." ; il:createdBy ex:Hensel ; il:belongsToDomain ex:ValuationTheoryDomain .
+ex:PadicValuation a il:MathematicalObject ; il:name "p-adic valuation" ; il:symbol "v_p" ;
+  il:description "The exponent of p dividing a number; the source of the p-adic absolute value." ; il:belongsToDomain ex:ValuationTheoryDomain .
+ex:Ultrametric a il:Invariant ; il:name "Ultrametric (strong triangle) inequality" ; il:symbol "|x+y| ≤ max(|x|,|y|)" ;
+  il:description "The non-archimedean inequality satisfied by the p-adic absolute value." ; il:belongsToDomain ex:ValuationTheoryDomain .
+ex:PadicNumbers a il:MathematicalObject ; il:name "p-adic numbers" ; il:symbol "ℚ_p" ;
+  il:description "The completion of ℚ with respect to the p-adic absolute value." ; il:createdBy ex:Hensel ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:PadicIntegers a il:MathematicalObject ; il:name "p-adic integers" ; il:symbol "ℤ_p" ;
+  il:description "The valuation ring of ℚ_p; elements with nonnegative valuation." ; il:createdBy ex:Hensel ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:PadicExpansion a il:MathematicalObject ; il:name "p-adic expansion" ;
+  il:description "The power-series-in-p representation of a p-adic number." ; il:belongsToDomain ex:PadicAnalysisDomain .
+ex:HenselsLemma a il:Principle ; il:name "Hensel's lemma" ;
+  il:description "A simple root of a polynomial mod p lifts to a unique root in ℤ_p (a p-adic Newton iteration)." ; il:createdBy ex:Hensel ; il:belongsToDomain ex:PadicAnalysisDomain .
+ex:PolynomialCongruence a il:MathematicalObject ; il:name "Polynomial congruence" ; il:symbol "f(x) ≡ 0 (mod p)" ;
+  il:description "A polynomial equation modulo a prime, whose solutions Hensel's lemma lifts." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:SimpleRoot a il:Concept ; il:name "Simple (nonsingular) root" ;
+  il:description "A root a with f(a)≡0 and f'(a)≢0 mod p; the condition Hensel's lemma needs." ; il:belongsToDomain ex:PadicAnalysisDomain .
+ex:RootLifting a il:Invariant ; il:name "Root-lifting criterion" ;
+  il:description "Nonsingularity mod p is the invariant guaranteeing a unique p-adic lift." ; il:createdBy ex:Hensel ; il:belongsToDomain ex:PadicAnalysisDomain .
+ex:NonArchimedeanValue a il:MathematicalObject ; il:name "Non-archimedean absolute value" ;
+  il:description "An absolute value satisfying the ultrametric inequality; the p-adic ones are the basic examples." ; il:belongsToDomain ex:ValuationTheoryDomain .
+ex:ValuationTheory a il:Theory ; il:name "Valuation theory" ;
+  il:description "The theory of valuations and non-archimedean absolute values on fields." ;
+  il:belongsToDomain ex:ValuationTheoryDomain ;
+  il:usesMathematics ex:PadicValuation ; il:usesMathematics ex:NonArchimedeanValue ;
+  il:addressesProblem ex:AbsoluteValueProblem .
+ex:OstrowskiTheorem a il:Principle ; il:name "Ostrowski's theorem" ;
+  il:description "Every nontrivial absolute value on ℚ is equivalent to the real one or a p-adic one." ; il:createdBy ex:Ostrowski ; il:belongsToDomain ex:ValuationTheoryDomain .
+ex:PadicAnalysis a il:Theory ; il:name "p-adic analysis" ;
+  il:description "Analysis over the p-adic numbers, with power series, continuity, and Hensel's lemma." ;
+  il:createdBy ex:Hensel ; il:belongsToDomain ex:PadicAnalysisDomain ;
+  il:usesMathematics ex:PadicNumbers ; il:usesMathematics ex:HenselsLemma ;
+  il:addressesProblem ex:CompletionProblem .
+ex:AlgebraicNumberTheory a il:Theory ; il:name "Algebraic number theory (local methods)" ;
+  il:description "The arithmetic of number fields studied locally at each prime via p-adic completions." ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain ;
+  il:usesMathematics ex:PadicNumbers ; il:usesMathematics ex:ValuationTheory .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_NewMetricNewNumbers a il:RelationToObjectPattern ;
+  il:name "New-metric-new-numbers pattern" ;
+  il:description "A new notion of size yields a new completion and a new number system." .
+ex:Pattern_LiftModToPadic a il:LocalToGlobalPattern ;
+  il:name "Lift-mod-to-p-adic pattern" ;
+  il:description "A solution modulo p is lifted, step by step, to a solution in the p-adic integers." .
+ex:Pattern_NumberAsExpansion a il:ObjectToTransformationPattern ;
+  il:name "Number-as-expansion pattern" ;
+  il:description "A number is re-encoded as a power-series expansion in a prime." .
+ex:Pattern_ArithmeticGeometryAnalogy a il:RelationToObjectPattern ;
+  il:name "Arithmetic-geometry-analogy pattern" ;
+  il:description "Number fields are treated by analogy with function fields of curves." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:PadicNumberOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "p-adic number ontology expansion" ;
+  il:description "The p-adic numbers and integers are introduced as a new number system completing ℚ at a prime." ;
+  il:performedBy ex:Hensel ;
+  il:hasInput ex:CompletionProblem ;
+  il:hasInput ex:FunctionFieldAnalogy ;
+  il:hasOutput ex:PadicNumbers ;
+  il:expandsOntologyWith ex:PadicNumbers ;
+  il:expandsOntologyWith ex:PadicIntegers ;
+  il:hasCognitivePattern ex:Pattern_NewMetricNewNumbers ;
+  il:hasCognitivePattern ex:Pattern_ArithmeticGeometryAnalogy ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LiftingInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Root-lifting invariant discovery" ;
+  il:description "Nonsingularity of a root mod p is recognized as the invariant guaranteeing a unique p-adic lift (Hensel's lemma)." ;
+  il:performedBy ex:Hensel ;
+  il:hasInput ex:RootLiftingProblem ;
+  il:hasInput ex:PolynomialCongruence ;
+  il:hasOutput ex:HenselsLemma ;
+  il:hasOutput ex:RootLifting ;
+  il:discoversInvariant ex:RootLifting ;
+  il:hasCognitivePattern ex:Pattern_LiftModToPadic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:PadicExpansionRepresentationShift a il:RepresentationShift ;
+  il:name "p-adic expansion representation shift" ;
+  il:description "Numbers are re-represented from decimal (archimedean) expansions to p-adic expansions under a non-archimedean absolute value." ;
+  il:performedBy ex:Hensel ;
+  il:triggeredBy ex:AbsoluteValueProblem ;
+  il:hasInput ex:OldDecimalRep ;
+  il:hasOutput ex:NewPadicExpansionRep ;
+  il:oldRepresentation ex:OldDecimalRep ;
+  il:newRepresentation ex:NewPadicExpansionRep ;
+  il:introducesPrimitive ex:PadicAbsoluteValue ;
+  il:introducesPrimitive ex:Ultrametric ;
+  il:hasCognitivePattern ex:Pattern_NumberAsExpansion ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:PadicNumbersBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "p-adic numbers breakthrough" ;
+  il:description "Hensel's 1897 invention of the p-adic numbers, completing ℚ with respect to the p-adic absolute value." ;
+  il:performedBy ex:Hensel ;
+  il:hasInput ex:CompletionProblem ;
+  il:hasOutput ex:PadicNumbers ;
+  il:hasOutput ex:PadicIntegers ;
+  il:hasOutput ex:PadicAnalysis ;
+  il:hasCognitivePattern ex:Pattern_NewMetricNewNumbers ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Kurt Hensel" ;
+  bc:year 1897 ;
+  bc:workTitle "Über eine neue Begründung der Theorie der algebraischen Zahlen" ;
+  bc:domain "Number theory / p-adic analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The p-adic numbers ℚ_p (and integers ℤ_p) are
+  introduced as a new number system, a completion of ℚ at a prime.
+
+  Secondary:
+    SBO-1 Frame Inversion: the notion of size is inverted -- numbers divisible by
+      high powers of p are 'small' (the non-archimedean metric).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the number-field / function-field analogy
+      (p-adic expansion ↔ Laurent series) is the generative move (a GBO is never
+      primary -- CL-6).
+
+  Cross-link: the ground beneath the p-adic geometry of the Tate and Scholze
+  lineages.
+  """ .
+
+ex:HenselsLemmaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hensel's lemma breakthrough" ;
+  il:description "Hensel's root-lifting lemma: a simple root mod p lifts uniquely to ℤ_p -- a p-adic Newton's method." ;
+  il:performedBy ex:Hensel ;
+  il:hasInput ex:RootLiftingProblem ;
+  il:hasOutput ex:HenselsLemma ;
+  il:hasOutput ex:RootLifting ;
+  il:hasCognitivePattern ex:Pattern_LiftModToPadic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Kurt Hensel" ;
+  bc:year 1904 ;
+  bc:workTitle "Neue Grundlagen der Arithmetik (Hensel's lemma)" ;
+  bc:domain "p-adic analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Nonsingularity of a root mod p is the
+  invariant guaranteeing a unique lift to the p-adic integers.
+
+  Secondary:
+    SBO-3 Dimensional Lift: a solution is lifted from the residue field through the
+      tower ℤ/pⁿ into ℤ_p.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Newton's method (quadratic convergence)
+      transferred to the p-adic setting (a GBO is never primary -- CL-6).
+
+  Cross-link: the p-adic analogue of the Newton-Raphson method (Newton lineage).
+  """ .
+
+ex:ValuationFrameworkBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Valuation framework breakthrough" ;
+  il:description "Hensel's re-encoding of arithmetic via the non-archimedean (ultrametric) absolute value and p-adic expansions, founding valuation theory." ;
+  il:performedBy ex:Hensel ;
+  il:hasInput ex:AbsoluteValueProblem ;
+  il:hasOutput ex:NonArchimedeanValue ;
+  il:hasOutput ex:ValuationTheory ;
+  il:hasCognitivePattern ex:Pattern_NumberAsExpansion ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Kurt Hensel" ;
+  bc:year 1908 ;
+  bc:workTitle "Theorie der algebraischen Zahlen" ;
+  bc:domain "Valuation theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Arithmetic is re-encoded through the
+  non-archimedean absolute value and p-adic (power-series) expansions.
+
+  Secondary:
+    SBO-2 Ontology Expansion: valuations and non-archimedean absolute values become
+      organizing objects (later classified by Ostrowski).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one ultrametric viewpoint governs arithmetic at a
+      prime (a GBO is never primary -- CL-6).
+
+  Founds valuation theory; Ostrowski classifies the absolute values on ℚ.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Completion a il:Trigger ;
+  il:roleEntity ex:CompletionProblem ; il:roleInBreakthrough ex:PadicNumbersBreakthrough ;
+  il:roleDescription "Completing ℚ at a prime is the problem the p-adics solve." .
+ex:Role_NewPrimitive_PadicNumbers a il:NewPrimitiveRole ;
+  il:roleEntity ex:PadicNumbers ; il:roleInBreakthrough ex:PadicNumbersBreakthrough ;
+  il:roleDescription "The p-adic numbers are the new primitive number system." .
+ex:Role_PriorTool_FunctionFieldAnalogy a il:PriorToolRole ;
+  il:roleEntity ex:FunctionFieldAnalogy ; il:roleInBreakthrough ex:PadicNumbersBreakthrough ;
+  il:roleDescription "The function-field analogy is the prior guiding idea." .
+ex:Role_Invariant_Lifting a il:InvariantRole ;
+  il:roleEntity ex:RootLifting ; il:roleInBreakthrough ex:HenselsLemmaBreakthrough ;
+  il:roleDescription "Nonsingularity mod p is the lifting invariant." .
+ex:Role_NewPrimitive_Valuation a il:NewPrimitiveRole ;
+  il:roleEntity ex:NonArchimedeanValue ; il:roleInBreakthrough ex:ValuationFrameworkBreakthrough ;
+  il:roleDescription "The non-archimedean absolute value is the new primitive." .
+ex:Role_ResultingTheory_Valuation a il:ResultingTheoryRole ;
+  il:roleEntity ex:ValuationTheory ; il:roleInBreakthrough ex:ValuationFrameworkBreakthrough ;
+  il:roleDescription "Valuation theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Hensel1897 a il:TextSource ;
+  il:name "Hensel, Über eine neue Begründung der Theorie der algebraischen Zahlen (1897)" ;
+  il:description "The introduction of the p-adic numbers." ;
+  il:year "1897"^^xsd:gYear .
+ex:Source_Hensel1908 a il:TextSource ;
+  il:name "Hensel, Theorie der algebraischen Zahlen (1908)" ;
+  il:description "The p-adic theory and Hensel's lemma." ;
+  il:year "1908"^^xsd:gYear .
+ex:Source_Ostrowski1916 a il:TextSource ;
+  il:name "Ostrowski, classification of absolute values (1916)" ;
+  il:description "Ostrowski's theorem on absolute values of ℚ." ;
+  il:year "1916"^^xsd:gYear .
+
+ex:Evidence_Hensel_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Hensel's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Hensel1897 ;
+  il:derivedFromSource ex:Source_Hensel1908 .
+ex:Evidence_Ostrowski_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Ostrowski 1916" ;
+  il:description "Source evidence for the classification of absolute values." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_Ostrowski1916 .
+ex:Evidence_Hensel_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Hensel's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Hensel_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Hensel breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Tate / Scholze / Newton)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:PadicNumbers ; il:target ta:RigidAnalyticGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Tate's rigid analytic geometry (ta:RigidAnalyticGeometry) is built over the p-adic fields Hensel invented." .
+ex:x02 a il:Connection ;
+  il:source ex:PadicNumbers ; il:target sz:PerfectoidField ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Scholze's perfectoid fields (sz:PerfectoidField) are highly ramified p-adic fields -- descendants of ℚ_p." .
+ex:x03 a il:Connection ;
+  il:source ex:HenselsLemma ; il:target new:NewtonRaphsonMethod ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Hensel's lemma is the p-adic analogue of the Newton-Raphson method (new:NewtonRaphsonMethod)." .
+ex:x04 a il:Connection ;
+  il:source ex:NonArchimedeanValue ; il:target sz:PadicGeometryDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The non-archimedean valuation Hensel formalized is the ground of the whole p-adic geometry domain (sz:PadicGeometryDomain)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Weierstrass ; il:target ex:FunctionFieldAnalogy ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Weierstrass's power-series methods seed the function-field analogy." .
+ex:c02 a il:Connection ; il:source ex:Kronecker ; il:target ex:Hensel ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Kronecker's arithmetic shaped Hensel's program." .
+ex:c03 a il:Connection ; il:source ex:CompletionProblem ; il:target ex:FunctionFieldAnalogy ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Seeking new completions surfaces the function-field analogy." .
+ex:c04 a il:Connection ; il:source ex:FunctionFieldAnalogy ; il:target ex:PadicNumberOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The analogy motivates building the p-adic numbers." .
+ex:c05 a il:Connection ; il:source ex:PadicNumberOntologyExpansion ; il:target ex:PadicNumbers ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces the p-adic numbers." .
+ex:c06 a il:Connection ; il:source ex:PadicAbsoluteValue ; il:target ex:PadicNumbers ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "ℚ_p is the completion under the p-adic absolute value." .
+ex:c07 a il:Connection ; il:source ex:PadicValuation ; il:target ex:PadicAbsoluteValue ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The valuation defines the absolute value." .
+ex:c08 a il:Connection ; il:source ex:PadicNumbers ; il:target ex:PadicIntegers ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "ℤ_p is the valuation ring inside ℚ_p." .
+ex:c09 a il:Connection ; il:source ex:PadicNumbers ; il:target ex:PadicAnalysis ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Hensel_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The p-adics found p-adic analysis." .
+ex:c10 a il:Connection ; il:source ex:RootLiftingProblem ; il:target ex:LiftingInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The lifting problem drives the discovery." .
+ex:c11 a il:Connection ; il:source ex:PolynomialCongruence ; il:target ex:SimpleRoot ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "A simple root is a nonsingular solution of the congruence." .
+ex:c12 a il:Connection ; il:source ex:SimpleRoot ; il:target ex:RootLifting ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Nonsingularity is what permits lifting." .
+ex:c13 a il:Connection ; il:source ex:LiftingInvariantDiscovery ; il:target ex:HenselsLemma ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes Hensel's lemma." .
+ex:c14 a il:Connection ; il:source ex:HenselsLemma ; il:target ex:PadicIntegers ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Hensel's lemma produces roots in ℤ_p." .
+ex:c15 a il:Connection ; il:source ex:AbsoluteValueProblem ; il:target ex:PadicExpansionRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The absolute-value question motivates the p-adic representation." .
+ex:c16 a il:Connection ; il:source ex:OldDecimalRep ; il:target ex:PadicExpansionRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hensel_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Decimal expansion is reformulated as p-adic expansion." .
+ex:c17 a il:Connection ; il:source ex:PadicExpansionRepresentationShift ; il:target ex:PadicExpansion ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The shift yields the p-adic expansion." .
+ex:c18 a il:Connection ; il:source ex:Ultrametric ; il:target ex:NonArchimedeanValue ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The ultrametric inequality defines non-archimedean values." .
+ex:c19 a il:Connection ; il:source ex:NonArchimedeanValue ; il:target ex:ValuationTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Non-archimedean values found valuation theory." .
+ex:c20 a il:Connection ; il:source ex:OstrowskiTheorem ; il:target ex:PadicAbsoluteValue ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Ostrowski_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Ostrowski's theorem shows the p-adic and real values exhaust ℚ's absolute values." .
+ex:c21 a il:Connection ; il:source ex:PadicNumbers ; il:target ex:AlgebraicNumberTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "p-adic completions found the local study of number fields." .
+ex:c22 a il:Connection ; il:source ex:Hasse ; il:target ex:AlgebraicNumberTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Hensel_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Hasse's local-global principle built on Hensel's p-adic methods." .

@@ -1,0 +1,557 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/frobenius-lineage#> .
+@prefix ar:   <https://example.org/artin-lineage#> .
+@prefix sz:   <https://example.org/scholze-lineage#> .
+@prefix noe:  <https://example.org/noether-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/frobenius-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/artin-lineage> ,
+    <https://example.org/scholze-lineage> ,
+    <https://example.org/noether-lineage> ;
+  dct:title "Ferdinand Georg Frobenius Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Ferdinand Georg Frobenius's idea-lineage (1849-1917). Three
+  landmark breakthroughs are modelled, with diverse operators:
+
+    1. REPRESENTATION / CHARACTER THEORY (1896): the representation and character
+       theory of finite groups (orthogonality relations, Frobenius reciprocity).
+       (Primary SBO-2.)
+    2. FROBENIUS ELEMENT (1880): the Frobenius substitution attached to a prime in a
+       Galois extension, encoding how the prime splits. (Primary SBO-5.)
+    3. FROBENIUS ENDOMORPHISM: the p-power map x ↦ x^p in characteristic p. (Primary
+       SBO-4.)
+
+  Frobenius is a deep ancestor in the corpus: his representations underlie Noether's
+  module/algebra theory and Artin's L-functions; the Frobenius element is the Artin
+  symbol of Artin reciprocity; the Frobenius endomorphism is the engine of tilting
+  in the Scholze lineage. It owl:imports the Artin, Scholze, and Noether lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Frobenius's private psychology. Character theory was prompted by Dedekind's
+  group-determinant problem; the density theorem was extended by Chebotarev.
+  Classifications are an interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:FrobeniusIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Frobenius: Representation Theory, the Frobenius Element, and the Frobenius Endomorphism" ;
+  il:description """
+  A lineage map from Dedekind's group-determinant problem, through the character and
+  representation theory of finite groups, the Frobenius substitution attached to a
+  prime, and the p-power Frobenius endomorphism of characteristic p.
+  """ ;
+  il:hasNode
+    ex:Frobenius , ex:Weierstrass , ex:Dedekind , ex:Schur , ex:Chebotarev ,
+    ex:AlgebraCommunity , ex:NumberTheoryCommunity , ex:BerlinSchool ,
+
+    ex:RepresentationTheoryDomain , ex:GroupTheoryDomain , ex:NumberTheoryDomain ,
+    ex:AlgebraicGeometryDomain , ex:DifferentialGeometryDomain ,
+
+    ex:GroupStructureProblem , ex:PrimeSplittingProblem , ex:CharacteristicPProblem ,
+    ex:GroupDeterminantObservation ,
+
+    ex:OldCharZeroRep , ex:NewCharPFrobeniusRep ,
+
+    ex:RepresentationOntologyExpansion , ex:FrobeniusElementInvariantDiscovery ,
+    ex:FrobeniusMapRepresentationShift ,
+
+    ex:FiniteGroup , ex:GroupRepresentation , ex:GroupCharacter , ex:IrreducibleRepresentation ,
+    ex:OrthogonalityRelations , ex:GroupDeterminant , ex:FrobeniusReciprocity , ex:RepresentationTheory ,
+    ex:FrobeniusElement , ex:FrobeniusAutomorphism , ex:DecompositionGroup , ex:PrimeSplitting ,
+    ex:FrobeniusDensity , ex:FrobeniusEndomorphism , ex:CharacteristicP , ex:PrimeField ,
+    ex:FrobeniusNormalForm , ex:FrobeniusIntegrabilityTheorem , ex:GaloisGroup ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Artin / Scholze / Noether)
+  il:hasBreakthroughEvent
+    ex:RepresentationTheoryBreakthrough ,
+    ex:FrobeniusElementBreakthrough ,
+    ex:FrobeniusEndomorphismBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Frobenius a il:Person ; il:name "Ferdinand Georg Frobenius" ;
+  il:description "German mathematician; founder of representation theory and source of the Frobenius element and endomorphism." ;
+  il:year "1849"^^xsd:gYear .
+ex:Weierstrass a il:Person ; il:name "Karl Weierstrass" ;
+  il:description "Frobenius's teacher at Berlin." ;
+  il:year "1815"^^xsd:gYear .
+ex:Dedekind a il:Person ; il:name "Richard Dedekind" ;
+  il:description "His group-determinant problem prompted Frobenius's character theory." ;
+  il:year "1831"^^xsd:gYear .
+ex:Schur a il:Person ; il:name "Issai Schur" ;
+  il:description "Frobenius's student; advanced representation theory (Schur's lemma, Schur orthogonality)." ;
+  il:year "1875"^^xsd:gYear .
+ex:Chebotarev a il:Person ; il:name "Nikolai Chebotarev" ;
+  il:description "Extended Frobenius's density theorem to the Chebotarev density theorem." ;
+  il:year "1894"^^xsd:gYear .
+
+ex:AlgebraCommunity a il:Community ; il:name "Algebra community" ;
+  il:description "The community studying groups, representations, and rings." .
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying Galois groups, primes, and reciprocity." .
+ex:BerlinSchool a il:Community ; il:name "Berlin school" ;
+  il:description "The Berlin mathematical circle around Weierstrass, Kronecker, and Frobenius." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:RepresentationTheoryDomain a il:Domain ; il:name "Representation theory" .
+ex:GroupTheoryDomain a il:Domain ; il:name "Group theory" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:AlgebraicGeometryDomain a il:Domain ; il:name "Algebraic geometry (characteristic p)" .
+ex:DifferentialGeometryDomain a il:Domain ; il:name "Differential geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:GroupStructureProblem a il:Problem ;
+  il:name "Understanding finite groups by linear means" ;
+  il:description "How to study a finite group through its linear actions (matrix representations)." ;
+  il:belongsToDomain ex:RepresentationTheoryDomain ;
+  il:hasQuestion ex:GroupDeterminantObservation .
+
+ex:GroupDeterminantObservation a il:Observation ;
+  il:name "The group determinant factors" ;
+  il:description "Dedekind observed that the group determinant factors into irreducible pieces -- a clue to representations." ;
+  il:belongsToDomain ex:RepresentationTheoryDomain ;
+  il:associatedWith ex:Dedekind .
+
+ex:PrimeSplittingProblem a il:Problem ;
+  il:name "How primes split in Galois extensions" ;
+  il:description "Attach to each prime an element of the Galois group encoding its splitting behavior." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:CharacteristicPProblem a il:Problem ;
+  il:name "Arithmetic in characteristic p" ;
+  il:description "What canonical operation organizes a field or ring of characteristic p?" ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldCharZeroRep a il:RepresentationState ;
+  il:name "Old representation: arithmetic over characteristic zero" ;
+  il:description "Arithmetic and geometry handled over the rationals/complexes, without a canonical endomorphism." ;
+  il:representationInput ex:CharacteristicPProblem ;
+  il:representationPrimitive ex:CharacteristicP ;
+  il:representationOutput ex:FrobeniusEndomorphism ;
+  il:representationGoal ex:FrobeniusEndomorphism .
+
+ex:NewCharPFrobeniusRep a il:RepresentationState ;
+  il:name "New representation: characteristic p organized by Frobenius" ;
+  il:description "In characteristic p the p-power map x ↦ x^p is a ring homomorphism that structures all of the arithmetic." ;
+  il:representationInput ex:CharacteristicPProblem ;
+  il:representationPrimitive ex:FrobeniusEndomorphism ;
+  il:representationPrimitive ex:PrimeField ;
+  il:representationOutput ex:FrobeniusEndomorphism ;
+  il:representationGoal ex:AlgebraicGeometryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:FiniteGroup a il:MathematicalObject ; il:name "Finite group" ;
+  il:description "The object whose linear actions representation theory studies." ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:GroupRepresentation a il:MathematicalObject ; il:name "Group representation" ;
+  il:description "A homomorphism from a group to a matrix group; a module over the group algebra." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:GroupCharacter a il:MathematicalObject ; il:name "Group character" ;
+  il:description "The trace function of a representation; determines it up to isomorphism." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:IrreducibleRepresentation a il:MathematicalObject ; il:name "Irreducible representation" ;
+  il:description "A representation with no proper invariant subspace; the building blocks." ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:OrthogonalityRelations a il:Invariant ; il:name "Character orthogonality relations" ;
+  il:description "The irreducible characters form an orthonormal basis of class functions." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:GroupDeterminant a il:MathematicalObject ; il:name "Group determinant" ;
+  il:description "Dedekind's determinant whose factorization launched character theory." ; il:createdBy ex:Dedekind ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:FrobeniusReciprocity a il:Principle ; il:name "Frobenius reciprocity" ;
+  il:description "The adjunction between induction and restriction of representations." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:RepresentationTheory a il:Theory ; il:name "Representation theory of finite groups" ;
+  il:description "The theory of linear representations and characters of finite groups." ;
+  il:createdBy ex:Frobenius ; il:belongsToDomain ex:RepresentationTheoryDomain ;
+  il:usesMathematics ex:GroupRepresentation ; il:usesMathematics ex:GroupCharacter ;
+  il:addressesProblem ex:GroupStructureProblem .
+ex:FrobeniusElement a il:MathematicalObject ; il:name "Frobenius element" ;
+  il:description "The conjugacy class in a Galois group attached to an unramified prime." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:FrobeniusAutomorphism a il:MathematicalObject ; il:name "Frobenius automorphism" ;
+  il:description "The residue-field automorphism x ↦ x^q lifted to the decomposition group." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:DecompositionGroup a il:MathematicalObject ; il:name "Decomposition group" ;
+  il:description "The stabilizer of a prime in the Galois group, where the Frobenius lives." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:PrimeSplitting a il:Invariant ; il:name "Prime splitting behavior" ;
+  il:description "How a prime factors in an extension, encoded by its Frobenius element." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:FrobeniusDensity a il:Principle ; il:name "Frobenius density theorem" ;
+  il:description "The density of primes with a given Frobenius (refined by Chebotarev)." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:FrobeniusEndomorphism a il:MathematicalObject ; il:name "Frobenius endomorphism" ; il:symbol "x ↦ x^p" ;
+  il:description "The p-power ring homomorphism in characteristic p." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:CharacteristicP a il:Concept ; il:name "Characteristic p" ;
+  il:description "A setting where p = 0, making Frobenius a homomorphism." ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:PrimeField a il:MathematicalObject ; il:name "Prime field" ;
+  il:description "The fixed field of the Frobenius endomorphism (the field with p elements)." ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:FrobeniusNormalForm a il:Principle ; il:name "Frobenius (rational) normal form" ;
+  il:description "The canonical form of a matrix under similarity (a further contribution)." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:AlgebraCommunity .
+ex:FrobeniusIntegrabilityTheorem a il:Principle ; il:name "Frobenius integrability theorem" ;
+  il:description "A smooth distribution is integrable iff it is involutive (a further contribution)." ; il:createdBy ex:Frobenius ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:GaloisGroup a il:MathematicalObject ; il:name "Galois group" ;
+  il:description "The automorphism group of an extension, home of the Frobenius element." ; il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_GroupViaRepresentations a il:RelationToObjectPattern ;
+  il:name "Group-via-representations pattern" ;
+  il:description "A group is studied through its linear representations and their characters." .
+ex:Pattern_PrimeToFrobenius a il:InstanceToInvariantPattern ;
+  il:name "Prime-to-Frobenius pattern" ;
+  il:description "Each prime is assigned a canonical group element encoding its behavior." .
+ex:Pattern_CharPViaFrobenius a il:ObjectToTransformationPattern ;
+  il:name "Characteristic-p-via-Frobenius pattern" ;
+  il:description "Characteristic-p arithmetic is organized by the p-power endomorphism." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:RepresentationOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Representation-theory ontology expansion" ;
+  il:description "Group representations, characters, and irreducibles are introduced as the objects studying finite groups." ;
+  il:performedBy ex:Frobenius ;
+  il:hasInput ex:GroupStructureProblem ;
+  il:hasInput ex:GroupDeterminantObservation ;
+  il:hasOutput ex:GroupRepresentation ;
+  il:expandsOntologyWith ex:GroupRepresentation ;
+  il:expandsOntologyWith ex:GroupCharacter ;
+  il:hasCognitivePattern ex:Pattern_GroupViaRepresentations ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:FrobeniusElementInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Frobenius-element invariant discovery" ;
+  il:description "Each unramified prime is shown to determine a canonical conjugacy class in the Galois group -- its Frobenius element." ;
+  il:performedBy ex:Frobenius ;
+  il:hasInput ex:PrimeSplittingProblem ;
+  il:hasOutput ex:FrobeniusElement ;
+  il:hasOutput ex:PrimeSplitting ;
+  il:discoversInvariant ex:FrobeniusElement ;
+  il:hasCognitivePattern ex:Pattern_PrimeToFrobenius ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:FrobeniusMapRepresentationShift a il:RepresentationShift ;
+  il:name "Frobenius-map representation shift" ;
+  il:description "Characteristic-p arithmetic is re-represented around the p-power endomorphism x ↦ x^p." ;
+  il:performedBy ex:Frobenius ;
+  il:triggeredBy ex:CharacteristicPProblem ;
+  il:hasInput ex:OldCharZeroRep ;
+  il:hasOutput ex:NewCharPFrobeniusRep ;
+  il:oldRepresentation ex:OldCharZeroRep ;
+  il:newRepresentation ex:NewCharPFrobeniusRep ;
+  il:introducesPrimitive ex:FrobeniusEndomorphism ;
+  il:introducesPrimitive ex:PrimeField ;
+  il:hasCognitivePattern ex:Pattern_CharPViaFrobenius ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:RepresentationTheoryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Representation / character theory breakthrough" ;
+  il:description "Frobenius's 1896 founding of the representation and character theory of finite groups." ;
+  il:performedBy ex:Frobenius ;
+  il:hasInput ex:GroupStructureProblem ;
+  il:hasOutput ex:GroupCharacter ;
+  il:hasOutput ex:OrthogonalityRelations ;
+  il:hasOutput ex:RepresentationTheory ;
+  il:hasCognitivePattern ex:Pattern_GroupViaRepresentations ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ferdinand Georg Frobenius" ;
+  bc:year 1896 ;
+  bc:workTitle "Über Gruppencharaktere" ;
+  bc:domain "Representation theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Representations, characters, and irreducibles
+  are introduced as the objects through which finite groups are studied.
+
+  Secondary:
+    SBO-4 Representation Shift: a group is re-encoded by its linear (matrix) actions.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Dedekind's group-determinant factorization
+      transferred into a theory of characters (a GBO is never primary -- CL-6).
+
+  Cross-link: representations are modules (Noether) and the inputs of Artin
+  L-functions.
+  """ .
+
+ex:FrobeniusElementBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Frobenius element breakthrough" ;
+  il:description "Frobenius's attachment of a canonical Galois-group element to each unramified prime, encoding its splitting." ;
+  il:performedBy ex:Frobenius ;
+  il:hasInput ex:PrimeSplittingProblem ;
+  il:hasOutput ex:FrobeniusElement ;
+  il:hasOutput ex:FrobeniusDensity ;
+  il:hasCognitivePattern ex:Pattern_PrimeToFrobenius ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ferdinand Georg Frobenius" ;
+  bc:year 1880 ;
+  bc:workTitle "Frobenius substitution and density theorem" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Each unramified prime determines a canonical
+  conjugacy class -- its Frobenius element -- encoding its splitting.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Frobenius element/automorphism and decomposition
+      group become objects of study.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: lifting the residue-field power map to the
+      Galois group (a GBO is never primary -- CL-6).
+
+  Cross-link: the Frobenius element is the Artin symbol of Artin reciprocity;
+  extended by Chebotarev's density theorem.
+  """ .
+
+ex:FrobeniusEndomorphismBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Frobenius endomorphism breakthrough" ;
+  il:description "Frobenius's p-power map x ↦ x^p, the canonical ring homomorphism organizing characteristic-p arithmetic." ;
+  il:performedBy ex:Frobenius ;
+  il:hasInput ex:CharacteristicPProblem ;
+  il:hasOutput ex:FrobeniusEndomorphism ;
+  il:hasOutput ex:PrimeField ;
+  il:hasCognitivePattern ex:Pattern_CharPViaFrobenius ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ferdinand Georg Frobenius" ;
+  bc:year 1896 ;
+  bc:workTitle "The Frobenius endomorphism in characteristic p" ;
+  bc:domain "Algebraic geometry / number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Characteristic-p arithmetic is re-represented
+  around the p-power endomorphism, which is a ring homomorphism only there.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Frobenius endomorphism becomes a fundamental object
+      of characteristic-p geometry.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one map governs all of characteristic-p arithmetic
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the Frobenius endomorphism is the engine of tilting in the Scholze
+  lineage (perfectoid spaces).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_GroupStructure a il:Trigger ;
+  il:roleEntity ex:GroupStructureProblem ; il:roleInBreakthrough ex:RepresentationTheoryBreakthrough ;
+  il:roleDescription "Studying groups by linear means is the problem representation theory solves." .
+ex:Role_NewPrimitive_Character a il:NewPrimitiveRole ;
+  il:roleEntity ex:GroupCharacter ; il:roleInBreakthrough ex:RepresentationTheoryBreakthrough ;
+  il:roleDescription "The character is the new primitive." .
+ex:Role_PriorTool_GroupDeterminant a il:PriorToolRole ;
+  il:roleEntity ex:GroupDeterminant ; il:roleInBreakthrough ex:RepresentationTheoryBreakthrough ;
+  il:roleDescription "Dedekind's group determinant is the prior clue." .
+ex:Role_Invariant_Frobenius a il:InvariantRole ;
+  il:roleEntity ex:FrobeniusElement ; il:roleInBreakthrough ex:FrobeniusElementBreakthrough ;
+  il:roleDescription "The Frobenius element is the prime-attached invariant." .
+ex:Role_NewPrimitive_FrobeniusEndo a il:NewPrimitiveRole ;
+  il:roleEntity ex:FrobeniusEndomorphism ; il:roleInBreakthrough ex:FrobeniusEndomorphismBreakthrough ;
+  il:roleDescription "The Frobenius endomorphism is the new primitive map." .
+ex:Role_ResultingTheory_RepTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:RepresentationTheory ; il:roleInBreakthrough ex:RepresentationTheoryBreakthrough ;
+  il:roleDescription "Representation theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Gruppencharaktere1896 a il:TextSource ;
+  il:name "Frobenius, Über Gruppencharaktere (1896)" ;
+  il:description "The founding of character theory." ;
+  il:year "1896"^^xsd:gYear .
+ex:Source_FrobeniusDensity1880 a il:TextSource ;
+  il:name "Frobenius, density theorem and the Frobenius substitution (1880)" ;
+  il:description "The Frobenius element and density theorem." ;
+  il:year "1880"^^xsd:gYear .
+
+ex:Evidence_Frobenius_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Frobenius's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Gruppencharaktere1896 ;
+  il:derivedFromSource ex:Source_FrobeniusDensity1880 .
+ex:Evidence_Frobenius_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Frobenius's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Frobenius_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Frobenius breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Artin / Scholze / Noether)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:FrobeniusElement ; il:target ar:ArtinSymbol ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The Artin symbol (ar:ArtinSymbol) is exactly the Frobenius element -- Frobenius's invariant is the basis of Artin reciprocity." .
+ex:x02 a il:Connection ;
+  il:source ex:RepresentationTheory ; il:target ar:ArtinLFunction ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Artin L-functions (ar:ArtinLFunction) are built from the Galois representations Frobenius's theory makes available." .
+ex:x03 a il:Connection ;
+  il:source ex:GroupRepresentation ; il:target noe:Module ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "A representation is a module over the group algebra -- an instance of Noether's module theory (noe:Module)." .
+ex:x04 a il:Connection ;
+  il:source ex:FrobeniusEndomorphism ; il:target sz:Tilt ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Frobenius endomorphism is the engine of tilting (sz:Tilt) in the Scholze lineage." .
+ex:x05 a il:Connection ;
+  il:source ex:FrobeniusEndomorphism ; il:target sz:TiltingEquivalence ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Perfection by iterating Frobenius underlies the tilting equivalence (sz:TiltingEquivalence)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Weierstrass ; il:target ex:Frobenius ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Weierstrass trained Frobenius at Berlin." .
+ex:c02 a il:Connection ; il:source ex:Dedekind ; il:target ex:GroupDeterminant ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Frobenius_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Dedekind posed the group-determinant problem." .
+ex:c03 a il:Connection ; il:source ex:GroupDeterminant ; il:target ex:GroupDeterminantObservation ;
+  il:connectionType il:reveals ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Its factorization is the clue to characters." .
+ex:c04 a il:Connection ; il:source ex:GroupStructureProblem ; il:target ex:RepresentationOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Studying groups linearly motivates representation theory." .
+ex:c05 a il:Connection ; il:source ex:RepresentationOntologyExpansion ; il:target ex:GroupRepresentation ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces representations." .
+ex:c06 a il:Connection ; il:source ex:GroupRepresentation ; il:target ex:GroupCharacter ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The character is the trace of a representation." .
+ex:c07 a il:Connection ; il:source ex:GroupCharacter ; il:target ex:OrthogonalityRelations ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Irreducible characters satisfy orthogonality." .
+ex:c08 a il:Connection ; il:source ex:GroupRepresentation ; il:target ex:IrreducibleRepresentation ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Representations decompose into irreducibles." .
+ex:c09 a il:Connection ; il:source ex:FrobeniusReciprocity ; il:target ex:RepresentationTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Frobenius reciprocity links induced and restricted representations." .
+ex:c10 a il:Connection ; il:source ex:GroupCharacter ; il:target ex:RepresentationTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Frobenius_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Characters found the theory." .
+ex:c11 a il:Connection ; il:source ex:Schur ; il:target ex:RepresentationTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Schur (Frobenius's student) advanced the theory." .
+ex:c12 a il:Connection ; il:source ex:PrimeSplittingProblem ; il:target ex:FrobeniusElementInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Prime splitting motivates the Frobenius element." .
+ex:c13 a il:Connection ; il:source ex:FrobeniusElementInvariantDiscovery ; il:target ex:FrobeniusElement ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the Frobenius element." .
+ex:c14 a il:Connection ; il:source ex:FrobeniusElement ; il:target ex:FrobeniusAutomorphism ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It lifts the residue-field Frobenius automorphism." .
+ex:c15 a il:Connection ; il:source ex:DecompositionGroup ; il:target ex:FrobeniusElement ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Frobenius lives in the decomposition group." .
+ex:c16 a il:Connection ; il:source ex:FrobeniusElement ; il:target ex:PrimeSplitting ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It encodes how the prime splits." .
+ex:c17 a il:Connection ; il:source ex:FrobeniusElement ; il:target ex:FrobeniusDensity ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It yields the density theorem." .
+ex:c18 a il:Connection ; il:source ex:Chebotarev ; il:target ex:FrobeniusDensity ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Chebotarev extended it to the full density theorem." .
+ex:c19 a il:Connection ; il:source ex:CharacteristicPProblem ; il:target ex:FrobeniusMapRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Characteristic-p arithmetic motivates the Frobenius map." .
+ex:c20 a il:Connection ; il:source ex:FrobeniusMapRepresentationShift ; il:target ex:FrobeniusEndomorphism ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift introduces the Frobenius endomorphism." .
+ex:c21 a il:Connection ; il:source ex:FrobeniusEndomorphism ; il:target ex:PrimeField ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Its fixed points form the prime field." .
+ex:c22 a il:Connection ; il:source ex:CharacteristicP ; il:target ex:FrobeniusEndomorphism ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Frobenius_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Only in characteristic p is the p-power map a homomorphism." .

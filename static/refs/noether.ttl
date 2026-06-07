@@ -1,0 +1,642 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/noether-lineage#> .
+@prefix jac:  <https://example.org/jacobi-lineage#> .
+@prefix veb:  <https://example.org/veblen-lineage#> .
+@prefix eul:  <https://example.org/euler-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/noether-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/jacobi-lineage> ,
+    <https://example.org/veblen-lineage> ,
+    <https://example.org/euler-lineage> ;
+  dct:title "Emmy Noether Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Emmy Noether's idea-lineage (1882-1935), founder of modern
+  abstract algebra. Four landmark breakthroughs are modelled, with four distinct
+  primary operators:
+
+    1. NOETHER'S THEOREM (1918): every continuous symmetry of the action yields a
+       conservation law. (Primary SBO-5.)
+    2. NOETHERIAN RINGS / IDEAL THEORY (1921): the ascending chain condition and
+       abstract ideal theory founding commutative algebra. (Primary SBO-2.)
+    3. HOMOLOGY GROUPS (1925): reframing Betti numbers as abelian groups, making
+       topology algebraic. (Primary SBO-4.)
+    4. THE CONCEPTUAL METHOD: the inversion from explicit computation to abstract
+       axiomatic structure ('begriffliche' mathematics). (Primary SBO-1.)
+
+  Noether is a hub: Noether's theorem operates in the variational mechanics of the
+  Jacobi lineage; her homology groups algebraize the combinatorial topology of the
+  Veblen lineage and refine the Euler characteristic. It owl:imports the Jacobi,
+  Veblen, and Euler lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Noether's private psychology (nor her 1933 emigration). Noether's theorem
+  arose from the GR energy question (Hilbert, Klein); classifications are an
+  interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:NoetherIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Emmy Noether: the Theorem, Noetherian Rings, Homology Groups, and the Conceptual Method" ;
+  il:description """
+  A lineage map across Noether's symmetry-conservation theorem, the ascending chain
+  condition and abstract ideal theory, the reframing of Betti numbers as homology
+  groups, and the conceptual (axiomatic-structural) turn in algebra.
+  """ ;
+  il:hasNode
+    ex:Noether , ex:Hilbert , ex:Klein , ex:Alexandroff , ex:VanDerWaerden ,
+    ex:AlgebraCommunity , ex:GottingenSchool , ex:PhysicsCommunity ,
+
+    ex:AbstractAlgebraDomain , ex:MathematicalPhysicsDomain , ex:AlgebraicTopologyDomain ,
+    ex:CommutativeAlgebraDomain , ex:RepresentationTheoryDomain ,
+
+    ex:ConservationOriginProblem , ex:IdealStructureProblem , ex:TopologyInvariantsProblem ,
+    ex:AbstractionQuestion , ex:ComputationPrimacyAssumption ,
+
+    ex:OldBettiNumberRep , ex:NewHomologyGroupRep , ex:OldComputationalRep , ex:NewStructuralRep ,
+
+    ex:SymmetryConservationInvariantDiscovery , ex:AbstractRingOntologyExpansion ,
+    ex:BettiToGroupRepresentationShift , ex:ComputationToStructureFrameInversion ,
+
+    ex:ActionFunctional , ex:ContinuousSymmetry , ex:ConservationLaw , ex:NoethersTheorem ,
+    ex:Ring , ex:Ideal , ex:AscendingChainCondition , ex:NoetherianRing , ex:PrimaryDecomposition ,
+    ex:BettiNumber , ex:HomologyGroup , ex:TorsionCoefficient , ex:AbstractStructure ,
+    ex:Morphism , ex:Module , ex:CentralSimpleAlgebra , ex:IdealTheory , ex:ModerneAlgebra ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 ,
+    ex:x01 , ex:x02 , ex:x03 ;   # x## = cross-instance edges (Jacobi / Veblen / Euler)
+  il:hasBreakthroughEvent
+    ex:NoethersTheoremBreakthrough ,
+    ex:NoetherianRingsBreakthrough ,
+    ex:HomologyGroupsBreakthrough ,
+    ex:ConceptualMethodBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Noether a il:Person ; il:name "Emmy Noether" ;
+  il:description "German mathematician; founder of modern abstract algebra, Noether's theorem, and the algebraic turn in topology." ;
+  il:year "1882"^^xsd:gYear .
+ex:Hilbert a il:Person ; il:name "David Hilbert" ;
+  il:description "Brought Noether to Göttingen; the GR energy question prompted Noether's theorem; Hilbert's basis theorem (Noetherian)." ;
+  il:year "1862"^^xsd:gYear .
+ex:Klein a il:Person ; il:name "Felix Klein" ;
+  il:description "Göttingen figure; with Hilbert posed the conservation question in general relativity." ;
+  il:year "1849"^^xsd:gYear .
+ex:Alexandroff a il:Person ; il:name "Pavel Alexandroff" ;
+  il:description "Helped propagate Noether's group-theoretic view of homology." ;
+  il:year "1896"^^xsd:gYear .
+ex:VanDerWaerden a il:Person ; il:name "Bartel van der Waerden" ;
+  il:description "His Moderne Algebra (1930) codified Noether's conceptual method." ;
+  il:year "1903"^^xsd:gYear .
+
+ex:AlgebraCommunity a il:Community ; il:name "Algebra community" ;
+  il:description "The community studying rings, ideals, modules, and abstract structures." .
+ex:GottingenSchool a il:Community ; il:name "Göttingen school" ;
+  il:description "The Göttingen mathematical circle around Hilbert, Klein, and Noether." .
+ex:PhysicsCommunity a il:Community ; il:name "Mathematical physics community" ;
+  il:description "Those studying symmetry, conservation, and field theory." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AbstractAlgebraDomain a il:Domain ; il:name "Abstract algebra" .
+ex:MathematicalPhysicsDomain a il:Domain ; il:name "Mathematical physics" .
+ex:AlgebraicTopologyDomain a il:Domain ; il:name "Algebraic topology" .
+ex:CommutativeAlgebraDomain a il:Domain ; il:name "Commutative algebra" .
+ex:RepresentationTheoryDomain a il:Domain ; il:name "Representation theory / noncommutative algebra" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES / QUESTIONS
+#################################################################
+
+ex:ConservationOriginProblem a il:Problem ;
+  il:name "Why are physical quantities conserved?" ;
+  il:description "What underlies conservation laws (energy, momentum), especially in general relativity?" ;
+  il:belongsToDomain ex:MathematicalPhysicsDomain .
+
+ex:IdealStructureProblem a il:Problem ;
+  il:name "Structure of ideals in general rings" ;
+  il:description "How to develop ideal theory and factorization abstractly, beyond polynomial and number rings." ;
+  il:belongsToDomain ex:CommutativeAlgebraDomain .
+
+ex:TopologyInvariantsProblem a il:Problem ;
+  il:name "What are the right topological invariants?" ;
+  il:description "Whether the numerical Betti numbers and torsion coefficients should be objects with more structure." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:AbstractionQuestion a il:Question ;
+  il:name "Should algebra be computational or structural?" ;
+  il:description "Whether to compute with explicit objects or reason about axiomatic structures and their morphisms." ;
+  il:belongsToDomain ex:AbstractAlgebraDomain .
+
+ex:ComputationPrimacyAssumption a il:Obstacle ;
+  il:name "Primacy of explicit computation" ;
+  il:description "The assumption that algebra means explicit computation with concrete objects (e.g. invariants by elimination)." ;
+  il:belongsToDomain ex:AbstractAlgebraDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldBettiNumberRep a il:RepresentationState ;
+  il:name "Old representation: topology by Betti numbers and torsion coefficients" ;
+  il:description "Topological invariants recorded as numbers (ranks) and torsion coefficients." ;
+  il:representationInput ex:TopologyInvariantsProblem ;
+  il:representationPrimitive ex:BettiNumber ;
+  il:representationOutput ex:HomologyGroup ;
+  il:representationGoal ex:HomologyGroup .
+ex:NewHomologyGroupRep a il:RepresentationState ;
+  il:name "New representation: topology by homology groups" ;
+  il:description "Invariants recorded as abelian homology groups, with Betti numbers and torsion as their structure." ;
+  il:representationInput ex:TopologyInvariantsProblem ;
+  il:representationPrimitive ex:HomologyGroup ;
+  il:representationPrimitive ex:Morphism ;
+  il:representationOutput ex:HomologyGroup ;
+  il:representationGoal ex:AlgebraicTopologyDomain .
+
+ex:OldComputationalRep a il:RepresentationState ;
+  il:name "Old representation: algebra as explicit computation" ;
+  il:description "Algebra done by explicit manipulation of concrete objects and invariants." ;
+  il:representationInput ex:AbstractionQuestion ;
+  il:representationPrimitive ex:Ideal ;
+  il:representationOutput ex:AbstractStructure ;
+  il:representationGoal ex:AbstractStructure .
+ex:NewStructuralRep a il:RepresentationState ;
+  il:name "New representation: algebra as axiomatic structure" ;
+  il:description "Algebra done by reasoning about abstract structures (rings, modules) and their morphisms." ;
+  il:representationInput ex:AbstractionQuestion ;
+  il:representationPrimitive ex:AbstractStructure ;
+  il:representationPrimitive ex:Morphism ;
+  il:representationOutput ex:ModerneAlgebra ;
+  il:representationGoal ex:ModerneAlgebra .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ActionFunctional a il:MathematicalObject ; il:name "Action functional" ;
+  il:description "The integral whose stationarity gives the equations of motion; its symmetries drive Noether's theorem." ; il:belongsToDomain ex:MathematicalPhysicsDomain .
+ex:ContinuousSymmetry a il:MathematicalObject ; il:name "Continuous symmetry" ;
+  il:description "A one-parameter group of transformations leaving the action invariant." ; il:belongsToDomain ex:MathematicalPhysicsDomain .
+ex:ConservationLaw a il:Invariant ; il:name "Conservation law" ;
+  il:description "A quantity constant along the motion (energy, momentum, angular momentum)." ; il:belongsToDomain ex:MathematicalPhysicsDomain .
+ex:NoethersTheorem a il:Principle ; il:name "Noether's theorem" ;
+  il:description "Every continuous symmetry of the action corresponds to a conserved quantity." ;
+  il:createdBy ex:Noether ; il:belongsToDomain ex:MathematicalPhysicsDomain .
+ex:Ring a il:MathematicalObject ; il:name "Ring" ;
+  il:description "A set with addition and multiplication; the setting of ideal theory." ; il:belongsToDomain ex:AbstractAlgebraDomain .
+ex:Ideal a il:MathematicalObject ; il:name "Ideal" ;
+  il:description "A subset of a ring closed under the ring's multiplication; the unit of factorization theory." ; il:belongsToDomain ex:CommutativeAlgebraDomain .
+ex:AscendingChainCondition a il:Invariant ; il:name "Ascending chain condition" ; il:symbol "ACC" ;
+  il:description "Every increasing chain of ideals stabilizes; the defining property of Noetherian rings." ;
+  il:createdBy ex:Noether ; il:belongsToDomain ex:CommutativeAlgebraDomain .
+ex:NoetherianRing a il:MathematicalObject ; il:name "Noetherian ring" ;
+  il:description "A ring satisfying the ascending chain condition on ideals." ; il:createdBy ex:Noether ; il:belongsToDomain ex:CommutativeAlgebraDomain .
+ex:PrimaryDecomposition a il:Principle ; il:name "Lasker-Noether primary decomposition" ;
+  il:description "Every ideal in a Noetherian ring is a finite intersection of primary ideals." ; il:createdBy ex:Noether ; il:belongsToDomain ex:CommutativeAlgebraDomain .
+ex:BettiNumber a il:MathematicalObject ; il:name "Betti number" ;
+  il:description "A numerical topological invariant (the rank of a homology group)." ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:HomologyGroup a il:MathematicalObject ; il:name "Homology group" ;
+  il:description "An abelian group invariant of a space, refining Betti numbers and torsion coefficients." ; il:createdBy ex:Noether ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:TorsionCoefficient a il:MathematicalObject ; il:name "Torsion coefficient" ;
+  il:description "The torsion part of a homology group, invisible to Betti numbers alone." ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:AbstractStructure a il:Concept ; il:name "Abstract structure" ;
+  il:description "An axiomatically defined structure (group, ring, module) studied via its morphisms." ; il:belongsToDomain ex:AbstractAlgebraDomain .
+ex:Morphism a il:MathematicalObject ; il:name "Morphism" ;
+  il:description "A structure-preserving map; the relations between abstract objects." ; il:belongsToDomain ex:AbstractAlgebraDomain .
+ex:Module a il:MathematicalObject ; il:name "Module" ;
+  il:description "A generalization of vector space over a ring; a central object of Noether's algebra." ; il:belongsToDomain ex:AbstractAlgebraDomain .
+ex:CentralSimpleAlgebra a il:MathematicalObject ; il:name "Central simple algebra" ;
+  il:description "The objects classified by the Brauer-Hasse-Noether theorem over number fields." ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:IdealTheory a il:Theory ; il:name "Abstract ideal theory" ;
+  il:description "Noether's axiomatic theory of ideals in Noetherian rings, founding commutative algebra." ;
+  il:createdBy ex:Noether ; il:belongsToDomain ex:CommutativeAlgebraDomain ;
+  il:usesMathematics ex:NoetherianRing ; il:usesMathematics ex:Ideal ;
+  il:addressesProblem ex:IdealStructureProblem .
+ex:ModerneAlgebra a il:Theory ; il:name "Modern (abstract) algebra" ;
+  il:description "The structural, axiomatic algebra Noether founded, codified in van der Waerden's Moderne Algebra." ;
+  il:createdBy ex:Noether ; il:belongsToDomain ex:AbstractAlgebraDomain ;
+  il:usesMathematics ex:AbstractStructure ; il:usesMathematics ex:Module ;
+  il:addressesProblem ex:AbstractionQuestion .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SymmetryToConservation a il:InstanceToInvariantPattern ;
+  il:name "Symmetry-to-conservation pattern" ;
+  il:description "A continuous symmetry is converted into a conserved invariant." .
+ex:Pattern_ConcreteToAxiomatic a il:ProblemToMetaProblemPattern ;
+  il:name "Concrete-to-axiomatic pattern" ;
+  il:description "Concrete objects are replaced by the axioms they satisfy." .
+ex:Pattern_NumberToGroup a il:RelationToObjectPattern ;
+  il:name "Number-to-group pattern" ;
+  il:description "A numerical invariant is upgraded to a structured group invariant." .
+ex:Pattern_ComputeToStructure a il:ObjectToTransformationPattern ;
+  il:name "Compute-to-structure pattern" ;
+  il:description "Explicit computation is replaced by reasoning about structures and morphisms." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:SymmetryConservationInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Symmetry-conservation invariant discovery" ;
+  il:description "Each continuous symmetry of the action is shown to yield a conserved quantity -- the symmetry-conservation correspondence." ;
+  il:performedBy ex:Noether ;
+  il:hasInput ex:ConservationOriginProblem ;
+  il:hasInput ex:ContinuousSymmetry ;
+  il:hasOutput ex:NoethersTheorem ;
+  il:hasOutput ex:ConservationLaw ;
+  il:discoversInvariant ex:ConservationLaw ;
+  il:hasCognitivePattern ex:Pattern_SymmetryToConservation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AbstractRingOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Abstract-ring ontology expansion" ;
+  il:description "Noetherian rings, ideals, and the ascending chain condition are introduced as the objects of abstract ideal theory." ;
+  il:performedBy ex:Noether ;
+  il:hasInput ex:IdealStructureProblem ;
+  il:hasOutput ex:NoetherianRing ;
+  il:expandsOntologyWith ex:NoetherianRing ;
+  il:expandsOntologyWith ex:AscendingChainCondition ;
+  il:hasCognitivePattern ex:Pattern_ConcreteToAxiomatic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:BettiToGroupRepresentationShift a il:RepresentationShift ;
+  il:name "Betti-to-group representation shift" ;
+  il:description "Topological invariants are re-represented from Betti numbers to abelian homology groups." ;
+  il:performedBy ex:Noether ;
+  il:triggeredBy ex:TopologyInvariantsProblem ;
+  il:hasInput ex:OldBettiNumberRep ;
+  il:hasOutput ex:NewHomologyGroupRep ;
+  il:oldRepresentation ex:OldBettiNumberRep ;
+  il:newRepresentation ex:NewHomologyGroupRep ;
+  il:replacesPrimitive ex:BettiNumber ;
+  il:introducesPrimitive ex:HomologyGroup ;
+  il:hasCognitivePattern ex:Pattern_NumberToGroup ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:ComputationToStructureFrameInversion a il:FrameInversionEvent ;
+  il:name "Computation-to-structure frame inversion" ;
+  il:description "The assumption that algebra is explicit computation is inverted: reason instead about abstract structures and their morphisms." ;
+  il:performedBy ex:Noether ;
+  il:triggeredBy ex:AbstractionQuestion ;
+  il:hasInput ex:ComputationPrimacyAssumption ;
+  il:hasOutput ex:AbstractStructure ;
+  il:hasOutput ex:ModerneAlgebra ;
+  il:invertsAssumption ex:ComputationPrimacyAssumption ;
+  il:hasCognitivePattern ex:Pattern_ComputeToStructure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:NoethersTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Noether's theorem breakthrough" ;
+  il:description "Noether's 1918 theorem that every continuous symmetry of the action yields a conservation law." ;
+  il:performedBy ex:Noether ;
+  il:hasInput ex:ConservationOriginProblem ;
+  il:hasOutput ex:NoethersTheorem ;
+  il:hasOutput ex:ConservationLaw ;
+  il:hasCognitivePattern ex:Pattern_SymmetryToConservation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emmy Noether" ;
+  bc:year 1918 ;
+  bc:workTitle "Invariante Variationsprobleme" ;
+  bc:domain "Mathematical physics / calculus of variations" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The symmetry-conservation correspondence is
+  the invariant: each continuous symmetry of the action gives a conserved quantity.
+
+  Secondary:
+    SBO-1 Frame Inversion: conservation laws are no longer primitive postulates but
+      consequences of symmetry.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: variational/Lie-group methods brought to the
+      conservation question (a GBO is never primary -- CL-6).
+
+  Arose from the general-relativity energy question (Hilbert, Klein); cross-link to
+  the variational mechanics of the Jacobi lineage.
+  """ .
+
+ex:NoetherianRingsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Noetherian rings / ideal theory breakthrough" ;
+  il:description "Noether's 1921 abstract ideal theory: the ascending chain condition and Noetherian rings, founding commutative algebra." ;
+  il:performedBy ex:Noether ;
+  il:hasInput ex:IdealStructureProblem ;
+  il:hasOutput ex:NoetherianRing ;
+  il:hasOutput ex:AscendingChainCondition ;
+  il:hasOutput ex:IdealTheory ;
+  il:hasCognitivePattern ex:Pattern_ConcreteToAxiomatic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emmy Noether" ;
+  bc:year 1921 ;
+  bc:workTitle "Idealtheorie in Ringbereichen" ;
+  bc:domain "Commutative algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Noetherian rings and abstract ideals (with the
+  ascending chain condition) become the new objects of an axiomatic ideal theory.
+
+  Secondary:
+    SBO-4 Representation Shift: factorization is re-encoded via chain conditions and
+      primary decomposition rather than explicit elements.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one finiteness condition organizes ideal theory
+      (a GBO is never primary -- CL-6).
+
+  Founds commutative algebra; Hilbert's basis theorem says polynomial rings are
+  Noetherian.
+  """ .
+
+ex:HomologyGroupsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Homology groups breakthrough" ;
+  il:description "Noether's reframing of Betti numbers and torsion coefficients as abelian homology groups, making topology algebraic." ;
+  il:performedBy ex:Noether ;
+  il:hasInput ex:TopologyInvariantsProblem ;
+  il:hasOutput ex:HomologyGroup ;
+  il:hasCognitivePattern ex:Pattern_NumberToGroup ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emmy Noether" ;
+  bc:year 1925 ;
+  bc:workTitle "Homology groups (Göttingen lectures / via Hopf and Alexandroff)" ;
+  bc:domain "Algebraic topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Topological invariants are re-represented from
+  Betti numbers (and torsion coefficients) to abelian homology groups.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the homology group becomes a first-class object,
+      carrying morphisms and functoriality.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: importing group theory into combinatorial
+      topology (a GBO is never primary -- CL-6).
+
+  Cross-link: algebraizes the combinatorial topology of the Veblen lineage and
+  refines the Euler characteristic.
+  """ .
+
+ex:ConceptualMethodBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Conceptual method breakthrough" ;
+  il:description "Noether's inversion from explicit computation to abstract axiomatic structure -- the conceptual ('begriffliche') method of modern algebra." ;
+  il:performedBy ex:Noether ;
+  il:hasInput ex:AbstractionQuestion ;
+  il:hasInput ex:ComputationPrimacyAssumption ;
+  il:hasOutput ex:AbstractStructure ;
+  il:hasOutput ex:ModerneAlgebra ;
+  il:hasCognitivePattern ex:Pattern_ComputeToStructure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emmy Noether" ;
+  bc:year 1920 ;
+  bc:workTitle "The conceptual (axiomatic-structural) method" ;
+  bc:domain "Abstract algebra (methodology)" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that algebra is explicit
+  computation is inverted: reason about abstract structures and their morphisms.
+
+  Secondary:
+    SBO-2 Ontology Expansion: structures (groups, rings, modules) and morphisms
+      become the primary objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a single structural viewpoint unifies disparate
+      computations (a GBO is never primary -- CL-6).
+
+  This methodological turn (codified in van der Waerden's Moderne Algebra) reshaped
+  20th-century mathematics. Primary SBO-1 is the interpretive choice -- the inverted
+  computation-primacy assumption is the load-bearing move.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Conservation a il:Trigger ;
+  il:roleEntity ex:ConservationOriginProblem ; il:roleInBreakthrough ex:NoethersTheoremBreakthrough ;
+  il:roleDescription "The origin of conservation laws is the question the theorem answers." .
+ex:Role_Invariant_Conservation a il:InvariantRole ;
+  il:roleEntity ex:ConservationLaw ; il:roleInBreakthrough ex:NoethersTheoremBreakthrough ;
+  il:roleDescription "Conserved quantities are the invariants produced." .
+ex:Role_NewPrimitive_NoetherianRing a il:NewPrimitiveRole ;
+  il:roleEntity ex:NoetherianRing ; il:roleInBreakthrough ex:NoetherianRingsBreakthrough ;
+  il:roleDescription "The Noetherian ring is the new primitive object." .
+ex:Role_Invariant_ACC a il:InvariantRole ;
+  il:roleEntity ex:AscendingChainCondition ; il:roleInBreakthrough ex:NoetherianRingsBreakthrough ;
+  il:roleDescription "The ascending chain condition is the defining invariant." .
+ex:Role_NewPrimitive_HomologyGroup a il:NewPrimitiveRole ;
+  il:roleEntity ex:HomologyGroup ; il:roleInBreakthrough ex:HomologyGroupsBreakthrough ;
+  il:roleDescription "The homology group is the new primitive invariant." .
+ex:Role_Obstacle_Computation a il:ObstacleRole ;
+  il:roleEntity ex:ComputationPrimacyAssumption ; il:roleInBreakthrough ex:ConceptualMethodBreakthrough ;
+  il:roleDescription "Computational primacy is the assumption the method inverts." .
+ex:Role_ResultingTheory_ModernAlgebra a il:ResultingTheoryRole ;
+  il:roleEntity ex:ModerneAlgebra ; il:roleInBreakthrough ex:ConceptualMethodBreakthrough ;
+  il:roleDescription "Modern abstract algebra is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Noether1918 a il:TextSource ;
+  il:name "Noether, Invariante Variationsprobleme (1918)" ;
+  il:description "Noether's theorem." ;
+  il:year "1918"^^xsd:gYear .
+ex:Source_Noether1921 a il:TextSource ;
+  il:name "Noether, Idealtheorie in Ringbereichen (1921)" ;
+  il:description "Abstract ideal theory and Noetherian rings." ;
+  il:year "1921"^^xsd:gYear .
+ex:Source_ModerneAlgebra1930 a il:TextSource ;
+  il:name "van der Waerden, Moderne Algebra (1930)" ;
+  il:description "The codification of Noether's conceptual method." ;
+  il:year "1930"^^xsd:gYear .
+
+ex:Evidence_Noether_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Noether's works" ;
+  il:description "Source evidence for the four breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Noether1918 ;
+  il:derivedFromSource ex:Source_Noether1921 ;
+  il:derivedFromSource ex:Source_ModerneAlgebra1930 .
+ex:Evidence_Noether_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Noether's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Noether_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Noether breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Jacobi / Veblen / Euler)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:HomologyGroup ; il:target veb:AnalysisSitus ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Noether's homology groups reframe the combinatorial topology of Veblen's Analysis Situs (veb:AnalysisSitus) group-theoretically." .
+ex:x02 a il:Connection ;
+  il:source ex:HomologyGroup ; il:target eul:EulerCharacteristic ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Homology groups refine the Euler characteristic (eul:EulerCharacteristic), whose value is the alternating sum of their ranks." .
+ex:x03 a il:Connection ;
+  il:source ex:NoethersTheorem ; il:target jac:AnalyticalMechanics ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Noether's theorem operates in the variational/analytical mechanics framework of the Jacobi lineage (jac:AnalyticalMechanics)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Hilbert ; il:target ex:ConservationOriginProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Hilbert and Klein's GR energy question prompted Noether's work." .
+ex:c02 a il:Connection ; il:source ex:Klein ; il:target ex:ConservationOriginProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Klein posed the conservation question in general relativity." .
+ex:c03 a il:Connection ; il:source ex:ActionFunctional ; il:target ex:ContinuousSymmetry ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Symmetries are transformations leaving the action invariant." .
+ex:c04 a il:Connection ; il:source ex:ContinuousSymmetry ; il:target ex:SymmetryConservationInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Continuous symmetries drive the discovery." .
+ex:c05 a il:Connection ; il:source ex:SymmetryConservationInvariantDiscovery ; il:target ex:NoethersTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes Noether's theorem." .
+ex:c06 a il:Connection ; il:source ex:NoethersTheorem ; il:target ex:ConservationLaw ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "It explains conservation laws as consequences of symmetry." .
+ex:c07 a il:Connection ; il:source ex:IdealStructureProblem ; il:target ex:AbstractRingOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The ideal-structure problem motivates abstract ring theory." .
+ex:c08 a il:Connection ; il:source ex:AbstractRingOntologyExpansion ; il:target ex:NoetherianRing ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces Noetherian rings." .
+ex:c09 a il:Connection ; il:source ex:AscendingChainCondition ; il:target ex:NoetherianRing ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The ACC defines Noetherian rings." .
+ex:c10 a il:Connection ; il:source ex:Ideal ; il:target ex:Ring ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Ideals are substructures of rings." .
+ex:c11 a il:Connection ; il:source ex:NoetherianRing ; il:target ex:PrimaryDecomposition ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "In Noetherian rings every ideal has a primary decomposition (Lasker-Noether)." .
+ex:c12 a il:Connection ; il:source ex:NoetherianRing ; il:target ex:IdealTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Noetherian rings found abstract ideal theory." .
+ex:c13 a il:Connection ; il:source ex:Hilbert ; il:target ex:NoetherianRing ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Hilbert's basis theorem shows polynomial rings are Noetherian." .
+ex:c14 a il:Connection ; il:source ex:TopologyInvariantsProblem ; il:target ex:BettiToGroupRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The invariants question motivates the group reframing." .
+ex:c15 a il:Connection ; il:source ex:OldBettiNumberRep ; il:target ex:BettiToGroupRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Noether_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Betti numbers are reformulated as groups." .
+ex:c16 a il:Connection ; il:source ex:BettiToGroupRepresentationShift ; il:target ex:HomologyGroup ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces homology groups." .
+ex:c17 a il:Connection ; il:source ex:HomologyGroup ; il:target ex:BettiNumber ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The Betti number is the rank of the homology group." .
+ex:c18 a il:Connection ; il:source ex:HomologyGroup ; il:target ex:TorsionCoefficient ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Torsion, invisible to Betti numbers, is the group's torsion part." .
+ex:c19 a il:Connection ; il:source ex:Alexandroff ; il:target ex:HomologyGroup ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Alexandroff (and Hopf) propagated Noether's group-theoretic homology." .
+ex:c20 a il:Connection ; il:source ex:AbstractionQuestion ; il:target ex:ComputationToStructureFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The abstraction question drives the structural inversion." .
+ex:c21 a il:Connection ; il:source ex:ComputationToStructureFrameInversion ; il:target ex:AbstractStructure ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The inversion makes abstract structures primary." .
+ex:c22 a il:Connection ; il:source ex:AbstractStructure ; il:target ex:Morphism ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Noether_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Structures are studied through their morphisms." .
+ex:c23 a il:Connection ; il:source ex:ComputationToStructureFrameInversion ; il:target ex:ModerneAlgebra ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The conceptual method founds modern abstract algebra." .
+ex:c24 a il:Connection ; il:source ex:VanDerWaerden ; il:target ex:ModerneAlgebra ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Noether_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Van der Waerden's Moderne Algebra codified Noether's method." .

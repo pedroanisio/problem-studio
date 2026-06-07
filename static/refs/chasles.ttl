@@ -1,0 +1,551 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/chasles-lineage#> .
+@prefix veb:  <https://example.org/veblen-lineage#> .
+@prefix rod:  <https://example.org/rodrigues-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/chasles-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/veblen-lineage> ,
+    <https://example.org/rodrigues-lineage> ;
+  dct:title "Michel Chasles Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Michel Chasles's idea-lineage (1793-1880), a leader of
+  projective geometry. Three breakthroughs are modelled, with diverse operators:
+
+    1. CROSS-RATIO (1830s): the anharmonic ratio as the fundamental projective
+       invariant, with duality and homography. (Primary SBO-5.)
+    2. SCREW MOTION (1830): every rigid displacement is a screw -- a rotation about
+       an axis plus a translation along it (the Mozzi-Chasles theorem). (Primary
+       SBO-4.)
+    3. ENUMERATIVE GEOMETRY (1864): the principle of correspondence and conservation
+       of number, e.g. the 3264 conics tangent to five conics. (Primary SBO-2.)
+
+  Chasles connects to the corpus: his synthetic projective geometry is the ancestor
+  of the Veblen-Young projective geometry, and his screw-motion theorem describes
+  the rigid motions/rotations parameterized in the Rodrigues lineage. It owl:imports
+  the Veblen and Rodrigues lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Chasles's private psychology (nor the Vrain-Lucas forgery affair). The cross-
+  ratio is shared with Möbius/Steiner; the screw theorem with Mozzi; enumerative
+  geometry was later rigorized by Schubert. Classifications are an interpretive
+  candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:ChaslesIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Michel Chasles: the Cross-Ratio, Screw Motions, and Enumerative Geometry" ;
+  il:description """
+  A lineage map across Chasles's projective invariant (the cross-ratio), the screw
+  decomposition of rigid motions, and the principle of correspondence founding
+  enumerative geometry.
+  """ ;
+  il:hasNode
+    ex:Chasles , ex:Poncelet , ex:Steiner , ex:Mobius , ex:Schubert ,
+    ex:GeometryCommunity , ex:FrenchGeometrySchool ,
+
+    ex:ProjectiveGeometryDomain , ex:SyntheticGeometryDomain , ex:KinematicsDomain ,
+    ex:EnumerativeGeometryDomain , ex:AlgebraicGeometryDomain ,
+
+    ex:ProjectiveInvariantProblem , ex:RigidMotionProblem , ex:ConicCountingProblem ,
+    ex:ProjectionObservation ,
+
+    ex:OldRotationTranslationRep , ex:NewScrewRep ,
+
+    ex:CrossRatioInvariantDiscovery , ex:ScrewMotionRepresentationShift ,
+    ex:EnumerativeGeometryOntologyExpansion ,
+
+    ex:CrossRatio , ex:Projection , ex:Homography , ex:Duality , ex:Involution , ex:Conic ,
+    ex:ProjectiveGeometryMethods , ex:RigidMotion , ex:ScrewMotion , ex:ScrewAxis ,
+    ex:ChaslesRelation , ex:ConicParameterSpace , ex:PrincipleOfCorrespondence , ex:Characteristic ,
+    ex:ConservationOfNumber , ex:ConicsProblem3264 , ex:EnumerativeGeometry ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Veblen / Rodrigues)
+  il:hasBreakthroughEvent
+    ex:CrossRatioBreakthrough ,
+    ex:ScrewMotionBreakthrough ,
+    ex:EnumerativeGeometryBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Chasles a il:Person ; il:name "Michel Chasles" ;
+  il:description "French mathematician; projective geometry, the cross-ratio, the screw-motion theorem, and enumerative geometry." ;
+  il:year "1793"^^xsd:gYear .
+ex:Poncelet a il:Person ; il:name "Jean-Victor Poncelet" ;
+  il:description "Founder of modern projective geometry, Chasles's predecessor." ;
+  il:year "1788"^^xsd:gYear .
+ex:Steiner a il:Person ; il:name "Jakob Steiner" ;
+  il:description "Synthetic geometer; rival on the conics problem (his answer 7776 was wrong)." ;
+  il:year "1796"^^xsd:gYear .
+ex:Mobius a il:Person ; il:name "August Ferdinand Möbius" ;
+  il:description "Introduced the cross-ratio and barycentric coordinates independently." ;
+  il:year "1790"^^xsd:gYear .
+ex:Schubert a il:Person ; il:name "Hermann Schubert" ;
+  il:description "Systematized enumerative geometry (Schubert calculus) after Chasles." ;
+  il:year "1848"^^xsd:gYear .
+
+ex:GeometryCommunity a il:Community ; il:name "Geometry community" ;
+  il:description "The community studying projective, synthetic, and enumerative geometry." .
+ex:FrenchGeometrySchool a il:Community ; il:name "French projective geometry school" ;
+  il:description "The Poncelet-Chasles school of synthetic projective geometry." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ProjectiveGeometryDomain a il:Domain ; il:name "Projective geometry" .
+ex:SyntheticGeometryDomain a il:Domain ; il:name "Synthetic geometry" .
+ex:KinematicsDomain a il:Domain ; il:name "Kinematics" .
+ex:EnumerativeGeometryDomain a il:Domain ; il:name "Enumerative geometry" .
+ex:AlgebraicGeometryDomain a il:Domain ; il:name "Algebraic geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ProjectiveInvariantProblem a il:Problem ;
+  il:name "What is preserved by projection?" ;
+  il:description "Find the quantity invariant under projective transformations (which do not preserve lengths or ratios)." ;
+  il:belongsToDomain ex:ProjectiveGeometryDomain ;
+  il:hasQuestion ex:ProjectionObservation .
+
+ex:ProjectionObservation a il:Observation ;
+  il:name "Projection distorts lengths but not all ratios" ;
+  il:description "Distances and simple ratios change under projection, yet some combination of four points is preserved." ;
+  il:belongsToDomain ex:ProjectiveGeometryDomain .
+
+ex:RigidMotionProblem a il:Problem ;
+  il:name "Classifying rigid motions" ;
+  il:description "What is the canonical form of an arbitrary rigid displacement in space?" ;
+  il:belongsToDomain ex:KinematicsDomain .
+
+ex:ConicCountingProblem a il:Problem ;
+  il:name "Counting conics with tangency conditions" ;
+  il:description "How many conics are tangent to five given conics?" ;
+  il:belongsToDomain ex:EnumerativeGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldRotationTranslationRep a il:RepresentationState ;
+  il:name "Old representation: rigid motion as separate rotation and translation" ;
+  il:description "A displacement handled as an unstructured composition of a rotation and a translation." ;
+  il:representationInput ex:RigidMotionProblem ;
+  il:representationPrimitive ex:RigidMotion ;
+  il:representationOutput ex:ScrewMotion ;
+  il:representationGoal ex:ScrewMotion .
+
+ex:NewScrewRep a il:RepresentationState ;
+  il:name "New representation: rigid motion as a screw" ;
+  il:description "Every rigid motion is re-encoded as a rotation about a unique axis plus a translation along that axis (a screw)." ;
+  il:representationInput ex:RigidMotionProblem ;
+  il:representationPrimitive ex:ScrewMotion ;
+  il:representationPrimitive ex:ScrewAxis ;
+  il:representationOutput ex:ScrewMotion ;
+  il:representationGoal ex:KinematicsDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:CrossRatio a il:Invariant ; il:name "Cross-ratio (anharmonic ratio)" ; il:symbol "(A,B;C,D)" ;
+  il:description "The projective invariant of four collinear points, preserved by projection." ; il:createdBy ex:Chasles ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:Projection a il:MathematicalObject ; il:name "Projection" ;
+  il:description "A central/parallel projection mapping one line or plane to another." ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:Homography a il:MathematicalObject ; il:name "Homography (projective transformation)" ;
+  il:description "A transformation preserving the cross-ratio; the morphisms of projective geometry." ; il:createdBy ex:Chasles ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:Duality a il:Principle ; il:name "Projective duality" ;
+  il:description "The point-line duality exchanging theorems in projective geometry." ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:Involution a il:MathematicalObject ; il:name "Involution" ;
+  il:description "A projective transformation equal to its own inverse; central to Chasles's conic theory." ; il:createdBy ex:Chasles ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:Conic a il:MathematicalObject ; il:name "Conic" ;
+  il:description "A degree-two curve, the object of Chasles's projective and enumerative work." ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:ProjectiveGeometryMethods a il:Theory ; il:name "Synthetic projective geometry (Chasles)" ;
+  il:description "Chasles's development of projective geometry via the cross-ratio, duality, and homography." ;
+  il:createdBy ex:Chasles ; il:belongsToDomain ex:ProjectiveGeometryDomain ;
+  il:usesMathematics ex:CrossRatio ; il:usesMathematics ex:Homography ;
+  il:addressesProblem ex:ProjectiveInvariantProblem .
+ex:RigidMotion a il:MathematicalObject ; il:name "Rigid motion (displacement)" ;
+  il:description "A distance-preserving transformation of space." ; il:belongsToDomain ex:KinematicsDomain .
+ex:ScrewMotion a il:Principle ; il:name "Screw motion" ;
+  il:description "A rotation about an axis composed with a translation along it; the canonical form of any rigid motion." ; il:createdBy ex:Chasles ; il:belongsToDomain ex:KinematicsDomain .
+ex:ScrewAxis a il:MathematicalObject ; il:name "Screw axis" ;
+  il:description "The unique axis of the screw decomposition of a rigid motion." ; il:belongsToDomain ex:KinematicsDomain .
+ex:ChaslesRelation a il:Principle ; il:name "Chasles's relation" ; il:symbol "AB + BC = AC" ;
+  il:description "The additive relation for signed segments / vectors on a line (a further contribution)." ; il:createdBy ex:Chasles ; il:belongsToDomain ex:SyntheticGeometryDomain .
+ex:ConicParameterSpace a il:MathematicalObject ; il:name "Space of conics" ;
+  il:description "The five-dimensional projective space parameterizing all conics." ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:PrincipleOfCorrespondence a il:Principle ; il:name "Principle of correspondence" ;
+  il:description "Chasles's counting principle (with characteristics) for enumerative problems." ; il:createdBy ex:Chasles ; il:belongsToDomain ex:EnumerativeGeometryDomain .
+ex:Characteristic a il:MathematicalObject ; il:name "Characteristic" ;
+  il:description "Chasles's counting parameters for families of conics." ; il:createdBy ex:Chasles ; il:belongsToDomain ex:EnumerativeGeometryDomain .
+ex:ConservationOfNumber a il:Invariant ; il:name "Conservation of number" ;
+  il:description "The heuristic that solution counts are preserved under deformation; the invariant behind enumerative counts." ; il:belongsToDomain ex:EnumerativeGeometryDomain .
+ex:ConicsProblem3264 a il:Principle ; il:name "3264 conics" ; il:symbol "3264" ;
+  il:description "The number of conics tangent to five given conics (Chasles, correcting Steiner's 7776)." ; il:createdBy ex:Chasles ; il:belongsToDomain ex:EnumerativeGeometryDomain .
+ex:EnumerativeGeometry a il:Theory ; il:name "Enumerative geometry" ;
+  il:description "The geometry of counting solutions to geometric conditions, founded by Chasles's characteristics." ;
+  il:createdBy ex:Chasles ; il:belongsToDomain ex:EnumerativeGeometryDomain ;
+  il:usesMathematics ex:PrincipleOfCorrespondence ; il:usesMathematics ex:ConicParameterSpace ;
+  il:addressesProblem ex:ConicCountingProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ProjectiveInvariant a il:InstanceToInvariantPattern ;
+  il:name "Projective-invariant pattern" ;
+  il:description "Amid transformations that change most quantities, one combination is found invariant." .
+ex:Pattern_MotionAsScrew a il:ObjectToTransformationPattern ;
+  il:name "Motion-as-screw pattern" ;
+  il:description "An arbitrary rigid motion is reduced to a canonical screw form." .
+ex:Pattern_CountByParameterSpace a il:LocalToGlobalPattern ;
+  il:name "Count-by-parameter-space pattern" ;
+  il:description "Counting geometric objects is recast as intersection in their parameter space." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:CrossRatioInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Cross-ratio invariant discovery" ;
+  il:description "The anharmonic ratio of four collinear points is found to be preserved by projection -- the fundamental projective invariant." ;
+  il:performedBy ex:Chasles ;
+  il:hasInput ex:ProjectiveInvariantProblem ;
+  il:hasInput ex:ProjectionObservation ;
+  il:hasOutput ex:CrossRatio ;
+  il:discoversInvariant ex:CrossRatio ;
+  il:hasCognitivePattern ex:Pattern_ProjectiveInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ScrewMotionRepresentationShift a il:RepresentationShift ;
+  il:name "Screw-motion representation shift" ;
+  il:description "Every rigid motion is re-represented as a screw -- a rotation about a unique axis with a translation along it." ;
+  il:performedBy ex:Chasles ;
+  il:triggeredBy ex:RigidMotionProblem ;
+  il:hasInput ex:OldRotationTranslationRep ;
+  il:hasOutput ex:NewScrewRep ;
+  il:oldRepresentation ex:OldRotationTranslationRep ;
+  il:newRepresentation ex:NewScrewRep ;
+  il:introducesPrimitive ex:ScrewMotion ;
+  il:introducesPrimitive ex:ScrewAxis ;
+  il:hasCognitivePattern ex:Pattern_MotionAsScrew ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:EnumerativeGeometryOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Enumerative-geometry ontology expansion" ;
+  il:description "Characteristics and the principle of correspondence are introduced, founding the geometry of counting." ;
+  il:performedBy ex:Chasles ;
+  il:hasInput ex:ConicCountingProblem ;
+  il:hasOutput ex:PrincipleOfCorrespondence ;
+  il:expandsOntologyWith ex:Characteristic ;
+  il:expandsOntologyWith ex:PrincipleOfCorrespondence ;
+  il:hasCognitivePattern ex:Pattern_CountByParameterSpace ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:CrossRatioBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Cross-ratio breakthrough" ;
+  il:description "Chasles's development of the cross-ratio as the fundamental invariant of projective geometry, with duality and homography." ;
+  il:performedBy ex:Chasles ;
+  il:hasInput ex:ProjectiveInvariantProblem ;
+  il:hasOutput ex:CrossRatio ;
+  il:hasOutput ex:ProjectiveGeometryMethods ;
+  il:hasCognitivePattern ex:Pattern_ProjectiveInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Michel Chasles" ;
+  bc:year 1837 ;
+  bc:workTitle "Aperçu historique sur l'origine et le développement des méthodes en géométrie" ;
+  bc:domain "Projective geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The cross-ratio of four collinear points is
+  the invariant preserved by projection.
+
+  Secondary:
+    SBO-2 Ontology Expansion: homographies, duality, and involutions become the
+      organizing objects of projective geometry.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one ratio captures projective equivalence (a GBO is
+      never primary -- CL-6).
+
+  Shared with Möbius/Steiner; the synthetic ancestor of the Veblen-Young projective
+  geometry.
+  """ .
+
+ex:ScrewMotionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Screw motion breakthrough" ;
+  il:description "Chasles's theorem that every rigid displacement is a screw (rotation plus axial translation)." ;
+  il:performedBy ex:Chasles ;
+  il:hasInput ex:RigidMotionProblem ;
+  il:hasOutput ex:ScrewMotion ;
+  il:hasOutput ex:ScrewAxis ;
+  il:hasCognitivePattern ex:Pattern_MotionAsScrew ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Michel Chasles" ;
+  bc:year 1830 ;
+  bc:workTitle "Note sur les propriétés générales du système de deux corps semblables (screw motion)" ;
+  bc:domain "Kinematics" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Any rigid motion is re-represented in the
+  canonical screw form -- a rotation about a unique axis plus a translation along it.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the screw and its axis become first-class kinematic
+      objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: extending the analysis of rotations to general
+      rigid motions (a GBO is never primary -- CL-6).
+
+  Cross-link: the rigid motions/rotations parameterized in the Rodrigues lineage.
+  """ .
+
+ex:EnumerativeGeometryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Enumerative geometry breakthrough" ;
+  il:description "Chasles's principle of correspondence and characteristics, e.g. the 3264 conics tangent to five conics, founding enumerative geometry." ;
+  il:performedBy ex:Chasles ;
+  il:hasInput ex:ConicCountingProblem ;
+  il:hasOutput ex:PrincipleOfCorrespondence ;
+  il:hasOutput ex:ConicsProblem3264 ;
+  il:hasOutput ex:EnumerativeGeometry ;
+  il:hasCognitivePattern ex:Pattern_CountByParameterSpace ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Michel Chasles" ;
+  bc:year 1864 ;
+  bc:workTitle "Construction des coniques qui satisfont à cinq conditions" ;
+  bc:domain "Enumerative geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The principle of correspondence and the
+  'characteristics' of families of conics are introduced, founding enumerative
+  geometry.
+
+  Secondary:
+    SBO-3 Dimensional Lift: counting is recast as intersection in the parameter
+      space of conics.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: conservation of number turns hard counts into clean
+      intersection numbers (a GBO is never primary -- CL-6).
+
+  The 3264 conics (correcting Steiner's 7776) were later rigorized by Schubert and
+  modern intersection theory.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Invariant a il:Trigger ;
+  il:roleEntity ex:ProjectiveInvariantProblem ; il:roleInBreakthrough ex:CrossRatioBreakthrough ;
+  il:roleDescription "Finding a projective invariant is the problem the cross-ratio answers." .
+ex:Role_Invariant_CrossRatio a il:InvariantRole ;
+  il:roleEntity ex:CrossRatio ; il:roleInBreakthrough ex:CrossRatioBreakthrough ;
+  il:roleDescription "The cross-ratio is the projective invariant." .
+ex:Role_ResultingTheory_Projective a il:ResultingTheoryRole ;
+  il:roleEntity ex:ProjectiveGeometryMethods ; il:roleInBreakthrough ex:CrossRatioBreakthrough ;
+  il:roleDescription "Synthetic projective geometry is the resulting framework." .
+ex:Role_NewPrimitive_Screw a il:NewPrimitiveRole ;
+  il:roleEntity ex:ScrewMotion ; il:roleInBreakthrough ex:ScrewMotionBreakthrough ;
+  il:roleDescription "The screw is the canonical primitive of rigid motion." .
+ex:Role_NewPrimitive_Correspondence a il:NewPrimitiveRole ;
+  il:roleEntity ex:PrincipleOfCorrespondence ; il:roleInBreakthrough ex:EnumerativeGeometryBreakthrough ;
+  il:roleDescription "The principle of correspondence is the new counting primitive." .
+ex:Role_ResultingTheory_Enumerative a il:ResultingTheoryRole ;
+  il:roleEntity ex:EnumerativeGeometry ; il:roleInBreakthrough ex:EnumerativeGeometryBreakthrough ;
+  il:roleDescription "Enumerative geometry is the resulting field." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Apercu1837 a il:TextSource ;
+  il:name "Chasles, Aperçu historique... (1837)" ;
+  il:description "The history of geometric methods and the cross-ratio." ;
+  il:year "1837"^^xsd:gYear .
+ex:Source_GeometrieSuperieure1852 a il:TextSource ;
+  il:name "Chasles, Traité de géométrie supérieure (1852)" ;
+  il:description "Projective geometry, cross-ratio, homography, involutions." ;
+  il:year "1852"^^xsd:gYear .
+ex:Source_Coniques1864 a il:TextSource ;
+  il:name "Chasles, on conics satisfying five conditions (1864)" ;
+  il:description "The principle of correspondence and the 3264 conics." ;
+  il:year "1864"^^xsd:gYear .
+
+ex:Evidence_Chasles_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Chasles's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Apercu1837 ;
+  il:derivedFromSource ex:Source_GeometrieSuperieure1852 ;
+  il:derivedFromSource ex:Source_Coniques1864 .
+ex:Evidence_Chasles_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Chasles's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Chasles_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Chasles breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Veblen / Rodrigues)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ProjectiveGeometryMethods ; il:target veb:ProjectiveGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Chasles's synthetic projective geometry is the ancestor of the Veblen-Young projective geometry (veb:ProjectiveGeometry)." .
+ex:x02 a il:Connection ;
+  il:source ex:CrossRatio ; il:target veb:ProjectiveSpace ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The cross-ratio is the fundamental invariant of the projective space (veb:ProjectiveSpace)." .
+ex:x03 a il:Connection ;
+  il:source ex:ScrewMotion ; il:target rod:RotationGroup ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "A screw is a rotation (rod:RotationGroup) composed with a translation along its axis." .
+ex:x04 a il:Connection ;
+  il:source ex:ScrewMotion ; il:target rod:RodriguesRotationFormula ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The rotational part of a screw is given by Rodrigues' rotation formula (rod:RodriguesRotationFormula)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Poncelet ; il:target ex:ProjectiveGeometryMethods ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Poncelet founded the projective geometry Chasles developed." .
+ex:c02 a il:Connection ; il:source ex:ProjectiveInvariantProblem ; il:target ex:ProjectionObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The invariant question surfaces the projection observation." .
+ex:c03 a il:Connection ; il:source ex:Projection ; il:target ex:ProjectionObservation ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Projection distorts lengths but preserves the cross-ratio." .
+ex:c04 a il:Connection ; il:source ex:ProjectionObservation ; il:target ex:CrossRatioInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The observation drives the discovery of the cross-ratio." .
+ex:c05 a il:Connection ; il:source ex:CrossRatioInvariantDiscovery ; il:target ex:CrossRatio ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the cross-ratio." .
+ex:c06 a il:Connection ; il:source ex:Homography ; il:target ex:CrossRatio ;
+  il:connectionType il:preserves ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Homographies are exactly the cross-ratio-preserving maps." .
+ex:c07 a il:Connection ; il:source ex:Mobius ; il:target ex:CrossRatio ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Möbius introduced the cross-ratio independently." .
+ex:c08 a il:Connection ; il:source ex:CrossRatio ; il:target ex:ProjectiveGeometryMethods ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Chasles_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The cross-ratio founds Chasles's projective geometry." .
+ex:c09 a il:Connection ; il:source ex:Duality ; il:target ex:ProjectiveGeometryMethods ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Duality is a pillar of projective geometry." .
+ex:c10 a il:Connection ; il:source ex:Involution ; il:target ex:Conic ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Involutions organize Chasles's theory of conics." .
+ex:c11 a il:Connection ; il:source ex:RigidMotionProblem ; il:target ex:ScrewMotionRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Classifying rigid motions motivates the screw representation." .
+ex:c12 a il:Connection ; il:source ex:OldRotationTranslationRep ; il:target ex:ScrewMotionRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Chasles_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Separate rotation+translation is reformulated as a screw." .
+ex:c13 a il:Connection ; il:source ex:ScrewMotionRepresentationShift ; il:target ex:ScrewMotion ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the screw-motion theorem." .
+ex:c14 a il:Connection ; il:source ex:ScrewAxis ; il:target ex:ScrewMotion ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The screw is defined about its unique axis." .
+ex:c15 a il:Connection ; il:source ex:RigidMotion ; il:target ex:ScrewMotion ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Every rigid motion is a screw." .
+ex:c16 a il:Connection ; il:source ex:ConicCountingProblem ; il:target ex:EnumerativeGeometryOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The conics problem motivates the counting framework." .
+ex:c17 a il:Connection ; il:source ex:EnumerativeGeometryOntologyExpansion ; il:target ex:PrincipleOfCorrespondence ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The expansion introduces the principle of correspondence." .
+ex:c18 a il:Connection ; il:source ex:ConicParameterSpace ; il:target ex:ConicsProblem3264 ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Counting in the space of conics yields 3264." .
+ex:c19 a il:Connection ; il:source ex:ConservationOfNumber ; il:target ex:ConicsProblem3264 ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Conservation of number is the heuristic behind the count." .
+ex:c20 a il:Connection ; il:source ex:Steiner ; il:target ex:ConicsProblem3264 ;
+  il:connectionType il:contradicts ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Steiner's earlier answer (7776) was wrong; Chasles gave 3264." .
+ex:c21 a il:Connection ; il:source ex:PrincipleOfCorrespondence ; il:target ex:EnumerativeGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Chasles_CIT ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It founds enumerative geometry." .
+ex:c22 a il:Connection ; il:source ex:Schubert ; il:target ex:EnumerativeGeometry ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Chasles_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Schubert systematized enumerative geometry (Schubert calculus)." .
