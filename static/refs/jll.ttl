@@ -599,6 +599,7 @@ ex:LagrangeBreakthrough
   bc:hasSecondaryOperator bc:SBO_3 ;
   bc:hasSecondaryOperator bc:SBO_2 ;
   bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;   # structural analogy transfer: the methods of analysis carried wholesale into mechanics (Mécanique analytique) (a GBO is never primary — CL-6)
 
   bc:reducesComplexity true ;
   bc:reorganizesDownstream true ;

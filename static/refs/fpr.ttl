@@ -19,7 +19,8 @@
   owl:imports
     <https://w3id.org/idea-lineage> ,
     <https://w3id.org/ktree> ,
-    <https://w3id.org/breakthrough-cognition> ;
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/erdos-probabilistic-lineage> ;   # referenced via rdfs:seeAlso erd:DiagonalRamseyLowerBound
   dct:title "Ramsey Idea-Lineage Instance" ;
   rdfs:comment """
   Instance describing the emergence of Ramsey theory from a problem in formal

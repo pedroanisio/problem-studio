@@ -864,6 +864,7 @@ ex:ScholzeDiamondBranch
   bc:hasPrimaryOperator bc:SBO_2 ;
   bc:hasSecondaryOperator bc:SBO_4 ;
   bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_2 ;   # aesthetic compression: diamonds as a unifying structural expansion of perfectoid geometry (matching the prismatic/condensed sibling branches) (a GBO is never primary — CL-6)
   bc:reducesComplexity true ;
   bc:reorganizesDownstream true ;
   bc:incrementalOnly false .
