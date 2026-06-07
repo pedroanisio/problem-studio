@@ -107,7 +107,9 @@ ex:Steiner a il:Person ; il:name "Jakob Steiner" ;
   il:year "1796"^^xsd:gYear ;
   owl:sameAs cha:Steiner ;
   schema:nationality "Swiss" ;
-  schema:affiliation "University of Berlin" .
+  schema:affiliation "University of Berlin" ;
+  schema:deathDate "1863"^^xsd:gYear ;
+  schema:knowsAbout "synthetic geometry" .
 ex:Poncelet a il:Person ; il:name "Jean-Victor Poncelet" ;
   il:description "Founder of projective geometry; conjectured the straightedge-and-one-circle construction theorem." ;
   il:year "1788"^^xsd:gYear ;

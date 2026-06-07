@@ -97,7 +97,9 @@ ex:Newton a il:Person ; il:name "Isaac Newton" ;
   il:description "English mathematician, physicist, and astronomer; developed the calculus, universal gravitation, and the laws of motion." ;
   il:year "1643"^^xsd:gYear ;
   schema:nationality "English" ;
-  schema:affiliation "University of Cambridge (Trinity College)" .
+  schema:affiliation "University of Cambridge (Trinity College)" ;
+  schema:deathDate "1727"^^xsd:gYear ;
+  schema:knowsAbout "calculus" .
 ex:Kepler a il:Person ; il:name "Johannes Kepler" ;
   il:description "Astronomer whose three empirical laws describe planetary orbits." ;
   il:year "1571"^^xsd:gYear .

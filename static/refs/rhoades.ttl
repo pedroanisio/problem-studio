@@ -89,7 +89,8 @@ ex:RhoadesIdeaLineageMap
 ex:Rhoades a il:Person ; il:name "Robert C. Rhoades" ;
   il:description "Number theorist; co-author of the identification of mock theta functions with quantum modular forms." ;
   schema:nationality "American" ;
-  schema:affiliation "Stanford University" .
+  schema:affiliation "Stanford University" ;
+  schema:knowsAbout "modular forms" .
 ex:Folsom a il:Person ; il:name "Amanda Folsom" ;
   il:description "Number theorist; co-author on mock theta functions and quantum modular forms." .
 ex:Ono a il:Person ; il:name "Ken Ono" ;

@@ -102,7 +102,9 @@ ex:Fox a il:Person ; il:name "Ralph Hartzler Fox" ;
   il:description "American mathematician; founder of modern knot theory, the free differential calculus, Fox colorings, and covering-space theory." ;
   il:year "1913"^^xsd:gYear ;
   schema:nationality "American" ;
-  schema:affiliation "Princeton University" .
+  schema:affiliation "Princeton University" ;
+  schema:deathDate "1973"^^xsd:gYear ;
+  schema:knowsAbout "knot theory" .
 ex:Alexander a il:Person ; il:name "James Waddell Alexander" ;
   il:description "Introduced the Alexander polynomial, which Fox calculus computes." ;
   il:year "1888"^^xsd:gYear .

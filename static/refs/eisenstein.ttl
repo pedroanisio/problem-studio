@@ -104,7 +104,9 @@ ex:Eisenstein a il:Person ; il:name "Gotthold Eisenstein" ;
   il:description "German mathematician; higher reciprocity, Eisenstein series, and the irreducibility criterion." ;
   il:year "1823"^^xsd:gYear ;
   schema:nationality "German" ;
-  schema:affiliation "University of Berlin" .
+  schema:affiliation "University of Berlin" ;
+  schema:deathDate "1852"^^xsd:gYear ;
+  schema:knowsAbout "number theory" .
 ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
   il:description "Proved quadratic reciprocity; ranked Eisenstein among the greatest." ;
   il:year "1777"^^xsd:gYear ;

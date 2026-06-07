@@ -103,7 +103,9 @@ ex:Frobenius a il:Person ; il:name "Ferdinand Georg Frobenius" ;
   il:description "German mathematician; founder of representation theory and source of the Frobenius element and endomorphism." ;
   il:year "1849"^^xsd:gYear ;
   schema:nationality "German" ;
-  schema:affiliation "University of Berlin" .
+  schema:affiliation "University of Berlin" ;
+  schema:deathDate "1917"^^xsd:gYear ;
+  schema:knowsAbout "group theory" .
 ex:Weierstrass a il:Person ; il:name "Karl Weierstrass" ;
   il:description "Frobenius's teacher at Berlin." ;
   il:year "1815"^^xsd:gYear .

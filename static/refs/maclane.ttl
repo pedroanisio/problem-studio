@@ -103,7 +103,9 @@ ex:MacLane a il:Person ; il:name "Saunders Mac Lane" ;
   il:year "1909"^^xsd:gYear ;
   schema:nationality "American" ;
   schema:affiliation "University of Chicago" ;
-  schema:award "National Medal of Science (1989)" .
+  schema:award "National Medal of Science (1989)" ;
+  schema:deathDate "2005"^^xsd:gYear ;
+  schema:knowsAbout "category theory" .
 ex:Eilenberg a il:Person ; il:name "Samuel Eilenberg" ;
   il:description "Co-founder of category theory and the Eilenberg-Mac Lane spaces." ;
   il:year "1913"^^xsd:gYear .

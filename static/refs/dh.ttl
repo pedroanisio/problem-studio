@@ -130,7 +130,9 @@ ex:Hilbert
   il:year "1862"^^xsd:gYear ;
   schema:nationality "German" ;
   schema:affiliation "University of Göttingen" ;
-  schema:award "Bolyai Prize (1910)" .
+  schema:award "Bolyai Prize (1910)" ;
+  schema:deathDate "1943"^^xsd:gYear ;
+  schema:knowsAbout "mathematics" .
 
 ex:Fourier
   a il:Person ;

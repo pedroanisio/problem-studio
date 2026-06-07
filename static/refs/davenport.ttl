@@ -104,7 +104,9 @@ ex:Davenport a il:Person ; il:name "Harold Davenport" ;
   il:description "British mathematician; Davenport-Hasse relations, geometry of numbers, and the circle method for forms." ;
   il:year "1907"^^xsd:gYear ;
   schema:nationality "British" ;
-  schema:affiliation "University of Cambridge" .
+  schema:affiliation "University of Cambridge" ;
+  schema:deathDate "1969"^^xsd:gYear ;
+  schema:knowsAbout "number theory" .
 ex:Hasse a il:Person ; il:name "Helmut Hasse" ;
   il:description "Co-author of the Hasse-Davenport relations; class field theory and local-global methods." ;
   il:year "1898"^^xsd:gYear .

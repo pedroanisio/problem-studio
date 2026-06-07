@@ -103,7 +103,9 @@ ex:Mesner a il:Person ; il:name "Dale Marsh Mesner" ;
   il:description "American mathematician; the Bose-Mesner algebra, association schemes, and strongly regular graphs." ;
   il:year "1923"^^xsd:gYear ;
   schema:nationality "American" ;
-  schema:affiliation "University of North Carolina (Institute of Statistics)" .
+  schema:affiliation "University of North Carolina (Institute of Statistics)" ;
+  schema:deathDate "2009"^^xsd:gYear ;
+  schema:knowsAbout "algebraic combinatorics" .
 ex:Bose a il:Person ; il:name "Raj Chandra Bose" ;
   il:description "Co-author of the Bose-Mesner algebra; founder of association schemes and design theory." ;
   il:year "1901"^^xsd:gYear .

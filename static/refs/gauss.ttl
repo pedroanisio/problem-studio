@@ -110,7 +110,9 @@ ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
   il:year "1777"^^xsd:gYear ;
   schema:nationality "German" ;
   schema:affiliation "University of Göttingen" ;
-  schema:award "Copley Medal (1838)" .
+  schema:award "Copley Medal (1838)" ;
+  schema:deathDate "1855"^^xsd:gYear ;
+  schema:knowsAbout "mathematics" .
 ex:Legendre a il:Person ; il:name "Adrien-Marie Legendre" ;
   il:description "Introduced the Legendre symbol and an early (incomplete) account of quadratic reciprocity." ;
   il:year "1752"^^xsd:gYear .

@@ -106,7 +106,8 @@ ex:Beukers a il:Person ; il:name "Frits Beukers" ;
   il:description "Dutch mathematician working on hypergeometric functions, transcendence, irrationality, and Diophantine equations." ;
   owl:sameAs ap:Beukers ;
   schema:nationality "Dutch" ;
-  schema:affiliation "Utrecht University" .
+  schema:affiliation "Utrecht University" ;
+  schema:knowsAbout "number theory" .
 ex:Heckman a il:Person ; il:name "Gert Heckman" ;
   il:description "Co-author of the monodromy classification of hypergeometric functions." .
 ex:Siegel a il:Person ; il:name "Carl Ludwig Siegel" ;

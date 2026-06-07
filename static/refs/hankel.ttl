@@ -103,7 +103,9 @@ ex:Hankel a il:Person ; il:name "Hermann Hankel" ;
   il:description "German mathematician; the principle of permanence, Hankel determinants, Hankel functions, and the Hankel contour." ;
   il:year "1839"^^xsd:gYear ;
   schema:nationality "German" ;
-  schema:affiliation "University of Tübingen" .
+  schema:affiliation "University of Tübingen" ;
+  schema:deathDate "1873"^^xsd:gYear ;
+  schema:knowsAbout "mathematical analysis" .
 ex:Riemann a il:Person ; il:name "Bernhard Riemann" ;
   il:description "Hankel's teacher; complex analysis and contour methods (the zeta functional equation uses a Hankel-type contour)." ;
   il:year "1826"^^xsd:gYear .

@@ -104,7 +104,8 @@ ex:Langlands a il:Person ; il:name "Robert Phelan Langlands" ;
   il:year "1936"^^xsd:gYear ;
   schema:nationality "Canadian-American" ;
   schema:affiliation "Institute for Advanced Study, Princeton" ;
-  schema:award "Abel Prize (2018)" .
+  schema:award "Abel Prize (2018)" ;
+  schema:knowsAbout "automorphic forms" .
 ex:Weil a il:Person ; il:name "André Weil" ;
   il:description "Recipient of the 1967 letter that launched the program; the Weil conjectures." ;
   il:year "1906"^^xsd:gYear .

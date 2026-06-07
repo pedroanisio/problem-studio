@@ -108,7 +108,9 @@ ex:Legendre a il:Person ; il:name "Adrien-Marie Legendre" ;
   il:description "French mathematician; number theory, orthogonal polynomials, elliptic integrals, and least squares." ;
   il:year "1752"^^xsd:gYear ;
   owl:sameAs gau:Legendre ;
-  schema:nationality "French" .
+  schema:nationality "French" ;
+  schema:deathDate "1833"^^xsd:gYear ;
+  schema:knowsAbout "number theory" .
 ex:Abel a il:Person ; il:name "Niels Henrik Abel" ;
   il:description "Inverted elliptic integrals into elliptic functions, eclipsing Legendre's formulation." ;
   il:year "1802"^^xsd:gYear .

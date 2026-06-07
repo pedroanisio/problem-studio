@@ -103,7 +103,9 @@ ex:Rokhlin a il:Person ; il:name "Vladimir Abramovich Rokhlin" ;
   il:description "Soviet mathematician; the 4-manifold signature theorem, the ergodic-theory lemma, and Lebesgue spaces / entropy." ;
   il:year "1919"^^xsd:gYear ;
   schema:nationality "Russian (Soviet)" ;
-  schema:affiliation "Leningrad State University" .
+  schema:affiliation "Leningrad State University" ;
+  schema:deathDate "1984"^^xsd:gYear ;
+  schema:knowsAbout "ergodic theory" .
 ex:Kolmogorov a il:Person ; il:name "Andrey Kolmogorov" ;
   il:description "Rokhlin's senior in the ergodic-theory / entropy circle; measure-theoretic probability and the KS entropy." ;
   il:year "1903"^^xsd:gYear ;

@@ -99,7 +99,9 @@ ex:Erdos
   il:year "1913"^^xsd:gYear ;
   schema:nationality "Hungarian" ;
   schema:affiliation "Hungarian Academy of Sciences" ;
-  schema:award "Wolf Prize (1984)" .
+  schema:award "Wolf Prize (1984)" ;
+  schema:deathDate "1996"^^xsd:gYear ;
+  schema:knowsAbout "combinatorics" .
 
 ex:ProbabilityTheoryDomain
   a il:Domain ;

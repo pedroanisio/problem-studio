@@ -114,7 +114,9 @@ ex:Euler a il:Person ; il:name "Leonhard Euler" ;
   il:description "Swiss mathematician of unmatched breadth; founder or transformer of analysis, number theory, graph theory, topology, and mechanics." ;
   il:year "1707"^^xsd:gYear ;
   schema:nationality "Swiss" ;
-  schema:affiliation "Saint Petersburg Academy of Sciences" .
+  schema:affiliation "Saint Petersburg Academy of Sciences" ;
+  schema:deathDate "1783"^^xsd:gYear ;
+  schema:knowsAbout "mathematics" .
 ex:JacobBernoulli a il:Person ; il:name "Jacob Bernoulli" ;
   il:description "Promoted the Basel problem (the sum of reciprocal squares)." ;
   il:year "1655"^^xsd:gYear .

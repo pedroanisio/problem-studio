@@ -108,7 +108,9 @@ ex:Catalan a il:Person ; il:name "Eugène Charles Catalan" ;
   il:description "Belgian-French mathematician known for the conjecture on consecutive perfect powers, the Catalan numbers, and Catalan's constant." ;
   il:year "1814"^^xsd:gYear ;
   schema:nationality "Belgian-French" ;
-  schema:affiliation "University of Liège" .
+  schema:affiliation "University of Liège" ;
+  schema:deathDate "1894"^^xsd:gYear ;
+  schema:knowsAbout "number theory" .
 ex:Mihailescu a il:Person ; il:name "Preda Mihăilescu" ;
   il:description "Proved Catalan's conjecture in 2002 using the theory of cyclotomic fields." .
 ex:Tijdeman a il:Person ; il:name "Robert Tijdeman" ;

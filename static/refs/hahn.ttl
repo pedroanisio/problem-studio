@@ -103,7 +103,9 @@ ex:Hahn a il:Person ; il:name "Hans Hahn" ;
   il:description "Austrian mathematician; the Hahn-Banach theorem, the Hahn-Mazurkiewicz theorem, and the Hahn decomposition." ;
   il:year "1879"^^xsd:gYear ;
   schema:nationality "Austrian" ;
-  schema:affiliation "University of Vienna" .
+  schema:affiliation "University of Vienna" ;
+  schema:deathDate "1934"^^xsd:gYear ;
+  schema:knowsAbout "functional analysis" .
 ex:Banach a il:Person ; il:name "Stefan Banach" ;
   il:description "Independently proved the extension theorem (Hahn-Banach); founder of functional analysis." ;
   il:year "1892"^^xsd:gYear .

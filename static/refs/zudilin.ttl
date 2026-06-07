@@ -101,7 +101,8 @@ ex:Zudilin a il:Person ; il:name "Wadim Zudilin" ;
   il:description "Number theorist specializing in the irrationality and arithmetic of zeta values, hypergeometric series, and supercongruences." ;
   owl:sameAs ap:Zudilin ;
   schema:nationality "Russian" ;
-  schema:affiliation "Radboud University Nijmegen" .
+  schema:affiliation "Radboud University Nijmegen" ;
+  schema:knowsAbout "number theory" .
 ex:Nesterenko a il:Person ; il:name "Yuri Nesterenko" ;
   il:description "Number theorist whose linear-independence criterion underpins these irrationality proofs." .
 ex:Rhin a il:Person ; il:name "Georges Rhin" ;

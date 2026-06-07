@@ -107,7 +107,8 @@ ex:Nesterenko a il:Person ; il:name "Yuri Valentinovich Nesterenko" ;
   il:year "1946"^^xsd:gYear ;
   schema:nationality "Russian" ;
   schema:affiliation "Moscow State University" ;
-  schema:award "Ostrowski Prize (1998)" .
+  schema:award "Ostrowski Prize (1998)" ;
+  schema:knowsAbout "transcendental number theory" .
 ex:Gelfond a il:Person ; il:name "Alexander Gelfond" ;
   il:description "Gelfond-Schneider transcendence; the Moscow transcendence tradition Nesterenko continued." ;
   il:year "1906"^^xsd:gYear .

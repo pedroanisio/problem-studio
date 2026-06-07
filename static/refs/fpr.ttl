@@ -128,7 +128,9 @@ ex:Ramsey
   """ ;
   il:year "1903"^^xsd:gYear ;
   schema:nationality "British" ;
-  schema:affiliation "University of Cambridge" .
+  schema:affiliation "University of Cambridge" ;
+  schema:deathDate "1930"^^xsd:gYear ;
+  schema:knowsAbout "mathematical logic" .
 
 ex:LogicCommunity
   a il:Community ;

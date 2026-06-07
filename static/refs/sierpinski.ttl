@@ -105,7 +105,9 @@ ex:Sierpinski a il:Person ; il:name "Wacław Sierpiński" ;
   il:year "1882"^^xsd:gYear ;
   owl:sameAs kur:Sierpinski ;
   schema:nationality "Polish" ;
-  schema:affiliation "University of Warsaw" .
+  schema:affiliation "University of Warsaw" ;
+  schema:deathDate "1969"^^xsd:gYear ;
+  schema:knowsAbout "set theory" .
 ex:Luzin a il:Person ; il:name "Nikolai Luzin" ;
   il:description "Moscow-school collaborator on analytic and projective sets (the Luzin-Sierpiński program)." ;
   il:year "1883"^^xsd:gYear ;

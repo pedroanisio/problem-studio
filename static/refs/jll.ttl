@@ -117,7 +117,9 @@ ex:Lagrange
   il:description "Italian-French mathematician who recast mechanics analytically in Mécanique analytique (1788), introducing generalized coordinates and the Lagrangian formulation." ;
   il:year "1736"^^xsd:gYear ;
   schema:nationality "Italian-French" ;
-  schema:affiliation "Prussian Academy of Sciences (Berlin)" .
+  schema:affiliation "Prussian Academy of Sciences (Berlin)" ;
+  schema:deathDate "1813"^^xsd:gYear ;
+  schema:knowsAbout "mechanics" .
 
 ex:Newton
   a il:Person ;

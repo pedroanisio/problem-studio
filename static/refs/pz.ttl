@@ -153,7 +153,8 @@ ex:Scholze
   il:year "1987"^^xsd:gYear ;
   schema:nationality "German" ;
   schema:affiliation "University of Bonn" ;
-  schema:award "Fields Medal (2018)" .
+  schema:award "Fields Medal (2018)" ;
+  schema:knowsAbout "arithmetic geometry" .
 
 ex:Faltings
   a il:Person ;

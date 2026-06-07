@@ -104,7 +104,8 @@ ex:Smale a il:Person ; il:name "Stephen Smale" ;
   il:year "1930"^^xsd:gYear ;
   schema:nationality "American" ;
   schema:affiliation "University of California, Berkeley" ;
-  schema:award "Fields Medal (1966)" .
+  schema:award "Fields Medal (1966)" ;
+  schema:knowsAbout "dynamical systems" .
 ex:Poincare a il:Person ; il:name "Henri Poincaré" ;
   il:description "Posed the Poincaré conjecture and founded qualitative dynamical systems." ;
   il:year "1854"^^xsd:gYear .

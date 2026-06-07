@@ -106,7 +106,8 @@ ex:Milnor a il:Person ; il:name "John Willard Milnor" ;
   il:year "1931"^^xsd:gYear ;
   schema:nationality "American" ;
   schema:affiliation "Stony Brook University" ;
-  schema:award "Fields Medal (1962)" .
+  schema:award "Fields Medal (1962)" ;
+  schema:knowsAbout "differential topology" .
 ex:Kervaire a il:Person ; il:name "Michel Kervaire" ;
   il:description "Co-author of the Kervaire-Milnor classification of exotic spheres." ;
   il:year "1927"^^xsd:gYear .

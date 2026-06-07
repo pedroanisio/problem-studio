@@ -103,7 +103,8 @@ ex:Poonen a il:Person ; il:name "Bjorn Poonen" ;
   il:year "1968"^^xsd:gYear ;
   schema:nationality "American" ;
   schema:affiliation "Massachusetts Institute of Technology" ;
-  schema:award "Chauvenet Prize (2011)" .
+  schema:award "Chauvenet Prize (2011)" ;
+  schema:knowsAbout "arithmetic geometry" .
 ex:Matiyasevich a il:Person ; il:name "Yuri Matiyasevich" ;
   il:description "Completed the DPRM theorem: Hilbert's Tenth Problem over ℤ is undecidable." ;
   il:year "1947"^^xsd:gYear .

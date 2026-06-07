@@ -96,7 +96,9 @@ ex:Apery a il:Person ; il:name "Roger Apéry" ;
   il:description "French mathematician who proved the irrationality of ζ(3) in 1978." ;
   il:year "1916"^^xsd:gYear ;
   schema:nationality "French" ;
-  schema:affiliation "University of Caen" .
+  schema:affiliation "University of Caen" ;
+  schema:deathDate "1994"^^xsd:gYear ;
+  schema:knowsAbout "number theory" .
 ex:Euler a il:Person ; il:name "Leonhard Euler" ;
   il:description "Solved the Basel problem (ζ(2) = π²/6) and the even zeta values; the odd values, including ζ(3), resisted." ;
   il:year "1707"^^xsd:gYear .

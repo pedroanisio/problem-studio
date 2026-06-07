@@ -103,7 +103,9 @@ ex:Yoneda a il:Person ; il:name "Nobuo Yoneda" ;
   il:description "Japanese mathematician and computer scientist; the Yoneda lemma, embedding, and Ext product." ;
   il:year "1930"^^xsd:gYear ;
   schema:nationality "Japanese" ;
-  schema:affiliation "University of Tokyo" .
+  schema:affiliation "University of Tokyo" ;
+  schema:deathDate "1996"^^xsd:gYear ;
+  schema:knowsAbout "category theory" .
 ex:MacLane a il:Person ; il:name "Saunders Mac Lane" ;
   il:description "Named the Yoneda lemma; co-founder of category theory." ;
   il:year "1909"^^xsd:gYear ;

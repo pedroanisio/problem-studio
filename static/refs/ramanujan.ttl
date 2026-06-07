@@ -102,7 +102,9 @@ ex:Ramanujan a il:Person ; il:name "Srinivasa Ramanujan" ;
   il:year "1887"^^xsd:gYear ;
   schema:nationality "Indian" ;
   schema:affiliation "University of Cambridge (Trinity College)" ;
-  schema:award "Fellow of the Royal Society (1918)" .
+  schema:award "Fellow of the Royal Society (1918)" ;
+  schema:deathDate "1920"^^xsd:gYear ;
+  schema:knowsAbout "number theory" .
 ex:Hardy a il:Person ; il:name "G. H. Hardy" ;
   il:description "English mathematician; Ramanujan's collaborator at Cambridge, who supplied analytic rigor." ;
   il:year "1877"^^xsd:gYear .

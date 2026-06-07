@@ -146,7 +146,8 @@ ex:Tegmark
   """ ;
   il:year "1967"^^xsd:gYear ;
   schema:nationality "Swedish-American" ;
-  schema:affiliation "Massachusetts Institute of Technology" .
+  schema:affiliation "Massachusetts Institute of Technology" ;
+  schema:knowsAbout "cosmology" .
 
 ex:PhysicsCommunity
   a il:Community ;

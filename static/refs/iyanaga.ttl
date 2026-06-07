@@ -106,7 +106,9 @@ ex:Iyanaga a il:Person ; il:name "Shokichi Iyanaga" ;
   il:year "1906"^^xsd:gYear ;
   schema:nationality "Japanese" ;
   schema:affiliation "University of Tokyo" ;
-  schema:award "Order of the Rising Sun (1976)" .
+  schema:award "Order of the Rising Sun (1976)" ;
+  schema:deathDate "2006"^^xsd:gYear ;
+  schema:knowsAbout "class field theory" .
 ex:Takagi a il:Person ; il:name "Teiji Takagi" ;
   il:description "Iyanaga's advisor; founder of class field theory (the Takagi existence theorem)." ;
   il:year "1875"^^xsd:gYear .

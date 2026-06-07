@@ -106,7 +106,9 @@ ex:Hasse a il:Person ; il:name "Helmut Hasse" ;
   il:year "1898"^^xsd:gYear ;
   owl:sameAs ar:Hasse ;
   schema:nationality "German" ;
-  schema:affiliation "University of Göttingen" .
+  schema:affiliation "University of Göttingen" ;
+  schema:deathDate "1979"^^xsd:gYear ;
+  schema:knowsAbout "algebraic number theory" .
 ex:Hensel a il:Person ; il:name "Kurt Hensel" ;
   il:description "Hasse's doctoral advisor; inventor of the p-adic numbers." ;
   il:year "1861"^^xsd:gYear ;

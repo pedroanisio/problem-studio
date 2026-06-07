@@ -103,7 +103,9 @@ ex:Lindemann a il:Person ; il:name "Ferdinand von Lindemann" ;
   il:description "German mathematician; transcendence of π, the Lindemann-Weierstrass theorem, and the impossibility of squaring the circle." ;
   il:year "1852"^^xsd:gYear ;
   schema:nationality "German" ;
-  schema:affiliation "University of Munich" .
+  schema:affiliation "University of Munich" ;
+  schema:deathDate "1939"^^xsd:gYear ;
+  schema:knowsAbout "transcendental number theory" .
 ex:Hermite a il:Person ; il:name "Charles Hermite" ;
   il:description "Proved e transcendental (1873); his auxiliary-function method Lindemann extended." ;
   il:year "1822"^^xsd:gYear .

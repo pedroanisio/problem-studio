@@ -102,7 +102,9 @@ ex:Fejer a il:Person ; il:name "Lipót Fejér" ;
   il:description "Hungarian mathematician; Fejér's theorem on Cesàro summability, the Fejér kernel, and founder of the Hungarian analysis school." ;
   il:year "1880"^^xsd:gYear ;
   schema:nationality "Hungarian" ;
-  schema:affiliation "University of Budapest (Eötvös Loránd)" .
+  schema:affiliation "University of Budapest (Eötvös Loránd)" ;
+  schema:deathDate "1959"^^xsd:gYear ;
+  schema:knowsAbout "mathematical analysis" .
 ex:Dirichlet a il:Person ; il:name "Peter Gustav Lejeune Dirichlet" ;
   il:description "His (non-positive) Dirichlet kernel is the partial-sum kernel Fejér's averaging tames." ;
   il:year "1805"^^xsd:gYear .

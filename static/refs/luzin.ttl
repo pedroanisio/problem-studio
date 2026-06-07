@@ -101,7 +101,9 @@ ex:Luzin a il:Person ; il:name "Nikolai Luzin" ;
   il:description "Russian/Soviet mathematician; founder of the Moscow school, with foundational work in measure theory and descriptive set theory." ;
   il:year "1883"^^xsd:gYear ;
   schema:nationality "Russian (Soviet)" ;
-  schema:affiliation "Moscow State University" .
+  schema:affiliation "Moscow State University" ;
+  schema:deathDate "1950"^^xsd:gYear ;
+  schema:knowsAbout "descriptive set theory" .
 ex:Egorov a il:Person ; il:name "Dmitri Egorov" ;
   il:description "Luzin's advisor and co-founder of the Moscow school; Egorov's theorem on near-uniform convergence." ;
   il:year "1869"^^xsd:gYear .

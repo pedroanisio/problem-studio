@@ -101,7 +101,9 @@ ex:Veblen a il:Person ; il:name "Oswald Veblen" ;
   il:description "American mathematician; foundations of geometry, topology, projective geometry, and ordinal functions; founder of the IAS school." ;
   il:year "1880"^^xsd:gYear ;
   schema:nationality "American" ;
-  schema:affiliation "Institute for Advanced Study, Princeton" .
+  schema:affiliation "Institute for Advanced Study, Princeton" ;
+  schema:deathDate "1960"^^xsd:gYear ;
+  schema:knowsAbout "topology" .
 ex:Young a il:Person ; il:name "John Wesley Young" ;
   il:description "Co-author of the Veblen-Young projective geometry." ;
   il:year "1879"^^xsd:gYear .

@@ -166,7 +166,8 @@ ex:Tao
   il:year "1975"^^xsd:gYear ;
   schema:nationality "Australian-American" ;
   schema:affiliation "University of California, Los Angeles" ;
-  schema:award "Fields Medal (2006)" .
+  schema:award "Fields Medal (2006)" ;
+  schema:knowsAbout "harmonic analysis" .
 
 ex:BenGreen
   a il:Person ;

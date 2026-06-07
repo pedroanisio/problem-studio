@@ -101,7 +101,9 @@ ex:Hensel a il:Person ; il:name "Kurt Hensel" ;
   il:description "German mathematician; inventor of the p-adic numbers, Hensel's lemma, and the valuation-theoretic view of arithmetic." ;
   il:year "1861"^^xsd:gYear ;
   schema:nationality "German" ;
-  schema:affiliation "University of Marburg" .
+  schema:affiliation "University of Marburg" ;
+  schema:deathDate "1941"^^xsd:gYear ;
+  schema:knowsAbout "number theory" .
 ex:Kronecker a il:Person ; il:name "Leopold Kronecker" ;
   il:description "Hensel's teacher; arithmetic and the theory of algebraic numbers." ;
   il:year "1823"^^xsd:gYear .

@@ -104,7 +104,9 @@ ex:Kolmogorov a il:Person ; il:name "Andrey Nikolaevich Kolmogorov" ;
   il:dependsOn lz:Luzin ;
   schema:nationality "Russian (Soviet)" ;
   schema:affiliation "Moscow State University" ;
-  schema:award "Wolf Prize (1980)" .
+  schema:award "Wolf Prize (1980)" ;
+  schema:deathDate "1987"^^xsd:gYear ;
+  schema:knowsAbout "probability theory" .
 ex:Lebesgue a il:Person ; il:name "Henri Lebesgue" ;
   il:description "Measure and integration theory, the basis of Kolmogorov's probability axioms." ;
   il:year "1875"^^xsd:gYear .

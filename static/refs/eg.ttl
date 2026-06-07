@@ -128,7 +128,9 @@ ex:Galois
   il:name "Évariste Galois" ;
   il:description "French mathematician associated with the theory connecting polynomial equations, groups, field extensions, and solvability by radicals." ;
   il:year "1811"^^xsd:gYear ;
-  schema:nationality "French" .
+  schema:nationality "French" ;
+  schema:deathDate "1832"^^xsd:gYear ;
+  schema:knowsAbout "group theory" .
 
 ex:Lagrange
   a il:Person ;

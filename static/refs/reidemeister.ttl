@@ -102,7 +102,9 @@ ex:Reidemeister a il:Person ; il:name "Kurt Reidemeister" ;
   il:description "German mathematician; the Reidemeister moves, Reidemeister torsion, and the Reidemeister-Schreier method." ;
   il:year "1893"^^xsd:gYear ;
   schema:nationality "German" ;
-  schema:affiliation "University of Königsberg" .
+  schema:affiliation "University of Königsberg" ;
+  schema:deathDate "1971"^^xsd:gYear ;
+  schema:knowsAbout "knot theory" .
 ex:Schreier a il:Person ; il:name "Otto Schreier" ;
   il:description "Refined the Reidemeister-Schreier method; the Nielsen-Schreier theorem." ;
   il:year "1901"^^xsd:gYear .

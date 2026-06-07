@@ -104,7 +104,9 @@ ex:Church a il:Person ; il:name "Alonzo Church" ;
   il:description "American logician; lambda calculus, the Church-Turing thesis, and the undecidability of the Entscheidungsproblem." ;
   il:year "1903"^^xsd:gYear ;
   schema:nationality "American" ;
-  schema:affiliation "Princeton University" .
+  schema:affiliation "Princeton University" ;
+  schema:deathDate "1995"^^xsd:gYear ;
+  schema:knowsAbout "mathematical logic" .
 ex:Turing a il:Person ; il:name "Alan Turing" ;
   il:description "Church's student; Turing machines and the Church-Turing thesis." ;
   il:year "1912"^^xsd:gYear .

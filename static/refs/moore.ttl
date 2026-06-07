@@ -103,7 +103,9 @@ ex:Moore a il:Person ; il:name "Eliakim Hastings Moore" ;
   il:description "American mathematician; classification of finite fields, the generalized inverse, and Moore-Smith convergence." ;
   il:year "1862"^^xsd:gYear ;
   schema:nationality "American" ;
-  schema:affiliation "University of Chicago" .
+  schema:affiliation "University of Chicago" ;
+  schema:deathDate "1932"^^xsd:gYear ;
+  schema:knowsAbout "foundations of mathematics" .
 ex:Smith a il:Person ; il:name "Herman L. Smith" ;
   il:description "Co-author of Moore-Smith convergence (nets)." ;
   il:year "1892"^^xsd:gYear .
