@@ -18,6 +18,7 @@
     "validate:academic-paper": "tsx scripts/validate-academic-paper.ts",
     "check:docs": "node scripts/check-doc-drift.mjs",
     "check:idea-lineage": "node scripts/check-idea-lineage.mjs",
+    "build:dossier-fonts": "python3 scripts/build_iande_fonts.py",
     "gen:dossier": "python3 scripts/generate_dossier.py",
     "gen:frame-owl": "tsx scripts/generate-frame-owl.ts",
     "check:frame-owl": "tsx scripts/generate-frame-owl.ts --check",

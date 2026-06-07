@@ -61,7 +61,7 @@ matplotlib.use("Agg")  # headless rendering
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib import font_manager as fm  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.patches import FancyArrowPatch  # noqa: E402
 from rdflib import Graph, Literal, URIRef  # noqa: E402
 from rdflib.namespace import OWL, RDF, RDFS, Namespace  # noqa: E402
@@ -74,6 +74,7 @@ BC = Namespace("https://w3id.org/breakthrough-cognition#")
 KT = Namespace("https://w3id.org/ktree#")
 DCT = Namespace("http://purl.org/dc/terms/")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
+SCHEMA = Namespace("https://schema.org/")
 
 ONTOLOGY_FILE = "idea-lineage-v2.ttl"
 VOCAB_FILES = (ONTOLOGY_FILE, "breakthrough-cognition.ttl", "ktree.ttl")
@@ -81,51 +82,39 @@ IDEA_LINEAGE_BASE = "https://w3id.org/idea-lineage"
 EXAMPLE_PREFIX = "https://example.org/"
 
 # --------------------------------------------------------------------------- #
-# Visual identity                                                              #
+# Visual identity — the IANDE closed palette (scripts/palette_iande.py)         #
+#   "If it is not Graphite, White, or Teal, it does not exist." No categorical  #
+#   hues: node-kinds and operators are separated by LABEL, POSITION and the     #
+#   teal-anchored ORDERED RAMP — never by arbitrary colour. Teal is a semantic  #
+#   signal reserved for the single most salient thing.                          #
 # --------------------------------------------------------------------------- #
-INK = "#1d1f2b"
-MUTED = "#6b7280"
-PRIMARY = "#0f3460"
-TEAL = "#16a085"
-BRICK = "#c0392b"
-GOLD = "#e1a200"
-GRID = "#e5e7eb"
+import palette_iande as pal          # noqa: E402
+import typography_iande as typo      # noqa: E402  (registers IBM Plex with matplotlib)
 
-# Broad node-kind taxonomy (used in lineage graphs + composition chart).
-# Categorical colours are drawn from the Okabe–Ito palette — colourblind-safe and
-# deliberately muted/editorial, so the figures harmonise with the navy/gold chrome
-# instead of looking library-default. Minor structural kinds use neutral greys.
-KIND_COLORS: dict[str, str] = {
-    "Agent": "#e69f00",            # Okabe-Ito orange
-    "Domain": "#999999",           # neutral grey
-    "Problem / Obstacle": "#d55e00",  # Okabe-Ito vermillion
-    "Object / Concept": "#0072b2",    # Okabe-Ito blue
-    "Method / Theory": "#56b4e9",     # Okabe-Ito sky blue
-    "Process / Event": "#cc79a7",     # Okabe-Ito reddish purple
-    "Cognitive Pattern": "#009e73",   # Okabe-Ito bluish green
-    "Role": "#c4c4c4",             # light grey
-    "Evidence / Source": "#7a7a7a",   # mid grey
-    "Breakthrough": "#e1a200",     # brand gold (ties to chrome accent)
-    "Other": "#dcdcdc",            # pale grey (given an outline for contrast)
-}
-
-# Consistent per-operator colour, reused across the operator chart, the breakthrough
-# tables (as colour chips), and the glossary swatches.
-OPERATOR_COLORS: dict[str, str] = {
-    "SBO_1": "#c0392b",  # Frame Inversion
-    "SBO_2": "#2980b9",  # Ontology Expansion
-    "SBO_3": "#16a085",  # Dimensional Lift
-    "SBO_4": "#8e44ad",  # Representation Shift
-    "SBO_5": "#27ae60",  # Invariant Discovery
-    "SBO_6": "#d35400",  # Constraint Relaxation
-    "SBO_7": "#2c3e50",  # Meta-Level Escape
-    "GBO_1": "#e1a200",  # Structural Analogy Transfer
-    "GBO_2": "#9b7400",  # Aesthetic Compression Detection
-}
+GRAPHITE = pal.GRAPHITE
+OFF_WHITE = pal.OFF_WHITE
+TEAL = pal.TEAL
+TEAL_TINT = pal.TEAL_TINT
+INK = pal.INK            # body text (= graphite)
+GREY_DK = pal.GREY_DK    # secondary text / strong bars
+GREY = pal.GREY          # tertiary / muted bars
+GREY_LT = pal.GREY_LT    # faint bars / scaffolding
+HAIRLINE = pal.HAIRLINE  # rules, gridlines, borders
+MUTED = pal.GREY_DK      # secondary text
+GRID = pal.HAIRLINE      # gridlines
+SEQ_CMAP = pal.SEQ       # the one ordered ramp (graphite → teal → tint)
 
 
-def op_color(local: str | None) -> str:
-    return OPERATOR_COLORS.get(local or "", "#9aa3b2")
+def ramp(v01: float, lo: float = 0.10, hi: float = 0.92) -> str:
+    """Map a normalised value to the graphite→teal band of the IANDE ramp."""
+    return pal.ramp(v01, lo, hi)
+
+
+# Two derived colormaps, both inside the closed palette:
+#  GT   graphite → teal       — era nodes / colourbars (both ends legible on canvas)
+#  HEAT off-white → teal → graphite — matrices (empty = blank, dense = dark)
+GT_CMAP = LinearSegmentedColormap.from_list("iande_gt", [GRAPHITE, TEAL])
+HEAT_CMAP = LinearSegmentedColormap.from_list("iande_heat", [OFF_WHITE, TEAL, GRAPHITE])
 
 
 # Left-to-right "lineage flow" ordering used to group nodes into arcs on the circle.
@@ -256,6 +245,9 @@ class Mathematician:
     person_uri: str | None
     birth_year: int | None
     bio: str               # primary person il:description
+    nationality: str       # schema:nationality of the primary person
+    affiliation: str       # schema:affiliation of the primary person
+    awards: list[str]      # schema:award of the primary person
     map_name: str
     map_description: str
     comment: str           # ontology rdfs:comment (scope/disclaimer note)
@@ -361,7 +353,7 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
         if str(o).startswith(EXAMPLE_PREFIX)
     ]
 
-    display_name = re.sub(r"\s*Idea-Lineage Instance$", "", title).strip() or path.stem
+    title_name = re.sub(r"\s*Idea-Lineage Instance$", "", title).strip() or path.stem
 
     # ----- node typing index --------------------------------------------- #
     node_type_local: Counter = Counter()
@@ -431,20 +423,42 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
             )
     breakthroughs.sort(key=lambda b: (b.year if b.year is not None else 9999))
 
-    # primary person: most-frequently performing the breakthroughs, else title match
+    # primary person = the title's NAMESAKE (the person whose il:name overlaps the
+    # instance title), falling back to the most frequent breakthrough performer.
+    # We then prefer that person's il:name as the display name, because il:name is
+    # the canonical full form ("Évariste Galois") while the title is an abbreviation
+    # ("Galois"). Anchoring on the namesake also avoids picking a co-author (e.g.
+    # the most-frequent performer) over the person the instance is actually about.
+    title_tokens = {t.lower() for t in re.findall(r"[^\W\d_]+", title_name, re.UNICODE) if len(t) > 2}
+
+    def _name_score(uri):
+        toks = {t.lower() for t in re.findall(r"[^\W\d_]+", persons[uri]["name"], re.UNICODE)}
+        return len(toks & title_tokens)
+
     primary_person = None
-    if performed_count:
-        primary_person = performed_count.most_common(1)[0][0]
-    else:
-        for uri, info in persons.items():
-            if info["name"] and info["name"].split()[-1] in display_name:
-                primary_person = uri
-                break
+    if persons:
+        ranked = sorted(persons, key=lambda u: (_name_score(u), performed_count.get(u, 0)),
+                        reverse=True)
+        if _name_score(ranked[0]) > 0:
+            primary_person = ranked[0]                       # title namesake
+        elif performed_count:
+            primary_person = performed_count.most_common(1)[0][0]
+        else:
+            primary_person = ranked[0]
+
+    # use the namesake's canonical il:name; fall back to the title abbreviation
+    display_name = (persons.get(primary_person, {}).get("name") or title_name) if primary_person \
+        else title_name
     bio = persons.get(primary_person, {}).get("desc", "") if primary_person else ""
     birth_year = persons.get(primary_person, {}).get("year") if primary_person else None
     if birth_year is None:
         years = [b.year for b in breakthroughs if b.year is not None]
         birth_year = min(years) if years else None
+
+    # ----- biographical enrichment (schema.org on the primary person) ----- #
+    nationality = clean_ws(g.value(primary_person, SCHEMA.nationality)) if primary_person else ""
+    affiliation = clean_ws(g.value(primary_person, SCHEMA.affiliation)) if primary_person else ""
+    awards = sorted(clean_ws(o) for o in g.objects(primary_person, SCHEMA.award)) if primary_person else []
 
     # ----- graph map ------------------------------------------------------ #
     gmap = next(iter(g.subjects(RDF.type, IL.GraphMap)), None)
@@ -523,6 +537,9 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
         person_uri=str(primary_person) if primary_person else None,
         birth_year=birth_year,
         bio=bio,
+        nationality=nationality,
+        affiliation=affiliation,
+        awards=awards,
         map_name=map_name,
         map_description=map_description,
         comment=comment,
@@ -564,7 +581,10 @@ class Corpus:
 
 def build_corpus(refs: Path, limit: int | None = None) -> Corpus:
     vocab = load_vocab(refs)
-    files = sorted(p for p in refs.glob("*.ttl") if is_instance(p))
+    # scan recursively so tool-authored instances under refs/generated/ (held to the
+    # same corpus guard) are included alongside the hand-authored ones in refs/
+    files = sorted((p for p in refs.rglob("*.ttl") if is_instance(p)),
+                   key=lambda p: p.name)
     people: list[Mathematician] = []
     iri_to_slug: dict[str, str] = {}
     for p in files:
@@ -601,20 +621,25 @@ class Charts:
         self.assets = assets
         assets.mkdir(parents=True, exist_ok=True)
         plt.rcParams.update({
-            "font.family": "DejaVu Sans",
+            "font.family": ["IBM Plex Sans", "DejaVu Sans"],  # Plex core; DejaVu only as glyph fallback
             "font.size": 9,
-            "axes.edgecolor": MUTED,
+            "axes.edgecolor": HAIRLINE,
             "axes.linewidth": 0.8,
             "axes.titlesize": 11,
-            "axes.titleweight": "bold",
+            "axes.titleweight": "semibold",
             "axes.titlecolor": INK,
-            "axes.labelcolor": INK,
+            "axes.labelcolor": GREY_DK,
             "text.color": INK,
-            "xtick.color": MUTED,
-            "ytick.color": MUTED,
+            "xtick.color": GREY_DK,
+            "ytick.color": GREY_DK,
             "figure.dpi": 150,
             "savefig.dpi": 150,
         })
+
+    @staticmethod
+    def _mono(size: float):
+        """IBM Plex Mono FontProperties for data labels (tabular figures)."""
+        return typo.fp("mono_reg", size)
 
     def _save(self, fig, name: str, transparent: bool = False) -> str:
         path = self.assets / f"{name}.png"
@@ -644,10 +669,10 @@ class Charts:
         for e_i, (i, j) in enumerate(edges):
             if i == j:
                 continue
-            col = (edge_colors[e_i] if edge_colors else "#aab2c0")
+            col = (edge_colors[e_i] if edge_colors else HAIRLINE)
             ax.add_patch(FancyArrowPatch(
                 xy[i], xy[j], connectionstyle="arc3,rad=0.13", arrowstyle=style,
-                mutation_scale=6, lw=0.5, color=col, alpha=0.42,
+                mutation_scale=6, lw=0.5, color=col, alpha=0.55,
                 shrinkA=3, shrinkB=4, zorder=1))
         sc = ax.scatter(xy[:, 0], xy[:, 1], s=sizes, c=node_colors,
                         edgecolors="white", linewidths=0.7, zorder=3)
@@ -675,14 +700,12 @@ class Charts:
             bins = list(range(lo, hi + 1, 25))
             counts, edges = np.histogram(years, bins=bins)
             centers = [(edges[i] + edges[i + 1]) / 2 for i in range(len(counts))]
-            ax.bar(centers, counts, width=22, color=PRIMARY, alpha=0.85,
-                   edgecolor="white", linewidth=0.6)
+            ax.bar(centers, counts, width=22, color=GREY, edgecolor=OFF_WHITE, linewidth=0.6)
             ax2 = ax.twinx()
-            order = np.argsort(years)
             ys = np.array(sorted(years))
-            ax2.plot(ys, np.arange(1, len(ys) + 1), color=BRICK, linewidth=2.0)
-            ax2.set_ylabel("cumulative", color=BRICK, fontsize=8)
-            ax2.tick_params(axis="y", labelcolor=BRICK)
+            ax2.plot(ys, np.arange(1, len(ys) + 1), color=TEAL, linewidth=2.2)  # cumulative = signal
+            ax2.set_ylabel("cumulative", color=TEAL, fontsize=8)
+            ax2.tick_params(axis="y", labelcolor=TEAL)
             for s in ("top",):
                 ax2.spines[s].set_visible(False)
             ax.set_xlabel("year (25-year bins)")
@@ -703,12 +726,15 @@ class Charts:
         order = sorted(prim, key=lambda x: (not x.startswith("SBO"), x))
         labels = [f"{voc.get(o, (o, o))[0]}  {voc.get(o, ('', o))[1]}" for o in order]
         vals = [prim[o] for o in order]
+        peak = max(vals) if vals else 0
+        # closed palette: bars are graphite ink; TEAL marks only the dominant operator
+        colors = [TEAL if v == peak else GREY for v in vals]
         fig, ax = plt.subplots(figsize=(8.6, 0.45 * len(order) + 1.2))
-        colors = [op_color(o) for o in order]
-        ax.barh(labels, vals, color=colors, alpha=0.92, edgecolor="white")
+        ax.barh(labels, vals, color=colors, edgecolor=OFF_WHITE)
         ax.invert_yaxis()
         for i, v in enumerate(vals):
-            ax.text(v + max(vals) * 0.01, i, str(v), va="center", fontsize=8, color=INK)
+            ax.text(v + max(vals) * 0.01, i, str(v), va="center",
+                    fontproperties=self._mono(8), color=GREY_DK)
         ax.set_title("Primary structural operator (SBO) by breakthrough count")
         ax.set_xlabel("breakthroughs")
         self._despine(ax)
@@ -728,15 +754,16 @@ class Charts:
                     if op in idx:
                         mat[idx[op], col] += 1
         fig, ax = plt.subplots(figsize=(5.6, 0.5 * len(ops) + 1.4))
-        im = ax.imshow(mat, cmap="BuPu", aspect="auto")
+        im = ax.imshow(mat, cmap=HEAT_CMAP, aspect="auto")
         ax.set_xticks(range(len(roles)), roles)
-        ax.set_yticks(range(len(ops)), [f"{voc[o][0]} {voc[o][1]}" for o in ops])
+        ax.set_yticks(range(len(ops)), [f"{voc[o][0]}  {voc[o][1]}" for o in ops])
         for i in range(len(ops)):
             for j in range(len(roles)):
                 v = int(mat[i, j])
                 if v:
                     ax.text(j, i, str(v), ha="center", va="center",
-                            color="white" if v > mat.max() * 0.55 else INK, fontsize=8)
+                            color="white" if v > mat.max() * 0.5 else INK,
+                            fontproperties=self._mono(8))
         ax.set_title("Operator usage by role")
         fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="count")
         return self._save(fig, "corpus_op_matrix")
@@ -751,10 +778,13 @@ class Charts:
         top = cnt.most_common(15)
         labels = [voc.get(k, humanize(k)) for k, _ in top][::-1]
         vals = [v for _, v in top][::-1]
+        peak = max(vals) if vals else 0
+        colors = [TEAL if v == peak else GREY for v in vals]  # dominant edge type = signal
         fig, ax = plt.subplots(figsize=(8.6, 0.42 * len(top) + 1.0))
-        ax.barh(labels, vals, color=TEAL, alpha=0.9, edgecolor="white")
+        ax.barh(labels, vals, color=colors, edgecolor=OFF_WHITE)
         for i, v in enumerate(vals):
-            ax.text(v + max(vals) * 0.01, i, str(v), va="center", fontsize=8, color=INK)
+            ax.text(v + max(vals) * 0.01, i, str(v), va="center",
+                    fontproperties=self._mono(8), color=GREY_DK)
         ax.set_title("Most frequent connection (edge) types")
         ax.set_xlabel("connections")
         self._despine(ax)
@@ -778,12 +808,13 @@ class Charts:
         # colourblind trap and implied a midpoint the ordinal data does not have.
         rmin, rmax = (min(ranks), max(ranks)) if ranks else (0, 1)
         span = (rmax - rmin) or 1
-        cmap = plt.cm.Blues
-        colors = [cmap(0.30 + 0.6 * (r - rmin) / span) for r in ranks]
+        # the one ordered ramp: stronger rank → teal (graphite→teal band)
+        colors = [ramp((r - rmin) / span, lo=0.12, hi=0.62) for r in ranks]
         fig, ax = plt.subplots(figsize=(8.6, 3.4))
-        ax.bar(labels, vals, color=colors, edgecolor="#5b6577", linewidth=0.5)
+        ax.bar(labels, vals, color=colors, edgecolor=OFF_WHITE, linewidth=0.5)
         for i, v in enumerate(vals):
-            ax.text(i, v + max(vals) * 0.01, str(v), ha="center", fontsize=8, color=INK)
+            ax.text(i, v + max(vals) * 0.01, str(v), ha="center",
+                    fontproperties=self._mono(8), color=GREY_DK)
         ax.set_title("Edge evidence quality (k-tree quality status)")
         ax.set_ylabel("connections")
         plt.setp(ax.get_xticklabels(), rotation=20, ha="right")
@@ -796,11 +827,11 @@ class Charts:
         vals = [c.confidence for m in corpus.people for c in m.connections if c.confidence is not None]
         fig, ax = plt.subplots(figsize=(8.6, 3.2))
         if vals:
-            ax.hist(vals, bins=20, color=PRIMARY, alpha=0.85, edgecolor="white")
+            ax.hist(vals, bins=20, color=GREY, edgecolor=OFF_WHITE)
             mean = float(np.mean(vals))
-            ax.axvline(mean, color=BRICK, linewidth=2.0)
+            ax.axvline(mean, color=TEAL, linewidth=2.2)  # mean = signal
             ax.text(mean, ax.get_ylim()[1] * 0.92, f" mean = {mean:.2f}",
-                    color=BRICK, fontsize=8, va="top")
+                    color=TEAL, fontproperties=self._mono(8), va="top")
         ax.set_title("Connection confidence distribution")
         ax.set_xlabel("il:confidence")
         ax.set_ylabel("connections")
@@ -816,11 +847,14 @@ class Charts:
         order = sorted(cnt, key=cnt.get, reverse=True)
         vals = [cnt[k] for k in order][::-1]
         labels = order[::-1]
-        colors = [KIND_COLORS.get(k, "#cbd5e1") for k in labels]
+        # no per-kind hue (palette is closed): shade by count along the ordered ramp
+        maxv = max(vals) if vals else 1
+        colors = [ramp(v / maxv, lo=0.12, hi=0.62) for v in vals]
         fig, ax = plt.subplots(figsize=(8.6, 0.42 * len(order) + 1.0))
-        ax.barh(labels, vals, color=colors, edgecolor="#9aa3b2", linewidth=0.5)
+        ax.barh(labels, vals, color=colors, edgecolor=OFF_WHITE, linewidth=0.5)
         for i, v in enumerate(vals):
-            ax.text(v + max(vals) * 0.01, i, str(v), va="center", fontsize=8, color=INK)
+            ax.text(v + max(vals) * 0.01, i, str(v), va="center",
+                    fontproperties=self._mono(8), color=GREY_DK)
         ax.set_title("Corpus node composition by kind")
         ax.set_xlabel("nodes")
         self._despine(ax)
@@ -836,16 +870,40 @@ class Charts:
         top = cnt.most_common(20)
         labels = [truncate(k, 38) for k, _ in top][::-1]
         vals = [v for _, v in top][::-1]
+        peak = max(vals) if vals else 0
+        colors = [TEAL if v == peak else GREY for v in vals]
         fig, ax = plt.subplots(figsize=(8.6, 0.40 * len(top) + 1.0))
-        ax.barh(labels, vals, color=PRIMARY, alpha=0.85, edgecolor="white")
+        ax.barh(labels, vals, color=colors, edgecolor=OFF_WHITE)
         for i, v in enumerate(vals):
-            ax.text(v + max(vals) * 0.02, i, str(v), va="center", fontsize=8, color=INK)
+            ax.text(v + max(vals) * 0.02, i, str(v), va="center",
+                    fontproperties=self._mono(8), color=GREY_DK)
         ax.set_title("Most common mathematical domains (instances declaring each)")
         ax.set_xlabel("instances")
         self._despine(ax)
         ax.grid(axis="x", color=GRID, linewidth=0.7)
         ax.set_axisbelow(True)
         return self._save(fig, "corpus_domains")
+
+    def nationalities(self, corpus: Corpus) -> str | None:
+        cnt = Counter(m.nationality for m in corpus.people if m.nationality)
+        if not cnt:
+            return None
+        top = cnt.most_common()
+        labels = [truncate(k, 30) for k, _ in top][::-1]
+        vals = [v for _, v in top][::-1]
+        peak = max(vals) if vals else 0
+        colors = [TEAL if v == peak else GREY for v in vals]
+        fig, ax = plt.subplots(figsize=(8.6, 0.34 * len(top) + 1.0))
+        ax.barh(labels, vals, color=colors, edgecolor=OFF_WHITE, linewidth=0.4)
+        for i, v in enumerate(vals):
+            ax.text(v + max(vals) * 0.02, i, str(v), va="center",
+                    fontproperties=self._mono(8), color=GREY_DK)
+        ax.set_title("Nationalities represented in the corpus (primary author)")
+        ax.set_xlabel("mathematicians")
+        self._despine(ax)
+        ax.grid(axis="x", color=GRID, linewidth=0.7)
+        ax.set_axisbelow(True)
+        return self._save(fig, "corpus_nationalities")
 
     def leaders(self, corpus: Corpus) -> str:
         ranked = sorted(corpus.people, key=lambda m: m.n_nodes + m.n_connections, reverse=True)[:25]
@@ -854,8 +912,9 @@ class Charts:
         conns = [m.n_connections for m in ranked][::-1]
         fig, ax = plt.subplots(figsize=(8.6, 0.42 * len(ranked) + 1.0))
         y = np.arange(len(labels))
-        ax.barh(y - 0.2, nodes, height=0.4, color=PRIMARY, label="nodes", edgecolor="white")
-        ax.barh(y + 0.2, conns, height=0.4, color=TEAL, label="connections", edgecolor="white")
+        # two series → two graphite tints (no decorative hue); legend disambiguates
+        ax.barh(y - 0.2, nodes, height=0.4, color=GREY_DK, label="nodes", edgecolor=OFF_WHITE)
+        ax.barh(y + 0.2, conns, height=0.4, color=GREY_LT, label="connections", edgecolor=OFF_WHITE)
         ax.set_yticks(y, labels)
         ax.set_title("Largest lineage maps (by nodes + connections)")
         ax.set_xlabel("count")
@@ -874,7 +933,7 @@ class Charts:
         indeg = Counter(j for _, j in edges)
         years = [m.birth_year if m.birth_year is not None else 1850 for m in people]
         norm = plt.Normalize(min(years), max(years))
-        cmap = plt.cm.viridis
+        cmap = GT_CMAP  # era along the graphite→teal band (both ends legible on canvas)
         node_colors = [cmap(norm(y)) for y in years]
         sizes = [55 + 95 * indeg[i] for i in range(len(people))]
         names = [m.display_name for m in people]
@@ -897,7 +956,7 @@ class Charts:
         edges = [(idx[a], idx[b]) for a, b in corpus.cross_edges if a in idx and b in idx]
         years = [m.birth_year if m.birth_year is not None else 1850 for m in people]
         norm = plt.Normalize(min(years), max(years))
-        cmap = plt.cm.viridis
+        cmap = GT_CMAP
         n = len(people)
         ang = np.pi / 2 - np.linspace(0, 2 * np.pi, n, endpoint=False)
         xy = np.column_stack([np.cos(ang), np.sin(ang)])
@@ -908,7 +967,7 @@ class Charts:
                 continue
             ax.add_patch(FancyArrowPatch(
                 xy[i], xy[j], connectionstyle="arc3,rad=0.2", arrowstyle="-",
-                lw=0.6, color="#8aa0bf", alpha=0.45, zorder=1))
+                lw=0.6, color=HAIRLINE, alpha=0.7, zorder=1))
         sizes = [22 + 70 * indeg[i] for i in range(n)]
         ax.scatter(xy[:, 0], xy[:, 1], s=sizes, c=[cmap(norm(y)) for y in years],
                    edgecolors="white", linewidths=0.6, zorder=3)
@@ -932,79 +991,70 @@ class Charts:
                                    -deg[ln], m.graph_nodes[ln]["name"]))
         idx = {ln: i for i, ln in enumerate(nodes)}
         edges = [(idx[a], idx[b]) for a, b in m.graph_edges if a in idx and b in idx]
-        kinds = [m.graph_nodes[ln]["kind"] for ln in nodes]
-        colors = [KIND_COLORS.get(k, "#cbd5e1") for k in kinds]
+        # closed palette: no per-kind hue. Nodes are still grouped into arcs by kind
+        # (position carries kind); colour shades by degree so the most connected /
+        # "active" nodes read teal, peripheral ones graphite.
+        maxdeg = max(deg.values()) if deg else 1
+        colors = [ramp(deg[ln] / maxdeg, lo=0.10, hi=0.60) for ln in nodes]
         sizes = [42 + 36 * deg[ln] for ln in nodes]
         names = [m.graph_nodes[ln]["name"] for ln in nodes]
         fig, ax = plt.subplots(figsize=(8.6, 8.4))
         self._circular(ax, names, colors, sizes, edges, directed=True,
                        label_size=5.8, max_label=28)
-        present = [k for k in KIND_ORDER if k in set(kinds)]
-        handles = [Line2D([0], [0], marker="o", color="w", markerfacecolor=KIND_COLORS[k],
-                          markersize=7, label=k) for k in present]
-        ax.legend(handles=handles, frameon=False, fontsize=6.6, loc="lower left",
-                  bbox_to_anchor=(-0.08, -0.02), ncol=2, handletextpad=0.2, columnspacing=0.8)
         return self._save(fig, f"lineage_{m.slug}")
 
 
 # --------------------------------------------------------------------------- #
-# Fonts (full Unicode for accented names: Erdős, Sierpiński, Łukasiewicz)      #
+# Fonts — the IANDE type system (scripts/typography_iande.py): IBM Plex Sans    #
+# for display + text, IBM Plex Mono for every figure / code / identifier. The   #
+# Plex superfamily covers all corpus glyphs (Latin Extended, Greek). Built as   #
+# TrueType under scripts/fonts/ by scripts/build_iande_fonts.py.                #
 # --------------------------------------------------------------------------- #
 @dataclass
 class Fonts:
-    sans: str          # DejaVu Sans — headings, labels, tables, data, charts
-    sans_bold: str
-    serif: str         # DejaVu Serif — body prose (wide, readable measure)
-    serif_bold: str
-    serif_italic: str
-    mono: str          # DejaVu Sans Mono — inline file paths / code
+    regular: str       # Plex Sans Regular — body
+    light: str         # Plex Sans Light — lead
+    medium: str        # Plex Sans Medium — h3 / eyebrow
+    semibold: str      # Plex Sans SemiBold — h1 / h2 / table headers
+    bold: str          # Plex Sans Bold — cover display
+    mono: str          # Plex Mono Regular — codes / data / footer
+    mono_med: str      # Plex Mono Medium — KPI figures
 
 
 def register_fonts() -> Fonts:
-    """Register a serif/sans pairing for reportlab. Body prose is set in DejaVu
-    Serif (wide, complete-coverage TrueType — comfortable line measure on A4);
-    headings, tables, and labels stay in DejaVu Sans. Both cover every glyph the
-    corpus uses (Latin Extended, Greek, superscripts). Refined faces like TeX Gyre
-    are CFF/OTF, which reportlab cannot embed, so they are intentionally not used."""
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
 
-    fonts = Fonts("Helvetica", "Helvetica-Bold", "Times-Roman", "Times-Bold", "Times-Italic",
-                  "Courier")
-
-    def reg_family(prefix: str, family: str) -> bool:
-        styles = {
-            "": ("normal", "normal"), "-Bold": ("bold", "normal"),
-            "-Italic": ("normal", "italic"), "-BoldItalic": ("bold", "italic"),
-        }
-        try:
-            for suffix, (w, s) in styles.items():
-                path = fm.findfont(fm.FontProperties(family=family, weight=w, style=s),
-                                   fallback_to_default=False)
-                pdfmetrics.registerFont(TTFont(prefix + suffix, path))
-            pdfmetrics.registerFontFamily(
-                prefix, normal=prefix, bold=prefix + "-Bold",
-                italic=prefix + "-Italic", boldItalic=prefix + "-BoldItalic")
-            return True
-        except Exception as exc:  # noqa: BLE001
-            print(f"  ! font registration failed for {family}: {exc}", file=sys.stderr)
-            return False
-
-    if reg_family("DJSans", "DejaVu Sans"):
-        fonts.sans, fonts.sans_bold = "DJSans", "DJSans-Bold"
-    if reg_family("DJSerif", "DejaVu Serif"):
-        fonts.serif, fonts.serif_bold, fonts.serif_italic = (
-            "DJSerif", "DJSerif-Bold", "DJSerif-Italic")
-    else:  # keep prose legible even if the serif is unavailable
-        fonts.serif, fonts.serif_bold, fonts.serif_italic = (
-            fonts.sans, fonts.sans_bold, fonts.sans)
-    try:
-        mpath = fm.findfont(fm.FontProperties(family="DejaVu Sans Mono"),
-                            fallback_to_default=False)
-        pdfmetrics.registerFont(TTFont("DJMono", mpath))
-        fonts.mono = "DJMono"
-    except Exception as exc:  # noqa: BLE001
-        print(f"  ! mono font registration failed: {exc}", file=sys.stderr)
+    # base-14 fallbacks if the Plex .ttf are absent (run build_iande_fonts.py)
+    fonts = Fonts("Helvetica", "Helvetica", "Helvetica", "Helvetica-Bold",
+                  "Helvetica-Bold", "Courier", "Courier-Bold")
+    fd = Path(__file__).resolve().parent / "fonts"
+    spec = {
+        "Plex": "IBMPlexSans-Regular.ttf", "Plex-Light": "IBMPlexSans-Light.ttf",
+        "Plex-Med": "IBMPlexSans-Medium.ttf", "Plex-SB": "IBMPlexSans-SemiBold.ttf",
+        "Plex-Bold": "IBMPlexSans-Bold.ttf", "Mono": "IBMPlexMono-Regular.ttf",
+        "Mono-Med": "IBMPlexMono-Medium.ttf",
+    }
+    ok = True
+    for name, fname in spec.items():
+        p = fd / fname
+        if p.exists():
+            try:
+                pdfmetrics.registerFont(TTFont(name, str(p)))
+            except Exception as exc:  # noqa: BLE001
+                print(f"  ! font registration failed for {fname}: {exc}", file=sys.stderr)
+                ok = False
+        else:
+            ok = False
+    if ok:
+        # family so <b>/<i> in body Paragraphs resolve (bold → SemiBold, one step up)
+        pdfmetrics.registerFontFamily("Plex", normal="Plex", bold="Plex-SB",
+                                      italic="Plex", boldItalic="Plex-SB")
+        fonts = Fonts("Plex", "Plex-Light", "Plex-Med", "Plex-SB", "Plex-Bold",
+                      "Mono", "Mono-Med")
+    else:
+        print("  ! IBM Plex fonts not found in scripts/fonts/ — run "
+              "scripts/build_iande_fonts.py; falling back to base-14.", file=sys.stderr)
     return fonts
 
 
@@ -1043,9 +1093,14 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     from reportlab.platypus.tableofcontents import TableOfContents
 
     F = register_fonts()
-    base_font, bold_font = F.sans, F.sans_bold
-    serif_font, serif_bold, serif_italic = F.serif, F.serif_bold, F.serif_italic
-    mono_font = F.mono
+    base_font = F.regular         # body / cells
+    med_font = F.medium           # h3 / eyebrow
+    sb_font = bold_font = F.semibold   # h1 / h2 / table headers (DS: one weight step, never synth)
+    display_font = F.bold         # cover display
+    light_font = F.light          # lead
+    serif_font = serif_italic = F.regular  # compat: IANDE core has no serif/italic
+    mono_font = F.mono            # codes / identifiers / footer
+    mono_med = F.mono_med         # KPI figures
     cover_img = charts.cover_art(corpus)  # abstract hero graphic for the cover
     page_w, page_h = A4
     LM = RM = 1.9 * cm
@@ -1053,11 +1108,13 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     BM = 1.9 * cm
     content_w = page_w - LM - RM
     content_h = page_h - TM - BM
-    PROSE_INDENT = 16  # narrows the running-text measure for a comfortable line length
+    PROSE_INDENT = 16  # narrows the running-text measure to ~60-72 chars (IANDE rule)
 
     c_ink = colors.HexColor(INK)
-    c_primary = colors.HexColor(PRIMARY)
+    c_primary = colors.HexColor(TEAL)       # the one signal colour
     c_muted = colors.HexColor(MUTED)
+    c_teal = colors.HexColor(TEAL)
+    c_hair = colors.HexColor(HAIRLINE)
 
     ss = getSampleStyleSheet()
 
@@ -1067,33 +1124,40 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         kw.setdefault("allowOrphans", 0)  # avoid a lone first line at the bottom
         return ParagraphStyle(name, parent=ss["Normal"], **kw)
 
-    # Body prose: serif, generous leading, a narrowed measure for line length.
-    # Ragged-right (not justified): without a hyphenation engine, justification on a
-    # wide measure opens inter-word "rivers"; left-alignment reads cleaner and modern.
-    body = style("body", fontName=serif_font, fontSize=10.5, leading=15.5,
+    # IANDE type scale (scripts/typography_iande.py SCALE). Body is Plex Sans Regular,
+    # ragged-right, 1.55 leading, narrowed measure. Hierarchy by weight + size.
+    body = style("body", fontName=base_font, fontSize=9.8, leading=15.2,
                  alignment=TA_LEFT, textColor=c_ink, spaceAfter=8,
                  leftIndent=PROSE_INDENT, rightIndent=PROSE_INDENT)
-    body_l = style("body_l", fontName=serif_font, fontSize=10.5, leading=15.5,
+    body_l = style("body_l", fontName=base_font, fontSize=9.8, leading=15.2,
                    alignment=TA_LEFT, textColor=c_ink, spaceAfter=8,
                    leftIndent=PROSE_INDENT, rightIndent=PROSE_INDENT)
-    small = style("small", fontSize=8, leading=11, textColor=c_muted)
-    caption = style("caption", fontName=serif_font, fontSize=8.3, leading=11.5,
+    lead = style("lead", fontName=light_font, fontSize=12, leading=17.4,
+                 alignment=TA_LEFT, textColor=c_ink, spaceAfter=9,
+                 leftIndent=PROSE_INDENT, rightIndent=PROSE_INDENT)
+    small = style("small", fontSize=8, leading=11, textColor=c_muted)          # small prose
+    metaline = style("metaline", fontName=mono_font, fontSize=7.5, leading=10.6,
+                     textColor=c_muted)                                          # data line (mono)
+    vitae = style("vitae", fontName=base_font, fontSize=8.8, leading=12,
+                  textColor=colors.HexColor(GREY_DK), spaceAfter=2)
+    caption = style("caption", fontName=base_font, fontSize=8, leading=11.5,
                     textColor=c_muted, alignment=TA_CENTER, spaceBefore=4, spaceAfter=14,
                     leftIndent=PROSE_INDENT + 24, rightIndent=PROSE_INDENT + 24)
-    quote = style("quote", fontName=serif_font, fontSize=9.7, leading=14.5,
-                  textColor=colors.HexColor("#33405c"), alignment=TA_LEFT, spaceAfter=9,
-                  spaceBefore=2, leftIndent=PROSE_INDENT + 12, rightIndent=PROSE_INDENT,
-                  borderColor=colors.HexColor("#c9d3e4"))
-    cell = style("cell", fontSize=8, leading=10.2, textColor=c_ink)
-    cell_b = style("cell_b", fontSize=8, leading=10.2, textColor=colors.white, fontName=bold_font)
-    cell_dense = style("cell_dense", fontSize=7.4, leading=9.2, textColor=c_ink)
-    kpi_num = style("kpi_num", fontSize=21, leading=23, alignment=TA_CENTER, textColor=c_primary,
-                    fontName=bold_font)
-    kpi_lbl = style("kpi_lbl", fontSize=7.3, leading=9, alignment=TA_CENTER, textColor=c_muted)
+    quote = style("quote", fontName=base_font, fontSize=9.6, leading=14.6,
+                  textColor=colors.HexColor(GREY_DK), alignment=TA_LEFT, spaceAfter=9,
+                  spaceBefore=2, leftIndent=PROSE_INDENT + 12, rightIndent=PROSE_INDENT)
+    cell = style("cell", fontSize=8, leading=10.4, textColor=c_ink)
+    cell_b = style("cell_b", fontSize=8, leading=10.4, textColor=colors.white, fontName=sb_font)
+    cell_dense = style("cell_dense", fontSize=7.4, leading=9.4, textColor=c_ink)
+    data_cell = style("data_cell", fontName=mono_font, fontSize=7.4, leading=9.6, textColor=c_ink)
+    kpi_num = style("kpi_num", fontName=mono_med, fontSize=18, leading=20,
+                    alignment=TA_CENTER, textColor=c_teal)
+    kpi_lbl = style("kpi_lbl", fontName=mono_font, fontSize=7, leading=9,
+                    alignment=TA_CENTER, textColor=c_muted)
 
-    h1 = style("Heading1", fontSize=18, leading=22, textColor=c_primary, fontName=bold_font,
+    h1 = style("Heading1", fontName=sb_font, fontSize=22, leading=24.2, textColor=c_ink,
                spaceBefore=8, spaceAfter=11, keepWithNext=True)
-    h2 = style("Heading2", fontSize=12.5, leading=16, textColor=c_ink, fontName=bold_font,
+    h2 = style("Heading2", fontName=sb_font, fontSize=15, leading=18, textColor=c_ink,
                spaceBefore=13, spaceAfter=6, keepWithNext=True)
 
     class Heading(Paragraph):
@@ -1106,7 +1170,7 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             super().draw()
             if self.level == 0:  # gold accent rule under top-level section titles
                 self.canv.saveState()
-                self.canv.setStrokeColor(colors.HexColor(GOLD))
+                self.canv.setStrokeColor(colors.HexColor(TEAL))
                 self.canv.setLineWidth(2)
                 self.canv.line(0, -3, 4.4 * cm, -3)
                 self.canv.restoreState()
@@ -1154,31 +1218,32 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
 
         def cover_page(self, canv, doc):
             canv.saveState()
-            canv.setFillColor(c_primary)
+            canv.setFillColor(colors.HexColor(GRAPHITE))
             canv.rect(0, page_h - 5.6 * cm, page_w, 5.6 * cm, fill=1, stroke=0)
-            canv.setFillColor(colors.HexColor(GOLD))
+            canv.setFillColor(colors.HexColor(TEAL))
             canv.rect(0, page_h - 5.75 * cm, page_w, 0.16 * cm, fill=1, stroke=0)
             canv.setFillColor(colors.white)
-            canv.setFont(bold_font, 27)
+            canv.setFont(display_font, 30)            # IANDE display = Plex Bold
             canv.drawString(LM, page_h - 3.0 * cm, "Idea-Lineage Dossier")
-            canv.setFont(base_font, 12.5)
-            canv.drawString(LM, page_h - 4.0 * cm,
+            canv.setFont(light_font, 12.5)            # lead = Plex Light
+            canv.drawString(LM, page_h - 4.05 * cm,
                             "Breakthrough cognition across the mathematicians corpus")
             canv.setFillColor(c_ink)
-            canv.setFont(bold_font, 11)
+            canv.setFont(sb_font, 11)
             n = len(corpus.people)
             nb = sum(len(m.breakthroughs) for m in corpus.people)
             canv.drawString(LM, page_h - 7.6 * cm,
                             f"{n} idea-lineage instances   ·   {nb} classified breakthroughs")
-            canv.setFont(base_font, 9.5)
+            canv.setFont(mono_font, 8.4)              # identifiers / metadata = Plex Mono
             canv.setFillColor(c_muted)
             lines = [
-                f"Source corpus:  static/refs/*.ttl   (idea-lineage / breakthrough-cognition / k-tree ontologies)",
-                f"Generated by:  {generated_by}",
-                f"Generation date:  {date}",
+                "Source corpus    static/refs/*.ttl  (idea-lineage · breakthrough-cognition · k-tree)",
+                f"Generated by     {generated_by}",
+                f"Type system      IBM Plex (core)   ·   Palette  graphite / off-white / teal",
+                f"Generation date  {date}",
             ]
             for i, ln in enumerate(lines):
-                canv.drawString(LM, page_h - (8.5 + i * 0.55) * cm, ln)
+                canv.drawString(LM, page_h - (8.5 + i * 0.52) * cm, ln)
             # hero graphic: the import-network constellation
             if cover_img and Path(cover_img).exists():
                 size = 11.4 * cm
@@ -1191,14 +1256,14 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
                     page_w / 2, 7.3 * cm,
                     f"The cross-instance import network — {len(corpus.people)} lineages, "
                     f"coloured by era, sized by influence")
-            # disclaimer band — muted, but with a gold left rule so the document's
-            # central epistemic premise registers on first glance without shouting.
-            canv.setFillColor(colors.HexColor("#f4f6fa"))
+            # disclaimer band — off-white panel with a teal left rule so the
+            # document's central epistemic premise registers without shouting.
+            canv.setFillColor(colors.HexColor(OFF_WHITE))
             canv.rect(LM, 2.4 * cm, content_w, 3.4 * cm, fill=1, stroke=0)
-            canv.setFillColor(colors.HexColor(GOLD))
+            canv.setFillColor(colors.HexColor(TEAL))
             canv.rect(LM, 2.4 * cm, 0.12 * cm, 3.4 * cm, fill=1, stroke=0)
             canv.setFillColor(c_ink)
-            canv.setFont(bold_font, 8.5)
+            canv.setFont(sb_font, 8.5)
             canv.drawString(LM + 0.4 * cm, 5.4 * cm, "DISCLAIMER")
             canv.setFont(base_font, 7.6)
             dz = [
@@ -1233,20 +1298,18 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
                 canv.drawText(to)
 
             top_y = page_h - TM + 0.5 * cm
-            canv.setFillColor(c_primary)
-            tracked(LM, top_y, section.upper(), bold_font, 7.2, 0.7)  # small-caps feel
-            canv.setFont(base_font, 7.2)
+            # eyebrow: tracked caps in muted graphite (teal stays reserved for signals)
             canv.setFillColor(c_muted)
-            canv.drawRightString(page_w - RM, top_y, "Idea-Lineage Dossier")
-            canv.setStrokeColor(colors.HexColor("#dce1ea"))
+            tracked(LM, top_y, section.upper(), med_font, 7.2, 0.14 * 7.2)
+            canv.setFont(mono_font, 7.0)
+            canv.drawRightString(page_w - RM, top_y, "IANDE")
+            canv.setStrokeColor(c_hair)
             canv.setLineWidth(0.5)
             canv.line(LM, top_y - 0.18 * cm, page_w - RM, top_y - 0.18 * cm)
-            # footer: a quiet centred page number. The PALS framing is reserved for the
-            # methodology contract and the provenance appendix, where it does the real
-            # argumentative work — repeating it on every page dilutes it into a slogan.
-            canv.setFont(base_font, 7.6)
+            # footer: a quiet centred page number (mono figure). The PALS framing is
+            # reserved for the methodology contract and the provenance appendix.
             canv.setFillColor(c_muted)
-            tracked(page_w / 2, BM - 0.85 * cm, str(doc.page), base_font, 7.6, 0.5, align="center")
+            tracked(page_w / 2, BM - 0.85 * cm, str(doc.page), mono_font, 7.6, 0.5, align="center")
             canv.restoreState()
 
     frame = Frame(LM, BM, content_w, content_h, id="main",
@@ -1267,15 +1330,17 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             data.append([c if isinstance(c, Paragraph) else Paragraph(esc(c), cstyle) for c in r])
         t = Table(data, colWidths=col_widths, repeatRows=1)
         styl = [
-            ("BACKGROUND", (0, 0), (-1, 0), c_primary),
+            # slate header fill (iande ink token) keeps white text high-contrast;
+            # an iande-blue rule under it ties the header to the data colour.
+            ("BACKGROUND", (0, 0), (-1, 0), c_ink),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("TOPPADDING", (0, 0), (-1, -1), 3),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
             ("LEFTPADDING", (0, 0), (-1, -1), 4),
             ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f4f6fa")]),
-            ("LINEBELOW", (0, 0), (-1, 0), 0.5, c_primary),
-            ("GRID", (0, 1), (-1, -1), 0.25, colors.HexColor("#e2e6ee")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f5f7fa")]),
+            ("LINEBELOW", (0, 0), (-1, 0), 1.0, c_primary),
+            ("GRID", (0, 1), (-1, -1), 0.25, colors.HexColor("#e2e8f0")),
         ]
         if aligns:
             for col, al in aligns.items():
@@ -1289,13 +1354,22 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         note, label = corpus.vocab.operators.get(local, (local, local))
         return f"{note} {label}"
 
-    def op_chip(local):
+    # Closed-palette operator chip. There is NO per-operator hue; the ROLE is the
+    # encoding (reinforcing the column): primary = teal (the signature move),
+    # secondary = dark graphite, generative = light graphite (a GBO is never primary).
+    # Plex carries only the bullet among marks, so role shows in the bullet + code
+    # colour; the code (SBO-4 …) is an identifier, so it sets in mono.
+    _ROLE_COLOR = {"primary": TEAL, "secondary": GREY_DK, "generative": GREY}
+
+    def op_chip(local, role="primary"):
         if not local:
-            return Paragraph("<font color='#9aa3b2'>—</font>", cell)
+            return Paragraph(f"<font color='{GREY}'>—</font>", cell)
         note, label = corpus.vocab.operators.get(local, (local, local))
+        col = _ROLE_COLOR.get(role, TEAL)
         return Paragraph(
-            f"<font face='{bold_font}' color='{op_color(local)}'>■</font> "
-            f"<b>{esc(note)}</b> {esc(label)}", cell)
+            f"<font color='{col}'>•</font> "
+            f"<font face='{mono_font}' size=7.6 color='{col}'>{esc(note)}</font> {esc(label)}",
+            cell)
 
     story: list = []
 
@@ -1342,7 +1416,7 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     story.append(Heading("Contents", 0))
     toc = TableOfContents()
     toc.levelStyles = [
-        ParagraphStyle("toc0", fontName=bold_font, fontSize=10, leading=16, textColor=c_primary),
+        ParagraphStyle("toc0", fontName=sb_font, fontSize=10, leading=16, textColor=c_ink),
         ParagraphStyle("toc1", fontName=base_font, fontSize=8.5, leading=12,
                        leftIndent=14, textColor=c_ink),
     ]
@@ -1359,6 +1433,8 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     total_conns = sum(m.n_connections for m in people)
     confs = [c.confidence for m in people for c in m.connections if c.confidence is not None]
     domain_set = {d for m in people for d in m.domains}
+    nat_set = {m.nationality for m in people if m.nationality}
+    n_award = sum(1 for m in people if m.awards)
     prim = Counter(b.primary for b in all_bts if b.primary)
     top_op = prim.most_common(1)[0] if prim else (None, 0)
     top_op_str = op_str(top_op[0]) if top_op[0] else "—"
@@ -1392,9 +1468,11 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     span_txt = (f"from {min(years)} to {max(years)}" if years else "across an unknown span")
     story.append(Paragraph(
         f"The corpus comprises <b>{n}</b> idea-lineage instances modelling <b>{nb}</b> classified "
-        f"breakthroughs {span_txt}. Across the corpus there are <b>{total_nodes:,}</b> lineage nodes "
-        f"and <b>{total_conns:,}</b> typed connections spanning <b>{len(domain_set)}</b> distinct "
-        f"mathematical domains. The most frequently assigned primary structural operator is "
+        f"breakthroughs {span_txt}, by mathematicians of <b>{len(nat_set)}</b> nationalities "
+        f"(<b>{n_award}</b> of them carrying a recorded major award or medal). Across the corpus "
+        f"there are <b>{total_nodes:,}</b> lineage nodes and <b>{total_conns:,}</b> typed "
+        f"connections spanning <b>{len(domain_set)}</b> distinct mathematical domains. The most "
+        f"frequently assigned primary structural operator is "
         f"<b>{top_op_str}</b> ({top_op[1]} of {nb} breakthroughs, "
         f"{100 * top_op[1] / nb:.0f}%)." if nb else
         f"The corpus comprises <b>{n}</b> idea-lineage instances.", body))
@@ -1427,6 +1505,22 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             f"{_ordinal(peak_c[0])} ({peak_c[1]} breakthroughs), reflecting the corpus's emphasis on "
             f"modern foundations, number theory, and topology.", body))
 
+    nat_chart = charts.nationalities(corpus)
+    if nat_chart:
+        nat_cnt = Counter(m.nationality for m in people if m.nationality)
+        story.append(Paragraph("Who is in the corpus", h2))
+        story.extend(figure(nat_chart,
+                            "Nationality of each instance's primary author (schema:nationality). "
+                            "Compound labels (e.g. “Polish-American”) are kept as recorded."))
+        if nat_cnt:
+            top_nat = nat_cnt.most_common(3)
+            top_txt = ", ".join(f"{k} ({v})" for k, v in top_nat)
+            story.append(Paragraph(
+                f"The {sum(nat_cnt.values())} profiled mathematicians span "
+                f"<b>{len(nat_cnt)}</b> recorded nationalities, led by {top_txt}. "
+                f"Affiliations and major awards, where recorded, appear in each profile header.",
+                body))
+
     story.append(Paragraph("Structural operators", h2))
     story.extend(figure(charts.operators(corpus),
                         "Primary structural operator (SBO) assigned to each breakthrough. Per "
@@ -1454,7 +1548,8 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     story.append(Paragraph("Evidence and confidence", h2))
     story.extend(figure(charts.quality(corpus),
                         "Distribution of edge evidence quality (k-tree quality status), ordered by "
-                        "strength rank and coloured from weaker (red) to stronger (green)."))
+                        "strength rank; deeper bars denote stronger evidence. The rank is printed on "
+                        "each label, so the ordering does not depend on colour."))
     story.extend(figure(charts.confidence(corpus),
                         "Histogram of numeric edge confidence across all connections."))
 
@@ -1492,8 +1587,8 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         story.append(Paragraph(
             f"The following {n} profiles are ordered by the primary author's year. Each profile gives "
             f"the agent's description and lineage-map summary (quoted from the source), a table of "
-            f"classified breakthroughs, and the instance's internal idea-lineage graph (nodes coloured "
-            f"by kind, sized by degree).", body))
+            f"classified breakthroughs, and the instance's internal idea-lineage graph (nodes shaded "
+            f"by degree along the graphite→teal ramp).", lead))
         story.append(Spacer(1, 6))
 
     for m in (people if include_profiles else []):
@@ -1510,7 +1605,18 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         mc = [c.confidence for c in m.connections if c.confidence is not None]
         if mc:
             meta_bits.append(f"mean confidence {np.mean(mc):.2f}")
-        flow.append(Paragraph(" · ".join(esc(x) for x in meta_bits), small))
+        flow.append(Paragraph(" · ".join(esc(x) for x in meta_bits), metaline))
+        # biographical vitae line (schema.org enrichment): nationality · affiliation · awards
+        vitae_bits = []
+        if m.nationality:
+            vitae_bits.append(esc(m.nationality))
+        if m.affiliation:
+            vitae_bits.append(esc(m.affiliation))
+        if m.awards:
+            vitae_bits.append(f"<font color='{TEAL}'>"
+                              + esc("; ".join(m.awards)) + "</font>")
+        if vitae_bits:
+            flow.append(Paragraph("  ·  ".join(vitae_bits), vitae))
         flow.append(Spacer(1, 4))
         if m.bio:
             flow.append(Paragraph(esc(truncate(pretty(m.bio), 600)), body))
@@ -1532,9 +1638,9 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
                 rows.append([
                     str(b.year) if b.year is not None else "—",
                     title_cell,
-                    op_chip(b.primary),
-                    op_chip(b.secondary),
-                    op_chip(b.generative),
+                    op_chip(b.primary, "primary"),
+                    op_chip(b.secondary, "secondary"),
+                    op_chip(b.generative, "generative"),
                 ])
             tbl = make_table(
                 ["Year", "Breakthrough", "Primary operator", "Secondary", "Generative source"],
@@ -1552,7 +1658,8 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
                 f"{esc(m.display_name)}: internal idea-lineage graph. Shows the "
                 f"{len(m.graph_nodes)} nodes that participate in internal connections "
                 f"(of {m.n_nodes} total lineage nodes), linked by {len(m.graph_edges)} edges; "
-                f"nodes are grouped into arcs by kind and sized by degree.",
+                f"nodes are grouped into arcs by kind, with colour and size tracking degree "
+                f"(central nodes read teal).",
                 max_h_frac=0.72))
         else:
             story.append(Paragraph("<i>Internal lineage graph omitted (insufficient local edges).</i>",
@@ -1563,13 +1670,18 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     story.append(Heading("Glossary of Codes", 0))
 
     story.append(Paragraph("Structural &amp; generative operators (BCP)", h2))
+    story.append(Paragraph(
+        f"Role key — <font color='{TEAL}'>•</font> primary (the signature move) · "
+        f"<font color='{GREY_DK}'>•</font> secondary · <font color='{GREY}'>•</font> "
+        f"generative source (a GBO is never primary). Operators carry no colour of "
+        f"their own; the role does.", small))
+    story.append(Spacer(1, 4))
     voc = corpus.vocab
     op_rows = []
     for k in sorted(voc.operators, key=lambda x: (not x.startswith("SBO"), x)):
         note, label = voc.operators[k]
         used = sum(1 for b in all_bts if k in (b.primary, b.secondary, b.generative))
-        code_cell = Paragraph(
-            f"<font face='{bold_font}' color='{op_color(k)}'>■</font> {esc(note)}", cell)
+        code_cell = Paragraph(f"<font face='{mono_font}'>{esc(note)}</font>", cell)
         op_rows.append([code_cell, label, str(used)])
     story.append(make_table(["Code", "Operator", "Uses in corpus"], op_rows,
                             [2.8 * cm, content_w - 2.8 * cm - 3.0 * cm, 3.0 * cm],
@@ -1631,19 +1743,20 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     prov_rows = []
     for m in people:
         prov_rows.append([
-            Paragraph(esc(m.display_name), cell_dense),
+            Paragraph(esc(m.display_name), data_cell),
             m.file,
             str(len(m.breakthroughs)),
             str(m.n_nodes),
             str(m.n_connections),
             str(len(m.anomalies)),
         ])
+    # the provenance ledger is data → set the whole table in mono (tabular figures)
     story.append(make_table(
         ["Mathematician", "File", "Brk", "Nodes", "Conns", "Anomalies"],
         prov_rows,
         [content_w - 3.6 * cm - (1.2 + 1.4 + 1.4 + 2.0) * cm,
          3.6 * cm, 1.2 * cm, 1.4 * cm, 1.4 * cm, 2.0 * cm],
-        aligns={2: "CENTER", 3: "CENTER", 4: "CENTER", 5: "CENTER"}, cstyle=cell_dense))
+        aligns={2: "CENTER", 3: "CENTER", 4: "CENTER", 5: "CENTER"}, cstyle=data_cell))
     story.append(Spacer(1, 10))
 
     flagged = [m for m in people if m.anomalies]
@@ -1737,6 +1850,8 @@ def main(argv: list[str] | None = None) -> int:
             "people": [
                 {
                     "slug": m.slug, "name": m.display_name, "year": m.birth_year,
+                    "nationality": m.nationality, "affiliation": m.affiliation,
+                    "awards": m.awards,
                     "breakthroughs": len(m.breakthroughs), "nodes": m.n_nodes,
                     "connections": m.n_connections, "anomalies": len(m.anomalies),
                 }

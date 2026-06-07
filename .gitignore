@@ -15,3 +15,5 @@ drift-risk-map.svg
 _tmp/dossier-test/
 _tmp/full-png/
 _tmp/assets/
+.venv*
+_tmp/ds/assets/
