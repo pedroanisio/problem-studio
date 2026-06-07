@@ -104,7 +104,8 @@ ex:Manin a il:Person ; il:name "Yuri Ivanovich Manin" ;
   schema:affiliation "Max Planck Institute for Mathematics, Bonn" ;
   schema:award "Schock Prize (1999)" ;
   schema:deathDate "2023"^^xsd:gYear ;
-  schema:knowsAbout "algebraic geometry" .
+  schema:knowsAbout "algebraic geometry" ;
+  schema:birthPlace "Simferopol, Crimea, USSR" .
 ex:Grothendieck a il:Person ; il:name "Alexander Grothendieck" ;
   il:description "Foundations of de Rham cohomology and the Brauer group on which Manin built." ;
   il:year "1928"^^xsd:gYear .

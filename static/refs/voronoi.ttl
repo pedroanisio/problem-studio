@@ -102,7 +102,8 @@ ex:Voronoi a il:Person ; il:name "Georgy Feodosevich Voronoy" ;
   schema:nationality "Ukrainian (Russian Empire)" ;
   schema:affiliation "University of Warsaw" ;
   schema:deathDate "1908"^^xsd:gYear ;
-  schema:knowsAbout "geometry of numbers" .
+  schema:knowsAbout "geometry of numbers" ;
+  schema:birthPlace "Zhuravka, Ukraine (then Russian Empire)" .
 ex:Markov a il:Person ; il:name "Andrey Markov" ;
   il:description "Voronoy's doctoral advisor at St. Petersburg." ;
   il:year "1856"^^xsd:gYear .

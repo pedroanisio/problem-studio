@@ -105,7 +105,8 @@ ex:Thompson a il:Person ; il:name "John Griggs Thompson" ;
   schema:nationality "American" ;
   schema:affiliation "University of Cambridge" ;
   schema:award "Fields Medal (1970)" ;
-  schema:knowsAbout "finite group theory" .
+  schema:knowsAbout "finite group theory" ;
+  schema:birthPlace "Ottawa, Kansas, USA" .
 ex:Feit a il:Person ; il:name "Walter Feit" ;
   il:description "Co-author of the Feit-Thompson (Odd Order) theorem." ;
   il:year "1930"^^xsd:gYear .

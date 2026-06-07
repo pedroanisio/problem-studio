@@ -110,7 +110,8 @@ ex:Hadamard a il:Person ; il:name "Jacques Hadamard" ;
   schema:nationality "French" ;
   schema:affiliation "Collège de France" ;
   schema:deathDate "1963"^^xsd:gYear ;
-  schema:knowsAbout "mathematical analysis" .
+  schema:knowsAbout "mathematical analysis" ;
+  schema:birthPlace "Versailles, France" .
 ex:deLaValleePoussin a il:Person ; il:name "Charles Jean de la Vallée Poussin" ;
   il:description "Independently proved the prime number theorem in 1896." ;
   il:year "1866"^^xsd:gYear .

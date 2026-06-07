@@ -107,7 +107,8 @@ ex:Tate a il:Person ; il:name "John Tate" ;
   schema:affiliation "Harvard University" ;
   schema:award "Abel Prize (2010)" ;
   schema:deathDate "2019"^^xsd:gYear ;
-  schema:knowsAbout "algebraic number theory" .
+  schema:knowsAbout "algebraic number theory" ;
+  schema:birthPlace "Minneapolis, Minnesota, USA" .
 ex:Artin a il:Person ; il:name "Emil Artin" ;
   il:description "Tate's doctoral advisor; class field theory and Artin L-functions (Artin-Tate)." ;
   il:year "1898"^^xsd:gYear .

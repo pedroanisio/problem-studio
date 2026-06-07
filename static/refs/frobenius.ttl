@@ -105,7 +105,8 @@ ex:Frobenius a il:Person ; il:name "Ferdinand Georg Frobenius" ;
   schema:nationality "German" ;
   schema:affiliation "University of Berlin" ;
   schema:deathDate "1917"^^xsd:gYear ;
-  schema:knowsAbout "group theory" .
+  schema:knowsAbout "group theory" ;
+  schema:birthPlace "Berlin (Charlottenburg), Germany" .
 ex:Weierstrass a il:Person ; il:name "Karl Weierstrass" ;
   il:description "Frobenius's teacher at Berlin." ;
   il:year "1815"^^xsd:gYear .

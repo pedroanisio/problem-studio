@@ -104,7 +104,8 @@ ex:Kuratowski a il:Person ; il:name "Kazimierz Kuratowski" ;
   schema:nationality "Polish" ;
   schema:affiliation "University of Warsaw" ;
   schema:deathDate "1980"^^xsd:gYear ;
-  schema:knowsAbout "topology" .
+  schema:knowsAbout "topology" ;
+  schema:birthPlace "Warsaw, Poland" .
 ex:Sierpinski a il:Person ; il:name "Wacław Sierpiński" ;
   il:description "Warsaw-school colleague; descriptive set theory and set theory." ;
   il:year "1882"^^xsd:gYear .

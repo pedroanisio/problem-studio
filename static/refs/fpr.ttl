@@ -130,7 +130,8 @@ ex:Ramsey
   schema:nationality "British" ;
   schema:affiliation "University of Cambridge" ;
   schema:deathDate "1930"^^xsd:gYear ;
-  schema:knowsAbout "mathematical logic" .
+  schema:knowsAbout "mathematical logic" ;
+  schema:birthPlace "Cambridge, England" .
 
 ex:LogicCommunity
   a il:Community ;

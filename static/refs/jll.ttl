@@ -119,7 +119,8 @@ ex:Lagrange
   schema:nationality "Italian-French" ;
   schema:affiliation "Prussian Academy of Sciences (Berlin)" ;
   schema:deathDate "1813"^^xsd:gYear ;
-  schema:knowsAbout "mechanics" .
+  schema:knowsAbout "mechanics" ;
+  schema:birthPlace "Turin, Italy" .
 
 ex:Newton
   a il:Person ;

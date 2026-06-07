@@ -106,7 +106,8 @@ ex:Calegari a il:Person ; il:name "Frank Calegari" ;
   schema:nationality "Australian-American" ;
   schema:affiliation "University of Chicago" ;
   schema:award "Frank Nelson Cole Prize in Number Theory (2026)" ;
-  schema:knowsAbout "number theory" .
+  schema:knowsAbout "number theory" ;
+  schema:birthPlace "Melbourne, Australia" .
 ex:Emerton a il:Person ; il:name "Matthew Emerton" ;
   il:description "Co-developer of completed cohomology and the p-adic Langlands program." ;
   il:year "1971"^^xsd:gYear .

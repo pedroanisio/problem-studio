@@ -98,7 +98,8 @@ ex:Apery a il:Person ; il:name "Roger Apéry" ;
   schema:nationality "French" ;
   schema:affiliation "University of Caen" ;
   schema:deathDate "1994"^^xsd:gYear ;
-  schema:knowsAbout "number theory" .
+  schema:knowsAbout "number theory" ;
+  schema:birthPlace "Rouen, France" .
 ex:Euler a il:Person ; il:name "Leonhard Euler" ;
   il:description "Solved the Basel problem (ζ(2) = π²/6) and the even zeta values; the odd values, including ζ(3), resisted." ;
   il:year "1707"^^xsd:gYear .

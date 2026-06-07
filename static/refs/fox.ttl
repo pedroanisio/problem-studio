@@ -104,7 +104,8 @@ ex:Fox a il:Person ; il:name "Ralph Hartzler Fox" ;
   schema:nationality "American" ;
   schema:affiliation "Princeton University" ;
   schema:deathDate "1973"^^xsd:gYear ;
-  schema:knowsAbout "knot theory" .
+  schema:knowsAbout "knot theory" ;
+  schema:birthPlace "Morrisville, Pennsylvania, USA" .
 ex:Alexander a il:Person ; il:name "James Waddell Alexander" ;
   il:description "Introduced the Alexander polynomial, which Fox calculus computes." ;
   il:year "1888"^^xsd:gYear .

@@ -105,7 +105,8 @@ ex:MacLane a il:Person ; il:name "Saunders Mac Lane" ;
   schema:affiliation "University of Chicago" ;
   schema:award "National Medal of Science (1989)" ;
   schema:deathDate "2005"^^xsd:gYear ;
-  schema:knowsAbout "category theory" .
+  schema:knowsAbout "category theory" ;
+  schema:birthPlace "Norwich, Connecticut, USA" .
 ex:Eilenberg a il:Person ; il:name "Samuel Eilenberg" ;
   il:description "Co-founder of category theory and the Eilenberg-Mac Lane spaces." ;
   il:year "1913"^^xsd:gYear .

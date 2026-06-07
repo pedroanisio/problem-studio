@@ -154,7 +154,8 @@ ex:Scholze
   schema:nationality "German" ;
   schema:affiliation "University of Bonn" ;
   schema:award "Fields Medal (2018)" ;
-  schema:knowsAbout "arithmetic geometry" .
+  schema:knowsAbout "arithmetic geometry" ;
+  schema:birthPlace "Dresden, Germany" .
 
 ex:Faltings
   a il:Person ;

@@ -104,7 +104,8 @@ ex:Chasles a il:Person ; il:name "Michel Chasles" ;
   schema:affiliation "École Polytechnique" ;
   schema:award "Copley Medal (1865)" ;
   schema:deathDate "1880"^^xsd:gYear ;
-  schema:knowsAbout "projective geometry" .
+  schema:knowsAbout "projective geometry" ;
+  schema:birthPlace "Épernon, France" .
 ex:Poncelet a il:Person ; il:name "Jean-Victor Poncelet" ;
   il:description "Founder of modern projective geometry, Chasles's predecessor." ;
   il:year "1788"^^xsd:gYear .

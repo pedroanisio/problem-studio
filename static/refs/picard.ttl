@@ -103,7 +103,8 @@ ex:Picard a il:Person ; il:name "Charles Émile Picard" ;
   schema:nationality "French" ;
   schema:affiliation "University of Paris (Sorbonne)" ;
   schema:deathDate "1941"^^xsd:gYear ;
-  schema:knowsAbout "complex analysis" .
+  schema:knowsAbout "complex analysis" ;
+  schema:birthPlace "Paris, France" .
 ex:Hermite a il:Person ; il:name "Charles Hermite" ;
   il:description "Picard's mentor and father-in-law; complex analysis and number theory." ;
   il:year "1822"^^xsd:gYear .

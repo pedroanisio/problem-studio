@@ -103,7 +103,8 @@ ex:Rodrigues a il:Person ; il:name "Benjamin Olinde Rodrigues" ;
   il:year "1795"^^xsd:gYear ;
   schema:nationality "French" ;
   schema:deathDate "1851"^^xsd:gYear ;
-  schema:knowsAbout "mathematics" .
+  schema:knowsAbout "mathematics" ;
+  schema:birthPlace "Bordeaux, France" .
 ex:Euler a il:Person ; il:name "Leonhard Euler" ;
   il:description "Earlier work on rotations and four-parameter descriptions, shared in the Euler-Rodrigues name." ;
   il:year "1707"^^xsd:gYear .

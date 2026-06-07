@@ -132,7 +132,8 @@ ex:Hilbert
   schema:affiliation "University of Göttingen" ;
   schema:award "Bolyai Prize (1910)" ;
   schema:deathDate "1943"^^xsd:gYear ;
-  schema:knowsAbout "mathematics" .
+  schema:knowsAbout "mathematics" ;
+  schema:birthPlace "Königsberg, Prussia" .
 
 ex:Fourier
   a il:Person ;

@@ -105,7 +105,8 @@ ex:Markov a il:Person ; il:name "Andrey Andreyevich Markov" ;
   schema:nationality "Russian" ;
   schema:affiliation "Saint Petersburg University" ;
   schema:deathDate "1922"^^xsd:gYear ;
-  schema:knowsAbout "probability theory" .
+  schema:knowsAbout "probability theory" ;
+  schema:birthPlace "Ryazan, Russia" .
 ex:Chebyshev a il:Person ; il:name "Pafnuty Chebyshev" ;
   il:description "Markov's teacher; the inequality, method of moments, and limit theorems." ;
   il:year "1821"^^xsd:gYear .

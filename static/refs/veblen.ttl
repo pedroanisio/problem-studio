@@ -103,7 +103,8 @@ ex:Veblen a il:Person ; il:name "Oswald Veblen" ;
   schema:nationality "American" ;
   schema:affiliation "Institute for Advanced Study, Princeton" ;
   schema:deathDate "1960"^^xsd:gYear ;
-  schema:knowsAbout "topology" .
+  schema:knowsAbout "topology" ;
+  schema:birthPlace "Decorah, Iowa, USA" .
 ex:Young a il:Person ; il:name "John Wesley Young" ;
   il:description "Co-author of the Veblen-Young projective geometry." ;
   il:year "1879"^^xsd:gYear .

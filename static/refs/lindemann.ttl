@@ -105,7 +105,8 @@ ex:Lindemann a il:Person ; il:name "Ferdinand von Lindemann" ;
   schema:nationality "German" ;
   schema:affiliation "University of Munich" ;
   schema:deathDate "1939"^^xsd:gYear ;
-  schema:knowsAbout "transcendental number theory" .
+  schema:knowsAbout "transcendental number theory" ;
+  schema:birthPlace "Hanover, Germany" .
 ex:Hermite a il:Person ; il:name "Charles Hermite" ;
   il:description "Proved e transcendental (1873); his auxiliary-function method Lindemann extended." ;
   il:year "1822"^^xsd:gYear .

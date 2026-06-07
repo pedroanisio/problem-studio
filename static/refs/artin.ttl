@@ -113,7 +113,8 @@ ex:Artin a il:Person ; il:name "Emil Artin" ;
   schema:affiliation "University of Hamburg" ;
   schema:award "Ackermann–Teubner Memorial Award (1932)" ;
   schema:deathDate "1962"^^xsd:gYear ;
-  schema:knowsAbout "algebraic number theory" .
+  schema:knowsAbout "algebraic number theory" ;
+  schema:birthPlace "Vienna, Austria" .
 ex:Hilbert a il:Person ; il:name "David Hilbert" ;
   il:description "Posed the reciprocity (9th) and sum-of-squares (17th) problems Artin solved." ;
   il:year "1862"^^xsd:gYear .

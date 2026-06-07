@@ -105,7 +105,8 @@ ex:Hahn a il:Person ; il:name "Hans Hahn" ;
   schema:nationality "Austrian" ;
   schema:affiliation "University of Vienna" ;
   schema:deathDate "1934"^^xsd:gYear ;
-  schema:knowsAbout "functional analysis" .
+  schema:knowsAbout "functional analysis" ;
+  schema:birthPlace "Vienna, Austria" .
 ex:Banach a il:Person ; il:name "Stefan Banach" ;
   il:description "Independently proved the extension theorem (Hahn-Banach); founder of functional analysis." ;
   il:year "1892"^^xsd:gYear .

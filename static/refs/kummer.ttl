@@ -104,7 +104,8 @@ ex:Kummer a il:Person ; il:name "Ernst Eduard Kummer" ;
   schema:nationality "German" ;
   schema:affiliation "University of Berlin" ;
   schema:deathDate "1893"^^xsd:gYear ;
-  schema:knowsAbout "number theory" .
+  schema:knowsAbout "number theory" ;
+  schema:birthPlace "Sorau, Prussia (now Żary, Poland)" .
 ex:Dirichlet a il:Person ; il:name "Peter Gustav Lejeune Dirichlet" ;
   il:description "Influenced Kummer; units, L-functions, and analytic number theory." ;
   il:year "1805"^^xsd:gYear .

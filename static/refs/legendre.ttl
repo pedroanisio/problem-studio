@@ -110,7 +110,8 @@ ex:Legendre a il:Person ; il:name "Adrien-Marie Legendre" ;
   owl:sameAs gau:Legendre ;
   schema:nationality "French" ;
   schema:deathDate "1833"^^xsd:gYear ;
-  schema:knowsAbout "number theory" .
+  schema:knowsAbout "number theory" ;
+  schema:birthPlace "Paris, France" .
 ex:Abel a il:Person ; il:name "Niels Henrik Abel" ;
   il:description "Inverted elliptic integrals into elliptic functions, eclipsing Legendre's formulation." ;
   il:year "1802"^^xsd:gYear .

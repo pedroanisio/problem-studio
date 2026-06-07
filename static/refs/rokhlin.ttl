@@ -105,7 +105,8 @@ ex:Rokhlin a il:Person ; il:name "Vladimir Abramovich Rokhlin" ;
   schema:nationality "Russian (Soviet)" ;
   schema:affiliation "Leningrad State University" ;
   schema:deathDate "1984"^^xsd:gYear ;
-  schema:knowsAbout "ergodic theory" .
+  schema:knowsAbout "ergodic theory" ;
+  schema:birthPlace "Baku, Azerbaijan" .
 ex:Kolmogorov a il:Person ; il:name "Andrey Kolmogorov" ;
   il:description "Rokhlin's senior in the ergodic-theory / entropy circle; measure-theoretic probability and the KS entropy." ;
   il:year "1903"^^xsd:gYear ;

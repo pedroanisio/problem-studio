@@ -107,7 +107,8 @@ ex:Novikov a il:Person ; il:name "Sergei Petrovich Novikov" ;
   schema:affiliation "Steklov Institute of Mathematics" ;
   schema:award "Fields Medal (1970)" ;
   schema:deathDate "2024"^^xsd:gYear ;
-  schema:knowsAbout "algebraic topology" .
+  schema:knowsAbout "algebraic topology" ;
+  schema:birthPlace "Gorky (now Nizhny Novgorod), Russia" .
 ex:Pontryagin a il:Person ; il:name "Lev Pontryagin" ;
   il:description "Defined the Pontryagin characteristic classes whose topological invariance Novikov proved." ;
   il:year "1908"^^xsd:gYear .

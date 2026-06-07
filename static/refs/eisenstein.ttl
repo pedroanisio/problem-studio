@@ -106,7 +106,8 @@ ex:Eisenstein a il:Person ; il:name "Gotthold Eisenstein" ;
   schema:nationality "German" ;
   schema:affiliation "University of Berlin" ;
   schema:deathDate "1852"^^xsd:gYear ;
-  schema:knowsAbout "number theory" .
+  schema:knowsAbout "number theory" ;
+  schema:birthPlace "Berlin, Prussia" .
 ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
   il:description "Proved quadratic reciprocity; ranked Eisenstein among the greatest." ;
   il:year "1777"^^xsd:gYear ;

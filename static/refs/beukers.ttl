@@ -107,7 +107,8 @@ ex:Beukers a il:Person ; il:name "Frits Beukers" ;
   owl:sameAs ap:Beukers ;
   schema:nationality "Dutch" ;
   schema:affiliation "Utrecht University" ;
-  schema:knowsAbout "number theory" .
+  schema:knowsAbout "number theory" ;
+  schema:birthPlace "Ankara, Turkey" .
 ex:Heckman a il:Person ; il:name "Gert Heckman" ;
   il:description "Co-author of the monodromy classification of hypergeometric functions." .
 ex:Siegel a il:Person ; il:name "Carl Ludwig Siegel" ;

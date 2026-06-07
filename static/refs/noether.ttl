@@ -108,7 +108,8 @@ ex:Noether a il:Person ; il:name "Emmy Noether" ;
   schema:affiliation "University of Göttingen" ;
   schema:award "Ackermann–Teubner Memorial Award (1932)" ;
   schema:deathDate "1935"^^xsd:gYear ;
-  schema:knowsAbout "abstract algebra" .
+  schema:knowsAbout "abstract algebra" ;
+  schema:birthPlace "Erlangen, Germany" .
 ex:Hilbert a il:Person ; il:name "David Hilbert" ;
   il:description "Brought Noether to Göttingen; the GR energy question prompted Noether's theorem; Hilbert's basis theorem (Noetherian)." ;
   il:year "1862"^^xsd:gYear .

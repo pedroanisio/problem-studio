@@ -103,7 +103,8 @@ ex:Hensel a il:Person ; il:name "Kurt Hensel" ;
   schema:nationality "German" ;
   schema:affiliation "University of Marburg" ;
   schema:deathDate "1941"^^xsd:gYear ;
-  schema:knowsAbout "number theory" .
+  schema:knowsAbout "number theory" ;
+  schema:birthPlace "Königsberg, Prussia" .
 ex:Kronecker a il:Person ; il:name "Leopold Kronecker" ;
   il:description "Hensel's teacher; arithmetic and the theory of algebraic numbers." ;
   il:year "1823"^^xsd:gYear .

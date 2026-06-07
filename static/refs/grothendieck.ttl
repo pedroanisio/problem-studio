@@ -106,7 +106,8 @@ ex:Grothendieck a il:Person ; il:name "Alexander Grothendieck" ;
   schema:affiliation "Institut des Hautes Études Scientifiques (IHÉS)" ;
   schema:award "Fields Medal (1966)" ;
   schema:deathDate "2014"^^xsd:gYear ;
-  schema:knowsAbout "algebraic geometry" .
+  schema:knowsAbout "algebraic geometry" ;
+  schema:birthPlace "Berlin, Germany" .
 ex:Serre a il:Person ; il:name "Jean-Pierre Serre" ;
   il:description "Close collaborator; sheaf-theoretic algebraic geometry (FAC) and the path to schemes." ;
   il:year "1926"^^xsd:gYear .

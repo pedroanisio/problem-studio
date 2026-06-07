@@ -167,7 +167,8 @@ ex:Tao
   schema:nationality "Australian-American" ;
   schema:affiliation "University of California, Los Angeles" ;
   schema:award "Fields Medal (2006)" ;
-  schema:knowsAbout "harmonic analysis" .
+  schema:knowsAbout "harmonic analysis" ;
+  schema:birthPlace "Adelaide, Australia" .
 
 ex:BenGreen
   a il:Person ;

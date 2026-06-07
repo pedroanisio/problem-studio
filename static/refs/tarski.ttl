@@ -104,7 +104,8 @@ ex:Tarski a il:Person ; il:name "Alfred Tarski" ;
   schema:nationality "Polish-American" ;
   schema:affiliation "University of California, Berkeley" ;
   schema:deathDate "1983"^^xsd:gYear ;
-  schema:knowsAbout "mathematical logic" .
+  schema:knowsAbout "mathematical logic" ;
+  schema:birthPlace "Warsaw, Poland" .
 ex:Banach a il:Person ; il:name "Stefan Banach" ;
   il:description "Co-author of the Banach-Tarski paradox; functional analysis." ;
   il:year "1892"^^xsd:gYear .

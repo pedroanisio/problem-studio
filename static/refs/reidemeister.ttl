@@ -104,7 +104,8 @@ ex:Reidemeister a il:Person ; il:name "Kurt Reidemeister" ;
   schema:nationality "German" ;
   schema:affiliation "University of Königsberg" ;
   schema:deathDate "1971"^^xsd:gYear ;
-  schema:knowsAbout "knot theory" .
+  schema:knowsAbout "knot theory" ;
+  schema:birthPlace "Braunschweig, Germany" .
 ex:Schreier a il:Person ; il:name "Otto Schreier" ;
   il:description "Refined the Reidemeister-Schreier method; the Nielsen-Schreier theorem." ;
   il:year "1901"^^xsd:gYear .

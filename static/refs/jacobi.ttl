@@ -108,7 +108,8 @@ ex:Jacobi a il:Person ; il:name "Carl Gustav Jacob Jacobi" ;
   schema:nationality "German" ;
   schema:affiliation "University of Königsberg" ;
   schema:deathDate "1851"^^xsd:gYear ;
-  schema:knowsAbout "mathematical analysis" .
+  schema:knowsAbout "mathematical analysis" ;
+  schema:birthPlace "Potsdam, Prussia" .
 ex:Hamilton a il:Person ; il:name "William Rowan Hamilton" ;
   il:description "Reformulated mechanics via the Hamiltonian; the basis Jacobi extended." ;
   il:year "1805"^^xsd:gYear .

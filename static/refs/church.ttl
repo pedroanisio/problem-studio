@@ -106,7 +106,8 @@ ex:Church a il:Person ; il:name "Alonzo Church" ;
   schema:nationality "American" ;
   schema:affiliation "Princeton University" ;
   schema:deathDate "1995"^^xsd:gYear ;
-  schema:knowsAbout "mathematical logic" .
+  schema:knowsAbout "mathematical logic" ;
+  schema:birthPlace "Washington, D.C., USA" .
 ex:Turing a il:Person ; il:name "Alan Turing" ;
   il:description "Church's student; Turing machines and the Church-Turing thesis." ;
   il:year "1912"^^xsd:gYear .

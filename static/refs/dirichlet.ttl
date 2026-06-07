@@ -108,7 +108,8 @@ ex:Dirichlet a il:Person ; il:name "Peter Gustav Lejeune Dirichlet" ;
   schema:nationality "German" ;
   schema:affiliation "University of Berlin" ;
   schema:deathDate "1859"^^xsd:gYear ;
-  schema:knowsAbout "number theory" .
+  schema:knowsAbout "number theory" ;
+  schema:birthPlace "Düren, Germany" .
 ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
   il:description "Dirichlet's predecessor at Göttingen; the Disquisitiones inspired his number theory." ;
   il:year "1777"^^xsd:gYear .
