@@ -1,0 +1,784 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/lobachevsky-lineage#> .
+@prefix euc:  <https://example.org/euclid-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix kas:  <https://example.org/kastner-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/lobachevsky-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/euclid-lineage> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/kastner-lineage> ;
+  dct:title "Nikolai Lobachevsky Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Nikolai Ivanovich Lobachevsky's idea-lineage (1792-1856),
+  Russian mathematician and founder of non-Euclidean (hyperbolic) geometry. Three
+  breakthroughs are modelled with diverse primary operators:
+
+    1. REJECTION OF THE PARALLEL POSTULATE (1829): Lobachevsky publishes
+       'O nachalakh geometrii', replacing Euclid's fifth postulate with its
+       negation and constructing a self-consistent hyperbolic geometry.
+       (Primary SBO-1 Frame Inversion.)
+
+    2. IMAGINARY GEOMETRY AND THE ANGLE OF PARALLELISM (1837): In 'Géométrie
+       imaginaire', Lobachevsky introduces the angle of parallelism as a new
+       intrinsic quantity linking geometry and trigonometry, expanding the
+       ontology of geometry with a non-Euclidean invariant.
+       (Primary SBO-2 Ontology Expansion.)
+
+    3. PANGEOMETRY AS A META-LEVEL ESCAPE (1855): Lobachevsky's final work
+       'Pangeometria' re-frames the question from 'prove the parallel postulate'
+       to 'determine which geometry describes physical space empirically', escaping
+       the Euclidean meta-level by treating geometry as an empirical science.
+       (Primary SBO-7 Meta-Level Escape.)
+
+  Cross-linked to the Euclid lineage (ParallelPostulate node that Lobachevsky
+  inverts), the Gauss lineage (TheoremaEgregium and the shared Lobachevsky node),
+  and the Kästner lineage (NonEuclideanGeometryIdea and ParallelPostulateFrameInversion
+  which anticipated Lobachevsky's move).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of Lobachevsky's
+  breakthroughs, not his private psychology. The independence of the parallel postulate
+  from the other four was not formally proved until Beltrami (1868). Lobachevsky's
+  priority is disputed with Bolyai; Gauss had private notes but never published.
+  Classifications are an interpretive candidate model; dates given are of first
+  publication. All facts are verified against Britannica and MacTutor sources.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:LobachevskyIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Nikolai Lobachevsky: Hyperbolic Geometry, Angle of Parallelism, and Pangeometry" ;
+  il:description """
+  A lineage map from the 2000-year impasse over Euclid's fifth postulate, through
+  the invention of hyperbolic geometry and the angle of parallelism, to the final
+  pangeometric synthesis treating geometry as an empirical science.
+  """ ;
+  il:hasNode
+    ex:Lobachevsky , ex:Bolyai , ex:Bartels , ex:KazanUniversity ,
+    ex:RussianMathCommunity , ex:EuropeanGeometryCommunity ,
+
+    ex:GeometryDomain , ex:NonEuclideanGeometryDomain ,
+    ex:TrigonometryDomain , ex:AstronomyDomain , ex:FoundationsDomain ,
+
+    ex:ParallelPostulateProvabilityProblem , ex:SumOfAnglesObstacle ,
+    ex:AstronomicalTestObservation ,
+
+    ex:OldEuclideanGeometryRep , ex:NewHyperbolicGeometryRep ,
+
+    ex:ParallelPostulateFrameInversionEvent ,
+    ex:AngleOfParallelismOntologyExpansion ,
+    ex:PangeometryMetaLevelEscape ,
+
+    ex:EuclideanParallelPostulate , ex:HyperbolicGeometry ,
+    ex:AngleOfParallelism , ex:DefectAngle , ex:HorocyclePseudosphere ,
+    ex:HyperbolicTrigonometry , ex:Pangeometry , ex:AbsoluteGeometry ,
+
+    ex:Pattern_AxiomNegation , ex:Pattern_IntrinsicInvariant ,
+    ex:Pattern_GeometryToEmpiricalScience ,
+
+    ex:HyperbolicGeometryBreakthrough ,
+    ex:AngleOfParallelismBreakthrough ,
+    ex:PangeometryBreakthrough ,
+
+    ex:Role_Trigger_ParallelPostulate ,
+    ex:Role_Obstacle_SumOfAngles ,
+    ex:Role_Invariant_AngleOfParallelism ,
+    ex:Role_NewPrimitive_HyperbolicGeometry ,
+    ex:Role_NewPrimitive_Pangeometry ,
+    ex:Role_ResultingTheory_NonEuclideanGeometry ,
+
+    ex:Source_ONachalakhGeometrii1829 ,
+    ex:Source_GeometrieImaginaire1837 ,
+    ex:Source_Pangeometria1855 ,
+    ex:Evidence_Lobach_CIT ,
+    ex:Evidence_Lobach_DER ,
+    ex:Evidence_Lobach_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:HyperbolicGeometryBreakthrough ,
+    ex:AngleOfParallelismBreakthrough ,
+    ex:PangeometryBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Lobachevsky a il:Person ;
+  il:name "Nikolai Ivanovich Lobachevsky" ;
+  il:description "Russian mathematician; founder of non-Euclidean (hyperbolic) geometry; rector of Kazan University." ;
+  il:year "1792"^^xsd:gYear ;
+  schema:nationality "Russian" ;
+  schema:affiliation "Kazan University" ;
+  schema:birthPlace "Nizhny Novgorod, Russia" ;
+  schema:deathDate "1856"^^xsd:gYear ;
+  schema:knowsAbout "Non-Euclidean geometry" ;
+  owl:sameAs gau:Lobachevsky .
+
+ex:Bolyai a il:Person ;
+  il:name "János Bolyai" ;
+  il:description "Hungarian mathematician who independently developed hyperbolic geometry around the same time as Lobachevsky." ;
+  il:year "1802"^^xsd:gYear .
+
+ex:Bartels a il:Person ;
+  il:name "Johann Martin Bartels" ;
+  il:description "German mathematician who taught at Kazan University and introduced Lobachevsky to contemporary European mathematics, including debates on the parallel postulate." ;
+  il:year "1769"^^xsd:gYear .
+
+ex:KazanUniversity a il:Community ;
+  il:name "Kazan University physics-mathematics faculty" ;
+  il:description "The institutional community where Lobachevsky developed, taught, and served as rector, and where he first presented his non-Euclidean geometry in 1826." .
+
+ex:RussianMathCommunity a il:Community ;
+  il:name "Russian mathematical community" ;
+  il:description "The community that initially rejected Lobachevsky's geometry, including the St. Petersburg Academy's dismissive review." .
+
+ex:EuropeanGeometryCommunity a il:Community ;
+  il:name "European geometry community" ;
+  il:description "The European community that eventually accepted non-Euclidean geometry after Beltrami's 1868 models." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:GeometryDomain a il:Domain ; il:name "Euclidean geometry" .
+ex:NonEuclideanGeometryDomain a il:Domain ; il:name "Non-Euclidean geometry" .
+ex:TrigonometryDomain a il:Domain ; il:name "Trigonometry" .
+ex:AstronomyDomain a il:Domain ; il:name "Mathematical astronomy" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ParallelPostulateProvabilityProblem a il:Problem ;
+  il:name "Provability of the parallel postulate" ;
+  il:description "Can Euclid's fifth (parallel) postulate be deduced from the remaining four? Mathematicians had attempted and failed for over two thousand years." ;
+  il:belongsToDomain ex:FoundationsDomain ;
+  il:hasObstacle ex:SumOfAnglesObstacle .
+
+ex:SumOfAnglesObstacle a il:Obstacle ;
+  il:name "Sum-of-angles-of-triangle obstacle" ;
+  il:description "Every attempt to prove the parallel postulate implicitly assumed the sum of angles of a triangle equals pi; the obstacle was recognizing this as a circle." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:AstronomicalTestObservation a il:Observation ;
+  il:name "Astronomical parallax test of geometry" ;
+  il:description "Lobachevsky computed the sum of angles of cosmic triangles using stellar parallaxes of Sirius, Rigel, and 28 Eridani to test empirically which geometry holds in physical space." ;
+  il:belongsToDomain ex:AstronomyDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldEuclideanGeometryRep a il:RepresentationState ;
+  il:name "Old representation: Euclidean geometry as the unique geometry" ;
+  il:description "Space is described by Euclid's five postulates, including the parallel postulate; geometry is a priori necessary and unique." ;
+  il:representationPrimitive ex:EuclideanParallelPostulate ;
+  il:representationGoal ex:ParallelPostulateProvabilityProblem .
+
+ex:NewHyperbolicGeometryRep a il:RepresentationState ;
+  il:name "New representation: hyperbolic geometry as a consistent alternative" ;
+  il:description "The parallel postulate is replaced by its negation; the resulting geometry is internally consistent and forms a genuine alternative to Euclid." ;
+  il:representationPrimitive ex:HyperbolicGeometry ;
+  il:representationGoal ex:NonEuclideanGeometryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:EuclideanParallelPostulate a il:Principle ;
+  il:name "Euclid's parallel postulate (fifth postulate)" ;
+  il:description "Given a line and a point not on it, exactly one line through the point is parallel to the given line. The postulate that Lobachevsky replaced." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:HyperbolicGeometry a il:Theory ;
+  il:name "Hyperbolic (Lobachevskian) geometry" ;
+  il:description "The geometry in which through a point not on a line there pass infinitely many lines not meeting the given line; the angle sum of a triangle is strictly less than pi." ;
+  il:createdBy ex:Lobachevsky ;
+  il:belongsToDomain ex:NonEuclideanGeometryDomain ;
+  il:addressesProblem ex:ParallelPostulateProvabilityProblem .
+
+ex:AngleOfParallelism a il:Invariant ;
+  il:name "Angle of parallelism" ;
+  il:description "For a point at distance a from a line, the limiting angle alpha(a) between the perpendicular and the asymptotic parallel; satisfies tan(alpha/2)=exp(-a). A new intrinsic invariant of hyperbolic geometry." ;
+  il:createdBy ex:Lobachevsky ;
+  il:belongsToDomain ex:NonEuclideanGeometryDomain .
+
+ex:DefectAngle a il:Invariant ;
+  il:name "Angular defect of a triangle" ;
+  il:description "In hyperbolic geometry, pi minus the angle sum of a triangle; proportional to the triangle's area. An intrinsic invariant absent from Euclidean geometry." ;
+  il:createdBy ex:Lobachevsky ;
+  il:belongsToDomain ex:NonEuclideanGeometryDomain .
+
+ex:HorocyclePseudosphere a il:MathematicalObject ;
+  il:name "Horocycle and pseudo-sphere" ;
+  il:description "The horocycle (limit circle) and pseudo-sphere (surface of constant negative curvature) that Lobachevsky used to model hyperbolic lines and trigonometry." ;
+  il:createdBy ex:Lobachevsky ;
+  il:belongsToDomain ex:NonEuclideanGeometryDomain .
+
+ex:HyperbolicTrigonometry a il:Method ;
+  il:name "Hyperbolic trigonometry" ;
+  il:description "The trigonometric formulae (analogues of spherical trig) valid in hyperbolic geometry; introduced by Lobachevsky as the analytic framework of his new geometry." ;
+  il:createdBy ex:Lobachevsky ;
+  il:belongsToDomain ex:TrigonometryDomain .
+
+ex:Pangeometry a il:Theory ;
+  il:name "Pangeometry" ;
+  il:description "Lobachevsky's final synthetic work (1855/56), unifying Euclidean and hyperbolic geometry under a single framework and treating geometry as an empirical science to be tested by astronomical observation." ;
+  il:createdBy ex:Lobachevsky ;
+  il:belongsToDomain ex:NonEuclideanGeometryDomain .
+
+ex:AbsoluteGeometry a il:Theory ;
+  il:name "Absolute geometry" ;
+  il:description "The theorems valid in both Euclidean and hyperbolic geometry (Bolyai's term); Lobachevsky's system implies that Euclidean geometry is a limiting special case." ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AxiomNegation a il:SolutionToSolvabilityPattern ;
+  il:name "Axiom-negation-as-new-system pattern" ;
+  il:description "Instead of proving an axiom from others, negate it and explore the resulting consistent system; the provability question is dissolved by showing independence." .
+
+ex:Pattern_IntrinsicInvariant a il:InstanceToInvariantPattern ;
+  il:name "Intrinsic-invariant pattern" ;
+  il:description "Identify a quantity (angle of parallelism, angular defect) that is intrinsic to the geometry and serves as the new organizing invariant." .
+
+ex:Pattern_GeometryToEmpiricalScience a il:ProblemToMetaProblemPattern ;
+  il:name "Geometry-to-empirical-science pattern" ;
+  il:description "Reframe geometry from a purely a priori deductive science to an empirical science whose axioms must be tested against physical measurement." .
+
+#################################################################
+# 8. COGNITIVE EVENTS (non-breakthrough)
+#################################################################
+
+ex:ParallelPostulateFrameInversionEvent a il:FrameInversionEvent ;
+  il:name "Frame inversion: negating the parallel postulate" ;
+  il:description "Lobachevsky replaces Euclid's fifth postulate with its negation—through a point not on a line, infinitely many parallels exist—and shows the resulting system is self-consistent, dissolving the 2000-year provability quest." ;
+  il:performedBy ex:Lobachevsky ;
+  il:hasInput ex:ParallelPostulateProvabilityProblem ;
+  il:hasInput ex:OldEuclideanGeometryRep ;
+  il:hasOutput ex:HyperbolicGeometry ;
+  il:hasOutput ex:NewHyperbolicGeometryRep ;
+  il:invertsAssumption ex:EuclideanParallelPostulate ;
+  il:hasCognitivePattern ex:Pattern_AxiomNegation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AngleOfParallelismOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Ontology expansion: angle of parallelism as new geometric entity" ;
+  il:description "Lobachevsky introduces the angle of parallelism alpha(a) as a new intrinsic object, linking distance geometry to trigonometry and expanding the ontology of geometry with genuinely non-Euclidean quantities." ;
+  il:performedBy ex:Lobachevsky ;
+  il:hasInput ex:HyperbolicGeometry ;
+  il:hasOutput ex:AngleOfParallelism ;
+  il:hasOutput ex:HyperbolicTrigonometry ;
+  il:expandsOntologyWith ex:AngleOfParallelism ;
+  il:expandsOntologyWith ex:DefectAngle ;
+  il:expandsOntologyWith ex:HorocyclePseudosphere ;
+  il:hasCognitivePattern ex:Pattern_IntrinsicInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:PangeometryMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Meta-level escape: geometry as empirical science" ;
+  il:description "Lobachevsky escapes the foundationalist impasse by treating the choice of geometry as an empirical question, testing via astronomical parallaxes of fixed stars whether physical space is hyperbolic or Euclidean." ;
+  il:performedBy ex:Lobachevsky ;
+  il:hasInput ex:HyperbolicGeometry ;
+  il:hasInput ex:AstronomicalTestObservation ;
+  il:hasOutput ex:Pangeometry ;
+  il:escapesMetaLevelOf ex:ParallelPostulateProvabilityProblem ;
+  il:hasCognitivePattern ex:Pattern_GeometryToEmpiricalScience ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS
+#################################################################
+
+ex:HyperbolicGeometryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hyperbolic geometry breakthrough" ;
+  il:description "Lobachevsky's 1829 publication 'O nachalakh geometrii' — the first published non-Euclidean geometry — replacing Euclid's parallel postulate with its negation and constructing a self-consistent system." ;
+  il:performedBy ex:Lobachevsky ;
+  il:hasInput ex:ParallelPostulateProvabilityProblem ;
+  il:hasInput ex:OldEuclideanGeometryRep ;
+  il:hasOutput ex:HyperbolicGeometry ;
+  il:hasOutput ex:NewHyperbolicGeometryRep ;
+  il:hasCognitivePattern ex:Pattern_AxiomNegation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nikolai Ivanovich Lobachevsky" ;
+  bc:year 1829 ;
+  bc:workTitle "O nachalakh geometrii (On the Principles of Geometry)" ;
+  bc:domain "Non-Euclidean geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption — Euclid's fifth
+  postulate — is replaced by its negation, reframing the entire enterprise of geometry.
+
+  Secondary:
+    SBO-4 Representation Shift: geometry shifts from an a priori unique Euclidean
+      system to one member of a family of consistent geometries.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the recognition that a single axiom change yields an
+      entire alternative consistent geometry has the hallmarks of aesthetic unification
+      (a GBO is never primary — CL-6).
+
+  Cross-link: directly inverts the ParallelPostulate node of the Euclid lineage; the
+  Kästner lineage (ParallelPostulateFrameInversion) anticipated questioning this axiom.
+  """ .
+
+ex:AngleOfParallelismBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Angle of parallelism and imaginary geometry breakthrough" ;
+  il:description "Lobachevsky's 1837 'Géométrie imaginaire' introduces the angle of parallelism as a new intrinsic invariant and develops hyperbolic trigonometry as the analytic spine of non-Euclidean geometry." ;
+  il:performedBy ex:Lobachevsky ;
+  il:hasInput ex:HyperbolicGeometry ;
+  il:hasOutput ex:AngleOfParallelism ;
+  il:hasOutput ex:HyperbolicTrigonometry ;
+  il:hasCognitivePattern ex:Pattern_IntrinsicInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nikolai Ivanovich Lobachevsky" ;
+  bc:year 1837 ;
+  bc:workTitle "Géométrie imaginaire" ;
+  bc:domain "Non-Euclidean geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The angle of parallelism, angular defect,
+  horocycle, and pseudo-sphere are introduced as genuinely new geometric objects.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the angle of parallelism alpha(a) is a new intrinsic
+      invariant (tan(alpha/2)=exp(-a)) that characterizes hyperbolic distance.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: hyperbolic trigonometric formulae are
+      discovered by analogy with spherical trigonometry on a sphere of imaginary
+      radius (a GBO is never primary — CL-6).
+
+  Cross-link: the intrinsic-curvature invariant of the Gauss lineage (TheoremaEgregium)
+  provides the differential-geometric underpinning of Lobachevsky's angle of parallelism.
+  """ .
+
+ex:PangeometryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Pangeometry breakthrough" ;
+  il:description "Lobachevsky's 1855 'Pangeometria' — dictated while blind — unifies Euclidean and hyperbolic geometry under a single framework and explicitly treats the choice of geometry as an empirical question to be settled by astronomical measurement." ;
+  il:performedBy ex:Lobachevsky ;
+  il:hasInput ex:HyperbolicGeometry ;
+  il:hasInput ex:AstronomicalTestObservation ;
+  il:hasOutput ex:Pangeometry ;
+  il:hasOutput ex:AbsoluteGeometry ;
+  il:hasCognitivePattern ex:Pattern_GeometryToEmpiricalScience ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nikolai Ivanovich Lobachevsky" ;
+  bc:year 1855 ;
+  bc:workTitle "Pangeometria" ;
+  bc:domain "Non-Euclidean geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. The question 'prove the parallel postulate'
+  is replaced by 'which geometry holds in physical space?', escaping the Euclidean
+  foundational meta-level entirely.
+
+  Secondary:
+    SBO-1 Frame Inversion: the a priori status of geometry (Kant's synthetic a priori)
+      is inverted; geometry becomes an empirical science.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: unifying all consistent geometries (Euclidean as
+      the limiting case of hyperbolic) under 'pangeometry' is an act of aesthetic
+      unification (a GBO is never primary — CL-6).
+
+  Cross-link: Gauss (TheoremaEgregium) supplies the intrinsic-curvature framework
+  Riemann and later physicists needed to give Lobachevsky's pangeometry physical meaning.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ParallelPostulate a il:Trigger ;
+  il:roleEntity ex:EuclideanParallelPostulate ;
+  il:roleInBreakthrough ex:HyperbolicGeometryBreakthrough ;
+  il:roleDescription "The 2000-year impasse over proving the parallel postulate is the precipitating trigger." .
+
+ex:Role_Obstacle_SumOfAngles a il:ObstacleRole ;
+  il:roleEntity ex:SumOfAnglesObstacle ;
+  il:roleInBreakthrough ex:HyperbolicGeometryBreakthrough ;
+  il:roleDescription "The circular assumption that angle sums equal pi blocked all earlier proofs." .
+
+ex:Role_Invariant_AngleOfParallelism a il:InvariantRole ;
+  il:roleEntity ex:AngleOfParallelism ;
+  il:roleInBreakthrough ex:AngleOfParallelismBreakthrough ;
+  il:roleDescription "The angle of parallelism is the decisive new intrinsic invariant of hyperbolic geometry." .
+
+ex:Role_NewPrimitive_HyperbolicGeometry a il:NewPrimitiveRole ;
+  il:roleEntity ex:HyperbolicGeometry ;
+  il:roleInBreakthrough ex:HyperbolicGeometryBreakthrough ;
+  il:roleDescription "Hyperbolic geometry is the entirely new system introduced." .
+
+ex:Role_NewPrimitive_Pangeometry a il:NewPrimitiveRole ;
+  il:roleEntity ex:Pangeometry ;
+  il:roleInBreakthrough ex:PangeometryBreakthrough ;
+  il:roleDescription "Pangeometry is the unifying meta-framework introduced." .
+
+ex:Role_ResultingTheory_NonEuclideanGeometry a il:ResultingTheoryRole ;
+  il:roleEntity ex:HyperbolicGeometry ;
+  il:roleInBreakthrough ex:PangeometryBreakthrough ;
+  il:roleDescription "Non-Euclidean geometry (hyperbolic geometry) is the resulting framework that transforms mathematics and eventually physics." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ONachalakhGeometrii1829 a il:TextSource ;
+  il:name "O nachalakh geometrii (On the Principles of Geometry), 1829-1830" ;
+  il:description "Lobachevsky's first published work on non-Euclidean geometry, appearing in the Kazan University Messenger in five instalments." ;
+  il:year "1829"^^xsd:gYear .
+
+ex:Source_GeometrieImaginaire1837 a il:TextSource ;
+  il:name "Géométrie imaginaire, 1837" ;
+  il:description "Lobachevsky's French paper introducing the angle of parallelism and hyperbolic trigonometry, published in Crelle's Journal." ;
+  il:year "1837"^^xsd:gYear .
+
+ex:Source_Pangeometria1855 a il:TextSource ;
+  il:name "Pangeometria, 1855" ;
+  il:description "Lobachevsky's final synthetic work, dictated while blind, published in Russian in 1855 and in French in 1856." ;
+  il:year "1855"^^xsd:gYear .
+
+ex:Evidence_Lobach_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Lobachevsky's published works" ;
+  il:description "Primary source evidence for the three breakthroughs drawn from the three published works." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ONachalakhGeometrii1829 ;
+  il:derivedFromSource ex:Source_GeometrieImaginaire1837 ;
+  il:derivedFromSource ex:Source_Pangeometria1855 .
+
+ex:Evidence_Lobach_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the conceptual dependencies among Lobachevsky's contributions and their links to Euclid, Gauss, and Kästner lineages." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Lobach_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Lobachevsky breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#    Euclid: ParallelPostulate (euclid.ttl confirmed)
+#    Gauss: TheoremaEgregium (gauss.ttl confirmed)
+#    Kästner: NonEuclideanGeometryIdea, ParallelPostulateFrameInversion (kastner.ttl confirmed)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:EuclideanParallelPostulate ;
+  il:target euc:ParallelPostulate ;
+  il:connectionType il:refutes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "Lobachevsky's hyperbolic geometry directly refutes the necessity of Euclid's parallel postulate (euc:ParallelPostulate)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:HyperbolicGeometry ;
+  il:target euc:EuclideanGeometry ;
+  il:connectionType il:contradicts ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Hyperbolic geometry contradicts the uniqueness of Euclidean geometry (euc:EuclideanGeometry), showing Euclid is merely a special case." .
+
+ex:x03 a il:Connection ;
+  il:source ex:AngleOfParallelism ;
+  il:target gau:GaussianCurvature ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The angle of parallelism encodes constant negative curvature; Gauss's GaussianCurvature (gau:GaussianCurvature) gives the intrinsic-curvature framework that Beltrami later used to model Lobachevsky's geometry." .
+
+ex:x04 a il:Connection ;
+  il:source ex:Pangeometry ;
+  il:target gau:TheoremaEgregium ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Pangeometry's intrinsic-curvature vision depends conceptually on Gauss's Theorema Egregium (gau:TheoremaEgregium), which established that curvature is intrinsic." .
+
+ex:x05 a il:Connection ;
+  il:source ex:ParallelPostulateFrameInversionEvent ;
+  il:target kas:NonEuclideanGeometryIdea ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Lobachevsky's frame inversion generalizes the proto-non-Euclidean idea (kas:NonEuclideanGeometryIdea) that Kästner and Klügel tentatively raised regarding the unprovability of the parallel postulate." .
+
+ex:x06 a il:Connection ;
+  il:source ex:HyperbolicGeometryBreakthrough ;
+  il:target kas:ParallelPostulateFrameInversion ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Lobachevsky's breakthrough generalizes the Kästner-lineage frame inversion event (kas:ParallelPostulateFrameInversion), completing the program of questioning the fifth postulate." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:ParallelPostulateProvabilityProblem ;
+  il:target ex:ParallelPostulateFrameInversionEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The 2000-year provability impasse directly motivates the frame-inversion move." .
+
+ex:c02 a il:Connection ;
+  il:source ex:SumOfAnglesObstacle ;
+  il:target ex:ParallelPostulateFrameInversionEvent ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "All earlier proof attempts were blocked by implicitly assuming angle sums equal pi." .
+
+ex:c03 a il:Connection ;
+  il:source ex:ParallelPostulateFrameInversionEvent ;
+  il:target ex:HyperbolicGeometry ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_CIT ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The frame inversion produces hyperbolic geometry as a new consistent system." .
+
+ex:c04 a il:Connection ;
+  il:source ex:Bartels ;
+  il:target ex:ParallelPostulateProvabilityProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Bartels introduced Lobachevsky to the live European debate on the parallel postulate." .
+
+ex:c05 a il:Connection ;
+  il:source ex:EuclideanParallelPostulate ;
+  il:target ex:ParallelPostulateProvabilityProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The fifth postulate is the specific target of the provability quest." .
+
+ex:c06 a il:Connection ;
+  il:source ex:HyperbolicGeometry ;
+  il:target ex:AngleOfParallelismOntologyExpansion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Hyperbolic geometry provides the setting in which the angle of parallelism is defined." .
+
+ex:c07 a il:Connection ;
+  il:source ex:AngleOfParallelismOntologyExpansion ;
+  il:target ex:AngleOfParallelism ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The expansion event introduces the angle of parallelism as a first-class object." .
+
+ex:c08 a il:Connection ;
+  il:source ex:AngleOfParallelism ;
+  il:target ex:HyperbolicTrigonometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The angle-of-parallelism formula is the seed of the full hyperbolic trigonometry." .
+
+ex:c09 a il:Connection ;
+  il:source ex:DefectAngle ;
+  il:target ex:HyperbolicGeometry ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The angular defect (pi minus angle sum) is an intrinsic constraint of hyperbolic geometry." .
+
+ex:c10 a il:Connection ;
+  il:source ex:HorocyclePseudosphere ;
+  il:target ex:HyperbolicTrigonometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The pseudo-sphere models hyperbolic geometry and grounds the trigonometric formulae." .
+
+ex:c11 a il:Connection ;
+  il:source ex:HyperbolicGeometry ;
+  il:target ex:PangeometryMetaLevelEscape ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Having established a consistent alternative, Lobachevsky can pose the empirical geometry question." .
+
+ex:c12 a il:Connection ;
+  il:source ex:AstronomicalTestObservation ;
+  il:target ex:PangeometryMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Lobachevsky's stellar-parallax calculations motivate the empirical geometry program of Pangeometry." .
+
+ex:c13 a il:Connection ;
+  il:source ex:PangeometryMetaLevelEscape ;
+  il:target ex:Pangeometry ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The meta-level escape produces Pangeometry as the final unifying work." .
+
+ex:c14 a il:Connection ;
+  il:source ex:Pangeometry ;
+  il:target ex:AbsoluteGeometry ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Pangeometry encompasses absolute geometry — the theorems common to both Euclidean and hyperbolic." .
+
+ex:c15 a il:Connection ;
+  il:source ex:Bolyai ;
+  il:target ex:HyperbolicGeometry ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Bolyai independently reformulated the same geometry; the two works are independent discoveries." .
+
+ex:c16 a il:Connection ;
+  il:source ex:OldEuclideanGeometryRep ;
+  il:target ex:NewHyperbolicGeometryRep ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The frame inversion transforms the old unique-Euclidean representation into the new consistent-alternative representation." .
+
+ex:c17 a il:Connection ;
+  il:source ex:HyperbolicTrigonometry ;
+  il:target ex:Pangeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The analytic machinery of hyperbolic trig is the backbone of Pangeometry's unification." .
+
+ex:c18 a il:Connection ;
+  il:source ex:HyperbolicGeometryBreakthrough ;
+  il:target ex:AngleOfParallelismBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The first breakthrough (1829) provides the setting from which the angle of parallelism (1837) is extracted." .
+
+ex:c19 a il:Connection ;
+  il:source ex:AngleOfParallelismBreakthrough ;
+  il:target ex:PangeometryBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The fully developed imaginary geometry (1837) enables the pangeometric synthesis (1855)." .
+
+ex:c20 a il:Connection ;
+  il:source ex:KazanUniversity ;
+  il:target ex:HyperbolicGeometryBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Kazan University, where Lobachevsky was rector, provided the institutional base for his 30-year research program." .
+
+ex:c21 a il:Connection ;
+  il:source ex:RussianMathCommunity ;
+  il:target ex:HyperbolicGeometryBreakthrough ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Russian mathematical community and the St. Petersburg Academy initially rejected and ridiculed Lobachevsky's geometry." .
+
+ex:c22 a il:Connection ;
+  il:source ex:Pangeometry ;
+  il:target ex:NonEuclideanGeometryDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Lobach_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Pangeometry consolidates non-Euclidean geometry as a mature domain with a unified analytic and empirical framework." .

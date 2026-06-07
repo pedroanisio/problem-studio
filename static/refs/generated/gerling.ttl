@@ -1,0 +1,860 @@
+@prefix il:     <https://w3id.org/idea-lineage#> .
+@prefix ex:     <https://example.org/gerling-lineage#> .
+@prefix gau:    <https://example.org/gauss-lineage#> .
+@prefix bes:    <https://example.org/bessel-lineage#> .
+@prefix pfa:    <https://example.org/pfaff-lineage#> .
+@prefix kt:     <https://w3id.org/ktree#> .
+@prefix bc:     <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/gerling-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/bessel-lineage> ,
+    <https://example.org/pfaff-lineage> ;
+  dct:title "Christian L. Gerling Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Christian Ludwig Gerling's idea-lineage (1788-1864), a German
+  mathematician, astronomer, and physicist who worked at the Philipps-University of
+  Marburg. Three breakthroughs are modelled, with diverse primary operators:
+
+    1. TRIANGULATION OF KURHESSEN (c.1820-1838): Gerling organized and executed the
+       precision geodetic triangulation of the Electorate of Hesse (Kurhessen), combining
+       measurement, error analysis, and least-squares adjustment (Gaussian methods) to
+       produce an accurate regional map. (Primary SBO-1 Frame Inversion: replacing
+       approximate local survey by a rigorous global least-squares network.)
+
+    2. FIRST MEASUREMENT OF VERTICAL DEFLECTION IN LONGITUDE (1837): By comparing
+       astronomical longitude differences (obtained via synchronized light signals from
+       a mobile observatory at Frauenberg) with geodetic longitude differences from his
+       triangulation, Gerling performed the world-wide first determination of the
+       deflection of the vertical in longitude. (Primary SBO-5 Invariant Discovery.)
+
+    3. GERLING'S DISSECTION OF A TETRAHEDRON INTO ITS MIRROR IMAGE (1844): Gerling
+       proved that any irregular tetrahedron can be dissected into 12 congruent pieces
+       that reassemble to its mirror image, establishing equidecomposability of
+       mirror-image polyhedra—a result that foreshadowed Hilbert's third problem.
+       (Primary SBO-4 Representation Shift.)
+
+  Cross-links: Gauss lineage (Gerling's doctoral advisor, triangulation correspondence,
+  geodesy domain); Bessel lineage (parallel work in positional astronomy and geodesy,
+  light-signal method for longitude); Pfaff lineage (Pfaff at Helmstedt overlapped
+  with Gerling's studies, shared German mathematical community).
+
+  SCOPE NOTE / DISCLAIMER. This is an interpretive candidate model of Gerling's
+  breakthroughs, not an established historical narrative. Operator classifications
+  are heuristic; dates are the best-attested approximations. Biographical facts
+  are taken from verifiable sources (Wikipedia; arXiv 1403.6638; arXiv 1903.12544).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:GerlingIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Christian Ludwig Gerling: Triangulation, Vertical Deflection, and Mirror-Image Dissection" ;
+  il:description """
+  A lineage map from the geodetic triangulation of Kurhessen, through the first
+  measurement of vertical deflection in longitude, to the mirror-image dissection
+  of an irregular tetrahedron.
+  """ ;
+  il:hasNode
+    ex:Gerling , ex:GaussCollab , ex:Encke , ex:Nicolai , ex:Plucker ,
+    ex:GermanGeodesisCommunity , ex:AstronomyCommunity , ex:MathematicsCommunity ,
+
+    ex:GeodesyDomain , ex:AstronomyDomain , ex:GeometryDomain ,
+    ex:ErrorAnalysisDomain ,
+
+    ex:TriangulationProblem , ex:LongitudeDeflectionProblem , ex:MirrorTetrahedronProblem ,
+    ex:ClockSyncObstacle , ex:ObserverReactionObstacle , ex:NoVerticalDeflectionMethod ,
+    ex:EquidecomposabilityQuestion ,
+
+    ex:OldGeodeticRep , ex:NewLeastSquaresRep ,
+
+    ex:TriangulationFrameInversion ,
+    ex:VerticalDeflectionInvariantDiscovery ,
+    ex:TetrahedronDissectionRepShift ,
+
+    ex:LeastSquaresMethod , ex:GeodeticNetwork , ex:TriangulationKurhessen ,
+    ex:AstronomicalLongitudeDiff , ex:GeodeticLongitudeDiff ,
+    ex:LightSignalSyncMethod , ex:ReactionTimeCorrectionMethod ,
+    ex:VerticalDeflectionLongitude , ex:DeflectionOfVertical ,
+    ex:IrregularTetrahedron , ex:MirrorImageTetrahedron ,
+    ex:TwelvePiecesDissection , ex:EquidecomposabilityPrinciple ,
+
+    ex:Pattern_LocalToGlobalNetwork , ex:Pattern_AstroGeodeticComparison ,
+    ex:Pattern_SymmetryByDissection ,
+
+    ex:Role_Trigger_GeodeticError , ex:Role_Invariant_DeflectionAngle ,
+    ex:Role_NewPrimitive_LightSync , ex:Role_NewPrimitive_MirrorDissection ,
+    ex:Role_ResultingTheory_Geodesy , ex:Role_Obstacle_ClockSync ,
+
+    ex:Source_TriangulationKurhessen , ex:Source_LotabweichungLange1837 ,
+    ex:Source_TetrahedronDissection1844 ,
+    ex:Evidence_Gerling_CIT , ex:Evidence_Gerling_DER , ex:Evidence_Gerling_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:TriangulationBreakthrough ,
+    ex:VerticalDeflectionBreakthrough ,
+    ex:TetrahedronDissectionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Gerling a il:Person ;
+  il:name "Christian Ludwig Gerling" ;
+  il:description "German mathematician, astronomer, and physicist; professor at Philipps-University Marburg from 1817 to 1864; student of Gauss; pioneer of geodesy and astronomy in Hesse." ;
+  il:year "1788"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "Philipps-University Marburg" ;
+  schema:birthPlace "Hamburg, Germany" ;
+  schema:deathDate "1864"^^xsd:gYear ;
+  schema:knowsAbout "geodesy, astronomy, physics" .
+
+ex:GaussCollab a il:Person ;
+  il:name "Carl Friedrich Gauss" ;
+  il:description "Gerling's doctoral advisor at Göttingen; collaborated on geodesy and least-squares methods." ;
+  il:year "1777"^^xsd:gYear ;
+  owl:sameAs gau:Gauss .
+
+ex:Encke a il:Person ;
+  il:name "Johann Franz Encke" ;
+  il:description "Astronomer and childhood school companion of Gerling; co-correspondent on star catalogues." ;
+  il:year "1791"^^xsd:gYear .
+
+ex:Nicolai a il:Person ;
+  il:name "Franz Bernhard Gottfried Nicolai" ;
+  il:description "Astronomer at Mannheim observatory; participated in Gerling's longitude determination." ;
+  il:year "1793"^^xsd:gYear .
+
+ex:Plucker a il:Person ;
+  il:name "Julius Plücker" ;
+  il:description "Gerling's doctoral student at Marburg; later distinguished in analytical geometry and physics." ;
+  il:year "1801"^^xsd:gYear .
+
+ex:GermanGeodesisCommunity a il:Community ;
+  il:name "German geodesy community (early 19th century)" ;
+  il:description "The network of German astronomers and geodesists including Gauss, Bessel, Gerling, and Encke." .
+
+ex:AstronomyCommunity a il:Community ;
+  il:name "German astronomy community" ;
+  il:description "Observational astronomers collaborating on star catalogues and solar parallax." .
+
+ex:MathematicsCommunity a il:Community ;
+  il:name "German mathematics community (19th century)" ;
+  il:description "The broader community of German mathematicians sharing methods and problems." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:GeodesyDomain a il:Domain ;
+  il:name "Geodesy" ;
+  il:description "The science of measuring and representing the Earth's shape, size, and gravitational field." .
+
+ex:AstronomyDomain a il:Domain ;
+  il:name "Positional astronomy" ;
+  il:description "The branch of astronomy measuring positions and motions of celestial bodies." .
+
+ex:GeometryDomain a il:Domain ;
+  il:name "Solid geometry" ;
+  il:description "The study of three-dimensional geometric figures, including polyhedra and their decompositions." .
+
+ex:ErrorAnalysisDomain a il:Domain ;
+  il:name "Error analysis and least squares" ;
+  il:description "The mathematical treatment of measurement errors and their optimal combination." .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:TriangulationProblem a il:Problem ;
+  il:name "Geodetic triangulation of Kurhessen" ;
+  il:description "How to produce a precise, internally consistent geodetic map of the Electorate of Hesse by triangulation and least-squares adjustment." ;
+  il:belongsToDomain ex:GeodesyDomain .
+
+ex:LongitudeDeflectionProblem a il:Problem ;
+  il:name "Measuring deflection of the vertical in longitude" ;
+  il:description "How to determine the difference between astronomical and geodetic longitude differences at the same stations, yielding the deflection of the vertical in the east-west direction." ;
+  il:belongsToDomain ex:GeodesyDomain ;
+  il:hasObstacle ex:ClockSyncObstacle ;
+  il:hasObstacle ex:ObserverReactionObstacle ;
+  il:hasObstacle ex:NoVerticalDeflectionMethod .
+
+ex:MirrorTetrahedronProblem a il:Problem ;
+  il:name "Equidecomposability of mirror-image polyhedra" ;
+  il:description "Can an irregular tetrahedron be cut into a finite number of pieces that reassemble to its mirror image?" ;
+  il:belongsToDomain ex:GeometryDomain ;
+  il:hasQuestion ex:EquidecomposabilityQuestion .
+
+ex:ClockSyncObstacle a il:Obstacle ;
+  il:name "Clock synchronization across distant observatories" ;
+  il:description "Without a common time signal, astronomical longitude differences between Göttingen, Frauenberg, and Mannheim could not be compared precisely." ;
+  il:belongsToDomain ex:AstronomyDomain .
+
+ex:ObserverReactionObstacle a il:Obstacle ;
+  il:name "Variable observer reaction time" ;
+  il:description "Each observer introduces a personal equation—a systematic delay—when recording star transits; this must be corrected for precision longitude determination." ;
+  il:belongsToDomain ex:AstronomyDomain .
+
+ex:NoVerticalDeflectionMethod a il:Obstacle ;
+  il:name "No prior method for longitude deflection" ;
+  il:description "Before 1837 the deflection of the vertical in longitude had never been measured worldwide; the combination of astronomical and geodetic longitude differences had not been exploited." ;
+  il:belongsToDomain ex:GeodesyDomain .
+
+ex:EquidecomposabilityQuestion a il:Question ;
+  il:name "Can mirror-image tetrahedra be reassembled from the same pieces?" ;
+  il:description "Whether a direct dissection (without reflections of the cutting plane) can convert an irregular tetrahedron into its mirror image." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for TriangulationFrameInversion)
+#################################################################
+
+ex:OldGeodeticRep a il:RepresentationState ;
+  il:name "Old representation: local independent surveys with accumulated errors" ;
+  il:description "Individual local triangles or chains measured separately, with errors accumulating without global adjustment." ;
+  il:representationInput ex:TriangulationProblem ;
+  il:representationPrimitive ex:GeodeticNetwork ;
+  il:representationOutput ex:TriangulationKurhessen ;
+  il:representationGoal ex:GeodesyDomain .
+
+ex:NewLeastSquaresRep a il:RepresentationState ;
+  il:name "New representation: a globally adjusted least-squares network" ;
+  il:description "All observations treated simultaneously in a least-squares network; the Gaussian method of least squares yields the optimal joint estimate and error ellipses." ;
+  il:representationInput ex:TriangulationProblem ;
+  il:representationPrimitive ex:LeastSquaresMethod ;
+  il:representationOutput ex:TriangulationKurhessen ;
+  il:representationGoal ex:GeodesyDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LeastSquaresMethod a il:Method ;
+  il:name "Method of least squares" ;
+  il:description "The Gaussian technique of minimizing the sum of squared residuals to optimally combine overdetermined observations." ;
+  il:belongsToDomain ex:ErrorAnalysisDomain .
+
+ex:GeodeticNetwork a il:MathematicalObject ;
+  il:name "Geodetic triangulation network" ;
+  il:description "A set of survey stations connected by measured angles and/or distances forming a consistent network." ;
+  il:belongsToDomain ex:GeodesyDomain .
+
+ex:TriangulationKurhessen a il:Theory ;
+  il:name "Triangulation of Kurhessen" ;
+  il:description "The precise geodetic triangulation of the Electorate of Hesse produced by Gerling, c.1820-1838, employing Gaussian least-squares adjustment." ;
+  il:createdBy ex:Gerling ;
+  il:belongsToDomain ex:GeodesyDomain ;
+  il:usesMathematics ex:LeastSquaresMethod ;
+  il:addressesProblem ex:TriangulationProblem .
+
+ex:AstronomicalLongitudeDiff a il:MathematicalObject ;
+  il:name "Astronomical longitude difference" ;
+  il:description "The longitude difference between two stations as determined from simultaneous astronomical observations (star transits)." ;
+  il:belongsToDomain ex:AstronomyDomain .
+
+ex:GeodeticLongitudeDiff a il:MathematicalObject ;
+  il:name "Geodetic longitude difference" ;
+  il:description "The longitude difference between two stations as determined from the geodetic triangulation network." ;
+  il:belongsToDomain ex:GeodesyDomain .
+
+ex:LightSignalSyncMethod a il:Method ;
+  il:name "Light-signal clock synchronization" ;
+  il:description "Gerling's technique of using a series of light signals to synchronize the clocks at distant observatories, enabling simultaneous star-transit observations." ;
+  il:createdBy ex:Gerling ;
+  il:belongsToDomain ex:AstronomyDomain .
+
+ex:ReactionTimeCorrectionMethod a il:Method ;
+  il:name "Observer reaction-time correction (personal equation correction)" ;
+  il:description "Careful calibration of each observer's systematic delay in recording transit events, reducing personal-equation errors in longitude." ;
+  il:createdBy ex:Gerling ;
+  il:belongsToDomain ex:AstronomyDomain .
+
+ex:VerticalDeflectionLongitude a il:Invariant ;
+  il:name "Deflection of the vertical in longitude" ;
+  il:description "The angular deviation of the actual plumb line from the reference ellipsoid normal in the east-west (longitude) direction; measured for the first time worldwide by Gerling in 1837." ;
+  il:createdBy ex:Gerling ;
+  il:belongsToDomain ex:GeodesyDomain .
+
+ex:DeflectionOfVertical a il:Concept ;
+  il:name "Deflection of the vertical (general)" ;
+  il:description "The angle between the direction of gravity and the normal to the reference ellipsoid; splits into latitude and longitude components." ;
+  il:belongsToDomain ex:GeodesyDomain .
+
+ex:IrregularTetrahedron a il:MathematicalObject ;
+  il:name "Irregular tetrahedron" ;
+  il:description "A tetrahedron with no special symmetry; its mirror image is not directly superimposable." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:MirrorImageTetrahedron a il:MathematicalObject ;
+  il:name "Mirror image of an irregular tetrahedron" ;
+  il:description "The reflection of an irregular tetrahedron; differs from the original by an orientation-reversing isometry." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:TwelvePiecesDissection a il:Method ;
+  il:name "12-piece mirror-image dissection" ;
+  il:description "Gerling's construction (1844) dissecting an irregular tetrahedron into 12 congruent pieces that can be reassembled into the mirror image." ;
+  il:createdBy ex:Gerling ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:EquidecomposabilityPrinciple a il:Principle ;
+  il:name "Equidecomposability of mirror-image polyhedra" ;
+  il:description "Gerling's 1844 result that any irregular tetrahedron and its mirror image are equidecomposable; a precursor to Dehn's work on Hilbert's third problem." ;
+  il:createdBy ex:Gerling ;
+  il:belongsToDomain ex:GeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_LocalToGlobalNetwork a il:LocalToGlobalPattern ;
+  il:name "Local-to-global geodetic adjustment pattern" ;
+  il:description "Individual local measurements are integrated into a globally consistent network via least-squares, replacing piecemeal local adjustments." .
+
+ex:Pattern_AstroGeodeticComparison a il:InstanceToInvariantPattern ;
+  il:name "Astronomical-vs-geodetic comparison pattern" ;
+  il:description "By comparing two independent determinations of the same quantity (longitude difference), an invariant residual (the deflection of the vertical) is extracted." .
+
+ex:Pattern_SymmetryByDissection a il:ObjectToTransformationPattern ;
+  il:name "Symmetry-by-dissection pattern" ;
+  il:description "A geometric symmetry (mirror reflection) is realized as a combinatorial rearrangement of pieces, converting a global transformation into local rotations." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:TriangulationFrameInversion a il:FrameInversionEvent ;
+  il:name "Frame inversion: from local piecemeal survey to global least-squares network" ;
+  il:description "Gerling inverts the foundational assumption of geodetic survey — that local triangle chains can be adjusted independently — replacing it with the assumption that all observations must be jointly optimized in a global least-squares network, as taught by Gauss." ;
+  il:performedBy ex:Gerling ;
+  il:hasInput ex:TriangulationProblem ;
+  il:hasInput ex:OldGeodeticRep ;
+  il:hasOutput ex:NewLeastSquaresRep ;
+  il:hasOutput ex:TriangulationKurhessen ;
+  il:invertsAssumption ex:OldGeodeticRep ;
+  il:oldRepresentation ex:OldGeodeticRep ;
+  il:newRepresentation ex:NewLeastSquaresRep ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalNetwork ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:VerticalDeflectionInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Discovery of vertical deflection in longitude as a measurable invariant" ;
+  il:description "By comparing astronomical and geodetic longitude differences between Göttingen, Frauenberg, and Mannheim — synchronized via light signals and corrected for observer reaction times — Gerling extracted the deflection of the vertical in longitude for the first time worldwide." ;
+  il:performedBy ex:Gerling ;
+  il:hasInput ex:LongitudeDeflectionProblem ;
+  il:hasInput ex:AstronomicalLongitudeDiff ;
+  il:hasInput ex:GeodeticLongitudeDiff ;
+  il:hasOutput ex:VerticalDeflectionLongitude ;
+  il:discoversInvariant ex:VerticalDeflectionLongitude ;
+  il:hasCognitivePattern ex:Pattern_AstroGeodeticComparison ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:TetrahedronDissectionRepShift a il:RepresentationShift ;
+  il:name "Mirror-image tetrahedron as a rearrangement of shared pieces" ;
+  il:description "Gerling re-represents the mirror-image relation between two tetrahedra not as a global reflection (impossible by rigid motions alone) but as a dissection into 12 congruent pieces that are individually rotated to reassemble the mirror image." ;
+  il:performedBy ex:Gerling ;
+  il:triggeredBy ex:MirrorTetrahedronProblem ;
+  il:hasInput ex:MirrorTetrahedronProblem ;
+  il:hasInput ex:IrregularTetrahedron ;
+  il:hasOutput ex:TwelvePiecesDissection ;
+  il:hasOutput ex:EquidecomposabilityPrinciple ;
+  il:oldRepresentation ex:OldGlobalMirrorRep ;
+  il:newRepresentation ex:NewPiecewiseMirrorRep ;
+  il:introducesPrimitive ex:TwelvePiecesDissection ;
+  il:hasCognitivePattern ex:Pattern_SymmetryByDissection ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+# Representation states for RepresentationShift (required by cardinality)
+ex:OldGlobalMirrorRep a il:RepresentationState ;
+  il:name "Old representation: mirror image as global reflection" ;
+  il:description "The mirror image is conceived as the result of a single global orientation-reversing isometry, not achievable by rigid-body motions." ;
+  il:representationInput ex:MirrorTetrahedronProblem ;
+  il:representationPrimitive ex:IrregularTetrahedron ;
+  il:representationOutput ex:MirrorImageTetrahedron ;
+  il:representationGoal ex:GeometryDomain .
+
+ex:NewPiecewiseMirrorRep a il:RepresentationState ;
+  il:name "New representation: mirror image as reassembly of dissected pieces" ;
+  il:description "The mirror image is achieved by cutting the tetrahedron into 12 congruent pieces and rotating each into the mirror position — a combinatorial decomposition replacing the global reflection." ;
+  il:representationInput ex:MirrorTetrahedronProblem ;
+  il:representationPrimitive ex:TwelvePiecesDissection ;
+  il:representationOutput ex:EquidecomposabilityPrinciple ;
+  il:representationGoal ex:GeometryDomain .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS
+#################################################################
+
+ex:TriangulationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Triangulation of Kurhessen breakthrough" ;
+  il:description "Gerling's c.1820-1838 geodetic triangulation of the Electorate of Hesse, applying Gaussian least-squares to produce the first rigorous regional geodetic network in Hesse." ;
+  il:performedBy ex:Gerling ;
+  il:hasInput ex:TriangulationProblem ;
+  il:hasOutput ex:TriangulationKurhessen ;
+  il:hasOutput ex:NewLeastSquaresRep ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalNetwork ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Christian Ludwig Gerling" ;
+  bc:year 1838 ;
+  bc:workTitle "Triangulation of Kurhessen (geodetic survey results, published progressively)" ;
+  bc:domain "Geodesy" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. Gerling inverts the foundational assumption of local
+  piecemeal surveying by adopting Gauss's global least-squares adjustment, which treats
+  all observations simultaneously. The original local-chain model is replaced by a
+  network model.
+
+  Secondary:
+    SBO-3 Dimensional Lift: individual triangle measurements are embedded into a
+    global network space where a joint least-squares solution is available, then
+    projected back to local coordinates.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Gerling transfers Gauss's abstract method of
+    least squares (developed for orbit determination) into the concrete context of
+    regional geodetic surveying (a GBO is never primary — CL-6).
+  """ .
+
+ex:VerticalDeflectionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "First measurement of vertical deflection in longitude breakthrough" ;
+  il:description "Gerling's 1837 worldwide-first measurement of the deflection of the vertical in longitude, using light-signal synchronization and personal-equation correction." ;
+  il:performedBy ex:Gerling ;
+  il:hasInput ex:LongitudeDeflectionProblem ;
+  il:hasOutput ex:VerticalDeflectionLongitude ;
+  il:hasOutput ex:LightSignalSyncMethod ;
+  il:hasCognitivePattern ex:Pattern_AstroGeodeticComparison ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Christian Ludwig Gerling" ;
+  bc:year 1837 ;
+  bc:workTitle "Die Längen-Unterschiede zwischen Göttingen, Marburg und Mannheim durch Signale bestimmt" ;
+  bc:domain "Geodesy / positional astronomy" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. By subtracting geodetic from astronomical longitude
+  differences, Gerling extracts the deflection of the vertical in longitude — an invariant
+  of the Earth's gravity field — for the first time worldwide.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the deflection of the vertical in longitude is introduced
+    as a new geodetic object, expanding the ontology of measurable Earth-shape parameters.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: Gerling's elegant insight that a single comparison of
+    two independently measured longitude differences compresses the measurement of Earth's
+    gravity anomaly into one subtraction (a GBO is never primary — CL-6).
+  """ .
+
+ex:TetrahedronDissectionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mirror-image tetrahedron dissection breakthrough" ;
+  il:description "Gerling's 1844 proof that any irregular tetrahedron and its mirror image are equidecomposable via 12 congruent pieces, anticipating the themes of Hilbert's third problem." ;
+  il:performedBy ex:Gerling ;
+  il:hasInput ex:MirrorTetrahedronProblem ;
+  il:hasOutput ex:TwelvePiecesDissection ;
+  il:hasOutput ex:EquidecomposabilityPrinciple ;
+  il:hasCognitivePattern ex:Pattern_SymmetryByDissection ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Christian Ludwig Gerling" ;
+  bc:year 1844 ;
+  bc:workTitle "Gerling's 12-piece dissection of an irregular tetrahedron into its mirror image" ;
+  bc:domain "Solid geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The mirror image is re-represented from a global
+  orientation-reversing isometry (impossible by rigid motions) into a combinatorial
+  reassembly of 12 congruent pieces under rotations alone.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: Gerling escapes the meta-level assumption that direct
+    rigid-motion superimposition is required, showing instead that equidecomposability
+    (a weaker relation) suffices for mirror-image equivalence.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the idea that two-dimensional polygon dissections
+    establish equivalence by area is transferred by analogy to three-dimensional
+    polyhedra and mirror symmetry (a GBO is never primary — CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_GeodeticError a il:Trigger ;
+  il:roleEntity ex:TriangulationProblem ;
+  il:roleInBreakthrough ex:TriangulationBreakthrough ;
+  il:roleDescription "The need for a precise and internally consistent geodetic map of Kurhessen triggers the adoption of Gaussian least-squares." .
+
+ex:Role_Invariant_DeflectionAngle a il:InvariantRole ;
+  il:roleEntity ex:VerticalDeflectionLongitude ;
+  il:roleInBreakthrough ex:VerticalDeflectionBreakthrough ;
+  il:roleDescription "The deflection of the vertical in longitude is the invariant extracted from the comparison of astronomical and geodetic longitude differences." .
+
+ex:Role_NewPrimitive_LightSync a il:NewPrimitiveRole ;
+  il:roleEntity ex:LightSignalSyncMethod ;
+  il:roleInBreakthrough ex:VerticalDeflectionBreakthrough ;
+  il:roleDescription "Light-signal synchronization is the new instrumental primitive that enables simultaneous multi-site longitude comparison." .
+
+ex:Role_NewPrimitive_MirrorDissection a il:NewPrimitiveRole ;
+  il:roleEntity ex:TwelvePiecesDissection ;
+  il:roleInBreakthrough ex:TetrahedronDissectionBreakthrough ;
+  il:roleDescription "The 12-piece dissection is the new constructive primitive demonstrating mirror-image equidecomposability." .
+
+ex:Role_ResultingTheory_Geodesy a il:ResultingTheoryRole ;
+  il:roleEntity ex:TriangulationKurhessen ;
+  il:roleInBreakthrough ex:TriangulationBreakthrough ;
+  il:roleDescription "The Kurhessen triangulation is the resulting geodetic framework, used as the baseline for the vertical deflection measurement." .
+
+ex:Role_Obstacle_ClockSync a il:ObstacleRole ;
+  il:roleEntity ex:ClockSyncObstacle ;
+  il:roleInBreakthrough ex:VerticalDeflectionBreakthrough ;
+  il:roleDescription "Clock synchronization is the key obstacle overcome by the light-signal method." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_TriangulationKurhessen a il:TextSource ;
+  il:name "Gerling, Triangulation of Kurhessen (geodetic survey, c.1820-1838)" ;
+  il:description "Results of the geodetic triangulation of the Electorate of Hesse, applying least-squares adjustment." ;
+  il:year "1838"^^xsd:gYear .
+
+ex:Source_LotabweichungLange1837 a il:TextSource ;
+  il:name "Gerling, Die Längen-Unterschiede zwischen Göttingen, Marburg und Mannheim durch Signale bestimmt (1837)" ;
+  il:description "The publication reporting the first worldwide determination of the deflection of the vertical in longitude." ;
+  il:year "1837"^^xsd:gYear .
+
+ex:Source_TetrahedronDissection1844 a il:TextSource ;
+  il:name "Gerling, 12-piece mirror-image dissection of an irregular tetrahedron (1844)" ;
+  il:description "Gerling's result on the equidecomposability of an irregular tetrahedron with its mirror image." ;
+  il:year "1844"^^xsd:gYear .
+
+ex:Evidence_Gerling_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Gerling's publications" ;
+  il:description "Source evidence for the three breakthroughs drawn from Gerling's own works and secondary literature." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_TriangulationKurhessen ;
+  il:derivedFromSource ex:Source_LotabweichungLange1837 ;
+  il:derivedFromSource ex:Source_TetrahedronDissection1844 .
+
+ex:Evidence_Gerling_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Gerling's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Gerling_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classifications of each Gerling breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss / Bessel / Pfaff)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:LeastSquaresMethod ;
+  il:target gau:GaussianCurvature ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Gerling's application of least squares in geodesy grows directly from the Gaussian mathematical framework (gau:GaussianCurvature is the intrinsic geometry of the same surface Gerling measured)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:TriangulationKurhessen ;
+  il:target gau:TheoremaEgregium ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Gerling's geodetic triangulation presupposes and operationalizes Gauss's intrinsic geometry of surfaces (gau:TheoremaEgregium) in practical field measurement." .
+
+ex:x03 a il:Connection ;
+  il:source ex:VerticalDeflectionLongitude ;
+  il:target bes:GeodesyDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Gerling's deflection measurement directly advances the geodesy domain shared with Bessel (bes:GeodesyDomain), establishing the longitude component of the deflection alongside Bessel's latitude work." .
+
+ex:x04 a il:Connection ;
+  il:source ex:LightSignalSyncMethod ;
+  il:target bes:PersonalEquation ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Gerling's correction for observer reaction times is the longitude analogue of Bessel's personal equation (bes:PersonalEquation) in transit timing." .
+
+ex:x05 a il:Connection ;
+  il:source ex:GerlingIdeaLineageMap ;
+  il:target pfa:GermanMathCommunity ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "Gerling belongs to the same German mathematical community (pfa:GermanMathCommunity) that Pfaff helped define, sharing the tradition from Helmstedt and Göttingen." .
+
+ex:x06 a il:Connection ;
+  il:source ex:EquidecomposabilityPrinciple ;
+  il:target gau:GeometryDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Gerling's equidecomposability result contributes to the solid geometry domain (gau:GeometryDomain) shared with Gauss, and anticipates Hilbert's third problem." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:TriangulationProblem ;
+  il:target ex:TriangulationFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need for a rigorous Hessian map motivates Gerling's frame inversion." .
+
+ex:c02 a il:Connection ;
+  il:source ex:TriangulationFrameInversion ;
+  il:target ex:TriangulationKurhessen ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The inversion produces the Kurhessen triangulation." .
+
+ex:c03 a il:Connection ;
+  il:source ex:LeastSquaresMethod ;
+  il:target ex:TriangulationFrameInversion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Gaussian least squares is the mathematical engine of the frame inversion." .
+
+ex:c04 a il:Connection ;
+  il:source ex:GaussCollab ;
+  il:target ex:LeastSquaresMethod ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Gerling learned least-squares from Gauss; their correspondence covers geodetic applications." .
+
+ex:c05 a il:Connection ;
+  il:source ex:TriangulationKurhessen ;
+  il:target ex:GeodeticLongitudeDiff ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The triangulation provides the geodetic longitude differences needed for the deflection comparison." .
+
+ex:c06 a il:Connection ;
+  il:source ex:LongitudeDeflectionProblem ;
+  il:target ex:VerticalDeflectionInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The unmeasured longitude deflection motivates the invariant discovery." .
+
+ex:c07 a il:Connection ;
+  il:source ex:ClockSyncObstacle ;
+  il:target ex:LightSignalSyncMethod ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The clock-synchronization obstacle directly motivates the light-signal solution." .
+
+ex:c08 a il:Connection ;
+  il:source ex:ObserverReactionObstacle ;
+  il:target ex:ReactionTimeCorrectionMethod ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Observer reaction-time variability motivates the personal-equation correction." .
+
+ex:c09 a il:Connection ;
+  il:source ex:LightSignalSyncMethod ;
+  il:target ex:AstronomicalLongitudeDiff ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Light-signal synchronization enables the precise astronomical longitude determination." .
+
+ex:c10 a il:Connection ;
+  il:source ex:ReactionTimeCorrectionMethod ;
+  il:target ex:AstronomicalLongitudeDiff ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Reaction-time correction reduces systematic errors in the astronomical longitude." .
+
+ex:c11 a il:Connection ;
+  il:source ex:AstronomicalLongitudeDiff ;
+  il:target ex:VerticalDeflectionInvariantDiscovery ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The astronomical longitude difference is one of the two inputs for the invariant discovery." .
+
+ex:c12 a il:Connection ;
+  il:source ex:GeodeticLongitudeDiff ;
+  il:target ex:VerticalDeflectionInvariantDiscovery ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The geodetic longitude difference is the other input for the invariant discovery." .
+
+ex:c13 a il:Connection ;
+  il:source ex:VerticalDeflectionInvariantDiscovery ;
+  il:target ex:VerticalDeflectionLongitude ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The discovery reveals the deflection of the vertical in longitude as a new measurable quantity." .
+
+ex:c14 a il:Connection ;
+  il:source ex:VerticalDeflectionLongitude ;
+  il:target ex:DeflectionOfVertical ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The longitude component abstracts to the general concept of deflection of the vertical." .
+
+ex:c15 a il:Connection ;
+  il:source ex:MirrorTetrahedronProblem ;
+  il:target ex:TetrahedronDissectionRepShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The mirror-image question motivates the representational shift." .
+
+ex:c16 a il:Connection ;
+  il:source ex:TetrahedronDissectionRepShift ;
+  il:target ex:TwelvePiecesDissection ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The shift produces Gerling's 12-piece dissection." .
+
+ex:c17 a il:Connection ;
+  il:source ex:TwelvePiecesDissection ;
+  il:target ex:EquidecomposabilityPrinciple ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The construction reveals the general equidecomposability of mirror-image polyhedra." .
+
+ex:c18 a il:Connection ;
+  il:source ex:IrregularTetrahedron ;
+  il:target ex:MirrorTetrahedronProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The irregular tetrahedron (lacking mirror symmetry) poses the mirror-image problem." .
+
+ex:c19 a il:Connection ;
+  il:source ex:EquidecomposabilityPrinciple ;
+  il:target ex:MirrorImageTetrahedron ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The equidecomposability principle explains why the mirror image can be obtained from the original." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Plucker ;
+  il:target ex:Gerling ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Plücker was Gerling's doctoral student, situating Gerling in the lineage of Marburg mathematics." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Encke ;
+  il:target ex:AstronomicalLongitudeDiff ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "Gerling's collaboration with Encke on star catalogues provided observational infrastructure for the longitude measurement." .
+
+ex:c22 a il:Connection ;
+  il:source ex:Nicolai ;
+  il:target ex:AstronomicalLongitudeDiff ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Gerling_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Nicolai's observations at Mannheim provided the southern anchor for the longitude comparison." .
