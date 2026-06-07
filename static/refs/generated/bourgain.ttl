@@ -1,0 +1,844 @@
+@prefix il:     <https://w3id.org/idea-lineage#> .
+@prefix ex:     <https://example.org/bourgain-lineage#> .
+@prefix tt:     <https://example.org/tao-lineage#> .
+@prefix sob:    <https://example.org/sobolev-lineage#> .
+@prefix kol:    <https://example.org/kolmogorov-lineage#> .
+@prefix kt:     <https://w3id.org/ktree#> .
+@prefix bc:     <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/bourgain-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/tao-lineage> ,
+    <https://example.org/sobolev-lineage> ,
+    <https://example.org/kolmogorov-lineage> ;
+  dct:title "Jean Bourgain Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Jean Bourgain's idea-lineage (1954-2018), a Belgian
+  mathematician and Fields Medallist (1994), IBM von Neumann Professor at the
+  Institute for Advanced Study, Princeton. Three major breakthroughs are modelled:
+
+    1. KAKEYA / RESTRICTION BREAKTHROUGH (1991): Bourgain introduced the 'bush
+       argument' to improve the known lower bound on the Hausdorff dimension of
+       Kakeya sets in R^d and obtained new Fourier restriction estimates for
+       curved surfaces, opening the path from harmonic analysis to arithmetic
+       combinatorics. (Primary SBO-3 Dimensional Lift.)
+
+    2. INVARIANT GIBBS MEASURES FOR NLS (1994): Bourgain constructed quasi-
+       invariant Gibbs (Wiener-type) measures for the periodic nonlinear
+       Schrödinger equation and proved almost-sure global well-posedness for
+       initial data in their support, founding a probabilistic approach to
+       dispersive PDEs. (Primary SBO-5 Invariant Discovery.)
+
+    3. QUASI-PERIODIC SOLUTIONS OF SCHRÖDINGER OPERATORS (1994-1999): Bourgain
+       developed a KAM-type scheme (multi-scale analysis) to prove existence of
+       quasi-periodic solutions for multi-dimensional nonlinear Schrödinger
+       equations with general frequency vectors, extending prior 1D results.
+       (Primary SBO-1 Frame Inversion.)
+
+  Cross-links: Bourgain's restriction/Kakeya work is the direct ancestor of Tao's
+  harmonic restriction theory (tt:HarmonicRestrictionTheory); his NLS well-posedness
+  machinery uses Sobolev spaces (sob:SobolevSpace, sob:WeakSolution); his quasi-
+  periodic program extends the KAM framework of Kolmogorov (kol:KAMTheorem,
+  kol:InvariantTorus).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 (analogy transfer) and GBO-2
+  (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of idea formation,
+  not Bourgain's private cognition. Classifications are an interpretive candidate
+  model; dates are simplifications of a prolonged research process. Any statement
+  not backed by a verifiable source may be an error or a misclassification.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:BourgainIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Jean Bourgain: Kakeya/Restriction, Invariant Gibbs Measures for NLS, and Quasi-Periodic Schrödinger" ;
+  il:description """
+  A lineage map from Bourgain's geometric dimensional-lift in the Kakeya problem,
+  through his probabilistic invariant-measure construction for NLS, to his
+  multi-scale KAM-type frame inversion for quasi-periodic dispersive equations.
+  """ ;
+  il:hasNode
+    ex:Bourgain , ex:Wolff , ex:Guth , ex:Demeter , ex:Sarnak ,
+    ex:HarmonicAnalysisCommunity , ex:DispersivePDECommunity , ex:AnalyticNumberTheoryCommunity ,
+
+    ex:HarmonicAnalysisDomain , ex:GeometricMeasureTheoryDomain ,
+    ex:DispersivePDEDomain , ex:ErgodicTheoryDomain , ex:AnalyticNumberTheoryDomain ,
+
+    ex:KakeyaDimensionProblem , ex:FourierRestrictionProblem ,
+    ex:NLSGlobalWellPosednessProblem , ex:QuasiPeriodicSchrodingerProblem ,
+    ex:LowRegularityObstacle , ex:SmallDivisorObstacle ,
+
+    ex:OldKakeyaRep , ex:NewKakeyaBushRep ,
+
+    ex:KakeyaDimensionalLift ,
+    ex:GibbsMeasureInvariantDiscovery ,
+    ex:MultiScaleFrameInversion ,
+
+    ex:KakeyaSet , ex:BushArgument , ex:KakeyaHausdorffBound , ex:FourierRestrictionEstimate ,
+    ex:BourgainRestrictionTheorem ,
+    ex:GibbsMeasure , ex:WienerMeasure , ex:NonlinearSchrodingerEquation ,
+    ex:AlmostSureGlobalExistence , ex:XsbSpace ,
+    ex:MultiScaleAnalysis , ex:QuasiPeriodicSolution , ex:FrequencyModule ,
+    ex:MultiDimKAMTheorem ,
+
+    ex:Pattern_GeometricCombination , ex:Pattern_ProbabilisticGlobal ,
+    ex:Pattern_MultiScaleKAM ,
+
+    ex:Role_Trigger_KakeyaProblem , ex:Role_NewPrimitive_BushArgument ,
+    ex:Role_Invariant_GibbsMeasure , ex:Role_NewPrimitive_XsbSpace ,
+    ex:Role_Trigger_SmallDivisor , ex:Role_ResultingTheory_QuasiPeriodic ,
+
+    ex:Source_Bourgain1991GAFA , ex:Source_Bourgain1993GAFA ,
+    ex:Source_Bourgain1994CMP , ex:Source_Bourgain1998Annals ,
+    ex:Evidence_Bourgain_CIT , ex:Evidence_Bourgain_DER , ex:Evidence_Bourgain_HEU ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:BourgainKakeyaBreakthrough ,
+    ex:BourgainGibbsBreakthrough ,
+    ex:BourgainQuasiPeriodicBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Bourgain a il:Person ;
+  il:name "Jean Bourgain" ;
+  il:description "Belgian mathematician; Fields Medal 1994; IBM von Neumann Professor, Institute for Advanced Study, Princeton. Major contributions to harmonic analysis, Banach space geometry, ergodic theory, dispersive PDEs, analytic number theory, and theoretical computer science." ;
+  il:year "1954"^^xsd:gYear ;
+  schema:nationality "Belgian" ;
+  schema:affiliation "Institute for Advanced Study, Princeton" ;
+  schema:birthPlace "Ostend, Belgium" ;
+  schema:deathDate "2018"^^xsd:gYear ;
+  schema:knowsAbout "harmonic analysis" ;
+  schema:award "Fields Medal 1994" ;
+  schema:award "Shaw Prize in Mathematics 2010" ;
+  schema:award "Breakthrough Prize in Mathematics 2017" ;
+  schema:award "Steele Prize for Lifetime Achievement 2018" .
+
+ex:Wolff a il:Person ;
+  il:name "Thomas Wolff" ;
+  il:description "American analyst; extended Bourgain's Kakeya bound (Wolff's hairbrush argument, 1995)." ;
+  il:year "1954"^^xsd:gYear .
+
+ex:Guth a il:Person ;
+  il:name "Larry Guth" ;
+  il:description "Collaborator of Bourgain on oscillatory integral estimates and multilinear restriction." ;
+  il:year "1977"^^xsd:gYear .
+
+ex:Demeter a il:Person ;
+  il:name "Ciprian Demeter" ;
+  il:description "Collaborator of Bourgain on the l^2 decoupling theorem." ;
+  il:year "1974"^^xsd:gYear .
+
+ex:Sarnak a il:Person ;
+  il:name "Peter Sarnak" ;
+  il:description "Colleague and collaborator of Bourgain at IAS; analytic number theory and spectral theory." ;
+  il:year "1953"^^xsd:gYear .
+
+ex:HarmonicAnalysisCommunity a il:Community ;
+  il:name "Harmonic analysis community" ;
+  il:description "The community studying Fourier analysis, oscillatory integrals, restriction, and Kakeya problems." .
+
+ex:DispersivePDECommunity a il:Community ;
+  il:name "Dispersive PDE community" ;
+  il:description "The community studying well-posedness and long-time behavior of nonlinear dispersive equations." .
+
+ex:AnalyticNumberTheoryCommunity a il:Community ;
+  il:name "Analytic number theory community" ;
+  il:description "The community studying exponential sums, primes, and arithmetic via analytic methods." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:HarmonicAnalysisDomain a il:Domain ; il:name "Harmonic analysis" .
+ex:GeometricMeasureTheoryDomain a il:Domain ; il:name "Geometric measure theory" .
+ex:DispersivePDEDomain a il:Domain ; il:name "Dispersive partial differential equations" .
+ex:ErgodicTheoryDomain a il:Domain ; il:name "Ergodic theory and dynamical systems" .
+ex:AnalyticNumberTheoryDomain a il:Domain ; il:name "Analytic number theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:KakeyaDimensionProblem a il:Problem ;
+  il:name "Kakeya set dimension conjecture" ;
+  il:description "Must a compact set in R^d containing a unit line segment in every direction (a Kakeya or Besicovitch set) have Hausdorff dimension d? Prior to 1991 only the bound (d+1)/2 was known." ;
+  il:belongsToDomain ex:GeometricMeasureTheoryDomain ;
+  il:hasObstacle ex:LowRegularityObstacle .
+
+ex:FourierRestrictionProblem a il:Problem ;
+  il:name "Fourier restriction conjecture" ;
+  il:description "Stein's restriction conjecture: for which exponents p,q does the Fourier transform of an L^p function restrict to an L^q function on a curved hypersurface?" ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:NLSGlobalWellPosednessProblem a il:Problem ;
+  il:name "Global well-posedness for NLS at low regularity" ;
+  il:description "Does the periodic nonlinear Schrödinger equation have global-in-time solutions for initial data of low Sobolev regularity, or in the support of the Gibbs measure?" ;
+  il:belongsToDomain ex:DispersivePDEDomain ;
+  il:hasObstacle ex:LowRegularityObstacle .
+
+ex:QuasiPeriodicSchrodingerProblem a il:Problem ;
+  il:name "Quasi-periodic solutions for nonlinear Schrödinger equations" ;
+  il:description "Do quasi-periodic (KAM-type) solutions persist for multi-dimensional nonlinear Schrödinger equations under Hamiltonian perturbations?" ;
+  il:belongsToDomain ex:ErgodicTheoryDomain ;
+  il:hasObstacle ex:SmallDivisorObstacle .
+
+ex:LowRegularityObstacle a il:Obstacle ;
+  il:name "Low-regularity obstruction" ;
+  il:description "Classical PDE existence theories require initial data in high Sobolev regularity classes; the Gibbs measure concentrates on much rougher functions." ;
+  il:belongsToDomain ex:DispersivePDEDomain .
+
+ex:SmallDivisorObstacle a il:Obstacle ;
+  il:name "Small-divisor problem" ;
+  il:description "In multi-dimensional KAM for Schrödinger operators the frequency resonances (small denominators) become severe and classical KAM schemes break down." ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the Kakeya RepresentationShift)
+#################################################################
+
+ex:OldKakeyaRep a il:RepresentationState ;
+  il:name "Old representation: Kakeya set as a single geometric object" ;
+  il:description "A Kakeya set is viewed as one geometric object; dimension bounds sought by direct covering arguments." ;
+  il:representationPrimitive ex:KakeyaSet ;
+  il:representationGoal ex:KakeyaHausdorffBound .
+
+ex:NewKakeyaBushRep a il:RepresentationState ;
+  il:name "New representation: tube bush decomposition in higher-dimensional incidence geometry" ;
+  il:description "The Kakeya set is decomposed into a 'bush' of overlapping directional tubes; incidence counting in a lifted combinatorial space yields improved dimension bounds." ;
+  il:representationPrimitive ex:BushArgument ;
+  il:representationGoal ex:KakeyaHausdorffBound .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:KakeyaSet a il:MathematicalObject ;
+  il:name "Kakeya set (Besicovitch set)" ;
+  il:description "A compact subset of R^d that contains a unit line segment in every direction." ;
+  il:belongsToDomain ex:GeometricMeasureTheoryDomain .
+
+ex:BushArgument a il:Method ;
+  il:name "Bush argument" ;
+  il:description "Bourgain's 1991 combinatorial-geometric technique: group directional tubes sharing a common point into a 'bush' and count incidences to obtain improved Kakeya dimension bounds." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:GeometricMeasureTheoryDomain .
+
+ex:KakeyaHausdorffBound a il:Invariant ;
+  il:name "Kakeya Hausdorff dimension lower bound" ;
+  il:description "Lower bound (d+2)/2 (improved by Bourgain 1991 over the prior bound (d+1)/2) on the Hausdorff dimension of Kakeya sets in R^d." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:GeometricMeasureTheoryDomain .
+
+ex:FourierRestrictionEstimate a il:Principle ;
+  il:name "Fourier restriction estimate" ;
+  il:description "An L^p -> L^q bound for the Fourier transform restricted to a curved hypersurface (e.g., sphere or paraboloid); Bourgain obtained new exponent ranges in 1991." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:BourgainRestrictionTheorem a il:Principle ;
+  il:name "Bourgain restriction theorem (1991)" ;
+  il:description "Bourgain's 1991 breakthrough improving known Fourier restriction exponents in R^3 and above, using Kakeya geometry and combinatorial incidence arguments." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:GibbsMeasure a il:MathematicalObject ;
+  il:name "Gibbs (Wiener-type) measure for NLS" ;
+  il:description "A probability measure on function space formally proportional to exp(-H(u)) dWiener, constructed by Bourgain as an invariant measure for the periodic NLS." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:DispersivePDEDomain .
+
+ex:WienerMeasure a il:MathematicalObject ;
+  il:name "Wiener measure" ;
+  il:description "The Gaussian probability measure on path space, used by Bourgain as the reference measure for the Gibbs measure construction." ;
+  il:belongsToDomain ex:DispersivePDEDomain .
+
+ex:NonlinearSchrodingerEquation a il:Equation ;
+  il:name "Periodic nonlinear Schrödinger equation (NLS)" ;
+  il:description "The dispersive PDE i∂_t u + Δu ± |u|^{2k} u = 0 on the torus T^d; the focus of Bourgain's invariant-measure and well-posedness program." ;
+  il:belongsToDomain ex:DispersivePDEDomain .
+
+ex:AlmostSureGlobalExistence a il:Principle ;
+  il:name "Almost-sure global existence for NLS" ;
+  il:description "Bourgain's result (1994) that global well-posedness holds for Gibbs-measure-almost-every initial datum, even when deterministic low-regularity theory fails." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:DispersivePDEDomain .
+
+ex:XsbSpace a il:MathematicalObject ;
+  il:name "X^{s,b} (Bourgain) function space" ;
+  il:description "A Fourier-analytic space adapted to the linear flow of a dispersive equation, introduced by Bourgain to prove local well-posedness at low regularity." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:DispersivePDEDomain .
+
+ex:MultiScaleAnalysis a il:Method ;
+  il:name "Multi-scale analysis / Bourgain-Goldstein-Schlag scheme" ;
+  il:description "A KAM-type inductive scheme operating at multiple length scales, developed by Bourgain to handle the small-divisor problem for multi-dimensional Schrödinger operators." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:QuasiPeriodicSolution a il:MathematicalObject ;
+  il:name "Quasi-periodic solution" ;
+  il:description "A solution to an infinite-dimensional Hamiltonian system that is quasi-periodic in time -- a multi-dimensional KAM torus." ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:FrequencyModule a il:Invariant ;
+  il:name "Frequency module / non-resonance condition" ;
+  il:description "The Diophantine (non-resonance) conditions on the frequency vector ensuring the multi-scale scheme converges." ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:MultiDimKAMTheorem a il:Principle ;
+  il:name "Multi-dimensional KAM theorem for NLS" ;
+  il:description "Bourgain's theorem (1998 Annals of Mathematics) establishing quasi-periodic solutions of Hamiltonian perturbations of 2D linear Schrödinger equations." ;
+  il:createdBy ex:Bourgain ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_GeometricCombination a il:LocalToGlobalPattern ;
+  il:name "Geometric-combinatorial lifting pattern" ;
+  il:description "A purely geometric obstruction is surmounted by lifting to a higher-dimensional incidence space where combinatorial counting yields global bounds." .
+
+ex:Pattern_ProbabilisticGlobal a il:InstanceToInvariantPattern ;
+  il:name "Probabilistic invariant-measure pattern" ;
+  il:description "Local-in-time deterministic well-posedness is bootstrapped to almost-sure global existence using an invariant probability measure on phase space." .
+
+ex:Pattern_MultiScaleKAM a il:SolutionToSolvabilityPattern ;
+  il:name "Multi-scale KAM pattern" ;
+  il:description "Instead of solving the PDE directly, one proves persistence of quasi-periodic invariant tori at each length scale via an inductive scheme that overcomes small-divisor resonances." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:KakeyaDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Kakeya bush dimensional lift" ;
+  il:description "Bourgain's 1991 reformulation: the Kakeya set is lifted into an incidence geometry of directional tubes in R^d, and a bush (a family of tubes meeting at a common point) is used to count incidences and extract improved dimension bounds." ;
+  il:performedBy ex:Bourgain ;
+  il:hasInput ex:KakeyaDimensionProblem ;
+  il:hasInput ex:OldKakeyaRep ;
+  il:hasOutput ex:NewKakeyaBushRep ;
+  il:hasOutput ex:KakeyaHausdorffBound ;
+  il:hasOutput ex:BushArgument ;
+  il:liftsInto ex:NewKakeyaBushRep ;
+  il:hasCognitivePattern ex:Pattern_GeometricCombination ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:GibbsMeasureInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Gibbs measure invariant discovery for NLS" ;
+  il:description "Bourgain's 1994 construction of a Gibbs (Wiener-type) probability measure on the support of which NLS flow is almost-surely globally well-posed; the Gibbs measure is preserved by the flow -- a genuinely new invariant of the equation." ;
+  il:performedBy ex:Bourgain ;
+  il:hasInput ex:NLSGlobalWellPosednessProblem ;
+  il:hasInput ex:LowRegularityObstacle ;
+  il:hasOutput ex:GibbsMeasure ;
+  il:hasOutput ex:AlmostSureGlobalExistence ;
+  il:discoversInvariant ex:GibbsMeasure ;
+  il:hasCognitivePattern ex:Pattern_ProbabilisticGlobal ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MultiScaleFrameInversion a il:FrameInversionEvent ;
+  il:name "Multi-scale frame inversion for quasi-periodic NLS" ;
+  il:description "Bourgain inverts the classical KAM assumption that frequency vectors be Diophantine in a fixed strong sense: instead of solving per frequency, a multi-scale inductive scheme controls resonances iteratively, establishing quasi-periodic solutions for a general class of 2D nonlinear Schrödinger perturbations." ;
+  il:performedBy ex:Bourgain ;
+  il:hasInput ex:QuasiPeriodicSchrodingerProblem ;
+  il:hasInput ex:SmallDivisorObstacle ;
+  il:hasOutput ex:MultiScaleAnalysis ;
+  il:hasOutput ex:MultiDimKAMTheorem ;
+  il:hasOutput ex:QuasiPeriodicSolution ;
+  il:invertsAssumption ex:SmallDivisorObstacle ;
+  il:hasCognitivePattern ex:Pattern_MultiScaleKAM ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP classification)
+#################################################################
+
+ex:BourgainKakeyaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bourgain Kakeya/Restriction breakthrough" ;
+  il:description "Bourgain's 1991 geometric breakthrough: improved dimension bound for Kakeya sets via the bush argument, and new Fourier restriction exponents in R^3 and above." ;
+  il:performedBy ex:Bourgain ;
+  il:hasInput ex:KakeyaDimensionProblem ;
+  il:hasInput ex:FourierRestrictionProblem ;
+  il:hasOutput ex:KakeyaHausdorffBound ;
+  il:hasOutput ex:BourgainRestrictionTheorem ;
+  il:hasOutput ex:BushArgument ;
+  il:hasCognitivePattern ex:Pattern_GeometricCombination ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jean Bourgain" ;
+  bc:year 1991 ;
+  bc:workTitle "Besicovitch type maximal operators and applications to Fourier analysis" ;
+  bc:domain "Harmonic analysis / geometric measure theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The Kakeya set is embedded into a higher-dimensional
+  incidence geometry of directional tubes; the original dimension question is answered by
+  a combinatorial count in the lifted space (bush argument).
+
+  Secondary:
+    SBO-2 Ontology Expansion: the bush argument introduces a new combinatorial object
+    (the tube bush / directional cluster) as a fundamental tool; the link between Kakeya
+    and Fourier restriction becomes a central organizing principle.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Bourgain transferred incidence-geometry ideas
+    (Szemerédi-Trotter type counting) to the continuous harmonic-analysis setting
+    (a GBO is never primary -- CL-6).
+  """ .
+
+ex:BourgainGibbsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bourgain invariant Gibbs measures for NLS breakthrough" ;
+  il:description "Bourgain's 1994 construction and invariance of Gibbs measures for the periodic NLS, yielding almost-sure global well-posedness for rough initial data." ;
+  il:performedBy ex:Bourgain ;
+  il:hasInput ex:NLSGlobalWellPosednessProblem ;
+  il:hasInput ex:LowRegularityObstacle ;
+  il:hasOutput ex:GibbsMeasure ;
+  il:hasOutput ex:AlmostSureGlobalExistence ;
+  il:hasOutput ex:XsbSpace ;
+  il:hasCognitivePattern ex:Pattern_ProbabilisticGlobal ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jean Bourgain" ;
+  bc:year 1994 ;
+  bc:workTitle "Periodic nonlinear Schrödinger equation and invariant measures" ;
+  bc:domain "Dispersive partial differential equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The Gibbs (Wiener-type) measure is shown to be
+  invariant under the NLS flow, providing a structural conservation law in function
+  space that replaces the missing deterministic regularity.
+
+  Secondary:
+    SBO-4 Representation Shift: the problem is re-encoded from a deterministic PDE
+    initial-value problem into a probabilistic-measure-theoretic one; the X^{s,b}
+    Fourier-analytic spaces are the representational vehicle.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: Bourgain unified dispersive PDE, ergodic theory, and
+    statistical mechanics into a single probabilistic framework of striking elegance
+    (a GBO is never primary -- CL-6).
+  """ .
+
+ex:BourgainQuasiPeriodicBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bourgain quasi-periodic Schrödinger breakthrough" ;
+  il:description "Bourgain's 1998 Annals of Mathematics theorem establishing quasi-periodic solutions for Hamiltonian perturbations of 2D linear Schrödinger equations via multi-scale analysis." ;
+  il:performedBy ex:Bourgain ;
+  il:hasInput ex:QuasiPeriodicSchrodingerProblem ;
+  il:hasInput ex:SmallDivisorObstacle ;
+  il:hasOutput ex:MultiScaleAnalysis ;
+  il:hasOutput ex:MultiDimKAMTheorem ;
+  il:hasOutput ex:QuasiPeriodicSolution ;
+  il:hasCognitivePattern ex:Pattern_MultiScaleKAM ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jean Bourgain" ;
+  bc:year 1998 ;
+  bc:workTitle "Quasi-Periodic Solutions of Hamiltonian Perturbations of 2D Linear Schrödinger Equations" ;
+  bc:domain "Ergodic theory / Hamiltonian dynamics" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The classical KAM assumption (fixed Diophantine
+  condition, single scale) is replaced by a multi-scale inductive scheme that
+  handles small divisors at each step, inverting the assumption that strong
+  non-resonance is required globally.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of trying to solve the perturbed equation directly,
+    Bourgain proves persistence of invariant tori as a meta-question about the structure
+    of the Hamiltonian flow at all scales.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the KAM scheme from finite-dimensional
+    Hamiltonian mechanics (Kolmogorov, Arnold, Moser) is transferred to infinite-
+    dimensional PDE setting with multi-scale adaptations (a GBO is never primary -- CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_KakeyaProblem a il:Trigger ;
+  il:roleEntity ex:KakeyaDimensionProblem ;
+  il:roleInBreakthrough ex:BourgainKakeyaBreakthrough ;
+  il:roleDescription "The Kakeya dimension conjecture is the driving problem." .
+
+ex:Role_NewPrimitive_BushArgument a il:NewPrimitiveRole ;
+  il:roleEntity ex:BushArgument ;
+  il:roleInBreakthrough ex:BourgainKakeyaBreakthrough ;
+  il:roleDescription "The bush argument is the new geometric primitive introduced." .
+
+ex:Role_Invariant_GibbsMeasure a il:InvariantRole ;
+  il:roleEntity ex:GibbsMeasure ;
+  il:roleInBreakthrough ex:BourgainGibbsBreakthrough ;
+  il:roleDescription "The Gibbs measure is the conserved invariant discovered." .
+
+ex:Role_NewPrimitive_XsbSpace a il:NewPrimitiveRole ;
+  il:roleEntity ex:XsbSpace ;
+  il:roleInBreakthrough ex:BourgainGibbsBreakthrough ;
+  il:roleDescription "The X^{s,b} space is the new function-space primitive." .
+
+ex:Role_Trigger_SmallDivisor a il:Trigger ;
+  il:roleEntity ex:SmallDivisorObstacle ;
+  il:roleInBreakthrough ex:BourgainQuasiPeriodicBreakthrough ;
+  il:roleDescription "The small-divisor problem is the obstruction that drives the multi-scale inversion." .
+
+ex:Role_ResultingTheory_QuasiPeriodic a il:ResultingTheoryRole ;
+  il:roleEntity ex:MultiDimKAMTheorem ;
+  il:roleInBreakthrough ex:BourgainQuasiPeriodicBreakthrough ;
+  il:roleDescription "The multi-dimensional KAM theorem for NLS is the resulting theory." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Bourgain1991GAFA a il:TextSource ;
+  il:name "Bourgain, Besicovitch type maximal operators and applications to Fourier analysis, GAFA 1991" ;
+  il:description "The paper introducing the bush argument and new Kakeya/restriction bounds." ;
+  il:year "1991"^^xsd:gYear .
+
+ex:Source_Bourgain1993GAFA a il:TextSource ;
+  il:name "Bourgain, Fourier restriction phenomena for certain lattice subsets and applications to nonlinear evolution equations, GAFA 1993" ;
+  il:description "Introduces X^{s,b} spaces and applies Fourier restriction to NLS well-posedness." ;
+  il:year "1993"^^xsd:gYear .
+
+ex:Source_Bourgain1994CMP a il:TextSource ;
+  il:name "Bourgain, Periodic nonlinear Schrödinger equation and invariant measures, Comm. Math. Phys. 1994" ;
+  il:description "Constructs and proves invariance of Gibbs measures for periodic NLS." ;
+  il:year "1994"^^xsd:gYear .
+
+ex:Source_Bourgain1998Annals a il:TextSource ;
+  il:name "Bourgain, Quasi-Periodic Solutions of Hamiltonian Perturbations of 2D Linear Schrödinger Equations, Annals of Mathematics 1998" ;
+  il:description "Multi-scale KAM theorem for the 2D nonlinear Schrödinger equation." ;
+  il:year "1998"^^xsd:gYear .
+
+ex:Evidence_Bourgain_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Bourgain's primary papers" ;
+  il:description "Source evidence for the three breakthroughs, drawn from the four primary publications." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Bourgain1991GAFA ;
+  il:derivedFromSource ex:Source_Bourgain1993GAFA ;
+  il:derivedFromSource ex:Source_Bourgain1994CMP ;
+  il:derivedFromSource ex:Source_Bourgain1998Annals .
+
+ex:Evidence_Bourgain_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Bourgain's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Bourgain_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Bourgain breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Tao / Sobolev / Kolmogorov)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:BourgainRestrictionTheorem ;
+  il:target tt:HarmonicRestrictionTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Bourgain's 1991 restriction breakthrough directly enables the harmonic restriction theory developed in the Tao lineage (tt:HarmonicRestrictionTheory); Tao and collaborators extended Bourgain's exponent ranges." .
+
+ex:x02 a il:Connection ;
+  il:source ex:BushArgument ;
+  il:target tt:RestrictionEstimate ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The bush argument is a technical ancestor of the restriction estimates catalogued in the Tao lineage (tt:RestrictionEstimate)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:XsbSpace ;
+  il:target sob:SobolevSpace ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Bourgain's X^{s,b} spaces are Sobolev-type spaces refined by the linear dispersive flow; they depend fundamentally on the Sobolev space framework (sob:SobolevSpace)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:AlmostSureGlobalExistence ;
+  il:target sob:WeakSolution ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Almost-sure global existence provides global solutions in a measure-theoretic sense, generalizing the classical weak-solution concept (sob:WeakSolution) to a probabilistic setting." .
+
+ex:x05 a il:Connection ;
+  il:source ex:MultiDimKAMTheorem ;
+  il:target kol:KAMTheorem ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Bourgain's multi-dimensional NLS KAM theorem generalizes the classical finite-dimensional KAM theorem (kol:KAMTheorem) to an infinite-dimensional PDE setting." .
+
+ex:x06 a il:Connection ;
+  il:source ex:QuasiPeriodicSolution ;
+  il:target kol:InvariantTorus ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Bourgain's quasi-periodic solutions for NLS are the infinite-dimensional analogue of the invariant tori (kol:InvariantTorus) whose persistence KAM theory guarantees." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:KakeyaDimensionProblem ;
+  il:target ex:KakeyaDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The open Kakeya dimension problem directly motivates the bush-argument lift." .
+
+ex:c02 a il:Connection ;
+  il:source ex:KakeyaDimensionalLift ;
+  il:target ex:BushArgument ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional-lift event produces the bush argument as its central tool." .
+
+ex:c03 a il:Connection ;
+  il:source ex:BushArgument ;
+  il:target ex:KakeyaHausdorffBound ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The bush argument yields the improved Hausdorff dimension lower bound (d+2)/2." .
+
+ex:c04 a il:Connection ;
+  il:source ex:FourierRestrictionProblem ;
+  il:target ex:KakeyaDimensionProblem ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Bourgain proved that the restriction conjecture implies the Kakeya conjecture; thus progress on Kakeya informs restriction." .
+
+ex:c05 a il:Connection ;
+  il:source ex:KakeyaHausdorffBound ;
+  il:target ex:FourierRestrictionEstimate ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The improved Kakeya bounds enable new Fourier restriction exponents." .
+
+ex:c06 a il:Connection ;
+  il:source ex:FourierRestrictionEstimate ;
+  il:target ex:BourgainRestrictionTheorem ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The restriction estimate is assembled into Bourgain's restriction theorem." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Wolff ;
+  il:target ex:KakeyaHausdorffBound ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Wolff (1995) improved Bourgain's dimension bound further with the hairbrush argument." .
+
+ex:c08 a il:Connection ;
+  il:source ex:NLSGlobalWellPosednessProblem ;
+  il:target ex:LowRegularityObstacle ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The well-posedness problem at low regularity is blocked by the roughness obstacle." .
+
+ex:c09 a il:Connection ;
+  il:source ex:LowRegularityObstacle ;
+  il:target ex:GibbsMeasureInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The low-regularity obstruction drives the search for an invariant measure as a substitute." .
+
+ex:c10 a il:Connection ;
+  il:source ex:GibbsMeasureInvariantDiscovery ;
+  il:target ex:GibbsMeasure ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The cognitive event produces the Gibbs measure as a new invariant object." .
+
+ex:c11 a il:Connection ;
+  il:source ex:GibbsMeasure ;
+  il:target ex:AlmostSureGlobalExistence ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Invariance of the Gibbs measure enables the almost-sure global existence argument." .
+
+ex:c12 a il:Connection ;
+  il:source ex:WienerMeasure ;
+  il:target ex:GibbsMeasure ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The Gibbs measure is constructed as a weighted Wiener measure." .
+
+ex:c13 a il:Connection ;
+  il:source ex:XsbSpace ;
+  il:target ex:AlmostSureGlobalExistence ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The X^{s,b} spaces provide the local-in-time estimates that the global argument is built on." .
+
+ex:c14 a il:Connection ;
+  il:source ex:NonlinearSchrodingerEquation ;
+  il:target ex:NLSGlobalWellPosednessProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The periodic NLS is the equation whose well-posedness is in question." .
+
+ex:c15 a il:Connection ;
+  il:source ex:QuasiPeriodicSchrodingerProblem ;
+  il:target ex:SmallDivisorObstacle ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The quasi-periodic problem immediately confronts the small-divisor obstruction." .
+
+ex:c16 a il:Connection ;
+  il:source ex:SmallDivisorObstacle ;
+  il:target ex:MultiScaleFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The small-divisor obstacle forces the frame inversion from single-scale to multi-scale." .
+
+ex:c17 a il:Connection ;
+  il:source ex:MultiScaleFrameInversion ;
+  il:target ex:MultiScaleAnalysis ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The frame inversion event produces the multi-scale analysis as its central technique." .
+
+ex:c18 a il:Connection ;
+  il:source ex:MultiScaleAnalysis ;
+  il:target ex:MultiDimKAMTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The multi-scale scheme is the proof engine of the quasi-periodic theorem." .
+
+ex:c19 a il:Connection ;
+  il:source ex:MultiDimKAMTheorem ;
+  il:target ex:QuasiPeriodicSolution ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The theorem establishes the existence of quasi-periodic solutions." .
+
+ex:c20 a il:Connection ;
+  il:source ex:FrequencyModule ;
+  il:target ex:MultiScaleAnalysis ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The Diophantine non-resonance conditions on the frequency module constrain the scheme." .
+
+ex:c21 a il:Connection ;
+  il:source ex:BourgainKakeyaBreakthrough ;
+  il:target ex:BourgainGibbsBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "The restriction / Fourier analysis tools developed in the Kakeya work underpin the X^{s,b} framework used in the NLS breakthrough." .
+
+ex:c22 a il:Connection ;
+  il:source ex:Guth ;
+  il:target ex:BourgainRestrictionTheorem ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Bourgain_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Bourgain-Guth (2011) further extended restriction bounds using multilinear estimates." .

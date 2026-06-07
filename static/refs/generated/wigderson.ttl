@@ -1,0 +1,877 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/wigderson-lineage#> .
+@prefix lv:   <https://example.org/lovasz-lineage#> .
+@prefix ep:   <https://example.org/erdos-probabilistic-lineage#> .
+@prefix ch:   <https://example.org/church-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/wigderson-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/lovasz-lineage> ,
+    <https://example.org/erdos-probabilistic-lineage> ,
+    <https://example.org/church-lineage> ;
+  dct:title "Avi Wigderson Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Avi Wigderson's idea-lineage (born 1956), an Israeli-American
+  mathematician and computer scientist at the Institute for Advanced Study, Princeton.
+  Three breakthroughs are modelled with diverse primary operators:
+
+    1. MULTI-PROVER INTERACTIVE PROOFS / MIP (1988): Ben-Or, Goldwasser, Kilian, and
+       Wigderson introduce a new proof model in which two non-communicating provers
+       replace cryptographic hardness assumptions with physical isolation. (Primary SBO-1
+       Frame Inversion: the foundational assumption that a single prover suffices is
+       replaced by a two-prover protocol.)
+
+    2. HARDNESS VS. RANDOMNESS / NISAN-WIGDERSON GENERATOR (1994): Nisan and Wigderson
+       construct pseudorandom generators from hard Boolean functions, establishing that
+       derandomization (P=BPP) is equivalent to circuit lower bounds -- fundamentally
+       reframing the role of randomness in computation. (Primary SBO-7 MetaLevelEscape:
+       the question whether randomness is necessary is escaped into the meta-level
+       question of computational hardness.)
+
+    3. ZIG-ZAG GRAPH PRODUCT / EXPLICIT EXPANDERS (2002): Reingold, Vadhan, and Wigderson
+       introduce the zig-zag product of graphs, constructing explicit constant-degree
+       expander families of arbitrary size from a single small seed expander. (Primary
+       SBO-3 DimensionalLift: sparse graph problems are lifted into a product-space
+       framework in which expansion is inherited from both factors.)
+
+  Cross-links: Wigderson collaborated with Lovász (Abel Prize co-winner) -- the Lovász
+  lineage already carries ex:Wigderson; the probabilistic method lineage (Erdős) informs
+  randomized algorithms; the Church lineage grounds the computability framework underlying
+  all three breakthroughs.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) appears only as
+  bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs, not
+  Wigderson's private psychology. All three breakthroughs are joint works; the lineage
+  ascribes them to Wigderson as protagonist while naming co-authors explicitly.
+  Classifications are an interpretive candidate model; dates are publication years.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:WigdersonIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Avi Wigderson: MIP, Hardness vs. Randomness, and the Zig-Zag Product" ;
+  il:description """
+  A lineage map from the isolation-based multi-prover proof model, through the
+  hardness-randomness equivalence, to the zig-zag product construction of expander graphs.
+  """ ;
+  il:hasNode
+    ex:Wigderson , ex:BenOr , ex:Goldwasser , ex:Kilian ,
+    ex:Nisan , ex:Impagliazzo , ex:Reingold , ex:Vadhan ,
+    ex:TheoreticalCSSCommunity , ex:CryptographyCommunity , ex:CombinatoricsCommunity ,
+
+    ex:ComplexityDomain , ex:CryptographyDomain , ex:CombinatoricsDomain ,
+    ex:RandomnessDomain , ex:GraphTheoryDomain ,
+
+    ex:SingleProverAssumptionObstacle ,
+    ex:HardnessVsRandomnessProblem ,
+    ex:ExplicitExpanderProblem ,
+    ex:RandomnessNecessityObservation ,
+    ex:SparsityVsConnectivityObstacle ,
+
+    ex:OldSingleProverRep , ex:NewTwoProverRep ,
+
+    ex:MIPFrameInversion , ex:NWMetaLevelEscape , ex:ZigZagDimensionalLift ,
+
+    ex:InteractiveProof , ex:ZeroKnowledgeProof , ex:MIPClass ,
+    ex:PseudorandomGenerator , ex:HardBooleanFunction , ex:CircuitLowerBound ,
+    ex:NWGenerator , ex:HardnessRandomnessEquivalence ,
+    ex:ExpanderGraph , ex:SpectralGap , ex:ZigZagProduct ,
+    ex:ConstantDegreeExpanderFamily , ex:GraphProduct ,
+    ex:ComputationalComplexityTheory , ex:Derandomization ,
+
+    ex:Pattern_IsolationAsPrimitive , ex:Pattern_HardnessToRandomness ,
+    ex:Pattern_ProductSpaceExpansion ,
+
+    ex:Role_Trigger_SingleProver , ex:Role_Invariant_ZeroKnowledge ,
+    ex:Role_NewPrimitive_TwoProver ,
+    ex:Role_Trigger_RandomAlgorithm , ex:Role_MissingConcept_HardFunction ,
+    ex:Role_NewPrimitive_NWGenerator ,
+    ex:Role_Trigger_DenseExpander , ex:Role_ResultingTheory_ExpanderFamily ,
+
+    ex:Source_BGKW1988 , ex:Source_NW1994 , ex:Source_RVW2002 ,
+    ex:Evidence_Wig_CIT , ex:Evidence_Wig_DER , ex:Evidence_Wig_HEU ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 ,
+    ex:c07 , ex:c08 , ex:c09 , ex:c10 , ex:c11 , ex:c12 ,
+    ex:c13 , ex:c14 , ex:c15 , ex:c16 , ex:c17 , ex:c18 ,
+    ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:MIPBreakthrough ,
+    ex:HardnessRandomnessBreakthrough ,
+    ex:ZigZagBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Wigderson a il:Person ;
+  il:name "Avi Wigderson" ;
+  il:description "Israeli-American mathematician at IAS Princeton; Abel Prize 2021, Turing Award 2023." ;
+  il:year "1956"^^xsd:gYear ;
+  schema:nationality "Israeli-American" ;
+  schema:affiliation "Institute for Advanced Study, Princeton" ;
+  schema:birthPlace "Haifa, Israel" ;
+  schema:knowsAbout "computational complexity theory" ;
+  schema:award "Abel Prize 2021" ;
+  schema:award "ACM Turing Award 2023" ;
+  schema:award "Rolf Nevanlinna Prize 1994" ;
+  schema:award "Gödel Prize 2009" .
+
+ex:BenOr a il:Person ;
+  il:name "Michael Ben-Or" ;
+  il:description "Co-author of the MIP paper (BGKW 1988); Hebrew University of Jerusalem." ;
+  il:year "1950"^^xsd:gYear .
+
+ex:Goldwasser a il:Person ;
+  il:name "Shafi Goldwasser" ;
+  il:description "Co-author of the MIP paper; pioneer of zero-knowledge proofs." ;
+  il:year "1958"^^xsd:gYear .
+
+ex:Kilian a il:Person ;
+  il:name "Joe Kilian" ;
+  il:description "Co-author of the MIP paper." ;
+  il:year "1963"^^xsd:gYear .
+
+ex:Nisan a il:Person ;
+  il:name "Noam Nisan" ;
+  il:description "Co-author of the Hardness vs. Randomness paper (NW 1994)." ;
+  il:year "1961"^^xsd:gYear .
+
+ex:Impagliazzo a il:Person ;
+  il:name "Russell Impagliazzo" ;
+  il:description "Co-author of the P=BPP if E is hard paper (IW 1997); contributed to derandomization." ;
+  il:year "1963"^^xsd:gYear .
+
+ex:Reingold a il:Person ;
+  il:name "Omer Reingold" ;
+  il:description "Co-author of the zig-zag product paper (RVW 2002)." ;
+  il:year "1971"^^xsd:gYear .
+
+ex:Vadhan a il:Person ;
+  il:name "Salil Vadhan" ;
+  il:description "Co-author of the zig-zag product paper (RVW 2002)." ;
+  il:year "1974"^^xsd:gYear .
+
+ex:TheoreticalCSSCommunity a il:Community ;
+  il:name "Theoretical computer science community" ;
+  il:description "The community studying computational complexity, algorithms, and cryptography." .
+
+ex:CryptographyCommunity a il:Community ;
+  il:name "Cryptography community" ;
+  il:description "The community studying provably-secure cryptographic protocols." .
+
+ex:CombinatoricsCommunity a il:Community ;
+  il:name "Combinatorics and graph theory community" ;
+  il:description "The community studying expanders, combinatorics, and discrete mathematics." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ComplexityDomain a il:Domain ;
+  il:name "Computational complexity theory" .
+
+ex:CryptographyDomain a il:Domain ;
+  il:name "Cryptography" .
+
+ex:CombinatoricsDomain a il:Domain ;
+  il:name "Combinatorics and discrete mathematics" .
+
+ex:RandomnessDomain a il:Domain ;
+  il:name "Randomness in computation" .
+
+ex:GraphTheoryDomain a il:Domain ;
+  il:name "Graph theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:SingleProverAssumptionObstacle a il:Obstacle ;
+  il:name "Single-prover cryptographic assumption obstacle" ;
+  il:description "Zero-knowledge proofs required unproven hardness assumptions when relying on a single prover." ;
+  il:belongsToDomain ex:CryptographyDomain .
+
+ex:HardnessVsRandomnessProblem a il:Problem ;
+  il:name "Is randomness necessary for efficient computation?" ;
+  il:description "The fundamental question of whether BPP = P: whether every randomized polynomial-time algorithm can be derandomized." ;
+  il:belongsToDomain ex:ComplexityDomain ;
+  il:belongsToDomain ex:RandomnessDomain .
+
+ex:ExplicitExpanderProblem a il:Problem ;
+  il:name "Explicit construction of constant-degree expanders" ;
+  il:description "Construct explicit infinite families of sparse, highly connected (expander) graphs of arbitrary size." ;
+  il:belongsToDomain ex:CombinatoricsDomain ;
+  il:belongsToDomain ex:GraphTheoryDomain .
+
+ex:RandomnessNecessityObservation a il:Observation ;
+  il:name "Randomized algorithms solve many hard problems efficiently" ;
+  il:description "Many problems admit fast randomized algorithms, raising whether the coin flips are truly necessary." ;
+  il:belongsToDomain ex:RandomnessDomain .
+
+ex:SparsityVsConnectivityObstacle a il:Obstacle ;
+  il:name "Tension between sparsity and expansion" ;
+  il:description "Sparse graphs tend to be poorly connected; achieving both simultaneously seemed to require algebraic miracles." ;
+  il:belongsToDomain ex:GraphTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for MIP FrameInversion)
+#################################################################
+
+ex:OldSingleProverRep a il:RepresentationState ;
+  il:name "Old representation: single prover with computational assumptions" ;
+  il:description "Zero-knowledge proofs modeled with one computationally bounded prover relying on one-way functions." ;
+  il:representationInput ex:SingleProverAssumptionObstacle ;
+  il:representationPrimitive ex:InteractiveProof ;
+  il:representationGoal ex:ZeroKnowledgeProof .
+
+ex:NewTwoProverRep a il:RepresentationState ;
+  il:name "New representation: two non-communicating provers with information-theoretic security" ;
+  il:description "Zero-knowledge proofs achieved through physical isolation of two provers, removing computational assumptions." ;
+  il:representationInput ex:SingleProverAssumptionObstacle ;
+  il:representationPrimitive ex:MIPClass ;
+  il:representationOutput ex:ZeroKnowledgeProof ;
+  il:representationGoal ex:CryptographyDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:InteractiveProof a il:MathematicalObject ;
+  il:name "Interactive proof system" ;
+  il:description "A proof system where a verifier exchanges messages with a prover to check membership in a language." ;
+  il:belongsToDomain ex:ComplexityDomain .
+
+ex:ZeroKnowledgeProof a il:MathematicalObject ;
+  il:name "Zero-knowledge proof" ;
+  il:description "An interactive proof revealing nothing beyond validity of the statement." ;
+  il:belongsToDomain ex:CryptographyDomain .
+
+ex:MIPClass a il:MathematicalObject ;
+  il:name "MIP complexity class" ;
+  il:description "The class of languages decidable by multi-prover interactive proofs (equals NEXP by Babai-Fortnow-Lund)." ;
+  il:createdBy ex:Wigderson ;
+  il:createdBy ex:BenOr ;
+  il:createdBy ex:Goldwasser ;
+  il:createdBy ex:Kilian ;
+  il:belongsToDomain ex:ComplexityDomain .
+
+ex:PseudorandomGenerator a il:MathematicalObject ;
+  il:name "Pseudorandom generator" ;
+  il:description "A deterministic function stretching a short seed into a long string indistinguishable from random by bounded observers." ;
+  il:belongsToDomain ex:ComplexityDomain ;
+  il:belongsToDomain ex:RandomnessDomain .
+
+ex:HardBooleanFunction a il:MathematicalObject ;
+  il:name "Hard Boolean function" ;
+  il:description "A Boolean function requiring exponential circuit size to compute; the hardness source for the NW generator." ;
+  il:belongsToDomain ex:ComplexityDomain .
+
+ex:CircuitLowerBound a il:MathematicalObject ;
+  il:name "Circuit lower bound" ;
+  il:description "A proof that a function requires large Boolean circuits; equivalent to derandomization in the NW framework." ;
+  il:belongsToDomain ex:ComplexityDomain .
+
+ex:NWGenerator a il:MathematicalObject ;
+  il:name "Nisan-Wigderson pseudorandom generator" ;
+  il:description "The NW generator constructed from a hard function and a combinatorial design; transforms hardness into pseudorandomness." ;
+  il:createdBy ex:Wigderson ;
+  il:createdBy ex:Nisan ;
+  il:symbol "NW-PRG" ;
+  il:belongsToDomain ex:ComplexityDomain .
+
+ex:HardnessRandomnessEquivalence a il:Principle ;
+  il:name "Hardness vs. randomness equivalence" ;
+  il:description "Derandomization (P=BPP) is equivalent to the existence of hard functions: if E requires exponential circuits then BPP=P." ;
+  il:createdBy ex:Wigderson ;
+  il:createdBy ex:Nisan ;
+  il:createdBy ex:Impagliazzo ;
+  il:belongsToDomain ex:ComplexityDomain .
+
+ex:Derandomization a il:Theory ;
+  il:name "Derandomization theory" ;
+  il:description "The programme of converting randomized algorithms into deterministic ones; anchored by the NW generator." ;
+  il:createdBy ex:Wigderson ;
+  il:belongsToDomain ex:ComplexityDomain ;
+  il:usesMathematics ex:NWGenerator ;
+  il:addressesProblem ex:HardnessVsRandomnessProblem .
+
+ex:ExpanderGraph a il:MathematicalObject ;
+  il:name "Expander graph" ;
+  il:description "A sparse graph in which every small vertex set has many neighbors; characterized by spectral gap." ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+ex:SpectralGap a il:Invariant ;
+  il:name "Spectral gap" ;
+  il:description "The gap between the largest and second-largest eigenvalue of the adjacency matrix; the quantitative invariant of expansion." ;
+  il:belongsToDomain ex:GraphTheoryDomain .
+
+ex:ZigZagProduct a il:MathematicalObject ;
+  il:name "Zig-zag graph product" ;
+  il:description "A new graph product combining a large graph G with a small graph H so the result inherits G's size, H's degree, and both graphs' expansion." ;
+  il:createdBy ex:Wigderson ;
+  il:createdBy ex:Reingold ;
+  il:createdBy ex:Vadhan ;
+  il:symbol "G ⊗ H" ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+ex:ConstantDegreeExpanderFamily a il:MathematicalObject ;
+  il:name "Constant-degree expander family" ;
+  il:description "An infinite sequence of expander graphs of every size with fixed degree; constructed explicitly by iterating the zig-zag product." ;
+  il:createdBy ex:Wigderson ;
+  il:createdBy ex:Reingold ;
+  il:createdBy ex:Vadhan ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+ex:GraphProduct a il:MathematicalObject ;
+  il:name "Graph product" ;
+  il:description "A general construction combining two graphs; the zig-zag product is a novel member of this family." ;
+  il:belongsToDomain ex:GraphTheoryDomain .
+
+ex:ComputationalComplexityTheory a il:Theory ;
+  il:name "Computational complexity theory" ;
+  il:description "The mathematical theory of efficient computation, encompassing P vs. NP, randomness, interactive proofs, and expanders." ;
+  il:createdBy ex:Wigderson ;
+  il:belongsToDomain ex:ComplexityDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_IsolationAsPrimitive a il:FrameInversionEvent ;
+  il:name "Isolation-as-primitive pattern" ;
+  il:description "Physical separation of provers replaces computational assumptions as the security primitive." ;
+  il:invertsAssumption ex:SingleProverAssumptionObstacle .
+
+ex:Pattern_HardnessToRandomness a il:ProblemToMetaProblemPattern ;
+  il:name "Hardness-to-randomness pattern" ;
+  il:description "A hard Boolean function is converted into a pseudorandom generator, reducing derandomization to circuit lower bounds." .
+
+ex:Pattern_ProductSpaceExpansion a il:LocalToGlobalPattern ;
+  il:name "Product-space expansion pattern" ;
+  il:description "Expansion is inherited from both factor graphs in a product, converting a local property into a global guarantee." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:MIPFrameInversion a il:FrameInversionEvent ;
+  il:name "MIP frame inversion: isolation replaces hardness assumptions" ;
+  il:description "The foundational assumption that zero-knowledge proofs require one prover and computational hardness is replaced by a two-prover model with physical isolation, achieving information-theoretic security." ;
+  il:performedBy ex:Wigderson ;
+  il:performedBy ex:BenOr ;
+  il:performedBy ex:Goldwasser ;
+  il:performedBy ex:Kilian ;
+  il:hasInput ex:SingleProverAssumptionObstacle ;
+  il:hasOutput ex:MIPClass ;
+  il:hasOutput ex:ZeroKnowledgeProof ;
+  il:invertsAssumption ex:SingleProverAssumptionObstacle ;
+  il:oldRepresentation ex:OldSingleProverRep ;
+  il:newRepresentation ex:NewTwoProverRep ;
+  il:hasCognitivePattern ex:Pattern_IsolationAsPrimitive ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:NWMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "NW meta-level escape: randomness as a hardness question" ;
+  il:description "Instead of trying to derandomize algorithms directly, Nisan and Wigderson escape to the meta-level: they prove that derandomization (P=BPP) follows from circuit lower bounds, reframing the entire problem." ;
+  il:performedBy ex:Wigderson ;
+  il:performedBy ex:Nisan ;
+  il:hasInput ex:HardnessVsRandomnessProblem ;
+  il:hasOutput ex:NWGenerator ;
+  il:hasOutput ex:HardnessRandomnessEquivalence ;
+  il:escapesMetaLevelOf ex:HardnessVsRandomnessProblem ;
+  il:hasCognitivePattern ex:Pattern_HardnessToRandomness ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ZigZagDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Zig-zag dimensional lift: graphs embedded in product space" ;
+  il:description "The zig-zag product lifts sparse graphs into a richer product-graph space in which expansion is a compositional invariant, yielding the first simple explicit constant-degree expander construction." ;
+  il:performedBy ex:Wigderson ;
+  il:performedBy ex:Reingold ;
+  il:performedBy ex:Vadhan ;
+  il:hasInput ex:ExplicitExpanderProblem ;
+  il:hasOutput ex:ZigZagProduct ;
+  il:hasOutput ex:ConstantDegreeExpanderFamily ;
+  il:liftsInto ex:GraphProduct ;
+  il:hasCognitivePattern ex:Pattern_ProductSpaceExpansion ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:MIPBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Multi-Prover Interactive Proofs (MIP) breakthrough" ;
+  il:description "Ben-Or, Goldwasser, Kilian, and Wigderson's 1988 introduction of the multi-prover interactive proof model, removing intractability assumptions from zero-knowledge proofs via physical isolation of provers." ;
+  il:performedBy ex:Wigderson ;
+  il:performedBy ex:BenOr ;
+  il:performedBy ex:Goldwasser ;
+  il:performedBy ex:Kilian ;
+  il:hasInput ex:SingleProverAssumptionObstacle ;
+  il:hasOutput ex:MIPClass ;
+  il:hasOutput ex:ZeroKnowledgeProof ;
+  il:hasCognitivePattern ex:Pattern_IsolationAsPrimitive ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Michael Ben-Or, Shafi Goldwasser, Joe Kilian, Avi Wigderson" ;
+  bc:year 1988 ;
+  bc:workTitle "Multi-prover interactive proofs: How to remove intractability assumptions" ;
+  bc:domain "Cryptography and computational complexity" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption that zero-knowledge proofs
+  require a single prover with computational hardness is inverted: two isolated non-
+  communicating provers achieve information-theoretic security without any hardness assumption.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the MIP complexity class is a new first-class object,
+      later shown to equal NEXP (Babai-Fortnow-Lund 1991).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the interrogation-room analogy -- separated provers
+      as prisoners who cannot collude -- provides the intuitive scaffolding (GBO never
+      primary per CL-6).
+
+  Cross-link: Wigderson also appears as lv:Wigderson in the Lovász lineage (Abel Prize
+  co-winner); MIP's complexity-theoretic framing extends the Church computability lineage.
+  """ .
+
+ex:HardnessRandomnessBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hardness vs. Randomness / Nisan-Wigderson Generator breakthrough" ;
+  il:description "Nisan and Wigderson's 1994 construction of pseudorandom generators from hard functions, establishing that derandomization (P=BPP) is equivalent to circuit lower bounds." ;
+  il:performedBy ex:Wigderson ;
+  il:performedBy ex:Nisan ;
+  il:hasInput ex:HardnessVsRandomnessProblem ;
+  il:hasOutput ex:NWGenerator ;
+  il:hasOutput ex:HardnessRandomnessEquivalence ;
+  il:hasCognitivePattern ex:Pattern_HardnessToRandomness ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Noam Nisan and Avi Wigderson" ;
+  bc:year 1994 ;
+  bc:workTitle "Hardness vs. Randomness" ;
+  bc:domain "Computational complexity and pseudorandomness" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 MetaLevelEscape. Instead of attacking the P=BPP question directly,
+  Nisan and Wigderson escape to the meta-level: they show derandomization follows from
+  circuit lower bounds, transforming the problem into a structural hardness question.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the combinatorial design underlying the NW generator is an
+      invariant guaranteeing that evaluating a hard function at design-points produces
+      pseudorandom output indistinguishable by bounded circuits.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: pseudorandomness from cryptography is transferred
+      to complexity theory -- hard functions play the role of one-way functions (GBO never
+      primary per CL-6).
+
+  Cross-link: the probabilistic method (Erdős lineage) underpins randomized algorithms
+  that the NW generator derandomizes; the Church lineage provides the computability
+  framework within which complexity classes are defined.
+  """ .
+
+ex:ZigZagBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Zig-Zag Graph Product / Explicit Expanders breakthrough" ;
+  il:description "Reingold, Vadhan, and Wigderson's 2002 introduction of the zig-zag graph product, yielding simple explicit constant-degree expander families of arbitrary size starting from one seed expander." ;
+  il:performedBy ex:Wigderson ;
+  il:performedBy ex:Reingold ;
+  il:performedBy ex:Vadhan ;
+  il:hasInput ex:ExplicitExpanderProblem ;
+  il:hasOutput ex:ZigZagProduct ;
+  il:hasOutput ex:ConstantDegreeExpanderFamily ;
+  il:hasCognitivePattern ex:Pattern_ProductSpaceExpansion ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Omer Reingold, Salil Vadhan, Avi Wigderson" ;
+  bc:year 2002 ;
+  bc:workTitle "Entropy waves, the zig-zag graph product, and new constant-degree expanders" ;
+  bc:domain "Combinatorics, graph theory, and computational complexity" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Sparse graphs are lifted into a product-graph space
+  (G zig-zag H) in which the expansion property is composable: the product graph inherits
+  size from G, degree from H, and spectral expansion from both.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the spectral gap is the key invariant; the zig-zag product
+      is designed so the spectral gap of the product is bounded by the spectral gaps of
+      the factors.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the entropy-wave metaphor -- expanders as entropy-wave
+      propagators whose constructive interference drives the product -- compresses the
+      entire construction into a single elegant image (GBO never primary per CL-6).
+
+  Cross-link: Wigderson's expanders connect to the Lovász theta-function lineage (spectral
+  graph theory); the zig-zag product is the combinatorial engine behind Reingold's
+  L=SL result (undirected connectivity in logspace).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SingleProver a il:Trigger ;
+  il:roleEntity ex:SingleProverAssumptionObstacle ;
+  il:roleInBreakthrough ex:MIPBreakthrough ;
+  il:roleDescription "The assumption that one prover suffices is what BGKW inverts." .
+
+ex:Role_Invariant_ZeroKnowledge a il:InvariantRole ;
+  il:roleEntity ex:ZeroKnowledgeProof ;
+  il:roleInBreakthrough ex:MIPBreakthrough ;
+  il:roleDescription "Zero-knowledge is the preserved invariant: isolation replaces hardness but retains ZK." .
+
+ex:Role_NewPrimitive_TwoProver a il:NewPrimitiveRole ;
+  il:roleEntity ex:MIPClass ;
+  il:roleInBreakthrough ex:MIPBreakthrough ;
+  il:roleDescription "The MIP complexity class is the new object introduced." .
+
+ex:Role_Trigger_RandomAlgorithm a il:Trigger ;
+  il:roleEntity ex:RandomnessNecessityObservation ;
+  il:roleInBreakthrough ex:HardnessRandomnessBreakthrough ;
+  il:roleDescription "The observation that randomized algorithms solve hard problems motivates the derandomization question." .
+
+ex:Role_MissingConcept_HardFunction a il:MissingConceptRole ;
+  il:roleEntity ex:HardBooleanFunction ;
+  il:roleInBreakthrough ex:HardnessRandomnessBreakthrough ;
+  il:roleDescription "A sufficiently hard Boolean function is the missing ingredient for converting randomness to pseudorandomness." .
+
+ex:Role_NewPrimitive_NWGenerator a il:NewPrimitiveRole ;
+  il:roleEntity ex:NWGenerator ;
+  il:roleInBreakthrough ex:HardnessRandomnessBreakthrough ;
+  il:roleDescription "The NW pseudorandom generator is the new object that bridges hardness and randomness." .
+
+ex:Role_Trigger_DenseExpander a il:Trigger ;
+  il:roleEntity ex:SparsityVsConnectivityObstacle ;
+  il:roleInBreakthrough ex:ZigZagBreakthrough ;
+  il:roleDescription "The apparent conflict between sparsity and connectivity motivates the product construction." .
+
+ex:Role_ResultingTheory_ExpanderFamily a il:ResultingTheoryRole ;
+  il:roleEntity ex:ConstantDegreeExpanderFamily ;
+  il:roleInBreakthrough ex:ZigZagBreakthrough ;
+  il:roleDescription "The explicit constant-degree expander family is the resulting mathematical achievement." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_BGKW1988 a il:TextSource ;
+  il:name "Ben-Or, Goldwasser, Kilian, Wigderson: Multi-prover interactive proofs (STOC 1988)" ;
+  il:description "Introduces the MIP model and shows all of NP (and more) has zero-knowledge MIP proofs." ;
+  il:year "1988"^^xsd:gYear .
+
+ex:Source_NW1994 a il:TextSource ;
+  il:name "Nisan, Wigderson: Hardness vs. Randomness (JCSS 1994)" ;
+  il:description "Constructs pseudorandom generators from hard Boolean functions; establishes hardness-randomness equivalence." ;
+  il:year "1994"^^xsd:gYear .
+
+ex:Source_RVW2002 a il:TextSource ;
+  il:name "Reingold, Vadhan, Wigderson: Entropy waves, the zig-zag graph product (Annals of Mathematics 2002)" ;
+  il:description "Introduces the zig-zag graph product and constructs explicit constant-degree expander families." ;
+  il:year "2002"^^xsd:gYear .
+
+ex:Evidence_Wig_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Wigderson's primary papers" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_BGKW1988 ;
+  il:derivedFromSource ex:Source_NW1994 ;
+  il:derivedFromSource ex:Source_RVW2002 .
+
+ex:Evidence_Wig_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Wigderson's contributions and their cross-lineage links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Wig_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Wigderson breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#   Lovász (lv:), Erdős probabilistic (ep:), Church (ch:)
+#################################################################
+
+# Wigderson in the Lovász lineage -- dedup with owl:sameAs
+ex:Wigderson owl:sameAs lv:Wigderson .
+
+ex:x01 a il:Connection ;
+  il:source ex:MIPClass ; il:target lv:SemidefiniteProgramming ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Both MIP and SDP (Lovász theta) exploit a richer structured space to prove results unattainable in the original setting." .
+
+ex:x02 a il:Connection ;
+  il:source ex:ZigZagProduct ; il:target lv:ThetaFunction ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "The spectral gap central to the zig-zag product is the same invariant underlying the Lovász theta function (lv:ThetaFunction)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:HardnessRandomnessEquivalence ; il:target ep:ProbabilisticMethod ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The NW derandomization abstracts away the probabilistic method (ep:ProbabilisticMethod): it converts existential random arguments into explicit deterministic constructions." .
+
+ex:x04 a il:Connection ;
+  il:source ex:NWGenerator ; il:target ep:NonconstructiveExistence ;
+  il:connectionType il:refutes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The NW generator provides explicit constructions, challenging the non-constructive existence paradigm (ep:NonconstructiveExistence) of the probabilistic method." .
+
+ex:x05 a il:Connection ;
+  il:source ex:ComputationalComplexityTheory ; il:target ch:ComputabilityDomain ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Computational complexity generalizes Church's computability domain (ch:ComputabilityDomain) by quantifying resource bounds on decidable problems." .
+
+ex:x06 a il:Connection ;
+  il:source ex:MIPClass ; il:target ch:Undecidability ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "MIP* = RE (Ji et al. 2020, building on MIP) reveals that quantum multi-prover proofs can encode undecidability (ch:Undecidability), a stunning connection to Church's lineage." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:SingleProverAssumptionObstacle ; il:target ex:MIPFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The obstacle of hardness-dependent proofs motivates inverting the single-prover assumption." .
+
+ex:c02 a il:Connection ;
+  il:source ex:MIPFrameInversion ; il:target ex:MIPClass ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The frame inversion creates the MIP complexity class." .
+
+ex:c03 a il:Connection ;
+  il:source ex:InteractiveProof ; il:target ex:MIPClass ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "MIP generalizes IP from one prover to two or more." .
+
+ex:c04 a il:Connection ;
+  il:source ex:MIPClass ; il:target ex:ZeroKnowledgeProof ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The MIP model enables perfect zero-knowledge proofs without computational assumptions." .
+
+ex:c05 a il:Connection ;
+  il:source ex:ZeroKnowledgeProof ; il:target ex:CryptographyDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Zero-knowledge proofs are a cornerstone of provably-secure cryptography." .
+
+ex:c06 a il:Connection ;
+  il:source ex:BenOr ; il:target ex:MIPBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Wig_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Ben-Or is a co-originator of the MIP model." .
+
+ex:c07 a il:Connection ;
+  il:source ex:RandomnessNecessityObservation ; il:target ex:HardnessVsRandomnessProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Observing that randomized algorithms are powerful motivates asking whether they can be derandomized." .
+
+ex:c08 a il:Connection ;
+  il:source ex:HardnessVsRandomnessProblem ; il:target ex:NWMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The derandomization question motivates the meta-level escape to circuit lower bounds." .
+
+ex:c09 a il:Connection ;
+  il:source ex:NWMetaLevelEscape ; il:target ex:NWGenerator ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The meta-level escape produces the NW pseudorandom generator." .
+
+ex:c10 a il:Connection ;
+  il:source ex:HardBooleanFunction ; il:target ex:NWGenerator ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "A hard Boolean function is the seed input for the NW generator." .
+
+ex:c11 a il:Connection ;
+  il:source ex:NWGenerator ; il:target ex:HardnessRandomnessEquivalence ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The NW generator reveals the equivalence between circuit lower bounds and derandomization." .
+
+ex:c12 a il:Connection ;
+  il:source ex:HardnessRandomnessEquivalence ; il:target ex:Derandomization ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The equivalence theorem enables the derandomization programme." .
+
+ex:c13 a il:Connection ;
+  il:source ex:CircuitLowerBound ; il:target ex:HardnessRandomnessEquivalence ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Circuit lower bounds are the sufficient condition for derandomization." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SparsityVsConnectivityObstacle ; il:target ex:ExplicitExpanderProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The tension between sparsity and expansion motivates the explicit construction problem." .
+
+ex:c15 a il:Connection ;
+  il:source ex:ExplicitExpanderProblem ; il:target ex:ZigZagDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The explicit expander problem motivates the zig-zag product construction." .
+
+ex:c16 a il:Connection ;
+  il:source ex:ZigZagDimensionalLift ; il:target ex:ZigZagProduct ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional lift event creates the zig-zag product." .
+
+ex:c17 a il:Connection ;
+  il:source ex:ExpanderGraph ; il:target ex:SpectralGap ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The spectral gap is the invariant that defines an expander graph." .
+
+ex:c18 a il:Connection ;
+  il:source ex:ZigZagProduct ; il:target ex:ConstantDegreeExpanderFamily ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Iterating the zig-zag product yields the constant-degree expander family." .
+
+ex:c19 a il:Connection ;
+  il:source ex:SpectralGap ; il:target ex:ZigZagProduct ;
+  il:connectionType il:preserves ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The spectral gap is preserved (composably bounded) through the zig-zag product." .
+
+ex:c20 a il:Connection ;
+  il:source ex:ConstantDegreeExpanderFamily ; il:target ex:ComputationalComplexityTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Explicit expanders are used throughout complexity theory (e.g., Reingold's L=SL)." .
+
+ex:c21 a il:Connection ;
+  il:source ex:MIPBreakthrough ; il:target ex:HardnessRandomnessBreakthrough ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "The MIP framework deepened the study of prover power and randomness, motivating derandomization." .
+
+ex:c22 a il:Connection ;
+  il:source ex:HardnessRandomnessBreakthrough ; il:target ex:ZigZagBreakthrough ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Wig_DER ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "The expander graphs central to the zig-zag product are key tools in derandomization constructions." .

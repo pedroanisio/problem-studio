@@ -1,0 +1,864 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/meyer-lineage#> .
+@prefix bou:  <https://example.org/bourgain-lineage#> .
+@prefix fej:  <https://example.org/fejer-lineage#> .
+@prefix tt:   <https://example.org/tao-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/meyer-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/bourgain-lineage> ,
+    <https://example.org/fejer-lineage> ,
+    <https://example.org/tao-lineage> ;
+  dct:title "Yves Meyer Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Yves Meyer's idea-lineage (born 1939), a French mathematician
+  who received the 2017 Abel Prize for his pivotal role in the development of the
+  mathematical theory of wavelets, and the 2010 Carl Friedrich Gauss Prize. Three
+  breakthroughs are modelled with diverse BCP primary operators:
+
+    1. PISOT–SALEM NUMBERS AND HARMONIOUS SETS (1970/1972): Meyer uncovered a deep
+       link between algebraic number theory (Pisot and Salem numbers) and harmonic
+       analysis (spectral synthesis, uniqueness of trigonometric series), and
+       introduced the concept of harmonious (Meyer) sets that later underpinned
+       quasicrystal mathematics. (Primary SBO-5 Invariant Discovery.)
+
+    2. MEYER WAVELET AND ORTHONORMAL WAVELET BASIS (1986): Starting from Calderón–
+       Zygmund operator theory, Meyer constructed the first orthonormal basis of
+       wavelets (the Meyer wavelet), a smooth band-limited function whose translates
+       and dilates give an orthonormal basis of L²(R). (Primary SBO-3 Dimensional
+       Lift.)
+
+    3. MULTIRESOLUTION ANALYSIS (1986, with Mallat): Meyer and Stéphane Mallat
+       introduced multiresolution analysis (MRA), a hierarchical framework of nested
+       approximation spaces that systematically generates wavelet bases and wavelet
+       transforms, unifying all previous constructions. (Primary SBO-2 Ontology
+       Expansion.)
+
+  Cross-links: Meyer's Calderón–Zygmund work feeds into the harmonic analysis domain
+  of the Bourgain lineage; the Fourier series framework he extended is the Fejér
+  lineage; the compressed sensing and uncertainty-principle applications of wavelets
+  link to the Tao lineage.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Meyer's private psychology. Classifications are an interpretive candidate model;
+  dates follow published sources and may simplify a process spanning several years.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:MeyerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Yves Meyer: Harmonious Sets, Meyer Wavelet, and Multiresolution Analysis" ;
+  il:description """
+  A lineage map running from the algebraic-number-theoretic roots of harmonious sets,
+  through the construction of the first orthonormal wavelet basis, to the invention of
+  multiresolution analysis as the universal wavelet-generating framework.
+  """ ;
+  il:hasNode
+    ex:Meyer , ex:Mallat , ex:Daubechies , ex:Kahane , ex:Morlet ,
+    ex:HarmonicAnalysisCommunity , ex:WaveletCommunity , ex:NumberTheoryCommunity ,
+
+    ex:HarmonicAnalysisDomain , ex:WaveletDomain , ex:NumberTheoryDomain ,
+    ex:SignalProcessingDomain , ex:FunctionalAnalysisDomain ,
+
+    ex:SpectralSynthesisProblem , ex:OrthonormalBasisProblem , ex:WaveletFrameworkProblem ,
+    ex:FourierLocalizationObstacle , ex:DirichletKernelObservation ,
+
+    ex:OldFourierRep , ex:NewWaveletRep ,
+    ex:OldWaveletAdhocRep , ex:NewMRARep ,
+
+    ex:PisotSalemInvariantDiscovery , ex:MeyerWaveletDimensionalLift ,
+    ex:MRAOntologyExpansion ,
+
+    ex:PisotNumber , ex:SalemNumber , ex:HarmoniousSet , ex:SpectralSynthesis ,
+    ex:AlgebraicNumberHarmonicLink ,
+    ex:MeyerWavelet , ex:WaveletOrthonormalBasis , ex:ScalingFunction ,
+    ex:FourierTransform , ex:CalderonZygmundOperator ,
+    ex:MultiresolutionAnalysis , ex:ApproximationSpace , ex:WaveletTransform ,
+    ex:WaveletTheory , ex:SubbandCoding ,
+
+    ex:Pattern_AlgebraicToAnalytic , ex:Pattern_LiftToFrequency ,
+    ex:Pattern_HierarchicalDecomposition ,
+
+    ex:Role_Trigger_SpectralSynthesis , ex:Role_Invariant_PisotNumber ,
+    ex:Role_Invariant_Orthonormality , ex:Role_NewPrimitive_MeyerWavelet ,
+    ex:Role_NewPrimitive_MRA , ex:Role_ResultingTheory_WaveletTheory ,
+
+    ex:Source_NombresPisot1970 , ex:Source_AlgebraicNumbers1972 ,
+    ex:Source_MeyerWavelet1986 , ex:Source_OndelettesOperateurs1990 ,
+    ex:Evidence_Meyer_CIT , ex:Evidence_Meyer_DER , ex:Evidence_Meyer_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:PisotHarmoniousBreakthrough ,
+    ex:MeyerWaveletBreakthrough ,
+    ex:MRABreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Meyer a il:Person ;
+  il:name "Yves Meyer" ;
+  il:description "French mathematician; 2017 Abel Prize; 2010 Gauss Prize; pioneer of wavelet theory, multiresolution analysis, and algebraic harmonic analysis." ;
+  il:year "1939"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "École normale supérieure Paris-Saclay" ;
+  schema:birthPlace "Paris, France" ;
+  schema:knowsAbout "harmonic analysis, wavelet theory, number theory" ;
+  schema:award "Abel Prize 2017" ;
+  schema:award "Carl Friedrich Gauss Prize 2010" .
+
+ex:Mallat a il:Person ;
+  il:name "Stéphane Mallat" ;
+  il:description "Collaborator with Meyer on multiresolution analysis; developed the fast wavelet transform algorithm." ;
+  il:year "1962"^^xsd:gYear .
+
+ex:Daubechies a il:Person ;
+  il:name "Ingrid Daubechies" ;
+  il:description "Built on Meyer's wavelet framework to construct compactly supported orthonormal wavelets." ;
+  il:year "1954"^^xsd:gYear .
+
+ex:Kahane a il:Person ;
+  il:name "Jean-Pierre Kahane" ;
+  il:description "Meyer's doctoral supervisor; harmonic analysis and Fourier series." ;
+  il:year "1926"^^xsd:gYear .
+
+ex:Morlet a il:Person ;
+  il:name "Jean Morlet" ;
+  il:description "French geophysical engineer who proposed continuous wavelet analysis for seismic data; Meyer recognized the mathematical structure." ;
+  il:year "1931"^^xsd:gYear .
+
+ex:HarmonicAnalysisCommunity a il:Community ;
+  il:name "Harmonic analysis community" ;
+  il:description "The community studying Fourier analysis, singular integrals, and Calderón–Zygmund operators." .
+
+ex:WaveletCommunity a il:Community ;
+  il:name "Wavelet community" ;
+  il:description "The interdisciplinary community around wavelet theory and applications." .
+
+ex:NumberTheoryCommunity a il:Community ;
+  il:name "Number theory community" ;
+  il:description "The community studying algebraic and analytic number theory." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:HarmonicAnalysisDomain a il:Domain ; il:name "Harmonic analysis" .
+ex:WaveletDomain a il:Domain ; il:name "Wavelet theory" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Algebraic number theory" .
+ex:SignalProcessingDomain a il:Domain ; il:name "Signal processing" .
+ex:FunctionalAnalysisDomain a il:Domain ; il:name "Functional analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:SpectralSynthesisProblem a il:Problem ;
+  il:name "Spectral synthesis and Pisot numbers" ;
+  il:description "Which closed sets in a locally compact abelian group fail spectral synthesis? What role do Pisot and Salem numbers play in uniqueness of trigonometric series?" ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:hasQuestion ex:DirichletKernelObservation .
+
+ex:OrthonormalBasisProblem a il:Problem ;
+  il:name "Constructing an orthonormal wavelet basis" ;
+  il:description "Can one construct a single smooth function ψ whose integer translates and dyadic dilates form a complete orthonormal basis of L²(R)?" ;
+  il:belongsToDomain ex:WaveletDomain ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain ;
+  il:hasObstacle ex:FourierLocalizationObstacle .
+
+ex:WaveletFrameworkProblem a il:Problem ;
+  il:name "Unifying wavelet constructions" ;
+  il:description "Why do disparate wavelet constructions work, and how can one systematically generate wavelet bases tailored to specific signals?" ;
+  il:belongsToDomain ex:WaveletDomain .
+
+ex:FourierLocalizationObstacle a il:Obstacle ;
+  il:name "Fourier localization obstacle (uncertainty principle)" ;
+  il:description "Classical Fourier analysis cannot simultaneously localize in time and frequency; Fourier basis functions are global sinusoids." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:DirichletKernelObservation a il:Observation ;
+  il:name "Dirichlet kernel and Pisot-Salem number connection" ;
+  il:description "Pisot and Salem numbers govern uniqueness questions for trigonometric series through the behavior of exponential sums." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldFourierRep a il:RepresentationState ;
+  il:name "Old representation: global Fourier basis" ;
+  il:description "Signals represented as sums of infinite sinusoids — good frequency resolution, zero time localization." ;
+  il:representationInput ex:OrthonormalBasisProblem ;
+  il:representationPrimitive ex:FourierTransform ;
+  il:representationOutput ex:MeyerWavelet ;
+  il:representationGoal ex:OrthonormalBasisProblem .
+
+ex:NewWaveletRep a il:RepresentationState ;
+  il:name "New representation: orthonormal wavelet basis" ;
+  il:description "Signals represented in a basis of translated/dilated mother wavelet — simultaneous time-frequency localization." ;
+  il:representationInput ex:OrthonormalBasisProblem ;
+  il:representationPrimitive ex:MeyerWavelet ;
+  il:representationOutput ex:WaveletOrthonormalBasis ;
+  il:representationGoal ex:WaveletDomain .
+
+ex:OldWaveletAdhocRep a il:RepresentationState ;
+  il:name "Old representation: ad-hoc wavelet constructions" ;
+  il:description "Individual wavelet bases constructed case-by-case without a unifying algebraic framework." ;
+  il:representationInput ex:WaveletFrameworkProblem ;
+  il:representationPrimitive ex:MeyerWavelet ;
+  il:representationOutput ex:MultiresolutionAnalysis ;
+  il:representationGoal ex:WaveletFrameworkProblem .
+
+ex:NewMRARep a il:RepresentationState ;
+  il:name "New representation: multiresolution analysis" ;
+  il:description "Wavelet bases generated systematically from a nested sequence of approximation spaces, each a dilate of the previous." ;
+  il:representationInput ex:WaveletFrameworkProblem ;
+  il:representationPrimitive ex:ApproximationSpace ;
+  il:representationOutput ex:WaveletTransform ;
+  il:representationGoal ex:WaveletDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:PisotNumber a il:MathematicalObject ;
+  il:name "Pisot number" ;
+  il:description "A real algebraic integer greater than 1 all of whose algebraic conjugates have modulus strictly less than 1." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:SalemNumber a il:MathematicalObject ;
+  il:name "Salem number" ;
+  il:description "A real algebraic integer greater than 1 all of whose algebraic conjugates have modulus at most 1, with at least one on the unit circle." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:HarmoniousSet a il:MathematicalObject ;
+  il:name "Harmonious set (Meyer set)" ;
+  il:description "A uniformly discrete set Λ such that its difference set Λ − Λ is relatively dense and contained in Λ + F for a finite set F; later recognized as a mathematical model for quasicrystals." ;
+  il:createdBy ex:Meyer ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:SpectralSynthesis a il:Concept ;
+  il:name "Spectral synthesis" ;
+  il:description "The problem of whether every function vanishing on a closed set can be approximated by exponential polynomials vanishing on that set." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:AlgebraicNumberHarmonicLink a il:Invariant ;
+  il:name "Algebraic-number / harmonic-analysis invariant" ;
+  il:description "The structural relationship: Pisot numbers are the algebraic integers governing the failure of uniqueness in trigonometric series and the rigidity of harmonious sets." ;
+  il:createdBy ex:Meyer ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:MeyerWavelet a il:MathematicalObject ;
+  il:name "Meyer wavelet" ;
+  il:description "A smooth band-limited function ψ ∈ L²(R) whose integer translates and dyadic dilates form an orthonormal basis of L²(R); supported in frequency and infinitely differentiable." ;
+  il:createdBy ex:Meyer ;
+  il:belongsToDomain ex:WaveletDomain .
+
+ex:WaveletOrthonormalBasis a il:MathematicalObject ;
+  il:name "Orthonormal wavelet basis" ;
+  il:description "A complete orthonormal system {2^(j/2) ψ(2^j x − k) : j,k ∈ ℤ} of L²(R) generated by translates and dilates of a single mother wavelet ψ." ;
+  il:createdBy ex:Meyer ;
+  il:belongsToDomain ex:WaveletDomain .
+
+ex:ScalingFunction a il:MathematicalObject ;
+  il:name "Scaling function (father wavelet)" ;
+  il:description "A function φ whose integer translates form an orthonormal basis of V₀ in a multiresolution analysis." ;
+  il:createdBy ex:Meyer ;
+  il:belongsToDomain ex:WaveletDomain .
+
+ex:FourierTransform a il:MathematicalObject ;
+  il:name "Fourier transform" ;
+  il:description "The classical integral transform decomposing a signal into frequency components; the starting point for wavelet theory." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:CalderonZygmundOperator a il:MathematicalObject ;
+  il:name "Calderón–Zygmund operator" ;
+  il:description "A class of singular integral operators on L^p spaces, whose theory provided the analytic scaffolding for Meyer's wavelet construction." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:MultiresolutionAnalysis a il:MathematicalObject ;
+  il:name "Multiresolution analysis (MRA)" ;
+  il:description "A sequence of nested closed subspaces {V_j} of L²(R), each a dyadic dilate of the previous, whose union is dense and intersection is {0}; introduced by Mallat and Meyer." ;
+  il:createdBy ex:Meyer ; il:createdBy ex:Mallat ;
+  il:belongsToDomain ex:WaveletDomain .
+
+ex:ApproximationSpace a il:MathematicalObject ;
+  il:name "Approximation space V_j" ;
+  il:description "One level of a multiresolution analysis; the space of all L² functions approximable at resolution 2^(−j)." ;
+  il:belongsToDomain ex:WaveletDomain .
+
+ex:WaveletTransform a il:MathematicalObject ;
+  il:name "Wavelet transform" ;
+  il:description "The decomposition of a signal into its wavelet coefficients; both continuous (Morlet) and discrete (Mallat algorithm) versions." ;
+  il:belongsToDomain ex:WaveletDomain ;
+  il:belongsToDomain ex:SignalProcessingDomain .
+
+ex:WaveletTheory a il:Theory ;
+  il:name "Mathematical theory of wavelets" ;
+  il:description "The rigorous mathematical framework unifying wavelet bases, transforms, and their applications in signal/image processing; Meyer's central contribution." ;
+  il:createdBy ex:Meyer ;
+  il:belongsToDomain ex:WaveletDomain ;
+  il:usesMathematics ex:MultiresolutionAnalysis ;
+  il:usesMathematics ex:WaveletOrthonormalBasis ;
+  il:addressesProblem ex:WaveletFrameworkProblem .
+
+ex:SubbandCoding a il:Concept ;
+  il:name "Subband coding / filter banks" ;
+  il:description "Engineering decomposition of signals into frequency subbands; shown by Mallat to be equivalent to wavelet MRA, bridging pure math and signal engineering." ;
+  il:belongsToDomain ex:SignalProcessingDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AlgebraicToAnalytic a il:InstanceToInvariantPattern ;
+  il:name "Algebraic-to-analytic invariant pattern" ;
+  il:description "An algebraic invariant (Pisot/Salem number classification) controls analytic behavior (uniqueness/synthesis in harmonic analysis)." .
+
+ex:Pattern_LiftToFrequency a il:ProcessToStructurePattern ;
+  il:name "Lift-to-frequency-domain pattern" ;
+  il:description "A time-domain problem (orthonormal basis of L²) is lifted into the Fourier (frequency) domain where the wavelet condition becomes a tiling/partition-of-unity condition." .
+
+ex:Pattern_HierarchicalDecomposition a il:LocalToGlobalPattern ;
+  il:name "Hierarchical decomposition pattern" ;
+  il:description "A global object (L²(R)) is built hierarchically from local approximation spaces via inclusion and orthogonal complements." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:PisotSalemInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Pisot–Salem / harmonious-set invariant discovery" ;
+  il:description "Meyer discovers that Pisot and Salem numbers are precisely the algebraic integers governing uniqueness in trigonometric series and the structure of harmonious (quasicrystal-like) sets — an invariant bridging number theory and harmonic analysis." ;
+  il:performedBy ex:Meyer ;
+  il:hasInput ex:SpectralSynthesisProblem ;
+  il:hasOutput ex:HarmoniousSet ;
+  il:hasOutput ex:AlgebraicNumberHarmonicLink ;
+  il:discoversInvariant ex:AlgebraicNumberHarmonicLink ;
+  il:hasCognitivePattern ex:Pattern_AlgebraicToAnalytic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MeyerWaveletDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Meyer wavelet: lift to frequency domain" ;
+  il:description "The orthonormal basis problem for L²(R) is lifted into the Fourier domain, where the existence of ψ reduces to a partition-of-unity tiling condition on frequency intervals; the Meyer wavelet realizes this lift with a smooth bump function." ;
+  il:performedBy ex:Meyer ;
+  il:hasInput ex:OrthonormalBasisProblem ;
+  il:hasOutput ex:MeyerWavelet ;
+  il:hasOutput ex:WaveletOrthonormalBasis ;
+  il:liftsInto ex:FourierTransform ;
+  il:hasCognitivePattern ex:Pattern_LiftToFrequency ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MRAOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Multiresolution analysis ontology expansion" ;
+  il:description "Meyer and Mallat introduce the concept of multiresolution analysis (MRA) — a hierarchical sequence of nested approximation spaces — as the new primitive unifying all wavelet bases and connecting pure-mathematical wavelet theory to engineering filter banks." ;
+  il:performedBy ex:Meyer ; il:performedBy ex:Mallat ;
+  il:hasInput ex:WaveletFrameworkProblem ;
+  il:hasOutput ex:MultiresolutionAnalysis ;
+  il:hasOutput ex:WaveletTheory ;
+  il:expandsOntologyWith ex:MultiresolutionAnalysis ;
+  il:expandsOntologyWith ex:ApproximationSpace ;
+  il:expandsOntologyWith ex:ScalingFunction ;
+  il:hasCognitivePattern ex:Pattern_HierarchicalDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS
+#################################################################
+
+ex:PisotHarmoniousBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Pisot–Salem numbers and harmonious sets breakthrough" ;
+  il:description "Meyer's 1970/1972 discovery that Pisot and Salem numbers govern spectral synthesis and uniqueness of trigonometric series, and the introduction of harmonious (Meyer) sets as a model for long-range order — later recognized as the mathematical framework for quasicrystals." ;
+  il:performedBy ex:Meyer ;
+  il:hasInput ex:SpectralSynthesisProblem ;
+  il:hasOutput ex:HarmoniousSet ;
+  il:hasOutput ex:AlgebraicNumberHarmonicLink ;
+  il:hasCognitivePattern ex:Pattern_AlgebraicToAnalytic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Yves Meyer" ;
+  bc:year 1970 ;
+  bc:workTitle "Nombres de Pisot, nombres de Salem, et analyse harmonique" ;
+  bc:domain "Harmonic analysis / algebraic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The Pisot/Salem classification is identified as the
+  precise algebraic invariant controlling analytic phenomena (uniqueness of trigonometric
+  series, spectral synthesis failures).
+
+  Secondary:
+    SBO-2 Ontology Expansion: the harmonious set (Meyer set) is introduced as a new
+      object class bridging number theory, harmonic analysis, and later quasicrystal
+      mathematics.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Meyer transferred the Pisot-Salem framework from
+      number theory into harmonic analysis on locally compact abelian groups (a GBO is
+      never primary — CL-6).
+
+  Cross-link: the harmonic analysis domain descends from the Fourier-series tradition
+  of the Fejér lineage and connects to the Calderón–Zygmund methods of the Bourgain
+  lineage.
+  """ .
+
+ex:MeyerWaveletBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Meyer wavelet: first orthonormal wavelet basis" ;
+  il:description "Meyer's 1986 construction of the first orthonormal basis of wavelets — smooth, band-limited functions in L²(R) — by lifting the existence problem to the Fourier domain and constructing a partition-of-unity tiling." ;
+  il:performedBy ex:Meyer ;
+  il:hasInput ex:OrthonormalBasisProblem ;
+  il:hasOutput ex:MeyerWavelet ;
+  il:hasOutput ex:WaveletOrthonormalBasis ;
+  il:hasCognitivePattern ex:Pattern_LiftToFrequency ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Yves Meyer" ;
+  bc:year 1986 ;
+  bc:workTitle "Principe d'incertitude, bases hilbertiennes et algèbres d'opérateurs (1986 Bourbaki seminar)" ;
+  bc:domain "Harmonic analysis / wavelet theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The L²(R) orthonormal-basis problem is embedded into
+  the Fourier (frequency) domain, where the condition on ψ becomes a partition-of-unity
+  tiling of frequency intervals; solution in the lifted space yields the Meyer wavelet.
+
+  Secondary:
+    SBO-4 Representation Shift: signals shift from global Fourier representation to a
+      time-frequency wavelet basis representation.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Calderón–Zygmund operator theory suggested the
+      right frequency-space conditions for orthonormality (a GBO is never primary — CL-6).
+
+  Cross-link: the time-frequency representation shift connects to the harmonic analysis
+  framework of both the Bourgain and Fejér lineages.
+  """ .
+
+ex:MRABreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Multiresolution analysis breakthrough" ;
+  il:description "Meyer and Mallat's 1986 invention of multiresolution analysis (MRA), a hierarchical framework of nested approximation spaces that systematically generates all orthonormal wavelet bases and connects wavelet mathematics to engineering subband coding." ;
+  il:performedBy ex:Meyer ; il:performedBy ex:Mallat ;
+  il:hasInput ex:WaveletFrameworkProblem ;
+  il:hasOutput ex:MultiresolutionAnalysis ;
+  il:hasOutput ex:WaveletTheory ;
+  il:hasCognitivePattern ex:Pattern_HierarchicalDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Stéphane Mallat and Yves Meyer" ;
+  bc:year 1986 ;
+  bc:workTitle "Multiresolution approximations and wavelet orthonormal bases of L²(R) (Mallat–Meyer 1986/1989)" ;
+  bc:domain "Wavelet theory / signal processing" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Multiresolution analysis — a sequence of nested
+  approximation spaces {V_j} — is introduced as a new mathematical primitive that
+  organizes and generates all wavelet bases.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: MRA escapes from the problem of constructing individual
+      wavelet bases to the meta-level question of what algebraic structure characterizes
+      all such constructions.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: MRA elegantly compresses all previous ad-hoc wavelet
+      constructions under a single hierarchical algebraic object (a GBO is never
+      primary — CL-6).
+
+  Cross-link: the compressed sensing and uncertainty-principle applications built on
+  MRA connect to the Tao lineage's compressed sensing branch and uncertainty principle.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SpectralSynthesis a il:Trigger ;
+  il:roleEntity ex:SpectralSynthesisProblem ;
+  il:roleInBreakthrough ex:PisotHarmoniousBreakthrough ;
+  il:roleDescription "Spectral synthesis and uniqueness questions for trigonometric series trigger Meyer's algebraic-analytic investigation." .
+
+ex:Role_Invariant_PisotNumber a il:InvariantRole ;
+  il:roleEntity ex:AlgebraicNumberHarmonicLink ;
+  il:roleInBreakthrough ex:PisotHarmoniousBreakthrough ;
+  il:roleDescription "The Pisot/Salem algebraic classification is the decisive invariant governing harmonic-analytic behavior." .
+
+ex:Role_Invariant_Orthonormality a il:InvariantRole ;
+  il:roleEntity ex:WaveletOrthonormalBasis ;
+  il:roleInBreakthrough ex:MeyerWaveletBreakthrough ;
+  il:roleDescription "The orthonormality condition, once lifted to the frequency domain, is the preserved invariant that the Meyer wavelet satisfies." .
+
+ex:Role_NewPrimitive_MeyerWavelet a il:NewPrimitiveRole ;
+  il:roleEntity ex:MeyerWavelet ;
+  il:roleInBreakthrough ex:MeyerWaveletBreakthrough ;
+  il:roleDescription "The Meyer wavelet is the first explicit orthonormal wavelet basis element, the new primitive of time-frequency analysis." .
+
+ex:Role_NewPrimitive_MRA a il:NewPrimitiveRole ;
+  il:roleEntity ex:MultiresolutionAnalysis ;
+  il:roleInBreakthrough ex:MRABreakthrough ;
+  il:roleDescription "Multiresolution analysis is the new unifying primitive that generates all wavelet bases." .
+
+ex:Role_ResultingTheory_WaveletTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:WaveletTheory ;
+  il:roleInBreakthrough ex:MRABreakthrough ;
+  il:roleDescription "The mathematical theory of wavelets is the resulting framework whose foundations MRA provides." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_NombresPisot1970 a il:TextSource ;
+  il:name "Meyer, Nombres de Pisot, nombres de Salem, et analyse harmonique (1970)" ;
+  il:description "Lecture Notes in Mathematics 117; Meyer's first book connecting Pisot numbers and harmonic analysis." ;
+  il:year "1970"^^xsd:gYear .
+
+ex:Source_AlgebraicNumbers1972 a il:TextSource ;
+  il:name "Meyer, Algebraic Numbers and Harmonic Analysis (1972)" ;
+  il:description "North-Holland monograph extending the 1970 work; introduces harmonious sets." ;
+  il:year "1972"^^xsd:gYear .
+
+ex:Source_MeyerWavelet1986 a il:TextSource ;
+  il:name "Meyer, Principe d'incertitude, bases hilbertiennes et algèbres d'opérateurs (1986)" ;
+  il:description "Bourbaki seminar talk in which Meyer presents the first orthonormal wavelet basis." ;
+  il:year "1986"^^xsd:gYear .
+
+ex:Source_OndelettesOperateurs1990 a il:TextSource ;
+  il:name "Meyer, Ondelettes et opérateurs (1990)" ;
+  il:description "Hermann monograph presenting the complete mathematical theory of wavelets and operators." ;
+  il:year "1990"^^xsd:gYear .
+
+ex:Evidence_Meyer_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Meyer's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_NombresPisot1970 ;
+  il:derivedFromSource ex:Source_AlgebraicNumbers1972 ;
+  il:derivedFromSource ex:Source_MeyerWavelet1986 ;
+  il:derivedFromSource ex:Source_OndelettesOperateurs1990 .
+
+ex:Evidence_Meyer_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Meyer's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Meyer_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Meyer breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Bourgain / Fejer / Tao)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:CalderonZygmundOperator ;
+  il:target bou:HarmonicAnalysisDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Meyer's Calderón–Zygmund operator work is part of the harmonic analysis domain (bou:HarmonicAnalysisDomain) that Bourgain later developed with restriction estimates and decoupling." .
+
+ex:x02 a il:Connection ;
+  il:source ex:WaveletOrthonormalBasis ;
+  il:target bou:FourierRestrictionEstimate ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Both wavelet orthonormal bases and Bourgain's Fourier restriction estimates (bou:FourierRestrictionEstimate) exploit the structure of the Fourier transform to extract refined estimates." .
+
+ex:x03 a il:Connection ;
+  il:source ex:FourierTransform ;
+  il:target fej:FourierSeries ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Meyer's wavelet theory extends and supersedes the classical Fourier series framework (fej:FourierSeries) by adding time localization; Fejér's work on summability was a direct ancestor." .
+
+ex:x04 a il:Connection ;
+  il:source ex:MeyerWavelet ;
+  il:target fej:HarmonicAnalysisDomain ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The Meyer wavelet transforms the harmonic analysis domain (fej:HarmonicAnalysisDomain) by replacing global sinusoidal bases with localized time-frequency atoms." .
+
+ex:x05 a il:Connection ;
+  il:source ex:WaveletTransform ;
+  il:target tt:UncertaintyPrinciple ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The wavelet transform is a mathematically precise realization of the uncertainty principle (tt:UncertaintyPrinciple) balancing time and frequency localization, a concept central to the Tao lineage." .
+
+ex:x06 a il:Connection ;
+  il:source ex:MultiresolutionAnalysis ;
+  il:target tt:CompressedSensingBranch ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "MRA and the resulting wavelet sparsity underpin compressed sensing (tt:CompressedSensingBranch) by providing the sparse representation basis that compressed sensing recovery exploits." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:SpectralSynthesisProblem ;
+  il:target ex:PisotSalemInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The spectral synthesis and uniqueness problem motivates Meyer's algebraic investigation." .
+
+ex:c02 a il:Connection ;
+  il:source ex:PisotSalemInvariantDiscovery ;
+  il:target ex:HarmoniousSet ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The invariant discovery produces the harmonious set concept." .
+
+ex:c03 a il:Connection ;
+  il:source ex:PisotNumber ;
+  il:target ex:AlgebraicNumberHarmonicLink ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Pisot numbers reveal the algebraic-harmonic invariant." .
+
+ex:c04 a il:Connection ;
+  il:source ex:HarmoniousSet ;
+  il:target ex:WaveletDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Meyer's harmonic-analytic intuition about long-range order informed his move into wavelet theory." .
+
+ex:c05 a il:Connection ;
+  il:source ex:OrthonormalBasisProblem ;
+  il:target ex:MeyerWaveletDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The orthonormal basis problem drives the wavelet construction." .
+
+ex:c06 a il:Connection ;
+  il:source ex:MeyerWaveletDimensionalLift ;
+  il:target ex:MeyerWavelet ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The frequency-domain lift produces the Meyer wavelet." .
+
+ex:c07 a il:Connection ;
+  il:source ex:CalderonZygmundOperator ;
+  il:target ex:MeyerWaveletDimensionalLift ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Calderón–Zygmund operator theory provided the harmonic-analytic scaffolding for the wavelet construction." .
+
+ex:c08 a il:Connection ;
+  il:source ex:FourierLocalizationObstacle ;
+  il:target ex:OrthonormalBasisProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The failure of Fourier bases to localize in time motivates the need for wavelets." .
+
+ex:c09 a il:Connection ;
+  il:source ex:MeyerWavelet ;
+  il:target ex:WaveletOrthonormalBasis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Meyer wavelet is the mother wavelet generating the orthonormal basis by translation and dilation." .
+
+ex:c10 a il:Connection ;
+  il:source ex:OldFourierRep ;
+  il:target ex:NewWaveletRep ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The representation shift from Fourier to wavelet basis." .
+
+ex:c11 a il:Connection ;
+  il:source ex:Morlet ;
+  il:target ex:OrthonormalBasisProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Morlet's continuous wavelet analysis prompted Meyer to formalize an orthonormal wavelet basis." .
+
+ex:c12 a il:Connection ;
+  il:source ex:WaveletFrameworkProblem ;
+  il:target ex:MRAOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The need for a unified wavelet framework motivates MRA." .
+
+ex:c13 a il:Connection ;
+  il:source ex:MRAOntologyExpansion ;
+  il:target ex:MultiresolutionAnalysis ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The ontology expansion introduces MRA." .
+
+ex:c14 a il:Connection ;
+  il:source ex:MultiresolutionAnalysis ;
+  il:target ex:WaveletTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "MRA provides the foundation of the mathematical theory of wavelets." .
+
+ex:c15 a il:Connection ;
+  il:source ex:Mallat ;
+  il:target ex:MultiresolutionAnalysis ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Mallat co-developed MRA and formalized the fast wavelet transform algorithm." .
+
+ex:c16 a il:Connection ;
+  il:source ex:SubbandCoding ;
+  il:target ex:MultiresolutionAnalysis ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Engineering subband coding is isomorphic to the MRA decomposition." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Daubechies ;
+  il:target ex:WaveletOrthonormalBasis ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Daubechies extended Meyer's framework to compactly supported orthonormal wavelets." .
+
+ex:c18 a il:Connection ;
+  il:source ex:WaveletOrthonormalBasis ;
+  il:target ex:WaveletTransform ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The orthonormal basis underlies the discrete wavelet transform." .
+
+ex:c19 a il:Connection ;
+  il:source ex:WaveletTransform ;
+  il:target ex:SignalProcessingDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Wavelet transforms are the foundation of modern signal and image processing." .
+
+ex:c20 a il:Connection ;
+  il:source ex:OldWaveletAdhocRep ;
+  il:target ex:NewMRARep ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "MRA replaces ad-hoc wavelet constructions with a unified algebraic framework." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Kahane ;
+  il:target ex:SpectralSynthesisProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Meyer's doctoral supervisor Kahane worked on harmonic analysis and spectral synthesis." .
+
+ex:c22 a il:Connection ;
+  il:source ex:AlgebraicNumberHarmonicLink ;
+  il:target ex:CalderonZygmundOperator ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Meyer_DER ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "Meyer's deep harmonic-analytic background (from the Pisot work) prepared him to work with Calderón–Zygmund operators before moving to wavelets." .

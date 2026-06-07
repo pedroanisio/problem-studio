@@ -1,0 +1,875 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/tits-lineage#> .
+@prefix art:  <https://example.org/artin-lineage#> .
+@prefix eg:   <https://example.org/galois-lineage#> .
+@prefix tho:  <https://example.org/thompson-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/tits-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/artin-lineage> ,
+    <https://example.org/galois-lineage> ,
+    <https://example.org/thompson-lineage> ;
+  dct:title "Jacques Tits Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Jacques Tits's idea-lineage (1930–2021), a Belgian-born
+  French mathematician who worked on group theory and incidence geometry. Three
+  breakthroughs are modelled with diverse BCP operators:
+
+    1. TITS BUILDINGS / BN-PAIRS (1974): the introduction of buildings as
+       combinatorial-geometric structures encoding algebraic group theory.
+       (Primary SBO-2 Ontology Expansion.)
+    2. TITS ALTERNATIVE (1972): every finitely generated linear group is either
+       virtually solvable or contains a free subgroup on two generators.
+       (Primary SBO-7 MetaLevelEscape.)
+    3. EXCEPTIONAL ALGEBRAIC GROUPS (1964): construction and classification of
+       the exceptional simple algebraic groups via geometric means, culminating
+       in 'Algebraic and abstract simple groups'.
+       (Primary SBO-5 InvariantDiscovery.)
+
+  Tits sits across three corpus clusters: his algebraic-group machinery extends
+  the root-system framework of the Artin lineage; his group-theoretic geometry
+  inverts the Erlangen direction pioneered in the Galois lineage; and Tits
+  shared the 2008 Abel Prize with Thompson, whose odd-order theorem and simple-
+  group classification are the finite-group backdrop to buildings.
+
+  Per BCP-VOCAB CL-6, a GBO is never a primary or secondary operator; analogy
+  transfer (GBO-1) appears only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of the
+  breakthroughs, not Tits's private cognition. Classifications are an
+  interpretive candidate model; dates are publication-year simplifications.
+  All biographical facts are web-verified.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:TitsIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Jacques Tits: Buildings, the Tits Alternative, and Exceptional Groups" ;
+  il:description """
+  A lineage map from the geometric encoding of algebraic groups in buildings,
+  through the dichotomy theorem on linear groups, to the construction of the
+  exceptional simple algebraic groups.
+  """ ;
+  il:hasNode
+    ex:Tits , ex:Bruhat , ex:Chevalley , ex:Thompson , ex:Weiss ,
+    ex:AlgebraicGroupCommunity , ex:FiniteGroupCommunity , ex:GeometryCommunity ,
+
+    ex:GroupTheoryDomain , ex:AlgebraicGroupsDomain , ex:IncidenceGeometryDomain ,
+    ex:CombinatoricsDomain , ex:LieTheoryDomain ,
+
+    ex:GroupGeometryProblem , ex:LinearGroupGrowthProblem , ex:ExceptionalGroupsProblem ,
+    ex:NoUnifyingGeometryObstacle , ex:GrowthDichotomyObservation ,
+
+    ex:OldGeometricGroupRep , ex:NewBuildingRep ,
+
+    ex:BuildingOntologyExpansion , ex:TitsAlternativeMetaLevelEscape ,
+    ex:ExceptionalGroupsInvariantDiscovery ,
+
+    ex:Building , ex:Chamber , ex:Apartment , ex:CoxeterGroup , ex:WeylGroup ,
+    ex:BNPair , ex:SphericalBuilding , ex:AffineBuilding ,
+    ex:SimplexComplex , ex:TitsBuildings ,
+    ex:FreeGroup , ex:VirtuallySolvableGroup , ex:TitsAlternative ,
+    ex:LinearGroup , ex:GrowthExponent ,
+    ex:ExceptionalLieGroup , ex:RootSystem , ex:MoufangPolygon ,
+    ex:ExceptionalGroupsClassification , ex:AlgebraicGroup ,
+
+    ex:Pattern_GeometricEncoding , ex:Pattern_DichotomyMeta , ex:Pattern_InvariantGeometry ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:BuildingsBreakthrough ,
+    ex:TitsAlternativeBreakthrough ,
+    ex:ExceptionalGroupsBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Tits a il:Person ;
+  il:name "Jacques Tits" ;
+  il:description "Belgian-born French mathematician; creator of buildings theory, the Tits alternative, and the Tits group; Abel Prize 2008." ;
+  il:year "1930"^^xsd:gYear ;
+  schema:nationality "Belgian; French" ;
+  schema:affiliation "Collège de France" ;
+  schema:birthPlace "Uccle, Belgium" ;
+  schema:deathDate "2021"^^xsd:gYear ;
+  schema:knowsAbout "group theory, incidence geometry, algebraic groups" ;
+  schema:award "Abel Prize 2008" ;
+  schema:award "Wolf Prize 1993" .
+
+ex:Bruhat a il:Person ;
+  il:name "François Bruhat" ;
+  il:description "Co-author with Tits of 'Groupes réductifs sur un corps local' (1972); Bruhat–Tits theory of affine buildings." ;
+  il:year "1929"^^xsd:gYear .
+
+ex:Chevalley a il:Person ;
+  il:name "Claude Chevalley" ;
+  il:description "Constructed the Chevalley groups (1955), unified Lie groups over arbitrary fields; Tits generalized and geometrized this framework." ;
+  il:year "1909"^^xsd:gYear .
+
+ex:Thompson a il:Person ;
+  il:name "John G. Thompson" ;
+  il:description "Shared the 2008 Abel Prize with Tits; proved the odd-order theorem and led the classification of finite simple groups." ;
+  il:year "1932"^^xsd:gYear ;
+  owl:sameAs tho:Thompson .
+
+ex:Weiss a il:Person ;
+  il:name "Richard M. Weiss" ;
+  il:description "Collaborator of Tits on Moufang polygons and the structure of spherical buildings." ;
+  il:year "1946"^^xsd:gYear .
+
+ex:AlgebraicGroupCommunity a il:Community ;
+  il:name "Algebraic groups community" ;
+  il:description "Researchers studying linear algebraic groups, Lie algebras, and root systems over general fields." .
+
+ex:FiniteGroupCommunity a il:Community ;
+  il:name "Finite group theory community" ;
+  il:description "Community pursuing the classification of finite simple groups (CFSG)." .
+
+ex:GeometryCommunity a il:Community ;
+  il:name "Incidence geometry community" ;
+  il:description "Community studying generalized polygons, polar spaces, and combinatorial geometries." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:GroupTheoryDomain a il:Domain ; il:name "Group theory" .
+ex:AlgebraicGroupsDomain a il:Domain ; il:name "Algebraic groups and Lie theory" .
+ex:IncidenceGeometryDomain a il:Domain ; il:name "Incidence geometry" .
+ex:CombinatoricsDomain a il:Domain ; il:name "Combinatorics" .
+ex:LieTheoryDomain a il:Domain ; il:name "Lie theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:GroupGeometryProblem a il:Problem ;
+  il:name "Unifying geometry and algebraic group theory" ;
+  il:description "How can the diverse classes of algebraic groups (Lie, p-adic, finite of Lie type) be given a single geometric foundation?" ;
+  il:belongsToDomain ex:AlgebraicGroupsDomain ;
+  il:hasObstacle ex:NoUnifyingGeometryObstacle .
+
+ex:NoUnifyingGeometryObstacle a il:Obstacle ;
+  il:name "Lack of a unifying geometric framework for algebraic groups" ;
+  il:description "Before buildings, each family of groups (classical, exceptional, p-adic) required separate geometric treatment." ;
+  il:belongsToDomain ex:IncidenceGeometryDomain .
+
+ex:LinearGroupGrowthProblem a il:Problem ;
+  il:name "Classifying growth types of finitely generated linear groups" ;
+  il:description "What are the possible word-length growth profiles and subgroup structures of finitely generated subgroups of GL_n?" ;
+  il:belongsToDomain ex:GroupTheoryDomain ;
+  il:hasQuestion ex:GrowthDichotomyObservation .
+
+ex:GrowthDichotomyObservation a il:Observation ;
+  il:name "Dichotomy between solvable and free subgroup growth" ;
+  il:description "Observation that finitely generated linear groups appear to split into two radically different classes: those with virtually solvable structure and those containing free groups." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:ExceptionalGroupsProblem a il:Problem ;
+  il:name "Existence and construction of exceptional simple algebraic groups" ;
+  il:description "Do the exceptional Lie groups (G2, F4, E6, E7, E8) exist as algebraic groups over arbitrary fields, and how can they be uniformly constructed?" ;
+  il:belongsToDomain ex:AlgebraicGroupsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for BuildingsBreakthrough shift)
+#################################################################
+
+ex:OldGeometricGroupRep a il:RepresentationState ;
+  il:name "Old representation: algebraic groups via field-specific coordinates" ;
+  il:description "Algebraic and Lie groups described case-by-case via matrix coordinates, root systems, and field extensions — no unifying geometric object." ;
+  il:representationInput ex:GroupGeometryProblem ;
+  il:representationPrimitive ex:AlgebraicGroup ;
+  il:representationOutput ex:ExceptionalGroupsClassification ;
+  il:representationGoal ex:GroupGeometryProblem .
+
+ex:NewBuildingRep a il:RepresentationState ;
+  il:name "New representation: groups as automorphisms of buildings" ;
+  il:description "An algebraic group is encoded as the automorphism group of a building — a combinatorial simplicial complex stratified into apartments (Coxeter complexes)." ;
+  il:representationInput ex:GroupGeometryProblem ;
+  il:representationPrimitive ex:Building ;
+  il:representationOutput ex:TitsBuildings ;
+  il:representationGoal ex:GroupTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Building a il:MathematicalObject ;
+  il:name "Building (Tits building)" ;
+  il:description "A combinatorial and geometric structure, a simplicial complex covered by subcomplexes (apartments) isomorphic to a Coxeter complex, encoding the algebraic structure of a group with a BN-pair." ;
+  il:createdBy ex:Tits ;
+  il:belongsToDomain ex:IncidenceGeometryDomain .
+
+ex:Chamber a il:MathematicalObject ;
+  il:name "Chamber (of a building)" ;
+  il:description "A maximal simplex in a building; chambers are the atoms of the building's incidence geometry." ;
+  il:belongsToDomain ex:IncidenceGeometryDomain .
+
+ex:Apartment a il:MathematicalObject ;
+  il:name "Apartment (of a building)" ;
+  il:description "A subcomplex of a building isomorphic to the Coxeter complex of the associated Weyl group." ;
+  il:belongsToDomain ex:IncidenceGeometryDomain .
+
+ex:CoxeterGroup a il:MathematicalObject ;
+  il:name "Coxeter group" ;
+  il:description "A group defined by generators and relations arising from reflections; provides the local blueprint (apartments) for buildings." ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:WeylGroup a il:MathematicalObject ;
+  il:name "Weyl group" ;
+  il:description "The Coxeter group associated to a root system; determines the type of the building." ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:BNPair a il:MathematicalObject ;
+  il:name "BN-pair (Tits system)" ;
+  il:description "A pair (B, N) of subgroups of a group G satisfying the Tits axioms, allowing the construction of an associated building and a theory of parabolic subgroups." ;
+  il:createdBy ex:Tits ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:SphericalBuilding a il:MathematicalObject ;
+  il:name "Spherical building" ;
+  il:description "A building with finite Weyl group (finite apartments); classified by Tits in 1974 as arising from algebraic and classical groups for rank ≥ 3." ;
+  il:createdBy ex:Tits ;
+  il:belongsToDomain ex:IncidenceGeometryDomain .
+
+ex:AffineBuilding a il:MathematicalObject ;
+  il:name "Affine (Bruhat–Tits) building" ;
+  il:description "A building with affine Weyl group; arises from reductive groups over local fields (p-adic groups); developed by Bruhat and Tits." ;
+  il:createdBy ex:Tits ;
+  il:createdBy ex:Bruhat ;
+  il:belongsToDomain ex:AlgebraicGroupsDomain .
+
+ex:SimplexComplex a il:MathematicalObject ;
+  il:name "Simplicial complex" ;
+  il:description "The underlying combinatorial structure of a building." ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+ex:TitsBuildings a il:Theory ;
+  il:name "Theory of buildings" ;
+  il:description "Tits's systematic theory of buildings: spherical, affine, and twin buildings, with classification results for irreducible buildings of rank ≥ 3." ;
+  il:createdBy ex:Tits ;
+  il:belongsToDomain ex:IncidenceGeometryDomain ;
+  il:usesMathematics ex:Building ;
+  il:usesMathematics ex:BNPair ;
+  il:addressesProblem ex:GroupGeometryProblem .
+
+ex:FreeGroup a il:MathematicalObject ;
+  il:name "Free group on two generators" ;
+  il:description "A group F_2 with no relations; its presence in a finitely generated linear group signals exponential growth and non-amenability." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:VirtuallySolvableGroup a il:MathematicalObject ;
+  il:name "Virtually solvable group" ;
+  il:description "A group containing a solvable subgroup of finite index; the polynomial-growth alternative in the Tits alternative." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:TitsAlternative a il:Principle ;
+  il:name "Tits alternative" ;
+  il:description "Every finitely generated linear group is either virtually solvable or contains a free subgroup of rank 2." ;
+  il:createdBy ex:Tits ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:LinearGroup a il:MathematicalObject ;
+  il:name "Finitely generated linear group" ;
+  il:description "A group isomorphic to a finitely generated subgroup of GL_n(k) for some field k." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:GrowthExponent a il:Invariant ;
+  il:name "Growth exponent / type of a linear group" ;
+  il:description "The asymptotic growth rate of balls in the word metric; the Tits alternative forces it to be either polynomial (solvable) or exponential (free subgroup)." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:ExceptionalLieGroup a il:MathematicalObject ;
+  il:name "Exceptional simple algebraic groups (G2, F4, E6, E7, E8)" ;
+  il:description "The five exceptional simple Lie groups/algebraic groups not belonging to the infinite classical families (A, B, C, D); Tits gave geometric constructions over arbitrary fields." ;
+  il:createdBy ex:Tits ;
+  il:belongsToDomain ex:AlgebraicGroupsDomain .
+
+ex:RootSystem a il:MathematicalObject ;
+  il:name "Root system" ;
+  il:description "A finite set of vectors in a Euclidean space encoding the structure of a semisimple Lie algebra; the apartments of spherical buildings are Coxeter complexes of root systems." ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:MoufangPolygon a il:MathematicalObject ;
+  il:name "Moufang polygon" ;
+  il:description "A generalized polygon satisfying the Moufang condition; the rank-2 spherical buildings; classified by Tits and Weiss." ;
+  il:createdBy ex:Tits ;
+  il:createdBy ex:Weiss ;
+  il:belongsToDomain ex:IncidenceGeometryDomain .
+
+ex:ExceptionalGroupsClassification a il:Theory ;
+  il:name "Classification of exceptional algebraic groups" ;
+  il:description "Tits's 1964 unified construction and classification of simple algebraic groups, including the exceptional types, via geometric and root-system methods." ;
+  il:createdBy ex:Tits ;
+  il:belongsToDomain ex:AlgebraicGroupsDomain ;
+  il:usesMathematics ex:ExceptionalLieGroup ;
+  il:usesMathematics ex:RootSystem ;
+  il:addressesProblem ex:ExceptionalGroupsProblem .
+
+ex:AlgebraicGroup a il:MathematicalObject ;
+  il:name "Linear algebraic group" ;
+  il:description "A group that is also an algebraic variety, with group operations defined by polynomials; the objects whose geometry buildings encode." ;
+  il:belongsToDomain ex:AlgebraicGroupsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_GeometricEncoding a il:ObjectToTransformationPattern ;
+  il:name "Geometric-encoding pattern" ;
+  il:description "Abstract algebraic structure (a group with BN-pair) is encoded as the symmetry group of a combinatorial-geometric object (building), making algebraic properties visible as geometric ones." .
+
+ex:Pattern_DichotomyMeta a il:ProblemToMetaProblemPattern ;
+  il:name "Dichotomy-meta pattern" ;
+  il:description "Instead of solving inside a class of groups, the question is raised at a meta-level: what are the possible structural types? The answer is a sharp dichotomy." .
+
+ex:Pattern_InvariantGeometry a il:InstanceToInvariantPattern ;
+  il:name "Invariant-geometry pattern" ;
+  il:description "The root system and Weyl group are identified as the decisive invariants that determine both the algebraic group and its associated building type." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:BuildingOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Building ontology expansion" ;
+  il:description "Buildings — combinatorial simplicial complexes equipped with apartments and chambers — are introduced as a new class of geometric objects encoding the algebraic structure of groups with BN-pairs." ;
+  il:performedBy ex:Tits ;
+  il:hasInput ex:GroupGeometryProblem ;
+  il:hasOutput ex:TitsBuildings ;
+  il:hasOutput ex:Building ;
+  il:expandsOntologyWith ex:Building ;
+  il:expandsOntologyWith ex:BNPair ;
+  il:expandsOntologyWith ex:Apartment ;
+  il:hasCognitivePattern ex:Pattern_GeometricEncoding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:TitsAlternativeMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Tits alternative meta-level escape" ;
+  il:description "Instead of analyzing individual finitely generated linear groups, Tits asks at a meta-level what structural types are possible, and establishes that only two occur: virtually solvable or free-group-containing." ;
+  il:performedBy ex:Tits ;
+  il:hasInput ex:LinearGroupGrowthProblem ;
+  il:hasOutput ex:TitsAlternative ;
+  il:escapesMetaLevelOf ex:LinearGroupGrowthProblem ;
+  il:hasCognitivePattern ex:Pattern_DichotomyMeta ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ExceptionalGroupsInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Exceptional groups invariant discovery" ;
+  il:description "Tits discovers that the root system and the associated Coxeter-Weyl geometry are the invariants that uniformly determine all simple algebraic groups, including the five exceptional families, over any field." ;
+  il:performedBy ex:Tits ;
+  il:hasInput ex:ExceptionalGroupsProblem ;
+  il:hasOutput ex:ExceptionalGroupsClassification ;
+  il:hasOutput ex:ExceptionalLieGroup ;
+  il:discoversInvariant ex:RootSystem ;
+  il:hasCognitivePattern ex:Pattern_InvariantGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:BuildingsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Buildings breakthrough" ;
+  il:description "Tits's systematic theory of buildings and BN-pairs, formalized in the 1974 monograph, encoding algebraic groups geometrically and classifying irreducible spherical buildings of rank ≥ 3." ;
+  il:performedBy ex:Tits ;
+  il:hasInput ex:GroupGeometryProblem ;
+  il:hasOutput ex:TitsBuildings ;
+  il:hasOutput ex:Building ;
+  il:hasCognitivePattern ex:Pattern_GeometricEncoding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jacques Tits" ;
+  bc:year 1974 ;
+  bc:workTitle "Buildings of Spherical Type and Finite BN-Pairs" ;
+  bc:domain "Incidence geometry / algebraic groups" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Buildings — simplicial complexes with apartments and
+  chambers — are introduced as a new class of mathematical objects. Every algebraic group
+  with a BN-pair has an associated building, and the classification of buildings classifies
+  the groups.
+
+  Secondary:
+    SBO-4 Representation Shift. The old representation of algebraic groups via
+    coordinate charts and field-specific formulae is replaced by a new representation
+    as automorphism groups of buildings.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer. The analogy between projective spaces (buildings
+    of type A_n) and the geometry of general algebraic groups inspired the definition
+    (a GBO is never primary — CL-6).
+
+  Cross-links: the root-system / Weyl-group structure Artin used in representation theory
+  (art:RootSystem → art:GaloisGroup); the group-action framework pioneered in the Galois
+  lineage (eg:GroupStructure).
+  """ .
+
+ex:TitsAlternativeBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Tits alternative breakthrough" ;
+  il:description "Tits's 1972 theorem that every finitely generated linear group is either virtually solvable or contains a free subgroup on two generators — a sharp meta-level dichotomy." ;
+  il:performedBy ex:Tits ;
+  il:hasInput ex:LinearGroupGrowthProblem ;
+  il:hasOutput ex:TitsAlternative ;
+  il:hasCognitivePattern ex:Pattern_DichotomyMeta ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jacques Tits" ;
+  bc:year 1972 ;
+  bc:workTitle "Free subgroups in linear groups" ;
+  bc:domain "Group theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 MetaLevelEscape. Instead of studying individual linear groups,
+  Tits escapes to the meta-level question: what structural types are possible for
+  finitely generated linear groups? He proves only two types exist.
+
+  Secondary:
+    SBO-5 Invariant Discovery. The growth exponent is the decisive invariant:
+    polynomial growth corresponds to virtual solvability, exponential growth to
+    containing a free subgroup.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer. The analogy with the Burnside problem
+    and amenability theory inspired the dichotomy formulation (a GBO is never
+    primary — CL-6).
+
+  Cross-links: the solvable group notion from the Galois and Thompson lineages
+  (eg:SolvableGroup, tho:SolvableGroup); Thompson's odd-order theorem
+  (tho:OddOrderTheorem) is the finite-group parallel — odd-order groups are solvable.
+  """ .
+
+ex:ExceptionalGroupsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Exceptional algebraic groups breakthrough" ;
+  il:description "Tits's 1964 construction and classification of all simple algebraic groups, including the exceptional types G2, F4, E6, E7, E8, over arbitrary fields via root systems and geometric methods." ;
+  il:performedBy ex:Tits ;
+  il:hasInput ex:ExceptionalGroupsProblem ;
+  il:hasOutput ex:ExceptionalGroupsClassification ;
+  il:hasOutput ex:ExceptionalLieGroup ;
+  il:hasCognitivePattern ex:Pattern_InvariantGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jacques Tits" ;
+  bc:year 1964 ;
+  bc:workTitle "Algebraic and abstract simple groups" ;
+  bc:domain "Algebraic groups" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The root system, together with the Tits index
+  (a Galois-cohomological invariant encoding which roots are defined over the ground
+  field), is the controlling invariant that determines the isomorphism type of any
+  simple algebraic group.
+
+  Secondary:
+    SBO-2 Ontology Expansion. The exceptional types (G2, F4, E6, E7, E8) are
+    established as first-class algebraic objects over arbitrary fields, going
+    beyond the classical matrix groups.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer. The analogy between the Dynkin diagram
+    classification of complex Lie algebras and the field-independent geometry of
+    root systems guided Tits's construction (a GBO is never primary — CL-6).
+
+  Cross-links: Chevalley's construction (art:ClassFieldTheory background);
+  the classification of finite simple groups of Lie type (tho:SimpleGroupClassification).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_GroupGeometry a il:Trigger ;
+  il:roleEntity ex:GroupGeometryProblem ;
+  il:roleInBreakthrough ex:BuildingsBreakthrough ;
+  il:roleDescription "The problem of unifying the geometry of all algebraic groups triggers the buildings concept." .
+
+ex:Role_NewPrimitive_Building a il:NewPrimitiveRole ;
+  il:roleEntity ex:Building ;
+  il:roleInBreakthrough ex:BuildingsBreakthrough ;
+  il:roleDescription "The building is the new combinatorial-geometric primitive." .
+
+ex:Role_Obstacle_NoGeometry a il:ObstacleRole ;
+  il:roleEntity ex:NoUnifyingGeometryObstacle ;
+  il:roleInBreakthrough ex:BuildingsBreakthrough ;
+  il:roleDescription "The absence of a unifying geometric object was the central obstacle." .
+
+ex:Role_Trigger_LinearGrowth a il:Trigger ;
+  il:roleEntity ex:LinearGroupGrowthProblem ;
+  il:roleInBreakthrough ex:TitsAlternativeBreakthrough ;
+  il:roleDescription "The growth-classification problem for linear groups triggers the meta-level question." .
+
+ex:Role_Invariant_GrowthExponent a il:InvariantRole ;
+  il:roleEntity ex:GrowthExponent ;
+  il:roleInBreakthrough ex:TitsAlternativeBreakthrough ;
+  il:roleDescription "Growth exponent distinguishes the two structural types." .
+
+ex:Role_ResultingTheory_Alternative a il:ResultingTheoryRole ;
+  il:roleEntity ex:TitsAlternative ;
+  il:roleInBreakthrough ex:TitsAlternativeBreakthrough ;
+  il:roleDescription "The Tits alternative is the resulting theorem." .
+
+ex:Role_Trigger_Exceptional a il:Trigger ;
+  il:roleEntity ex:ExceptionalGroupsProblem ;
+  il:roleInBreakthrough ex:ExceptionalGroupsBreakthrough ;
+  il:roleDescription "The question of constructing exceptional groups over arbitrary fields is the trigger." .
+
+ex:Role_Invariant_RootSystem a il:InvariantRole ;
+  il:roleEntity ex:RootSystem ;
+  il:roleInBreakthrough ex:ExceptionalGroupsBreakthrough ;
+  il:roleDescription "The root system is the structural invariant controlling the group type." .
+
+ex:Role_NewPrimitive_ExceptionalGroup a il:NewPrimitiveRole ;
+  il:roleEntity ex:ExceptionalLieGroup ;
+  il:roleInBreakthrough ex:ExceptionalGroupsBreakthrough ;
+  il:roleDescription "The exceptional algebraic groups are established as new first-class objects over general fields." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_BuildingsBook1974 a il:TextSource ;
+  il:name "Tits, Buildings of Spherical Type and Finite BN-Pairs (1974)" ;
+  il:description "The foundational monograph formalizing the theory of buildings and BN-pairs; Lecture Notes in Mathematics 386, Springer-Verlag." ;
+  il:year "1974"^^xsd:gYear .
+
+ex:Source_FreeSubgroups1972 a il:TextSource ;
+  il:name "Tits, Free subgroups in linear groups, J. Algebra 20 (1972)" ;
+  il:description "The paper proving the Tits alternative: every finitely generated linear group is virtually solvable or contains F_2." ;
+  il:year "1972"^^xsd:gYear .
+
+ex:Source_AlgebraicSimple1964 a il:TextSource ;
+  il:name "Tits, Algebraic and abstract simple groups, Ann. Math. 80 (1964)" ;
+  il:description "The 1964 paper classifying simple algebraic groups, including the exceptional types, over arbitrary fields." ;
+  il:year "1964"^^xsd:gYear .
+
+ex:Evidence_Tits_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Tits's papers" ;
+  il:description "Primary source evidence for all three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_BuildingsBook1974 ;
+  il:derivedFromSource ex:Source_FreeSubgroups1972 ;
+  il:derivedFromSource ex:Source_AlgebraicSimple1964 .
+
+ex:Evidence_Tits_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Tits's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Tits_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Tits breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#################################################################
+
+# --- Artin lineage ---
+ex:x01 a il:Connection ;
+  il:source ex:TitsBuildings ;
+  il:target art:GaloisGroup ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Weyl group of a building plays the same structural role as the Galois group in Artin's reciprocity: it controls the symmetry of the whole structure (art:GaloisGroup)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:RootSystem ;
+  il:target art:ArtinLFunction ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Artin L-functions (art:ArtinLFunction) are attached to representations of the Galois group of a root system extension; root systems are shared between Tits buildings and Artin's representation theory." .
+
+# --- Galois lineage ---
+ex:x03 a il:Connection ;
+  il:source ex:TitsAlternative ;
+  il:target eg:SolvableGroup ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Tits alternative generalizes Galois's solvability criterion: Galois's theorem says a polynomial is solvable by radicals iff its Galois group is solvable (eg:SolvableGroup); Tits's theorem says a linear group either has this solvability property (virtually) or contains F_2." .
+
+ex:x04 a il:Connection ;
+  il:source ex:Building ;
+  il:target eg:GroupStructure ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "A Tits building abstracts the group structure (eg:GroupStructure) of an algebraic group into a purely combinatorial-geometric object, stripping the field-specific algebra to expose the universal skeleton." .
+
+# --- Thompson lineage ---
+ex:x05 a il:Connection ;
+  il:source ex:ExceptionalGroupsClassification ;
+  il:target tho:SimpleGroupClassification ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Tits's classification of simple algebraic groups (exceptional types) directly fed into the classification of finite simple groups of Lie type (tho:SimpleGroupClassification), providing the geometric framework for the exceptional cases." .
+
+ex:x06 a il:Connection ;
+  il:source ex:TitsBuildings ;
+  il:target tho:OddOrderTheorem ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Tits's buildings and Thompson's odd-order theorem (tho:OddOrderTheorem) are complementary pillars of modern group theory: one provides the geometric unification of groups of Lie type, the other the algebraic backbone for finite groups. Both were recognized by the 2008 Abel Prize." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:GroupGeometryProblem ;
+  il:target ex:BuildingOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The desire for a unifying geometric framework motivates the buildings concept." .
+
+ex:c02 a il:Connection ;
+  il:source ex:BuildingOntologyExpansion ;
+  il:target ex:TitsBuildings ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The ontology expansion event creates the theory of buildings." .
+
+ex:c03 a il:Connection ;
+  il:source ex:CoxeterGroup ;
+  il:target ex:Building ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Coxeter groups supply the apartment structure on which buildings are built." .
+
+ex:c04 a il:Connection ;
+  il:source ex:WeylGroup ;
+  il:target ex:SphericalBuilding ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The Weyl group determines the type of the associated spherical building." .
+
+ex:c05 a il:Connection ;
+  il:source ex:BNPair ;
+  il:target ex:Building ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Every group with a BN-pair has a canonically associated building." .
+
+ex:c06 a il:Connection ;
+  il:source ex:Building ;
+  il:target ex:AlgebraicGroup ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The building encodes and explains the algebraic structure of the group acting on it." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Chevalley ;
+  il:target ex:ExceptionalGroupsProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Chevalley's 1955 unified construction of Lie groups over finite fields posed the challenge Tits resolved for exceptional types over all fields." .
+
+ex:c08 a il:Connection ;
+  il:source ex:ExceptionalGroupsInvariantDiscovery ;
+  il:target ex:ExceptionalGroupsClassification ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant discovery event produces the classification." .
+
+ex:c09 a il:Connection ;
+  il:source ex:RootSystem ;
+  il:target ex:ExceptionalLieGroup ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The root system determines the isomorphism type of the exceptional algebraic group." .
+
+ex:c10 a il:Connection ;
+  il:source ex:ExceptionalLieGroup ;
+  il:target ex:TitsBuildings ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The exceptional groups provide the most intricate instances of buildings, motivating the need for a general theory." .
+
+ex:c11 a il:Connection ;
+  il:source ex:LinearGroupGrowthProblem ;
+  il:target ex:TitsAlternativeMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The growth classification problem drives the meta-level escape." .
+
+ex:c12 a il:Connection ;
+  il:source ex:TitsAlternativeMetaLevelEscape ;
+  il:target ex:TitsAlternative ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The meta-level escape produces the Tits alternative." .
+
+ex:c13 a il:Connection ;
+  il:source ex:FreeGroup ;
+  il:target ex:TitsAlternative ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The presence of a free subgroup is the defining feature of the non-solvable class." .
+
+ex:c14 a il:Connection ;
+  il:source ex:VirtuallySolvableGroup ;
+  il:target ex:TitsAlternative ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Virtual solvability is the other branch of the dichotomy." .
+
+ex:c15 a il:Connection ;
+  il:source ex:GrowthExponent ;
+  il:target ex:TitsAlternative ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The growth exponent reveals which branch of the Tits alternative applies." .
+
+ex:c16 a il:Connection ;
+  il:source ex:Bruhat ;
+  il:target ex:AffineBuilding ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Bruhat and Tits jointly developed affine buildings for reductive groups over local fields." .
+
+ex:c17 a il:Connection ;
+  il:source ex:AffineBuilding ;
+  il:target ex:TitsBuildings ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Affine buildings generalize spherical buildings by admitting infinite apartments." .
+
+ex:c18 a il:Connection ;
+  il:source ex:MoufangPolygon ;
+  il:target ex:SphericalBuilding ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Rank-2 spherical buildings are exactly the Moufang generalized polygons." .
+
+ex:c19 a il:Connection ;
+  il:source ex:SphericalBuilding ;
+  il:target ex:Building ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Spherical buildings are buildings with a finite Weyl group; they are the starting case of the general theory." .
+
+ex:c20 a il:Connection ;
+  il:source ex:NoUnifyingGeometryObstacle ;
+  il:target ex:GroupGeometryProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The lack of a unifying geometry blocked progress on the group-geometry problem before buildings." .
+
+ex:c21 a il:Connection ;
+  il:source ex:TitsBuildings ;
+  il:target ex:ExceptionalGroupsClassification ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The buildings framework provides the geometric language in which the exceptional groups are ultimately understood." .
+
+ex:c22 a il:Connection ;
+  il:source ex:GrowthDichotomyObservation ;
+  il:target ex:LinearGroupGrowthProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Tits_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The empirical observation of the dichotomy in growth types motivates the formal problem." .

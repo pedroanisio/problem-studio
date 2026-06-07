@@ -1,0 +1,831 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/zelmanov-lineage#> .
+@prefix tho:  <https://example.org/thompson-lineage#> .
+@prefix noe:  <https://example.org/noether-lineage#> .
+@prefix car:  <https://example.org/cartan-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/zelmanov-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/thompson-lineage> ,
+    <https://example.org/noether-lineage> ,
+    <https://example.org/cartan-lineage> ;
+  dct:title "Efim Zelmanov Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Efim Zelmanov's idea-lineage (born 1955, Khabarovsk),
+  a Russian-American algebraist awarded the Fields Medal in 1994. Three
+  breakthroughs are modelled, with diversified primary BCP operators:
+
+    1. INFINITE-DIMENSIONAL JORDAN ALGEBRA STRUCTURE (c.1980): Zelmanov
+       extended the classical structure theory of finite-dimensional Jordan
+       algebras to the infinite-dimensional case, showing Glennie's identity
+       generates all identities. (Primary SBO-7.)
+
+    2. ENGEL LIE ALGEBRAS ARE LOCALLY NILPOTENT (1988): Every finitely
+       generated n-Engel Lie algebra over a field of characteristic zero is
+       nilpotent -- a result previously known only in finite dimensions.
+       (Primary SBO-3.)
+
+    3. SOLUTION OF THE RESTRICTED BURNSIDE PROBLEM (1989-1991): Zelmanov
+       proved that for any positive integers m and n there exists a largest
+       finite m-generator group of exponent n. He reduced the group problem
+       to local nilpotency of Engel Lie algebras, then solved the Lie problem.
+       (Primary SBO-7 / meta-level escape -- distinct from breakthrough 1.)
+
+  Cross-links: the Thompson lineage (finite group / Burnside-type solvability);
+  the Noether lineage (abstract ring and algebra structural theory); the Cartan
+  lineage (Lie algebra classification and Engel theory foundations).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and
+  aesthetic compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of Zelmanov's
+  idea-lineage, not his private psychology. All dates are drawn from verifiable
+  published sources. Operator classifications are an interpretive candidate
+  model and may be revised.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:ZelmanovIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Efim Zelmanov: Jordan Algebras, Engel Lie Algebras, and the Restricted Burnside Problem" ;
+  il:description """
+  A lineage map from the structure theory of infinite-dimensional Jordan algebras,
+  through the nilpotency of Engel Lie algebras, to the solution of the restricted
+  Burnside problem -- one of the most celebrated results in 20th-century algebra.
+  """ ;
+  il:hasNode
+    ex:Zelmanov , ex:Kostrikin , ex:McCrimmon , ex:Shirshov , ex:Golod ,
+    ex:GroupTheoryAlgebraCommunity , ex:SovietAlgebraCommunity ,
+
+    ex:AlgebraDomain , ex:GroupTheoryDomain , ex:LieAlgebraDomain ,
+    ex:JordanAlgebraDomain , ex:NonassociativeAlgebraDomain ,
+
+    ex:FiniteDimJordanProblem , ex:EngelNilpotencyProblem ,
+    ex:RestrictedBurnsideProblem , ex:InfiniteDimObstacle ,
+    ex:LowerCentralSeriesObservation ,
+
+    ex:OldFiniteDimJordanRep , ex:NewInfiniteDimJordanRep ,
+
+    ex:JordanStructureRepresentationShift ,
+    ex:EngelNilpotencyDimensionalLift ,
+    ex:BurnsideMetaLevelEscape ,
+
+    ex:JordanAlgebra , ex:GlennieIdentity , ex:PrimeJordanAlgebra ,
+    ex:QuadraticJordanAlgebra , ex:JordanStructureTheorem ,
+    ex:EngelCondition , ex:LocalNilpotencyInvariant , ex:EngelLieTheorem ,
+    ex:LieRing , ex:LowerCentralSeries , ex:ProPLieAlgebra ,
+    ex:BurnsideGroup , ex:MaximalFiniteQuotient , ex:ExponentN ,
+    ex:RestrictedBurnsideSolution , ex:GroupTheory ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:JordanAlgebraBreakthrough ,
+    ex:EngelLieBreakthrough ,
+    ex:RestrictedBurnsideBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Zelmanov a il:Person ;
+  il:name "Efim Zelmanov" ;
+  il:description "Russian-American mathematician; Fields Medal 1994 for solution of the restricted Burnside problem; also major contributions to Jordan algebras and Lie algebra theory." ;
+  il:year "1955"^^xsd:gYear ;
+  schema:nationality "Russian-American" ;
+  schema:affiliation "University of California, San Diego" ;
+  schema:birthPlace "Khabarovsk, Russia" ;
+  schema:knowsAbout "group theory, nonassociative algebra, Jordan algebras, Lie algebras" ;
+  schema:award "Fields Medal 1994" .
+
+ex:Kostrikin a il:Person ;
+  il:name "Alexei Kostrikin" ;
+  il:description "Soviet algebraist whose 1959 result on Engel Lie algebras over Fp and sandwich algebra work directly enabled Zelmanov's nilpotency theorem." ;
+  il:year "1929"^^xsd:gYear .
+
+ex:McCrimmon a il:Person ;
+  il:name "Kevin McCrimmon" ;
+  il:description "American algebraist who developed the quadratic Jordan algebra framework used by Zelmanov in his Jordan structure theory." ;
+  il:year "1939"^^xsd:gYear .
+
+ex:Shirshov a il:Person ;
+  il:name "Anatoly Shirshov" ;
+  il:description "Soviet algebraist and doctoral advisor to Zelmanov; specialist in nonassociative algebras and free Lie rings." ;
+  il:year "1921"^^xsd:gYear .
+
+ex:Golod a il:Person ;
+  il:name "Evgenii Golod" ;
+  il:description "Soviet mathematician who, with Shafarevich, constructed infinite finitely generated torsion groups, setting the stage for the Burnside problem landscape." ;
+  il:year "1935"^^xsd:gYear .
+
+ex:GroupTheoryAlgebraCommunity a il:Community ;
+  il:name "Group theory and algebra community" ;
+  il:description "The international community working on finite group theory, Burnside-type problems, and algebraic structure theory." .
+
+ex:SovietAlgebraCommunity a il:Community ;
+  il:name "Soviet algebra school" ;
+  il:description "The Novosibirsk and Leningrad algebra school in which Zelmanov trained, specialising in nonassociative algebras and Lie ring methods." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraDomain a il:Domain ; il:name "Abstract algebra" .
+ex:GroupTheoryDomain a il:Domain ; il:name "Group theory" .
+ex:LieAlgebraDomain a il:Domain ; il:name "Lie algebra theory" .
+ex:JordanAlgebraDomain a il:Domain ; il:name "Jordan algebra theory" .
+ex:NonassociativeAlgebraDomain a il:Domain ; il:name "Nonassociative algebra" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:FiniteDimJordanProblem a il:Problem ;
+  il:name "Extending Jordan algebra structure theory to infinite dimensions" ;
+  il:description "Classical structure theorems for Jordan algebras (simple, prime, special) held only in finite dimensions. Can they be extended to infinite-dimensional settings?" ;
+  il:belongsToDomain ex:JordanAlgebraDomain .
+
+ex:EngelNilpotencyProblem a il:Problem ;
+  il:name "Does the Engel condition imply nilpotency in infinite-dimensional Lie algebras?" ;
+  il:description "Kaplansky's question: must a finitely generated Lie algebra satisfying an n-Engel condition be nilpotent, even in infinite dimensions?" ;
+  il:belongsToDomain ex:LieAlgebraDomain ;
+  il:hasQuestion ex:LowerCentralSeriesObservation .
+
+ex:RestrictedBurnsideProblem a il:Problem ;
+  il:name "Restricted Burnside problem" ;
+  il:description "Does there exist, for given m and n, a largest finite group that is m-generated and has exponent n? Equivalently, among all finite m-generated groups of exponent n, is there a maximum order?" ;
+  il:belongsToDomain ex:GroupTheoryDomain ;
+  il:hasObstacle ex:InfiniteDimObstacle .
+
+ex:InfiniteDimObstacle a il:Obstacle ;
+  il:name "Absence of finite-dimensionality tools" ;
+  il:description "Classical nilpotency arguments for Lie algebras relied on finite-dimensionality; extending them to the infinite-dimensional case required entirely new structural tools." ;
+  il:belongsToDomain ex:LieAlgebraDomain .
+
+ex:LowerCentralSeriesObservation a il:Observation ;
+  il:name "Lower central series of a group yields a Lie ring" ;
+  il:description "The graded quotients of the lower central series of a finitely generated group of exponent n form a Lie ring satisfying Engel-type identities, reducing the group problem to a Lie algebra problem." ;
+  il:belongsToDomain ex:LieAlgebraDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldFiniteDimJordanRep a il:RepresentationState ;
+  il:name "Old representation: Jordan algebras as finite-dimensional objects" ;
+  il:description "Jordan algebras studied with classical tools -- finite-dimensionality, Wedderburn-type theory, concrete matrix constructions." ;
+  il:representationInput ex:FiniteDimJordanProblem ;
+  il:representationPrimitive ex:JordanAlgebra ;
+  il:representationGoal ex:JordanStructureTheorem .
+
+ex:NewInfiniteDimJordanRep a il:RepresentationState ;
+  il:name "New representation: prime quadratic Jordan algebras in infinite dimensions" ;
+  il:description "Jordan algebras re-framed via McCrimmon's quadratic Jordan framework and prime/special ideals, enabling infinite-dimensional classification without Wedderburn assumptions." ;
+  il:representationInput ex:FiniteDimJordanProblem ;
+  il:representationPrimitive ex:PrimeJordanAlgebra ;
+  il:representationOutput ex:JordanStructureTheorem ;
+  il:representationGoal ex:JordanAlgebraDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:JordanAlgebra a il:MathematicalObject ;
+  il:name "Jordan algebra" ;
+  il:description "A commutative nonassociative algebra satisfying the Jordan identity (ab)a² = a(ba²); introduced for quantum mechanics applications." ;
+  il:belongsToDomain ex:JordanAlgebraDomain .
+
+ex:GlennieIdentity a il:MathematicalObject ;
+  il:name "Glennie's identity" ;
+  il:description "A polynomial identity specific to special Jordan algebras; Zelmanov proved it generates all identities satisfied by special Jordan algebras." ;
+  il:createdBy ex:Zelmanov ;
+  il:belongsToDomain ex:JordanAlgebraDomain .
+
+ex:PrimeJordanAlgebra a il:MathematicalObject ;
+  il:name "Prime quadratic Jordan algebra" ;
+  il:description "A Jordan algebra with no proper ideals whose product is zero; the structural building block of Zelmanov's infinite-dimensional classification." ;
+  il:createdBy ex:Zelmanov ;
+  il:belongsToDomain ex:JordanAlgebraDomain .
+
+ex:QuadraticJordanAlgebra a il:MathematicalObject ;
+  il:name "Quadratic Jordan algebra" ;
+  il:description "A Jordan algebra defined via a quadratic map U_x rather than a bilinear product; McCrimmon's framework that Zelmanov used to classify infinite-dimensional cases." ;
+  il:belongsToDomain ex:JordanAlgebraDomain .
+
+ex:JordanStructureTheorem a il:Principle ;
+  il:name "Structure theorem for infinite-dimensional Jordan algebras" ;
+  il:description "Zelmanov's classification of prime and special infinite-dimensional Jordan algebras, extending the classical finite-dimensional theory." ;
+  il:createdBy ex:Zelmanov ;
+  il:belongsToDomain ex:JordanAlgebraDomain .
+
+ex:EngelCondition a il:MathematicalObject ;
+  il:name "n-Engel condition" ;
+  il:description "A polynomial identity [x, y, y, ..., y] = 0 (n times) imposed on a Lie algebra; weaker than nilpotency but conjectured to imply local nilpotency." ;
+  il:belongsToDomain ex:LieAlgebraDomain .
+
+ex:LocalNilpotencyInvariant a il:Invariant ;
+  il:name "Local nilpotency" ;
+  il:description "The property that every finitely generated subalgebra is nilpotent; Zelmanov proved this follows from the Engel condition in the infinite-dimensional setting." ;
+  il:belongsToDomain ex:LieAlgebraDomain .
+
+ex:EngelLieTheorem a il:Principle ;
+  il:name "Engel Lie algebra nilpotency theorem" ;
+  il:description "Zelmanov's 1988 theorem: every finitely generated n-Engel Lie algebra over a field of characteristic zero is nilpotent (locally nilpotent)." ;
+  il:createdBy ex:Zelmanov ;
+  il:belongsToDomain ex:LieAlgebraDomain .
+
+ex:LieRing a il:MathematicalObject ;
+  il:name "Lie ring" ;
+  il:description "A ring with a Lie bracket satisfying antisymmetry and the Jacobi identity; associated to a group via the lower central series." ;
+  il:belongsToDomain ex:LieAlgebraDomain .
+
+ex:LowerCentralSeries a il:MathematicalObject ;
+  il:name "Lower central series" ;
+  il:description "The filtration G = γ₁ ⊇ γ₂ ⊇ … of a group by iterated commutator subgroups; its graded quotients form a Lie ring." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:ProPLieAlgebra a il:MathematicalObject ;
+  il:name "Pro-p Lie algebra" ;
+  il:description "A Lie algebra arising as a completion in the p-adic filtration, used by Zelmanov to handle the prime-power exponent case." ;
+  il:belongsToDomain ex:LieAlgebraDomain .
+
+ex:BurnsideGroup a il:MathematicalObject ;
+  il:name "Free Burnside group B(m,n)" ;
+  il:description "The largest m-generated group of exponent n; the restricted Burnside problem asks for the largest finite quotient." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:MaximalFiniteQuotient a il:MathematicalObject ;
+  il:name "Maximal finite quotient R(m,n)" ;
+  il:description "The largest finite m-generated group of exponent n; Zelmanov proved it exists for all m, n." ;
+  il:createdBy ex:Zelmanov ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:ExponentN a il:MathematicalObject ;
+  il:name "Group of exponent n" ;
+  il:description "A group in which every element satisfies gⁿ = 1." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:RestrictedBurnsideSolution a il:Theory ;
+  il:name "Solution of the restricted Burnside problem" ;
+  il:description "Zelmanov's 1989-1991 proof that R(m,n) exists for all m, n; achieved by reducing to local nilpotency of Engel Lie algebras and solving that problem." ;
+  il:createdBy ex:Zelmanov ;
+  il:belongsToDomain ex:GroupTheoryDomain ;
+  il:usesMathematics ex:EngelLieTheorem ;
+  il:usesMathematics ex:LowerCentralSeries ;
+  il:addressesProblem ex:RestrictedBurnsideProblem .
+
+ex:GroupTheory a il:Theory ;
+  il:name "Theory of finite groups (Burnside-type)" ;
+  il:description "The body of results on finiteness conditions for groups, including solvability, exponent, and Burnside-type problems." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_InfiniteDimTransfer a il:LocalToGlobalPattern ;
+  il:name "Finite-to-infinite-dimensional transfer pattern" ;
+  il:description "Classical structural results known for finite-dimensional algebras are lifted to infinite dimensions by replacing algebraic assumptions with identities or ideal-theoretic conditions." .
+
+ex:Pattern_LiftGroupToLie a il:ObjectToTransformationPattern ;
+  il:name "Group-to-Lie-algebra lift pattern" ;
+  il:description "A group-theoretic finiteness problem is transformed into a Lie algebra nilpotency problem via the lower central series construction, where the Lie algebra inherits the group's identity conditions." .
+
+ex:Pattern_MetaFinitenessBurnside a il:SolutionToSolvabilityPattern ;
+  il:name "Meta-finiteness pattern (Burnside)" ;
+  il:description "Instead of examining individual groups, ask whether a maximal finite object exists; this shifts from solving equations to establishing the existence of a universal bound." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:JordanStructureRepresentationShift a il:RepresentationShift ;
+  il:name "Jordan algebra representation shift: finite to infinite dimensions" ;
+  il:description "Zelmanov re-framed Jordan algebra theory using McCrimmon's quadratic Jordan algebra language and prime/special ideal structure, enabling the extension of the classification from finite to infinite dimensions." ;
+  il:performedBy ex:Zelmanov ;
+  il:triggeredBy ex:FiniteDimJordanProblem ;
+  il:hasInput ex:OldFiniteDimJordanRep ;
+  il:hasOutput ex:NewInfiniteDimJordanRep ;
+  il:oldRepresentation ex:OldFiniteDimJordanRep ;
+  il:newRepresentation ex:NewInfiniteDimJordanRep ;
+  il:replacesPrimitive ex:JordanAlgebra ;
+  il:introducesPrimitive ex:PrimeJordanAlgebra ;
+  il:hasCognitivePattern ex:Pattern_InfiniteDimTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:EngelNilpotencyDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Engel nilpotency dimensional lift into pro-p Lie algebras" ;
+  il:description "Zelmanov lifted the Engel nilpotency problem from ordinary Lie algebras into the richer ambient space of pro-p Lie algebras with filtrations, where the identity conditions become tractable and local nilpotency can be established." ;
+  il:performedBy ex:Zelmanov ;
+  il:hasInput ex:EngelNilpotencyProblem ;
+  il:hasOutput ex:EngelLieTheorem ;
+  il:liftsInto ex:ProPLieAlgebra ;
+  il:hasCognitivePattern ex:Pattern_InfiniteDimTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:BurnsideMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Restricted Burnside meta-level escape" ;
+  il:description "Zelmanov escaped the direct attack on individual Burnside groups by instead asking whether a universal maximum order exists, then reducing that question to Lie algebra nilpotency -- a meta-level reformulation of the group-finiteness question." ;
+  il:performedBy ex:Zelmanov ;
+  il:hasInput ex:RestrictedBurnsideProblem ;
+  il:hasOutput ex:RestrictedBurnsideSolution ;
+  il:escapesMetaLevelOf ex:RestrictedBurnsideProblem ;
+  il:hasCognitivePattern ex:Pattern_MetaFinitenessBurnside ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:JordanAlgebraBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Infinite-dimensional Jordan algebra structure theory breakthrough" ;
+  il:description "Zelmanov's c.1980 extension of Jordan algebra structure theory to infinite dimensions, proving Glennie's identity generates all identities." ;
+  il:performedBy ex:Zelmanov ;
+  il:hasInput ex:FiniteDimJordanProblem ;
+  il:hasOutput ex:JordanStructureTheorem ;
+  il:hasOutput ex:PrimeJordanAlgebra ;
+  il:hasCognitivePattern ex:Pattern_InfiniteDimTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Efim Zelmanov" ;
+  bc:year 1983 ;
+  bc:workTitle "On prime Jordan algebras II (presented at ICM Warsaw 1983)" ;
+  bc:domain "Jordan algebra theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The Jordan algebra problem is re-encoded from
+  a finite-dimensional Wedderburn-style framework into McCrimmon's quadratic Jordan algebra
+  language with prime and special ideals, enabling infinite-dimensional classification.
+
+  Secondary:
+    SBO-2 Ontology Expansion: prime quadratic Jordan algebras become the new fundamental
+      objects of the structure theory.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the prime-ideal-based structure theory from
+      associative rings is transferred to the nonassociative Jordan setting (a GBO is
+      never primary -- CL-6).
+
+  Cross-link: Noether lineage (noe:Ring) -- the prime ideal and structure theory
+  methods of Noether's abstract algebra underpin Zelmanov's approach.
+  """ .
+
+ex:EngelLieBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Engel Lie algebras are locally nilpotent (1988)" ;
+  il:description "Zelmanov's 1988 theorem that every finitely generated n-Engel Lie algebra over a field of characteristic zero is nilpotent, extending Kostrikin's result from finite to infinite dimensions." ;
+  il:performedBy ex:Zelmanov ;
+  il:hasInput ex:EngelNilpotencyProblem ;
+  il:hasOutput ex:EngelLieTheorem ;
+  il:hasOutput ex:LocalNilpotencyInvariant ;
+  il:hasCognitivePattern ex:Pattern_InfiniteDimTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Efim Zelmanov" ;
+  bc:year 1988 ;
+  bc:workTitle "On Engel Lie algebras (Sibirsk. Mat. Zh. 29, 1988)" ;
+  bc:domain "Lie algebra theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The Engel nilpotency problem is lifted from
+  ordinary Lie algebras into the richer ambient space of pro-p Lie algebras equipped
+  with filtrations and divided-power techniques, where local nilpotency becomes
+  provable.
+
+  Secondary:
+    SBO-5 Invariant Discovery: local nilpotency is shown to be a structural invariant
+      of any Lie algebra satisfying an Engel identity, resolving Kaplansky's question.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Kostrikin's finite-characteristic result provides
+      the structural blueprint transferred to characteristic zero and infinite dimensions
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: Cartan lineage (car:LieAlgebra) -- Cartan's classification and Killing's
+  structural theory of Lie algebras form the background against which Zelmanov's
+  infinite-dimensional Engel result stands.
+  """ .
+
+ex:RestrictedBurnsideBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Solution of the restricted Burnside problem (1989-1991)" ;
+  il:description "Zelmanov proved that R(m,n), the largest finite m-generated group of exponent n, exists for all m and n, by reducing the question to the local nilpotency of Engel Lie rings and solving that problem." ;
+  il:performedBy ex:Zelmanov ;
+  il:hasInput ex:RestrictedBurnsideProblem ;
+  il:hasOutput ex:RestrictedBurnsideSolution ;
+  il:hasOutput ex:MaximalFiniteQuotient ;
+  il:hasCognitivePattern ex:Pattern_MetaFinitenessBurnside ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Efim Zelmanov" ;
+  bc:year 1991 ;
+  bc:workTitle "The solution of the restricted Burnside problem for groups of odd exponent (Math. USSR Izv. 36, 1991)" ;
+  bc:domain "Group theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of working within group theory to examine
+  individual Burnside groups, Zelmanov escaped to a meta-level: asking whether a largest
+  finite quotient exists, then translating the problem entirely into Lie algebra
+  nilpotency theory via the lower central series.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the group problem is lifted into the Lie algebra setting
+      (the richer ambient structure) via the lower central series functor, where the
+      Engel condition becomes accessible.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the elegant unification of the group problem with
+      the Engel Lie algebra problem -- two apparently separate worlds compressed into
+      a single beautiful structural argument (a GBO is never primary -- CL-6).
+
+  Cross-link: Thompson lineage (tho:OddOrderGroup) -- the odd-order theorem established
+  the solvability landscape in which Burnside-type problems live; Zelmanov's solution
+  is a structural complement.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_FiniteDimJordan a il:Trigger ;
+  il:roleEntity ex:FiniteDimJordanProblem ;
+  il:roleInBreakthrough ex:JordanAlgebraBreakthrough ;
+  il:roleDescription "The open question of extending Jordan structure theory drives the breakthrough." .
+
+ex:Role_NewPrimitive_PrimeJordan a il:NewPrimitiveRole ;
+  il:roleEntity ex:PrimeJordanAlgebra ;
+  il:roleInBreakthrough ex:JordanAlgebraBreakthrough ;
+  il:roleDescription "Prime quadratic Jordan algebras are the new structural primitive introduced." .
+
+ex:Role_PriorTool_Kostrikin a il:PriorToolRole ;
+  il:roleEntity ex:Kostrikin ;
+  il:roleInBreakthrough ex:EngelLieBreakthrough ;
+  il:roleDescription "Kostrikin's 1959 theorem on sandwich algebras and p-local nilpotency is the indispensable prior tool." .
+
+ex:Role_Invariant_LocalNilpotency a il:InvariantRole ;
+  il:roleEntity ex:LocalNilpotencyInvariant ;
+  il:roleInBreakthrough ex:EngelLieBreakthrough ;
+  il:roleDescription "Local nilpotency is the structural invariant shown to follow from the Engel condition." .
+
+ex:Role_Trigger_BurnsideProblem a il:Trigger ;
+  il:roleEntity ex:RestrictedBurnsideProblem ;
+  il:roleInBreakthrough ex:RestrictedBurnsideBreakthrough ;
+  il:roleDescription "The century-old restricted Burnside problem is the triggering question." .
+
+ex:Role_ResultingTheory_GroupFiniteness a il:ResultingTheoryRole ;
+  il:roleEntity ex:RestrictedBurnsideSolution ;
+  il:roleInBreakthrough ex:RestrictedBurnsideBreakthrough ;
+  il:roleDescription "The resulting theory establishes the existence of R(m,n) for all m and n." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ICM1983 a il:TextSource ;
+  il:name "Zelmanov, ICM Warsaw 1983 (invited lecture on Jordan algebras)" ;
+  il:description "Invited lecture presenting Zelmanov's Jordan algebra structure theory results." ;
+  il:year "1983"^^xsd:gYear .
+
+ex:Source_EngelLie1988 a il:TextSource ;
+  il:name "Zelmanov, On Engel Lie algebras, Sibirsk. Mat. Zh. 29 (1988)" ;
+  il:description "The paper proving every n-Engel Lie algebra over characteristic zero is locally nilpotent." ;
+  il:year "1988"^^xsd:gYear .
+
+ex:Source_BurnsideOdd1991 a il:TextSource ;
+  il:name "Zelmanov, Solution of the restricted Burnside problem for groups of odd exponent, Math. USSR Izv. 36 (1991)" ;
+  il:description "First part of the restricted Burnside solution (odd exponent case)." ;
+  il:year "1991"^^xsd:gYear .
+
+ex:Source_Burnside2Groups1991 a il:TextSource ;
+  il:name "Zelmanov, Solution of the restricted Burnside problem for 2-groups, Mat. Sb. 182 (1991)" ;
+  il:description "Second part of the restricted Burnside solution (2-group case)." ;
+  il:year "1991"^^xsd:gYear .
+
+ex:Evidence_Zel_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Zelmanov's works" ;
+  il:description "Primary source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ICM1983 ;
+  il:derivedFromSource ex:Source_EngelLie1988 ;
+  il:derivedFromSource ex:Source_BurnsideOdd1991 ;
+  il:derivedFromSource ex:Source_Burnside2Groups1991 .
+
+ex:Evidence_Zel_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Zelmanov's contributions and their cross-lineage links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Zel_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Zelmanov breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Thompson / Noether / Cartan)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:RestrictedBurnsideSolution ;
+  il:target tho:OddOrderGroup ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Both Zelmanov's restricted Burnside solution and Thompson's odd-order theorem address finiteness/solvability in groups of bounded exponent or odd order (tho:OddOrderGroup)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:BurnsideGroup ;
+  il:target tho:OddOrderTheorem ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The restricted Burnside problem presupposes the classification landscape in which the odd-order theorem (tho:OddOrderTheorem) plays a foundational role." .
+
+ex:x03 a il:Connection ;
+  il:source ex:JordanStructureTheorem ;
+  il:target noe:Ring ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Zelmanov's Jordan structure theory imports Noether's abstract ring/ideal framework (noe:Ring) -- prime ideals and the ascending chain condition underpin the classification." .
+
+ex:x04 a il:Connection ;
+  il:source ex:PrimeJordanAlgebra ;
+  il:target noe:Ideal ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The notion of a prime Jordan algebra is defined via the ideal structure introduced in Noether's abstract algebra (noe:Ideal)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:EngelLieTheorem ;
+  il:target car:LieAlgebra ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Zelmanov's Engel nilpotency theorem is a deep generalization extending Cartan's classical results on Lie algebras (car:LieAlgebra) to the infinite-dimensional Engel setting." .
+
+ex:x06 a il:Connection ;
+  il:source ex:LieRing ;
+  il:target car:SimpleLieAlgebra ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "The Lie rings arising from group lower central series abstract from the simple Lie algebra structure theory (car:SimpleLieAlgebra) of Cartan's classification program." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:FiniteDimJordanProblem ;
+  il:target ex:JordanStructureRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The open extension problem motivates the representation shift." .
+
+ex:c02 a il:Connection ;
+  il:source ex:JordanStructureRepresentationShift ;
+  il:target ex:JordanStructureTheorem ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The shift reveals the infinite-dimensional structure theorem." .
+
+ex:c03 a il:Connection ;
+  il:source ex:QuadraticJordanAlgebra ;
+  il:target ex:PrimeJordanAlgebra ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "McCrimmon's quadratic framework enables the prime classification." .
+
+ex:c04 a il:Connection ;
+  il:source ex:McCrimmon ;
+  il:target ex:QuadraticJordanAlgebra ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "McCrimmon developed the quadratic Jordan algebra framework." .
+
+ex:c05 a il:Connection ;
+  il:source ex:GlennieIdentity ;
+  il:target ex:JordanStructureTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Zelmanov proved Glennie's identity generates all identities of special Jordan algebras." .
+
+ex:c06 a il:Connection ;
+  il:source ex:JordanStructureTheorem ;
+  il:target ex:EngelLieTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Jordan structure theory provided tools (sandwich algebras, deep structure) later applied to the Lie algebra problem." .
+
+ex:c07 a il:Connection ;
+  il:source ex:EngelNilpotencyProblem ;
+  il:target ex:EngelNilpotencyDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Kaplansky question about Engel algebras motivates the dimensional lift." .
+
+ex:c08 a il:Connection ;
+  il:source ex:EngelNilpotencyDimensionalLift ;
+  il:target ex:EngelLieTheorem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The lift into pro-p Lie algebra space produces the nilpotency theorem." .
+
+ex:c09 a il:Connection ;
+  il:source ex:Kostrikin ;
+  il:target ex:EngelNilpotencyProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Kostrikin proved the Engel nilpotency result for p-1 Engel algebras in characteristic p, laying the groundwork." .
+
+ex:c10 a il:Connection ;
+  il:source ex:EngelCondition ;
+  il:target ex:LocalNilpotencyInvariant ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Zelmanov showed the Engel condition reveals local nilpotency." .
+
+ex:c11 a il:Connection ;
+  il:source ex:ProPLieAlgebra ;
+  il:target ex:EngelLieTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The pro-p Lie algebra framework enables the nilpotency proof in infinite dimensions." .
+
+ex:c12 a il:Connection ;
+  il:source ex:LowerCentralSeriesObservation ;
+  il:target ex:RestrictedBurnsideProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The Lie ring attached to the lower central series links the group problem to the Lie algebra problem." .
+
+ex:c13 a il:Connection ;
+  il:source ex:RestrictedBurnsideProblem ;
+  il:target ex:BurnsideMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The century-old problem motivates the meta-level escape strategy." .
+
+ex:c14 a il:Connection ;
+  il:source ex:BurnsideMetaLevelEscape ;
+  il:target ex:RestrictedBurnsideSolution ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The escape to the Lie algebra meta-level produces the solution." .
+
+ex:c15 a il:Connection ;
+  il:source ex:EngelLieTheorem ;
+  il:target ex:RestrictedBurnsideSolution ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Engel nilpotency theorem is the key engine of the Burnside solution." .
+
+ex:c16 a il:Connection ;
+  il:source ex:LowerCentralSeries ;
+  il:target ex:LieRing ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The lower central series construction transforms a group into a Lie ring." .
+
+ex:c17 a il:Connection ;
+  il:source ex:LieRing ;
+  il:target ex:EngelCondition ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The Lie ring inherits the Engel condition from the exponent constraint of the group." .
+
+ex:c18 a il:Connection ;
+  il:source ex:BurnsideGroup ;
+  il:target ex:MaximalFiniteQuotient ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Burnside group's finite quotients are bounded above by R(m,n)." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Golod ;
+  il:target ex:RestrictedBurnsideProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Golod-Shafarevich resolved the general Burnside problem negatively (infinite groups exist), framing the restricted version as the key open question." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Shirshov ;
+  il:target ex:JordanAlgebra ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Shirshov's work in nonassociative algebras trained Zelmanov in the Jordan algebra tradition." .
+
+ex:c21 a il:Connection ;
+  il:source ex:ExponentN ;
+  il:target ex:BurnsideGroup ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The exponent-n condition defines Burnside groups." .
+
+ex:c22 a il:Connection ;
+  il:source ex:RestrictedBurnsideSolution ;
+  il:target ex:GroupTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Zel_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The solution enriched finite group theory with new Lie ring and nilpotency methods." .

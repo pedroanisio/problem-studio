@@ -1,0 +1,847 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/werner-lineage#> .
+@prefix kol:  <https://example.org/kolmogorov-lineage#> .
+@prefix mrk:  <https://example.org/markov-lineage#> .
+@prefix wit:  <https://example.org/witten-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/werner-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/kolmogorov-lineage> ,
+    <https://example.org/markov-lineage> ,
+    <https://example.org/witten-lineage> ;
+  dct:title "Wendelin Werner Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Wendelin Werner's idea-lineage (born 1968), a German-born
+  French mathematician and Fields Medalist (2006) whose work bridges probability
+  theory, complex analysis, and mathematical physics. Three breakthroughs are modelled:
+
+    1. SCHRAMM-LOEWNER EVOLUTION (SLE) FRAMEWORK (2001): Together with Gregory Lawler
+       and Oded Schramm, Werner developed SLE -- a family of conformally invariant
+       random curves that rigorously describe scaling limits of two-dimensional critical
+       statistical physics models. (Primary SBO-2 Ontology Expansion.)
+
+    2. BROWNIAN FRONTIER DIMENSION 4/3 (2001): Lawler, Schramm and Werner proved
+       Mandelbrot's 1982 conjecture that the outer boundary (frontier) of planar
+       Brownian motion has Hausdorff dimension exactly 4/3, using the intersection
+       exponents of SLE6. (Primary SBO-5 Invariant Discovery.)
+
+    3. CONFORMAL RESTRICTION AND BROWNIAN LOOP SOUP (2003-2004): Werner introduced
+       the theory of conformal restriction and, with Lawler, the Brownian loop soup --
+       a conformally invariant random measure on loops whose occupation field connects
+       SLE to the Gaussian Free Field and conformal field theory. (Primary SBO-4
+       Representation Shift.)
+
+  Werner's lineage links to Kolmogorov (probability foundations), Markov (stochastic
+  processes), and Witten (conformal/topological quantum field theory).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 (analogy transfer) and GBO-2
+  (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Werner's private psychology. All three breakthroughs are joint works: SLE with
+  Schramm and Lawler; the 4/3 result with Lawler and Schramm; conformal restriction
+  with Lawler and Schramm, and the loop soup with Lawler. Classifications are an
+  interpretive candidate model; operator assignments are not established fact.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:WernerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Wendelin Werner: SLE, Brownian Frontier 4/3, and Conformal Restriction" ;
+  il:description """
+  A lineage map from the conformally invariant random curves of SLE, through the
+  Hausdorff dimension 4/3 of the Brownian frontier, to conformal restriction and the
+  Brownian loop soup connecting SLE to conformal field theory.
+  """ ;
+  il:hasNode
+    ex:Werner , ex:Schramm , ex:Lawler ,
+    ex:ProbabilityCommunity , ex:StatisticalPhysicsCommunity ,
+
+    ex:ProbabilityDomain , ex:ComplexAnalysisDomain ,
+    ex:StatisticalPhysicsDomain , ex:FractalGeometryDomain ,
+    ex:ConformalFieldTheoryDomain ,
+
+    ex:CriticalPhenomenaProblem , ex:BrownianFrontierProblem ,
+    ex:ConformalInvarianceProblem ,
+    ex:NaiveScalingLimitObstacle , ex:MandelbrotConjectureObservation ,
+
+    ex:OldRandomCurveRep , ex:NewSLERep ,
+
+    ex:SLEOntologyExpansion ,
+    ex:BrownianFrontierInvariantDiscovery ,
+    ex:LoopSoupRepresentationShift ,
+
+    ex:SLEProcess , ex:ConformalInvariance , ex:LoewnerEquation ,
+    ex:IntersectionExponents , ex:HausdorffDimension43 ,
+    ex:ConformalRestriction , ex:BrownianLoopSoup ,
+    ex:CriticalPercolation , ex:SelfAvoidingWalk ,
+    ex:GaussianFreeField , ex:RandomPlanarCurves ,
+    ex:SLEFramework , ex:ConformalRestrictionTheory ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:SLEBreakthrough ,
+    ex:BrownianFrontierBreakthrough ,
+    ex:ConformalRestrictionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Werner a il:Person ;
+  il:name "Wendelin Werner" ;
+  il:description "German-born French mathematician; Fields Medal 2006 for SLE, geometry of 2D Brownian motion, and conformal field theory." ;
+  il:year "1968"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "ETH Zürich" ;
+  schema:birthPlace "Cologne, Germany" ;
+  schema:knowsAbout "probability theory and random geometry" ;
+  schema:award "Fields Medal 2006" .
+
+ex:Schramm a il:Person ;
+  il:name "Oded Schramm" ;
+  il:description "Inventor of Schramm-Loewner evolution (SLE); key collaborator of Werner and Lawler." ;
+  il:year "1961"^^xsd:gYear .
+
+ex:Lawler a il:Person ;
+  il:name "Gregory Lawler" ;
+  il:description "Collaborator with Werner and Schramm on SLE and Brownian intersection exponents." ;
+  il:year "1955"^^xsd:gYear .
+
+ex:ProbabilityCommunity a il:Community ;
+  il:name "Probability theory community" ;
+  il:description "The community working on stochastic processes, random walks, and probabilistic analysis." .
+
+ex:StatisticalPhysicsCommunity a il:Community ;
+  il:name "Statistical physics community" ;
+  il:description "The community studying critical phenomena, phase transitions, and conformal field theory." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ProbabilityDomain a il:Domain ;
+  il:name "Probability theory" .
+
+ex:ComplexAnalysisDomain a il:Domain ;
+  il:name "Complex analysis" .
+
+ex:StatisticalPhysicsDomain a il:Domain ;
+  il:name "Statistical physics" .
+
+ex:FractalGeometryDomain a il:Domain ;
+  il:name "Fractal geometry" .
+
+ex:ConformalFieldTheoryDomain a il:Domain ;
+  il:name "Conformal field theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:CriticalPhenomenaProblem a il:Problem ;
+  il:name "Rigorous description of two-dimensional critical phenomena" ;
+  il:description "Provide a mathematically rigorous framework for the random curves and interfaces arising at criticality in 2D statistical physics models such as percolation and Ising." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:BrownianFrontierProblem a il:Problem ;
+  il:name "Hausdorff dimension of the Brownian frontier" ;
+  il:description "Determine the Hausdorff dimension of the outer boundary of planar Brownian motion, as conjectured by Mandelbrot to be 4/3." ;
+  il:belongsToDomain ex:FractalGeometryDomain ;
+  il:hasQuestion ex:MandelbrotConjectureObservation .
+
+ex:ConformalInvarianceProblem a il:Problem ;
+  il:name "Conformal invariance of scaling limits" ;
+  il:description "Prove that the scaling limits of critical lattice models are conformally invariant random objects, linking them to conformal field theory predictions." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:NaiveScalingLimitObstacle a il:Obstacle ;
+  il:name "Absence of a conformally invariant scaling-limit theory" ;
+  il:description "Before SLE, no mathematically rigorous, conformally invariant description of the scaling limits of random interfaces existed; physicists used non-rigorous conformal field theory methods." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:MandelbrotConjectureObservation a il:Observation ;
+  il:name "Mandelbrot 1982 conjecture: Brownian frontier dimension = 4/3" ;
+  il:description "Mandelbrot conjectured in 1982 that the outer boundary of a planar Brownian path has Hausdorff dimension 4/3, an observation without rigorous proof for nearly two decades." ;
+  il:belongsToDomain ex:FractalGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldRandomCurveRep a il:RepresentationState ;
+  il:name "Old representation: random curve as lattice-model interface" ;
+  il:description "Random interfaces in critical statistical physics models understood only as discrete lattice objects, with no continuous conformally invariant limit identified." ;
+  il:representationInput ex:CriticalPhenomenaProblem ;
+  il:representationPrimitive ex:CriticalPercolation ;
+  il:representationOutput ex:RandomPlanarCurves ;
+  il:representationGoal ex:CriticalPhenomenaProblem .
+
+ex:NewSLERep a il:RepresentationState ;
+  il:name "New representation: random curve as SLE process" ;
+  il:description "Critical interfaces re-encoded as SLE(kappa) traces -- conformally invariant random curves driven by Brownian motion via the Loewner equation, parameterised by a single real kappa." ;
+  il:representationInput ex:CriticalPhenomenaProblem ;
+  il:representationPrimitive ex:SLEProcess ;
+  il:representationOutput ex:SLEFramework ;
+  il:representationGoal ex:ConformalFieldTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:SLEProcess a il:MathematicalObject ;
+  il:name "Schramm-Loewner evolution SLE(kappa)" ;
+  il:description "A one-parameter family of conformally invariant random planar curves generated by solving Loewner's differential equation with Brownian motion as the driving function." ;
+  il:createdBy ex:Schramm ; il:createdBy ex:Werner ; il:createdBy ex:Lawler ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:ConformalInvariance a il:Invariant ;
+  il:name "Conformal invariance" ;
+  il:description "The property that a random process or measure is preserved under conformal (angle-preserving) mappings of the plane; the key structural constraint selecting SLE." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:LoewnerEquation a il:MathematicalObject ;
+  il:name "Loewner differential equation" ;
+  il:description "A differential equation encoding a growing family of slit domains; driven by Brownian motion it generates the SLE curves." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:IntersectionExponents a il:Invariant ;
+  il:name "Brownian intersection exponents" ;
+  il:description "Critical exponents governing the probability that several Brownian paths avoid each other; computed exactly by Lawler, Schramm and Werner via SLE6." ;
+  il:createdBy ex:Werner ; il:createdBy ex:Lawler ; il:createdBy ex:Schramm ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:HausdorffDimension43 a il:Invariant ;
+  il:name "Hausdorff dimension 4/3 of the Brownian frontier" ;
+  il:description "The exact Hausdorff dimension of the outer boundary of planar Brownian motion, equal to 4/3; proved by Lawler, Schramm, and Werner (2001) confirming Mandelbrot's 1982 conjecture." ;
+  il:createdBy ex:Werner ; il:createdBy ex:Lawler ; il:createdBy ex:Schramm ;
+  il:belongsToDomain ex:FractalGeometryDomain .
+
+ex:ConformalRestriction a il:Principle ;
+  il:name "Conformal restriction property" ;
+  il:description "A property of random subsets of the half-plane that are invariant under conformal maps preserving boundary points; characterised by Werner and collaborators in 2003." ;
+  il:createdBy ex:Werner ; il:createdBy ex:Lawler ; il:createdBy ex:Schramm ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:BrownianLoopSoup a il:MathematicalObject ;
+  il:name "Brownian loop soup" ;
+  il:description "A Poisson point process of Brownian loops in the plane introduced by Lawler and Werner (2004); a conformally invariant random measure on loops whose clusters are related to SLE." ;
+  il:createdBy ex:Werner ; il:createdBy ex:Lawler ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:CriticalPercolation a il:MathematicalObject ;
+  il:name "Critical percolation" ;
+  il:description "The percolation model at its critical threshold; its scaling limit interface is SLE6." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:SelfAvoidingWalk a il:MathematicalObject ;
+  il:name "Self-avoiding walk" ;
+  il:description "A lattice path that does not revisit sites; its scaling limit is conjectured to be SLE(8/3)." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:GaussianFreeField a il:MathematicalObject ;
+  il:name "Gaussian free field" ;
+  il:description "A conformally invariant Gaussian random field in two dimensions whose level lines are SLE4 curves; linked to the Brownian loop soup occupation field." ;
+  il:belongsToDomain ex:ConformalFieldTheoryDomain .
+
+ex:RandomPlanarCurves a il:Theory ;
+  il:name "Random planar curves" ;
+  il:description "The pre-SLE study of random curves arising in lattice models, lacking a conformally invariant framework." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:SLEFramework a il:Theory ;
+  il:name "SLE framework for 2D critical phenomena" ;
+  il:description "The rigorous mathematical theory of conformally invariant random planar curves and their universal classification via the kappa parameter." ;
+  il:createdBy ex:Werner ; il:createdBy ex:Schramm ; il:createdBy ex:Lawler ;
+  il:belongsToDomain ex:ProbabilityDomain ;
+  il:addressesProblem ex:CriticalPhenomenaProblem .
+
+ex:ConformalRestrictionTheory a il:Theory ;
+  il:name "Conformal restriction theory" ;
+  il:description "The theory characterising random sets satisfying conformal restriction, including the Brownian loop soup and its connection to conformal field theory." ;
+  il:createdBy ex:Werner ;
+  il:belongsToDomain ex:ProbabilityDomain ;
+  il:addressesProblem ex:ConformalInvarianceProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ConformallyCovarianceClass a il:RelationToObjectPattern ;
+  il:name "Conformally-covariant-class pattern" ;
+  il:description "A class of random objects is identified and characterised by its invariance under conformal maps, yielding a new ontological category." .
+
+ex:Pattern_FractalExponentAsInvariant a il:InstanceToInvariantPattern ;
+  il:name "Fractal-exponent-as-invariant pattern" ;
+  il:description "The key quantity governing a random geometry is an exact real-valued invariant (an exponent or dimension) computable via a conformally invariant process." .
+
+ex:Pattern_LoopEnsembleAsField a il:ObjectToTransformationPattern ;
+  il:name "Loop-ensemble-as-field pattern" ;
+  il:description "A random collection of loops is recast as a field-valued measure, encoding a conformal quantum field theory observable." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:SLEOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "SLE ontology expansion" ;
+  il:description "The introduction of SLE(kappa) as a new class of conformally invariant random planar curves -- a rigorous mathematical object encoding 2D critical phenomena scaling limits." ;
+  il:performedBy ex:Werner ; il:performedBy ex:Schramm ; il:performedBy ex:Lawler ;
+  il:hasInput ex:CriticalPhenomenaProblem ;
+  il:hasOutput ex:SLEProcess ;
+  il:hasOutput ex:SLEFramework ;
+  il:expandsOntologyWith ex:SLEProcess ;
+  il:expandsOntologyWith ex:ConformalInvariance ;
+  il:hasCognitivePattern ex:Pattern_ConformallyCovarianceClass ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:BrownianFrontierInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Brownian frontier invariant discovery" ;
+  il:description "Discovery that the Hausdorff dimension of the outer boundary of planar Brownian motion is exactly 4/3, by computing Brownian intersection exponents via SLE6." ;
+  il:performedBy ex:Werner ; il:performedBy ex:Lawler ; il:performedBy ex:Schramm ;
+  il:hasInput ex:BrownianFrontierProblem ;
+  il:hasOutput ex:HausdorffDimension43 ;
+  il:hasOutput ex:IntersectionExponents ;
+  il:discoversInvariant ex:HausdorffDimension43 ;
+  il:hasCognitivePattern ex:Pattern_FractalExponentAsInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LoopSoupRepresentationShift a il:RepresentationShift ;
+  il:name "Loop-soup representation shift" ;
+  il:description "Critical 2D random geometry re-represented not as a single random curve but as a conformally invariant Poisson ensemble of loops (the Brownian loop soup), whose clusters encode SLE and whose occupation field connects to the Gaussian Free Field and conformal field theory." ;
+  il:performedBy ex:Werner ; il:performedBy ex:Lawler ;
+  il:triggeredBy ex:ConformalInvarianceProblem ;
+  il:hasInput ex:OldRandomCurveRep ;
+  il:hasOutput ex:NewSLERep ;
+  il:oldRepresentation ex:OldRandomCurveRep ;
+  il:newRepresentation ex:NewSLERep ;
+  il:introducesPrimitive ex:BrownianLoopSoup ;
+  il:introducesPrimitive ex:ConformalRestriction ;
+  il:hasCognitivePattern ex:Pattern_LoopEnsembleAsField ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:SLEBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "SLE framework breakthrough" ;
+  il:description "The introduction of Schramm-Loewner evolution as a rigorous, conformally invariant framework for 2D critical random curves." ;
+  il:performedBy ex:Werner ; il:performedBy ex:Schramm ; il:performedBy ex:Lawler ;
+  il:hasInput ex:CriticalPhenomenaProblem ;
+  il:hasInput ex:NaiveScalingLimitObstacle ;
+  il:hasOutput ex:SLEProcess ;
+  il:hasOutput ex:SLEFramework ;
+  il:hasCognitivePattern ex:Pattern_ConformallyCovarianceClass ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gregory Lawler, Oded Schramm, Wendelin Werner" ;
+  bc:year 2001 ;
+  bc:workTitle "Values of Brownian intersection exponents I: Half-plane exponents" ;
+  bc:domain "Probability theory / Statistical physics" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. SLE(kappa) is an entirely new class of
+  conformally invariant random planar curves introduced into mathematics,
+  providing a rigorous ontological home for the scaling limits of 2D critical
+  models.
+
+  Secondary:
+    SBO-5 Invariant Discovery: conformal invariance is identified as the decisive
+      structural invariant that uniquely characterises these random curves.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Loewner equation, originally a tool in
+      classical complex analysis, is transferred to encode random curves by driving
+      it with Brownian motion (a GBO is never primary -- CL-6).
+
+  Cross-link: relies on Kolmogorov's axiomatic probability theory
+  (kol:ProbabilityTheory) and Markov's stochastic process framework
+  (mrk:StochasticProcess).
+  """ .
+
+ex:BrownianFrontierBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Brownian frontier dimension 4/3 breakthrough" ;
+  il:description "Proof of Mandelbrot's 1982 conjecture: the Hausdorff dimension of the outer boundary of planar Brownian motion is exactly 4/3, via SLE6 intersection exponents." ;
+  il:performedBy ex:Werner ; il:performedBy ex:Lawler ; il:performedBy ex:Schramm ;
+  il:hasInput ex:BrownianFrontierProblem ;
+  il:hasInput ex:MandelbrotConjectureObservation ;
+  il:hasOutput ex:HausdorffDimension43 ;
+  il:hasOutput ex:IntersectionExponents ;
+  il:hasCognitivePattern ex:Pattern_FractalExponentAsInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gregory Lawler, Oded Schramm, Wendelin Werner" ;
+  bc:year 2001 ;
+  bc:workTitle "The dimension of the Brownian frontier is 4/3" ;
+  bc:domain "Fractal geometry / Probability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The Hausdorff dimension 4/3 is the exact
+  invariant governing the fractal geometry of the Brownian frontier, discovered
+  by computing intersection exponents via the conformally invariant SLE6.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the problem is embedded in the richer space of SLE
+      processes in the upper half-plane, making the exponent computation tractable
+      via the Loewner ODE.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the single number 4/3 compresses an infinite
+      family of fractal complexity into one elegant universal invariant
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the proven invariant 4/3 is a structural quantity of planar Brownian
+  motion, linking to Kolmogorov's probability measure (kol:ProbabilityMeasure) and
+  Markov chain analysis (mrk:MarkovChain).
+  """ .
+
+ex:ConformalRestrictionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Conformal restriction and Brownian loop soup breakthrough" ;
+  il:description "Werner's development of conformal restriction theory (2003) and the Brownian loop soup (2004), re-representing random 2D geometry as a conformally invariant ensemble of loops and connecting SLE to the Gaussian Free Field and conformal field theory." ;
+  il:performedBy ex:Werner ; il:performedBy ex:Lawler ;
+  il:hasInput ex:ConformalInvarianceProblem ;
+  il:hasInput ex:OldRandomCurveRep ;
+  il:hasOutput ex:BrownianLoopSoup ;
+  il:hasOutput ex:ConformalRestrictionTheory ;
+  il:hasCognitivePattern ex:Pattern_LoopEnsembleAsField ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gregory Lawler, Oded Schramm, Wendelin Werner" ;
+  bc:year 2003 ;
+  bc:workTitle "Conformal restriction: the chordal case" ;
+  bc:domain "Probability theory / Conformal field theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Random 2D critical geometry is shifted from
+  single-curve to loop-ensemble representation: the Brownian loop soup encodes the
+  same conformally invariant structure as SLE but via a Poisson field of loops, whose
+  occupation field links to the Gaussian Free Field.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of studying individual random curves, Werner
+      escapes to characterising the space of all conformally invariant random sets
+      satisfying restriction, revealing a universal structure.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the loop soup transfers the Poisson process
+      framework from classical statistical physics to conformally invariant random
+      geometry (a GBO is never primary -- CL-6).
+
+  Cross-link: the loop soup connects SLE to Witten's conformal/topological quantum
+  field theory (wit:TopologicalQFT) and to Markov's stochastic process theory
+  (mrk:StochasticProcess).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_CriticalPhenomena a il:Trigger ;
+  il:roleEntity ex:CriticalPhenomenaProblem ;
+  il:roleInBreakthrough ex:SLEBreakthrough ;
+  il:roleDescription "The need for a rigorous description of 2D critical phenomena drives the SLE construction." .
+
+ex:Role_Obstacle_NoConformInvariance a il:ObstacleRole ;
+  il:roleEntity ex:NaiveScalingLimitObstacle ;
+  il:roleInBreakthrough ex:SLEBreakthrough ;
+  il:roleDescription "The absence of a conformally invariant scaling limit theory is the obstacle SLE overcomes." .
+
+ex:Role_NewPrimitive_SLE a il:NewPrimitiveRole ;
+  il:roleEntity ex:SLEProcess ;
+  il:roleInBreakthrough ex:SLEBreakthrough ;
+  il:roleDescription "SLE(kappa) is the new mathematical primitive for random planar curves." .
+
+ex:Role_Invariant_ConfInvariance a il:InvariantRole ;
+  il:roleEntity ex:ConformalInvariance ;
+  il:roleInBreakthrough ex:SLEBreakthrough ;
+  il:roleDescription "Conformal invariance is the structural invariant uniquely determining SLE." .
+
+ex:Role_Trigger_Mandelbrot a il:Trigger ;
+  il:roleEntity ex:MandelbrotConjectureObservation ;
+  il:roleInBreakthrough ex:BrownianFrontierBreakthrough ;
+  il:roleDescription "Mandelbrot's 1982 conjecture of dimension 4/3 is the trigger for the breakthrough." .
+
+ex:Role_Invariant_Dim43 a il:InvariantRole ;
+  il:roleEntity ex:HausdorffDimension43 ;
+  il:roleInBreakthrough ex:BrownianFrontierBreakthrough ;
+  il:roleDescription "The Hausdorff dimension 4/3 is the discovered invariant." .
+
+ex:Role_PriorTool_LoewnerEq a il:PriorToolRole ;
+  il:roleEntity ex:LoewnerEquation ;
+  il:roleInBreakthrough ex:BrownianFrontierBreakthrough ;
+  il:roleDescription "The classical Loewner equation is the prior tool repurposed to drive SLE." .
+
+ex:Role_NewPrimitive_LoopSoup a il:NewPrimitiveRole ;
+  il:roleEntity ex:BrownianLoopSoup ;
+  il:roleInBreakthrough ex:ConformalRestrictionBreakthrough ;
+  il:roleDescription "The Brownian loop soup is the new primitive connecting SLE to conformal field theory." .
+
+ex:Role_ResultingTheory_CFT a il:ResultingTheoryRole ;
+  il:roleEntity ex:ConformalRestrictionTheory ;
+  il:roleInBreakthrough ex:ConformalRestrictionBreakthrough ;
+  il:roleDescription "Conformal restriction theory is the resulting mathematical framework." .
+
+ex:Role_MetaEscape_RestrictionSpace a il:MissingConceptRole ;
+  il:roleEntity ex:ConformalRestriction ;
+  il:roleInBreakthrough ex:ConformalRestrictionBreakthrough ;
+  il:roleDescription "The conformal restriction property is the missing concept unifying random sets." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_LSW2001 a il:TextSource ;
+  il:name "Lawler, Schramm, Werner: Values of Brownian intersection exponents I (2001)" ;
+  il:description "First in a series of papers establishing Brownian intersection exponents via SLE." ;
+  il:year "2001"^^xsd:gYear .
+
+ex:Source_LSW2001b a il:TextSource ;
+  il:name "Lawler, Schramm, Werner: The dimension of the Brownian frontier is 4/3 (2001)" ;
+  il:description "Proof of Mandelbrot's conjecture on the Hausdorff dimension of the Brownian frontier." ;
+  il:year "2001"^^xsd:gYear .
+
+ex:Source_LSW2003 a il:TextSource ;
+  il:name "Lawler, Schramm, Werner: Conformal restriction, the chordal case (2003)" ;
+  il:description "Development of conformal restriction theory for random sets in the half-plane." ;
+  il:year "2003"^^xsd:gYear .
+
+ex:Source_LW2004 a il:TextSource ;
+  il:name "Lawler, Werner: The Brownian loop soup (2004)" ;
+  il:description "Introduction of the Brownian loop soup as a conformally invariant Poisson field of loops." ;
+  il:year "2004"^^xsd:gYear .
+
+ex:Evidence_Werner_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Werner et al. papers" ;
+  il:description "Source evidence from the primary research papers of Lawler, Schramm, and Werner." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_LSW2001 ;
+  il:derivedFromSource ex:Source_LSW2001b ;
+  il:derivedFromSource ex:Source_LSW2003 ;
+  il:derivedFromSource ex:Source_LW2004 .
+
+ex:Evidence_Werner_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the logical and mathematical dependencies among Werner's contributions and their lineage cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Werner_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Werner breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#    kolmogorov: ProbabilityTheory, ProbabilityMeasure, ProbabilitySpace
+#    markov: StochasticProcess, MarkovChain
+#    witten: TopologicalQFT, ChernSimonsTheory
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:SLEFramework ;
+  il:target kol:ProbabilityTheory ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "SLE is a rigorous probability-theoretic object built directly on Kolmogorov's axiomatic probability theory (kol:ProbabilityTheory)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:SLEProcess ;
+  il:target kol:ProbabilityMeasure ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "SLE(kappa) curves are defined as random objects with respect to Kolmogorov probability measures (kol:ProbabilityMeasure)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:SLEProcess ;
+  il:target mrk:StochasticProcess ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "SLE is a continuous-time stochastic process generalising the Markov-chain framework of Markov's stochastic process lineage (mrk:StochasticProcess)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:BrownianLoopSoup ;
+  il:target mrk:MarkovChain ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The loop soup's Markov property and path-decomposition structure are a continuous analogue of the Markov chain (mrk:MarkovChain)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:ConformalRestrictionTheory ;
+  il:target wit:TopologicalQFT ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Conformal restriction theory encodes the same observables as topological/conformal quantum field theory (wit:TopologicalQFT); the loop soup occupation field is a rigorous version of CFT partition functions." .
+
+ex:x06 a il:Connection ;
+  il:source ex:GaussianFreeField ;
+  il:target wit:ChernSimonsTheory ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "The Gaussian Free Field, connected to the Brownian loop soup, is the 2D analogue of the Chern-Simons gauge theory studied by Witten (wit:ChernSimonsTheory)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:CriticalPhenomenaProblem ;
+  il:target ex:SLEOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The need for rigorous 2D critical phenomena models motivates SLE." .
+
+ex:c02 a il:Connection ;
+  il:source ex:NaiveScalingLimitObstacle ;
+  il:target ex:SLEOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The absence of a conformally invariant framework is the obstacle SLE resolves." .
+
+ex:c03 a il:Connection ;
+  il:source ex:LoewnerEquation ;
+  il:target ex:SLEProcess ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The Loewner differential equation driven by Brownian motion generates SLE curves." .
+
+ex:c04 a il:Connection ;
+  il:source ex:ConformalInvariance ;
+  il:target ex:SLEProcess ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Conformal invariance plus a domain Markov property uniquely characterises SLE." .
+
+ex:c05 a il:Connection ;
+  il:source ex:SLEOntologyExpansion ;
+  il:target ex:SLEProcess ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The ontological expansion produces the SLE class of random curves." .
+
+ex:c06 a il:Connection ;
+  il:source ex:SLEProcess ;
+  il:target ex:SLEFramework ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "SLE(kappa) is the core object of the broader SLE framework for 2D criticality." .
+
+ex:c07 a il:Connection ;
+  il:source ex:BrownianFrontierProblem ;
+  il:target ex:BrownianFrontierInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The open problem of the Brownian frontier dimension motivates the invariant discovery." .
+
+ex:c08 a il:Connection ;
+  il:source ex:MandelbrotConjectureObservation ;
+  il:target ex:BrownianFrontierInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Mandelbrot's 1982 conjecture is the direct trigger for the invariant discovery." .
+
+ex:c09 a il:Connection ;
+  il:source ex:SLEProcess ;
+  il:target ex:IntersectionExponents ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "SLE6 enables exact computation of Brownian intersection exponents." .
+
+ex:c10 a il:Connection ;
+  il:source ex:IntersectionExponents ;
+  il:target ex:HausdorffDimension43 ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The intersection exponents directly yield the Hausdorff dimension 4/3 of the frontier." .
+
+ex:c11 a il:Connection ;
+  il:source ex:BrownianFrontierInvariantDiscovery ;
+  il:target ex:HausdorffDimension43 ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The discovery establishes the 4/3 invariant." .
+
+ex:c12 a il:Connection ;
+  il:source ex:SLEFramework ;
+  il:target ex:CriticalPercolation ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "SLE6 is the scaling limit of critical percolation interfaces (Smirnov 2001)." .
+
+ex:c13 a il:Connection ;
+  il:source ex:SLEFramework ;
+  il:target ex:SelfAvoidingWalk ;
+  il:connectionType il:predicts ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "SLE(8/3) is conjectured to be the scaling limit of self-avoiding walks." .
+
+ex:c14 a il:Connection ;
+  il:source ex:ConformalInvarianceProblem ;
+  il:target ex:LoopSoupRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The problem of conformal invariance at the level of fields motivates the loop-soup construction." .
+
+ex:c15 a il:Connection ;
+  il:source ex:LoopSoupRepresentationShift ;
+  il:target ex:BrownianLoopSoup ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The representational shift produces the Brownian loop soup." .
+
+ex:c16 a il:Connection ;
+  il:source ex:LoopSoupRepresentationShift ;
+  il:target ex:ConformalRestriction ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The shift introduces conformal restriction as a characterising property." .
+
+ex:c17 a il:Connection ;
+  il:source ex:BrownianLoopSoup ;
+  il:target ex:GaussianFreeField ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The occupation field of the Brownian loop soup is related to the Gaussian Free Field." .
+
+ex:c18 a il:Connection ;
+  il:source ex:ConformalRestriction ;
+  il:target ex:ConformalRestrictionTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Conformal restriction is the core principle of the theory." .
+
+ex:c19 a il:Connection ;
+  il:source ex:HausdorffDimension43 ;
+  il:target ex:SLEFramework ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The 4/3 result validates SLE6 as the correct object for Brownian frontier geometry." .
+
+ex:c20 a il:Connection ;
+  il:source ex:SLEFramework ;
+  il:target ex:ConformalRestrictionTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "SLE is the basis on which conformal restriction theory builds." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Schramm ;
+  il:target ex:SLEProcess ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Werner_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Schramm originally introduced SLE in his 2000 paper on loop-erased random walks." .
+
+ex:c22 a il:Connection ;
+  il:source ex:RandomPlanarCurves ;
+  il:target ex:CriticalPhenomenaProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Werner_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Pre-SLE study of random planar curves was a precursor attempt to address 2D criticality." .

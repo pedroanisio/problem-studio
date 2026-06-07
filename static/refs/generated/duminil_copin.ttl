@@ -1,0 +1,871 @@
+@prefix il:     <https://w3id.org/idea-lineage#> .
+@prefix ex:     <https://example.org/duminil-copin-lineage#> .
+@prefix smv:    <https://example.org/smirnov-lineage#> .
+@prefix wer:    <https://example.org/werner-lineage#> .
+@prefix klm:    <https://example.org/kolmogorov-lineage#> .
+@prefix kt:     <https://w3id.org/ktree#> .
+@prefix bc:     <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/duminil-copin-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/smirnov-lineage> ,
+    <https://example.org/werner-lineage> ,
+    <https://example.org/kolmogorov-lineage> ;
+  dct:title "Hugo Duminil-Copin Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Hugo Duminil-Copin's idea-lineage (born 1985), a French
+  mathematician at IHES and the University of Geneva, Fields Medallist 2022.
+  Three breakthroughs are modelled, with diverse primary operators:
+
+    1. CONNECTIVE CONSTANT OF THE HONEYCOMB LATTICE (2012):
+       with Stanislav Smirnov, Annals of Mathematics. Rigorous proof that the
+       connective constant of the hexagonal lattice equals sqrt(2+sqrt(2)), via
+       a parafermionic observable satisfying discrete Cauchy-Riemann relations.
+       (Primary SBO-5 Invariant Discovery.)
+
+    2. CONTINUITY OF THE 3D ISING PHASE TRANSITION (2015):
+       with Michael Aizenman and Vladas Sidoravicius, Comm. Math. Phys. 334.
+       First rigorous proof that the spontaneous magnetization of the 3D Ising
+       model vanishes continuously at the critical temperature, via the
+       random-current representation.
+       (Primary SBO-4 Representation Shift.)
+
+    3. SHARPNESS OF THE PHASE TRANSITION — NEW PROOF (2016):
+       with Vincent Tassion, Comm. Math. Phys. 343. A new, clean proof that the
+       phase transition for Bernoulli percolation and the Ising model is sharp,
+       via differential inequalities on arbitrary transitive graphs.
+       (Primary SBO-2 Ontology Expansion.)
+
+  Cross-linked to:
+    - smirnov: Smirnov was Duminil-Copin's PhD advisor; the parafermionic
+      observable and conformal invariance programme are shared objects.
+    - werner: SLE, conformal restriction, and the Brownian frontier are the
+      scaling limits studied by both Duminil-Copin's collaborators and Werner.
+    - kolmogorov: Probability foundations (measure / sigma-algebra) underpin
+      all lattice-model arguments.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 (analogy transfer) and
+  GBO-2 (aesthetic compression) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of the breakthroughs,
+  not Duminil-Copin's private cognition. Classifications are an interpretive
+  candidate model, not established fact. Dates are publication years.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:DCIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Hugo Duminil-Copin: Connective Constant, Ising Continuity, and Sharpness" ;
+  il:description """
+  A lineage map from the rigorous determination of the connective constant of the
+  hexagonal lattice via parafermions, through the first proof of continuity of the
+  3D Ising phase transition via random currents, to a clean universal proof of
+  sharpness of phase transitions via differential inequalities.
+  """ ;
+  il:hasNode
+    ex:DuminilCopin , ex:Smirnov , ex:Aizenman , ex:Sidoravicius , ex:Tassion ,
+    ex:StatPhysCommunity , ex:ProbabilityCommunity , ex:CriticalPhenomenaCommunity ,
+
+    ex:StatisticalPhysicsDomain , ex:ProbabilityDomain , ex:CombinatoricsDomain ,
+    ex:DiscreteComplexAnalysisDomain ,
+
+    ex:ConnectiveConstantProblem , ex:IsingContinuityProblem , ex:SharpnessProblem ,
+    ex:NienhiusConjectureObservation , ex:AbsenceRigourObstacle ,
+    ex:SmallDivisorObstacleIsingHD ,
+
+    ex:OldIsingRep , ex:NewRandomCurrentRep ,
+
+    ex:ConnectiveInvariantDiscovery , ex:IsingRandomCurrentRepShift ,
+    ex:SharpnessOntologyExpansion ,
+
+    ex:ParafermionicObservable , ex:ConnectiveConstant , ex:HexagonalLattice ,
+    ex:SelfAvoidingWalk , ex:DiscreteCauchyRiemann , ex:SLEEightThirds ,
+    ex:IsingModel , ex:RandomCurrentRepresentation , ex:SpontaneousMagnetization ,
+    ex:CriticalTemperature , ex:ContinuityTheorem3DIsing ,
+    ex:BernoulliPercolation , ex:SharpnessTheoremPercolation , ex:SusceptibilityFunction ,
+    ex:UniversalSharpness , ex:DifferentialInequalityMethod ,
+    ex:PercolationTheory , ex:CriticalExponent , ex:RandomClusterModel ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:ConnectiveConstantBreakthrough ,
+    ex:Ising3DBreakthrough ,
+    ex:SharpnessBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:DuminilCopin a il:Person ;
+  il:name "Hugo Duminil-Copin" ;
+  il:description "French mathematician (born 1985); Fields Medal 2022 for breakthroughs in the probabilistic theory of phase transitions in statistical physics." ;
+  il:year "1985"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "Institut des Hautes Études Scientifiques (IHES) and University of Geneva" ;
+  schema:birthPlace "Châtenay-Malabry, France" ;
+  schema:knowsAbout "probability theory, statistical physics, phase transitions, percolation" ;
+  schema:award "Fields Medal (2022)" .
+
+ex:Smirnov a il:Person ;
+  il:name "Stanislav Smirnov" ;
+  il:description "Fields Medal 2010; Duminil-Copin's PhD advisor at Geneva; proved conformal invariance of 2D percolation." ;
+  il:year "1970"^^xsd:gYear ;
+  owl:sameAs smv:Smirnov .
+
+ex:Aizenman a il:Person ;
+  il:name "Michael Aizenman" ;
+  il:description "Princeton mathematical physicist; co-author of the continuity of the 3D Ising phase transition with Duminil-Copin and Sidoravicius." ;
+  il:year "1945"^^xsd:gYear .
+
+ex:Sidoravicius a il:Person ;
+  il:name "Vladas Sidoravicius" ;
+  il:description "Probabilist; co-author of the random-current proof of 3D Ising continuity." ;
+  il:year "1963"^^xsd:gYear .
+
+ex:Tassion a il:Person ;
+  il:name "Vincent Tassion" ;
+  il:description "Swiss probabilist; co-author with Duminil-Copin of the new sharpness proof." ;
+  il:year "1987"^^xsd:gYear .
+
+ex:StatPhysCommunity a il:Community ;
+  il:name "Mathematical statistical physics community" ;
+  il:description "The community studying rigorous probability and phase transitions in statistical mechanics." .
+
+ex:ProbabilityCommunity a il:Community ;
+  il:name "Probability theory community" ;
+  il:description "Researchers working on stochastic processes, percolation, and random geometry." .
+
+ex:CriticalPhenomenaCommunity a il:Community ;
+  il:name "Critical phenomena community" ;
+  il:description "Physicists and mathematicians studying systems at the critical point." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:StatisticalPhysicsDomain a il:Domain ; il:name "Statistical physics" .
+ex:ProbabilityDomain a il:Domain ; il:name "Probability theory" .
+ex:CombinatoricsDomain a il:Domain ; il:name "Combinatorics" .
+ex:DiscreteComplexAnalysisDomain a il:Domain ; il:name "Discrete complex analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ConnectiveConstantProblem a il:Problem ;
+  il:name "Connective constant of the hexagonal lattice" ;
+  il:description "Nienhuis (1982) conjectured nonrigorously, using Coulomb gas methods, that the connective constant of self-avoiding walks on the honeycomb lattice equals sqrt(2+sqrt(2)). No proof existed." ;
+  il:belongsToDomain ex:CombinatoricsDomain ;
+  il:hasObstacle ex:AbsenceRigourObstacle ;
+  il:hasQuestion ex:NienhiusConjectureObservation .
+
+ex:IsingContinuityProblem a il:Problem ;
+  il:name "Continuity of the 3D Ising phase transition" ;
+  il:description "Whether the spontaneous magnetization vanishes continuously at the critical temperature in the three-dimensional Ising model was a long-open rigorous question." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain ;
+  il:hasObstacle ex:SmallDivisorObstacleIsingHD .
+
+ex:SharpnessProblem a il:Problem ;
+  il:name "Sharpness of the phase transition for Bernoulli percolation and Ising" ;
+  il:description "Proving rigorously that the phase transition is sharp (subcritical exponential decay; mean-field lower bound above critical) on arbitrary locally finite transitive graphs." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:NienhiusConjectureObservation a il:Observation ;
+  il:name "Nienhuis 1982 non-rigorous prediction sqrt(2+sqrt(2))" ;
+  il:description "B. Nienhuis derived the connective constant nonrigorously via the Coulomb gas approach in 1982; the value was widely believed but unproven." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:AbsenceRigourObstacle a il:Obstacle ;
+  il:name "Absence of a rigorous analytic tool for self-avoiding walks" ;
+  il:description "Self-avoiding walks lacked a discrete analytic structure that could be used for exact computation on the honeycomb lattice." ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+ex:SmallDivisorObstacleIsingHD a il:Obstacle ;
+  il:name "Lack of analytic control in 3D Ising near criticality" ;
+  il:description "In three dimensions, conformal field theory tools used in 2D are unavailable; proving continuity of the phase transition required a genuinely three-dimensional argument." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the random-current shift)
+#################################################################
+
+ex:OldIsingRep a il:RepresentationState ;
+  il:name "Old representation: Ising model as spin configuration" ;
+  il:description "The Ising model is represented directly as a spin system on a lattice; phase-transition analysis uses correlation inequalities and algebraic arguments." ;
+  il:representationInput ex:IsingContinuityProblem ;
+  il:representationPrimitive ex:IsingModel ;
+  il:representationOutput ex:SpontaneousMagnetization ;
+  il:representationGoal ex:ContinuityTheorem3DIsing .
+
+ex:NewRandomCurrentRep a il:RepresentationState ;
+  il:name "New representation: Ising model via random-current expansion" ;
+  il:description "The Ising model is re-encoded as a sum over random currents (a graphical/stochastic representation), making planarity and switching arguments accessible in 3D." ;
+  il:representationInput ex:IsingContinuityProblem ;
+  il:representationPrimitive ex:RandomCurrentRepresentation ;
+  il:representationOutput ex:ContinuityTheorem3DIsing ;
+  il:representationGoal ex:StatisticalPhysicsDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ParafermionicObservable a il:MathematicalObject ;
+  il:name "Parafermionic observable" ;
+  il:description "A discrete complex-valued quantity for the self-avoiding walk on the hexagonal lattice, satisfying half the discrete Cauchy-Riemann relations, introduced by Duminil-Copin and Smirnov." ;
+  il:createdBy ex:DuminilCopin ; il:createdBy ex:Smirnov ;
+  il:belongsToDomain ex:DiscreteComplexAnalysisDomain .
+
+ex:ConnectiveConstant a il:Invariant ;
+  il:name "Connective constant mu = sqrt(2+sqrt(2))" ;
+  il:description "The growth rate of the number of n-step self-avoiding walks on the hexagonal lattice, proved equal to sqrt(2+sqrt(2)) by Duminil-Copin and Smirnov in 2012." ;
+  il:createdBy ex:DuminilCopin ; il:createdBy ex:Smirnov ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+ex:HexagonalLattice a il:MathematicalObject ;
+  il:name "Hexagonal (honeycomb) lattice" ;
+  il:description "The two-dimensional lattice whose combinatorial structure makes the parafermionic observable exactly computable." ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+ex:SelfAvoidingWalk a il:MathematicalObject ;
+  il:name "Self-avoiding walk" ;
+  il:description "A lattice path that visits each vertex at most once; Flory's model for polymer chains." ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+ex:DiscreteCauchyRiemann a il:MathematicalObject ;
+  il:name "Discrete Cauchy-Riemann relations" ;
+  il:description "The discrete analogue of the Cauchy-Riemann equations; the parafermionic observable satisfies half of them exactly on the hexagonal lattice." ;
+  il:belongsToDomain ex:DiscreteComplexAnalysisDomain .
+
+ex:SLEEightThirds a il:MathematicalObject ;
+  il:name "SLE(8/3)" ;
+  il:description "The conjectured scaling limit of the self-avoiding walk; confirming the other half of the discrete Cauchy-Riemann relations would imply convergence to SLE(8/3)." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:IsingModel a il:MathematicalObject ;
+  il:name "Ising model" ;
+  il:description "A lattice spin model (spins +/-1 on Z^d) with ferromagnetic nearest-neighbour interaction; paradigm for phase transitions in statistical physics." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:RandomCurrentRepresentation a il:Method ;
+  il:name "Random-current representation of the Ising model" ;
+  il:description "A stochastic-graphical expansion of the Ising partition function in terms of currents, enabling switching lemmas and percolation-type arguments in arbitrary dimension." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:SpontaneousMagnetization a il:MathematicalObject ;
+  il:name "Spontaneous magnetization" ;
+  il:description "The order parameter of the Ising model, vanishing at and above the critical temperature (proved continuous in 3D by Aizenman-Duminil-Copin-Sidoravicius 2015)." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:CriticalTemperature a il:Invariant ;
+  il:name "Critical temperature (Curie point)" ;
+  il:description "The temperature T_c at which the Ising model undergoes its phase transition." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:ContinuityTheorem3DIsing a il:Principle ;
+  il:name "Continuity of the 3D Ising phase transition" ;
+  il:description "The spontaneous magnetization of the 3D Ising model vanishes continuously (not as a jump) at the critical temperature. First proved by Aizenman, Duminil-Copin, Sidoravicius (Comm. Math. Phys. 334, 2015)." ;
+  il:createdBy ex:DuminilCopin ; il:createdBy ex:Aizenman ; il:createdBy ex:Sidoravicius ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:BernoulliPercolation a il:MathematicalObject ;
+  il:name "Bernoulli percolation" ;
+  il:description "The independent bond-percolation model on Z^d; paradigm for random connectivity." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:SharpnessTheoremPercolation a il:Principle ;
+  il:name "Sharpness of the phase transition (Duminil-Copin-Tassion 2016)" ;
+  il:description "A new, short proof that for Bernoulli percolation and the Ising model on any locally finite transitive infinite graph, the phase transition is sharp: exponential decay below critical, mean-field lower bound above critical." ;
+  il:createdBy ex:DuminilCopin ; il:createdBy ex:Tassion ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:SusceptibilityFunction a il:MathematicalObject ;
+  il:name "Susceptibility chi(beta)" ;
+  il:description "The expected cluster size in percolation, or the magnetic susceptibility in Ising; proved finite below criticality by the sharpness theorem." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:UniversalSharpness a il:Theory ;
+  il:name "Universal sharpness of phase transitions" ;
+  il:description "The framework, established by Duminil-Copin and Tassion, showing that sharpness holds universally for a wide class of models on arbitrary transitive graphs via differential inequalities." ;
+  il:createdBy ex:DuminilCopin ; il:createdBy ex:Tassion ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:DifferentialInequalityMethod a il:Method ;
+  il:name "Differential inequality method" ;
+  il:description "An approach to sharpness of phase transitions based on differential inequalities relating derivatives of the connectivity functions at different scales." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:PercolationTheory a il:Theory ;
+  il:name "Percolation theory" ;
+  il:description "The mathematical study of connectivity in random graphs; a central tool in Duminil-Copin's programme." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:CriticalExponent a il:MathematicalObject ;
+  il:name "Critical exponent" ;
+  il:description "Quantitative measure of the divergence of observables near the critical point; universality of exponents is a central theme." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+ex:RandomClusterModel a il:MathematicalObject ;
+  il:name "Random-cluster (FK) model" ;
+  il:description "A dependent percolation model interpolating between Bernoulli percolation and Ising/Potts spin models; a key object in Duminil-Copin's work." ;
+  il:belongsToDomain ex:StatisticalPhysicsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ExactObservableInDiscreteGeometry a il:InstanceToInvariantPattern ;
+  il:name "Exact-observable-in-discrete-geometry pattern" ;
+  il:description "An exact discrete analytic observable (parafermionic) extracts a precise invariant (connective constant) from a combinatorial model." .
+
+ex:Pattern_GraphicalRepresentationLift a il:ObjectToTransformationPattern ;
+  il:name "Graphical-representation-lift pattern" ;
+  il:description "A spin model is re-encoded in a stochastic-graphical representation that makes 3D percolation arguments available." .
+
+ex:Pattern_UniversalDifferentialInequality a il:LocalToGlobalPattern ;
+  il:name "Universal-differential-inequality pattern" ;
+  il:description "Local differential inequalities on connectivity functions propagate to a global sharpness property valid on all transitive graphs." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:ConnectiveInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Discovery of the parafermionic invariant and connective constant" ;
+  il:description "Duminil-Copin and Smirnov introduced the parafermionic observable — a discrete complex-valued function satisfying half the Cauchy-Riemann equations — and used it to prove rigorously that the connective constant of the honeycomb lattice is sqrt(2+sqrt(2)), confirming Nienhuis's 1982 conjecture." ;
+  il:performedBy ex:DuminilCopin ; il:performedBy ex:Smirnov ;
+  il:hasInput ex:ConnectiveConstantProblem ;
+  il:hasOutput ex:ParafermionicObservable ;
+  il:hasOutput ex:ConnectiveConstant ;
+  il:discoversInvariant ex:ConnectiveConstant ;
+  il:hasCognitivePattern ex:Pattern_ExactObservableInDiscreteGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:IsingRandomCurrentRepShift a il:RepresentationShift ;
+  il:name "Random-current re-encoding of the Ising model" ;
+  il:description "Aizenman, Duminil-Copin, and Sidoravicius replaced the spin-correlation description of the Ising model with the random-current stochastic-graphical expansion, enabling a switching lemma that proves continuity of the 3D phase transition." ;
+  il:performedBy ex:DuminilCopin ; il:performedBy ex:Aizenman ; il:performedBy ex:Sidoravicius ;
+  il:triggeredBy ex:IsingContinuityProblem ;
+  il:hasInput ex:OldIsingRep ;
+  il:hasOutput ex:NewRandomCurrentRep ;
+  il:oldRepresentation ex:OldIsingRep ;
+  il:newRepresentation ex:NewRandomCurrentRep ;
+  il:introducesPrimitive ex:RandomCurrentRepresentation ;
+  il:hasCognitivePattern ex:Pattern_GraphicalRepresentationLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:SharpnessOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Ontology expansion: universal sharpness via differential inequalities" ;
+  il:description "Duminil-Copin and Tassion expanded the concept of sharpness from specific lattices to an entirely new class of objects — arbitrary locally finite transitive infinite graphs — by introducing the differential inequality method, giving the first truly universal proof." ;
+  il:performedBy ex:DuminilCopin ; il:performedBy ex:Tassion ;
+  il:hasInput ex:SharpnessProblem ;
+  il:hasOutput ex:SharpnessTheoremPercolation ;
+  il:hasOutput ex:UniversalSharpness ;
+  il:expandsOntologyWith ex:DifferentialInequalityMethod ;
+  il:expandsOntologyWith ex:UniversalSharpness ;
+  il:hasCognitivePattern ex:Pattern_UniversalDifferentialInequality ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ConnectiveConstantBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Connective constant of the honeycomb lattice breakthrough" ;
+  il:description "Duminil-Copin and Smirnov's 2012 rigorous proof that the connective constant of the hexagonal lattice equals sqrt(2+sqrt(2))." ;
+  il:performedBy ex:DuminilCopin ; il:performedBy ex:Smirnov ;
+  il:hasInput ex:ConnectiveConstantProblem ;
+  il:hasOutput ex:ConnectiveConstant ;
+  il:hasOutput ex:ParafermionicObservable ;
+  il:hasCognitivePattern ex:Pattern_ExactObservableInDiscreteGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Hugo Duminil-Copin and Stanislav Smirnov" ;
+  bc:year 2012 ;
+  bc:workTitle "The connective constant of the honeycomb lattice equals sqrt(2+sqrt(2))" ;
+  bc:domain "Combinatorics and statistical physics" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The connective constant mu = sqrt(2+sqrt(2))
+  is identified as the exact structural invariant governing the exponential growth
+  rate of self-avoiding walks on the hexagonal lattice.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the parafermionic observable lifts the combinatorial
+      walk-counting problem into the space of discrete analytic functions satisfying
+      Cauchy-Riemann relations, where the exact value becomes computable.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the surprising elegance that an exact algebraic
+      value sqrt(2+sqrt(2)) encodes the combinatorial growth rate of walks drove
+      the search for a rigorous discrete-analytic proof (a GBO is never primary).
+
+  Cross-link: the parafermionic observable and discrete Cauchy-Riemann equations
+  are shared with the Smirnov lineage (smv:DiscreteHolomorphicFermion).
+  """ .
+
+ex:Ising3DBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Continuity of the 3D Ising phase transition breakthrough" ;
+  il:description "Aizenman, Duminil-Copin, and Sidoravicius's 2015 first rigorous proof that the spontaneous magnetization vanishes continuously at the critical temperature in the 3D Ising model." ;
+  il:performedBy ex:DuminilCopin ; il:performedBy ex:Aizenman ; il:performedBy ex:Sidoravicius ;
+  il:hasInput ex:IsingContinuityProblem ;
+  il:hasOutput ex:ContinuityTheorem3DIsing ;
+  il:hasOutput ex:RandomCurrentRepresentation ;
+  il:hasCognitivePattern ex:Pattern_GraphicalRepresentationLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Michael Aizenman, Hugo Duminil-Copin, and Vladas Sidoravicius" ;
+  bc:year 2015 ;
+  bc:workTitle "Random currents and continuity of Ising model's spontaneous magnetization" ;
+  bc:domain "Mathematical statistical physics" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The Ising spin system is re-encoded in the
+  random-current graphical representation, unlocking a switching lemma that forces
+  the spontaneous magnetization to vanish continuously at the critical point in 3D.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the critical temperature is confirmed as the sharp
+      invariant separating the ordered and disordered phases, with no mass gap at
+      criticality.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the random-current expansion is adapted from
+      earlier work of Aizenman (1982) on high-dimensional Ising models and transferred
+      to the three-dimensional setting (a GBO is never primary).
+
+  Cross-link: the random-current representation relates to the switching lemma used
+  in the Kolmogorov lineage's probability foundations (klm:ProbabilityMeasure).
+  """ .
+
+ex:SharpnessBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Universal sharpness of phase transitions breakthrough" ;
+  il:description "Duminil-Copin and Tassion's 2016 new, short, and universal proof of sharpness of the phase transition for Bernoulli percolation and the Ising model on arbitrary locally finite transitive infinite graphs, via differential inequalities." ;
+  il:performedBy ex:DuminilCopin ; il:performedBy ex:Tassion ;
+  il:hasInput ex:SharpnessProblem ;
+  il:hasOutput ex:SharpnessTheoremPercolation ;
+  il:hasOutput ex:UniversalSharpness ;
+  il:hasCognitivePattern ex:Pattern_UniversalDifferentialInequality ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Hugo Duminil-Copin and Vincent Tassion" ;
+  bc:year 2016 ;
+  bc:workTitle "A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model" ;
+  bc:domain "Probability theory and statistical physics" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The new proof expands the domain of sharpness
+  from specific lattices to arbitrary locally finite transitive infinite graphs,
+  introducing the differential inequality method as a new mathematical object that
+  fundamentally reorganises the toolkit of percolation theory.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: the proof escapes the previous model-specific arguments
+      (Aizenman-Barsky, Menshikov) and works at the meta-level of all transitive
+      graphs simultaneously.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: differential inequality arguments known for
+      high-dimensional cases are recast into a universal framework (a GBO is never
+      primary).
+
+  Cross-link: the universality principle connects to the Kolmogorov lineage's
+  probability foundations and to the percolation cluster objects in the Smirnov
+  and Werner lineages.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Connective a il:Trigger ;
+  il:roleEntity ex:ConnectiveConstantProblem ;
+  il:roleInBreakthrough ex:ConnectiveConstantBreakthrough ;
+  il:roleDescription "Nienhuis's 1982 unproven conjecture is the trigger for the parafermionic proof." .
+
+ex:Role_Invariant_ConnConst a il:InvariantRole ;
+  il:roleEntity ex:ConnectiveConstant ;
+  il:roleInBreakthrough ex:ConnectiveConstantBreakthrough ;
+  il:roleDescription "The connective constant mu = sqrt(2+sqrt(2)) is the discovered invariant." .
+
+ex:Role_NewPrimitive_Parafermion a il:NewPrimitiveRole ;
+  il:roleEntity ex:ParafermionicObservable ;
+  il:roleInBreakthrough ex:ConnectiveConstantBreakthrough ;
+  il:roleDescription "The parafermionic observable is the new mathematical tool introduced." .
+
+ex:Role_Trigger_Ising3D a il:Trigger ;
+  il:roleEntity ex:IsingContinuityProblem ;
+  il:roleInBreakthrough ex:Ising3DBreakthrough ;
+  il:roleDescription "The long-open question of 3D Ising continuity is the trigger." .
+
+ex:Role_NewPrimitive_RandomCurrent a il:NewPrimitiveRole ;
+  il:roleEntity ex:RandomCurrentRepresentation ;
+  il:roleInBreakthrough ex:Ising3DBreakthrough ;
+  il:roleDescription "The random-current representation is the key new method." .
+
+ex:Role_ResultingTheory_Ising3D a il:ResultingTheoryRole ;
+  il:roleEntity ex:ContinuityTheorem3DIsing ;
+  il:roleInBreakthrough ex:Ising3DBreakthrough ;
+  il:roleDescription "The continuity theorem completes the 3D Ising picture." .
+
+ex:Role_NewPrimitive_DiffIneq a il:NewPrimitiveRole ;
+  il:roleEntity ex:DifferentialInequalityMethod ;
+  il:roleInBreakthrough ex:SharpnessBreakthrough ;
+  il:roleDescription "The differential inequality method is the new proof technique introduced." .
+
+ex:Role_ResultingTheory_Sharpness a il:ResultingTheoryRole ;
+  il:roleEntity ex:UniversalSharpness ;
+  il:roleInBreakthrough ex:SharpnessBreakthrough ;
+  il:roleDescription "Universal sharpness is the resulting theory." .
+
+ex:Role_MetaEscape_Sharpness a il:ObstacleRole ;
+  il:roleEntity ex:SharpnessProblem ;
+  il:roleInBreakthrough ex:SharpnessBreakthrough ;
+  il:roleDescription "The previous model-specific proofs are escaped by working at the meta-level of all transitive graphs." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ConnConst2012 a il:TextSource ;
+  il:name "Duminil-Copin and Smirnov, Annals of Mathematics 175(3), 2012" ;
+  il:description "First proof of the connective constant of the honeycomb lattice." ;
+  il:year "2012"^^xsd:gYear .
+
+ex:Source_Ising3D2015 a il:TextSource ;
+  il:name "Aizenman, Duminil-Copin, Sidoravicius, Comm. Math. Phys. 334, 2015" ;
+  il:description "Random currents and continuity of Ising model's spontaneous magnetization." ;
+  il:year "2015"^^xsd:gYear .
+
+ex:Source_Sharpness2016 a il:TextSource ;
+  il:name "Duminil-Copin and Tassion, Comm. Math. Phys. 343, 2016" ;
+  il:description "A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model." ;
+  il:year "2016"^^xsd:gYear .
+
+ex:Evidence_DC_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Duminil-Copin's published works" ;
+  il:description "Source evidence for the three breakthrough papers." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ConnConst2012 ;
+  il:derivedFromSource ex:Source_Ising3D2015 ;
+  il:derivedFromSource ex:Source_Sharpness2016 .
+
+ex:Evidence_DC_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Duminil-Copin's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_DC_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#        Smirnov, Werner, Kolmogorov
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ParafermionicObservable ;
+  il:target smv:DiscreteHolomorphicFermion ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The parafermionic observable of Duminil-Copin and Smirnov is the discrete holomorphic fermion of the Smirnov lineage (smv:DiscreteHolomorphicFermion), used in both the self-avoiding walk and Ising conformal invariance proofs." .
+
+ex:x02 a il:Connection ;
+  il:source ex:ConnectiveConstant ;
+  il:target smv:ConformalInvariance ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The parafermionic proof technique connects to the conformal invariance programme of the Smirnov lineage (smv:ConformalInvariance); establishing the second Cauchy-Riemann relation would imply SLE(8/3) convergence." .
+
+ex:x03 a il:Connection ;
+  il:source ex:SLEEightThirds ;
+  il:target wer:SLEProcess ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The SLE(8/3) conjectured scaling limit of the self-avoiding walk is an instance of the SLE process framework (wer:SLEProcess) central to the Werner lineage." .
+
+ex:x04 a il:Connection ;
+  il:source ex:CriticalExponent ;
+  il:target wer:HausdorffDimension43 ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Critical exponents such as the Hausdorff dimension 4/3 of the percolation cluster frontier (wer:HausdorffDimension43) are the invariants whose universality Duminil-Copin's sharpness programme explains." .
+
+ex:x05 a il:Connection ;
+  il:source ex:PercolationTheory ;
+  il:target klm:ProbabilityMeasure ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Percolation theory is built on the measure-theoretic probability foundations axiomatised by Kolmogorov (klm:ProbabilityMeasure)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:UniversalSharpness ;
+  il:target klm:ProbabilitySpace ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The universal sharpness theorem is formulated over arbitrary probability spaces on locally finite transitive graphs, abstracting from the specific probability space of the Kolmogorov lineage (klm:ProbabilitySpace)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:NienhiusConjectureObservation ;
+  il:target ex:ConnectiveConstantProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Nienhuis's 1982 non-rigorous conjecture is the direct motivation." .
+
+ex:c02 a il:Connection ;
+  il:source ex:AbsenceRigourObstacle ;
+  il:target ex:ConnectiveConstantProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Absence of a rigorous discrete-analytic tool blocked the proof for 30 years." .
+
+ex:c03 a il:Connection ;
+  il:source ex:ConnectiveConstantProblem ;
+  il:target ex:ConnectiveInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The unproven conjecture drives the search for the parafermionic observable." .
+
+ex:c04 a il:Connection ;
+  il:source ex:ConnectiveInvariantDiscovery ;
+  il:target ex:ParafermionicObservable ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The discovery introduces the parafermionic observable." .
+
+ex:c05 a il:Connection ;
+  il:source ex:ParafermionicObservable ;
+  il:target ex:ConnectiveConstant ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The observable yields the exact value sqrt(2+sqrt(2))." .
+
+ex:c06 a il:Connection ;
+  il:source ex:DiscreteCauchyRiemann ;
+  il:target ex:ParafermionicObservable ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The parafermionic observable satisfies half the discrete Cauchy-Riemann relations." .
+
+ex:c07 a il:Connection ;
+  il:source ex:ConnectiveConstant ;
+  il:target ex:SLEEightThirds ;
+  il:connectionType il:predicts ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Completing the discrete Cauchy-Riemann equations would imply convergence to SLE(8/3)." .
+
+ex:c08 a il:Connection ;
+  il:source ex:IsingContinuityProblem ;
+  il:target ex:SmallDivisorObstacleIsingHD ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The 3D setting lacks 2D conformal tools, requiring a new approach." .
+
+ex:c09 a il:Connection ;
+  il:source ex:IsingContinuityProblem ;
+  il:target ex:IsingRandomCurrentRepShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The 3D continuity problem drives the random-current re-encoding." .
+
+ex:c10 a il:Connection ;
+  il:source ex:IsingRandomCurrentRepShift ;
+  il:target ex:ContinuityTheorem3DIsing ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The random-current representation enables the first rigorous continuity proof." .
+
+ex:c11 a il:Connection ;
+  il:source ex:RandomCurrentRepresentation ;
+  il:target ex:SpontaneousMagnetization ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The switching lemma in the random-current representation forces continuous vanishing of magnetization." .
+
+ex:c12 a il:Connection ;
+  il:source ex:IsingModel ;
+  il:target ex:RandomCurrentRepresentation ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Ising model is transformed into the random-current graphical representation." .
+
+ex:c13 a il:Connection ;
+  il:source ex:ContinuityTheorem3DIsing ;
+  il:target ex:CriticalTemperature ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The theorem identifies the critical temperature as a genuine continuous transition point." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SharpnessProblem ;
+  il:target ex:SharpnessOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The sharpness question drives the search for a universal proof method." .
+
+ex:c15 a il:Connection ;
+  il:source ex:SharpnessOntologyExpansion ;
+  il:target ex:DifferentialInequalityMethod ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The expansion introduces the differential inequality method as a new object." .
+
+ex:c16 a il:Connection ;
+  il:source ex:DifferentialInequalityMethod ;
+  il:target ex:SharpnessTheoremPercolation ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The differential inequality method yields the universal sharpness theorem." .
+
+ex:c17 a il:Connection ;
+  il:source ex:BernoulliPercolation ;
+  il:target ex:SharpnessTheoremPercolation ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Bernoulli percolation is one of the two primary models the sharpness theorem covers." .
+
+ex:c18 a il:Connection ;
+  il:source ex:SharpnessTheoremPercolation ;
+  il:target ex:SusceptibilityFunction ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Sharpness implies finiteness of susceptibility below criticality." .
+
+ex:c19 a il:Connection ;
+  il:source ex:SharpnessTheoremPercolation ;
+  il:target ex:UniversalSharpness ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The theorem is the cornerstone of the universal sharpness framework." .
+
+ex:c20 a il:Connection ;
+  il:source ex:RandomClusterModel ;
+  il:target ex:IsingModel ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The random-cluster (FK) model is a common generalisation of Bernoulli percolation and the Ising/Potts model; Duminil-Copin's results on it subsume Ising results." .
+
+ex:c21 a il:Connection ;
+  il:source ex:PercolationTheory ;
+  il:target ex:RandomClusterModel ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The FK model generalises independent Bernoulli percolation to a dependent setting." .
+
+ex:c22 a il:Connection ;
+  il:source ex:ContinuityTheorem3DIsing ;
+  il:target ex:SharpnessTheoremPercolation ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_DC_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "The 3D Ising continuity proof, via random currents, provided techniques that informed the subsequent universal sharpness programme." .

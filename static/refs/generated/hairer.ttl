@@ -1,0 +1,860 @@
+@prefix il:     <https://w3id.org/idea-lineage#> .
+@prefix ex:     <https://example.org/hairer-lineage#> .
+@prefix kol:    <https://example.org/kolmogorov-lineage#> .
+@prefix sob:    <https://example.org/sobolev-lineage#> .
+@prefix wer:    <https://example.org/werner-lineage#> .
+@prefix kt:     <https://w3id.org/ktree#> .
+@prefix bc:     <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/hairer-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/kolmogorov-lineage> ,
+    <https://example.org/sobolev-lineage> ,
+    <https://example.org/werner-lineage> ;
+  dct:title "Martin Hairer Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Martin Hairer's idea-lineage (born 1975), an Austrian-British
+  mathematician and the 2014 Fields Medallist, recognised for transformative work in
+  stochastic partial differential equations (SPDEs) and stochastic analysis. Three
+  breakthroughs are modelled, each with a distinct primary BCP operator:
+
+    1. SOLVING THE KPZ EQUATION (2013): Hairer gave the first rigorous solution to
+       the Kardar-Parisi-Zhang (KPZ) equation by discarding the classical notion of a
+       pointwise product of distributions and constructing a solution via a controlled-
+       rough-path renormalisation. (Primary SBO-1 Frame Inversion.)
+
+    2. THEORY OF REGULARITY STRUCTURES (2014): Hairer introduced a new algebraic-
+       analytic framework — the theory of regularity structures — that provides a
+       canonical way to assign meaning to a broad class of ill-posed singular SPDEs,
+       subsuming both the KPZ solution and the dynamical Phi^4_3 model as special
+       cases. (Primary SBO-2 Ontology Expansion.)
+
+    3. ERGODICITY OF STOCHASTIC 2D NAVIER-STOKES (2006, with Mattingly): Hairer and
+       Mattingly proved that the 2D stochastic Navier-Stokes equations with degenerate
+       forcing (driving only finitely many Fourier modes) have a unique ergodic
+       invariant measure, identifying the geometric-mixing invariant that guarantees
+       convergence to equilibrium. (Primary SBO-5 Invariant Discovery.)
+
+  Cross-links:
+    Kolmogorov lineage: KPZ renormalisation descends from Kolmogorov's turbulence
+      scaling theory (kol:TurbulenceK41); probability-space foundations underpin the
+      SPDE framework (kol:ProbabilitySpace).
+    Sobolev lineage: regularity structures generalise the Sobolev / weak-derivative
+      machinery (sob:SobolevSpace, sob:WeakDerivative).
+    Werner lineage: SLE processes and conformal invariance of random curves are a
+      kindred strand of rigorous stochastic geometry (wer:SLEProcess,
+      wer:BrownianFrontierProblem).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; GBO-1 (analogy transfer)
+  and GBO-2 (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Hairer's private psychology. Classifications are an interpretive candidate model;
+  dates are publication years. The KPZ / regularity-structures relationship is
+  historically attested; the ergodicity result is jointly due to Hairer and Mattingly.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:HairerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Martin Hairer: KPZ Equation, Regularity Structures, and Stochastic Navier-Stokes Ergodicity" ;
+  il:description """
+  A lineage map tracing Hairer's path from the failure of classical distribution
+  theory to renormalise singular SPDEs, through the KPZ equation solution, to
+  the general theory of regularity structures, with a parallel thread on the
+  ergodic theory of stochastic fluid dynamics.
+  """ ;
+  il:hasNode
+    ex:Hairer , ex:Mattingly , ex:Lyons , ex:Gubinelli ,
+    ex:SPDECommunity , ex:ProbabilityCommunity , ex:MathPhysCommunity ,
+
+    ex:StochasticAnalysisDomain , ex:PDEDomain , ex:ProbabilityDomain ,
+    ex:MathematicalPhysicsDomain , ex:ErgodicTheoryDomain ,
+
+    ex:KPZRenormalisationProblem , ex:SingularSPDEProblem ,
+    ex:StochasticNSProblem , ex:ClassicalDistributionFailure ,
+
+    ex:OldClassicalSolutionRep , ex:NewRoughPathSolutionRep ,
+
+    ex:KPZFrameInversionEvent , ex:RegStructOntologyExpansionEvent ,
+    ex:NSErgodicityInvariantDiscoveryEvent ,
+
+    ex:KPZEquation , ex:RoughPath , ex:RegularityStructure , ex:ModelSpace ,
+    ex:RenormalisationGroup , ex:KPZSolution , ex:SingularSPDE ,
+    ex:InvariantMeasure , ex:ErgodicMeasure , ex:Navier_StokesEquation ,
+    ex:StochasticForcing , ex:HypoellipticDiffusion ,
+    ex:StochasticAnalysis , ex:RegularityStructuresTheory ,
+
+    ex:Pattern_FrameDropClassicalProduct ,
+    ex:Pattern_AlgebraicRenormalisation ,
+    ex:Pattern_GeometricMixingInvariant ,
+
+    ex:Role_Trigger_KPZFailure , ex:Role_Obstacle_ClassicalProduct ,
+    ex:Role_NewPrimitive_RoughPath , ex:Role_NewPrimitive_RegStruct ,
+    ex:Role_Invariant_ErgodicMeasure , ex:Role_ResultingTheory_RegStruct ,
+
+    ex:Source_KPZ2013 , ex:Source_RegStruct2014 , ex:Source_NS2006 ,
+    ex:Evidence_Hairer_CIT , ex:Evidence_Hairer_DER , ex:Evidence_Hairer_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:KPZBreakthrough ,
+    ex:RegularityStructuresBreakthrough ,
+    ex:NSErgodicityBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Hairer a il:Person ;
+  il:name "Martin Hairer" ;
+  il:description "Austrian-British mathematician; Fields Medal 2014; stochastic PDEs, KPZ equation, regularity structures." ;
+  il:year "1975"^^xsd:gYear ;
+  schema:nationality "Austrian" ;
+  schema:affiliation "Imperial College London" ;
+  schema:birthPlace "Geneva, Switzerland" ;
+  schema:knowsAbout "stochastic partial differential equations" ;
+  schema:award "Fields Medal (2014)" .
+
+ex:Mattingly a il:Person ;
+  il:name "Jonathan Mattingly" ;
+  il:description "Co-author of the 2006 stochastic 2D Navier-Stokes ergodicity theorem." ;
+  il:year "1970"^^xsd:gYear .
+
+ex:Lyons a il:Person ;
+  il:name "Terry Lyons" ;
+  il:description "Originator of rough path theory, a precursor to Hairer's regularity structures." ;
+  il:year "1953"^^xsd:gYear .
+
+ex:Gubinelli a il:Person ;
+  il:name "Massimiliano Gubinelli" ;
+  il:description "Developer of controlled rough paths; independent parallel approach to singular SPDEs." ;
+  il:year "1973"^^xsd:gYear .
+
+ex:SPDECommunity a il:Community ;
+  il:name "Stochastic PDE community" ;
+  il:description "The community working on rigorous mathematical foundations of SPDEs." .
+
+ex:ProbabilityCommunity a il:Community ;
+  il:name "Probability theory community" ;
+  il:description "The research community in probability theory and stochastic processes." .
+
+ex:MathPhysCommunity a il:Community ;
+  il:name "Mathematical physics community" ;
+  il:description "Researchers at the interface of rigorous mathematics and statistical / quantum field theory." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:StochasticAnalysisDomain a il:Domain ;
+  il:name "Stochastic analysis" .
+
+ex:PDEDomain a il:Domain ;
+  il:name "Partial differential equations" .
+
+ex:ProbabilityDomain a il:Domain ;
+  il:name "Probability theory" .
+
+ex:MathematicalPhysicsDomain a il:Domain ;
+  il:name "Mathematical physics" .
+
+ex:ErgodicTheoryDomain a il:Domain ;
+  il:name "Ergodic theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:KPZRenormalisationProblem a il:Problem ;
+  il:name "Renormalisation of the KPZ equation" ;
+  il:description """The Kardar-Parisi-Zhang equation contains the square of white noise,
+  a product of distributions that is classically undefined. No rigorous solution theory
+  existed before 2013.""" ;
+  il:belongsToDomain ex:StochasticAnalysisDomain ;
+  il:hasObstacle ex:ClassicalDistributionFailure .
+
+ex:SingularSPDEProblem a il:Problem ;
+  il:name "Ill-posed singular SPDEs" ;
+  il:description """A broad class of SPDEs (dynamical Phi^4_3, stochastic quantisation,
+  KPZ-like equations) cannot be handled by classical distribution theory because their
+  nonlinearities require products of distributions at the same point.""" ;
+  il:belongsToDomain ex:StochasticAnalysisDomain .
+
+ex:StochasticNSProblem a il:Problem ;
+  il:name "Ergodicity of stochastic Navier-Stokes with degenerate forcing" ;
+  il:description """Does the 2D stochastic Navier-Stokes equation driven by noise on only
+  finitely many Fourier modes have a unique invariant measure, and does it mix?""" ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:ClassicalDistributionFailure a il:Obstacle ;
+  il:name "Classical distribution theory cannot multiply distributions" ;
+  il:description """Schwartz distributions, including white noise, cannot be multiplied at
+  the same point; this invalidates the nonlinear terms in the KPZ and related equations.""" ;
+  il:belongsToDomain ex:PDEDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldClassicalSolutionRep a il:RepresentationState ;
+  il:name "Old representation: classical smooth / distributional solutions" ;
+  il:description "Classical PDE theory seeks solutions in Sobolev or Schwartz distribution spaces; this fails for the KPZ equation." ;
+  il:representationInput ex:KPZRenormalisationProblem ;
+  il:representationPrimitive ex:ClassicalDistributionFailure ;
+  il:representationGoal ex:KPZSolution .
+
+ex:NewRoughPathSolutionRep a il:RepresentationState ;
+  il:name "New representation: controlled rough-path / renormalised solution" ;
+  il:description "The KPZ equation is encoded via rough-path iterated integrals and a renormalisation, yielding a well-posed solution theory." ;
+  il:representationInput ex:KPZRenormalisationProblem ;
+  il:representationPrimitive ex:RoughPath ;
+  il:representationOutput ex:KPZSolution ;
+  il:representationGoal ex:StochasticAnalysisDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:KPZEquation a il:Equation ;
+  il:name "Kardar-Parisi-Zhang (KPZ) equation" ;
+  il:description "A nonlinear SPDE modelling interface growth; contains the square of spatial white noise, classically ill-posed." ;
+  il:formula "∂_t h = Δh + |∇h|² + ξ  (ξ = space-time white noise)" ;
+  il:belongsToDomain ex:StochasticAnalysisDomain .
+
+ex:RoughPath a il:MathematicalObject ;
+  il:name "Rough path" ;
+  il:description "A path enhanced with iterated integrals, providing a canonical integration theory for irregular signals; introduced by Lyons (1998)." ;
+  il:belongsToDomain ex:StochasticAnalysisDomain .
+
+ex:RegularityStructure a il:Structure ;
+  il:name "Regularity structure" ;
+  il:description "An algebraic-analytic object (T, G, A) consisting of a graded vector space, a structure group acting on it, and an index set, used to encode the local behaviour of functions near singularities." ;
+  il:createdBy ex:Hairer ;
+  il:belongsToDomain ex:StochasticAnalysisDomain .
+
+ex:ModelSpace a il:MathematicalObject ;
+  il:name "Model (regularity structure)" ;
+  il:description "A concrete realisation of a regularity structure in a given function space; the key object allowing renormalisation to be performed systematically." ;
+  il:createdBy ex:Hairer ;
+  il:belongsToDomain ex:StochasticAnalysisDomain .
+
+ex:RenormalisationGroup a il:MathematicalObject ;
+  il:name "Renormalisation group (BPHZ-type)" ;
+  il:description "The group of renormalisation maps acting on models, abstracting the BPHZ renormalisation from quantum field theory into the regularity-structures setting." ;
+  il:createdBy ex:Hairer ;
+  il:belongsToDomain ex:MathematicalPhysicsDomain .
+
+ex:KPZSolution a il:MathematicalObject ;
+  il:name "Hairer's KPZ solution" ;
+  il:description "The first rigorously constructed solution to the KPZ equation, obtained via controlled rough paths and renormalisation (2013)." ;
+  il:createdBy ex:Hairer ;
+  il:belongsToDomain ex:StochasticAnalysisDomain .
+
+ex:SingularSPDE a il:MathematicalObject ;
+  il:name "Singular SPDE" ;
+  il:description "A class of SPDEs whose nonlinearities involve ill-defined products of distributions; the target class for regularity structures." ;
+  il:belongsToDomain ex:StochasticAnalysisDomain .
+
+ex:InvariantMeasure a il:Invariant ;
+  il:name "Invariant measure (stochastic NS)" ;
+  il:description "A probability measure on the phase space that is preserved under the stochastic flow of the Navier-Stokes equations." ;
+  il:createdBy ex:Hairer ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:ErgodicMeasure a il:Invariant ;
+  il:name "Unique ergodic measure" ;
+  il:description "The unique invariant measure for the stochastic 2D Navier-Stokes equations under degenerate forcing, whose existence Hairer-Mattingly proved." ;
+  il:createdBy ex:Hairer ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:Navier_StokesEquation a il:Equation ;
+  il:name "Stochastic 2D Navier-Stokes equations" ;
+  il:description "The 2D Navier-Stokes equations perturbed by degenerate stochastic forcing; the setting of the ergodicity theorem." ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:StochasticForcing a il:MathematicalObject ;
+  il:name "Degenerate stochastic forcing" ;
+  il:description "Noise driving only finitely many Fourier modes of the Navier-Stokes system; the minimal forcing sufficient for ergodicity." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:HypoellipticDiffusion a il:MathematicalObject ;
+  il:name "Hypoelliptic diffusion" ;
+  il:description "A diffusion whose generator satisfies Hörmander's bracket condition rather than full ellipticity; the key to mixing in degenerate-forcing settings." ;
+  il:belongsToDomain ex:StochasticAnalysisDomain .
+
+ex:StochasticAnalysis a il:Theory ;
+  il:name "Stochastic analysis (SPDEs)" ;
+  il:description "The mathematical theory of stochastic differential and partial differential equations, substantially advanced by Hairer." ;
+  il:createdBy ex:Hairer ;
+  il:belongsToDomain ex:StochasticAnalysisDomain ;
+  il:usesMathematics ex:RoughPath ;
+  il:usesMathematics ex:RegularityStructure ;
+  il:addressesProblem ex:SingularSPDEProblem .
+
+ex:RegularityStructuresTheory a il:Theory ;
+  il:name "Theory of regularity structures" ;
+  il:description "Hairer's 2014 framework providing a unified, systematic way to handle a wide class of singular SPDEs via algebraic renormalisation." ;
+  il:createdBy ex:Hairer ;
+  il:belongsToDomain ex:StochasticAnalysisDomain ;
+  il:usesMathematics ex:RegularityStructure ;
+  il:usesMathematics ex:ModelSpace ;
+  il:usesMathematics ex:RenormalisationGroup ;
+  il:addressesProblem ex:SingularSPDEProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_FrameDropClassicalProduct a il:ProcessToStructurePattern ;
+  il:name "Frame-drop-classical-product pattern" ;
+  il:description "The assumption that solutions should satisfy the equation in a classical product sense is rejected; instead solutions are defined via renormalised rough-path objects." .
+
+ex:Pattern_AlgebraicRenormalisation a il:LocalToGlobalPattern ;
+  il:name "Algebraic-renormalisation pattern" ;
+  il:description "A local algebraic structure (regularity structure + model) encodes how singular objects behave near each space-time point, and global solutions are assembled by patching local descriptions." .
+
+ex:Pattern_GeometricMixingInvariant a il:InstanceToInvariantPattern ;
+  il:name "Geometric-mixing invariant pattern" ;
+  il:description "Geometric mixing properties (hypoellipticity via Hörmander brackets) identify an invariant ergodic measure even under degenerate forcing." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:KPZFrameInversionEvent
+  a il:FrameInversionEvent ;
+  il:name "KPZ frame inversion: discarding the classical product assumption" ;
+  il:description """The foundational assumption that the KPZ nonlinearity |∇h|² can be
+  interpreted as a classical product of distributions is rejected. Instead, Hairer
+  defines solutions via controlled rough paths and an explicit renormalisation that
+  subtracts a divergent constant, yielding a well-posed solution theory.""" ;
+  il:performedBy ex:Hairer ;
+  il:hasInput ex:KPZRenormalisationProblem ;
+  il:hasInput ex:OldClassicalSolutionRep ;
+  il:hasOutput ex:KPZSolution ;
+  il:hasOutput ex:NewRoughPathSolutionRep ;
+  il:oldRepresentation ex:OldClassicalSolutionRep ;
+  il:newRepresentation ex:NewRoughPathSolutionRep ;
+  il:invertsAssumption ex:ClassicalDistributionFailure ;
+  il:hasCognitivePattern ex:Pattern_FrameDropClassicalProduct ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:RegStructOntologyExpansionEvent
+  a il:OntologyExpansionEvent ;
+  il:name "Regularity structures: ontology expansion with a new algebraic-analytic object" ;
+  il:description """Hairer introduces regularity structures — triples (T, G, A) of a
+  graded vector space, a structure group, and an index set — as a new first-class
+  mathematical object. This allows a general theory of renormalisation for singular
+  SPDEs, subsuming rough paths as a special case.""" ;
+  il:performedBy ex:Hairer ;
+  il:hasInput ex:SingularSPDEProblem ;
+  il:hasOutput ex:RegularityStructuresTheory ;
+  il:hasOutput ex:RegularityStructure ;
+  il:expandsOntologyWith ex:RegularityStructure ;
+  il:expandsOntologyWith ex:ModelSpace ;
+  il:expandsOntologyWith ex:RenormalisationGroup ;
+  il:hasCognitivePattern ex:Pattern_AlgebraicRenormalisation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:NSErgodicityInvariantDiscoveryEvent
+  a il:InvariantDiscoveryEvent ;
+  il:name "Stochastic NS ergodicity: discovery of a unique invariant measure under degenerate forcing" ;
+  il:description """Hairer and Mattingly identify the unique ergodic invariant measure for
+  the 2D stochastic Navier-Stokes equations driven by noise on only finitely many
+  Fourier modes, using hypoellipticity (Hörmander bracket condition) as the geometric
+  mechanism for mixing.""" ;
+  il:performedBy ex:Hairer ;
+  il:performedBy ex:Mattingly ;
+  il:hasInput ex:StochasticNSProblem ;
+  il:hasOutput ex:ErgodicMeasure ;
+  il:hasOutput ex:InvariantMeasure ;
+  il:discoversInvariant ex:ErgodicMeasure ;
+  il:hasCognitivePattern ex:Pattern_GeometricMixingInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS
+#################################################################
+
+ex:KPZBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "KPZ equation solved: first rigorous solution via rough paths and renormalisation" ;
+  il:description "Hairer's 2013 Annals of Mathematics paper gave the first mathematically rigorous solution to the KPZ equation by discarding the classical product and renormalising via rough-path iterated integrals." ;
+  il:performedBy ex:Hairer ;
+  il:hasInput ex:KPZRenormalisationProblem ;
+  il:hasOutput ex:KPZSolution ;
+  il:hasOutput ex:RoughPath ;
+  il:hasCognitivePattern ex:Pattern_FrameDropClassicalProduct ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Martin Hairer" ;
+  bc:year 2013 ;
+  bc:workTitle "Solving the KPZ Equation" ;
+  bc:domain "Stochastic analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption that the KPZ nonlinearity
+  is a classically well-defined product of distributions is discarded. The equation is
+  re-posed in a space of rough-path-enhanced distributions, and a renormalisation
+  constant is subtracted to obtain a finite limit.
+
+  Secondary:
+    SBO-4 Representation Shift: the solution changes from a classical distributional
+      object to a controlled rough-path / renormalised object, and the old
+      representation (smooth Sobolev / distributional) is replaced by the new
+      rough-path representation.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Lyons's rough path theory (for SDEs driven by
+      rough signals) is transferred structurally to the SPDE setting (a GBO is never
+      primary — CL-6).
+  """ .
+
+ex:RegularityStructuresBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Theory of regularity structures: a general framework for singular SPDEs" ;
+  il:description "Hairer's 2014 Inventiones Mathematicae paper introduced regularity structures, a new algebraic-analytic framework handling a broad class of singular SPDEs including the KPZ, dynamical Phi^4_3, and stochastic quantisation equations." ;
+  il:performedBy ex:Hairer ;
+  il:hasInput ex:SingularSPDEProblem ;
+  il:hasOutput ex:RegularityStructuresTheory ;
+  il:hasOutput ex:RegularityStructure ;
+  il:hasCognitivePattern ex:Pattern_AlgebraicRenormalisation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Martin Hairer" ;
+  bc:year 2014 ;
+  bc:workTitle "A Theory of Regularity Structures" ;
+  bc:domain "Stochastic analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. A new class of objects — regularity structures
+  (T, G, A) — is introduced into mathematics. This is not a marginal extension; it
+  provides an entirely new family of algebraic-analytic structures with their own
+  theory of models, modelled distributions, and renormalisation maps.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of solving singular SPDEs case by case, Hairer
+      ascends to a meta-level and constructs conditions (the regularity structure +
+      model) under which ANY equation in a specified class can be solved. The
+      individual KPZ solution becomes a special case.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the theory unifies the KPZ result, rough paths,
+      and renormalisation from QFT (Feynman diagrams / BPHZ) into a single compact
+      algebraic framework — a paradigmatic aesthetic compression (a GBO is never
+      primary — CL-6).
+  """ .
+
+ex:NSErgodicityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Ergodicity of stochastic 2D Navier-Stokes with degenerate forcing" ;
+  il:description "Hairer and Mattingly (2006, Annals of Mathematics) proved uniqueness and ergodicity of the invariant measure for the 2D stochastic Navier-Stokes equations driven by noise on only finitely many Fourier modes." ;
+  il:performedBy ex:Hairer ;
+  il:performedBy ex:Mattingly ;
+  il:hasInput ex:StochasticNSProblem ;
+  il:hasOutput ex:ErgodicMeasure ;
+  il:hasOutput ex:InvariantMeasure ;
+  il:hasCognitivePattern ex:Pattern_GeometricMixingInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Martin Hairer and Jonathan Mattingly" ;
+  bc:year 2006 ;
+  bc:workTitle "Ergodicity of the 2D Navier-Stokes Equations with Degenerate Stochastic Forcing" ;
+  bc:domain "Ergodic theory / stochastic PDEs" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The key structural invariant is the unique
+  ergodic measure: its existence and uniqueness under degenerate forcing is the
+  central discovery. The Hörmander bracket condition is the geometric invariant
+  guaranteeing that noise spreads through all degrees of freedom.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the argument lifts the stochastic flow into a richer
+      setting (the space of coupling measures / asymptotic coupling framework)
+      in which contractivity and therefore ergodicity can be demonstrated.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Hörmander's hypoellipticity theory for
+      deterministic PDEs is transferred structurally to the stochastic ergodic
+      theory setting (a GBO is never primary — CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_KPZFailure a il:Trigger ;
+  il:roleEntity ex:KPZRenormalisationProblem ;
+  il:roleInBreakthrough ex:KPZBreakthrough ;
+  il:roleDescription "The failure of classical distribution theory to handle the KPZ nonlinearity triggers the frame inversion." .
+
+ex:Role_Obstacle_ClassicalProduct a il:ObstacleRole ;
+  il:roleEntity ex:ClassicalDistributionFailure ;
+  il:roleInBreakthrough ex:KPZBreakthrough ;
+  il:roleDescription "The impossibility of multiplying distributions at the same point is the central obstacle." .
+
+ex:Role_NewPrimitive_RoughPath a il:NewPrimitiveRole ;
+  il:roleEntity ex:RoughPath ;
+  il:roleInBreakthrough ex:KPZBreakthrough ;
+  il:roleDescription "Rough paths are the new mathematical primitive enabling the KPZ solution." .
+
+ex:Role_NewPrimitive_RegStruct a il:NewPrimitiveRole ;
+  il:roleEntity ex:RegularityStructure ;
+  il:roleInBreakthrough ex:RegularityStructuresBreakthrough ;
+  il:roleDescription "Regularity structures are the new first-class mathematical objects introduced by Hairer's 2014 theory." .
+
+ex:Role_Invariant_ErgodicMeasure a il:InvariantRole ;
+  il:roleEntity ex:ErgodicMeasure ;
+  il:roleInBreakthrough ex:NSErgodicityBreakthrough ;
+  il:roleDescription "The unique ergodic invariant measure is the decisive invariant guaranteeing long-time convergence of the stochastic NS flow." .
+
+ex:Role_ResultingTheory_RegStruct a il:ResultingTheoryRole ;
+  il:roleEntity ex:RegularityStructuresTheory ;
+  il:roleInBreakthrough ex:RegularityStructuresBreakthrough ;
+  il:roleDescription "The theory of regularity structures is the resulting framework subsuming singular SPDEs." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_KPZ2013 a il:TextSource ;
+  il:name "Hairer, Solving the KPZ Equation (2013)" ;
+  il:description "Annals of Mathematics 178(2):559-664. First rigorous solution of the KPZ equation." ;
+  il:year "2013"^^xsd:gYear .
+
+ex:Source_RegStruct2014 a il:TextSource ;
+  il:name "Hairer, A Theory of Regularity Structures (2014)" ;
+  il:description "Inventiones Mathematicae 198(2):269-504. Foundational paper introducing regularity structures." ;
+  il:year "2014"^^xsd:gYear .
+
+ex:Source_NS2006 a il:TextSource ;
+  il:name "Hairer and Mattingly, Ergodicity of the 2D Navier-Stokes Equations (2006)" ;
+  il:description "Annals of Mathematics 164(3):993-1032. Unique ergodic invariant measure with degenerate forcing." ;
+  il:year "2006"^^xsd:gYear .
+
+ex:Evidence_Hairer_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Hairer's published papers" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_KPZ2013 ;
+  il:derivedFromSource ex:Source_RegStruct2014 ;
+  il:derivedFromSource ex:Source_NS2006 .
+
+ex:Evidence_Hairer_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Hairer's contributions and cross-lineage links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Hairer_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Hairer breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#     (Kolmogorov / Sobolev / Werner lineages)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:KPZEquation ;
+  il:target kol:TurbulenceK41 ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Kolmogorov's K41 turbulence scaling is the physical precursor to the KPZ universality class; KPZ renormalisation builds on the scaling ideas of (kol:TurbulenceK41)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:ProbabilityDomain ;
+  il:target kol:ProbabilitySpace ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Hairer's SPDE framework is built on the Kolmogorov probability-space axiomatics (kol:ProbabilitySpace)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:RegularityStructuresTheory ;
+  il:target sob:SobolevSpace ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Regularity structures generalise the Sobolev-space setting (sob:SobolevSpace) by providing a local algebraic encoding that works even when Sobolev regularity breaks down." .
+
+ex:x04 a il:Connection ;
+  il:source ex:RoughPath ;
+  il:target sob:WeakDerivative ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Rough-path integration extends the weak-derivative / Sobolev integration framework (sob:WeakDerivative) to signals of arbitrarily low Hölder regularity." .
+
+ex:x05 a il:Connection ;
+  il:source ex:StochasticAnalysis ;
+  il:target wer:SLEProcess ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Werner's SLE process (wer:SLEProcess) is a scaling limit of stochastic interfaces; Hairer's KPZ equation governs interface growth fluctuations — kindred strands of rigorous stochastic geometry." .
+
+ex:x06 a il:Connection ;
+  il:source ex:ErgodicMeasure ;
+  il:target wer:BrownianFrontierProblem ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Both the stochastic NS ergodic measure and Werner's Brownian frontier problem (wer:BrownianFrontierProblem) concern invariant measures / distributions of random planar geometric objects." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:KPZRenormalisationProblem ;
+  il:target ex:KPZFrameInversionEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The unsolved KPZ renormalisation problem motivates the frame inversion." .
+
+ex:c02 a il:Connection ;
+  il:source ex:KPZFrameInversionEvent ;
+  il:target ex:KPZSolution ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The frame inversion produces the first rigorous KPZ solution." .
+
+ex:c03 a il:Connection ;
+  il:source ex:ClassicalDistributionFailure ;
+  il:target ex:KPZRenormalisationProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The impossibility of multiplying distributions blocks classical approaches to the KPZ equation." .
+
+ex:c04 a il:Connection ;
+  il:source ex:Lyons ;
+  il:target ex:RoughPath ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Terry Lyons originated rough path theory, the key precursor tool Hairer adapts." .
+
+ex:c05 a il:Connection ;
+  il:source ex:RoughPath ;
+  il:target ex:KPZSolution ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Rough-path iterated integrals provide the controlled-path structure for the KPZ solution." .
+
+ex:c06 a il:Connection ;
+  il:source ex:KPZSolution ;
+  il:target ex:SingularSPDEProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The KPZ solution demonstrates that singular SPDEs can be tamed, motivating the general theory." .
+
+ex:c07 a il:Connection ;
+  il:source ex:SingularSPDEProblem ;
+  il:target ex:RegStructOntologyExpansionEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The class of singular SPDEs motivates a general framework beyond the KPZ special case." .
+
+ex:c08 a il:Connection ;
+  il:source ex:RegStructOntologyExpansionEvent ;
+  il:target ex:RegularityStructure ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The ontology expansion introduces regularity structures as new mathematical objects." .
+
+ex:c09 a il:Connection ;
+  il:source ex:RegularityStructure ;
+  il:target ex:RegularityStructuresTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Regularity structures provide the algebraic spine of the theory." .
+
+ex:c10 a il:Connection ;
+  il:source ex:RenormalisationGroup ;
+  il:target ex:RegularityStructuresTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The BPHZ-type renormalisation group acts on models and is integral to the theory." .
+
+ex:c11 a il:Connection ;
+  il:source ex:KPZSolution ;
+  il:target ex:RegularityStructuresTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The KPZ solution is subsumed as a special case of regularity structures." .
+
+ex:c12 a il:Connection ;
+  il:source ex:ModelSpace ;
+  il:target ex:SingularSPDE ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Models provide the concrete renormalised interpretation for each singular SPDE." .
+
+ex:c13 a il:Connection ;
+  il:source ex:StochasticNSProblem ;
+  il:target ex:NSErgodicityInvariantDiscoveryEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The open problem of unique ergodicity under degenerate forcing motivates the invariant discovery." .
+
+ex:c14 a il:Connection ;
+  il:source ex:NSErgodicityInvariantDiscoveryEvent ;
+  il:target ex:ErgodicMeasure ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The Hairer-Mattingly theorem reveals the unique ergodic measure." .
+
+ex:c15 a il:Connection ;
+  il:source ex:HypoellipticDiffusion ;
+  il:target ex:ErgodicMeasure ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Hypoellipticity (Hörmander brackets) propagates noise to all modes, enabling ergodicity." .
+
+ex:c16 a il:Connection ;
+  il:source ex:StochasticForcing ;
+  il:target ex:HypoellipticDiffusion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The degenerate stochastic forcing interacts with the NS drift to produce a hypoelliptic diffusion via Hörmander's condition." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Navier_StokesEquation ;
+  il:target ex:StochasticNSProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The stochastic Navier-Stokes equations define the setting of the ergodicity problem." .
+
+ex:c18 a il:Connection ;
+  il:source ex:InvariantMeasure ;
+  il:target ex:ErgodicMeasure ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Existence of the invariant measure is the precondition; uniqueness makes it ergodic." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Gubinelli ;
+  il:target ex:RoughPath ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Gubinelli's controlled rough paths reformulate Lyons's theory and provide a parallel approach to singular SPDEs." .
+
+ex:c20 a il:Connection ;
+  il:source ex:RegularityStructuresTheory ;
+  il:target ex:StochasticAnalysis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Regularity structures anchor the modern theory of stochastic analysis for singular SPDEs." .
+
+ex:c21 a il:Connection ;
+  il:source ex:KPZEquation ;
+  il:target ex:SingularSPDE ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hairer_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The KPZ equation is the prototype from which the singular SPDE class is abstracted." .
+
+ex:c22 a il:Connection ;
+  il:source ex:Mattingly ;
+  il:target ex:NSErgodicityBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hairer_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Mattingly is co-author of the Navier-Stokes ergodicity theorem." .
