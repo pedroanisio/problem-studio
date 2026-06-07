@@ -1,0 +1,610 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/catalan-lineage#> .
+@prefix ap:   <https://example.org/apery-lineage#> .
+@prefix zud:  <https://example.org/zudilin-lineage#> .
+@prefix beu:  <https://example.org/beukers-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/catalan-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/apery-lineage> ,
+    <https://example.org/zudilin-lineage> ,
+    <https://example.org/beukers-lineage> ;
+  dct:title "Eugène Catalan Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Eugène Charles Catalan's idea-lineage (1814-1894). Three
+  breakthroughs are modelled, with diverse structural operators:
+
+    1. CATALAN'S CONJECTURE (1844): 8 and 9 (2³ and 3²) are the only consecutive
+       perfect powers; x^p − y^q = 1 has the unique nontrivial solution 3²−2³=1.
+       (Primary SBO-5.) Proved by Mihăilescu (2002) after Tijdeman's finiteness
+       result (1976).
+    2. CATALAN NUMBERS (1838): C_n = (1/(n+1))·C(2n,n), a foundational counting
+       object unifying Dyck paths, triangulations, binary trees, balanced
+       parentheses, and more. (Primary SBO-2.)
+    3. CATALAN'S CONSTANT (1865): G = Σ (−1)ⁿ/(2n+1)² = β(2), a new special value
+       whose irrationality is still OPEN. (Primary SBO-4.)
+
+  Catalan sits in the corpus's number-theory cluster and links to three lineages:
+  Catalan's equation is adjacent to Beukers's Diophantine work (beu:SUnitEquation);
+  Catalan's constant's open irrationality is attacked by the hypergeometric methods
+  of the Zudilin lineage (zud:HypergeometricMethod), and is a sibling of ζ(2)
+  (ap:Zeta2). It owl:imports the Apéry, Zudilin, and Beukers lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Catalan's private psychology. The Catalan numbers predate Catalan (Euler,
+  Segner) and bear his name by convention; the conjecture was proved by others.
+  Classifications are an interpretive candidate model; dates/attributions are
+  historical simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:CatalanIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Eugène Catalan: the Conjecture, the Numbers, and the Constant" ;
+  il:description """
+  A lineage map across Catalan's conjecture on consecutive perfect powers (proved
+  by Mihăilescu), the Catalan numbers as a unifying combinatorial object, and
+  Catalan's constant G = β(2), whose irrationality remains open.
+  """ ;
+  il:hasNode
+    ex:Catalan , ex:Mihailescu , ex:Tijdeman , ex:Euler , ex:Segner ,
+    ex:NumberTheoryCommunity , ex:CombinatoricsCommunity ,
+
+    ex:DiophantineDomain , ex:EnumerativeCombinatoricsDomain , ex:SpecialConstantsDomain ,
+    ex:NumberTheoryDomain ,
+
+    ex:ConsecutivePowersProblem , ex:UniquenessQuestion , ex:CountingStructuresObservation ,
+    ex:CatalanConstantIrrationalityProblem , ex:FinitenessStep ,
+
+    ex:OldAdHocSeriesRep , ex:NewBetaLValueRep ,
+
+    ex:UniquenessInvariantDiscovery , ex:CatalanNumberOntologyExpansion ,
+    ex:BijectiveUnificationCompression , ex:CatalanConstantRepresentationShift ,
+    ex:CyclotomicProofFormalization ,
+
+    ex:PerfectPower , ex:CatalanEquation , ex:CatalanConjecture , ex:MihailescuTheorem ,
+    ex:CyclotomicField , ex:LinearFormsInLogarithms , ex:CatalanNumber , ex:DyckPath ,
+    ex:BinaryTree , ex:PolygonTriangulation , ex:BalancedParentheses ,
+    ex:GeneratingFunctionCatalan , ex:CatalanConstant , ex:DirichletBeta ,
+    ex:EnumerativeCombinatorics ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges
+  il:hasBreakthroughEvent
+    ex:CatalanConjectureBreakthrough ,
+    ex:CatalanNumbersBreakthrough ,
+    ex:CatalanConstantBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Catalan a il:Person ; il:name "Eugène Charles Catalan" ;
+  il:description "Belgian-French mathematician known for the conjecture on consecutive perfect powers, the Catalan numbers, and Catalan's constant." ;
+  il:year "1814"^^xsd:gYear .
+ex:Mihailescu a il:Person ; il:name "Preda Mihăilescu" ;
+  il:description "Proved Catalan's conjecture in 2002 using the theory of cyclotomic fields." .
+ex:Tijdeman a il:Person ; il:name "Robert Tijdeman" ;
+  il:description "Proved (1976) that Catalan's equation has only finitely many solutions, via Baker's method." .
+ex:Euler a il:Person ; il:name "Leonhard Euler" ;
+  il:description "With Segner, counted triangulations of polygons -- an early appearance of the Catalan numbers." ;
+  il:year "1707"^^xsd:gYear .
+ex:Segner a il:Person ; il:name "Johann Andreas von Segner" ;
+  il:description "Gave a recurrence for the number of polygon triangulations (the Catalan numbers)." ;
+  il:year "1704"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying Diophantine equations and special values." .
+ex:CombinatoricsCommunity a il:Community ; il:name "Combinatorics community" ;
+  il:description "The community studying enumeration and bijections." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:DiophantineDomain a il:Domain ; il:name "Diophantine equations" .
+ex:EnumerativeCombinatoricsDomain a il:Domain ; il:name "Enumerative combinatorics" .
+ex:SpecialConstantsDomain a il:Domain ; il:name "Special constants / L-values" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES / QUESTIONS
+#################################################################
+
+ex:ConsecutivePowersProblem a il:Problem ;
+  il:name "Consecutive perfect powers" ;
+  il:description "Are there perfect powers differing by 1 other than 8 and 9? Equivalently, solve x^p − y^q = 1 in integers ≥ 2." ;
+  il:belongsToDomain ex:DiophantineDomain ;
+  il:hasQuestion ex:UniquenessQuestion .
+
+ex:UniquenessQuestion a il:Question ;
+  il:name "Is 8, 9 the only such pair?" ;
+  il:description "Whether 3² − 2³ = 1 is the unique nontrivial solution." ;
+  il:belongsToDomain ex:DiophantineDomain .
+
+ex:CountingStructuresObservation a il:Observation ;
+  il:name "Many structures share one count" ;
+  il:description "Triangulations of polygons, Dyck paths, binary trees, and balanced parentheses are all counted by the same sequence." ;
+  il:belongsToDomain ex:EnumerativeCombinatoricsDomain ;
+  il:associatedWith ex:Euler .
+
+ex:CatalanConstantIrrationalityProblem a il:Problem ;
+  il:name "Irrationality of Catalan's constant" ;
+  il:description "Whether G = Σ (−1)ⁿ/(2n+1)² is irrational -- a famous open problem." ;
+  il:belongsToDomain ex:SpecialConstantsDomain .
+
+ex:FinitenessStep a il:Observation ;
+  il:name "Finiteness of solutions (Tijdeman)" ;
+  il:description "Tijdeman's 1976 result that Catalan's equation has only finitely many solutions, a major step toward the full conjecture." ;
+  il:belongsToDomain ex:DiophantineDomain ;
+  il:associatedWith ex:Tijdeman .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldAdHocSeriesRep a il:RepresentationState ;
+  il:name "Old representation: G as an ad hoc alternating sum" ;
+  il:description "Catalan's constant viewed merely as a particular slowly converging numerical series." ;
+  il:representationInput ex:CatalanConstantIrrationalityProblem ;
+  il:representationPrimitive ex:CatalanConstant ;
+  il:representationOutput ex:CatalanConstant ;
+  il:representationGoal ex:CatalanConstantIrrationalityProblem .
+
+ex:NewBetaLValueRep a il:RepresentationState ;
+  il:name "New representation: G = β(2), a Dirichlet L-value" ;
+  il:description "Catalan's constant identified as β(2), the value of the Dirichlet beta function -- an odd-character analogue of ζ(2)." ;
+  il:representationInput ex:CatalanConstantIrrationalityProblem ;
+  il:representationPrimitive ex:DirichletBeta ;
+  il:representationOutput ex:CatalanConstant ;
+  il:representationGoal ex:CatalanConstantIrrationalityProblem .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:PerfectPower a il:MathematicalObject ; il:name "Perfect power" ;
+  il:description "An integer of the form n^k with k ≥ 2." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:CatalanEquation a il:MathematicalObject ; il:name "Catalan's equation" ; il:symbol "x^p − y^q = 1" ;
+  il:description "The Diophantine equation whose only nontrivial solution is 3² − 2³ = 1." ; il:belongsToDomain ex:DiophantineDomain .
+ex:CatalanConjecture a il:Principle ; il:name "Catalan's conjecture" ;
+  il:description "8 and 9 are the only consecutive perfect powers." ;
+  il:createdBy ex:Catalan ; il:belongsToDomain ex:DiophantineDomain .
+ex:MihailescuTheorem a il:Principle ; il:name "Mihăilescu's theorem" ;
+  il:description "Catalan's conjecture, proved (2002) via the theory of cyclotomic fields." ;
+  il:createdBy ex:Mihailescu ; il:belongsToDomain ex:DiophantineDomain .
+ex:CyclotomicField a il:MathematicalObject ; il:name "Cyclotomic field" ;
+  il:description "Number fields generated by roots of unity, the key tool of Mihăilescu's proof." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:LinearFormsInLogarithms a il:Principle ; il:name "Linear forms in logarithms" ;
+  il:description "Baker's method, used by Tijdeman to bound the solutions of Catalan's equation." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:CatalanNumber a il:MathematicalObject ; il:name "Catalan number" ; il:symbol "Cₙ = (1/(n+1))·C(2n,n)" ;
+  il:description "The sequence 1,1,2,5,14,42,... counting a vast family of combinatorial structures." ;
+  il:createdBy ex:Catalan ; il:belongsToDomain ex:EnumerativeCombinatoricsDomain .
+ex:DyckPath a il:MathematicalObject ; il:name "Dyck path" ;
+  il:description "A lattice path staying weakly above the diagonal, counted by Cₙ." ; il:belongsToDomain ex:EnumerativeCombinatoricsDomain .
+ex:BinaryTree a il:MathematicalObject ; il:name "Binary tree" ;
+  il:description "Rooted binary trees with n internal nodes, counted by Cₙ." ; il:belongsToDomain ex:EnumerativeCombinatoricsDomain .
+ex:PolygonTriangulation a il:MathematicalObject ; il:name "Polygon triangulation" ;
+  il:description "Triangulations of a convex polygon, counted by Cₙ (Euler-Segner)." ; il:belongsToDomain ex:EnumerativeCombinatoricsDomain .
+ex:BalancedParentheses a il:MathematicalObject ; il:name "Balanced parentheses" ;
+  il:description "Well-formed parenthesis strings of length 2n, counted by Cₙ." ; il:belongsToDomain ex:EnumerativeCombinatoricsDomain .
+ex:GeneratingFunctionCatalan a il:Principle ; il:name "Catalan generating function" ; il:symbol "C(x) = (1−√(1−4x))/(2x)" ;
+  il:description "The generating function satisfying C(x) = 1 + x·C(x)², encoding the Catalan numbers." ; il:belongsToDomain ex:EnumerativeCombinatoricsDomain .
+ex:CatalanConstant a il:MathematicalObject ; il:name "Catalan's constant" ; il:symbol "G = β(2) ≈ 0.91597" ;
+  il:description "G = Σ (−1)ⁿ/(2n+1)²; its irrationality is open." ;
+  il:createdBy ex:Catalan ; il:belongsToDomain ex:SpecialConstantsDomain .
+ex:DirichletBeta a il:MathematicalObject ; il:name "Dirichlet beta function" ; il:symbol "β(s) = Σ (−1)ⁿ/(2n+1)ˢ" ;
+  il:description "The L-function whose value at 2 is Catalan's constant." ; il:belongsToDomain ex:SpecialConstantsDomain .
+ex:EnumerativeCombinatorics a il:Theory ; il:name "Enumerative combinatorics (Catalan structures)" ;
+  il:description "The study of counting via bijections, with the Catalan numbers as a central organizing object." ;
+  il:belongsToDomain ex:EnumerativeCombinatoricsDomain ;
+  il:usesMathematics ex:CatalanNumber ; il:usesMathematics ex:GeneratingFunctionCatalan ;
+  il:addressesProblem ex:ConsecutivePowersProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_UniquenessInvariant a il:InstanceToInvariantPattern ;
+  il:name "Uniqueness-invariant pattern" ;
+  il:description "A Diophantine family is asserted to have a single exceptional solution." .
+ex:Pattern_OneCountManyStructures a il:RelationToObjectPattern ;
+  il:name "One-count-many-structures pattern" ;
+  il:description "Diverse combinatorial families are recognized as instances of a single counting object." .
+ex:Pattern_ConstantAsLValue a il:ObjectToTransformationPattern ;
+  il:name "Constant-as-L-value pattern" ;
+  il:description "An ad hoc constant is re-encoded as the special value of an L-function." .
+ex:Pattern_OpenIrrationality a il:ProblemToMetaProblemPattern ;
+  il:name "Open-irrationality pattern" ;
+  il:description "A clean special value resists the irrationality methods that settled its siblings." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:UniquenessInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Uniqueness invariant of consecutive powers" ;
+  il:description "Catalan conjectures the sharp arithmetic invariant: x^p − y^q = 1 has the unique nontrivial solution 3² − 2³ = 1." ;
+  il:performedBy ex:Catalan ;
+  il:hasInput ex:ConsecutivePowersProblem ;
+  il:hasOutput ex:CatalanConjecture ;
+  il:discoversInvariant ex:CatalanConjecture ;
+  il:hasCognitivePattern ex:Pattern_UniquenessInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CatalanNumberOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Catalan-number ontology expansion" ;
+  il:description "The Catalan numbers are established as a first-class combinatorial object that many counting problems instantiate." ;
+  il:performedBy ex:Catalan ;
+  il:hasInput ex:CountingStructuresObservation ;
+  il:hasOutput ex:CatalanNumber ;
+  il:expandsOntologyWith ex:CatalanNumber ;
+  il:expandsOntologyWith ex:GeneratingFunctionCatalan ;
+  il:hasCognitivePattern ex:Pattern_OneCountManyStructures ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:BijectiveUnificationCompression a il:CompressionEvent ;
+  il:name "Bijective unification of counting families" ;
+  il:description "Triangulations, Dyck paths, binary trees, and parenthesizations are compressed into one count via bijections." ;
+  il:performedBy ex:Catalan ;
+  il:hasInput ex:CountingStructuresObservation ;
+  il:hasOutput ex:CatalanNumber ;
+  il:compressesFamily ex:CountingStructuresObservation ;
+  il:compressedBy ex:CatalanNumber ;
+  il:hasCognitivePattern ex:Pattern_OneCountManyStructures ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:CatalanConstantRepresentationShift a il:RepresentationShift ;
+  il:name "Catalan-constant representation shift" ;
+  il:description "G is re-represented from an ad hoc alternating sum to the L-value β(2), an odd-character analogue of ζ(2)." ;
+  il:performedBy ex:Catalan ;
+  il:triggeredBy ex:CatalanConstantIrrationalityProblem ;
+  il:hasInput ex:OldAdHocSeriesRep ;
+  il:hasOutput ex:NewBetaLValueRep ;
+  il:oldRepresentation ex:OldAdHocSeriesRep ;
+  il:newRepresentation ex:NewBetaLValueRep ;
+  il:introducesPrimitive ex:DirichletBeta ;
+  il:hasCognitivePattern ex:Pattern_ConstantAsLValue ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:CyclotomicProofFormalization a il:FormalizationEvent ;
+  il:name "Mihăilescu's cyclotomic proof" ;
+  il:description "Mihăilescu proves Catalan's conjecture using cyclotomic fields and Galois-module arguments (2002)." ;
+  il:performedBy ex:Mihailescu ;
+  il:hasInput ex:CatalanConjecture ;
+  il:hasInput ex:CyclotomicField ;
+  il:hasOutput ex:MihailescuTheorem ;
+  il:producesConcept ex:MihailescuTheorem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase5_Formalization .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:CatalanConjectureBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Catalan's conjecture breakthrough" ;
+  il:description "Catalan's 1844 conjecture that 8 and 9 are the only consecutive perfect powers." ;
+  il:performedBy ex:Catalan ;
+  il:hasInput ex:ConsecutivePowersProblem ;
+  il:hasOutput ex:CatalanConjecture ;
+  il:hasCognitivePattern ex:Pattern_UniquenessInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Eugène Catalan" ;
+  bc:year 1844 ;
+  bc:workTitle "Note extraite d'une lettre adressée à l'éditeur (Crelle's Journal)" ;
+  bc:domain "Number theory / Diophantine equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. A sharp arithmetic invariant is asserted:
+  x^p − y^q = 1 has the unique nontrivial solution 3² − 2³ = 1.
+
+  Secondary:
+    SBO-2 Ontology Expansion: it frames 'consecutive perfect powers' as an object
+      of study and a programme (later the generalized Fermat-Catalan landscape).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: analogy with Fermat-type power equations.
+    GBO-2 Aesthetic Compression: the striking specificity of the lone pair 8, 9
+      (a GBO is never primary -- CL-6).
+
+  Proved by Mihăilescu (2002) after Tijdeman's finiteness result (1976).
+  """ .
+
+ex:CatalanNumbersBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Catalan numbers breakthrough" ;
+  il:description "The establishment of the Catalan numbers as a foundational combinatorial object unifying many counting families." ;
+  il:performedBy ex:Catalan ;
+  il:hasInput ex:CountingStructuresObservation ;
+  il:hasOutput ex:CatalanNumber ;
+  il:hasOutput ex:EnumerativeCombinatorics ;
+  il:hasCognitivePattern ex:Pattern_OneCountManyStructures ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Eugène Catalan (after Euler and Segner)" ;
+  bc:year 1838 ;
+  bc:workTitle "Note sur une équation aux différences finies" ;
+  bc:domain "Enumerative combinatorics" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The Catalan numbers become a first-class
+  combinatorial object that a vast family of structures instantiates.
+
+  Secondary:
+    SBO-4 Representation Shift: the generating function C(x) = 1 + x·C(x)² re-encodes
+      the counting recursively.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: recognizing the same count across
+      bijectively-equivalent structures.
+    GBO-2 Aesthetic Compression: collapsing many problems into one sequence
+      (a GBO is never primary -- CL-6).
+
+  The sequence predates Catalan (Euler-Segner triangulations); it bears his name by
+  convention.
+  """ .
+
+ex:CatalanConstantBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Catalan's constant breakthrough" ;
+  il:description "The introduction and study of G = Σ (−1)ⁿ/(2n+1)² = β(2), a new special value whose irrationality is still open." ;
+  il:performedBy ex:Catalan ;
+  il:hasInput ex:CatalanConstantIrrationalityProblem ;
+  il:hasOutput ex:CatalanConstant ;
+  il:hasOutput ex:DirichletBeta ;
+  il:hasCognitivePattern ex:Pattern_ConstantAsLValue ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Eugène Catalan" ;
+  bc:year 1865 ;
+  bc:workTitle "Mémoire sur la transformation des séries" ;
+  bc:domain "Special values / L-functions" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The constant is re-represented as β(2), the
+  value of the Dirichlet beta function -- an odd-character analogue of ζ(2).
+
+  Secondary:
+    SBO-2 Ontology Expansion: G becomes a named special value worth a theory of its
+      own (irrationality, transcendence).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: an elegant alternating series identified as a clean
+      L-value (a GBO is never primary -- CL-6).
+
+  Its irrationality remains OPEN, attacked by the hypergeometric methods of the
+  Zudilin lineage (zud:HypergeometricMethod).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ConsecutivePowers a il:Trigger ;
+  il:roleEntity ex:ConsecutivePowersProblem ; il:roleInBreakthrough ex:CatalanConjectureBreakthrough ;
+  il:roleDescription "Consecutive perfect powers is the problem the conjecture addresses." .
+ex:Role_Invariant_Conjecture a il:InvariantRole ;
+  il:roleEntity ex:CatalanConjecture ; il:roleInBreakthrough ex:CatalanConjectureBreakthrough ;
+  il:roleDescription "The uniqueness statement is the asserted invariant." .
+ex:Role_ResultingTheory_Diophantine a il:ResultingTheoryRole ;
+  il:roleEntity ex:MihailescuTheorem ; il:roleInBreakthrough ex:CatalanConjectureBreakthrough ;
+  il:roleDescription "Mihăilescu's theorem is the downstream resolution." .
+
+ex:Role_NewPrimitive_CatalanNumber a il:NewPrimitiveRole ;
+  il:roleEntity ex:CatalanNumber ; il:roleInBreakthrough ex:CatalanNumbersBreakthrough ;
+  il:roleDescription "The Catalan number is the new combinatorial primitive." .
+ex:Role_ResultingTheory_Combinatorics a il:ResultingTheoryRole ;
+  il:roleEntity ex:EnumerativeCombinatorics ; il:roleInBreakthrough ex:CatalanNumbersBreakthrough ;
+  il:roleDescription "Catalan-structure enumeration is the downstream field." .
+
+ex:Role_NewPrimitive_CatalanConstant a il:NewPrimitiveRole ;
+  il:roleEntity ex:CatalanConstant ; il:roleInBreakthrough ex:CatalanConstantBreakthrough ;
+  il:roleDescription "Catalan's constant is the new special value introduced." .
+ex:Role_Obstacle_OpenIrrationality a il:ObstacleRole ;
+  il:roleEntity ex:CatalanConstantIrrationalityProblem ; il:roleInBreakthrough ex:CatalanConstantBreakthrough ;
+  il:roleDescription "Its open irrationality is the standing obstacle." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Catalan1844 a il:TextSource ;
+  il:name "Catalan, Note (Crelle's Journal, 1844)" ;
+  il:description "The statement of Catalan's conjecture." ;
+  il:year "1844"^^xsd:gYear .
+ex:Source_Mihailescu2004 a il:TextSource ;
+  il:name "Mihăilescu, Primary cyclotomic units and a proof of Catalan's conjecture (Crelle, 2004)" ;
+  il:description "The proof of Catalan's conjecture." ;
+  il:year "2004"^^xsd:gYear .
+ex:Source_CatalanNumbers a il:TextSource ;
+  il:name "Catalan, Note sur une équation aux différences finies (1838)" ;
+  il:description "Catalan's work on the numbers later named after him." ;
+  il:year "1838"^^xsd:gYear .
+ex:Source_CatalanConstant a il:TextSource ;
+  il:name "Catalan, Mémoire sur la transformation des séries (1865)" ;
+  il:description "Catalan's study of the constant G = β(2)." ;
+  il:year "1865"^^xsd:gYear .
+
+ex:Evidence_Catalan_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Catalan's works" ;
+  il:description "Source evidence for the conjecture, the numbers, and the constant." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Catalan1844 ;
+  il:derivedFromSource ex:Source_CatalanNumbers ;
+  il:derivedFromSource ex:Source_CatalanConstant .
+ex:Evidence_Mihailescu_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Mihăilescu 2004" ;
+  il:description "Source evidence for the proof of Catalan's conjecture." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_Mihailescu2004 .
+ex:Evidence_Catalan_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Catalan's three contributions and their resolutions." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Catalan_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Catalan breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:CatalanEquation ; il:target beu:SUnitEquation ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Catalan's equation sits in the same Diophantine landscape as the S-unit / generalized-Fermat work of the Beukers lineage." .
+ex:x02 a il:Connection ;
+  il:source zud:HypergeometricMethod ; il:target ex:CatalanConstantIrrationalityProblem ;
+  il:connectionType il:addresses ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The hypergeometric-arithmetic methods of the Zudilin lineage give the modern partial results on Catalan's constant." .
+ex:x03 a il:Connection ;
+  il:source ex:CatalanConstantIrrationalityProblem ; il:target zud:OddZetaIrrationalityConjecture ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "G's open irrationality is a sibling of the open odd-zeta irrationality conjecture." .
+ex:x04 a il:Connection ;
+  il:source ex:CatalanConstant ; il:target ap:Zeta2 ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "G = β(2) is the odd-character analogue of ζ(2) = π²/6 (Apéry/Euler lineage)." .
+ex:x05 a il:Connection ;
+  il:source zud:Zudilin ; il:target ex:CatalanConstantIrrationalityProblem ;
+  il:connectionType il:addresses ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Zudilin (among others) has worked specifically on the irrationality of Catalan's constant." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Segner ; il:target ex:CountingStructuresObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Segner (with Euler) counted polygon triangulations -- an early Catalan-number appearance." .
+ex:c02 a il:Connection ; il:source ex:CatalanNumberOntologyExpansion ; il:target ex:CatalanNumber ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Catalan_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The expansion establishes the Catalan numbers as an object." .
+ex:c03 a il:Connection ; il:source ex:CatalanNumber ; il:target ex:DyckPath ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "Dyck paths are counted by Cₙ." .
+ex:c04 a il:Connection ; il:source ex:CatalanNumber ; il:target ex:PolygonTriangulation ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "Polygon triangulations are counted by Cₙ." .
+ex:c05 a il:Connection ; il:source ex:CatalanNumber ; il:target ex:BinaryTree ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "Binary trees are counted by Cₙ." .
+ex:c06 a il:Connection ; il:source ex:CatalanNumber ; il:target ex:BalancedParentheses ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "Balanced parenthesizations are counted by Cₙ." .
+ex:c07 a il:Connection ; il:source ex:BijectiveUnificationCompression ; il:target ex:CatalanNumber ;
+  il:connectionType il:reveals ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Bijections compress these families into one count." .
+ex:c08 a il:Connection ; il:source ex:GeneratingFunctionCatalan ; il:target ex:CatalanNumber ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The generating function encodes Cₙ via C(x)=1+x·C(x)²." .
+ex:c09 a il:Connection ; il:source ex:CatalanNumber ; il:target ex:EnumerativeCombinatorics ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The Catalan numbers organize a swath of enumerative combinatorics." .
+ex:c10 a il:Connection ; il:source ex:ConsecutivePowersProblem ; il:target ex:UniquenessQuestion ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The problem raises the uniqueness question." .
+ex:c11 a il:Connection ; il:source ex:PerfectPower ; il:target ex:CatalanEquation ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "Catalan's equation is about differences of perfect powers." .
+ex:c12 a il:Connection ; il:source ex:UniquenessInvariantDiscovery ; il:target ex:CatalanConjecture ;
+  il:connectionType il:reveals ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Catalan_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery states the conjecture." .
+ex:c13 a il:Connection ; il:source ex:CatalanEquation ; il:target ex:CatalanConjecture ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The conjecture constrains the solutions of the equation." .
+ex:c14 a il:Connection ; il:source ex:LinearFormsInLogarithms ; il:target ex:FinitenessStep ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Baker's method gives Tijdeman's finiteness result." .
+ex:c15 a il:Connection ; il:source ex:FinitenessStep ; il:target ex:CatalanConjecture ;
+  il:connectionType il:addresses ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Finiteness is a major partial step toward the conjecture." .
+ex:c16 a il:Connection ; il:source ex:CyclotomicField ; il:target ex:CyclotomicProofFormalization ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Mihailescu_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Cyclotomic-field theory is the engine of Mihăilescu's proof." .
+ex:c17 a il:Connection ; il:source ex:CyclotomicProofFormalization ; il:target ex:MihailescuTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Mihailescu_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The proof yields Mihăilescu's theorem." .
+ex:c18 a il:Connection ; il:source ex:MihailescuTheorem ; il:target ex:CatalanConjecture ;
+  il:connectionType il:solves ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mihailescu_CIT ;
+  il:confidence "0.97"^^xsd:decimal ; il:note "Mihăilescu's theorem proves Catalan's conjecture (2002)." .
+ex:c19 a il:Connection ; il:source ex:OldAdHocSeriesRep ; il:target ex:CatalanConstantRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The ad hoc series is reformulated as an L-value." .
+ex:c20 a il:Connection ; il:source ex:CatalanConstantRepresentationShift ; il:target ex:NewBetaLValueRep ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_HEU ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The shift creates the β(2) representation." .
+ex:c21 a il:Connection ; il:source ex:DirichletBeta ; il:target ex:CatalanConstant ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "G = β(2)." .
+ex:c22 a il:Connection ; il:source ex:CatalanConstant ; il:target ex:CatalanConstantIrrationalityProblem ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The constant raises the (open) irrationality problem." .
+ex:c23 a il:Connection ; il:source ex:CatalanConjectureBreakthrough ; il:target ex:CatalanConjecture ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_HEU ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The breakthrough states the conjecture." .
+ex:c24 a il:Connection ; il:source ex:CatalanNumbersBreakthrough ; il:target ex:CatalanNumber ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_HEU ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The breakthrough establishes the Catalan numbers." .
+ex:c25 a il:Connection ; il:source ex:CatalanConstantBreakthrough ; il:target ex:CatalanConstant ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Catalan_HEU ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The breakthrough introduces Catalan's constant." .

@@ -1,0 +1,658 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/legendre-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix ap:   <https://example.org/apery-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/legendre-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/apery-lineage> ;
+  dct:title "Adrien-Marie Legendre Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Adrien-Marie Legendre's idea-lineage (1752-1833). Four
+  landmark breakthroughs are modelled, with diverse operators:
+
+    1. LEGENDRE SYMBOL & RECIPROCITY CONJECTURE (1798): the symbol (a/p) compactly
+       encoding quadratic residuosity, and the conjecture of quadratic reciprocity
+       (proved by Gauss). (Primary SBO-4.)
+    2. LEGENDRE POLYNOMIALS (1782): the orthogonal polynomials P_n from the
+       expansion of the Newtonian potential -- later the engine of Beukers's ζ(3)
+       reproof. (Primary SBO-2.)
+    3. ELLIPTIC INTEGRALS (1825): the reduction of every elliptic integral to three
+       canonical kinds. (Primary SBO-5.)
+    4. METHOD OF LEAST SQUARES (1805): fitting by minimizing the sum of squared
+       residuals (priority dispute with Gauss). (Primary SBO-4.)
+
+  Legendre is a hub: it owl:imports the Gauss and Apéry lineages.
+  ex:Legendre owl:sameAs gau:Legendre; ex:LegendreSymbol owl:sameAs gau:LegendreSymbol;
+  ex:LegendrePolynomials owl:sameAs ap:LegendrePolynomial. Cross-links: the
+  reciprocity conjecture motivates gau:QuadraticReciprocity; the polynomials enable
+  ap:BeukersReproofBranch; least squares parallels gau:NormalDistribution.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Legendre's private psychology. Several results are entangled with priority
+  disputes (least squares vs Gauss) and were superseded (elliptic functions, by
+  Abel and Jacobi). Classifications are an interpretive candidate model; dates are
+  historical simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:LegendreIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Adrien-Marie Legendre: the Symbol, the Polynomials, the Elliptic Integrals, and Least Squares" ;
+  il:description """
+  A lineage map across Legendre's number theory (the symbol and reciprocity
+  conjecture), the orthogonal polynomials from potential theory, the canonical
+  reduction of elliptic integrals, and the method of least squares.
+  """ ;
+  il:hasNode
+    ex:Legendre , ex:Abel , ex:Jacobi , ex:Dirichlet , ex:Laplace ,
+    ex:NumberTheoryCommunity , ex:AnalysisCommunity ,
+
+    ex:NumberTheoryDomain , ex:OrthogonalPolynomialsDomain , ex:EllipticIntegralsDomain ,
+    ex:StatisticsDomain , ex:PotentialTheoryDomain ,
+
+    ex:QuadraticResidueProblem , ex:PotentialExpansionProblem , ex:EllipticIntegralVarietyProblem ,
+    ex:OrbitFittingProblem , ex:ReciprocityObservation ,
+
+    ex:OldResidueCaseRep , ex:NewSymbolRep , ex:OldAdHocFitRep , ex:NewSquaredResidualRep ,
+
+    ex:LegendreSymbolRepresentationShift , ex:ReciprocityConjectureInvariantDiscovery ,
+    ex:OrthogonalPolynomialOntologyExpansion , ex:EllipticNormalFormInvariantDiscovery ,
+    ex:LeastSquaresRepresentationShift ,
+
+    ex:QuadraticResidue , ex:LegendreSymbol , ex:QuadraticReciprocityConjecture ,
+    ex:LegendrePolynomials , ex:OrthogonalPolynomial , ex:NewtonianPotential , ex:LegendreODE ,
+    ex:EllipticIntegral , ex:EllipticNormalForms , ex:EllipticFunction , ex:LeastSquares ,
+    ex:SquaredResidual , ex:LegendreTransformation , ex:PrimeNumberConjecture ,
+    ex:EllipticIntegralTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Gauss / Apéry lineages)
+  il:hasBreakthroughEvent
+    ex:LegendreSymbolBreakthrough ,
+    ex:LegendrePolynomialsBreakthrough ,
+    ex:EllipticIntegralsBreakthrough ,
+    ex:LeastSquaresBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Legendre a il:Person ; il:name "Adrien-Marie Legendre" ;
+  il:description "French mathematician; number theory, orthogonal polynomials, elliptic integrals, and least squares." ;
+  il:year "1752"^^xsd:gYear ;
+  owl:sameAs gau:Legendre .
+ex:Abel a il:Person ; il:name "Niels Henrik Abel" ;
+  il:description "Inverted elliptic integrals into elliptic functions, eclipsing Legendre's formulation." ;
+  il:year "1802"^^xsd:gYear .
+ex:Jacobi a il:Person ; il:name "Carl Gustav Jacob Jacobi" ;
+  il:description "Co-developed the theory of elliptic functions." ;
+  il:year "1804"^^xsd:gYear .
+ex:Dirichlet a il:Person ; il:name "Peter Gustav Lejeune Dirichlet" ;
+  il:description "His theorem on primes in arithmetic progressions filled a gap Legendre had assumed in reciprocity." ;
+  il:year "1805"^^xsd:gYear .
+ex:Laplace a il:Person ; il:name "Pierre-Simon Laplace" ;
+  il:description "Potential theory, the context in which Legendre polynomials arose." ;
+  il:year "1749"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying residues, reciprocity, and primes." .
+ex:AnalysisCommunity a il:Community ; il:name "Analysis community" ;
+  il:description "The community studying special functions, integrals, and approximation." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:OrthogonalPolynomialsDomain a il:Domain ; il:name "Orthogonal polynomials" .
+ex:EllipticIntegralsDomain a il:Domain ; il:name "Elliptic integrals" .
+ex:StatisticsDomain a il:Domain ; il:name "Statistics / estimation" .
+ex:PotentialTheoryDomain a il:Domain ; il:name "Potential theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:QuadraticResidueProblem a il:Problem ;
+  il:name "Encoding quadratic residuosity" ;
+  il:description "How to reason compactly about whether a is a square modulo a prime p." ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:hasQuestion ex:ReciprocityObservation .
+
+ex:ReciprocityObservation a il:Observation ;
+  il:name "Reciprocal pattern in residues" ;
+  il:description "Whether p is a residue mod q is symmetrically tied to whether q is a residue mod p." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:PotentialExpansionProblem a il:Problem ;
+  il:name "Expanding the Newtonian potential" ;
+  il:description "How to expand 1/|x − y| (the gravitational potential) in a useful series." ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:EllipticIntegralVarietyProblem a il:Problem ;
+  il:name "The bewildering variety of elliptic integrals" ;
+  il:description "Integrals of rational functions of a variable and the square root of a quartic resist a uniform treatment." ;
+  il:belongsToDomain ex:EllipticIntegralsDomain .
+
+ex:OrbitFittingProblem a il:Problem ;
+  il:name "Fitting orbits to noisy observations" ;
+  il:description "How to determine an orbit (or any model) best fitting an overdetermined set of measurements." ;
+  il:belongsToDomain ex:StatisticsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldResidueCaseRep a il:RepresentationState ;
+  il:name "Old representation: quadratic residues handled case by case" ;
+  il:description "Residuosity discussed without a compact algebraic symbol." ;
+  il:representationInput ex:QuadraticResidueProblem ;
+  il:representationPrimitive ex:QuadraticResidue ;
+  il:representationOutput ex:LegendreSymbol ;
+  il:representationGoal ex:QuadraticReciprocityConjecture .
+ex:NewSymbolRep a il:RepresentationState ;
+  il:name "New representation: the Legendre symbol (a/p)" ;
+  il:description "Residuosity is encoded as a multiplicative symbol (a/p) ∈ {+1, −1}, making reciprocity statable." ;
+  il:representationInput ex:QuadraticResidueProblem ;
+  il:representationPrimitive ex:LegendreSymbol ;
+  il:representationOutput ex:QuadraticReciprocityConjecture ;
+  il:representationGoal ex:QuadraticReciprocityConjecture .
+
+ex:OldAdHocFitRep a il:RepresentationState ;
+  il:name "Old representation: ad hoc curve fitting" ;
+  il:description "Overdetermined data reconciled by ad hoc rules with no optimality principle." ;
+  il:representationInput ex:OrbitFittingProblem ;
+  il:representationPrimitive ex:SquaredResidual ;
+  il:representationOutput ex:LeastSquares ;
+  il:representationGoal ex:LeastSquares .
+ex:NewSquaredResidualRep a il:RepresentationState ;
+  il:name "New representation: minimize the sum of squared residuals" ;
+  il:description "Fitting is re-encoded as minimizing Σ(residual)², giving a unique, computable estimate." ;
+  il:representationInput ex:OrbitFittingProblem ;
+  il:representationPrimitive ex:SquaredResidual ;
+  il:representationOutput ex:LeastSquares ;
+  il:representationGoal ex:LeastSquares .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:QuadraticResidue a il:MathematicalObject ; il:name "Quadratic residue" ;
+  il:description "A value that is a square modulo a prime." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:LegendreSymbol a il:MathematicalObject ; il:name "Legendre symbol" ; il:symbol "(a/p)" ;
+  il:description "Encodes whether a is a quadratic residue mod p; multiplicative in a." ;
+  il:createdBy ex:Legendre ; il:belongsToDomain ex:NumberTheoryDomain ;
+  owl:sameAs gau:LegendreSymbol .
+ex:QuadraticReciprocityConjecture a il:Principle ; il:name "Quadratic reciprocity (Legendre's conjecture)" ;
+  il:description "Legendre's statement of the reciprocity law (with an incomplete proof assuming primes in AP)." ;
+  il:createdBy ex:Legendre ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:LegendrePolynomials a il:MathematicalObject ; il:name "Legendre polynomials" ; il:symbol "Pₙ(x)" ;
+  il:description "Orthogonal polynomials on [−1,1] arising from the potential expansion; satisfy Legendre's ODE." ;
+  il:createdBy ex:Legendre ; il:belongsToDomain ex:OrthogonalPolynomialsDomain ;
+  owl:sameAs ap:LegendrePolynomial .
+ex:OrthogonalPolynomial a il:Concept ; il:name "Orthogonal polynomial" ;
+  il:description "A family of polynomials mutually orthogonal under an inner product." ; il:belongsToDomain ex:OrthogonalPolynomialsDomain .
+ex:NewtonianPotential a il:MathematicalObject ; il:name "Newtonian potential" ; il:symbol "1/|x − y|" ;
+  il:description "The gravitational potential whose expansion produces the Legendre polynomials." ; il:belongsToDomain ex:PotentialTheoryDomain .
+ex:LegendreODE a il:Principle ; il:name "Legendre's differential equation" ;
+  il:description "The ODE whose polynomial solutions are the Legendre polynomials." ; il:createdBy ex:Legendre ; il:belongsToDomain ex:OrthogonalPolynomialsDomain .
+ex:EllipticIntegral a il:MathematicalObject ; il:name "Elliptic integral" ;
+  il:description "An integral of a rational function of x and the square root of a cubic or quartic in x." ; il:belongsToDomain ex:EllipticIntegralsDomain .
+ex:EllipticNormalForms a il:Invariant ; il:name "Three canonical kinds of elliptic integral" ;
+  il:description "Legendre's reduction of every elliptic integral to integrals of the first, second, and third kind." ;
+  il:createdBy ex:Legendre ; il:belongsToDomain ex:EllipticIntegralsDomain .
+ex:EllipticFunction a il:MathematicalObject ; il:name "Elliptic function" ;
+  il:description "The doubly periodic functions obtained by inverting elliptic integrals (Abel, Jacobi)." ;
+  il:createdBy ex:Abel ; il:belongsToDomain ex:EllipticIntegralsDomain .
+ex:LeastSquares a il:Method ; il:name "Method of least squares" ;
+  il:description "Estimation by minimizing the sum of squared residuals." ;
+  il:createdBy ex:Legendre ; il:belongsToDomain ex:StatisticsDomain .
+ex:SquaredResidual a il:MathematicalObject ; il:name "Squared residual" ;
+  il:description "The squared difference between observation and model, summed and minimized." ; il:belongsToDomain ex:StatisticsDomain .
+ex:LegendreTransformation a il:Method ; il:name "Legendre transformation" ;
+  il:description "The duality transform exchanging a function for its slope-indexed conjugate (used in mechanics and thermodynamics)." ; il:createdBy ex:Legendre ; il:belongsToDomain ex:AnalysisCommunity .
+ex:PrimeNumberConjecture a il:Question ; il:name "Legendre's prime-counting conjecture" ; il:symbol "π(x) ≈ x/(ln x − 1.08366)" ;
+  il:description "Legendre's empirical estimate for the density of primes (a forerunner of the prime number theorem)." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:EllipticIntegralTheory a il:Theory ; il:name "Theory of elliptic integrals" ;
+  il:description "Legendre's systematic theory reducing and tabulating elliptic integrals." ;
+  il:createdBy ex:Legendre ; il:belongsToDomain ex:EllipticIntegralsDomain ;
+  il:usesMathematics ex:EllipticIntegral ; il:usesMathematics ex:EllipticNormalForms ;
+  il:addressesProblem ex:EllipticIntegralVarietyProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ResiduesToSymbol a il:ObjectToTransformationPattern ;
+  il:name "Residues-to-symbol pattern" ;
+  il:description "A case-based property is compressed into a compact multiplicative symbol." .
+ex:Pattern_PotentialToOrthogonalFamily a il:RelationToObjectPattern ;
+  il:name "Potential-to-orthogonal-family pattern" ;
+  il:description "A series expansion produces a new family of objects (orthogonal polynomials)." .
+ex:Pattern_VarietyToNormalForms a il:InstanceToInvariantPattern ;
+  il:name "Variety-to-normal-forms pattern" ;
+  il:description "A bewildering variety is reduced to a small set of canonical normal forms." .
+ex:Pattern_FitByMinimizing a il:ObjectToTransformationPattern ;
+  il:name "Fit-by-minimizing pattern" ;
+  il:description "An ill-posed fitting task is turned into a well-posed minimization." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:LegendreSymbolRepresentationShift a il:RepresentationShift ;
+  il:name "Legendre symbol representation shift" ;
+  il:description "Quadratic residuosity is re-encoded as the multiplicative symbol (a/p)." ;
+  il:performedBy ex:Legendre ;
+  il:triggeredBy ex:QuadraticResidueProblem ;
+  il:hasInput ex:OldResidueCaseRep ;
+  il:hasOutput ex:NewSymbolRep ;
+  il:oldRepresentation ex:OldResidueCaseRep ;
+  il:newRepresentation ex:NewSymbolRep ;
+  il:introducesPrimitive ex:LegendreSymbol ;
+  il:hasCognitivePattern ex:Pattern_ResiduesToSymbol ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:ReciprocityConjectureInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Reciprocity conjecture invariant discovery" ;
+  il:description "Legendre states the reciprocal relation as a (conjectured) invariant of pairs of primes." ;
+  il:performedBy ex:Legendre ;
+  il:hasInput ex:ReciprocityObservation ;
+  il:hasInput ex:LegendreSymbol ;
+  il:hasOutput ex:QuadraticReciprocityConjecture ;
+  il:discoversInvariant ex:QuadraticReciprocityConjecture ;
+  il:hasCognitivePattern ex:Pattern_ResiduesToSymbol ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:OrthogonalPolynomialOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Orthogonal-polynomial ontology expansion" ;
+  il:description "Expanding the Newtonian potential introduces the Legendre polynomials as a new family of objects." ;
+  il:performedBy ex:Legendre ;
+  il:hasInput ex:PotentialExpansionProblem ;
+  il:hasOutput ex:LegendrePolynomials ;
+  il:expandsOntologyWith ex:LegendrePolynomials ;
+  il:expandsOntologyWith ex:OrthogonalPolynomial ;
+  il:hasCognitivePattern ex:Pattern_PotentialToOrthogonalFamily ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:EllipticNormalFormInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Elliptic normal-form invariant discovery" ;
+  il:description "Every elliptic integral is shown to reduce to one of three canonical kinds -- the controlling invariant of the variety." ;
+  il:performedBy ex:Legendre ;
+  il:hasInput ex:EllipticIntegralVarietyProblem ;
+  il:hasInput ex:EllipticIntegral ;
+  il:hasOutput ex:EllipticNormalForms ;
+  il:discoversInvariant ex:EllipticNormalForms ;
+  il:hasCognitivePattern ex:Pattern_VarietyToNormalForms ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LeastSquaresRepresentationShift a il:RepresentationShift ;
+  il:name "Least-squares representation shift" ;
+  il:description "Curve/orbit fitting is re-encoded as minimizing the sum of squared residuals." ;
+  il:performedBy ex:Legendre ;
+  il:triggeredBy ex:OrbitFittingProblem ;
+  il:hasInput ex:OldAdHocFitRep ;
+  il:hasOutput ex:NewSquaredResidualRep ;
+  il:oldRepresentation ex:OldAdHocFitRep ;
+  il:newRepresentation ex:NewSquaredResidualRep ;
+  il:introducesPrimitive ex:SquaredResidual ;
+  il:hasCognitivePattern ex:Pattern_FitByMinimizing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:LegendreSymbolBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Legendre symbol & reciprocity conjecture breakthrough" ;
+  il:description "Legendre's symbol (a/p) and his conjecture of quadratic reciprocity (later proved by Gauss)." ;
+  il:performedBy ex:Legendre ;
+  il:hasInput ex:QuadraticResidueProblem ;
+  il:hasOutput ex:LegendreSymbol ;
+  il:hasOutput ex:QuadraticReciprocityConjecture ;
+  il:hasCognitivePattern ex:Pattern_ResiduesToSymbol ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Adrien-Marie Legendre" ;
+  bc:year 1798 ;
+  bc:workTitle "Essai sur la théorie des nombres" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Quadratic residuosity is re-encoded as the
+  compact multiplicative symbol (a/p), which makes reciprocity statable.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the conjectured reciprocity relation is the symmetric
+      invariant (Legendre's proof was incomplete; Gauss proved it).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a single symbol for a case-based property (a GBO is
+      never primary -- CL-6).
+
+  Cross-links to the Gauss lineage: the conjecture motivates gau:QuadraticReciprocity;
+  ex:LegendreSymbol owl:sameAs gau:LegendreSymbol.
+  """ .
+
+ex:LegendrePolynomialsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Legendre polynomials breakthrough" ;
+  il:description "The introduction of the orthogonal polynomials P_n from the expansion of the Newtonian potential." ;
+  il:performedBy ex:Legendre ;
+  il:hasInput ex:PotentialExpansionProblem ;
+  il:hasOutput ex:LegendrePolynomials ;
+  il:hasOutput ex:LegendreODE ;
+  il:hasCognitivePattern ex:Pattern_PotentialToOrthogonalFamily ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Adrien-Marie Legendre" ;
+  bc:year 1782 ;
+  bc:workTitle "Recherches sur l'attraction des sphéroïdes" ;
+  bc:domain "Orthogonal polynomials / potential theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. A new family of objects -- the Legendre
+  (orthogonal) polynomials -- is introduced.
+
+  Secondary:
+    SBO-4 Representation Shift: the potential 1/|x−y| is re-represented as a series
+      whose coefficients are the P_n.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a clean orthogonal basis (a GBO is never primary -- CL-6).
+
+  Cross-link: these polynomials enable Beukers's ζ(3) reproof (ap:BeukersReproofBranch);
+  ex:LegendrePolynomials owl:sameAs ap:LegendrePolynomial.
+  """ .
+
+ex:EllipticIntegralsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Elliptic integrals breakthrough" ;
+  il:description "Legendre's lifelong reduction of every elliptic integral to three canonical kinds." ;
+  il:performedBy ex:Legendre ;
+  il:hasInput ex:EllipticIntegralVarietyProblem ;
+  il:hasOutput ex:EllipticNormalForms ;
+  il:hasOutput ex:EllipticIntegralTheory ;
+  il:hasCognitivePattern ex:Pattern_VarietyToNormalForms ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Adrien-Marie Legendre" ;
+  bc:year 1825 ;
+  bc:workTitle "Traité des fonctions elliptiques" ;
+  bc:domain "Elliptic integrals / analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The controlling invariant is that every
+  elliptic integral reduces to one of three canonical kinds.
+
+  Secondary:
+    SBO-4 Representation Shift: the canonical normal forms are the re-representation.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: collapsing a vast variety into three forms (a GBO is
+      never primary -- CL-6).
+
+  Abel and Jacobi later inverted these integrals into elliptic functions, eclipsing
+  Legendre's formulation.
+  """ .
+
+ex:LeastSquaresBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Method of least squares breakthrough" ;
+  il:description "Legendre's 1805 publication of fitting by minimizing the sum of squared residuals (priority dispute with Gauss)." ;
+  il:performedBy ex:Legendre ;
+  il:hasInput ex:OrbitFittingProblem ;
+  il:hasOutput ex:LeastSquares ;
+  il:hasCognitivePattern ex:Pattern_FitByMinimizing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Adrien-Marie Legendre" ;
+  bc:year 1805 ;
+  bc:workTitle "Nouvelles méthodes pour la détermination des orbites des comètes" ;
+  bc:domain "Statistics / estimation" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Fitting is re-encoded as minimizing the sum of
+  squared residuals, giving a unique computable estimate.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the least-squares optimum is the criterion-defined
+      best fit.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one clean optimization principle (a GBO is never
+      primary -- CL-6).
+
+  Priority is disputed with Gauss, who connected it to the normal distribution
+  (gau:NormalDistribution).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_NewPrimitive_Symbol a il:NewPrimitiveRole ;
+  il:roleEntity ex:LegendreSymbol ; il:roleInBreakthrough ex:LegendreSymbolBreakthrough ;
+  il:roleDescription "The Legendre symbol is the new primitive notation." .
+ex:Role_Invariant_ReciprocityConjecture a il:InvariantRole ;
+  il:roleEntity ex:QuadraticReciprocityConjecture ; il:roleInBreakthrough ex:LegendreSymbolBreakthrough ;
+  il:roleDescription "Reciprocity is the conjectured invariant." .
+ex:Role_NewPrimitive_Polynomials a il:NewPrimitiveRole ;
+  il:roleEntity ex:LegendrePolynomials ; il:roleInBreakthrough ex:LegendrePolynomialsBreakthrough ;
+  il:roleDescription "The Legendre polynomials are the new objects." .
+ex:Role_PriorTool_Potential a il:PriorToolRole ;
+  il:roleEntity ex:NewtonianPotential ; il:roleInBreakthrough ex:LegendrePolynomialsBreakthrough ;
+  il:roleDescription "The potential expansion is the source of the polynomials." .
+ex:Role_Invariant_NormalForms a il:InvariantRole ;
+  il:roleEntity ex:EllipticNormalForms ; il:roleInBreakthrough ex:EllipticIntegralsBreakthrough ;
+  il:roleDescription "The three canonical kinds are the classifying invariant." .
+ex:Role_ResultingTheory_Elliptic a il:ResultingTheoryRole ;
+  il:roleEntity ex:EllipticIntegralTheory ; il:roleInBreakthrough ex:EllipticIntegralsBreakthrough ;
+  il:roleDescription "The theory of elliptic integrals is the resulting framework." .
+ex:Role_NewPrimitive_SquaredResidual a il:NewPrimitiveRole ;
+  il:roleEntity ex:SquaredResidual ; il:roleInBreakthrough ex:LeastSquaresBreakthrough ;
+  il:roleDescription "The squared residual is the new primitive being minimized." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Essai1798 a il:TextSource ;
+  il:name "Legendre, Essai sur la théorie des nombres (1798)" ;
+  il:description "The Legendre symbol and quadratic reciprocity conjecture." ;
+  il:year "1798"^^xsd:gYear .
+ex:Source_Spheroides1782 a il:TextSource ;
+  il:name "Legendre, Recherches sur l'attraction des sphéroïdes (1782)" ;
+  il:description "The introduction of the Legendre polynomials." ;
+  il:year "1782"^^xsd:gYear .
+ex:Source_Elliptiques1825 a il:TextSource ;
+  il:name "Legendre, Traité des fonctions elliptiques (1825)" ;
+  il:description "The reduction of elliptic integrals to three kinds." ;
+  il:year "1825"^^xsd:gYear .
+ex:Source_Orbites1805 a il:TextSource ;
+  il:name "Legendre, Nouvelles méthodes... (1805)" ;
+  il:description "The first publication of the method of least squares." ;
+  il:year "1805"^^xsd:gYear .
+
+ex:Evidence_Legendre_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Legendre's works" ;
+  il:description "Source evidence for the four breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Essai1798 ;
+  il:derivedFromSource ex:Source_Spheroides1782 ;
+  il:derivedFromSource ex:Source_Elliptiques1825 ;
+  il:derivedFromSource ex:Source_Orbites1805 .
+ex:Evidence_Legendre_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Legendre's contributions and their successors." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Legendre_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Legendre breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss / Apéry lineages)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:QuadraticReciprocityConjecture ; il:target gau:QuadraticReciprocity ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Legendre's reciprocity conjecture motivated Gauss's first complete proof (gau:QuadraticReciprocity)." .
+ex:x02 a il:Connection ;
+  il:source ex:LegendrePolynomials ; il:target ap:BeukersReproofBranch ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Legendre polynomials are the engine of Beukers's reproof of ζ(3)'s irrationality (ap:BeukersReproofBranch)." .
+ex:x03 a il:Connection ;
+  il:source ex:LeastSquares ; il:target gau:NormalDistribution ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Least squares parallels Gauss's error theory; Gauss tied it to the normal distribution (priority dispute)." .
+ex:x04 a il:Connection ;
+  il:source ex:PrimeNumberConjecture ; il:target gau:PrimeNumberTheoremConjecture ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Legendre and Gauss independently conjectured the asymptotic density of primes." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:QuadraticResidueProblem ; il:target ex:ReciprocityObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The residue problem surfaces the reciprocal pattern." .
+ex:c02 a il:Connection ; il:source ex:QuadraticResidueProblem ; il:target ex:LegendreSymbolRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It motivates the symbol representation." .
+ex:c03 a il:Connection ; il:source ex:OldResidueCaseRep ; il:target ex:LegendreSymbolRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Case-based residuosity is reformulated as a symbol." .
+ex:c04 a il:Connection ; il:source ex:LegendreSymbolRepresentationShift ; il:target ex:LegendreSymbol ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The shift produces the Legendre symbol." .
+ex:c05 a il:Connection ; il:source ex:QuadraticResidue ; il:target ex:LegendreSymbol ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The symbol encodes residuosity." .
+ex:c06 a il:Connection ; il:source ex:ReciprocityObservation ; il:target ex:ReciprocityConjectureInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The pattern motivates the conjecture." .
+ex:c07 a il:Connection ; il:source ex:ReciprocityConjectureInvariantDiscovery ; il:target ex:QuadraticReciprocityConjecture ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery states the conjecture." .
+ex:c08 a il:Connection ; il:source ex:LegendreSymbol ; il:target ex:QuadraticReciprocityConjecture ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Reciprocity is stated via the symbol." .
+ex:c09 a il:Connection ; il:source ex:Dirichlet ; il:target ex:QuadraticReciprocityConjecture ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Dirichlet's theorem on primes in AP filled the gap Legendre had assumed." .
+ex:c10 a il:Connection ; il:source ex:Laplace ; il:target ex:PotentialExpansionProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Potential theory (Laplace) frames the expansion problem." .
+ex:c11 a il:Connection ; il:source ex:NewtonianPotential ; il:target ex:OrthogonalPolynomialOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Expanding the potential drives the polynomials' introduction." .
+ex:c12 a il:Connection ; il:source ex:OrthogonalPolynomialOntologyExpansion ; il:target ex:LegendrePolynomials ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces the Legendre polynomials." .
+ex:c13 a il:Connection ; il:source ex:LegendrePolynomials ; il:target ex:OrthogonalPolynomial ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "They are the prototypical orthogonal polynomial family." .
+ex:c14 a il:Connection ; il:source ex:LegendrePolynomials ; il:target ex:LegendreODE ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "They solve Legendre's differential equation." .
+ex:c15 a il:Connection ; il:source ex:EllipticIntegralVarietyProblem ; il:target ex:EllipticNormalFormInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The variety motivates seeking normal forms." .
+ex:c16 a il:Connection ; il:source ex:EllipticNormalFormInvariantDiscovery ; il:target ex:EllipticNormalForms ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the three canonical kinds." .
+ex:c17 a il:Connection ; il:source ex:EllipticIntegral ; il:target ex:EllipticNormalForms ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Every elliptic integral reduces to the three kinds." .
+ex:c18 a il:Connection ; il:source ex:EllipticNormalForms ; il:target ex:EllipticIntegralTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The normal forms underpin the theory." .
+ex:c19 a il:Connection ; il:source ex:Abel ; il:target ex:EllipticFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Abel (with Jacobi) inverted the integrals into elliptic functions." .
+ex:c20 a il:Connection ; il:source ex:EllipticIntegral ; il:target ex:EllipticFunction ;
+  il:connectionType il:transforms ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Inverting elliptic integrals yields elliptic functions, eclipsing Legendre's view." .
+ex:c21 a il:Connection ; il:source ex:OrbitFittingProblem ; il:target ex:LeastSquaresRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Orbit fitting motivates the least-squares method." .
+ex:c22 a il:Connection ; il:source ex:OldAdHocFitRep ; il:target ex:LeastSquaresRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Legendre_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Ad hoc fitting is reformulated as minimization." .
+ex:c23 a il:Connection ; il:source ex:LeastSquaresRepresentationShift ; il:target ex:LeastSquares ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the method of least squares." .
+ex:c24 a il:Connection ; il:source ex:SquaredResidual ; il:target ex:LeastSquares ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The method minimizes squared residuals." .
+ex:c25 a il:Connection ; il:source ex:LegendreTransformation ; il:target ex:Legendre ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Legendre_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "The Legendre transformation is a further contribution (mechanics, thermodynamics)." .

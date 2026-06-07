@@ -426,6 +426,11 @@ ex:Pattern_ThresholdCompression
   above a certain size, a target regularity is unavoidable.
   """ .
 
+ex:Pattern_InstanceToInvariant
+  a il:InstanceToInvariantPattern ;
+  il:name "Instance-to-invariant pattern" ;
+  il:description "A particular coloring instance is shown to obey an invariant (a forced-substructure / threshold bound) that holds across the whole family." .
+
 #################################################################
 # 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
 #################################################################

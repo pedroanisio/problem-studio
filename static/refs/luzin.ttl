@@ -1,0 +1,626 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/luzin-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/luzin-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ;
+  dct:title "Nikolai Luzin Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Nikolai Luzin's idea-lineage (1883-1950), founder of the
+  Moscow school of mathematics (Luzitania). Three breakthroughs are modelled, with
+  diverse operators:
+
+    1. LUZIN'S THEOREM (1912): every measurable function is 'nearly continuous' --
+       it agrees with a continuous function off a set of arbitrarily small measure
+       (the C-property). (Primary SBO-4.)
+    2. DESCRIPTIVE SET THEORY / ANALYTIC SETS (with Suslin, 1917): a hierarchy of
+       definable sets (analytic / Suslin sets, then the projective hierarchy),
+       correcting an error of Lebesgue. (Primary SBO-2.)
+    3. LUZIN'S CONJECTURE (1915): the Fourier series of an L² function converges
+       almost everywhere -- proved by Carleson (1966). (Primary SBO-5.)
+
+  Foundational background is Lebesgue measure, Borel sets, and Baire classes;
+  the L² / Fourier thread is naturally adjacent to the Hilbert-space instance
+  (dh) of this corpus. This instance is kept standalone.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Luzin's private psychology (nor the 1936 'Luzin affair'). Descriptive set
+  theory is collaborative (Suslin, Sierpiński, Baire, Borel). Classifications are
+  an interpretive candidate model; dates/attributions are historical
+  simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:LuzinIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Nikolai Luzin: Measurable Functions, Descriptive Set Theory, and Fourier Convergence" ;
+  il:description """
+  A lineage map from Lebesgue measure and Egorov's theorem, through Luzin's
+  near-continuity theorem, the theory of analytic and projective sets, and the
+  conjecture (proved by Carleson) that L² Fourier series converge almost
+  everywhere.
+  """ ;
+  il:hasNode
+    ex:Luzin , ex:Egorov , ex:Lebesgue , ex:Borel , ex:Baire , ex:Suslin , ex:Carleson , ex:Kolmogorov ,
+    ex:MoscowSchoolCommunity , ex:AnalysisCommunity , ex:SetTheoryCommunity ,
+
+    ex:RealAnalysisDomain , ex:MeasureTheoryDomain , ex:DescriptiveSetTheoryDomain ,
+    ex:HarmonicAnalysisDomain , ex:SetTheoryDomain ,
+
+    ex:MeasurableFunctionProblem , ex:DefinableSetsProblem , ex:FourierConvergenceProblem ,
+    ex:LebesgueProjectionError , ex:PointwiseConvergenceObservation ,
+
+    ex:OldDiscontinuousFunctionRep , ex:NewNearlyContinuousRep ,
+
+    ex:NearContinuityRepresentationShift , ex:CPropertyInvariantDiscovery ,
+    ex:AnalyticSetOntologyExpansion , ex:ProjectiveHierarchyStructuralization ,
+    ex:FourierConvergenceInvariantDiscovery , ex:CarlesonProofFormalization ,
+
+    ex:MeasurableFunction , ex:ContinuousFunction , ex:LebesgueMeasure , ex:ContinuousApproximation ,
+    ex:LuzinTheorem , ex:CProperty , ex:BorelSet , ex:BaireClass , ex:AnalyticSet ,
+    ex:SuslinOperation , ex:ProjectiveSet , ex:ProjectiveHierarchy , ex:DescriptiveSetTheory ,
+    ex:FourierSeries , ex:L2Space , ex:AlmostEverywhereConvergence , ex:LuzinConjecture ,
+    ex:CarlesonTheorem , ex:LuzinSpace ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 ,
+    ex:c25 , ex:c26 , ex:c27 , ex:c28 , ex:c29 , ex:c30 ;
+  il:hasBreakthroughEvent
+    ex:LuzinTheoremBreakthrough ,
+    ex:DescriptiveSetTheoryBreakthrough ,
+    ex:FourierConvergenceConjectureBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Luzin a il:Person ; il:name "Nikolai Luzin" ;
+  il:description "Russian/Soviet mathematician; founder of the Moscow school, with foundational work in measure theory and descriptive set theory." ;
+  il:year "1883"^^xsd:gYear .
+ex:Egorov a il:Person ; il:name "Dmitri Egorov" ;
+  il:description "Luzin's advisor and co-founder of the Moscow school; Egorov's theorem on near-uniform convergence." ;
+  il:year "1869"^^xsd:gYear .
+ex:Lebesgue a il:Person ; il:name "Henri Lebesgue" ;
+  il:description "Founder of modern measure and integration; the projection error he made was corrected by analytic sets." ;
+  il:year "1875"^^xsd:gYear .
+ex:Borel a il:Person ; il:name "Émile Borel" ;
+  il:description "Introduced Borel sets, the base of the definability hierarchy." ;
+  il:year "1871"^^xsd:gYear .
+ex:Baire a il:Person ; il:name "René Baire" ;
+  il:description "Introduced Baire classes of functions, a precursor of descriptive set theory." ;
+  il:year "1874"^^xsd:gYear .
+ex:Suslin a il:Person ; il:name "Mikhail Suslin" ;
+  il:description "Luzin's student; discovered analytic (Suslin) sets and found Lebesgue's projection error (1917)." ;
+  il:year "1894"^^xsd:gYear .
+ex:Carleson a il:Person ; il:name "Lennart Carleson" ;
+  il:description "Proved Luzin's conjecture on a.e. convergence of L² Fourier series (1966)." ;
+  il:year "1928"^^xsd:gYear .
+ex:Kolmogorov a il:Person ; il:name "Andrey Kolmogorov" ;
+  il:description "A student of the Moscow school; early work on Fourier series divergence." ;
+  il:year "1903"^^xsd:gYear .
+
+ex:MoscowSchoolCommunity a il:Community ; il:name "Moscow school (Luzitania)" ;
+  il:description "Luzin's circle of students that became the Moscow mathematical school." .
+ex:AnalysisCommunity a il:Community ; il:name "Real / harmonic analysis community" ;
+  il:description "The community studying measure, integration, and Fourier analysis." .
+ex:SetTheoryCommunity a il:Community ; il:name "Descriptive set theory community" ;
+  il:description "The community studying definable sets and their hierarchies." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:RealAnalysisDomain a il:Domain ; il:name "Real analysis" .
+ex:MeasureTheoryDomain a il:Domain ; il:name "Measure theory" .
+ex:DescriptiveSetTheoryDomain a il:Domain ; il:name "Descriptive set theory" .
+ex:HarmonicAnalysisDomain a il:Domain ; il:name "Harmonic analysis" .
+ex:SetTheoryDomain a il:Domain ; il:name "Set theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:MeasurableFunctionProblem a il:Problem ;
+  il:name "How regular are measurable functions?" ;
+  il:description "How close are arbitrary measurable functions to continuous ones?" ;
+  il:belongsToDomain ex:MeasureTheoryDomain .
+
+ex:DefinableSetsProblem a il:Problem ;
+  il:name "Classifying definable sets of reals" ;
+  il:description "Beyond Borel sets, how can one classify the sets of reals obtainable by definable operations?" ;
+  il:belongsToDomain ex:DescriptiveSetTheoryDomain ;
+  il:hasObstacle ex:LebesgueProjectionError .
+
+ex:FourierConvergenceProblem a il:Problem ;
+  il:name "Convergence of Fourier series" ;
+  il:description "For which functions, and in what sense, does the Fourier series converge?" ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:LebesgueProjectionError a il:Obstacle ;
+  il:name "Lebesgue's projection error" ;
+  il:description "Lebesgue mistakenly claimed the projection of a Borel set is Borel; the gap demanded a new class of sets." ;
+  il:belongsToDomain ex:DescriptiveSetTheoryDomain ;
+  il:associatedWith ex:Lebesgue .
+
+ex:PointwiseConvergenceObservation a il:Observation ;
+  il:name "Pointwise vs almost-everywhere convergence" ;
+  il:description "Fourier series can fail to converge at individual points, yet may still converge almost everywhere." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDiscontinuousFunctionRep a il:RepresentationState ;
+  il:name "Old representation: measurable functions as wild, possibly-everywhere-discontinuous objects" ;
+  il:description "Measurable functions treated as opaque objects with no tie to continuity." ;
+  il:representationInput ex:MeasurableFunctionProblem ;
+  il:representationPrimitive ex:MeasurableFunction ;
+  il:representationOutput ex:LuzinTheorem ;
+  il:representationGoal ex:CProperty .
+
+ex:NewNearlyContinuousRep a il:RepresentationState ;
+  il:name "New representation: measurable functions as nearly continuous" ;
+  il:description "A measurable function is represented by a continuous function that agrees with it off a small-measure set (the C-property)." ;
+  il:representationInput ex:MeasurableFunctionProblem ;
+  il:representationPrimitive ex:ContinuousApproximation ;
+  il:representationPrimitive ex:CProperty ;
+  il:representationOutput ex:LuzinTheorem ;
+  il:representationGoal ex:CProperty .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:MeasurableFunction a il:MathematicalObject ; il:name "Measurable function" ;
+  il:description "A function for which preimages of intervals are measurable sets." ; il:belongsToDomain ex:MeasureTheoryDomain .
+ex:ContinuousFunction a il:MathematicalObject ; il:name "Continuous function" ;
+  il:description "A function with no jumps; the regular class measurable functions are compared to." ; il:belongsToDomain ex:RealAnalysisDomain .
+ex:LebesgueMeasure a il:MathematicalObject ; il:name "Lebesgue measure" ;
+  il:description "The measure underpinning the size of the exceptional sets in Luzin's theorem." ; il:createdBy ex:Lebesgue ; il:belongsToDomain ex:MeasureTheoryDomain .
+ex:ContinuousApproximation a il:MathematicalObject ; il:name "Continuous approximation" ;
+  il:description "A continuous function agreeing with a measurable one off a small-measure set." ; il:belongsToDomain ex:RealAnalysisDomain .
+ex:LuzinTheorem a il:Principle ; il:name "Luzin's theorem" ;
+  il:description "Every measurable function on [a,b] coincides with a continuous function except on a set of arbitrarily small measure." ;
+  il:createdBy ex:Luzin ; il:belongsToDomain ex:MeasureTheoryDomain .
+ex:CProperty a il:Invariant ; il:name "Luzin C-property" ;
+  il:description "Near-continuity characterizing measurability: for every ε there is a closed set of measure > total−ε on which the function is continuous." ;
+  il:createdBy ex:Luzin ; il:belongsToDomain ex:MeasureTheoryDomain .
+ex:BorelSet a il:MathematicalObject ; il:name "Borel set" ;
+  il:description "Sets generated from open sets by countable unions, intersections, and complements." ; il:createdBy ex:Borel ; il:belongsToDomain ex:DescriptiveSetTheoryDomain .
+ex:BaireClass a il:MathematicalObject ; il:name "Baire class" ;
+  il:description "The hierarchy of functions obtained from continuous ones by pointwise limits." ; il:createdBy ex:Baire ; il:belongsToDomain ex:DescriptiveSetTheoryDomain .
+ex:AnalyticSet a il:MathematicalObject ; il:name "Analytic (Suslin) set" ;
+  il:description "A continuous image of a Borel set; the first level beyond Borel, discovered by Suslin." ; il:createdBy ex:Suslin ; il:belongsToDomain ex:DescriptiveSetTheoryDomain .
+ex:SuslinOperation a il:Method ; il:name "Suslin operation (A-operation)" ;
+  il:description "The set operation generating analytic sets from Borel schemes." ; il:createdBy ex:Suslin ; il:belongsToDomain ex:DescriptiveSetTheoryDomain .
+ex:ProjectiveSet a il:MathematicalObject ; il:name "Projective set" ;
+  il:description "Sets obtained from Borel sets by alternating projection and complementation." ; il:createdBy ex:Luzin ; il:belongsToDomain ex:DescriptiveSetTheoryDomain .
+ex:ProjectiveHierarchy a il:Invariant ; il:name "Projective hierarchy" ;
+  il:description "The stratification of definable sets into analytic, coanalytic, and higher projective classes." ; il:createdBy ex:Luzin ; il:belongsToDomain ex:DescriptiveSetTheoryDomain .
+ex:DescriptiveSetTheory a il:Theory ; il:name "Descriptive set theory" ;
+  il:description "The study of definable sets of reals and their regularity properties." ;
+  il:createdBy ex:Luzin ; il:belongsToDomain ex:DescriptiveSetTheoryDomain ;
+  il:usesMathematics ex:AnalyticSet ; il:usesMathematics ex:ProjectiveHierarchy ;
+  il:addressesProblem ex:DefinableSetsProblem .
+ex:FourierSeries a il:MathematicalObject ; il:name "Fourier series" ;
+  il:description "The expansion of a periodic function in sines and cosines." ; il:belongsToDomain ex:HarmonicAnalysisDomain .
+ex:L2Space a il:MathematicalObject ; il:name "L² space" ;
+  il:description "Square-integrable functions; the Hilbert space setting of Luzin's conjecture." ; il:belongsToDomain ex:HarmonicAnalysisDomain .
+ex:AlmostEverywhereConvergence a il:Concept ; il:name "Almost-everywhere convergence" ;
+  il:description "Convergence except on a set of measure zero." ; il:belongsToDomain ex:MeasureTheoryDomain .
+ex:LuzinConjecture a il:Principle ; il:name "Luzin's conjecture" ;
+  il:description "The Fourier series of every L²[0,2π] function converges almost everywhere." ;
+  il:createdBy ex:Luzin ; il:belongsToDomain ex:HarmonicAnalysisDomain .
+ex:CarlesonTheorem a il:Principle ; il:name "Carleson's theorem" ;
+  il:description "Carleson's 1966 proof of Luzin's conjecture (extended to L^p, p>1, by Hunt)." ;
+  il:createdBy ex:Carleson ; il:belongsToDomain ex:HarmonicAnalysisDomain .
+ex:LuzinSpace a il:MathematicalObject ; il:name "Luzin space" ;
+  il:description "A topological space in which every nowhere-dense set is countable -- a further Luzin contribution." ; il:belongsToDomain ex:SetTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_MeasurableToContinuous a il:ObjectToTransformationPattern ;
+  il:name "Measurable-to-continuous pattern" ;
+  il:description "A wild class of objects is shown to be continuous off a negligible set." .
+ex:Pattern_DefinabilityHierarchy a il:ProcessToStructurePattern ;
+  il:name "Definability-hierarchy pattern" ;
+  il:description "Sets are stratified by the definable operations needed to build them." .
+ex:Pattern_PointwiseToAlmostEverywhere a il:InstanceToInvariantPattern ;
+  il:name "Pointwise-to-almost-everywhere pattern" ;
+  il:description "Failure at individual points is set aside in favour of an almost-everywhere invariant." .
+ex:Pattern_ErrorToNewObject a il:RelationToObjectPattern ;
+  il:name "Error-to-new-object pattern" ;
+  il:description "A gap in an existing argument is resolved by introducing a new class of objects." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:NearContinuityRepresentationShift a il:RepresentationShift ;
+  il:name "Near-continuity representation shift" ;
+  il:description "Measurable functions are re-represented as nearly continuous -- continuous off an arbitrarily-small-measure set." ;
+  il:performedBy ex:Luzin ;
+  il:triggeredBy ex:MeasurableFunctionProblem ;
+  il:hasInput ex:OldDiscontinuousFunctionRep ;
+  il:hasOutput ex:NewNearlyContinuousRep ;
+  il:oldRepresentation ex:OldDiscontinuousFunctionRep ;
+  il:newRepresentation ex:NewNearlyContinuousRep ;
+  il:introducesPrimitive ex:ContinuousApproximation ;
+  il:introducesPrimitive ex:CProperty ;
+  il:hasCognitivePattern ex:Pattern_MeasurableToContinuous ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:CPropertyInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "C-property invariant discovery" ;
+  il:description "Near-continuity (the C-property) is recognized as a characterizing invariant of measurable functions." ;
+  il:performedBy ex:Luzin ;
+  il:hasInput ex:NewNearlyContinuousRep ;
+  il:hasOutput ex:CProperty ;
+  il:hasOutput ex:LuzinTheorem ;
+  il:discoversInvariant ex:CProperty ;
+  il:hasCognitivePattern ex:Pattern_MeasurableToContinuous ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AnalyticSetOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Analytic-set ontology expansion" ;
+  il:description "Analytic (Suslin) sets are introduced as a new class beyond Borel, resolving Lebesgue's projection error." ;
+  il:performedBy ex:Luzin ; il:performedBy ex:Suslin ;
+  il:hasInput ex:LebesgueProjectionError ;
+  il:hasOutput ex:AnalyticSet ;
+  il:expandsOntologyWith ex:AnalyticSet ;
+  il:expandsOntologyWith ex:SuslinOperation ;
+  il:hasCognitivePattern ex:Pattern_ErrorToNewObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ProjectiveHierarchyStructuralization a il:StructuralizationEvent ;
+  il:name "Projective-hierarchy structuralization" ;
+  il:description "Definable sets are organized into the projective hierarchy by alternating projection and complementation." ;
+  il:performedBy ex:Luzin ;
+  il:triggeredBy ex:DefinableSetsProblem ;
+  il:hasInput ex:AnalyticSet ;
+  il:hasOutput ex:ProjectiveHierarchy ;
+  il:hasOutput ex:DescriptiveSetTheory ;
+  il:structuralizes ex:AnalyticSet ;
+  il:structuralizes ex:ProjectiveSet ;
+  il:hasCognitivePattern ex:Pattern_DefinabilityHierarchy ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:FourierConvergenceInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Almost-everywhere convergence conjecture" ;
+  il:description "Luzin conjectures that L² Fourier series converge almost everywhere -- an a.e.-convergence invariant." ;
+  il:performedBy ex:Luzin ;
+  il:hasInput ex:FourierConvergenceProblem ;
+  il:hasInput ex:PointwiseConvergenceObservation ;
+  il:hasOutput ex:LuzinConjecture ;
+  il:discoversInvariant ex:AlmostEverywhereConvergence ;
+  il:hasCognitivePattern ex:Pattern_PointwiseToAlmostEverywhere ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CarlesonProofFormalization a il:FormalizationEvent ;
+  il:name "Carleson's proof formalization" ;
+  il:description "Carleson proves Luzin's conjecture (1966); Hunt extends it to L^p, p>1." ;
+  il:performedBy ex:Carleson ;
+  il:hasInput ex:LuzinConjecture ;
+  il:hasOutput ex:CarlesonTheorem ;
+  il:producesConcept ex:CarlesonTheorem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase5_Formalization .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:LuzinTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Luzin's theorem breakthrough" ;
+  il:description "Luzin's 1912 theorem that measurable functions are nearly continuous (the C-property)." ;
+  il:performedBy ex:Luzin ;
+  il:hasInput ex:MeasurableFunctionProblem ;
+  il:hasOutput ex:LuzinTheorem ;
+  il:hasOutput ex:CProperty ;
+  il:hasCognitivePattern ex:Pattern_MeasurableToContinuous ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nikolai Luzin" ;
+  bc:year 1912 ;
+  bc:workTitle "Sur les propriétés des fonctions mesurables" ;
+  bc:domain "Real analysis / measure theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Measurable functions are re-represented as
+  nearly continuous -- coinciding with a continuous function off a small-measure set.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the C-property is a characterizing invariant of
+      measurability.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: collapsing 'wild measurable' to 'continuous off a
+      negligible set' (a GBO is never primary -- CL-6).
+  """ .
+
+ex:DescriptiveSetTheoryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Descriptive set theory breakthrough" ;
+  il:description "The founding of descriptive set theory: analytic (Suslin) sets and the projective hierarchy, with Suslin, correcting Lebesgue's error." ;
+  il:performedBy ex:Luzin ; il:performedBy ex:Suslin ;
+  il:hasInput ex:DefinableSetsProblem ;
+  il:hasInput ex:LebesgueProjectionError ;
+  il:hasOutput ex:AnalyticSet ;
+  il:hasOutput ex:ProjectiveHierarchy ;
+  il:hasOutput ex:DescriptiveSetTheory ;
+  il:hasCognitivePattern ex:Pattern_DefinabilityHierarchy ;
+  il:hasCognitivePattern ex:Pattern_ErrorToNewObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nikolai Luzin and Mikhail Suslin" ;
+  bc:year 1917 ;
+  bc:workTitle "Analytic sets / Leçons sur les ensembles analytiques" ;
+  bc:domain "Descriptive set theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Analytic (Suslin) sets, then the projective
+  hierarchy, are introduced as new classes of definable sets beyond Borel.
+
+  Secondary:
+    SBO-4 Representation Shift: sets are re-encoded by the definable operations
+      (projection, complementation, the Suslin operation) that build them.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a clean hierarchy organizing the definable sets
+      (a GBO is never primary -- CL-6).
+
+  Collaborative: Suslin discovered analytic sets and found Lebesgue's error; the
+  theory draws on Borel and Baire.
+  """ .
+
+ex:FourierConvergenceConjectureBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Luzin's Fourier-convergence conjecture breakthrough" ;
+  il:description "Luzin's 1915 conjecture that L² Fourier series converge almost everywhere, proved by Carleson (1966)." ;
+  il:performedBy ex:Luzin ;
+  il:hasInput ex:FourierConvergenceProblem ;
+  il:hasInput ex:PointwiseConvergenceObservation ;
+  il:hasOutput ex:LuzinConjecture ;
+  il:hasCognitivePattern ex:Pattern_PointwiseToAlmostEverywhere ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nikolai Luzin" ;
+  bc:year 1915 ;
+  bc:workTitle "The integral and trigonometric series" ;
+  bc:domain "Harmonic analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The conjectured invariant is almost-everywhere
+  convergence of the Fourier series of every L² function.
+
+  Secondary:
+    SBO-4 Representation Shift: shifting the criterion from pointwise to
+      almost-everywhere convergence.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: from measure-theoretic 'almost everywhere'
+      reasoning elsewhere in analysis.
+    GBO-2 Aesthetic Compression: a single clean a.e. statement (a GBO is never
+      primary -- CL-6).
+
+  Proved by Carleson (1966); extended to L^p (p>1) by Hunt.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Measurable a il:Trigger ;
+  il:roleEntity ex:MeasurableFunctionProblem ; il:roleInBreakthrough ex:LuzinTheoremBreakthrough ;
+  il:roleDescription "The regularity of measurable functions is the question the theorem answers." .
+ex:Role_PriorTool_LebesgueMeasure a il:PriorToolRole ;
+  il:roleEntity ex:LebesgueMeasure ; il:roleInBreakthrough ex:LuzinTheoremBreakthrough ;
+  il:roleDescription "Lebesgue measure is the prior tool measuring the exceptional set." .
+ex:Role_Invariant_CProperty a il:InvariantRole ;
+  il:roleEntity ex:CProperty ; il:roleInBreakthrough ex:LuzinTheoremBreakthrough ;
+  il:roleDescription "The C-property is the characterizing invariant." .
+
+ex:Role_Obstacle_ProjectionError a il:ObstacleRole ;
+  il:roleEntity ex:LebesgueProjectionError ; il:roleInBreakthrough ex:DescriptiveSetTheoryBreakthrough ;
+  il:roleDescription "Lebesgue's projection error is the obstacle that analytic sets resolve." .
+ex:Role_NewPrimitive_AnalyticSet a il:NewPrimitiveRole ;
+  il:roleEntity ex:AnalyticSet ; il:roleInBreakthrough ex:DescriptiveSetTheoryBreakthrough ;
+  il:roleDescription "The analytic set is the new primitive object." .
+ex:Role_ResultingTheory_DST a il:ResultingTheoryRole ;
+  il:roleEntity ex:DescriptiveSetTheory ; il:roleInBreakthrough ex:DescriptiveSetTheoryBreakthrough ;
+  il:roleDescription "Descriptive set theory is the resulting field." .
+
+ex:Role_Trigger_Fourier a il:Trigger ;
+  il:roleEntity ex:FourierConvergenceProblem ; il:roleInBreakthrough ex:FourierConvergenceConjectureBreakthrough ;
+  il:roleDescription "Fourier-series convergence is the driving problem." .
+ex:Role_Invariant_AEConvergence a il:InvariantRole ;
+  il:roleEntity ex:AlmostEverywhereConvergence ; il:roleInBreakthrough ex:FourierConvergenceConjectureBreakthrough ;
+  il:roleDescription "Almost-everywhere convergence is the conjectured invariant." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Luzin1912 a il:TextSource ;
+  il:name "Luzin, Sur les propriétés des fonctions mesurables (1912)" ;
+  il:description "Luzin's theorem on near-continuity." ;
+  il:year "1912"^^xsd:gYear .
+ex:Source_LuzinIntegral1915 a il:TextSource ;
+  il:name "Luzin, The Integral and Trigonometric Series (1915)" ;
+  il:description "The dissertation stating the a.e. Fourier-convergence conjecture." ;
+  il:year "1915"^^xsd:gYear .
+ex:Source_LuzinAnalytiques1930 a il:TextSource ;
+  il:name "Luzin, Leçons sur les ensembles analytiques (1930)" ;
+  il:description "Luzin's treatise on analytic and projective sets." ;
+  il:year "1930"^^xsd:gYear .
+ex:Source_Carleson1966 a il:TextSource ;
+  il:name "Carleson, On convergence and growth of partial sums of Fourier series (Acta Math., 1966)" ;
+  il:description "The proof of Luzin's conjecture." ;
+  il:year "1966"^^xsd:gYear .
+
+ex:Evidence_Luzin_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Luzin's works" ;
+  il:description "Source evidence for Luzin's theorem, descriptive set theory, and the Fourier conjecture." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Luzin1912 ;
+  il:derivedFromSource ex:Source_LuzinIntegral1915 ;
+  il:derivedFromSource ex:Source_LuzinAnalytiques1930 .
+ex:Evidence_Carleson_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Carleson 1966" ;
+  il:description "Source evidence for the proof of Luzin's conjecture." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_Carleson1966 .
+ex:Evidence_Luzin_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Luzin's results and their foundations." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Luzin_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Luzin breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. REIFIED CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Lebesgue ; il:target ex:LebesgueMeasure ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Lebesgue founded measure theory." .
+ex:c02 a il:Connection ; il:source ex:Egorov ; il:target ex:Luzin ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Egorov advised Luzin and co-founded the Moscow school." .
+ex:c03 a il:Connection ; il:source ex:LebesgueMeasure ; il:target ex:MeasurableFunctionProblem ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Measure makes the regularity question precise." .
+ex:c04 a il:Connection ; il:source ex:MeasurableFunctionProblem ; il:target ex:NearContinuityRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The regularity question motivates the near-continuity view." .
+ex:c05 a il:Connection ; il:source ex:OldDiscontinuousFunctionRep ; il:target ex:NearContinuityRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The opaque-function view is reformulated as near-continuity." .
+ex:c06 a il:Connection ; il:source ex:NearContinuityRepresentationShift ; il:target ex:NewNearlyContinuousRep ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_HEU ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The shift creates the nearly-continuous representation." .
+ex:c07 a il:Connection ; il:source ex:CPropertyInvariantDiscovery ; il:target ex:CProperty ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the C-property." .
+ex:c08 a il:Connection ; il:source ex:CProperty ; il:target ex:LuzinTheorem ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Luzin's theorem is the statement of the C-property." .
+ex:c09 a il:Connection ; il:source ex:ContinuousApproximation ; il:target ex:LuzinTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Continuous approximations realize the theorem." .
+ex:c10 a il:Connection ; il:source ex:MeasurableFunction ; il:target ex:ContinuousFunction ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Measurable functions behave like continuous ones off a small set." .
+ex:c11 a il:Connection ; il:source ex:Borel ; il:target ex:BorelSet ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "Borel introduced Borel sets." .
+ex:c12 a il:Connection ; il:source ex:Baire ; il:target ex:BaireClass ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Baire introduced the Baire classes." .
+ex:c13 a il:Connection ; il:source ex:BorelSet ; il:target ex:DefinableSetsProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Borel sets are the base from which the classification problem grows." .
+ex:c14 a il:Connection ; il:source ex:Suslin ; il:target ex:LebesgueProjectionError ;
+  il:connectionType il:reveals ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Suslin found Lebesgue's projection error." .
+ex:c15 a il:Connection ; il:source ex:LebesgueProjectionError ; il:target ex:AnalyticSetOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The error forces a new class of sets." .
+ex:c16 a il:Connection ; il:source ex:AnalyticSetOntologyExpansion ; il:target ex:AnalyticSet ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces analytic sets." .
+ex:c17 a il:Connection ; il:source ex:SuslinOperation ; il:target ex:AnalyticSet ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The Suslin operation generates analytic sets." .
+ex:c18 a il:Connection ; il:source ex:AnalyticSet ; il:target ex:ProjectiveHierarchyStructuralization ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Analytic sets are the first level of the projective hierarchy." .
+ex:c19 a il:Connection ; il:source ex:ProjectiveHierarchyStructuralization ; il:target ex:ProjectiveHierarchy ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The structuralization builds the projective hierarchy." .
+ex:c20 a il:Connection ; il:source ex:ProjectiveHierarchy ; il:target ex:ProjectiveSet ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Projective sets populate the hierarchy." .
+ex:c21 a il:Connection ; il:source ex:ProjectiveHierarchy ; il:target ex:DescriptiveSetTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The hierarchy founds descriptive set theory." .
+ex:c22 a il:Connection ; il:source ex:FourierConvergenceProblem ; il:target ex:PointwiseConvergenceObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Studying convergence surfaces the pointwise/a.e. distinction." .
+ex:c23 a il:Connection ; il:source ex:PointwiseConvergenceObservation ; il:target ex:FourierConvergenceInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "It motivates conjecturing a.e. convergence." .
+ex:c24 a il:Connection ; il:source ex:FourierConvergenceInvariantDiscovery ; il:target ex:LuzinConjecture ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery states Luzin's conjecture." .
+ex:c25 a il:Connection ; il:source ex:L2Space ; il:target ex:LuzinConjecture ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The conjecture is set in L²." .
+ex:c26 a il:Connection ; il:source ex:FourierSeries ; il:target ex:LuzinConjecture ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It is about Fourier series." .
+ex:c27 a il:Connection ; il:source ex:CarlesonProofFormalization ; il:target ex:CarlesonTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Carleson_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Carleson's work yields the theorem." .
+ex:c28 a il:Connection ; il:source ex:CarlesonTheorem ; il:target ex:LuzinConjecture ;
+  il:connectionType il:solves ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Carleson_CIT ;
+  il:confidence "0.97"^^xsd:decimal ; il:note "Carleson (1966) proves Luzin's conjecture." .
+ex:c29 a il:Connection ; il:source ex:Kolmogorov ; il:target ex:FourierConvergenceProblem ;
+  il:connectionType il:addresses ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Kolmogorov's early example of an a.e.-divergent L¹ Fourier series sharpened the L² question." .
+ex:c30 a il:Connection ; il:source ex:Luzin ; il:target ex:LuzinSpace ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Luzin_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Luzin spaces are a further topological contribution." .

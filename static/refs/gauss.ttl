@@ -1,0 +1,742 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/gauss-lineage#> .
+@prefix eul:  <https://example.org/euler-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/gauss-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/euler-lineage> ;          # <-- Gauss is Euler's successor in number theory
+  dct:title "Carl Friedrich Gauss Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Carl Friedrich Gauss's idea-lineage (1777-1855). Five
+  landmark breakthroughs are modelled, with deliberately diverse operators:
+
+    1. MODULAR ARITHMETIC / CONGRUENCES (Disquisitiones, 1801): the notation and
+       theory of a ≡ b (mod n). (Primary SBO-4.)
+    2. QUADRATIC RECIPROCITY (1801): the 'golden theorem' relating (p/q) and (q/p).
+       (Primary SBO-5.)
+    3. FUNDAMENTAL THEOREM OF ALGEBRA (1799): every nonconstant polynomial has a
+       complex root -- C is algebraically closed. (Primary SBO-2.)
+    4. THEOREMA EGREGIUM (1827): Gaussian curvature is intrinsic, invariant under
+       isometric bending -- inverting the assumption that curvature needs the
+       ambient embedding. (Primary SBO-1, frame inversion.)
+    5. HEPTADECAGON / CYCLOTOMY (1796): the regular 17-gon is constructible, via a
+       bridge from geometric construction to cyclotomic algebra. (Primary SBO-4.)
+
+  It owl:imports the Euler lineage and links Gauss's number theory to Euler's
+  (eul:EulerTheorem, eul:TotientFunction, eul:ComplexExponential,
+  eul:AnalyticNumberTheory) and to his student eul:Riemann.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Gauss's private psychology. Classifications are an interpretive candidate
+  model; dates/attributions are historical simplifications (Gauss gave multiple
+  proofs of several results, and quadratic reciprocity was conjectured by Euler and
+  Legendre before his first complete proof).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:GaussIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Carl Friedrich Gauss: Congruences, Reciprocity, the Fundamental Theorem of Algebra, the Theorema Egregium, and Cyclotomy" ;
+  il:description """
+  A lineage map across five of Gauss's landmark moves -- modular arithmetic, the
+  quadratic reciprocity law, the fundamental theorem of algebra, the intrinsic
+  theory of curvature (Theorema Egregium), and the cyclotomic solution of the
+  heptadecagon.
+  """ ;
+  il:hasNode
+    ex:Gauss , ex:Legendre , ex:Fermat , ex:Lobachevsky ,
+    ex:MathematicsCommunity , ex:NumberTheoryCommunity , ex:GeometryCommunity ,
+
+    ex:NumberTheoryDomain , ex:AlgebraDomain , ex:ComplexAnalysisDomain ,
+    ex:DifferentialGeometryDomain , ex:GeometryDomain ,
+
+    ex:DivisibilityProblem , ex:ReciprocityPattern , ex:PolynomialRootProblem ,
+    ex:CurvatureNatureProblem , ex:PolygonConstructibilityProblem , ex:ExtrinsicCurvatureAssumption ,
+
+    ex:OldDivisibilityRep , ex:NewCongruenceRep , ex:OldGeometricConstructionRep , ex:NewCyclotomicRep ,
+
+    ex:CongruenceRepresentationShift , ex:ReciprocityInvariantDiscovery ,
+    ex:ComplexClosureOntologyExpansion , ex:ExtrinsicToIntrinsicFrameInversion ,
+    ex:CyclotomyRepresentationShift ,
+
+    ex:Congruence , ex:ModularArithmetic , ex:ResidueClass , ex:QuadraticReciprocity ,
+    ex:LegendreSymbol , ex:ComplexNumber , ex:Polynomial , ex:FundamentalTheoremOfAlgebra ,
+    ex:GaussianInteger , ex:GaussianCurvature , ex:TheoremaEgregium , ex:Isometry ,
+    ex:IntrinsicGeometry , ex:RegularHeptadecagon , ex:RootOfUnity , ex:CyclotomicEquation ,
+    ex:FermatPrime , ex:ConstructibilityCriterion , ex:NormalDistribution ,
+    ex:PrimeNumberTheoremConjecture , ex:NumberTheoryDiscipline , ex:DifferentialGeometryTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 ,
+    ex:c25 , ex:c26 , ex:c27 , ex:c28 , ex:c29 , ex:c30 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges to the Euler lineage
+  il:hasBreakthroughEvent
+    ex:ModularArithmeticBreakthrough ,
+    ex:QuadraticReciprocityBreakthrough ,
+    ex:FundamentalTheoremOfAlgebraBreakthrough ,
+    ex:TheoremaEgregiumBreakthrough ,
+    ex:HeptadecagonCyclotomyBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
+  il:description "German mathematician, the 'Prince of Mathematicians'; foundational work in number theory, algebra, geometry, and statistics." ;
+  il:year "1777"^^xsd:gYear .
+ex:Legendre a il:Person ; il:name "Adrien-Marie Legendre" ;
+  il:description "Introduced the Legendre symbol and an early (incomplete) account of quadratic reciprocity." ;
+  il:year "1752"^^xsd:gYear .
+ex:Fermat a il:Person ; il:name "Pierre de Fermat" ;
+  il:description "His Fermat primes determine which regular polygons are constructible." ;
+  il:year "1607"^^xsd:gYear .
+ex:Lobachevsky a il:Person ; il:name "Nikolai Lobachevsky" ;
+  il:description "Published non-Euclidean geometry, which Gauss had developed privately." ;
+  il:year "1792"^^xsd:gYear .
+
+ex:MathematicsCommunity a il:Community ; il:name "Mathematics community" ;
+  il:description "The nineteenth-century and later mathematical community." .
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying congruences, reciprocity, and Diophantine questions." .
+ex:GeometryCommunity a il:Community ; il:name "Geometry community" ;
+  il:description "The community studying differential and non-Euclidean geometry." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+ex:ComplexAnalysisDomain a il:Domain ; il:name "Complex analysis" .
+ex:DifferentialGeometryDomain a il:Domain ; il:name "Differential geometry" .
+ex:GeometryDomain a il:Domain ; il:name "Geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:DivisibilityProblem a il:Problem ;
+  il:name "Systematizing divisibility and remainders" ;
+  il:description "How to reason cleanly and algebraically about remainders and divisibility." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:ReciprocityPattern a il:Observation ;
+  il:name "Reciprocity in quadratic residues" ;
+  il:description "Whether p is a quadratic residue mod q is tied, surprisingly symmetrically, to whether q is one mod p." ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:associatedWith ex:Legendre .
+
+ex:PolynomialRootProblem a il:Problem ;
+  il:name "Do all polynomials have roots?" ;
+  il:description "Whether every nonconstant polynomial has a root, and in what number system." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:CurvatureNatureProblem a il:Problem ;
+  il:name "What kind of quantity is curvature?" ;
+  il:description "Whether the curvature of a surface is a feature of its embedding in space or of the surface itself." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain ;
+  il:hasObstacle ex:ExtrinsicCurvatureAssumption .
+
+ex:PolygonConstructibilityProblem a il:Problem ;
+  il:name "Which regular polygons are constructible?" ;
+  il:description "Which regular n-gons can be drawn with compass and straightedge?" ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:ExtrinsicCurvatureAssumption a il:Obstacle ;
+  il:name "Curvature is extrinsic" ;
+  il:description "The prevailing assumption that a surface's curvature depends on how it sits in the ambient space." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDivisibilityRep a il:RepresentationState ;
+  il:name "Old representation: divisibility as a relation between integers" ;
+  il:description "Remainders handled case by case, without an algebra of their own." ;
+  il:representationInput ex:DivisibilityProblem ;
+  il:representationPrimitive ex:ResidueClass ;
+  il:representationOutput ex:ModularArithmetic ;
+  il:representationGoal ex:ModularArithmetic .
+ex:NewCongruenceRep a il:RepresentationState ;
+  il:name "New representation: congruences a ≡ b (mod n)" ;
+  il:description "Integers are organized into residue classes that can be added and multiplied, giving an algebra of congruences." ;
+  il:representationInput ex:DivisibilityProblem ;
+  il:representationPrimitive ex:Congruence ;
+  il:representationPrimitive ex:ResidueClass ;
+  il:representationOutput ex:ModularArithmetic ;
+  il:representationGoal ex:NumberTheoryDiscipline .
+
+ex:OldGeometricConstructionRep a il:RepresentationState ;
+  il:name "Old representation: constructions as ruler-and-compass procedures" ;
+  il:description "Constructibility treated purely geometrically, with no general criterion." ;
+  il:representationInput ex:PolygonConstructibilityProblem ;
+  il:representationPrimitive ex:RegularHeptadecagon ;
+  il:representationOutput ex:ConstructibilityCriterion ;
+  il:representationGoal ex:ConstructibilityCriterion .
+ex:NewCyclotomicRep a il:RepresentationState ;
+  il:name "New representation: construction as solving a cyclotomic equation" ;
+  il:description "Constructibility of the n-gon is re-encoded as solvability of x^n − 1 = 0 by square roots (roots of unity, Fermat primes)." ;
+  il:representationInput ex:PolygonConstructibilityProblem ;
+  il:representationPrimitive ex:RootOfUnity ;
+  il:representationPrimitive ex:CyclotomicEquation ;
+  il:representationOutput ex:ConstructibilityCriterion ;
+  il:representationGoal ex:ConstructibilityCriterion .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Congruence a il:MathematicalObject ; il:name "Congruence" ; il:symbol "a ≡ b (mod n)" ;
+  il:description "The relation that a and b leave the same remainder modulo n." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:ModularArithmetic a il:Method ; il:name "Modular arithmetic" ;
+  il:description "The algebra of residue classes modulo n." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:NumberTheoryDomain ; il:usesMathematics ex:Congruence .
+ex:ResidueClass a il:MathematicalObject ; il:name "Residue class" ;
+  il:description "The set of integers congruent to a given value modulo n." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:QuadraticReciprocity a il:Principle ; il:name "Law of quadratic reciprocity" ; il:symbol "(p/q)(q/p) = (−1)^((p−1)/2·(q−1)/2)" ;
+  il:description "Gauss's 'golden theorem' relating the solvability of x²≡p (mod q) and x²≡q (mod p)." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:LegendreSymbol a il:MathematicalObject ; il:name "Legendre symbol" ; il:symbol "(a/p)" ;
+  il:description "Encodes whether a is a quadratic residue mod p." ; il:createdBy ex:Legendre ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:ComplexNumber a il:MathematicalObject ; il:name "Complex number" ;
+  il:description "Numbers a + bi; the system in which polynomials always have roots." ; il:belongsToDomain ex:ComplexAnalysisDomain .
+ex:Polynomial a il:MathematicalObject ; il:name "Polynomial" ;
+  il:description "A finite sum of powers with coefficients." ; il:belongsToDomain ex:AlgebraDomain .
+ex:FundamentalTheoremOfAlgebra a il:Principle ; il:name "Fundamental theorem of algebra" ;
+  il:description "Every nonconstant polynomial with complex coefficients has a complex root; C is algebraically closed." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:AlgebraDomain .
+ex:GaussianInteger a il:MathematicalObject ; il:name "Gaussian integer" ; il:symbol "Z[i]" ;
+  il:description "Integers a + bi; a ring with unique factorization, founding algebraic number theory." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:GaussianCurvature a il:Invariant ; il:name "Gaussian curvature" ; il:symbol "K = κ₁·κ₂" ;
+  il:description "The product of the principal curvatures; shown to be intrinsic." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:TheoremaEgregium a il:Principle ; il:name "Theorema Egregium" ;
+  il:description "Gaussian curvature is invariant under isometric (bending, non-stretching) deformations -- it is intrinsic to the surface." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:Isometry a il:MathematicalObject ; il:name "Isometry" ;
+  il:description "A deformation preserving distances along the surface." ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:IntrinsicGeometry a il:Concept ; il:name "Intrinsic geometry" ;
+  il:description "Geometry depending only on measurements within the surface, not on its embedding." ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:RegularHeptadecagon a il:MathematicalObject ; il:name "Regular 17-gon" ;
+  il:description "The regular polygon with 17 sides, shown constructible by Gauss in 1796." ; il:belongsToDomain ex:GeometryDomain .
+ex:RootOfUnity a il:MathematicalObject ; il:name "Root of unity" ;
+  il:description "A solution of x^n = 1; the vertices of a regular n-gon on the unit circle." ; il:belongsToDomain ex:ComplexAnalysisDomain .
+ex:CyclotomicEquation a il:MathematicalObject ; il:name "Cyclotomic equation" ; il:symbol "x^n − 1 = 0" ;
+  il:description "The polynomial whose roots are the n-th roots of unity." ; il:belongsToDomain ex:AlgebraDomain .
+ex:FermatPrime a il:MathematicalObject ; il:name "Fermat prime" ; il:symbol "Fₖ = 2^(2^k) + 1" ;
+  il:description "Primes of the form 2^(2^k)+1; their distinct products govern constructibility." ; il:createdBy ex:Fermat ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:ConstructibilityCriterion a il:Principle ; il:name "Constructibility criterion" ;
+  il:description "A regular n-gon is constructible iff n = 2^k · (product of distinct Fermat primes)." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:GeometryDomain .
+ex:NormalDistribution a il:MathematicalObject ; il:name "Normal (Gaussian) distribution" ;
+  il:description "The bell curve, central to Gauss's method of least squares and error theory." ; il:createdBy ex:Gauss ; il:belongsToDomain ex:AlgebraDomain .
+ex:PrimeNumberTheoremConjecture a il:Question ;
+  il:name "Prime number theorem (Gauss's conjecture)" ; il:symbol "π(x) ~ x/ln x" ;
+  il:description "Gauss's youthful conjecture on the density of primes, later proved by Hadamard and de la Vallée Poussin." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:NumberTheoryDiscipline a il:Theory ; il:name "Modern number theory (Disquisitiones)" ;
+  il:description "The systematic discipline Gauss founded with the Disquisitiones Arithmeticae." ;
+  il:createdBy ex:Gauss ; il:belongsToDomain ex:NumberTheoryDomain ;
+  il:usesMathematics ex:Congruence ; il:usesMathematics ex:QuadraticReciprocity ;
+  il:addressesProblem ex:DivisibilityProblem .
+ex:DifferentialGeometryTheory a il:Theory ; il:name "Intrinsic differential geometry" ;
+  il:description "The theory of surfaces by their intrinsic metric, founded by the Theorema Egregium." ;
+  il:createdBy ex:Gauss ; il:belongsToDomain ex:DifferentialGeometryDomain ;
+  il:usesMathematics ex:GaussianCurvature ; il:addressesProblem ex:CurvatureNatureProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_DivisibilityToCongruence a il:ObjectToTransformationPattern ;
+  il:name "Divisibility-to-congruence pattern" ;
+  il:description "A relation (divisibility) is re-encoded as an algebra of residue classes." .
+ex:Pattern_SymmetricReciprocity a il:InstanceToInvariantPattern ;
+  il:name "Symmetric-reciprocity pattern" ;
+  il:description "Two seemingly separate questions are tied by a single symmetric invariant." .
+ex:Pattern_ClosureByExtension a il:RelationToObjectPattern ;
+  il:name "Closure-by-extension pattern" ;
+  il:description "A number system is extended until an operation (root-taking) always closes." .
+ex:Pattern_ExtrinsicToIntrinsic a il:RelationToObjectPattern ;
+  il:name "Extrinsic-to-intrinsic pattern" ;
+  il:description "A quantity assumed to depend on an external frame is shown to be internal." .
+ex:Pattern_GeometryToAlgebra a il:ObjectToTransformationPattern ;
+  il:name "Geometry-to-algebra pattern" ;
+  il:description "A geometric construction problem is re-encoded as an algebraic solvability question." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:CongruenceRepresentationShift a il:RepresentationShift ;
+  il:name "Congruence representation shift" ;
+  il:description "Divisibility is re-represented as the algebra of congruences a ≡ b (mod n)." ;
+  il:performedBy ex:Gauss ;
+  il:triggeredBy ex:DivisibilityProblem ;
+  il:hasInput ex:OldDivisibilityRep ;
+  il:hasOutput ex:NewCongruenceRep ;
+  il:oldRepresentation ex:OldDivisibilityRep ;
+  il:newRepresentation ex:NewCongruenceRep ;
+  il:introducesPrimitive ex:Congruence ;
+  il:introducesPrimitive ex:ResidueClass ;
+  il:hasCognitivePattern ex:Pattern_DivisibilityToCongruence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:ReciprocityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Quadratic reciprocity invariant discovery" ;
+  il:description "The reciprocal relation between (p/q) and (q/p) is established as a deep symmetric invariant." ;
+  il:performedBy ex:Gauss ;
+  il:hasInput ex:ReciprocityPattern ;
+  il:hasInput ex:LegendreSymbol ;
+  il:hasOutput ex:QuadraticReciprocity ;
+  il:discoversInvariant ex:QuadraticReciprocity ;
+  il:hasCognitivePattern ex:Pattern_SymmetricReciprocity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ComplexClosureOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Algebraic-closure ontology expansion" ;
+  il:description "The complex numbers are established as the system in which every polynomial factors completely." ;
+  il:performedBy ex:Gauss ;
+  il:hasInput ex:PolynomialRootProblem ;
+  il:hasOutput ex:FundamentalTheoremOfAlgebra ;
+  il:expandsOntologyWith ex:ComplexNumber ;
+  il:hasCognitivePattern ex:Pattern_ClosureByExtension ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ExtrinsicToIntrinsicFrameInversion a il:FrameInversionEvent ;
+  il:name "Extrinsic-to-intrinsic frame inversion" ;
+  il:description "The assumption that curvature depends on the embedding is inverted: curvature is shown to be intrinsic, computable from the surface metric alone." ;
+  il:performedBy ex:Gauss ;
+  il:triggeredBy ex:CurvatureNatureProblem ;
+  il:hasInput ex:ExtrinsicCurvatureAssumption ;
+  il:hasOutput ex:GaussianCurvature ;
+  il:hasOutput ex:IntrinsicGeometry ;
+  il:invertsAssumption ex:ExtrinsicCurvatureAssumption ;
+  il:hasCognitivePattern ex:Pattern_ExtrinsicToIntrinsic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:CyclotomyRepresentationShift a il:RepresentationShift ;
+  il:name "Cyclotomy representation shift" ;
+  il:description "The geometric problem of constructing a regular n-gon is re-represented as solving the cyclotomic equation x^n − 1 = 0 by square roots." ;
+  il:performedBy ex:Gauss ;
+  il:triggeredBy ex:PolygonConstructibilityProblem ;
+  il:hasInput ex:OldGeometricConstructionRep ;
+  il:hasOutput ex:NewCyclotomicRep ;
+  il:oldRepresentation ex:OldGeometricConstructionRep ;
+  il:newRepresentation ex:NewCyclotomicRep ;
+  il:introducesPrimitive ex:RootOfUnity ;
+  il:introducesPrimitive ex:CyclotomicEquation ;
+  il:hasCognitivePattern ex:Pattern_GeometryToAlgebra ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ModularArithmeticBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Modular arithmetic breakthrough" ;
+  il:description "Gauss's introduction of congruences and the systematic algebra of residue classes in the Disquisitiones Arithmeticae." ;
+  il:performedBy ex:Gauss ;
+  il:hasInput ex:DivisibilityProblem ;
+  il:hasOutput ex:ModularArithmetic ;
+  il:hasOutput ex:Congruence ;
+  il:hasOutput ex:NumberTheoryDiscipline ;
+  il:hasCognitivePattern ex:Pattern_DivisibilityToCongruence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Friedrich Gauss" ;
+  bc:year 1801 ;
+  bc:workTitle "Disquisitiones Arithmeticae (congruences)" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Divisibility is re-encoded as the algebra of
+  congruences a ≡ b (mod n), with its own notation and laws.
+
+  Secondary:
+    SBO-2 Ontology Expansion: residue classes become first-class objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a clean uniform language for arithmetic (a GBO is
+    never primary -- CL-6).
+
+  Generalizes and systematizes Euler's congruence results (eul:EulerTheorem,
+  eul:TotientFunction).
+  """ .
+
+ex:QuadraticReciprocityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Quadratic reciprocity breakthrough" ;
+  il:description "Gauss's first complete proof of the 'golden theorem' of quadratic reciprocity." ;
+  il:performedBy ex:Gauss ;
+  il:hasInput ex:ReciprocityPattern ;
+  il:hasOutput ex:QuadraticReciprocity ;
+  il:hasCognitivePattern ex:Pattern_SymmetricReciprocity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Friedrich Gauss" ;
+  bc:year 1801 ;
+  bc:workTitle "Disquisitiones Arithmeticae (theorema aureum)" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The deep symmetric invariant relating (p/q)
+  and (q/p) is established and proved.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Legendre symbol / quadratic-residue structure is
+      organized into a theory.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: building on Euler's and Legendre's conjectural
+      reciprocity statements.
+    GBO-2 Aesthetic Compression: the striking symmetry (a GBO is never primary -- CL-6).
+  """ .
+
+ex:FundamentalTheoremOfAlgebraBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Fundamental theorem of algebra breakthrough" ;
+  il:description "Gauss's 1799 doctoral proof that every nonconstant polynomial has a complex root -- C is algebraically closed." ;
+  il:performedBy ex:Gauss ;
+  il:hasInput ex:PolynomialRootProblem ;
+  il:hasOutput ex:FundamentalTheoremOfAlgebra ;
+  il:hasOutput ex:ComplexNumber ;
+  il:hasCognitivePattern ex:Pattern_ClosureByExtension ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Friedrich Gauss" ;
+  bc:year 1799 ;
+  bc:workTitle "Demonstratio nova... (doctoral dissertation)" ;
+  bc:domain "Algebra / complex analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The complex numbers are legitimized as the
+  system in which polynomials always factor completely.
+
+  Secondary:
+    SBO-5 Invariant Discovery: algebraic closure of C is the completeness invariant.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the closure of algebra in one number system (a GBO
+    is never primary -- CL-6).
+
+  Depends on the complex numbers Euler worked with (eul:ComplexExponential).
+  """ .
+
+ex:TheoremaEgregiumBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Theorema Egregium breakthrough" ;
+  il:description "Gauss's 'remarkable theorem' (1827): curvature is intrinsic, invariant under isometric bending -- founding intrinsic differential geometry." ;
+  il:performedBy ex:Gauss ;
+  il:hasInput ex:CurvatureNatureProblem ;
+  il:hasInput ex:ExtrinsicCurvatureAssumption ;
+  il:hasOutput ex:TheoremaEgregium ;
+  il:hasOutput ex:GaussianCurvature ;
+  il:hasOutput ex:DifferentialGeometryTheory ;
+  il:hasCognitivePattern ex:Pattern_ExtrinsicToIntrinsic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Friedrich Gauss" ;
+  bc:year 1827 ;
+  bc:workTitle "Disquisitiones generales circa superficies curvas" ;
+  bc:domain "Differential geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that curvature depends on the
+  surface's embedding in space is inverted: curvature is intrinsic, computable from
+  the metric alone.
+
+  Secondary:
+    SBO-5 Invariant Discovery: Gaussian curvature is the invariant preserved under
+      isometric (bending, non-stretching) deformation.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the 'remarkable' economy of an intrinsic invariant
+      (a GBO is never primary -- CL-6).
+
+  Primary SBO-1 is the interpretive choice (the inverted extrinsic assumption is the
+  load-bearing move); SBO-5 (the invariant itself) is a defensible alternative.
+  """ .
+
+ex:HeptadecagonCyclotomyBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Heptadecagon / cyclotomy breakthrough" ;
+  il:description "Gauss's 1796 result that the regular 17-gon is constructible, via a bridge from geometric construction to cyclotomic algebra and the Fermat-prime criterion." ;
+  il:performedBy ex:Gauss ;
+  il:hasInput ex:PolygonConstructibilityProblem ;
+  il:hasOutput ex:RegularHeptadecagon ;
+  il:hasOutput ex:ConstructibilityCriterion ;
+  il:hasCognitivePattern ex:Pattern_GeometryToAlgebra ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Friedrich Gauss" ;
+  bc:year 1796 ;
+  bc:workTitle "Construction of the regular heptadecagon (Disquisitiones, §VII)" ;
+  bc:domain "Geometry / algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. A geometric construction problem is re-encoded
+  as the algebraic solvability of a cyclotomic equation x^n − 1 = 0 by square roots.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the criterion n = 2^k · (distinct Fermat primes) is the
+      controlling invariant of constructibility.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: mapping geometry onto roots of unity.
+    GBO-2 Aesthetic Compression: a single criterion for all constructible polygons
+      (a GBO is never primary -- CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Divisibility a il:Trigger ;
+  il:roleEntity ex:DivisibilityProblem ; il:roleInBreakthrough ex:ModularArithmeticBreakthrough ;
+  il:roleDescription "Systematizing divisibility is the problem congruences solve." .
+ex:Role_NewPrimitive_Congruence a il:NewPrimitiveRole ;
+  il:roleEntity ex:Congruence ; il:roleInBreakthrough ex:ModularArithmeticBreakthrough ;
+  il:roleDescription "The congruence is the new primitive." .
+ex:Role_Invariant_Reciprocity a il:InvariantRole ;
+  il:roleEntity ex:QuadraticReciprocity ; il:roleInBreakthrough ex:QuadraticReciprocityBreakthrough ;
+  il:roleDescription "Reciprocity is the symmetric invariant." .
+ex:Role_PriorTool_LegendreSymbol a il:PriorToolRole ;
+  il:roleEntity ex:LegendreSymbol ; il:roleInBreakthrough ex:QuadraticReciprocityBreakthrough ;
+  il:roleDescription "The Legendre symbol is the prior notation reciprocity is stated in." .
+ex:Role_NewPrimitive_ComplexNumber a il:NewPrimitiveRole ;
+  il:roleEntity ex:ComplexNumber ; il:roleInBreakthrough ex:FundamentalTheoremOfAlgebraBreakthrough ;
+  il:roleDescription "The complex numbers are the system in which roots always exist." .
+ex:Role_Obstacle_Extrinsic a il:ObstacleRole ;
+  il:roleEntity ex:ExtrinsicCurvatureAssumption ; il:roleInBreakthrough ex:TheoremaEgregiumBreakthrough ;
+  il:roleDescription "The extrinsic-curvature assumption is the obstacle the theorem inverts." .
+ex:Role_Invariant_Curvature a il:InvariantRole ;
+  il:roleEntity ex:GaussianCurvature ; il:roleInBreakthrough ex:TheoremaEgregiumBreakthrough ;
+  il:roleDescription "Gaussian curvature is the intrinsic invariant." .
+ex:Role_NewPrimitive_RootOfUnity a il:NewPrimitiveRole ;
+  il:roleEntity ex:RootOfUnity ; il:roleInBreakthrough ex:HeptadecagonCyclotomyBreakthrough ;
+  il:roleDescription "Roots of unity are the algebraic primitive bridging to geometry." .
+ex:Role_Invariant_Constructibility a il:InvariantRole ;
+  il:roleEntity ex:ConstructibilityCriterion ; il:roleInBreakthrough ex:HeptadecagonCyclotomyBreakthrough ;
+  il:roleDescription "The Fermat-prime criterion is the constructibility invariant." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Disquisitiones1801 a il:TextSource ;
+  il:name "Gauss, Disquisitiones Arithmeticae (1801)" ;
+  il:description "Congruences, quadratic reciprocity, cyclotomy, and the foundations of modern number theory." ;
+  il:year "1801"^^xsd:gYear .
+ex:Source_FTADissertation1799 a il:TextSource ;
+  il:name "Gauss, Demonstratio nova theorematis... (1799)" ;
+  il:description "Gauss's doctoral proof of the fundamental theorem of algebra." ;
+  il:year "1799"^^xsd:gYear .
+ex:Source_SuperficiesCurvas1827 a il:TextSource ;
+  il:name "Gauss, Disquisitiones generales circa superficies curvas (1827)" ;
+  il:description "The Theorema Egregium and intrinsic surface geometry." ;
+  il:year "1827"^^xsd:gYear .
+
+ex:Evidence_Gauss_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Gauss's works" ;
+  il:description "Source evidence for the five breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Disquisitiones1801 ;
+  il:derivedFromSource ex:Source_FTADissertation1799 ;
+  il:derivedFromSource ex:Source_SuperficiesCurvas1827 .
+ex:Evidence_Gauss_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the conceptual dependencies among Gauss's results." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Gauss_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Gauss breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (to the Euler lineage)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ModularArithmeticBreakthrough ; il:target eul:EulerTheorem ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Gauss's congruence theory systematizes Euler's results such as a^{φ(n)} ≡ 1 (mod n)." .
+ex:x02 a il:Connection ;
+  il:source eul:Euler ; il:target ex:QuadraticReciprocity ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Euler conjectured reciprocity-type laws that Gauss first fully proved." .
+ex:x03 a il:Connection ;
+  il:source ex:FundamentalTheoremOfAlgebraBreakthrough ; il:target eul:ComplexExponential ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The FTA establishes algebraic closure of the complex numbers Euler had put to work (e^{ix})." .
+ex:x04 a il:Connection ;
+  il:source ex:ModularArithmetic ; il:target eul:TotientFunction ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Modular arithmetic subsumes Euler's totient and congruence machinery." .
+ex:x05 a il:Connection ;
+  il:source ex:NumberTheoryDiscipline ; il:target eul:AnalyticNumberTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Gauss's (algebraic/elementary) number theory is the sibling discipline to Euler's analytic number theory; Gauss's PNT conjecture later met Riemann's zeta." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:DivisibilityProblem ; il:target ex:CongruenceRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The need to systematize divisibility motivates the congruence representation." .
+ex:c02 a il:Connection ; il:source ex:OldDivisibilityRep ; il:target ex:CongruenceRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_HEU ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Divisibility is reformulated as congruence." .
+ex:c03 a il:Connection ; il:source ex:CongruenceRepresentationShift ; il:target ex:NewCongruenceRep ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_HEU ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The shift creates the congruence representation." .
+ex:c04 a il:Connection ; il:source ex:NewCongruenceRep ; il:target ex:ModularArithmetic ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Congruences formalize as modular arithmetic." .
+ex:c05 a il:Connection ; il:source ex:Congruence ; il:target ex:ResidueClass ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "Congruence partitions integers into residue classes." .
+ex:c06 a il:Connection ; il:source ex:ModularArithmetic ; il:target ex:NumberTheoryDiscipline ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Modular arithmetic underpins the Disquisitiones." .
+ex:c07 a il:Connection ; il:source ex:Legendre ; il:target ex:LegendreSymbol ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Legendre introduced the symbol (a/p)." .
+ex:c08 a il:Connection ; il:source ex:ReciprocityPattern ; il:target ex:ReciprocityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The observed reciprocal pattern motivates the proof." .
+ex:c09 a il:Connection ; il:source ex:ReciprocityInvariantDiscovery ; il:target ex:QuadraticReciprocity ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "The discovery establishes the reciprocity law." .
+ex:c10 a il:Connection ; il:source ex:LegendreSymbol ; il:target ex:QuadraticReciprocity ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Reciprocity is stated via the Legendre symbol." .
+ex:c11 a il:Connection ; il:source ex:QuadraticReciprocity ; il:target ex:NumberTheoryDiscipline ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Reciprocity is a centerpiece of the discipline." .
+ex:c12 a il:Connection ; il:source ex:PolynomialRootProblem ; il:target ex:ComplexClosureOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The root problem motivates establishing algebraic closure." .
+ex:c13 a il:Connection ; il:source ex:ComplexClosureOntologyExpansion ; il:target ex:FundamentalTheoremOfAlgebra ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion establishes the FTA." .
+ex:c14 a il:Connection ; il:source ex:ComplexNumber ; il:target ex:FundamentalTheoremOfAlgebra ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "C is the system in which the FTA holds." .
+ex:c15 a il:Connection ; il:source ex:Polynomial ; il:target ex:FundamentalTheoremOfAlgebra ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Every polynomial factors into linear factors over C." .
+ex:c16 a il:Connection ; il:source ex:CurvatureNatureProblem ; il:target ex:ExtrinsicToIntrinsicFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Asking what curvature really is drives the frame inversion." .
+ex:c17 a il:Connection ; il:source ex:ExtrinsicToIntrinsicFrameInversion ; il:target ex:GaussianCurvature ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The inversion reveals curvature as intrinsic." .
+ex:c18 a il:Connection ; il:source ex:GaussianCurvature ; il:target ex:TheoremaEgregium ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The Theorema Egregium is the statement that K is intrinsic." .
+ex:c19 a il:Connection ; il:source ex:Isometry ; il:target ex:TheoremaEgregium ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "K is invariant exactly under isometries." .
+ex:c20 a il:Connection ; il:source ex:TheoremaEgregium ; il:target ex:IntrinsicGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It founds the intrinsic view of geometry." .
+ex:c21 a il:Connection ; il:source ex:IntrinsicGeometry ; il:target ex:DifferentialGeometryTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Intrinsic geometry founds modern differential geometry (later Riemann)." .
+ex:c22 a il:Connection ; il:source ex:PolygonConstructibilityProblem ; il:target ex:CyclotomyRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Constructibility motivates the cyclotomic re-encoding." .
+ex:c23 a il:Connection ; il:source ex:CyclotomyRepresentationShift ; il:target ex:CyclotomicEquation ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift expresses construction via x^n − 1 = 0." .
+ex:c24 a il:Connection ; il:source ex:RootOfUnity ; il:target ex:RegularHeptadecagon ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The 17th roots of unity give the 17-gon's vertices." .
+ex:c25 a il:Connection ; il:source ex:FermatPrime ; il:target ex:ConstructibilityCriterion ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Distinct Fermat primes determine constructibility (17 = F₂)." .
+ex:c26 a il:Connection ; il:source ex:CyclotomicEquation ; il:target ex:ConstructibilityCriterion ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Solvability by square roots gives the criterion." .
+ex:c27 a il:Connection ; il:source ex:ConstructibilityCriterion ; il:target ex:RegularHeptadecagon ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "17 satisfies the criterion, so the 17-gon is constructible." .
+ex:c28 a il:Connection ; il:source ex:GaussianInteger ; il:target ex:NumberTheoryDiscipline ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Gaussian integers Z[i] extend the discipline toward algebraic number theory." .
+ex:c29 a il:Connection ; il:source ex:NormalDistribution ; il:target ex:Gauss ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_CIT ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Gauss's least-squares / error theory gave the normal distribution (a further contribution)." .
+ex:c30 a il:Connection ; il:source ex:Lobachevsky ; il:target ex:DifferentialGeometryTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Gauss_DER ;
+  il:confidence "0.82"^^xsd:decimal ; il:note "Lobachevsky published the non-Euclidean geometry Gauss had developed privately." .

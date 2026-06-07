@@ -253,6 +253,11 @@ ex:Pattern_CasesToInequality
   il:name "Many-cases-to-one-inequality pattern" ;
   il:description "Infinitely many colourings are compressed into a single expected-value inequality." .
 
+ex:Pattern_InstanceToInvariant
+  a il:InstanceToInvariantPattern ;
+  il:name "Instance-to-invariant pattern" ;
+  il:description "A specific random instance is shown to obey an invariant (an expected-value / threshold bound) holding across the whole family." .
+
 #################################################################
 # 7. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
 #################################################################

@@ -1,0 +1,635 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/jacobi-lineage#> .
+@prefix leg:  <https://example.org/legendre-lineage#> .
+@prefix ram:  <https://example.org/ramanujan-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/jacobi-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/legendre-lineage> ,
+    <https://example.org/ramanujan-lineage> ;
+  dct:title "Carl Gustav Jacob Jacobi Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Carl Gustav Jacob Jacobi's idea-lineage (1804-1851). Four
+  landmark breakthroughs are modelled, with four distinct primary operators:
+
+    1. ELLIPTIC FUNCTIONS (1829): inverting Legendre's elliptic integrals into
+       doubly periodic functions (sn, cn, dn) -- the Abel-Jacobi inversion.
+       (Primary SBO-1, frame inversion.)
+    2. THETA FUNCTIONS (1829): the building blocks θ of elliptic functions, with
+       deep ties to q-series, modular forms, and partitions. (Primary SBO-2.)
+    3. JACOBIAN DETERMINANT (1841): the functional determinant governing change of
+       variables and local invertibility. (Primary SBO-5.)
+    4. HAMILTON-JACOBI THEORY (1837): dynamics re-encoded via a generating function
+       (the action) satisfying the Hamilton-Jacobi equation. (Primary SBO-4.)
+
+  Jacobi bridges two lineages: it owl:imports the Legendre and Ramanujan instances.
+  ex:Jacobi owl:sameAs leg:Jacobi and ram:Jacobi; ex:ThetaFunctions owl:sameAs
+  ram:ThetaFunction. Cross-links: the elliptic functions invert leg:EllipticIntegral
+  and depend on leg:EllipticIntegralsBreakthrough; theta functions enable
+  ram:MockThetaFunction; the Jacobi symbol generalizes leg:LegendreSymbol.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Jacobi's private psychology. Elliptic functions were founded independently by
+  Abel; Hamilton-Jacobi theory builds on Hamilton. Classifications are an
+  interpretive candidate model; dates are historical simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:JacobiIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Carl Jacobi: Elliptic Functions, Theta Functions, the Jacobian, and Hamilton-Jacobi Theory" ;
+  il:description """
+  A lineage map from Legendre's elliptic integrals, through the Abel-Jacobi
+  inversion into elliptic and theta functions, the functional determinant, and the
+  Hamilton-Jacobi reformulation of dynamics.
+  """ ;
+  il:hasNode
+    ex:Jacobi , ex:Hamilton , ex:Weierstrass , ex:Riemann ,
+    ex:AnalysisCommunity , ex:MechanicsCommunity ,
+
+    ex:EllipticFunctionsDomain , ex:ComplexAnalysisDomain , ex:MultivariableAnalysisDomain ,
+    ex:ClassicalMechanicsDomain , ex:NumberTheoryDomain ,
+
+    ex:EllipticInversionProblem , ex:ChangeOfVariablesProblem , ex:DynamicsIntegrationProblem ,
+    ex:FourSquaresObservation , ex:IntegralAsPrimaryAssumption ,
+
+    ex:OldForceBasedDynamicsRep , ex:NewGeneratingFunctionRep ,
+
+    ex:EllipticInversionFrameInversion , ex:ThetaFunctionOntologyExpansion ,
+    ex:JacobianInvariantDiscovery , ex:HamiltonJacobiRepresentationShift ,
+
+    ex:JacobiEllipticFunction , ex:DoublePeriodicity , ex:ThetaFunctions , ex:JacobianDeterminant ,
+    ex:ChangeOfVariables , ex:InverseFunctionCriterion , ex:HamiltonJacobiEquation ,
+    ex:CanonicalTransformation , ex:GeneratingFunction , ex:ActionFunction , ex:JacobiSymbol ,
+    ex:FourSquareTheorem , ex:TripleProductIdentity , ex:JacobiIdentity ,
+    ex:EllipticFunctionTheory , ex:AnalyticalMechanics ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Legendre / Ramanujan)
+  il:hasBreakthroughEvent
+    ex:EllipticFunctionsBreakthrough ,
+    ex:ThetaFunctionsBreakthrough ,
+    ex:JacobianDeterminantBreakthrough ,
+    ex:HamiltonJacobiBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Jacobi a il:Person ; il:name "Carl Gustav Jacob Jacobi" ;
+  il:description "German mathematician; elliptic and theta functions, functional determinants, and analytical dynamics." ;
+  il:year "1804"^^xsd:gYear ;
+  owl:sameAs leg:Jacobi , ram:Jacobi .
+ex:Hamilton a il:Person ; il:name "William Rowan Hamilton" ;
+  il:description "Reformulated mechanics via the Hamiltonian; the basis Jacobi extended." ;
+  il:year "1805"^^xsd:gYear .
+ex:Weierstrass a il:Person ; il:name "Karl Weierstrass" ;
+  il:description "Later recast elliptic function theory via the ℘-function." ;
+  il:year "1815"^^xsd:gYear .
+ex:Riemann a il:Person ; il:name "Bernhard Riemann" ;
+  il:description "Extended theta functions to Riemann surfaces." ;
+  il:year "1826"^^xsd:gYear .
+
+ex:AnalysisCommunity a il:Community ; il:name "Analysis community" ;
+  il:description "The community studying complex analysis and special functions." .
+ex:MechanicsCommunity a il:Community ; il:name "Analytical mechanics community" ;
+  il:description "The community studying Hamiltonian and Jacobian dynamics." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:EllipticFunctionsDomain a il:Domain ; il:name "Elliptic functions" .
+ex:ComplexAnalysisDomain a il:Domain ; il:name "Complex analysis" .
+ex:MultivariableAnalysisDomain a il:Domain ; il:name "Multivariable analysis" .
+ex:ClassicalMechanicsDomain a il:Domain ; il:name "Classical mechanics" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:EllipticInversionProblem a il:Problem ;
+  il:name "Making sense of elliptic integrals" ;
+  il:description "Elliptic integrals are unwieldy as functions of their upper limit; can a cleaner object be found?" ;
+  il:belongsToDomain ex:EllipticFunctionsDomain ;
+  il:hasObstacle ex:IntegralAsPrimaryAssumption .
+
+ex:IntegralAsPrimaryAssumption a il:Obstacle ;
+  il:name "The integral is the primary object" ;
+  il:description "The assumption that one should study the elliptic integral itself, as a function of its limit." ;
+  il:belongsToDomain ex:EllipticFunctionsDomain .
+
+ex:ChangeOfVariablesProblem a il:Problem ;
+  il:name "Change of variables in multiple integrals" ;
+  il:description "How does an integral transform under a change of several variables, and when is the map locally invertible?" ;
+  il:belongsToDomain ex:MultivariableAnalysisDomain .
+
+ex:DynamicsIntegrationProblem a il:Problem ;
+  il:name "Integrating the equations of motion" ;
+  il:description "How to systematically solve Hamilton's equations by finding the right coordinates." ;
+  il:belongsToDomain ex:ClassicalMechanicsDomain .
+
+ex:FourSquaresObservation a il:Observation ;
+  il:name "Representations as sums of four squares" ;
+  il:description "The number of ways to write n as a sum of four squares follows a clean divisor formula, derivable from theta functions." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldForceBasedDynamicsRep a il:RepresentationState ;
+  il:name "Old representation: dynamics by forces and trajectories" ;
+  il:description "Motion solved by integrating second-order force equations in fixed coordinates." ;
+  il:representationInput ex:DynamicsIntegrationProblem ;
+  il:representationPrimitive ex:CanonicalTransformation ;
+  il:representationOutput ex:AnalyticalMechanics ;
+  il:representationGoal ex:AnalyticalMechanics .
+
+ex:NewGeneratingFunctionRep a il:RepresentationState ;
+  il:name "New representation: dynamics by a generating function (the action)" ;
+  il:description "Motion is encoded by a generating function whose partial derivatives give canonical transformations trivializing the Hamiltonian (the Hamilton-Jacobi equation)." ;
+  il:representationInput ex:DynamicsIntegrationProblem ;
+  il:representationPrimitive ex:GeneratingFunction ;
+  il:representationPrimitive ex:ActionFunction ;
+  il:representationOutput ex:HamiltonJacobiEquation ;
+  il:representationGoal ex:AnalyticalMechanics .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:JacobiEllipticFunction a il:MathematicalObject ; il:name "Jacobi elliptic functions" ; il:symbol "sn, cn, dn" ;
+  il:description "The doubly periodic functions obtained by inverting elliptic integrals." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:EllipticFunctionsDomain .
+ex:DoublePeriodicity a il:Invariant ; il:name "Double periodicity" ;
+  il:description "Elliptic functions are periodic in two independent complex directions." ; il:belongsToDomain ex:EllipticFunctionsDomain .
+ex:ThetaFunctions a il:MathematicalObject ; il:name "Jacobi theta functions" ; il:symbol "θ(z,τ)" ;
+  il:description "Quasi-periodic building blocks of elliptic functions, central to q-series and modular forms." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:EllipticFunctionsDomain ;
+  owl:sameAs ram:ThetaFunction .
+ex:JacobianDeterminant a il:Invariant ; il:name "Jacobian determinant" ; il:symbol "∂(f₁,…,fₙ)/∂(x₁,…,xₙ)" ;
+  il:description "The functional determinant measuring local volume scaling and invertibility of a map." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:MultivariableAnalysisDomain .
+ex:ChangeOfVariables a il:Concept ; il:name "Change of variables" ;
+  il:description "Transforming an integral under a substitution; the Jacobian is its factor." ; il:belongsToDomain ex:MultivariableAnalysisDomain .
+ex:InverseFunctionCriterion a il:Principle ; il:name "Invertibility criterion" ;
+  il:description "A map is locally invertible where its Jacobian determinant is nonzero." ; il:belongsToDomain ex:MultivariableAnalysisDomain .
+ex:HamiltonJacobiEquation a il:Principle ; il:name "Hamilton-Jacobi equation" ;
+  il:description "The first-order PDE for the generating function (action) that integrates the dynamics." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:ClassicalMechanicsDomain .
+ex:CanonicalTransformation a il:MathematicalObject ; il:name "Canonical transformation" ;
+  il:description "A phase-space change of coordinates preserving Hamilton's equations." ; il:belongsToDomain ex:ClassicalMechanicsDomain .
+ex:GeneratingFunction a il:MathematicalObject ; il:name "Generating function" ;
+  il:description "A function whose derivatives define a canonical transformation." ; il:belongsToDomain ex:ClassicalMechanicsDomain .
+ex:ActionFunction a il:MathematicalObject ; il:name "Action function" ;
+  il:description "Hamilton's principal function, the solution of the Hamilton-Jacobi equation." ; il:belongsToDomain ex:ClassicalMechanicsDomain .
+ex:JacobiSymbol a il:MathematicalObject ; il:name "Jacobi symbol" ; il:symbol "(a/n)" ;
+  il:description "A generalization of the Legendre symbol to odd composite denominators." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:FourSquareTheorem a il:Principle ; il:name "Jacobi four-square theorem" ;
+  il:description "The number of representations of n as a sum of four squares, via theta functions." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:TripleProductIdentity a il:Principle ; il:name "Jacobi triple product identity" ;
+  il:description "A q-series identity expressing a theta function as an infinite product." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:JacobiIdentity a il:Principle ; il:name "Jacobi identity" ;
+  il:description "The identity satisfied by the Poisson bracket / Lie bracket." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:ClassicalMechanicsDomain .
+ex:EllipticFunctionTheory a il:Theory ; il:name "Theory of elliptic functions" ;
+  il:description "The theory of doubly periodic functions and their theta-function representation." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:EllipticFunctionsDomain ;
+  il:usesMathematics ex:JacobiEllipticFunction ; il:usesMathematics ex:ThetaFunctions ;
+  il:addressesProblem ex:EllipticInversionProblem .
+ex:AnalyticalMechanics a il:Theory ; il:name "Analytical (Hamilton-Jacobi) mechanics" ;
+  il:description "The Hamilton-Jacobi formulation integrating dynamics via generating functions." ;
+  il:createdBy ex:Jacobi ; il:belongsToDomain ex:ClassicalMechanicsDomain ;
+  il:usesMathematics ex:HamiltonJacobiEquation ; il:usesMathematics ex:CanonicalTransformation ;
+  il:addressesProblem ex:DynamicsIntegrationProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_InvertTheProblem a il:RelationToObjectPattern ;
+  il:name "Invert-the-problem pattern" ;
+  il:description "Instead of the integral as a function of its limit, study the limit as a function of the integral." .
+ex:Pattern_BuildingBlockObjects a il:RelationToObjectPattern ;
+  il:name "Building-block-objects pattern" ;
+  il:description "Complex objects are expressed through simpler universal building blocks (theta functions)." .
+ex:Pattern_LocalLinearizationInvariant a il:InstanceToInvariantPattern ;
+  il:name "Local-linearization-invariant pattern" ;
+  il:description "The local behavior of a map is captured by a single determinant invariant." .
+ex:Pattern_DynamicsToGeneratingFunction a il:ObjectToTransformationPattern ;
+  il:name "Dynamics-to-generating-function pattern" ;
+  il:description "Equations of motion are repackaged as a single generating-function PDE." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:EllipticInversionFrameInversion a il:FrameInversionEvent ;
+  il:name "Elliptic-integral inversion frame inversion" ;
+  il:description "The assumption that the elliptic integral is the primary object is inverted: one studies its inverse, the (doubly periodic) elliptic function." ;
+  il:performedBy ex:Jacobi ;
+  il:triggeredBy ex:EllipticInversionProblem ;
+  il:hasInput ex:IntegralAsPrimaryAssumption ;
+  il:hasOutput ex:JacobiEllipticFunction ;
+  il:hasOutput ex:DoublePeriodicity ;
+  il:invertsAssumption ex:IntegralAsPrimaryAssumption ;
+  il:hasCognitivePattern ex:Pattern_InvertTheProblem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:ThetaFunctionOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Theta-function ontology expansion" ;
+  il:description "Theta functions are introduced as the fundamental building blocks of elliptic functions and q-series." ;
+  il:performedBy ex:Jacobi ;
+  il:hasInput ex:JacobiEllipticFunction ;
+  il:hasOutput ex:ThetaFunctions ;
+  il:expandsOntologyWith ex:ThetaFunctions ;
+  il:expandsOntologyWith ex:TripleProductIdentity ;
+  il:hasCognitivePattern ex:Pattern_BuildingBlockObjects ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:JacobianInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Jacobian-determinant invariant discovery" ;
+  il:description "The functional determinant is recognized as the invariant governing change of variables and local invertibility." ;
+  il:performedBy ex:Jacobi ;
+  il:hasInput ex:ChangeOfVariablesProblem ;
+  il:hasOutput ex:JacobianDeterminant ;
+  il:hasOutput ex:InverseFunctionCriterion ;
+  il:discoversInvariant ex:JacobianDeterminant ;
+  il:hasCognitivePattern ex:Pattern_LocalLinearizationInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HamiltonJacobiRepresentationShift a il:RepresentationShift ;
+  il:name "Hamilton-Jacobi representation shift" ;
+  il:description "Dynamics is re-represented from force equations to a generating function satisfying the Hamilton-Jacobi equation." ;
+  il:performedBy ex:Jacobi ;
+  il:triggeredBy ex:DynamicsIntegrationProblem ;
+  il:hasInput ex:OldForceBasedDynamicsRep ;
+  il:hasOutput ex:NewGeneratingFunctionRep ;
+  il:oldRepresentation ex:OldForceBasedDynamicsRep ;
+  il:newRepresentation ex:NewGeneratingFunctionRep ;
+  il:introducesPrimitive ex:GeneratingFunction ;
+  il:introducesPrimitive ex:HamiltonJacobiEquation ;
+  il:hasCognitivePattern ex:Pattern_DynamicsToGeneratingFunction ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:EllipticFunctionsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Elliptic functions breakthrough" ;
+  il:description "Jacobi's (and Abel's) inversion of elliptic integrals into doubly periodic elliptic functions (sn, cn, dn)." ;
+  il:performedBy ex:Jacobi ;
+  il:hasInput ex:EllipticInversionProblem ;
+  il:hasOutput ex:JacobiEllipticFunction ;
+  il:hasOutput ex:DoublePeriodicity ;
+  il:hasOutput ex:EllipticFunctionTheory ;
+  il:hasCognitivePattern ex:Pattern_InvertTheProblem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Gustav Jacob Jacobi" ;
+  bc:year 1829 ;
+  bc:workTitle "Fundamenta nova theoriae functionum ellipticarum" ;
+  bc:domain "Elliptic functions / complex analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that the elliptic integral is the
+  object of study is inverted: one studies its inverse function, which turns out to
+  be doubly periodic.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the elliptic functions (sn, cn, dn) become new objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the inverse functions are far cleaner than the
+      integrals (a GBO is never primary -- CL-6).
+
+  Founded independently by Abel; builds on Legendre's elliptic integrals
+  (leg:EllipticIntegralsBreakthrough). Primary SBO-1 is the interpretive choice; the
+  move is a genuine inversion of perspective.
+  """ .
+
+ex:ThetaFunctionsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Theta functions breakthrough" ;
+  il:description "Jacobi's theta functions as the building blocks of elliptic functions, with deep ties to q-series, modular forms, and partitions." ;
+  il:performedBy ex:Jacobi ;
+  il:hasInput ex:JacobiEllipticFunction ;
+  il:hasOutput ex:ThetaFunctions ;
+  il:hasOutput ex:TripleProductIdentity ;
+  il:hasCognitivePattern ex:Pattern_BuildingBlockObjects ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Gustav Jacob Jacobi" ;
+  bc:year 1829 ;
+  bc:workTitle "Fundamenta nova (theta functions)" ;
+  bc:domain "Elliptic functions / number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Theta functions are introduced as fundamental
+  objects, the building blocks of elliptic functions.
+
+  Secondary:
+    SBO-4 Representation Shift: elliptic functions are re-represented as quotients of
+      theta functions; the triple product expresses θ as an infinite product.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a small set of universal building blocks (a GBO is
+      never primary -- CL-6).
+
+  Cross-link: theta functions are what Ramanujan's mock theta functions imitate
+  (ram:MockThetaFunction); ex:ThetaFunctions owl:sameAs ram:ThetaFunction.
+  """ .
+
+ex:JacobianDeterminantBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Jacobian determinant breakthrough" ;
+  il:description "Jacobi's functional determinant governing change of variables and local invertibility." ;
+  il:performedBy ex:Jacobi ;
+  il:hasInput ex:ChangeOfVariablesProblem ;
+  il:hasOutput ex:JacobianDeterminant ;
+  il:hasOutput ex:InverseFunctionCriterion ;
+  il:hasCognitivePattern ex:Pattern_LocalLinearizationInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Gustav Jacob Jacobi" ;
+  bc:year 1841 ;
+  bc:workTitle "De determinantibus functionalibus" ;
+  bc:domain "Multivariable analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The functional determinant is the invariant
+  measuring local volume scaling and deciding invertibility (nonzero ⇒ locally
+  invertible).
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Jacobian becomes a first-class object of analysis.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one determinant captures the local linearization
+      (a GBO is never primary -- CL-6).
+  """ .
+
+ex:HamiltonJacobiBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hamilton-Jacobi theory breakthrough" ;
+  il:description "Jacobi's reformulation of dynamics via a generating function (the action) satisfying the Hamilton-Jacobi equation." ;
+  il:performedBy ex:Jacobi ;
+  il:hasInput ex:DynamicsIntegrationProblem ;
+  il:hasOutput ex:HamiltonJacobiEquation ;
+  il:hasOutput ex:AnalyticalMechanics ;
+  il:hasCognitivePattern ex:Pattern_DynamicsToGeneratingFunction ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Carl Gustav Jacob Jacobi" ;
+  bc:year 1837 ;
+  bc:workTitle "Vorlesungen über Dynamik (Hamilton-Jacobi theory)" ;
+  bc:domain "Classical mechanics" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Dynamics is re-encoded from force equations to
+  a generating function (the action) satisfying the Hamilton-Jacobi PDE.
+
+  Secondary:
+    SBO-1 Frame Inversion: canonical transformations move to coordinates in which the
+      motion trivializes.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: building on Hamilton's reformulation.
+    GBO-2 Aesthetic Compression: one PDE integrates the dynamics (a GBO is never
+      primary -- CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Obstacle_IntegralPrimary a il:ObstacleRole ;
+  il:roleEntity ex:IntegralAsPrimaryAssumption ; il:roleInBreakthrough ex:EllipticFunctionsBreakthrough ;
+  il:roleDescription "Treating the integral as primary is the assumption the inversion overturns." .
+ex:Role_NewPrimitive_EllipticFunction a il:NewPrimitiveRole ;
+  il:roleEntity ex:JacobiEllipticFunction ; il:roleInBreakthrough ex:EllipticFunctionsBreakthrough ;
+  il:roleDescription "The elliptic functions sn, cn, dn are the new primitives." .
+ex:Role_Invariant_DoublePeriodicity a il:InvariantRole ;
+  il:roleEntity ex:DoublePeriodicity ; il:roleInBreakthrough ex:EllipticFunctionsBreakthrough ;
+  il:roleDescription "Double periodicity is the structural invariant of elliptic functions." .
+ex:Role_NewPrimitive_Theta a il:NewPrimitiveRole ;
+  il:roleEntity ex:ThetaFunctions ; il:roleInBreakthrough ex:ThetaFunctionsBreakthrough ;
+  il:roleDescription "Theta functions are the new building-block objects." .
+ex:Role_Invariant_Jacobian a il:InvariantRole ;
+  il:roleEntity ex:JacobianDeterminant ; il:roleInBreakthrough ex:JacobianDeterminantBreakthrough ;
+  il:roleDescription "The Jacobian determinant is the invertibility invariant." .
+ex:Role_NewPrimitive_GeneratingFunction a il:NewPrimitiveRole ;
+  il:roleEntity ex:GeneratingFunction ; il:roleInBreakthrough ex:HamiltonJacobiBreakthrough ;
+  il:roleDescription "The generating function is the new primitive of analytical dynamics." .
+ex:Role_ResultingTheory_Mechanics a il:ResultingTheoryRole ;
+  il:roleEntity ex:AnalyticalMechanics ; il:roleInBreakthrough ex:HamiltonJacobiBreakthrough ;
+  il:roleDescription "Hamilton-Jacobi mechanics is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_FundamentaNova1829 a il:TextSource ;
+  il:name "Jacobi, Fundamenta nova theoriae functionum ellipticarum (1829)" ;
+  il:description "The foundations of elliptic and theta functions." ;
+  il:year "1829"^^xsd:gYear .
+ex:Source_Determinantibus1841 a il:TextSource ;
+  il:name "Jacobi, De determinantibus functionalibus (1841)" ;
+  il:description "The functional (Jacobian) determinant." ;
+  il:year "1841"^^xsd:gYear .
+ex:Source_Dynamik1843 a il:TextSource ;
+  il:name "Jacobi, Vorlesungen über Dynamik (1842-43)" ;
+  il:description "Hamilton-Jacobi theory and canonical transformations." ;
+  il:year "1843"^^xsd:gYear .
+
+ex:Evidence_Jacobi_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Jacobi's works" ;
+  il:description "Source evidence for the four breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_FundamentaNova1829 ;
+  il:derivedFromSource ex:Source_Determinantibus1841 ;
+  il:derivedFromSource ex:Source_Dynamik1843 .
+ex:Evidence_Jacobi_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Jacobi's contributions and their predecessors/successors." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Jacobi_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Jacobi breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Legendre / Ramanujan lineages)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:EllipticFunctionsBreakthrough ; il:target leg:EllipticIntegralsBreakthrough ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Jacobi's elliptic functions invert and build on Legendre's elliptic integrals (leg:EllipticIntegralsBreakthrough)." .
+ex:x02 a il:Connection ;
+  il:source ex:JacobiEllipticFunction ; il:target leg:EllipticIntegral ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The elliptic functions are the inverses of Legendre's elliptic integrals (leg:EllipticIntegral)." .
+ex:x03 a il:Connection ;
+  il:source ex:ThetaFunctions ; il:target ram:MockThetaFunction ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Jacobi theta functions are the modular forms that Ramanujan's mock theta functions imitate (ram:MockThetaFunction)." .
+ex:x04 a il:Connection ;
+  il:source ex:JacobiSymbol ; il:target leg:LegendreSymbol ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Jacobi symbol generalizes the Legendre symbol (leg:LegendreSymbol) to odd composite denominators." .
+ex:x05 a il:Connection ;
+  il:source leg:Abel ; il:target ex:JacobiEllipticFunction ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Abel (leg:Abel) independently and contemporaneously founded elliptic function theory." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:EllipticInversionProblem ; il:target ex:EllipticInversionFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The unwieldiness of elliptic integrals motivates the inversion." .
+ex:c02 a il:Connection ; il:source ex:IntegralAsPrimaryAssumption ; il:target ex:EllipticInversionFrameInversion ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Jacobi_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The integral-as-primary assumption is the obstacle the inversion overturns." .
+ex:c03 a il:Connection ; il:source ex:EllipticInversionFrameInversion ; il:target ex:JacobiEllipticFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The inversion produces the elliptic functions." .
+ex:c04 a il:Connection ; il:source ex:JacobiEllipticFunction ; il:target ex:DoublePeriodicity ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The inverse functions turn out to be doubly periodic." .
+ex:c05 a il:Connection ; il:source ex:JacobiEllipticFunction ; il:target ex:EllipticFunctionTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "They found the theory of elliptic functions." .
+ex:c06 a il:Connection ; il:source ex:ThetaFunctionOntologyExpansion ; il:target ex:ThetaFunctions ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces theta functions." .
+ex:c07 a il:Connection ; il:source ex:ThetaFunctions ; il:target ex:JacobiEllipticFunction ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Elliptic functions are quotients of theta functions." .
+ex:c08 a il:Connection ; il:source ex:TripleProductIdentity ; il:target ex:ThetaFunctions ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The triple product expresses theta as an infinite product." .
+ex:c09 a il:Connection ; il:source ex:ThetaFunctions ; il:target ex:FourSquareTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Theta functions yield the four-square theorem." .
+ex:c10 a il:Connection ; il:source ex:FourSquaresObservation ; il:target ex:FourSquareTheorem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The divisor pattern motivates the theorem." .
+ex:c11 a il:Connection ; il:source ex:ChangeOfVariablesProblem ; il:target ex:JacobianInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Change of variables motivates the functional determinant." .
+ex:c12 a il:Connection ; il:source ex:JacobianInvariantDiscovery ; il:target ex:JacobianDeterminant ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the Jacobian determinant." .
+ex:c13 a il:Connection ; il:source ex:JacobianDeterminant ; il:target ex:ChangeOfVariables ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "It is the factor in the change-of-variables formula." .
+ex:c14 a il:Connection ; il:source ex:JacobianDeterminant ; il:target ex:InverseFunctionCriterion ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Nonzero Jacobian ⇒ local invertibility." .
+ex:c15 a il:Connection ; il:source ex:Hamilton ; il:target ex:DynamicsIntegrationProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Hamilton's reformulation sets up the integration problem Jacobi attacks." .
+ex:c16 a il:Connection ; il:source ex:DynamicsIntegrationProblem ; il:target ex:HamiltonJacobiRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Integrating dynamics motivates the generating-function view." .
+ex:c17 a il:Connection ; il:source ex:OldForceBasedDynamicsRep ; il:target ex:HamiltonJacobiRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Jacobi_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Force-based dynamics is reformulated via a generating function." .
+ex:c18 a il:Connection ; il:source ex:HamiltonJacobiRepresentationShift ; il:target ex:HamiltonJacobiEquation ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the Hamilton-Jacobi equation." .
+ex:c19 a il:Connection ; il:source ex:GeneratingFunction ; il:target ex:CanonicalTransformation ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Generating functions define canonical transformations." .
+ex:c20 a il:Connection ; il:source ex:ActionFunction ; il:target ex:HamiltonJacobiEquation ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The action solves the Hamilton-Jacobi equation." .
+ex:c21 a il:Connection ; il:source ex:HamiltonJacobiEquation ; il:target ex:AnalyticalMechanics ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "It founds analytical (Hamilton-Jacobi) mechanics." .
+ex:c22 a il:Connection ; il:source ex:JacobiIdentity ; il:target ex:CanonicalTransformation ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "The Jacobi identity governs the Poisson-bracket structure of canonical dynamics." .
+ex:c23 a il:Connection ; il:source ex:Weierstrass ; il:target ex:EllipticFunctionTheory ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Weierstrass later recast elliptic function theory via the ℘-function." .
+ex:c24 a il:Connection ; il:source ex:Riemann ; il:target ex:ThetaFunctions ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Riemann generalized theta functions to Riemann surfaces." .
+ex:c25 a il:Connection ; il:source ex:JacobiSymbol ; il:target ex:NumberTheoryDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Jacobi_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "The Jacobi symbol is a further number-theoretic contribution." .
