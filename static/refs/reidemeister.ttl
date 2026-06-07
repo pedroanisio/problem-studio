@@ -1,0 +1,562 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/reidemeister-lineage#> .
+@prefix fox:  <https://example.org/fox-lineage#> .
+@prefix mac:  <https://example.org/maclane-lineage#> .
+@prefix ar:   <https://example.org/artin-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/reidemeister-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/fox-lineage> ,
+    <https://example.org/maclane-lineage> ,
+    <https://example.org/artin-lineage> ;
+  dct:title "Kurt Reidemeister Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Kurt Reidemeister's idea-lineage (1893-1971), a founder of
+  combinatorial knot theory and topology. Three breakthroughs are modelled, with
+  diverse operators:
+
+    1. REIDEMEISTER MOVES (1927): the three local moves making knot equivalence a
+       combinatorial relation on diagrams. (Primary SBO-4.)
+    2. REIDEMEISTER TORSION (1935): an invariant refining homology, distinguishing
+       homotopy-equivalent lens spaces. (Primary SBO-2.)
+    3. REIDEMEISTER-SCHREIER METHOD (1927): a presentation of any subgroup, yielding
+       the Nielsen-Schreier theorem. (Primary SBO-5.)
+
+  Reidemeister sits in the corpus's topology cluster: his moves found the knot theory
+  of the Fox lineage; his torsion is a chain-complex invariant of the Mac Lane lineage;
+  his moves and subgroup presentations relate to the braid groups of the Artin lineage.
+  It owl:imports the Fox, Mac Lane, and Artin lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Reidemeister's private psychology. Reidemeister-Schreier is refined by Schreier;
+  torsion was extended by Franz, de Rham, and Whitehead. Classifications are an
+  interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:ReidemeisterIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Kurt Reidemeister: the Moves, the Torsion, and the Schreier Method" ;
+  il:description """
+  A lineage map from the combinatorial reduction of knot equivalence to diagram moves,
+  through the torsion invariant distinguishing manifolds beyond homotopy, to the
+  presentation of subgroups and the Nielsen-Schreier theorem.
+  """ ;
+  il:hasNode
+    ex:Reidemeister , ex:Schreier , ex:Alexander , ex:Franz , ex:Whitehead ,
+    ex:KnotTheoryCommunity , ex:TopologyCommunity , ex:GroupTheoryCommunity ,
+
+    ex:KnotTheoryDomain , ex:CombinatorialTopologyDomain , ex:GroupTheoryDomain ,
+    ex:TopologyDomain , ex:FoundationsDomain ,
+
+    ex:KnotEquivalenceProblem , ex:ManifoldDistinctionProblem , ex:SubgroupStructureProblem ,
+    ex:HomotopyInsufficiencyObservation ,
+
+    ex:OldTopologicalKnotRep , ex:NewDiagrammaticKnotRep ,
+
+    ex:DiagramRepresentationShift , ex:TorsionOntologyExpansion ,
+    ex:SubgroupInvariantDiscovery ,
+
+    ex:Knot , ex:KnotDiagram , ex:ReidemeisterMove , ex:KnotEquivalence , ex:ReidemeisterMoves ,
+    ex:CombinatorialKnotTheory , ex:UniversalCover , ex:ChainComplexCover , ex:ReidemeisterTorsion ,
+    ex:LensSpace , ex:GroupPresentation , ex:SchreierTransversal , ex:SubgroupPresentation ,
+    ex:ReidemeisterSchreier , ex:NielsenSchreier , ex:KnotGroup , ex:CombinatorialTopology ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Fox / Mac Lane / Artin)
+  il:hasBreakthroughEvent
+    ex:ReidemeisterMovesBreakthrough ,
+    ex:ReidemeisterTorsionBreakthrough ,
+    ex:ReidemeisterSchreierBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Reidemeister a il:Person ; il:name "Kurt Reidemeister" ;
+  il:description "German mathematician; the Reidemeister moves, Reidemeister torsion, and the Reidemeister-Schreier method." ;
+  il:year "1893"^^xsd:gYear .
+ex:Schreier a il:Person ; il:name "Otto Schreier" ;
+  il:description "Refined the Reidemeister-Schreier method; the Nielsen-Schreier theorem." ;
+  il:year "1901"^^xsd:gYear .
+ex:Alexander a il:Person ; il:name "James Waddell Alexander" ;
+  il:description "Contemporary knot theorist; the Alexander polynomial and Alexander moves." ;
+  il:year "1888"^^xsd:gYear .
+ex:Franz a il:Person ; il:name "Wolfgang Franz" ;
+  il:description "Extended Reidemeister torsion (Reidemeister-Franz torsion)." ;
+  il:year "1905"^^xsd:gYear .
+ex:Whitehead a il:Person ; il:name "J. H. C. Whitehead" ;
+  il:description "Generalized torsion to Whitehead torsion (simple homotopy theory)." ;
+  il:year "1904"^^xsd:gYear .
+
+ex:KnotTheoryCommunity a il:Community ; il:name "Knot theory community" ;
+  il:description "The community studying knots and links combinatorially and topologically." .
+ex:TopologyCommunity a il:Community ; il:name "Topology community" ;
+  il:description "The community studying manifolds and their invariants." .
+ex:GroupTheoryCommunity a il:Community ; il:name "Combinatorial group theory community" ;
+  il:description "The community studying group presentations and free groups." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:KnotTheoryDomain a il:Domain ; il:name "Knot theory" .
+ex:CombinatorialTopologyDomain a il:Domain ; il:name "Combinatorial topology" .
+ex:GroupTheoryDomain a il:Domain ; il:name "Combinatorial group theory" .
+ex:TopologyDomain a il:Domain ; il:name "Topology" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:KnotEquivalenceProblem a il:Problem ;
+  il:name "When are two knots the same?" ;
+  il:description "How to decide whether two knot diagrams represent the same knot?" ;
+  il:belongsToDomain ex:KnotTheoryDomain .
+
+ex:ManifoldDistinctionProblem a il:Problem ;
+  il:name "Distinguishing manifolds beyond homotopy" ;
+  il:description "How to tell apart manifolds that are homotopy equivalent but not homeomorphic (e.g. lens spaces)?" ;
+  il:belongsToDomain ex:TopologyDomain ;
+  il:hasObstacle ex:HomotopyInsufficiencyObservation .
+
+ex:HomotopyInsufficiencyObservation a il:Obstacle ;
+  il:name "Homotopy type is too coarse" ;
+  il:description "Homotopy-invariant data fails to distinguish certain non-homeomorphic manifolds." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:SubgroupStructureProblem a il:Problem ;
+  il:name "Presentation of a subgroup" ;
+  il:description "Given a presentation of a group, how to obtain a presentation of a subgroup?" ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldTopologicalKnotRep a il:RepresentationState ;
+  il:name "Old representation: knots as embedded curves" ;
+  il:description "Knots handled as topological embeddings, with equivalence by ambient isotopy hard to verify." ;
+  il:representationInput ex:KnotEquivalenceProblem ;
+  il:representationPrimitive ex:Knot ;
+  il:representationOutput ex:ReidemeisterMoves ;
+  il:representationGoal ex:ReidemeisterMoves .
+
+ex:NewDiagrammaticKnotRep a il:RepresentationState ;
+  il:name "New representation: knots as diagrams modulo moves" ;
+  il:description "A knot is encoded by a planar diagram, with equivalence reduced to finite sequences of Reidemeister moves." ;
+  il:representationInput ex:KnotEquivalenceProblem ;
+  il:representationPrimitive ex:KnotDiagram ;
+  il:representationPrimitive ex:ReidemeisterMove ;
+  il:representationOutput ex:KnotEquivalence ;
+  il:representationGoal ex:KnotTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Knot a il:MathematicalObject ; il:name "Knot" ;
+  il:description "An embedding of a circle in 3-space, up to ambient isotopy." ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:KnotDiagram a il:MathematicalObject ; il:name "Knot diagram" ;
+  il:description "A planar projection of a knot with over/under crossings." ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:ReidemeisterMove a il:MathematicalObject ; il:name "Reidemeister move" ;
+  il:description "One of the three local moves R1 (twist), R2 (poke), R3 (slide) on diagrams." ; il:createdBy ex:Reidemeister ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:KnotEquivalence a il:Invariant ; il:name "Knot equivalence" ;
+  il:description "Two diagrams represent the same knot iff connected by Reidemeister moves." ; il:createdBy ex:Reidemeister ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:ReidemeisterMoves a il:Principle ; il:name "Reidemeister's theorem (moves)" ;
+  il:description "Ambient isotopy of links corresponds to finite sequences of the three Reidemeister moves." ; il:createdBy ex:Reidemeister ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:CombinatorialKnotTheory a il:Theory ; il:name "Combinatorial knot theory" ;
+  il:description "Knot theory done via diagrams and moves, founded by Reidemeister." ;
+  il:createdBy ex:Reidemeister ; il:belongsToDomain ex:KnotTheoryDomain ;
+  il:usesMathematics ex:ReidemeisterMove ; il:usesMathematics ex:KnotDiagram ;
+  il:addressesProblem ex:KnotEquivalenceProblem .
+ex:UniversalCover a il:MathematicalObject ; il:name "Universal cover" ;
+  il:description "The simply-connected cover whose chain complex carries the torsion." ; il:belongsToDomain ex:TopologyDomain .
+ex:ChainComplexCover a il:MathematicalObject ; il:name "Chain complex of the cover" ;
+  il:description "The chain complex (with a representation) from which torsion is computed." ; il:belongsToDomain ex:TopologyDomain .
+ex:ReidemeisterTorsion a il:Invariant ; il:name "Reidemeister torsion" ;
+  il:description "An invariant of a CW-complex/manifold from its based chain complex, refining homology." ; il:createdBy ex:Reidemeister ; il:belongsToDomain ex:TopologyDomain .
+ex:LensSpace a il:MathematicalObject ; il:name "Lens space" ;
+  il:description "3-manifolds, some homotopy equivalent but not homeomorphic, distinguished by torsion." ; il:belongsToDomain ex:TopologyDomain .
+ex:GroupPresentation a il:MathematicalObject ; il:name "Group presentation" ;
+  il:description "Generators and relations specifying a group." ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:SchreierTransversal a il:MathematicalObject ; il:name "Schreier transversal" ;
+  il:description "A choice of coset representatives used to rewrite a subgroup's generators." ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:SubgroupPresentation a il:MathematicalObject ; il:name "Subgroup presentation" ;
+  il:description "A presentation of a subgroup derived from the ambient presentation." ; il:createdBy ex:Reidemeister ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:ReidemeisterSchreier a il:Method ; il:name "Reidemeister-Schreier method" ;
+  il:description "A rewriting procedure producing a presentation of a subgroup." ; il:createdBy ex:Reidemeister ; il:createdBy ex:Schreier ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:NielsenSchreier a il:Principle ; il:name "Nielsen-Schreier theorem" ;
+  il:description "Every subgroup of a free group is free; an output of the method." ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:KnotGroup a il:MathematicalObject ; il:name "Knot group" ;
+  il:description "The fundamental group of a knot complement, presented via the method." ; il:belongsToDomain ex:KnotTheoryDomain .
+ex:CombinatorialTopology a il:Theory ; il:name "Combinatorial topology" ;
+  il:description "The combinatorial study of complexes, manifolds, and their invariants, advanced by Reidemeister." ;
+  il:createdBy ex:Reidemeister ; il:belongsToDomain ex:CombinatorialTopologyDomain ;
+  il:usesMathematics ex:ReidemeisterTorsion ; il:usesMathematics ex:ReidemeisterMoves ;
+  il:addressesProblem ex:ManifoldDistinctionProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_TopologyAsCombinatorics a il:ObjectToTransformationPattern ;
+  il:name "Topology-as-combinatorics pattern" ;
+  il:description "A topological equivalence is reduced to a finite combinatorial move-set." .
+ex:Pattern_RefinedInvariant a il:InstanceToInvariantPattern ;
+  il:name "Refined-invariant pattern" ;
+  il:description "A new invariant is introduced that sees distinctions homotopy invariants miss." .
+ex:Pattern_SubgroupPresentation a il:RelationToObjectPattern ;
+  il:name "Subgroup-presentation pattern" ;
+  il:description "A subgroup is turned into an explicit presented object via coset rewriting." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:DiagramRepresentationShift a il:RepresentationShift ;
+  il:name "Diagram representation shift" ;
+  il:description "Knot equivalence is re-represented from ambient isotopy of embeddings to finite sequences of Reidemeister moves on diagrams." ;
+  il:performedBy ex:Reidemeister ;
+  il:triggeredBy ex:KnotEquivalenceProblem ;
+  il:hasInput ex:OldTopologicalKnotRep ;
+  il:hasOutput ex:NewDiagrammaticKnotRep ;
+  il:oldRepresentation ex:OldTopologicalKnotRep ;
+  il:newRepresentation ex:NewDiagrammaticKnotRep ;
+  il:introducesPrimitive ex:ReidemeisterMove ;
+  il:introducesPrimitive ex:KnotDiagram ;
+  il:hasCognitivePattern ex:Pattern_TopologyAsCombinatorics ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:TorsionOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Torsion ontology expansion" ;
+  il:description "Reidemeister torsion is introduced as a new invariant computed from the based chain complex of the universal cover." ;
+  il:performedBy ex:Reidemeister ;
+  il:hasInput ex:ManifoldDistinctionProblem ;
+  il:hasOutput ex:ReidemeisterTorsion ;
+  il:expandsOntologyWith ex:ReidemeisterTorsion ;
+  il:expandsOntologyWith ex:ChainComplexCover ;
+  il:hasCognitivePattern ex:Pattern_RefinedInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SubgroupInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Subgroup-presentation invariant discovery" ;
+  il:description "A canonical presentation of any subgroup is obtained from a Schreier transversal, yielding the Nielsen-Schreier theorem." ;
+  il:performedBy ex:Reidemeister ; il:performedBy ex:Schreier ;
+  il:hasInput ex:SubgroupStructureProblem ;
+  il:hasOutput ex:SubgroupPresentation ;
+  il:hasOutput ex:NielsenSchreier ;
+  il:discoversInvariant ex:NielsenSchreier ;
+  il:hasCognitivePattern ex:Pattern_SubgroupPresentation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ReidemeisterMovesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Reidemeister moves breakthrough" ;
+  il:description "Reidemeister's 1927 theorem reducing knot equivalence to three local diagram moves, founding combinatorial knot theory." ;
+  il:performedBy ex:Reidemeister ;
+  il:hasInput ex:KnotEquivalenceProblem ;
+  il:hasOutput ex:ReidemeisterMoves ;
+  il:hasOutput ex:CombinatorialKnotTheory ;
+  il:hasCognitivePattern ex:Pattern_TopologyAsCombinatorics ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Kurt Reidemeister" ;
+  bc:year 1927 ;
+  bc:workTitle "Elementare Begründung der Knotentheorie" ;
+  bc:domain "Knot theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Knot equivalence is re-represented from ambient
+  isotopy of embeddings to finite sequences of local diagram moves.
+
+  Secondary:
+    SBO-5 Invariant Discovery: move-equivalence of diagrams is the complete criterion
+      for being the same knot.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: continuous deformation rendered as discrete local
+      operations (a GBO is never primary -- CL-6).
+
+  Cross-link: founds the knot theory of the Fox lineage; the moves relate to the braid
+  groups of the Artin lineage.
+  """ .
+
+ex:ReidemeisterTorsionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Reidemeister torsion breakthrough" ;
+  il:description "Reidemeister's 1935 torsion invariant distinguishing homotopy-equivalent lens spaces." ;
+  il:performedBy ex:Reidemeister ;
+  il:hasInput ex:ManifoldDistinctionProblem ;
+  il:hasOutput ex:ReidemeisterTorsion ;
+  il:hasOutput ex:CombinatorialTopology ;
+  il:hasCognitivePattern ex:Pattern_RefinedInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Kurt Reidemeister" ;
+  bc:year 1935 ;
+  bc:workTitle "Homotopieringe und Linsenräume" ;
+  bc:domain "Combinatorial topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Reidemeister torsion is introduced as a new
+  invariant (the first not a homotopy invariant), computed from a based chain complex.
+
+  Secondary:
+    SBO-5 Invariant Discovery: torsion distinguishes lens spaces that homotopy cannot.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: determinant/torsion of a chain complex transferred
+      to topology (a GBO is never primary -- CL-6).
+
+  Cross-link: a chain-complex (homological-algebra) invariant of the Mac Lane lineage;
+  extended by Franz, de Rham, and Whitehead.
+  """ .
+
+ex:ReidemeisterSchreierBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Reidemeister-Schreier method breakthrough" ;
+  il:description "Reidemeister's 1927 method presenting any subgroup, yielding the Nielsen-Schreier theorem." ;
+  il:performedBy ex:Reidemeister ; il:performedBy ex:Schreier ;
+  il:hasInput ex:SubgroupStructureProblem ;
+  il:hasOutput ex:ReidemeisterSchreier ;
+  il:hasOutput ex:NielsenSchreier ;
+  il:hasCognitivePattern ex:Pattern_SubgroupPresentation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Kurt Reidemeister (with Otto Schreier)" ;
+  bc:year 1927 ;
+  bc:workTitle "Knoten und Gruppen (Reidemeister-Schreier rewriting)" ;
+  bc:domain "Combinatorial group theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The method yields the Nielsen-Schreier structural
+  result: every subgroup of a free group is free, with an explicit presentation.
+
+  Secondary:
+    SBO-4 Representation Shift: a subgroup is re-represented as an explicitly presented
+      group via a Schreier transversal.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: coset rewriting applied to group presentations
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the combinatorial group theory behind the knot groups and free differential
+  calculus of the Fox lineage.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_KnotEquivalence a il:Trigger ;
+  il:roleEntity ex:KnotEquivalenceProblem ; il:roleInBreakthrough ex:ReidemeisterMovesBreakthrough ;
+  il:roleDescription "Deciding knot equivalence is the problem the moves address." .
+ex:Role_NewPrimitive_Move a il:NewPrimitiveRole ;
+  il:roleEntity ex:ReidemeisterMove ; il:roleInBreakthrough ex:ReidemeisterMovesBreakthrough ;
+  il:roleDescription "The Reidemeister move is the new combinatorial primitive." .
+ex:Role_NewPrimitive_Torsion a il:NewPrimitiveRole ;
+  il:roleEntity ex:ReidemeisterTorsion ; il:roleInBreakthrough ex:ReidemeisterTorsionBreakthrough ;
+  il:roleDescription "Torsion is the new invariant primitive." .
+ex:Role_Obstacle_Homotopy a il:ObstacleRole ;
+  il:roleEntity ex:HomotopyInsufficiencyObservation ; il:roleInBreakthrough ex:ReidemeisterTorsionBreakthrough ;
+  il:roleDescription "The coarseness of homotopy is the obstacle torsion overcomes." .
+ex:Role_Invariant_NielsenSchreier a il:InvariantRole ;
+  il:roleEntity ex:NielsenSchreier ; il:roleInBreakthrough ex:ReidemeisterSchreierBreakthrough ;
+  il:roleDescription "Freeness of subgroups of free groups is the structural invariant." .
+ex:Role_PriorTool_Transversal a il:PriorToolRole ;
+  il:roleEntity ex:SchreierTransversal ; il:roleInBreakthrough ex:ReidemeisterSchreierBreakthrough ;
+  il:roleDescription "The Schreier transversal is the tool of the method." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Knotentheorie1927 a il:TextSource ;
+  il:name "Reidemeister, Elementare Begründung der Knotentheorie (1927)" ;
+  il:description "The Reidemeister moves." ;
+  il:year "1927"^^xsd:gYear .
+ex:Source_Linsenraeume1935 a il:TextSource ;
+  il:name "Reidemeister, Homotopieringe und Linsenräume (1935)" ;
+  il:description "Reidemeister torsion." ;
+  il:year "1935"^^xsd:gYear .
+ex:Source_KnotenGruppen1927 a il:TextSource ;
+  il:name "Reidemeister, Knoten und Gruppen (Reidemeister-Schreier, 1927)" ;
+  il:description "The subgroup-presentation method." ;
+  il:year "1927"^^xsd:gYear .
+
+ex:Evidence_Reidemeister_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Reidemeister's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Knotentheorie1927 ;
+  il:derivedFromSource ex:Source_Linsenraeume1935 ;
+  il:derivedFromSource ex:Source_KnotenGruppen1927 .
+ex:Evidence_Reidemeister_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Reidemeister's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Reidemeister_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Reidemeister breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Fox / Mac Lane / Artin)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ReidemeisterMoves ; il:target fox:KnotTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Reidemeister moves are the combinatorial foundation of the knot theory of the Fox lineage (fox:KnotTheory)." .
+ex:x02 a il:Connection ;
+  il:source ex:ReidemeisterMoves ; il:target ar:BraidGroup ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Knots are braid closures; the moves correspond to braid relations and Markov moves on the braid groups of the Artin lineage (ar:BraidGroup)." .
+ex:x03 a il:Connection ;
+  il:source ex:ReidemeisterTorsion ; il:target mac:ChainComplex ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Torsion is computed from the (based) chain complex of the universal cover -- the chain complexes of the Mac Lane lineage (mac:ChainComplex)." .
+ex:x04 a il:Connection ;
+  il:source ex:ReidemeisterTorsion ; il:target mac:HomologicalAlgebra ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Torsion is a homological-algebra invariant refining homology (mac:HomologicalAlgebra)." .
+ex:x05 a il:Connection ;
+  il:source ex:ReidemeisterSchreier ; il:target fox:FreeDifferentialCalculus ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Both compute with free-group / subgroup presentations; Fox's free differential calculus (fox:FreeDifferentialCalculus) works on the presentations this method yields." .
+ex:x06 a il:Connection ;
+  il:source ex:KnotGroup ; il:target fox:KnotGroup ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Knot groups, presented via the method, are the knot groups of the Fox lineage (fox:KnotGroup)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:KnotEquivalenceProblem ; il:target ex:DiagramRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Deciding equivalence motivates the diagrammatic shift." .
+ex:c02 a il:Connection ; il:source ex:DiagramRepresentationShift ; il:target ex:ReidemeisterMove ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The shift introduces the Reidemeister moves." .
+ex:c03 a il:Connection ; il:source ex:KnotDiagram ; il:target ex:ReidemeisterMove ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Moves act locally on diagrams." .
+ex:c04 a il:Connection ; il:source ex:ReidemeisterMove ; il:target ex:ReidemeisterMoves ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The theorem is stated in terms of the three moves." .
+ex:c05 a il:Connection ; il:source ex:ReidemeisterMoves ; il:target ex:KnotEquivalence ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Move-equivalence is exactly knot equivalence." .
+ex:c06 a il:Connection ; il:source ex:ReidemeisterMoves ; il:target ex:CombinatorialKnotTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Reidemeister_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The moves found combinatorial knot theory." .
+ex:c07 a il:Connection ; il:source ex:Alexander ; il:target ex:ReidemeisterMoves ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Alexander gave a related set of moves." .
+ex:c08 a il:Connection ; il:source ex:ManifoldDistinctionProblem ; il:target ex:HomotopyInsufficiencyObservation ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Homotopy invariants are too coarse." .
+ex:c09 a il:Connection ; il:source ex:ManifoldDistinctionProblem ; il:target ex:TorsionOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The distinction problem motivates torsion." .
+ex:c10 a il:Connection ; il:source ex:TorsionOntologyExpansion ; il:target ex:ReidemeisterTorsion ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces Reidemeister torsion." .
+ex:c11 a il:Connection ; il:source ex:UniversalCover ; il:target ex:ChainComplexCover ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The universal cover gives the chain complex." .
+ex:c12 a il:Connection ; il:source ex:ChainComplexCover ; il:target ex:ReidemeisterTorsion ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Torsion is computed from the based chain complex." .
+ex:c13 a il:Connection ; il:source ex:ReidemeisterTorsion ; il:target ex:LensSpace ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It distinguishes homotopy-equivalent lens spaces." .
+ex:c14 a il:Connection ; il:source ex:Franz ; il:target ex:ReidemeisterTorsion ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Franz extended the torsion invariant." .
+ex:c15 a il:Connection ; il:source ex:Whitehead ; il:target ex:ReidemeisterTorsion ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Whitehead torsion generalizes it (simple homotopy theory)." .
+ex:c16 a il:Connection ; il:source ex:ReidemeisterTorsion ; il:target ex:CombinatorialTopology ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Torsion advanced combinatorial topology." .
+ex:c17 a il:Connection ; il:source ex:SubgroupStructureProblem ; il:target ex:SubgroupInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Presenting subgroups motivates the discovery." .
+ex:c18 a il:Connection ; il:source ex:SchreierTransversal ; il:target ex:ReidemeisterSchreier ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The transversal drives the rewriting method." .
+ex:c19 a il:Connection ; il:source ex:ReidemeisterSchreier ; il:target ex:SubgroupPresentation ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The method produces a subgroup presentation." .
+ex:c20 a il:Connection ; il:source ex:SubgroupInvariantDiscovery ; il:target ex:NielsenSchreier ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It yields the Nielsen-Schreier theorem." .
+ex:c21 a il:Connection ; il:source ex:GroupPresentation ; il:target ex:SubgroupPresentation ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The ambient presentation yields the subgroup's." .
+ex:c22 a il:Connection ; il:source ex:ReidemeisterSchreier ; il:target ex:KnotGroup ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Reidemeister_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "The method presents knot groups (Wirtinger-style presentations)." .

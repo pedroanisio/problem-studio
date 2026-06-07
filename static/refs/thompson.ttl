@@ -1,0 +1,540 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/thompson-lineage#> .
+@prefix fro:  <https://example.org/frobenius-lineage#> .
+@prefix eg:   <https://example.org/galois-lineage#> .
+@prefix ram:  <https://example.org/ramanujan-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/thompson-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/frobenius-lineage> ,
+    <https://example.org/galois-lineage> ,
+    <https://example.org/ramanujan-lineage> ;
+  dct:title "John G. Thompson Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing John Griggs Thompson's idea-lineage (b. 1932), Fields/Abel
+  laureate and a founder of modern finite group theory (not Richard Thompson of the
+  F/T/V groups). Three breakthroughs are modelled, with diverse operators:
+
+    1. FEIT-THOMPSON (ODD ORDER) THEOREM (1963): every finite group of odd order is
+       solvable. (Primary SBO-5.)
+    2. CLASSIFICATION OF MINIMAL SIMPLE GROUPS (N-groups): the local-analysis program
+       launching the classification of finite simple groups. (Primary SBO-2.)
+    3. MONSTROUS MOONSHINE / INVERSE GALOIS: the Monster's representations match the
+       j-function (Thompson series), and groups are realized as Galois groups.
+       (Primary SBO-1, frame inversion.)
+
+  Thompson connects to the corpus: the Odd Order proof and the classification are
+  character-theoretic and group-theoretic (Frobenius lineage); solvability and inverse
+  Galois are Galois-theoretic (Galois lineage); moonshine links the Monster to the
+  modular forms of the Ramanujan lineage. It owl:imports the Frobenius, Galois, and
+  Ramanujan lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Thompson's private psychology. The Odd Order theorem is joint with Feit;
+  moonshine was conjectured with McKay/Conway-Norton and proved by Borcherds.
+  Classifications are an interpretive candidate model; dates are simplifications, and
+  statements about a living mathematician's ongoing work are necessarily partial.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:ThompsonIdeaLineageMap
+  a il:GraphMap ;
+  il:name "John G. Thompson: the Odd Order Theorem, the Classification, and Moonshine" ;
+  il:description """
+  A lineage map from the solvability of odd-order groups, through the local-analysis
+  classification of minimal simple groups, to the monstrous-moonshine correspondence
+  and the realization of groups as Galois groups.
+  """ ;
+  il:hasNode
+    ex:Thompson , ex:Feit , ex:McKay , ex:Conway , ex:Glauberman ,
+    ex:GroupTheoryCommunity , ex:FiniteSimpleGroupCommunity , ex:ModularFormsCommunity ,
+
+    ex:FiniteGroupTheoryDomain , ex:GroupTheoryDomain , ex:RepresentationTheoryDomain ,
+    ex:ModularFormsDomain , ex:GaloisTheoryDomain ,
+
+    ex:OddOrderSolvabilityProblem , ex:SimpleGroupClassificationProblem , ex:MonsterModularProblem ,
+    ex:UnrelatedDomainsAssumption ,
+
+    ex:OddOrderInvariantDiscovery , ex:LocalAnalysisOntologyExpansion ,
+    ex:MoonshineFrameInversion ,
+
+    ex:FiniteGroup , ex:OddOrderGroup , ex:SolvableGroup , ex:OddOrderTheorem , ex:CharacterTheory ,
+    ex:LocalAnalysis , ex:InvolutionCentralizer , ex:ThompsonSubgroup , ex:SimpleGroupClassification ,
+    ex:MinimalSimpleGroup , ex:SporadicGroup , ex:MonsterGroup , ex:MonstrousMoonshine ,
+    ex:ThompsonSeries , ex:ModularFunction , ex:InverseGalois , ex:FiniteGroupTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Frobenius / Galois / Ramanujan)
+  il:hasBreakthroughEvent
+    ex:OddOrderTheoremBreakthrough ,
+    ex:SimpleGroupClassificationBreakthrough ,
+    ex:MoonshineBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Thompson a il:Person ; il:name "John Griggs Thompson" ;
+  il:description "American mathematician; the Odd Order theorem, the classification of simple groups, and monstrous moonshine." ;
+  il:year "1932"^^xsd:gYear .
+ex:Feit a il:Person ; il:name "Walter Feit" ;
+  il:description "Co-author of the Feit-Thompson (Odd Order) theorem." ;
+  il:year "1930"^^xsd:gYear .
+ex:McKay a il:Person ; il:name "John McKay" ;
+  il:description "Observed 196884 = 196883 + 1, sparking monstrous moonshine." ;
+  il:year "1939"^^xsd:gYear .
+ex:Conway a il:Person ; il:name "John Conway" ;
+  il:description "With Norton, formulated the monstrous-moonshine conjectures." ;
+  il:year "1937"^^xsd:gYear .
+ex:Glauberman a il:Person ; il:name "George Glauberman" ;
+  il:description "Co-author of the Glauberman-Thompson normal p-complement (ZJ) theorem." ;
+  il:year "1941"^^xsd:gYear .
+
+ex:GroupTheoryCommunity a il:Community ; il:name "Group theory community" ;
+  il:description "The community studying finite groups and their representations." .
+ex:FiniteSimpleGroupCommunity a il:Community ; il:name "Finite simple group community" ;
+  il:description "The community pursuing the classification of finite simple groups." .
+ex:ModularFormsCommunity a il:Community ; il:name "Modular forms community" ;
+  il:description "The community studying modular functions and moonshine." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:FiniteGroupTheoryDomain a il:Domain ; il:name "Finite group theory" .
+ex:GroupTheoryDomain a il:Domain ; il:name "Group theory" .
+ex:RepresentationTheoryDomain a il:Domain ; il:name "Representation theory" .
+ex:ModularFormsDomain a il:Domain ; il:name "Modular forms" .
+ex:GaloisTheoryDomain a il:Domain ; il:name "Galois theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:OddOrderSolvabilityProblem a il:Problem ;
+  il:name "Solvability of odd-order groups (Burnside's conjecture)" ;
+  il:description "Is every finite group of odd order solvable?" ;
+  il:belongsToDomain ex:FiniteGroupTheoryDomain .
+
+ex:SimpleGroupClassificationProblem a il:Problem ;
+  il:name "Classification of finite simple groups" ;
+  il:description "Determine all finite simple groups." ;
+  il:belongsToDomain ex:FiniteGroupTheoryDomain .
+
+ex:MonsterModularProblem a il:Problem ;
+  il:name "The Monster and the j-function" ;
+  il:description "Why do the Monster's representation dimensions match the coefficients of the j-function?" ;
+  il:belongsToDomain ex:ModularFormsDomain ;
+  il:hasObstacle ex:UnrelatedDomainsAssumption .
+
+ex:UnrelatedDomainsAssumption a il:Obstacle ;
+  il:name "Group theory and modular forms are unrelated" ;
+  il:description "The assumption that finite simple groups and modular functions have nothing to do with one another." ;
+  il:belongsToDomain ex:ModularFormsDomain .
+
+#################################################################
+# 5. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:FiniteGroup a il:MathematicalObject ; il:name "Finite group" ;
+  il:description "A group with finitely many elements." ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:OddOrderGroup a il:MathematicalObject ; il:name "Odd-order group" ;
+  il:description "A finite group whose order is odd." ; il:belongsToDomain ex:FiniteGroupTheoryDomain .
+ex:SolvableGroup a il:MathematicalObject ; il:name "Solvable group" ;
+  il:description "A group with an abelian normal series; the Galois-solvability notion." ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:OddOrderTheorem a il:Principle ; il:name "Feit-Thompson (Odd Order) theorem" ;
+  il:description "Every finite group of odd order is solvable; equivalently, non-abelian finite simple groups have even order." ; il:createdBy ex:Thompson ; il:createdBy ex:Feit ; il:belongsToDomain ex:FiniteGroupTheoryDomain .
+ex:CharacterTheory a il:Method ; il:name "Character theory" ;
+  il:description "Representation/character methods central to the Odd Order proof." ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:LocalAnalysis a il:Method ; il:name "Local group analysis" ;
+  il:description "The study of normalizers and centralizers of p-subgroups to constrain global structure." ; il:createdBy ex:Thompson ; il:belongsToDomain ex:FiniteGroupTheoryDomain .
+ex:InvolutionCentralizer a il:MathematicalObject ; il:name "Centralizer of an involution" ;
+  il:description "The centralizer of an order-2 element; a key local invariant in classification." ; il:belongsToDomain ex:FiniteGroupTheoryDomain .
+ex:ThompsonSubgroup a il:MathematicalObject ; il:name "Thompson subgroup J(P)" ;
+  il:description "A characteristic subgroup of a p-group, central to local analysis (ZJ theorem)." ; il:createdBy ex:Thompson ; il:belongsToDomain ex:FiniteGroupTheoryDomain .
+ex:SimpleGroupClassification a il:Theory ; il:name "Classification of finite simple groups" ;
+  il:description "The program classifying all finite simple groups, launched by Thompson's local analysis." ;
+  il:createdBy ex:Thompson ; il:belongsToDomain ex:FiniteGroupTheoryDomain ;
+  il:usesMathematics ex:LocalAnalysis ; il:usesMathematics ex:InvolutionCentralizer ;
+  il:addressesProblem ex:SimpleGroupClassificationProblem .
+ex:MinimalSimpleGroup a il:MathematicalObject ; il:name "Minimal simple group (N-group)" ;
+  il:description "A nonsolvable group all of whose proper subgroups are solvable; classified by Thompson." ; il:createdBy ex:Thompson ; il:belongsToDomain ex:FiniteGroupTheoryDomain .
+ex:SporadicGroup a il:MathematicalObject ; il:name "Sporadic simple group" ;
+  il:description "One of the 26 exceptional finite simple groups (Thompson's group Th among them)." ; il:belongsToDomain ex:FiniteGroupTheoryDomain .
+ex:MonsterGroup a il:MathematicalObject ; il:name "Monster group" ;
+  il:description "The largest sporadic simple group, linked to the j-function by moonshine." ; il:belongsToDomain ex:FiniteGroupTheoryDomain .
+ex:MonstrousMoonshine a il:Principle ; il:name "Monstrous moonshine" ;
+  il:description "The correspondence between the Monster's representations and the j-function / modular functions." ; il:createdBy ex:Thompson ; il:belongsToDomain ex:ModularFormsDomain .
+ex:ThompsonSeries a il:MathematicalObject ; il:name "Thompson (McKay-Thompson) series" ;
+  il:description "The graded characters of the Monster, expected to be modular (Hauptmoduln)." ; il:createdBy ex:Thompson ; il:belongsToDomain ex:ModularFormsDomain .
+ex:ModularFunction a il:MathematicalObject ; il:name "Modular function (j-function)" ;
+  il:description "The j-invariant whose q-expansion coefficients match the Monster's dimensions." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:InverseGalois a il:Principle ; il:name "Inverse Galois realization" ;
+  il:description "Realizing finite groups (including the Monster) as Galois groups over ℚ(t), by rigidity." ; il:createdBy ex:Thompson ; il:belongsToDomain ex:GaloisTheoryDomain .
+ex:FiniteGroupTheory a il:Theory ; il:name "Modern finite group theory" ;
+  il:description "The local-analytic and character-theoretic theory of finite groups Thompson shaped." ;
+  il:createdBy ex:Thompson ; il:belongsToDomain ex:FiniteGroupTheoryDomain ;
+  il:usesMathematics ex:OddOrderTheorem ; il:usesMathematics ex:LocalAnalysis ;
+  il:addressesProblem ex:OddOrderSolvabilityProblem .
+
+#################################################################
+# 6. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ArithmeticForcesStructure a il:InstanceToInvariantPattern ;
+  il:name "Arithmetic-forces-structure pattern" ;
+  il:description "An arithmetic condition on the order forces a structural property (solvability)." .
+ex:Pattern_LocalToGlobalGroup a il:LocalToGlobalPattern ;
+  il:name "Local-to-global-group pattern" ;
+  il:description "Global group structure is determined by the local subgroups (normalizers, centralizers)." .
+ex:Pattern_CrossDomainCoincidence a il:RelationToObjectPattern ;
+  il:name "Cross-domain-coincidence pattern" ;
+  il:description "An unexpected numerical coincidence reveals a deep link between two distant theories." .
+
+#################################################################
+# 7. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:OddOrderInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Odd-order solvability discovery" ;
+  il:description "Every finite group of odd order is shown solvable, by extensive local and character-theoretic analysis." ;
+  il:performedBy ex:Thompson ; il:performedBy ex:Feit ;
+  il:hasInput ex:OddOrderSolvabilityProblem ;
+  il:hasOutput ex:OddOrderTheorem ;
+  il:discoversInvariant ex:SolvableGroup ;
+  il:hasCognitivePattern ex:Pattern_ArithmeticForcesStructure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LocalAnalysisOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Local-analysis ontology expansion" ;
+  il:description "Local subgroup analysis -- involution centralizers, the Thompson subgroup, minimal simple groups -- is introduced as the engine of classification." ;
+  il:performedBy ex:Thompson ;
+  il:hasInput ex:SimpleGroupClassificationProblem ;
+  il:hasOutput ex:SimpleGroupClassification ;
+  il:expandsOntologyWith ex:LocalAnalysis ;
+  il:expandsOntologyWith ex:ThompsonSubgroup ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalGroup ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MoonshineFrameInversion a il:FrameInversionEvent ;
+  il:name "Moonshine frame inversion" ;
+  il:description "The assumption that finite simple groups and modular functions are unrelated is overturned: the Monster's representations encode the j-function (the Thompson series)." ;
+  il:performedBy ex:Thompson ;
+  il:triggeredBy ex:MonsterModularProblem ;
+  il:hasInput ex:UnrelatedDomainsAssumption ;
+  il:hasOutput ex:MonstrousMoonshine ;
+  il:hasOutput ex:ThompsonSeries ;
+  il:invertsAssumption ex:UnrelatedDomainsAssumption ;
+  il:hasCognitivePattern ex:Pattern_CrossDomainCoincidence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase2_GBOActivation .
+
+#################################################################
+# 8. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:OddOrderTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Feit-Thompson theorem breakthrough" ;
+  il:description "Feit and Thompson's 1963 proof that every finite group of odd order is solvable." ;
+  il:performedBy ex:Thompson ; il:performedBy ex:Feit ;
+  il:hasInput ex:OddOrderSolvabilityProblem ;
+  il:hasOutput ex:OddOrderTheorem ;
+  il:hasOutput ex:FiniteGroupTheory ;
+  il:hasCognitivePattern ex:Pattern_ArithmeticForcesStructure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Walter Feit and John G. Thompson" ;
+  bc:year 1963 ;
+  bc:workTitle "Solvability of groups of odd order" ;
+  bc:domain "Finite group theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Odd order forces solvability -- an arithmetic
+  condition determines a deep structural property.
+
+  Secondary:
+    SBO-4 Representation Shift: the proof re-encodes the problem through character theory
+      and local subgroup analysis.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Burnside's character-theoretic methods scaled up
+      enormously (a GBO is never primary -- CL-6).
+
+  Cross-link: built on the character theory of the Frobenius lineage; solvability is the
+  notion of the Galois lineage.
+  """ .
+
+ex:SimpleGroupClassificationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Classification of simple groups breakthrough" ;
+  il:description "Thompson's classification of minimal simple groups (N-groups) and the local-analysis program launching the CFSG." ;
+  il:performedBy ex:Thompson ;
+  il:hasInput ex:SimpleGroupClassificationProblem ;
+  il:hasOutput ex:SimpleGroupClassification ;
+  il:hasOutput ex:MinimalSimpleGroup ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalGroup ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "John G. Thompson" ;
+  bc:year 1968 ;
+  bc:workTitle "Nonsolvable finite groups all of whose local subgroups are solvable" ;
+  bc:domain "Finite group theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Local subgroup analysis -- involution centralizers,
+  the Thompson subgroup, minimal simple groups -- becomes the machinery of classification.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the minimal simple groups are completely classified.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: extending the Odd Order local methods to the whole
+      classification (a GBO is never primary -- CL-6).
+
+  Cross-link: about the finite groups / representations of the Frobenius lineage; the
+  foundation of the classification of finite simple groups.
+  """ .
+
+ex:MoonshineBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Monstrous moonshine / inverse Galois breakthrough" ;
+  il:description "Thompson's recognition that the Monster's representations encode the j-function (the Thompson series), and his realization of groups as Galois groups." ;
+  il:performedBy ex:Thompson ;
+  il:hasInput ex:MonsterModularProblem ;
+  il:hasOutput ex:MonstrousMoonshine ;
+  il:hasOutput ex:InverseGalois ;
+  il:hasCognitivePattern ex:Pattern_CrossDomainCoincidence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "John G. Thompson" ;
+  bc:year 1979 ;
+  bc:workTitle "Some numerology between the Fischer-Griess Monster and the modular function" ;
+  bc:domain "Group theory / modular forms" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that finite groups and modular functions
+  are unrelated is overturned: the Monster's graded representations are the coefficients of
+  modular functions (the Thompson series).
+
+  Secondary:
+    SBO-2 Ontology Expansion: Thompson series, the moonshine correspondence, and Galois
+      realizations of groups become new objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a single numerical coincidence (196884 = 196883 + 1)
+      compresses into a vast correspondence (a GBO is never primary -- CL-6).
+
+  Cross-link: links the Monster to the modular forms of the Ramanujan lineage; inverse
+  Galois realizes groups as the Galois groups of the Galois lineage. Proved by Borcherds.
+  """ .
+
+#################################################################
+# 9. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_OddOrder a il:Trigger ;
+  il:roleEntity ex:OddOrderSolvabilityProblem ; il:roleInBreakthrough ex:OddOrderTheoremBreakthrough ;
+  il:roleDescription "Odd-order solvability (Burnside) is the problem the theorem settles." .
+ex:Role_PriorTool_Character a il:PriorToolRole ;
+  il:roleEntity ex:CharacterTheory ; il:roleInBreakthrough ex:OddOrderTheoremBreakthrough ;
+  il:roleDescription "Character theory is the key method." .
+ex:Role_Invariant_Solvable a il:InvariantRole ;
+  il:roleEntity ex:SolvableGroup ; il:roleInBreakthrough ex:OddOrderTheoremBreakthrough ;
+  il:roleDescription "Solvability is the established structural invariant." .
+ex:Role_NewPrimitive_LocalAnalysis a il:NewPrimitiveRole ;
+  il:roleEntity ex:LocalAnalysis ; il:roleInBreakthrough ex:SimpleGroupClassificationBreakthrough ;
+  il:roleDescription "Local analysis is the new methodological primitive." .
+ex:Role_Obstacle_Unrelated a il:ObstacleRole ;
+  il:roleEntity ex:UnrelatedDomainsAssumption ; il:roleInBreakthrough ex:MoonshineBreakthrough ;
+  il:roleDescription "The assumed unrelatedness of groups and modular forms is what moonshine inverts." .
+ex:Role_NewPrimitive_ThompsonSeries a il:NewPrimitiveRole ;
+  il:roleEntity ex:ThompsonSeries ; il:roleInBreakthrough ex:MoonshineBreakthrough ;
+  il:roleDescription "The Thompson series is the new primitive of moonshine." .
+
+#################################################################
+# 10. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_OddOrder1963 a il:TextSource ;
+  il:name "Feit and Thompson, Solvability of groups of odd order (1963)" ;
+  il:description "The Odd Order theorem." ;
+  il:year "1963"^^xsd:gYear .
+ex:Source_NGroups1968 a il:TextSource ;
+  il:name "Thompson, Nonsolvable finite groups with solvable local subgroups (1968)" ;
+  il:description "Classification of minimal simple groups (N-groups)." ;
+  il:year "1968"^^xsd:gYear .
+ex:Source_Moonshine1979 a il:TextSource ;
+  il:name "Thompson, numerology between the Monster and the modular function (1979)" ;
+  il:description "Monstrous moonshine (Thompson series)." ;
+  il:year "1979"^^xsd:gYear .
+
+ex:Evidence_Thompson_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Thompson's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_OddOrder1963 ;
+  il:derivedFromSource ex:Source_NGroups1968 ;
+  il:derivedFromSource ex:Source_Moonshine1979 .
+ex:Evidence_Thompson_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Thompson's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Thompson_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Thompson breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 11. CROSS-INSTANCE CONNECTIONS (Frobenius / Galois / Ramanujan)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:OddOrderTheorem ; il:target fro:GroupCharacter ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Odd Order proof is heavily character-theoretic, using the group characters of the Frobenius lineage (fro:GroupCharacter)." .
+ex:x02 a il:Connection ;
+  il:source ex:OddOrderTheorem ; il:target eg:SolvableGroup ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Solvability is exactly the Galois notion (eg:SolvableGroup): odd order implies the group is solvable." .
+ex:x03 a il:Connection ;
+  il:source ex:SimpleGroupClassification ; il:target fro:FiniteGroup ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The classification organizes the finite groups of the Frobenius lineage (fro:FiniteGroup) into simple constituents." .
+ex:x04 a il:Connection ;
+  il:source ex:MonstrousMoonshine ; il:target ram:ModularForm ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Moonshine links the Monster to the modular forms / j-function of the Ramanujan lineage (ram:ModularForm)." .
+ex:x05 a il:Connection ;
+  il:source ex:ThompsonSeries ; il:target ram:QSeries ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The McKay-Thompson series are q-series (ram:QSeries) -- graded characters of the Monster." .
+ex:x06 a il:Connection ;
+  il:source ex:InverseGalois ; il:target eg:GaloisGroup ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Inverse Galois realizes finite groups as the Galois groups of the Galois lineage (eg:GaloisGroup)." .
+
+#################################################################
+# 12. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:OddOrderSolvabilityProblem ; il:target ex:OddOrderInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Burnside's odd-order conjecture drives the discovery." .
+ex:c02 a il:Connection ; il:source ex:OddOrderInvariantDiscovery ; il:target ex:OddOrderTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the Odd Order theorem." .
+ex:c03 a il:Connection ; il:source ex:OddOrderGroup ; il:target ex:SolvableGroup ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Odd-order groups are solvable." .
+ex:c04 a il:Connection ; il:source ex:CharacterTheory ; il:target ex:OddOrderTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Character theory is essential to the proof." .
+ex:c05 a il:Connection ; il:source ex:OddOrderTheorem ; il:target ex:FiniteGroupTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Thompson_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It launched modern finite group theory and the CFSG." .
+ex:c06 a il:Connection ; il:source ex:OddOrderTheorem ; il:target ex:SimpleGroupClassificationProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "It opened the classification program." .
+ex:c07 a il:Connection ; il:source ex:SimpleGroupClassificationProblem ; il:target ex:LocalAnalysisOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Classification motivates local analysis." .
+ex:c08 a il:Connection ; il:source ex:LocalAnalysisOntologyExpansion ; il:target ex:LocalAnalysis ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The expansion introduces local analysis." .
+ex:c09 a il:Connection ; il:source ex:InvolutionCentralizer ; il:target ex:LocalAnalysis ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Centralizers of involutions drive local analysis." .
+ex:c10 a il:Connection ; il:source ex:ThompsonSubgroup ; il:target ex:LocalAnalysis ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The Thompson subgroup is a key local tool (ZJ theorem)." .
+ex:c11 a il:Connection ; il:source ex:Glauberman ; il:target ex:ThompsonSubgroup ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Glauberman extended the ZJ theorem with Thompson." .
+ex:c12 a il:Connection ; il:source ex:LocalAnalysis ; il:target ex:MinimalSimpleGroup ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It classifies the minimal simple (N-) groups." .
+ex:c13 a il:Connection ; il:source ex:MinimalSimpleGroup ; il:target ex:SimpleGroupClassification ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The N-group classification anchors the CFSG." .
+ex:c14 a il:Connection ; il:source ex:SimpleGroupClassification ; il:target ex:SporadicGroup ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "It enumerates the sporadic simple groups." .
+ex:c15 a il:Connection ; il:source ex:SporadicGroup ; il:target ex:MonsterGroup ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The Monster is the largest sporadic group." .
+ex:c16 a il:Connection ; il:source ex:MonsterModularProblem ; il:target ex:UnrelatedDomainsAssumption ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "The presumed unrelatedness obscured the link." .
+ex:c17 a il:Connection ; il:source ex:McKay ; il:target ex:MonsterModularProblem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "McKay's 196884 = 196883 + 1 surfaced the coincidence." .
+ex:c18 a il:Connection ; il:source ex:MonsterModularProblem ; il:target ex:MoonshineFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The coincidence motivates the moonshine inversion." .
+ex:c19 a il:Connection ; il:source ex:MoonshineFrameInversion ; il:target ex:MonstrousMoonshine ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The inversion produces monstrous moonshine." .
+ex:c20 a il:Connection ; il:source ex:MonsterGroup ; il:target ex:ThompsonSeries ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The Monster's graded characters are the Thompson series." .
+ex:c21 a il:Connection ; il:source ex:ThompsonSeries ; il:target ex:ModularFunction ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The Thompson series are modular functions (Hauptmoduln)." .
+ex:c22 a il:Connection ; il:source ex:Conway ; il:target ex:MonstrousMoonshine ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Thompson_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Conway and Norton formalized the moonshine conjectures." .
