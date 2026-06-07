@@ -126,11 +126,18 @@ POST   /{resource}          GET  /{resource}        (list; ?limit&offset)
 GET    /{resource}/{id}      PATCH /{resource}/{id}   DELETE /{resource}/{id}
 ```
 
-Resources (20): `problems`, `agents`, `claims`, `works`, `quotations`,
+Resources (43): `problems`, `agents`, `claims`, `works`, `quotations`,
 `evidence`, `citations`, `verifications`, `findings`, `facts`,
-`claim-resolutions`, `fact-relationships`, `disputes`, `claim-corrections`,
-`claim-audit-log`, `entity-equivalences`, `property-equivalences`,
-`ontology-axioms`, `canonical-triple-candidates`, `reasoning-inferences`.
+`claim-resolutions`, `watch-conditions`, `observations`,
+`claim-relationships`, `clauses`, `clause-status-updates`, `constructions`,
+`obstructions`, `reductions`, `formal-models`, `frame-sessions`,
+`proposed-trials`, `status-corrections`, `directions`, `resumptions`,
+`attack-plans`, `review-patches`, `tooling-updates`, `archived-records`,
+`trials`, `gate-records`, `structural-scans`,
+`breakthrough-classifications`, `fact-relationships`, `disputes`,
+`claim-corrections`, `claim-audit-log`, `entity-equivalences`,
+`property-equivalences`, `ontology-axioms`, `canonical-triple-candidates`,
+`reasoning-inferences`, `limitations`.
 Each operation runs the production middleware chain
 (authenticate → rate-limit → tenant → idempotency → Zod validation → RBAC →
 persist). Writes require role `researcher`/`admin`; reads also admit `viewer`.

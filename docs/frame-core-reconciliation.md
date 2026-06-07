@@ -77,7 +77,7 @@ New layer in the `src/application` extension zone:
 
 | File | Role |
 |------|------|
-| [entities.ts](../src/application/crud/entities.ts) | Zod create/update schemas + registry for all 15 entities. Enum values read from the Drizzle `pgEnum.enumValues` (no drift). |
+| [entities.ts](../src/application/crud/entities.ts) | Zod create/update schemas + registry for all 43 entities. Enum values read from the Drizzle `pgEnum.enumValues` (no drift). |
 | [factory.ts](../src/application/crud/factory.ts) | Generic CRUD handlers with **real Drizzle persistence**, reusing the production middleware chain (authenticate → rateLimit → attachTenant → idempotency → validate → authorize → persist). |
 | [register.ts](../src/application/crud/register.ts) | Registers `POST /{r}`, `GET /{r}`, `GET /{r}/:id`, `PATCH /{r}/:id`, `DELETE /{r}/:id` for every entity; registers RBAC policies (writers researcher\|admin, readers also viewer); injects OpenAPI paths. |
 
@@ -232,7 +232,7 @@ gate passes (~97 / 83 / 99 / 97).
   contracts: closed enums, confidence/supersession invariants, evidence anchor,
   no self-relationship, bibliographic ranges, partial updates.
 - [test/crud/registration.test.ts](../test/crud/registration.test.ts) — asserts all
-  5 verbs × 15 entities are routed, RBAC-gated, and present in the OpenAPI document.
+  5 verbs × 43 entities are routed, RBAC-gated, and present in the OpenAPI document.
 
 Run: `npm install && npm test` (264 passing) and `npm run test:coverage`
 (90/90/90 + 80% branches gate passes).
