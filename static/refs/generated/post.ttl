@@ -1,0 +1,589 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/post-lineage#> .
+@prefix ch:   <https://example.org/church-lineage#> .
+@prefix tar:  <https://example.org/tarski-lineage#> .
+@prefix pn:   <https://example.org/peano-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/post-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/church-lineage> ,
+    <https://example.org/tarski-lineage> ,
+    <https://example.org/peano-lineage> ;
+  dct:title "Emil Post Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Emil Leon Post's idea-lineage (1897-1954), a Polish-born American
+  mathematician and logician and one of the founders of computability theory. Three
+  breakthroughs are modelled with diverse primary operators:
+
+    1. TRUTH TABLES & COMPLETENESS OF PROPOSITIONAL CALCULUS (1921): in his
+       "Introduction to a General Theory of Elementary Propositions" Post gave the truth-table
+       decision method, proved the propositional calculus complete and consistent, and
+       introduced many-valued (Post) logics extending the two truth values to n. (Primary SBO-2.)
+    2. NORMAL / CANONICAL SYSTEMS AND THE STUDY OF LOGIC FROM OUTSIDE (1921-1943): Post showed
+       any symbolic logic could be reduced to simple string-rewriting "normal systems," studied
+       these systems by ordinary mathematics, and so anticipated the incompleteness and
+       undecidability results later credited to Gödel, Church, and Turing. (Primary SBO-7.)
+    3. RECURSIVELY ENUMERABLE SETS AND DEGREES OF UNSOLVABILITY (1944): Post's 1944 address
+       founded the structure theory of recursively enumerable sets (a set is recursive iff it
+       and its complement are r.e.), introduced many-one reduction, and posed "Post's problem"
+       on intermediate degrees of unsolvability. (Primary SBO-5.)
+
+  Post sits in the computability cluster of the corpus: his normal systems and r.e.-set
+  theory are part of the same foundational moment as the Church-Turing thesis (Church lineage),
+  the decision problems of the Tarski lineage, and the formal arithmetic / symbolic logic of
+  the Peano lineage (Principia Mathematica being Post's object of study). It owl:imports the
+  Church, Tarski, and Peano lineages; ex:Godel owl:sameAs ch:Godel.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs, not Post's
+  private psychology. Post discovered incompleteness/undecidability results in the 1920s but
+  did not publish them in full, so credit historically went to Gödel, Church, and Turing;
+  Post's problem was solved (affirmatively) only in the 1950s by the priority method of
+  Friedberg and Muchnik. Operator classifications are an interpretive candidate model and
+  dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:PostIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Emil Post: truth tables, normal systems, and recursively enumerable sets" ;
+  il:description """
+  A lineage map from the truth-table decision method and many-valued logic, through the
+  reduction of all logic to normal systems and the consequent anticipation of undecidability,
+  to the structure theory of recursively enumerable sets and degrees of unsolvability.
+  """ ;
+  il:hasNode
+    ex:Post , ex:Godel , ex:Church , ex:Turing , ex:Thue , ex:Friedberg ,
+    ex:LogicCommunity , ex:ComputabilityCommunity , ex:CityCollege ,
+
+    ex:LogicDomain , ex:FoundationsDomain , ex:ComputabilityDomain ,
+    ex:CombinatoricsDomain , ex:AlgebraDomain ,
+
+    ex:CompletenessProblem , ex:DecisionProblem , ex:UnsolvabilityProblem ,
+    ex:IntermediateDegreeProblem , ex:WordProblem , ex:MultiValuedObservation ,
+
+    ex:OldQuantifiedSystemRep , ex:NewNormalSystemRep ,
+
+    ex:TruthTableOntologyExpansion , ex:NormalSystemMetaLevelEscape ,
+    ex:RecursiveSetInvariantDiscovery ,
+
+    ex:PropositionalCalculus , ex:TruthTable , ex:TruthFunction , ex:PostLogic ,
+    ex:CompletenessTheorem , ex:NormalSystem , ex:CanonicalSystem , ex:Production ,
+    ex:Undecidability , ex:PostCorrespondenceProblem , ex:RecursivelyEnumerableSet ,
+    ex:RecursiveSet , ex:ManyOneReduction , ex:TuringDegree , ex:PostsProblem ,
+    ex:PolyadicGroup , ex:ComputabilityTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Church / Tarski / Peano)
+  il:hasBreakthroughEvent
+    ex:TruthTableBreakthrough ,
+    ex:NormalSystemBreakthrough ,
+    ex:RecursiveSetBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Post a il:Person ; il:name "Emil Leon Post" ;
+  il:description "Polish-born American mathematician and logician; truth tables and completeness of propositional calculus, normal/canonical systems, recursively enumerable sets and degrees of unsolvability." ;
+  il:year "1897"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "City College of New York" ;
+  schema:birthPlace "Augustów, Poland" ;
+  schema:deathDate "1954"^^xsd:gYear ;
+  schema:knowsAbout "mathematical logic and computability theory" .
+ex:Godel a il:Person ; il:name "Kurt Gödel" ;
+  il:description "Proved the incompleteness theorems Post had earlier anticipated." ;
+  il:year "1906"^^xsd:gYear ;
+  owl:sameAs ch:Godel .
+ex:Church a il:Person ; il:name "Alonzo Church" ;
+  il:description "Founder of the lambda calculus; the Church-Turing thesis Post's normal systems prefigure." ;
+  il:year "1903"^^xsd:gYear ;
+  owl:sameAs ch:Church .
+ex:Turing a il:Person ; il:name "Alan Turing" ;
+  il:description "Turing machines; Post's 1936 'Finite Combinatory Processes' independently formalized a similar worker model." ;
+  il:year "1912"^^xsd:gYear .
+ex:Thue a il:Person ; il:name "Axel Thue" ;
+  il:description "Posed the word problem for semigroups (Thue systems), which Post proved recursively unsolvable in 1947." ;
+  il:year "1863"^^xsd:gYear .
+ex:Friedberg a il:Person ; il:name "Richard Friedberg" ;
+  il:description "With Muchnik, solved Post's problem in the 1950s by the priority method." ;
+  il:year "1935"^^xsd:gYear .
+
+ex:LogicCommunity a il:Community ; il:name "Mathematical logic community" ;
+  il:description "The community studying symbolic logic, decidability, and foundations." .
+ex:ComputabilityCommunity a il:Community ; il:name "Computability theory community" ;
+  il:description "The community studying recursive functions, r.e. sets, and degrees of unsolvability." .
+ex:CityCollege a il:Community ; il:name "City College of New York" ;
+  il:description "Where Post taught for most of his career." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:LogicDomain a il:Domain ; il:name "Mathematical logic" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of mathematics" .
+ex:ComputabilityDomain a il:Domain ; il:name "Computability theory" .
+ex:CombinatoricsDomain a il:Domain ; il:name "Combinatorial systems" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:CompletenessProblem a il:Problem ;
+  il:name "Is the propositional calculus complete and consistent?" ;
+  il:description "Can one decide validity in the propositional calculus of Principia, and is the system both consistent and complete?" ;
+  il:belongsToDomain ex:LogicDomain ;
+  il:hasQuestion ex:MultiValuedObservation .
+
+ex:MultiValuedObservation a il:Observation ;
+  il:name "Truth values need not be only two" ;
+  il:description "The two truth values of classical logic can be extended to an arbitrary finite number, yielding many-valued logics." ;
+  il:belongsToDomain ex:LogicDomain .
+
+ex:DecisionProblem a il:Problem ;
+  il:name "General combinatorial decision problem" ;
+  il:description "Is there a uniform decision procedure for the derivability of strings in an arbitrary symbolic logic?" ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:UnsolvabilityProblem a il:Problem ;
+  il:name "Existence of absolutely unsolvable problems" ;
+  il:description "Are there well-posed problems for which no decision procedure can exist at all?" ;
+  il:belongsToDomain ex:ComputabilityDomain .
+
+ex:IntermediateDegreeProblem a il:Problem ;
+  il:name "Post's problem" ;
+  il:description "Is there a recursively enumerable set whose Turing degree is strictly between the recursive sets and the halting problem?" ;
+  il:belongsToDomain ex:ComputabilityDomain .
+
+ex:WordProblem a il:Problem ;
+  il:name "Word problem for semigroups" ;
+  il:description "Thue's problem: decide whether two words are equal under a finite set of string-rewriting relations; Post proved it recursively unsolvable." ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldQuantifiedSystemRep a il:RepresentationState ;
+  il:name "Old representation: logic as derivations inside an axiom system" ;
+  il:description "A logical system viewed from inside, as theorems derived from axioms by inference rules (Principia-style)." ;
+  il:representationInput ex:DecisionProblem ;
+  il:representationPrimitive ex:PropositionalCalculus ;
+  il:representationOutput ex:Undecidability ;
+  il:representationGoal ex:Undecidability .
+
+ex:NewNormalSystemRep a il:RepresentationState ;
+  il:name "New representation: logic as string-rewriting normal systems" ;
+  il:description "A logical system re-encoded as a normal system of production rules acting on strings, studied from outside by ordinary mathematics." ;
+  il:representationInput ex:DecisionProblem ;
+  il:representationPrimitive ex:NormalSystem ;
+  il:representationPrimitive ex:Production ;
+  il:representationOutput ex:Undecidability ;
+  il:representationGoal ex:ComputabilityDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:PropositionalCalculus a il:MathematicalObject ; il:name "Propositional calculus" ;
+  il:description "The system of elementary propositions Post analyzed in 1921." ; il:belongsToDomain ex:LogicDomain .
+ex:TruthTable a il:MathematicalObject ; il:name "Truth table" ;
+  il:description "A finite tabular decision method assigning truth values to compound propositions; introduced systematically by Post." ; il:createdBy ex:Post ; il:belongsToDomain ex:LogicDomain .
+ex:TruthFunction a il:MathematicalObject ; il:name "Truth function" ;
+  il:description "A function from truth-value assignments to a truth value; the semantic primitive of propositional logic." ; il:belongsToDomain ex:LogicDomain .
+ex:PostLogic a il:MathematicalObject ; il:name "Post (many-valued) logic" ;
+  il:description "Logics extending the two classical truth values to an arbitrary finite number n." ; il:createdBy ex:Post ; il:belongsToDomain ex:LogicDomain .
+ex:CompletenessTheorem a il:Principle ; il:name "Completeness of the propositional calculus" ;
+  il:description "Post's 1921 proof that the propositional calculus is consistent and complete, with the truth-table method as decision procedure." ; il:createdBy ex:Post ; il:belongsToDomain ex:LogicDomain .
+ex:NormalSystem a il:MathematicalObject ; il:name "Normal system" ;
+  il:description "A simple string-rewriting system to which Post reduced all of Principia (and, by Post's thesis, any symbolic logic)." ; il:createdBy ex:Post ; il:belongsToDomain ex:CombinatoricsDomain .
+ex:CanonicalSystem a il:MathematicalObject ; il:name "Canonical (production) system" ;
+  il:description "Post's general production systems generating sets of strings from axioms by rewriting rules." ; il:createdBy ex:Post ; il:belongsToDomain ex:CombinatoricsDomain .
+ex:Production a il:MathematicalObject ; il:name "Production rule" ;
+  il:description "A string-rewriting rule, the primitive operation of a Post system." ; il:createdBy ex:Post ; il:belongsToDomain ex:CombinatoricsDomain .
+ex:Undecidability a il:Concept ; il:name "Undecidability / recursive unsolvability" ;
+  il:description "The existence of problems with no decision procedure; anticipated by Post via normal systems." ; il:createdBy ex:Post ; il:belongsToDomain ex:ComputabilityDomain .
+ex:PostCorrespondenceProblem a il:MathematicalObject ; il:name "Post correspondence problem" ;
+  il:description "A combinatorial matching problem Post proved undecidable (1946); a standard tool for proving undecidability." ; il:createdBy ex:Post ; il:belongsToDomain ex:ComputabilityDomain .
+ex:RecursivelyEnumerableSet a il:MathematicalObject ; il:name "Recursively enumerable set" ;
+  il:description "A set whose members can be effectively listed; the central object of Post's 1944 theory." ; il:createdBy ex:Post ; il:belongsToDomain ex:ComputabilityDomain .
+ex:RecursiveSet a il:MathematicalObject ; il:name "Recursive (decidable) set" ;
+  il:description "A set with a decision procedure; recursive iff it and its complement are both recursively enumerable (Post's theorem)." ; il:createdBy ex:Post ; il:belongsToDomain ex:ComputabilityDomain .
+ex:ManyOneReduction a il:Method ; il:name "Many-one reduction" ;
+  il:description "A reduction comparing the difficulty of decision problems, introduced in Post's 1944 paper." ; il:createdBy ex:Post ; il:belongsToDomain ex:ComputabilityDomain .
+ex:TuringDegree a il:Invariant ; il:name "Degree of unsolvability (Turing degree)" ;
+  il:description "An equivalence class of sets of equal computational difficulty; the invariant organizing Post's structure theory." ; il:belongsToDomain ex:ComputabilityDomain .
+ex:PostsProblem a il:Question ; il:name "Post's problem" ;
+  il:description "Whether an r.e. set of intermediate degree exists; solved affirmatively in the 1950s by the priority method." ; il:createdBy ex:Post ; il:belongsToDomain ex:ComputabilityDomain .
+ex:PolyadicGroup a il:MathematicalObject ; il:name "Polyadic (n-ary) group" ;
+  il:description "An n-ary generalization of groups Post developed in a long 1940 paper, with a structure theorem reducing them to ordinary groups." ; il:createdBy ex:Post ; il:belongsToDomain ex:AlgebraDomain .
+ex:ComputabilityTheory a il:Theory ; il:name "Computability theory (degrees of unsolvability)" ;
+  il:description "The theory of recursive functions, r.e. sets, and degrees of unsolvability, co-founded by Post." ;
+  il:createdBy ex:Post ; il:belongsToDomain ex:ComputabilityDomain ;
+  il:usesMathematics ex:RecursivelyEnumerableSet ; il:usesMathematics ex:ManyOneReduction ;
+  il:addressesProblem ex:UnsolvabilityProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_TruthTableDecision a il:RelationToObjectPattern ;
+  il:name "Truth-table-decision pattern" ;
+  il:description "A logical connective is made an object via its truth function, giving a finite decision method and a route to many-valued logics." .
+ex:Pattern_SystemFromOutside a il:ProblemToMetaProblemPattern ;
+  il:name "Study-the-system-from-outside pattern" ;
+  il:description "Instead of deriving theorems inside a logic, treat the whole logic as a combinatorial object and ask what it can and cannot decide." .
+ex:Pattern_RecursiveCharacterization a il:InstanceToInvariantPattern ;
+  il:name "Recursive-characterization pattern" ;
+  il:description "Decidability is captured as an invariant: recursive iff both the set and its complement are recursively enumerable." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:TruthTableOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Truth-table and many-valued-logic ontology expansion" ;
+  il:description "Truth tables, truth functions, and n-valued Post logics are introduced as new objects, with a completeness proof for the propositional calculus." ;
+  il:performedBy ex:Post ;
+  il:hasInput ex:CompletenessProblem ;
+  il:hasOutput ex:CompletenessTheorem ;
+  il:hasOutput ex:PostLogic ;
+  il:expandsOntologyWith ex:TruthTable ;
+  il:expandsOntologyWith ex:PostLogic ;
+  il:hasCognitivePattern ex:Pattern_TruthTableDecision ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:NormalSystemMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Normal-system meta-level escape" ;
+  il:description "Rather than deriving theorems inside Principia, Post reduces any symbolic logic to a normal system and studies it from outside, concluding that no general decision procedure can exist." ;
+  il:performedBy ex:Post ;
+  il:hasInput ex:DecisionProblem ;
+  il:hasOutput ex:NormalSystem ;
+  il:hasOutput ex:Undecidability ;
+  il:escapesMetaLevelOf ex:DecisionProblem ;
+  il:hasCognitivePattern ex:Pattern_SystemFromOutside ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:RecursiveSetInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Recursive-set invariant discovery" ;
+  il:description "Post shows a set is recursive iff it and its complement are recursively enumerable, organizing decision problems by degree of unsolvability." ;
+  il:performedBy ex:Post ;
+  il:hasInput ex:UnsolvabilityProblem ;
+  il:hasOutput ex:RecursiveSet ;
+  il:hasOutput ex:ComputabilityTheory ;
+  il:discoversInvariant ex:TuringDegree ;
+  il:hasCognitivePattern ex:Pattern_RecursiveCharacterization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:TruthTableBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Truth tables and completeness of propositional calculus breakthrough" ;
+  il:description "Post's 1921 truth-table decision method, completeness/consistency proof for the propositional calculus, and introduction of many-valued logics." ;
+  il:performedBy ex:Post ;
+  il:hasInput ex:CompletenessProblem ;
+  il:hasOutput ex:CompletenessTheorem ;
+  il:hasOutput ex:PostLogic ;
+  il:hasCognitivePattern ex:Pattern_TruthTableDecision ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emil Leon Post" ;
+  bc:year 1921 ;
+  bc:workTitle "Introduction to a General Theory of Elementary Propositions" ;
+  bc:domain "Mathematical logic" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Truth tables, truth functions, and n-valued Post logics
+  enter the ontology as first-class objects, and the propositional calculus is proved complete
+  and consistent with truth tables as the decision method.
+
+  Secondary:
+    SBO-5 Invariant Discovery: completeness is an invariant linking provability and the
+      truth-table semantics.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: collapsing all propositional validity to a finite tabular
+      check, then generalizing two values to n (a GBO is never primary -- CL-6).
+
+  Cross-link: the symbolic logic of Principia (Peano lineage) is Post's object of study.
+  """ .
+
+ex:NormalSystemBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Normal systems and the anticipation of undecidability breakthrough" ;
+  il:description "Post's reduction of any symbolic logic to normal/canonical string-rewriting systems, studied from outside, anticipating incompleteness and undecidability." ;
+  il:performedBy ex:Post ;
+  il:hasInput ex:DecisionProblem ;
+  il:hasOutput ex:NormalSystem ;
+  il:hasOutput ex:Undecidability ;
+  il:hasCognitivePattern ex:Pattern_SystemFromOutside ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emil Leon Post" ;
+  bc:year 1943 ;
+  bc:workTitle "Formal Reductions of the General Combinatorial Decision Problem" ;
+  bc:domain "Foundations of mathematics" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of solving problems inside a logic, Post treats the
+  whole logic as a combinatorial object and asks about the limits of decidability, concluding no
+  general decision procedure can exist -- anticipating Gödel, Church, and Turing.
+
+  Secondary:
+    SBO-4 Representation Shift: a logical system is re-encoded as string-rewriting normal/canonical
+      systems studied by ordinary mathematics.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the form of Principia's derivations is mapped onto simple
+      production rules (a GBO is never primary -- CL-6).
+
+  Cross-link: the same foundational move as the Church-Turing thesis (Church lineage) and the
+  decision problems of the Tarski lineage.
+  """ .
+
+ex:RecursiveSetBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Recursively enumerable sets and degrees of unsolvability breakthrough" ;
+  il:description "Post's 1944 address founding the structure theory of r.e. sets, introducing many-one reduction, and posing Post's problem on intermediate degrees." ;
+  il:performedBy ex:Post ;
+  il:hasInput ex:UnsolvabilityProblem ;
+  il:hasOutput ex:RecursiveSet ;
+  il:hasOutput ex:ComputabilityTheory ;
+  il:hasCognitivePattern ex:Pattern_RecursiveCharacterization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Emil Leon Post" ;
+  bc:year 1944 ;
+  bc:workTitle "Recursively enumerable sets of positive integers and their decision problems" ;
+  bc:domain "Computability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. A set is recursive iff both it and its complement are
+  recursively enumerable; degree of unsolvability becomes the controlling invariant.
+
+  Secondary:
+    SBO-2 Ontology Expansion: r.e. sets, many-one reduction, and degrees of unsolvability become
+      first-class objects of computability theory.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a clean symmetric criterion (set + complement both r.e.) compresses
+      the messy notion of decidability (a GBO is never primary -- CL-6).
+
+  Cross-link: refines the computability of the Church lineage; Post's problem was solved only in
+  the 1950s by the priority method.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Completeness a il:Trigger ;
+  il:roleEntity ex:CompletenessProblem ; il:roleInBreakthrough ex:TruthTableBreakthrough ;
+  il:roleDescription "The completeness question triggers the truth-table method." .
+ex:Role_NewPrimitive_TruthTable a il:NewPrimitiveRole ;
+  il:roleEntity ex:TruthTable ; il:roleInBreakthrough ex:TruthTableBreakthrough ;
+  il:roleDescription "The truth table is the new decision primitive." .
+ex:Role_Trigger_Decision a il:Trigger ;
+  il:roleEntity ex:DecisionProblem ; il:roleInBreakthrough ex:NormalSystemBreakthrough ;
+  il:roleDescription "The general decision problem triggers the normal-system reduction." .
+ex:Role_NewPrimitive_NormalSystem a il:NewPrimitiveRole ;
+  il:roleEntity ex:NormalSystem ; il:roleInBreakthrough ex:NormalSystemBreakthrough ;
+  il:roleDescription "The normal system is the new combinatorial primitive." .
+ex:Role_Invariant_TuringDegree a il:InvariantRole ;
+  il:roleEntity ex:TuringDegree ; il:roleInBreakthrough ex:RecursiveSetBreakthrough ;
+  il:roleDescription "Degree of unsolvability is the organizing invariant." .
+ex:Role_ResultingTheory_Computability a il:ResultingTheoryRole ;
+  il:roleEntity ex:ComputabilityTheory ; il:roleInBreakthrough ex:RecursiveSetBreakthrough ;
+  il:roleDescription "Computability / degree theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Elementary1921 a il:TextSource ;
+  il:name "Post, Introduction to a General Theory of Elementary Propositions (1921)" ;
+  il:description "Truth tables, completeness of propositional calculus, many-valued logics. Amer. J. Math. 43: 163-185." ;
+  il:year "1921"^^xsd:gYear .
+ex:Source_FormalReductions1943 a il:TextSource ;
+  il:name "Post, Formal Reductions of the General Combinatorial Decision Problem (1943)" ;
+  il:description "Normal/canonical systems and the general decision problem. Amer. J. Math. 65: 197-215." ;
+  il:year "1943"^^xsd:gYear .
+ex:Source_RecursivelyEnumerable1944 a il:TextSource ;
+  il:name "Post, Recursively enumerable sets of positive integers and their decision problems (1944)" ;
+  il:description "Structure theory of r.e. sets, many-one reduction, Post's problem. Bull. Amer. Math. Soc. 50: 284-316." ;
+  il:year "1944"^^xsd:gYear .
+
+ex:Evidence_Post_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Post's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Elementary1921 ;
+  il:derivedFromSource ex:Source_FormalReductions1943 ;
+  il:derivedFromSource ex:Source_RecursivelyEnumerable1944 .
+ex:Evidence_Post_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Post's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Post_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Post breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Church / Tarski / Peano)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:NormalSystem ; il:target ch:ChurchTuringThesis ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Post's normal systems are a string-rewriting model of computation equivalent to the Church-Turing thesis (ch:ChurchTuringThesis)." .
+ex:x02 a il:Connection ;
+  il:source ex:Undecidability ; il:target ch:Undecidability ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Post anticipated the undecidability (ch:Undecidability) later established in the Church lineage." .
+ex:x03 a il:Connection ;
+  il:source ex:RecursiveSet ; il:target ch:Computability ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Post's r.e./recursive sets rest on the notion of computability (ch:Computability) of the Church lineage." .
+ex:x04 a il:Connection ;
+  il:source ex:DecisionProblem ; il:target tar:DecisionProblem ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Post's combinatorial decision problem is the same kind of question as the decision problem of the Tarski lineage (tar:DecisionProblem)." .
+ex:x05 a il:Connection ;
+  il:source ex:NormalSystem ; il:target pn:SymbolicLogicNotation ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Normal systems re-encode the symbolic logic notation (pn:SymbolicLogicNotation) of the Peano lineage as string rewriting." .
+ex:x06 a il:Connection ;
+  il:source ex:PropositionalCalculus ; il:target pn:FormalArithmetic ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Post analyzes the propositional calculus of Principia as the Peano lineage formalized arithmetic (pn:FormalArithmetic)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:CompletenessProblem ; il:target ex:TruthTableOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The completeness question drives the truth-table method." .
+ex:c02 a il:Connection ; il:source ex:TruthTableOntologyExpansion ; il:target ex:CompletenessTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion yields the completeness theorem." .
+ex:c03 a il:Connection ; il:source ex:TruthTable ; il:target ex:TruthFunction ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Truth tables tabulate truth functions." .
+ex:c04 a il:Connection ; il:source ex:MultiValuedObservation ; il:target ex:PostLogic ;
+  il:connectionType il:motivates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The observation that values need not be two yields many-valued logics." .
+ex:c05 a il:Connection ; il:source ex:TruthTable ; il:target ex:PropositionalCalculus ;
+  il:connectionType il:solves ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Truth tables give a decision procedure for the propositional calculus." .
+ex:c06 a il:Connection ; il:source ex:CompletenessTheorem ; il:target ex:PostLogic ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "The semantic analysis opens the way to many-valued logics." .
+ex:c07 a il:Connection ; il:source ex:DecisionProblem ; il:target ex:NormalSystemMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The general decision problem motivates the normal-system study." .
+ex:c08 a il:Connection ; il:source ex:NormalSystemMetaLevelEscape ; il:target ex:NormalSystem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The escape introduces normal systems." .
+ex:c09 a il:Connection ; il:source ex:NormalSystem ; il:target ex:CanonicalSystem ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Canonical (production) systems generalize normal systems." .
+ex:c10 a il:Connection ; il:source ex:Production ; il:target ex:CanonicalSystem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Production rules are the operations of canonical systems." .
+ex:c11 a il:Connection ; il:source ex:NormalSystem ; il:target ex:Undecidability ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Normal systems reveal undecidability." .
+ex:c12 a il:Connection ; il:source ex:Undecidability ; il:target ex:PostCorrespondenceProblem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Undecidability is witnessed by the Post correspondence problem." .
+ex:c13 a il:Connection ; il:source ex:WordProblem ; il:target ex:Undecidability ;
+  il:connectionType il:addresses ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Post proved the semigroup word problem recursively unsolvable (1947)." .
+ex:c14 a il:Connection ; il:source ex:Thue ; il:target ex:WordProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "Thue posed the word problem Post settled." .
+ex:c15 a il:Connection ; il:source ex:UnsolvabilityProblem ; il:target ex:RecursiveSetInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The unsolvability question drives the r.e.-set theory." .
+ex:c16 a il:Connection ; il:source ex:RecursiveSetInvariantDiscovery ; il:target ex:RecursiveSet ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery characterizes recursive sets." .
+ex:c17 a il:Connection ; il:source ex:RecursivelyEnumerableSet ; il:target ex:RecursiveSet ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Recursive iff the set and its complement are both r.e." .
+ex:c18 a il:Connection ; il:source ex:ManyOneReduction ; il:target ex:TuringDegree ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Many-one reduction grades sets toward degrees of unsolvability." .
+ex:c19 a il:Connection ; il:source ex:TuringDegree ; il:target ex:PostsProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Degrees of unsolvability raise Post's problem on intermediate degrees." .
+ex:c20 a il:Connection ; il:source ex:PostsProblem ; il:target ex:IntermediateDegreeProblem ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Post's problem is the question of an intermediate r.e. degree." .
+ex:c21 a il:Connection ; il:source ex:Friedberg ; il:target ex:PostsProblem ;
+  il:connectionType il:solves ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Friedberg (with Muchnik) solved Post's problem by the priority method in the 1950s." .
+ex:c22 a il:Connection ; il:source ex:RecursiveSet ; il:target ex:ComputabilityTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Post_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "The r.e.-set structure theory anchors computability / degree theory." .

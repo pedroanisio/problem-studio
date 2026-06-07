@@ -1,0 +1,568 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/peano-lineage#> .
+@prefix hah:  <https://example.org/hahn-lineage#> .
+@prefix sie:  <https://example.org/sierpinski-lineage#> .
+@prefix chu:  <https://example.org/church-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/peano-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/hahn-lineage> ,
+    <https://example.org/sierpinski-lineage> ,
+    <https://example.org/church-lineage> ;
+  dct:title "Giuseppe Peano Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Giuseppe Peano's idea-lineage (1858-1932), an Italian mathematician
+  and a founder of mathematical logic and set theory, who spent his career at the
+  University of Turin. Three breakthroughs are modelled, with diverse operators:
+
+    1. PEANO AXIOMS (1889, Arithmetices Principia): a formal axiomatic foundation of the
+       natural numbers, with symbolic logic notation and induction. (Primary SBO-2.)
+    2. PEANO (SPACE-FILLING) CURVE (1890): the first continuous surjection of [0,1] onto
+       the unit square, collapsing the dimension distinction. (Primary SBO-3.)
+    3. PEANO EXISTENCE THEOREM (1886): an ODE y' = f(x,y) with f merely continuous has a
+       solution -- existence WITHOUT a Lipschitz condition or uniqueness. (Primary SBO-6.)
+
+  Peano sits across three corpus clusters: the space-filling curve makes him the eponym of
+  the Peano continua of the Hahn lineage and a precursor of the iterated curve pathologies
+  of the Sierpiński lineage; the axioms and his symbolic logic notation found the formal
+  arithmetic / first-order logic of the Church lineage. It owl:imports the Hahn, Sierpiński,
+  and Church lineages and cross-links to verified nodes therein.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs, not
+  Peano's private psychology. The fifth axiom (induction) and much of the framework draw on
+  Dedekind; the space-filling curve was given a famous picture by Hilbert; the existence
+  theorem is the existence half of the Cauchy-Peano theorem. Classifications are an
+  interpretive candidate model and dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:PeanoIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Giuseppe Peano: the Axioms, the Space-Filling Curve, and the Existence Theorem" ;
+  il:description """
+  A lineage map from the axiomatic foundation of arithmetic, through the dimension-collapsing
+  space-filling curve, to the existence theorem for continuous ordinary differential equations.
+  """ ;
+  il:hasNode
+    ex:Peano , ex:Dedekind , ex:Genocchi , ex:Russell , ex:Hilbert , ex:Grassmann ,
+    ex:LogicCommunity , ex:TurinSchool , ex:AnalysisCommunity ,
+
+    ex:FoundationsDomain , ex:LogicDomain , ex:TopologyDomain , ex:AnalysisDomain ,
+    ex:SetTheoryDomain ,
+
+    ex:ArithmeticFoundationProblem , ex:DimensionDistinctionProblem , ex:ODEExistenceProblem ,
+    ex:ContinuityWithoutLipschitzObservation ,
+
+    ex:OldDimensionRep , ex:NewSpaceFillingRep ,
+
+    ex:AxiomOntologyExpansion , ex:SpaceFillingDimensionalLift , ex:ExistenceConstraintRelaxation ,
+
+    ex:NaturalNumbers , ex:SuccessorFunction , ex:InductionAxiom , ex:PeanoAxioms ,
+    ex:SymbolicLogicNotation , ex:FormalArithmetic ,
+    ex:UnitInterval , ex:UnitSquare , ex:PeanoCurve , ex:Continuity , ex:Cardinality ,
+    ex:SpaceFillingCurve , ex:DifferentialEquation , ex:ContinuousFunction , ex:LipschitzCondition ,
+    ex:PeanoExistenceTheorem , ex:AnalysisTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Hahn / Sierpiński / Church)
+  il:hasBreakthroughEvent
+    ex:PeanoAxiomsBreakthrough ,
+    ex:PeanoCurveBreakthrough ,
+    ex:PeanoExistenceBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Peano a il:Person ; il:name "Giuseppe Peano" ;
+  il:description "Italian mathematician; the Peano axioms, the Peano space-filling curve, and the Peano existence theorem; founder of mathematical logic and set-theoretic notation." ;
+  il:year "1858"^^xsd:gYear ;
+  schema:nationality "Italian" ;
+  schema:affiliation "University of Turin" ;
+  schema:birthPlace "Spinetta, Cuneo, Piedmont, Italy" ;
+  schema:deathDate "1932"^^xsd:gYear ;
+  schema:knowsAbout "mathematical logic" .
+ex:Dedekind a il:Person ; il:name "Richard Dedekind" ;
+  il:description "His 1888 Was sind und was sollen die Zahlen precedes and informs Peano's axioms and induction." ;
+  il:year "1831"^^xsd:gYear .
+ex:Genocchi a il:Person ; il:name "Angelo Genocchi" ;
+  il:description "Peano's professor and predecessor at Turin; Peano edited his calculus lectures." ;
+  il:year "1817"^^xsd:gYear .
+ex:Russell a il:Person ; il:name "Bertrand Russell" ;
+  il:description "Adopted and propagated Peano's symbolic logic after meeting him at the 1900 Paris congress." ;
+  il:year "1872"^^xsd:gYear .
+ex:Hilbert a il:Person ; il:name "David Hilbert" ;
+  il:description "Gave a famous geometric construction of a space-filling curve (1891) following Peano." ;
+  il:year "1862"^^xsd:gYear .
+ex:Grassmann a il:Person ; il:name "Hermann Grassmann" ;
+  il:description "His Ausdehnungslehre, clarified by Peano in Calcolo geometrico, informed Peano's axiomatic vector ideas." ;
+  il:year "1809"^^xsd:gYear .
+
+ex:LogicCommunity a il:Community ; il:name "Mathematical logic community" ;
+  il:description "The community formalizing arithmetic, logic, and foundations." .
+ex:TurinSchool a il:Community ; il:name "Turin school" ;
+  il:description "Peano's circle of collaborators on the Formulario Mathematico at the University of Turin." .
+ex:AnalysisCommunity a il:Community ; il:name "Analysis community" ;
+  il:description "The community studying real analysis and differential equations." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of mathematics" .
+ex:LogicDomain a il:Domain ; il:name "Mathematical logic" .
+ex:TopologyDomain a il:Domain ; il:name "Topology" .
+ex:AnalysisDomain a il:Domain ; il:name "Real analysis and differential equations" .
+ex:SetTheoryDomain a il:Domain ; il:name "Set theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ArithmeticFoundationProblem a il:Problem ;
+  il:name "What are the natural numbers, rigorously?" ;
+  il:description "Provide an exact, symbolic, axiomatic foundation for the natural numbers and arithmetic, free of ambiguous ordinary language." ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:DimensionDistinctionProblem a il:Problem ;
+  il:name "Can a curve fill a square?" ;
+  il:description "Is there a continuous map of the one-dimensional interval onto the two-dimensional square, and what does that mean for dimension?" ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:ODEExistenceProblem a il:Problem ;
+  il:name "Existence of solutions to y' = f(x,y) under weak hypotheses" ;
+  il:description "Does an ordinary differential equation have a solution when f is only continuous, with no Lipschitz/differentiability assumption?" ;
+  il:belongsToDomain ex:AnalysisDomain ;
+  il:hasQuestion ex:ContinuityWithoutLipschitzObservation .
+
+ex:ContinuityWithoutLipschitzObservation a il:Observation ;
+  il:name "Continuity alone may not give uniqueness but might give existence" ;
+  il:description "Cauchy-Lipschitz needs a Lipschitz bound for existence-and-uniqueness; mere continuity might still secure existence." ;
+  il:belongsToDomain ex:AnalysisDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDimensionRep a il:RepresentationState ;
+  il:name "Old representation: dimension as an intrinsic, continuous-map invariant" ;
+  il:description "The interval and the square are different-dimensional objects, presumed not continuously interconvertible." ;
+  il:representationInput ex:DimensionDistinctionProblem ;
+  il:representationPrimitive ex:UnitInterval ;
+  il:representationOutput ex:Cardinality ;
+  il:representationGoal ex:DimensionDistinctionProblem .
+
+ex:NewSpaceFillingRep a il:RepresentationState ;
+  il:name "New representation: the interval mapped continuously onto the square" ;
+  il:description "A continuous surjection [0,1] -> [0,1]^2 realizes the square as a curve image, collapsing the naive dimension intuition." ;
+  il:representationInput ex:DimensionDistinctionProblem ;
+  il:representationPrimitive ex:PeanoCurve ;
+  il:representationOutput ex:UnitSquare ;
+  il:representationGoal ex:TopologyDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:NaturalNumbers a il:MathematicalObject ; il:name "Natural numbers" ;
+  il:description "The numbers 0,1,2,... axiomatized by Peano." ; il:belongsToDomain ex:FoundationsDomain .
+ex:SuccessorFunction a il:MathematicalObject ; il:name "Successor function" ;
+  il:description "The unary successor map generating the naturals from a starting element." ; il:createdBy ex:Peano ; il:belongsToDomain ex:FoundationsDomain .
+ex:InductionAxiom a il:Principle ; il:name "Axiom of induction" ;
+  il:description "Any property holding of 0 and closed under successor holds of all naturals (Peano's fifth axiom)." ; il:createdBy ex:Peano ; il:belongsToDomain ex:FoundationsDomain .
+ex:PeanoAxioms a il:Principle ; il:name "Peano axioms" ;
+  il:description "A finite set of axioms (Arithmetices Principia, 1889) defining the natural numbers via 0, successor, and induction." ; il:createdBy ex:Peano ; il:belongsToDomain ex:FoundationsDomain .
+ex:SymbolicLogicNotation a il:Method ; il:name "Symbolic logic notation" ;
+  il:description "Peano's logical symbolism (membership, quantification, implication) that Russell adopted." ; il:createdBy ex:Peano ; il:belongsToDomain ex:LogicDomain .
+ex:FormalArithmetic a il:Theory ; il:name "Formal arithmetic" ;
+  il:description "Arithmetic developed as a formal axiomatic system, the basis of later metamathematics." ;
+  il:createdBy ex:Peano ; il:belongsToDomain ex:FoundationsDomain ;
+  il:usesMathematics ex:PeanoAxioms ; il:usesMathematics ex:SymbolicLogicNotation ;
+  il:addressesProblem ex:ArithmeticFoundationProblem .
+ex:UnitInterval a il:MathematicalObject ; il:name "Unit interval [0,1]" ;
+  il:description "The one-dimensional domain of the space-filling curve." ; il:belongsToDomain ex:TopologyDomain .
+ex:UnitSquare a il:MathematicalObject ; il:name "Unit square [0,1]^2" ;
+  il:description "The two-dimensional target completely covered by the Peano curve." ; il:belongsToDomain ex:TopologyDomain .
+ex:PeanoCurve a il:MathematicalObject ; il:name "Peano curve" ;
+  il:description "The first continuous surjection of [0,1] onto [0,1]^2 (1890)." ; il:createdBy ex:Peano ; il:belongsToDomain ex:TopologyDomain .
+ex:Continuity a il:Concept ; il:name "Continuity" ;
+  il:description "The property preserved by the space-filling map, making the paradox striking." ; il:belongsToDomain ex:AnalysisDomain .
+ex:Cardinality a il:Invariant ; il:name "Cardinality (equipotence of interval and square)" ;
+  il:description "The interval and the square have the same cardinality, realized continuously by the curve." ; il:belongsToDomain ex:SetTheoryDomain .
+ex:SpaceFillingCurve a il:MathematicalObject ; il:name "Space-filling curve" ;
+  il:description "A continuous curve whose image has positive area; the Peano curve is the first." ; il:createdBy ex:Peano ; il:belongsToDomain ex:TopologyDomain .
+ex:DifferentialEquation a il:MathematicalObject ; il:name "Ordinary differential equation" ;
+  il:description "An equation y' = f(x,y) for an unknown function y." ; il:belongsToDomain ex:AnalysisDomain .
+ex:ContinuousFunction a il:MathematicalObject ; il:name "Continuous right-hand side f" ;
+  il:description "The function f(x,y) assumed merely continuous in the Peano existence theorem." ; il:belongsToDomain ex:AnalysisDomain .
+ex:LipschitzCondition a il:Concept ; il:name "Lipschitz condition" ;
+  il:description "The bound required by Cauchy-Lipschitz; relaxed away in Peano's existence theorem." ; il:belongsToDomain ex:AnalysisDomain .
+ex:PeanoExistenceTheorem a il:Principle ; il:name "Peano existence theorem" ;
+  il:description "If f is continuous then y' = f(x,y), y(x0)=y0 has at least one local solution (existence without uniqueness)." ; il:createdBy ex:Peano ; il:belongsToDomain ex:AnalysisDomain .
+ex:AnalysisTheory a il:Theory ; il:name "Theory of differential equations (existence theory)" ;
+  il:description "The existence theory for ODEs under weak hypotheses, advanced by Peano." ;
+  il:createdBy ex:Peano ; il:belongsToDomain ex:AnalysisDomain ;
+  il:usesMathematics ex:PeanoExistenceTheorem ; il:usesMathematics ex:DifferentialEquation ;
+  il:addressesProblem ex:ODEExistenceProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AxiomaticFoundation a il:RelationToObjectPattern ;
+  il:name "Axiomatic-foundation pattern" ;
+  il:description "An informal domain (the naturals) is re-grounded as a formal system of primitive objects and axioms." .
+ex:Pattern_DimensionCollapse a il:ObjectToTransformationPattern ;
+  il:name "Dimension-collapse pattern" ;
+  il:description "A lower-dimensional object is mapped continuously onto a higher-dimensional one, lifting the construction into a richer target." .
+ex:Pattern_WeakenHypothesis a il:InstanceToInvariantPattern ;
+  il:name "Weaken-hypothesis pattern" ;
+  il:description "A theorem's hypotheses are relaxed to the minimum (mere continuity) under which the conclusion (existence) survives." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:AxiomOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Arithmetic axiom ontology expansion" ;
+  il:description "The naturals are reconstituted as primitives (zero, successor) governed by axioms including induction, with a symbolic logic to state them." ;
+  il:performedBy ex:Peano ;
+  il:hasInput ex:ArithmeticFoundationProblem ;
+  il:hasOutput ex:PeanoAxioms ;
+  il:hasOutput ex:SymbolicLogicNotation ;
+  il:expandsOntologyWith ex:SuccessorFunction ;
+  il:expandsOntologyWith ex:InductionAxiom ;
+  il:hasCognitivePattern ex:Pattern_AxiomaticFoundation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SpaceFillingDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Space-filling dimensional lift" ;
+  il:description "The one-dimensional interval is mapped continuously onto the two-dimensional square, embedding the construction in the richer planar target." ;
+  il:performedBy ex:Peano ;
+  il:hasInput ex:DimensionDistinctionProblem ;
+  il:hasOutput ex:PeanoCurve ;
+  il:liftsInto ex:UnitSquare ;
+  il:hasCognitivePattern ex:Pattern_DimensionCollapse ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ExistenceConstraintRelaxation a il:ConstraintRelaxationEvent ;
+  il:name "Existence-theorem constraint relaxation" ;
+  il:description "The Lipschitz hypothesis of Cauchy-Lipschitz is relaxed to mere continuity, broadening the class of ODEs for which a solution is guaranteed to exist." ;
+  il:performedBy ex:Peano ;
+  il:hasInput ex:ODEExistenceProblem ;
+  il:hasOutput ex:PeanoExistenceTheorem ;
+  il:relaxesConstraint ex:LipschitzCondition ;
+  il:hasCognitivePattern ex:Pattern_WeakenHypothesis ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:PeanoAxiomsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Peano axioms breakthrough" ;
+  il:description "Peano's 1889 axiomatic foundation of the natural numbers in symbolic logic, with induction as a stated axiom." ;
+  il:performedBy ex:Peano ;
+  il:hasInput ex:ArithmeticFoundationProblem ;
+  il:hasOutput ex:PeanoAxioms ;
+  il:hasOutput ex:FormalArithmetic ;
+  il:hasCognitivePattern ex:Pattern_AxiomaticFoundation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Giuseppe Peano" ;
+  bc:year 1889 ;
+  bc:workTitle "Arithmetices Principia, Nova Methodo Exposita" ;
+  bc:domain "Foundations of mathematics" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The naturals are reconstituted as primitive objects
+  (zero, successor) governed by a small set of axioms, with induction a first-class axiom.
+
+  Secondary:
+    SBO-4 Representation Shift: ordinary arithmetic language is re-encoded in a new symbolic
+      logic notation (membership, implication, quantification).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a sprawling informal arithmetic is compressed to a handful
+      of axioms (a GBO is never primary -- CL-6).
+
+  Cross-link: founds the formal first-order arithmetic of the Church lineage; the framework
+  draws on Dedekind (1888).
+  """ .
+
+ex:PeanoCurveBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Peano space-filling curve breakthrough" ;
+  il:description "Peano's 1890 continuous surjection of the interval onto the square -- the first space-filling curve." ;
+  il:performedBy ex:Peano ;
+  il:hasInput ex:DimensionDistinctionProblem ;
+  il:hasOutput ex:PeanoCurve ;
+  il:hasOutput ex:SpaceFillingCurve ;
+  il:hasCognitivePattern ex:Pattern_DimensionCollapse ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Giuseppe Peano" ;
+  bc:year 1890 ;
+  bc:workTitle "Sur une courbe, qui remplit toute une aire plane" ;
+  bc:domain "Topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. A map of the one-dimensional interval into the
+  two-dimensional square is constructed in which it becomes a continuous surjection,
+  realizing the square as a curve image.
+
+  Secondary:
+    SBO-5 Invariant Discovery: cardinality (equipotence of interval and square) is realized
+      continuously, exposing that continuity alone cannot separate dimensions.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: an iterated subdivision of the interval is matched to
+      an iterated subdivision of the square (a GBO is never primary -- CL-6).
+
+  Cross-link: makes Peano the eponym of the Peano continua of the Hahn lineage and a
+  precursor of the iterated curve constructions of the Sierpiński lineage.
+  """ .
+
+ex:PeanoExistenceBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Peano existence theorem breakthrough" ;
+  il:description "Peano's existence theorem: an ODE with continuous right-hand side has a solution, with no Lipschitz hypothesis." ;
+  il:performedBy ex:Peano ;
+  il:hasInput ex:ODEExistenceProblem ;
+  il:hasOutput ex:PeanoExistenceTheorem ;
+  il:hasOutput ex:AnalysisTheory ;
+  il:hasCognitivePattern ex:Pattern_WeakenHypothesis ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Giuseppe Peano" ;
+  bc:year 1886 ;
+  bc:workTitle "Sull'integrabilità delle equazioni differenziali del primo ordine" ;
+  bc:domain "Real analysis and differential equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_6 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-6 Constraint Relaxation. The Lipschitz hypothesis of Cauchy-Lipschitz is
+  relaxed to mere continuity, enlarging the feasible class of ODEs for which existence holds
+  (at the cost of uniqueness).
+
+  Secondary:
+    SBO-5 Invariant Discovery: existence of a solution is preserved as an invariant of the
+      continuous class even where uniqueness fails.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: a limit of approximate (e.g. polygonal/Euler) solutions
+      is shown to converge to a genuine solution (a GBO is never primary -- CL-6).
+
+  Cross-link: anchors the existence theory feeding the broader analysis lineages.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ArithmeticFoundation a il:Trigger ;
+  il:roleEntity ex:ArithmeticFoundationProblem ; il:roleInBreakthrough ex:PeanoAxiomsBreakthrough ;
+  il:roleDescription "The need for a rigorous foundation of the naturals triggers the axioms." .
+ex:Role_NewPrimitive_Induction a il:NewPrimitiveRole ;
+  il:roleEntity ex:InductionAxiom ; il:roleInBreakthrough ex:PeanoAxiomsBreakthrough ;
+  il:roleDescription "Induction stated as an axiom is the central new primitive." .
+ex:Role_NewPrimitive_PeanoCurve a il:NewPrimitiveRole ;
+  il:roleEntity ex:PeanoCurve ; il:roleInBreakthrough ex:PeanoCurveBreakthrough ;
+  il:roleDescription "The space-filling curve is the new constructed object." .
+ex:Role_Invariant_Cardinality a il:InvariantRole ;
+  il:roleEntity ex:Cardinality ; il:roleInBreakthrough ex:PeanoCurveBreakthrough ;
+  il:roleDescription "Equipotence of interval and square is the invariant realized continuously." .
+ex:Role_Obstacle_Lipschitz a il:ObstacleRole ;
+  il:roleEntity ex:LipschitzCondition ; il:roleInBreakthrough ex:PeanoExistenceBreakthrough ;
+  il:roleDescription "The Lipschitz hypothesis is the constraint removed." .
+ex:Role_ResultingTheory_Existence a il:ResultingTheoryRole ;
+  il:roleEntity ex:AnalysisTheory ; il:roleInBreakthrough ex:PeanoExistenceBreakthrough ;
+  il:roleDescription "ODE existence theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ArithmeticesPrincipia1889 a il:TextSource ;
+  il:name "Peano, Arithmetices Principia, Nova Methodo Exposita (1889)" ;
+  il:description "The Peano axioms and symbolic logic." ;
+  il:year "1889"^^xsd:gYear .
+ex:Source_Courbe1890 a il:TextSource ;
+  il:name "Peano, Sur une courbe, qui remplit toute une aire plane (Math. Ann., 1890)" ;
+  il:description "The first space-filling curve." ;
+  il:year "1890"^^xsd:gYear .
+ex:Source_Integrabilita1886 a il:TextSource ;
+  il:name "Peano, Sull'integrabilità delle equazioni differenziali del primo ordine (1886)" ;
+  il:description "The existence theorem for ODEs with continuous right-hand side." ;
+  il:year "1886"^^xsd:gYear .
+
+ex:Evidence_Peano_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Peano's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ArithmeticesPrincipia1889 ;
+  il:derivedFromSource ex:Source_Courbe1890 ;
+  il:derivedFromSource ex:Source_Integrabilita1886 .
+ex:Evidence_Peano_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Peano's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Peano_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Peano breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Hahn / Sierpiński / Church)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:PeanoCurve ; il:target hah:PeanoContinuum ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Peano's curve is the eponymous instance of the Peano continua of the Hahn lineage (hah:PeanoContinuum)." .
+ex:x02 a il:Connection ;
+  il:source ex:SpaceFillingCurve ; il:target hah:SpaceFillingCurve ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Both lineages treat the same space-filling curve object (hah:SpaceFillingCurve)." .
+ex:x03 a il:Connection ;
+  il:source ex:PeanoCurve ; il:target hah:HahnMazurkiewiczTheorem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The curve raises the characterization settled by the Hahn-Mazurkiewicz theorem (hah:HahnMazurkiewiczTheorem)." .
+ex:x04 a il:Connection ;
+  il:source ex:SpaceFillingCurve ; il:target sie:SierpinskiCarpet ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The Sierpiński carpet (sie:SierpinskiCarpet) is a kindred iterated-construction Peano continuum." .
+ex:x05 a il:Connection ;
+  il:source ex:PeanoCurve ; il:target sie:IteratedConstruction ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Peano's curve is built by an iterated subdivision, like the iterated constructions of the Sierpiński lineage (sie:IteratedConstruction)." .
+ex:x06 a il:Connection ;
+  il:source ex:FormalArithmetic ; il:target chu:FirstOrderLogic ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Peano's symbolic axiomatization feeds the first-order logic / formal arithmetic of the Church lineage (chu:FirstOrderLogic)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:ArithmeticFoundationProblem ; il:target ex:AxiomOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The foundation question drives the axiomatization." .
+ex:c02 a il:Connection ; il:source ex:AxiomOntologyExpansion ; il:target ex:PeanoAxioms ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion produces the Peano axioms." .
+ex:c03 a il:Connection ; il:source ex:SuccessorFunction ; il:target ex:PeanoAxioms ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Successor is a primitive of the axioms." .
+ex:c04 a il:Connection ; il:source ex:InductionAxiom ; il:target ex:PeanoAxioms ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Induction is the fifth axiom." .
+ex:c05 a il:Connection ; il:source ex:SymbolicLogicNotation ; il:target ex:PeanoAxioms ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The notation lets the axioms be stated formally." .
+ex:c06 a il:Connection ; il:source ex:PeanoAxioms ; il:target ex:FormalArithmetic ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Peano_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The axioms found formal arithmetic." .
+ex:c07 a il:Connection ; il:source ex:Dedekind ; il:target ex:InductionAxiom ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Dedekind's 1888 analysis of the naturals precedes Peano's induction." .
+ex:c08 a il:Connection ; il:source ex:Russell ; il:target ex:SymbolicLogicNotation ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Peano_CIT ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Russell adopted Peano's notation after the 1900 Paris congress." .
+ex:c09 a il:Connection ; il:source ex:DimensionDistinctionProblem ; il:target ex:SpaceFillingDimensionalLift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The dimension question motivates the curve." .
+ex:c10 a il:Connection ; il:source ex:SpaceFillingDimensionalLift ; il:target ex:PeanoCurve ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The lift constructs the Peano curve." .
+ex:c11 a il:Connection ; il:source ex:UnitInterval ; il:target ex:PeanoCurve ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The curve is parametrized by the unit interval." .
+ex:c12 a il:Connection ; il:source ex:PeanoCurve ; il:target ex:UnitSquare ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The curve maps onto the whole unit square." .
+ex:c13 a il:Connection ; il:source ex:PeanoCurve ; il:target ex:Cardinality ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "It realizes the equipotence of interval and square continuously." .
+ex:c14 a il:Connection ; il:source ex:PeanoCurve ; il:target ex:SpaceFillingCurve ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Peano's curve is the first of the space-filling curves." .
+ex:c15 a il:Connection ; il:source ex:Hilbert ; il:target ex:SpaceFillingCurve ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Hilbert (1891) gave a geometric space-filling curve following Peano." .
+ex:c16 a il:Connection ; il:source ex:Continuity ; il:target ex:PeanoCurve ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Continuity of the map makes the construction paradoxical." .
+ex:c17 a il:Connection ; il:source ex:ODEExistenceProblem ; il:target ex:ExistenceConstraintRelaxation ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The existence question drives the relaxation." .
+ex:c18 a il:Connection ; il:source ex:ExistenceConstraintRelaxation ; il:target ex:PeanoExistenceTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The relaxation yields the existence theorem." .
+ex:c19 a il:Connection ; il:source ex:ContinuousFunction ; il:target ex:PeanoExistenceTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Mere continuity of f suffices for existence." .
+ex:c20 a il:Connection ; il:source ex:LipschitzCondition ; il:target ex:ExistenceConstraintRelaxation ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "The Lipschitz constraint is what the relaxation removes." .
+ex:c21 a il:Connection ; il:source ex:PeanoExistenceTheorem ; il:target ex:AnalysisTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "It anchors ODE existence theory." .
+ex:c22 a il:Connection ; il:source ex:Genocchi ; il:target ex:PeanoExistenceTheorem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Peano_DER ;
+  il:confidence "0.80"^^xsd:decimal ; il:note "Peano's work on Genocchi's calculus lectures fed his analytic rigor." .

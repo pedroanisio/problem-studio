@@ -1,0 +1,594 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/faltings-lineage#> .
+@prefix tate: <https://example.org/tate-lineage#> .
+@prefix man:  <https://example.org/manin-lineage#> .
+@prefix pz:   <https://example.org/scholze-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/faltings-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/tate-lineage> ,
+    <https://example.org/manin-lineage> ,
+    <https://example.org/scholze-lineage> ;
+  dct:title "Gerd Faltings Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Gerd Faltings's idea-lineage (b. 1954), a German mathematician in
+  arithmetic geometry. Three breakthroughs are modelled, with diverse primary operators:
+
+    1. MORDELL CONJECTURE (Faltings's theorem, 1983): a smooth projective curve of genus
+       >= 2 over a number field has only finitely many rational points. (Primary SBO-5
+       Invariant/Finiteness Discovery.)
+    2. TATE CONJECTURE for abelian varieties / SHAFAREVICH conjecture (1983): the Galois
+       representation on the Tate module determines the abelian variety up to isogeny;
+       only finitely many abelian varieties of given dimension with good reduction outside
+       a finite set. (Primary SBO-2 Ontology Expansion.)
+    3. p-ADIC HODGE THEORY via ALMOST MATHEMATICS (1988): the comparison between etale and
+       de Rham cohomology of p-adic varieties, proved through "almost" ring theory and an
+       almost-purity theorem. (Primary SBO-4 Representation Shift.)
+
+  Faltings sits across three corpus clusters: the Mordell finiteness result settles the
+  function-field analogue of the Manin lineage over number fields and bounds rational
+  points; the Tate-module argument re-proves the Tate conjecture of the Tate lineage; and
+  the almost-purity / p-adic Hodge work is the direct ancestor of the perfectoid and
+  almost-purity machinery of the Scholze lineage. It owl:imports the Tate, Manin, and
+  Scholze lineages; ex:Faltings owl:sameAs man:Faltings and owl:sameAs pz:Faltings.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs, not
+  Faltings's private psychology. The operator classifications are an interpretive candidate
+  model; dates and attributions are simplifications of a richer history (Parshin, Arakelov,
+  Raynaud, Szpiro's seminar and others contributed surrounding machinery). No assertion
+  here should be taken as established fact.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:FaltingsIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Gerd Faltings: Mordell finiteness, the Tate conjecture, and p-adic Hodge theory" ;
+  il:description """
+  A lineage map from the finiteness of rational points on higher-genus curves, through the
+  Tate-module determination of abelian varieties, to the almost-mathematics comparison of
+  p-adic cohomologies.
+  """ ;
+  il:hasNode
+    ex:Faltings , ex:Mordell , ex:Tate , ex:Shafarevich , ex:Parshin , ex:Wuestholz ,
+    ex:ArithmeticGeometryCommunity , ex:NumberTheoryCommunity , ex:MaxPlanckInstitute ,
+
+    ex:ArithmeticGeometryDomain , ex:DiophantineGeometryDomain , ex:AbelianVarietyDomain ,
+    ex:PadicHodgeDomain , ex:NumberTheoryDomain ,
+
+    ex:MordellProblem , ex:TateConjectureProblem , ex:PadicComparisonProblem ,
+    ex:HeightUnboundednessObstacle , ex:TorsionObservation ,
+
+    ex:OldSeparateCohomologyRep , ex:NewAlmostComparisonRep ,
+
+    ex:MordellFinitenessInvariantDiscovery , ex:TateModuleOntologyExpansion ,
+    ex:PadicComparisonRepresentationShift ,
+
+    ex:AlgebraicCurve , ex:Genus , ex:RationalPoint , ex:MordellTheorem , ex:Finiteness ,
+    ex:AbelianVariety , ex:TateModule , ex:GaloisRepresentation , ex:Isogeny ,
+    ex:TateConjecture , ex:ShafarevichConjecture , ex:FaltingsHeight ,
+    ex:EtaleCohomology , ex:DeRhamCohomology , ex:AlmostMathematics , ex:AlmostPurityTheorem ,
+    ex:HodgeTateComparison , ex:ArithmeticGeometryTheory , ex:DiophantineFiniteness ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Tate / Manin / Scholze)
+  il:hasBreakthroughEvent
+    ex:MordellBreakthrough ,
+    ex:TateConjectureBreakthrough ,
+    ex:PadicHodgeBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Faltings a il:Person ; il:name "Gerd Faltings" ;
+  il:description "German mathematician in arithmetic geometry; proved the Mordell, Tate, and Shafarevich conjectures and founded much of p-adic Hodge theory." ;
+  il:year "1954"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "Max Planck Institute for Mathematics, Bonn" ;
+  schema:birthPlace "Gelsenkirchen-Buer, Germany" ;
+  schema:knowsAbout "arithmetic geometry" ;
+  schema:award "Fields Medal" ;
+  owl:sameAs man:Faltings ;
+  owl:sameAs pz:Faltings .
+ex:Mordell a il:Person ; il:name "Louis Mordell" ;
+  il:description "Conjectured in 1922 the finiteness of rational points on higher-genus curves." ;
+  il:year "1888"^^xsd:gYear .
+ex:Tate a il:Person ; il:name "John Tate" ;
+  il:description "Formulated the Tate conjecture on Galois action on Tate modules of abelian varieties." ;
+  il:year "1925"^^xsd:gYear ;
+  owl:sameAs tate:Tate .
+ex:Shafarevich a il:Person ; il:name "Igor Shafarevich" ;
+  il:description "Conjectured the finiteness of abelian varieties / curves with good reduction outside a finite set." ;
+  il:year "1923"^^xsd:gYear .
+ex:Parshin a il:Person ; il:name "Aleksei Parshin" ;
+  il:description "Showed the Mordell conjecture follows from the Shafarevich conjecture (Parshin's trick)." ;
+  il:year "1942"^^xsd:gYear .
+ex:Wuestholz a il:Person ; il:name "Gisbert Wüstholz" ;
+  il:description "Collaborated with Faltings on a new proof of Roth's theorem." ;
+  il:year "1948"^^xsd:gYear .
+
+ex:ArithmeticGeometryCommunity a il:Community ; il:name "Arithmetic geometry community" ;
+  il:description "The community studying Diophantine problems via algebraic geometry." .
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community of Diophantine and arithmetic number theorists." .
+ex:MaxPlanckInstitute a il:Community ; il:name "Max Planck Institute for Mathematics" ;
+  il:description "The Bonn institute Faltings has directed since 1994." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ArithmeticGeometryDomain a il:Domain ; il:name "Arithmetic geometry" .
+ex:DiophantineGeometryDomain a il:Domain ; il:name "Diophantine geometry" .
+ex:AbelianVarietyDomain a il:Domain ; il:name "Theory of abelian varieties" .
+ex:PadicHodgeDomain a il:Domain ; il:name "p-adic Hodge theory" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:MordellProblem a il:Problem ;
+  il:name "Finiteness of rational points on higher-genus curves" ;
+  il:description "Does a smooth projective curve of genus >= 2 over a number field have only finitely many rational points (Mordell's 1922 conjecture)?" ;
+  il:belongsToDomain ex:DiophantineGeometryDomain ;
+  il:hasObstacle ex:HeightUnboundednessObstacle .
+
+ex:TateConjectureProblem a il:Problem ;
+  il:name "Does the Tate module determine an abelian variety?" ;
+  il:description "Is the Galois representation on the Tate module of an abelian variety a complete isogeny invariant, and are there only finitely many abelian varieties of given dimension with prescribed good reduction?" ;
+  il:belongsToDomain ex:AbelianVarietyDomain ;
+  il:hasQuestion ex:TorsionObservation .
+
+ex:PadicComparisonProblem a il:Problem ;
+  il:name "Comparing etale and de Rham cohomology p-adically" ;
+  il:description "How are the p-adic etale cohomology and the de Rham cohomology of a variety over a p-adic field related (the p-adic analogue of the Hodge decomposition)?" ;
+  il:belongsToDomain ex:PadicHodgeDomain .
+
+ex:HeightUnboundednessObstacle a il:Obstacle ;
+  il:name "Uncontrolled heights of rational points" ;
+  il:description "Without an a priori bound or finiteness mechanism, rational points could accumulate; controlling heights is the central obstacle." ;
+  il:belongsToDomain ex:DiophantineGeometryDomain .
+
+ex:TorsionObservation a il:Observation ;
+  il:name "Tate modules encode torsion as Galois data" ;
+  il:description "The l-adic Tate module assembles the l-power torsion of an abelian variety into a Galois representation." ;
+  il:belongsToDomain ex:AbelianVarietyDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldSeparateCohomologyRep a il:RepresentationState ;
+  il:name "Old representation: etale and de Rham cohomology kept apart" ;
+  il:description "p-adic etale cohomology and de Rham cohomology treated as separate invariants with no precise comparison." ;
+  il:representationInput ex:PadicComparisonProblem ;
+  il:representationPrimitive ex:EtaleCohomology ;
+  il:representationOutput ex:HodgeTateComparison ;
+  il:representationGoal ex:HodgeTateComparison .
+
+ex:NewAlmostComparisonRep a il:RepresentationState ;
+  il:name "New representation: comparison via almost mathematics" ;
+  il:description "Cohomologies are compared inside the category of almost modules, where torsion-by-the-maximal-ideal is negligible, yielding the p-adic Hodge comparison." ;
+  il:representationInput ex:PadicComparisonProblem ;
+  il:representationPrimitive ex:AlmostMathematics ;
+  il:representationOutput ex:HodgeTateComparison ;
+  il:representationGoal ex:PadicHodgeDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:AlgebraicCurve a il:MathematicalObject ; il:name "Algebraic curve" ;
+  il:description "A one-dimensional projective variety over a number field." ; il:belongsToDomain ex:DiophantineGeometryDomain .
+ex:Genus a il:Invariant ; il:name "Genus" ;
+  il:description "The topological genus of a curve; finiteness holds when genus >= 2." ; il:belongsToDomain ex:DiophantineGeometryDomain .
+ex:RationalPoint a il:MathematicalObject ; il:name "Rational point" ;
+  il:description "A point of a curve with coordinates in the base number field." ; il:belongsToDomain ex:DiophantineGeometryDomain .
+ex:MordellTheorem a il:Principle ; il:name "Faltings's theorem (Mordell conjecture)" ;
+  il:description "A curve of genus >= 2 over a number field has only finitely many rational points." ; il:createdBy ex:Faltings ; il:belongsToDomain ex:DiophantineGeometryDomain .
+ex:Finiteness a il:Invariant ; il:name "Finiteness of rational points" ;
+  il:description "The controlling property: the rational-point set is finite." ; il:belongsToDomain ex:DiophantineGeometryDomain .
+ex:AbelianVariety a il:MathematicalObject ; il:name "Abelian variety" ;
+  il:description "A projective algebraic group; the Jacobian of a curve is one." ; il:belongsToDomain ex:AbelianVarietyDomain .
+ex:TateModule a il:MathematicalObject ; il:name "Tate module" ;
+  il:description "The inverse limit of l-power torsion of an abelian variety, a Galois module." ; il:belongsToDomain ex:AbelianVarietyDomain .
+ex:GaloisRepresentation a il:MathematicalObject ; il:name "Galois representation" ;
+  il:description "The action of the absolute Galois group on a Tate module or cohomology." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:Isogeny a il:Transformation ; il:name "Isogeny" ;
+  il:description "A surjective morphism of abelian varieties with finite kernel; the equivalence the Tate conjecture detects." ; il:belongsToDomain ex:AbelianVarietyDomain .
+ex:TateConjecture a il:Principle ; il:name "Tate conjecture (for abelian varieties)" ;
+  il:description "The Galois representation on the Tate module determines the abelian variety up to isogeny; proved by Faltings." ; il:createdBy ex:Faltings ; il:belongsToDomain ex:AbelianVarietyDomain .
+ex:ShafarevichConjecture a il:Principle ; il:name "Shafarevich conjecture" ;
+  il:description "Finitely many abelian varieties of fixed dimension with good reduction outside a finite set; proved by Faltings." ; il:createdBy ex:Faltings ; il:belongsToDomain ex:AbelianVarietyDomain .
+ex:FaltingsHeight a il:Invariant ; il:name "Faltings height" ;
+  il:description "A height of an abelian variety, controlled across an isogeny class, central to the finiteness argument." ; il:createdBy ex:Faltings ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:EtaleCohomology a il:MathematicalObject ; il:name "p-adic etale cohomology" ;
+  il:description "The l-adic / p-adic etale cohomology of a variety, carrying a Galois action." ; il:belongsToDomain ex:PadicHodgeDomain .
+ex:DeRhamCohomology a il:MathematicalObject ; il:name "de Rham cohomology" ;
+  il:description "Algebraic de Rham cohomology, with its Hodge filtration." ; il:belongsToDomain ex:PadicHodgeDomain .
+ex:AlmostMathematics a il:Method ; il:name "Almost mathematics" ;
+  il:description "Faltings's framework in which modules killed by the maximal ideal are treated as negligible (almost zero)." ; il:createdBy ex:Faltings ; il:belongsToDomain ex:PadicHodgeDomain .
+ex:AlmostPurityTheorem a il:Principle ; il:name "Almost purity theorem" ;
+  il:description "Faltings's purity result in almost mathematics underpinning the p-adic comparison; ancestor of Scholze's perfectoid almost purity." ; il:createdBy ex:Faltings ; il:belongsToDomain ex:PadicHodgeDomain .
+ex:HodgeTateComparison a il:Principle ; il:name "p-adic Hodge (Hodge-Tate) comparison" ;
+  il:description "The comparison isomorphism relating p-adic etale and de Rham cohomology of p-adic varieties." ; il:createdBy ex:Faltings ; il:belongsToDomain ex:PadicHodgeDomain .
+ex:ArithmeticGeometryTheory a il:Theory ; il:name "Arithmetic geometry (Faltings program)" ;
+  il:description "The body of arithmetic-geometric methods Faltings created and deployed across these results." ;
+  il:createdBy ex:Faltings ; il:belongsToDomain ex:ArithmeticGeometryDomain ;
+  il:usesMathematics ex:FaltingsHeight ; il:usesMathematics ex:TateModule ;
+  il:addressesProblem ex:MordellProblem .
+ex:DiophantineFiniteness a il:Theory ; il:name "Diophantine finiteness theory" ;
+  il:description "The finiteness paradigm for rational points launched by Faltings's theorem." ;
+  il:createdBy ex:Faltings ; il:belongsToDomain ex:DiophantineGeometryDomain ;
+  il:usesMathematics ex:MordellTheorem ; il:addressesProblem ex:MordellProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_FinitenessViaHeights a il:InstanceToInvariantPattern ;
+  il:name "Finiteness-via-heights pattern" ;
+  il:description "Infinitely many points are excluded by bounding a height invariant across an isogeny class." .
+ex:Pattern_GaloisDeterminesObject a il:RelationToObjectPattern ;
+  il:name "Galois-determines-object pattern" ;
+  il:description "A linear Galois representation is shown to be a complete invariant of the geometric object up to isogeny." .
+ex:Pattern_AlmostComparison a il:ObjectToTransformationPattern ;
+  il:name "Almost-comparison pattern" ;
+  il:description "Two cohomology theories are compared by passing to a category where small torsion is negligible." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:MordellFinitenessInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Mordell finiteness invariant discovery" ;
+  il:description "Faltings discovers that the Faltings height stays bounded across an isogeny class, forcing finiteness of rational points on genus >= 2 curves." ;
+  il:performedBy ex:Faltings ;
+  il:hasInput ex:MordellProblem ;
+  il:hasOutput ex:MordellTheorem ;
+  il:hasOutput ex:Finiteness ;
+  il:overcomes ex:HeightUnboundednessObstacle ;
+  il:discoversInvariant ex:Finiteness ;
+  il:hasCognitivePattern ex:Pattern_FinitenessViaHeights ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:TateModuleOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Tate-module ontology expansion" ;
+  il:description "The Tate module with its Galois action is promoted to a complete isogeny invariant, and Faltings heights and finiteness of abelian varieties enter the ontology." ;
+  il:performedBy ex:Faltings ;
+  il:hasInput ex:TateConjectureProblem ;
+  il:hasOutput ex:TateConjecture ;
+  il:hasOutput ex:ShafarevichConjecture ;
+  il:expandsOntologyWith ex:FaltingsHeight ;
+  il:expandsOntologyWith ex:Isogeny ;
+  il:hasCognitivePattern ex:Pattern_GaloisDeterminesObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:PadicComparisonRepresentationShift a il:RepresentationShift ;
+  il:name "p-adic comparison representation shift" ;
+  il:description "p-adic etale and de Rham cohomology are re-represented inside almost mathematics, where the comparison isomorphism becomes provable." ;
+  il:performedBy ex:Faltings ;
+  il:triggeredBy ex:PadicComparisonProblem ;
+  il:hasInput ex:OldSeparateCohomologyRep ;
+  il:hasOutput ex:NewAlmostComparisonRep ;
+  il:oldRepresentation ex:OldSeparateCohomologyRep ;
+  il:newRepresentation ex:NewAlmostComparisonRep ;
+  il:introducesPrimitive ex:AlmostMathematics ;
+  il:introducesPrimitive ex:AlmostPurityTheorem ;
+  il:hasCognitivePattern ex:Pattern_AlmostComparison ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:MordellBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mordell conjecture (Faltings's theorem) breakthrough" ;
+  il:description "Faltings's 1983 proof that a curve of genus >= 2 over a number field has only finitely many rational points." ;
+  il:performedBy ex:Faltings ;
+  il:hasInput ex:MordellProblem ;
+  il:hasOutput ex:MordellTheorem ;
+  il:hasOutput ex:DiophantineFiniteness ;
+  il:hasCognitivePattern ex:Pattern_FinitenessViaHeights ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gerd Faltings" ;
+  bc:year 1983 ;
+  bc:workTitle "Endlichkeitssätze für abelsche Varietäten über Zahlkörpern" ;
+  bc:domain "Diophantine geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Boundedness of the Faltings height across an isogeny
+  class is the controlling invariant that forces finiteness of rational points.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of finding rational points, Faltings settles whether
+      finitely many CAN exist, via the Shafarevich finiteness machinery (Parshin's trick).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the function-field Mordell analogue (Manin, Grauert)
+      is transferred to the number-field setting (a GBO is never primary -- CL-6).
+
+  Cross-link: settles over number fields the Mordell phenomenon whose function-field case
+  the Manin lineage proved; bounds the rational points (man:RationalPoint).
+  """ .
+
+ex:TateConjectureBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Tate / Shafarevich conjecture breakthrough" ;
+  il:description "Faltings's 1983 proof that the Tate module determines an abelian variety up to isogeny, with finiteness of abelian varieties of fixed dimension and good reduction." ;
+  il:performedBy ex:Faltings ;
+  il:hasInput ex:TateConjectureProblem ;
+  il:hasOutput ex:TateConjecture ;
+  il:hasOutput ex:ShafarevichConjecture ;
+  il:hasCognitivePattern ex:Pattern_GaloisDeterminesObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gerd Faltings" ;
+  bc:year 1983 ;
+  bc:workTitle "Endlichkeitssätze für abelsche Varietäten über Zahlkörpern (Tate conjecture)" ;
+  bc:domain "Theory of abelian varieties" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The Tate module with its Galois action becomes a
+  complete isogeny invariant, and Faltings heights / isogeny classes enter as governing
+  objects.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the height-boundedness invariant again does the decisive
+      finiteness work.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the semisimplicity heuristics for Galois modules are
+      carried over from local and function-field cases (a GBO is never primary -- CL-6).
+
+  Cross-link: re-proves the Tate conjecture of the Tate lineage (tate:TateConjecture-style
+  statement) on the Tate module (tate:TateModule).
+  """ .
+
+ex:PadicHodgeBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "p-adic Hodge theory via almost mathematics breakthrough" ;
+  il:description "Faltings's late-1980s comparison between p-adic etale and de Rham cohomology, established through almost mathematics and an almost-purity theorem." ;
+  il:performedBy ex:Faltings ;
+  il:hasInput ex:PadicComparisonProblem ;
+  il:hasOutput ex:HodgeTateComparison ;
+  il:hasOutput ex:AlmostPurityTheorem ;
+  il:hasCognitivePattern ex:Pattern_AlmostComparison ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gerd Faltings" ;
+  bc:year 1988 ;
+  bc:workTitle "p-adic Hodge theory" ;
+  bc:domain "p-adic Hodge theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The comparison problem is re-encoded inside almost
+  mathematics, where torsion killed by the maximal ideal is negligible and the comparison
+  isomorphism becomes accessible.
+
+  Secondary:
+    SBO-2 Ontology Expansion: almost modules and the almost-purity theorem are introduced as
+      new first-class objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the unifying impulse to make 'almost everything' comparable
+      under one negligibility relation (a GBO is never primary -- CL-6).
+
+  Cross-link: direct ancestor of the perfectoid almost-purity machinery of the Scholze
+  lineage (pz:AlmostPurity) within p-adic Hodge theory (pz:PadicHodgeTheoryDomain).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Mordell a il:Trigger ;
+  il:roleEntity ex:MordellProblem ; il:roleInBreakthrough ex:MordellBreakthrough ;
+  il:roleDescription "Mordell's 1922 conjecture is the problem the theorem settles." .
+ex:Role_Invariant_Finiteness a il:InvariantRole ;
+  il:roleEntity ex:Finiteness ; il:roleInBreakthrough ex:MordellBreakthrough ;
+  il:roleDescription "Finiteness of the rational-point set is the discovered invariant." .
+ex:Role_NewPrimitive_FaltingsHeight a il:NewPrimitiveRole ;
+  il:roleEntity ex:FaltingsHeight ; il:roleInBreakthrough ex:TateConjectureBreakthrough ;
+  il:roleDescription "The Faltings height is the new governing invariant of abelian varieties." .
+ex:Role_Invariant_TateModule a il:InvariantRole ;
+  il:roleEntity ex:TateModule ; il:roleInBreakthrough ex:TateConjectureBreakthrough ;
+  il:roleDescription "The Tate module is the complete isogeny invariant." .
+ex:Role_NewPrimitive_AlmostMathematics a il:NewPrimitiveRole ;
+  il:roleEntity ex:AlmostMathematics ; il:roleInBreakthrough ex:PadicHodgeBreakthrough ;
+  il:roleDescription "Almost mathematics is the new representational primitive." .
+ex:Role_ResultingTheory_ArithGeom a il:ResultingTheoryRole ;
+  il:roleEntity ex:ArithmeticGeometryTheory ; il:roleInBreakthrough ex:PadicHodgeBreakthrough ;
+  il:roleDescription "Faltings's arithmetic-geometry program is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Endlichkeitssaetze1983 a il:TextSource ;
+  il:name "Faltings, Endlichkeitssätze für abelsche Varietäten über Zahlkörpern (1983)" ;
+  il:description "The paper proving the Mordell, Tate, and Shafarevich conjectures." ;
+  il:year "1983"^^xsd:gYear .
+ex:Source_PadicHodge1988 a il:TextSource ;
+  il:name "Faltings, p-adic Hodge theory (1988)" ;
+  il:description "The comparison theorems via almost mathematics and almost purity." ;
+  il:year "1988"^^xsd:gYear .
+ex:Source_MacTutor a il:TextSource ;
+  il:name "MacTutor biography of Gerd Faltings" ;
+  il:description "Biographical source: Münster doctorate 1978, Princeton 1985, Fields Medal 1986, MPIM director." ;
+  il:year "1986"^^xsd:gYear .
+
+ex:Evidence_Faltings_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Faltings's works" ;
+  il:description "Source evidence for the three breakthroughs and the biography." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Endlichkeitssaetze1983 ;
+  il:derivedFromSource ex:Source_PadicHodge1988 ;
+  il:derivedFromSource ex:Source_MacTutor .
+ex:Evidence_Faltings_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Faltings's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Faltings_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Faltings breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Tate / Manin / Scholze)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:TateConjecture ; il:target tate:TateModule ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Faltings's Tate conjecture is exactly a statement about the Galois action on the Tate module (tate:TateModule)." .
+ex:x02 a il:Connection ;
+  il:source ex:HodgeTateComparison ; il:target tate:HodgeTateDecomposition ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Faltings's comparison establishes the Hodge-Tate decomposition (tate:HodgeTateDecomposition) for general p-adic varieties." .
+ex:x03 a il:Connection ;
+  il:source ex:MordellTheorem ; il:target man:FunctionFieldMordell ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Faltings's theorem is the number-field analogue of the function-field Mordell result of the Manin lineage (man:FunctionFieldMordell)." .
+ex:x04 a il:Connection ;
+  il:source ex:Finiteness ; il:target man:RationalPoint ;
+  il:connectionType il:constrains ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Faltings's finiteness bounds the rational points (man:RationalPoint) of the Manin lineage." .
+ex:x05 a il:Connection ;
+  il:source ex:AlmostPurityTheorem ; il:target pz:AlmostPurity ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Faltings's almost purity is the direct ancestor of Scholze's perfectoid almost purity (pz:AlmostPurity)." .
+ex:x06 a il:Connection ;
+  il:source ex:AlmostMathematics ; il:target pz:PadicHodgeTheoryDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Almost mathematics founds the p-adic Hodge theory domain (pz:PadicHodgeTheoryDomain) the Scholze lineage builds on." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:MordellProblem ; il:target ex:MordellFinitenessInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The finiteness question drives the discovery." .
+ex:c02 a il:Connection ; il:source ex:MordellFinitenessInvariantDiscovery ; il:target ex:MordellTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes Faltings's theorem." .
+ex:c03 a il:Connection ; il:source ex:Genus ; il:target ex:MordellTheorem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Finiteness requires genus >= 2." .
+ex:c04 a il:Connection ; il:source ex:FaltingsHeight ; il:target ex:MordellFinitenessInvariantDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Boundedness of the Faltings height drives the proof." .
+ex:c05 a il:Connection ; il:source ex:MordellTheorem ; il:target ex:DiophantineFiniteness ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Faltings_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It launches the Diophantine finiteness paradigm." .
+ex:c06 a il:Connection ; il:source ex:Parshin ; il:target ex:MordellTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Parshin's trick reduces Mordell to Shafarevich." .
+ex:c07 a il:Connection ; il:source ex:HeightUnboundednessObstacle ; il:target ex:MordellFinitenessInvariantDiscovery ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Uncontrolled heights are the obstacle overcome." .
+ex:c08 a il:Connection ; il:source ex:TateConjectureProblem ; il:target ex:TateModuleOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Tate question motivates the ontology expansion." .
+ex:c09 a il:Connection ; il:source ex:TateModuleOntologyExpansion ; il:target ex:TateConjecture ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion establishes the Tate conjecture." .
+ex:c10 a il:Connection ; il:source ex:TateModule ; il:target ex:GaloisRepresentation ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The Tate module carries the Galois representation." .
+ex:c11 a il:Connection ; il:source ex:GaloisRepresentation ; il:target ex:Isogeny ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The representation determines the isogeny class." .
+ex:c12 a il:Connection ; il:source ex:TateModuleOntologyExpansion ; il:target ex:ShafarevichConjecture ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The same machinery proves the Shafarevich conjecture." .
+ex:c13 a il:Connection ; il:source ex:ShafarevichConjecture ; il:target ex:MordellTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Shafarevich (via Parshin) yields Mordell." .
+ex:c14 a il:Connection ; il:source ex:AbelianVariety ; il:target ex:TateModule ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The Tate module is built from the abelian variety." .
+ex:c15 a il:Connection ; il:source ex:TorsionObservation ; il:target ex:TateModule ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Torsion data assemble into the Tate module." .
+ex:c16 a il:Connection ; il:source ex:PadicComparisonProblem ; il:target ex:PadicComparisonRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The comparison problem motivates the shift." .
+ex:c17 a il:Connection ; il:source ex:PadicComparisonRepresentationShift ; il:target ex:HodgeTateComparison ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The shift produces the p-adic Hodge comparison." .
+ex:c18 a il:Connection ; il:source ex:AlmostMathematics ; il:target ex:AlmostPurityTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Almost mathematics is the setting for almost purity." .
+ex:c19 a il:Connection ; il:source ex:AlmostPurityTheorem ; il:target ex:HodgeTateComparison ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Almost purity underpins the comparison." .
+ex:c20 a il:Connection ; il:source ex:EtaleCohomology ; il:target ex:DeRhamCohomology ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "The comparison relates etale and de Rham cohomology." .
+ex:c21 a il:Connection ; il:source ex:FaltingsHeight ; il:target ex:ArithmeticGeometryTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "The Faltings height anchors his arithmetic-geometry program." .
+ex:c22 a il:Connection ; il:source ex:Wuestholz ; il:target ex:ArithmeticGeometryTheory ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Faltings_DER ;
+  il:confidence "0.82"^^xsd:decimal ; il:note "Faltings and Wüstholz re-proved Roth's theorem, a further contribution." .

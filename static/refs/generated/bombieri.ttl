@@ -1,0 +1,579 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/bombieri-lineage#> .
+@prefix dav:  <https://example.org/davenport-lineage#> .
+@prefix dir:  <https://example.org/dirichlet-lineage#> .
+@prefix dou:  <https://example.org/douglas-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/bombieri-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/davenport-lineage> ,
+    <https://example.org/dirichlet-lineage> ,
+    <https://example.org/douglas-lineage> ;
+  dct:title "Enrico Bombieri Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Enrico Bombieri's idea-lineage (b. 1940), an Italian
+  mathematician who won the Fields Medal in 1974 for work on the large sieve and
+  the distribution of prime numbers. Three breakthroughs are modelled, with
+  diverse primary operators:
+
+    1. THE LARGE SIEVE (1965, "On the large sieve", Mathematika): a sharp
+       analytic inequality bounding averages of exponential sums over residue
+       classes, re-representing arithmetic counting as a harmonic/duality
+       estimate. (Primary SBO-4 Representation Shift.)
+    2. BOMBIERI-VINOGRADOV THEOREM (1965): primes in arithmetic progressions are
+       equidistributed on average over a wide range of moduli, with mean error
+       controlled -- an unconditional substitute for the Generalized Riemann
+       Hypothesis. (Primary SBO-5 Invariant Discovery.)
+    3. BERNSTEIN PROBLEM / SIMONS' CONE (1969, with De Giorgi and Giusti,
+       Inventiones Math.): for ambient dimension n >= 8 a minimal graph need not
+       be a hyperplane; Simons' cone is area-minimizing and singular. This
+       inverts the assumption (true for n <= 7) that area-minimizing cones are
+       flat. (Primary SBO-1 Frame Inversion.)
+
+  Bombieri sits across three corpus clusters: the large sieve and
+  Bombieri-Vinogradov extend the analytic number theory of the Davenport lineage
+  (his Cambridge supervisor) and refine Dirichlet's theorem on primes in
+  arithmetic progressions (Dirichlet lineage); the Bernstein-problem work refines
+  the minimal-surface theory of the Douglas (Plateau) lineage. It owl:imports the
+  Davenport, Dirichlet, and Douglas lineages and cross-links to real nodes therein.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and
+  aesthetic compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Bombieri's private psychology. The Bombieri-Vinogradov theorem is shared with
+  A. I. Vinogradov (independent, 1965/66) and refines Barban (1961); the large
+  sieve builds on Linnik, Renyi and Roth; the Bernstein-problem solution is joint
+  with De Giorgi and Giusti and rests on Simons' cone. Operator classifications
+  are an interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:BombieriIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Enrico Bombieri: the large sieve, Bombieri-Vinogradov, and the Bernstein problem" ;
+  il:description """
+  A lineage map from the analytic large-sieve inequality, through its application
+  to the equidistribution of primes in arithmetic progressions, to the
+  counterexample resolving the Bernstein problem on minimal surfaces in high
+  dimensions.
+  """ ;
+  il:hasNode
+    ex:Bombieri , ex:Vinogradov , ex:DeGiorgi , ex:Giusti , ex:Davenport , ex:Ricci ,
+    ex:AnalyticNumberTheoryCommunity , ex:MinimalSurfaceCommunity , ex:NumberTheoryCommunity ,
+
+    ex:AnalyticNumberTheoryDomain , ex:SieveTheoryDomain , ex:PrimeDistributionDomain ,
+    ex:MinimalSurfaceDomain , ex:HarmonicAnalysisDomain ,
+
+    ex:LargeSieveProblem , ex:PrimesInAPProblem , ex:BernsteinProblem ,
+    ex:SingularConeObservation ,
+
+    ex:OldDirectCountRep , ex:NewDualityInequalityRep ,
+
+    ex:LargeSieveRepresentationShift , ex:BVMeanErrorInvariantDiscovery ,
+    ex:BernsteinFrameInversion ,
+
+    ex:LargeSieveInequality , ex:ExponentialSum , ex:DualityPrinciple , ex:SieveMethod ,
+    ex:BombieriVinogradovTheorem , ex:MeanErrorBound , ex:GRHSurrogate , ex:ModulusAveraging ,
+    ex:MinimalHypersurface , ex:SimonsCone , ex:AreaMinimizingCone , ex:EssentialSingularity ,
+    ex:BernsteinTheorem , ex:DimensionThreshold , ex:GeometricMeasureTheoryObject ,
+    ex:AnalyticNumberTheoryBody ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Davenport / Dirichlet / Douglas)
+  il:hasBreakthroughEvent
+    ex:LargeSieveBreakthrough ,
+    ex:BombieriVinogradovBreakthrough ,
+    ex:BernsteinProblemBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Bombieri a il:Person ; il:name "Enrico Bombieri" ;
+  il:description "Italian mathematician; the large sieve, the Bombieri-Vinogradov theorem, and the solution of the Bernstein problem. Fields Medal 1974." ;
+  il:year "1940"^^xsd:gYear ;
+  schema:nationality "Italian" ;
+  schema:affiliation "Institute for Advanced Study, Princeton" ;
+  schema:birthPlace "Milan, Italy" ;
+  schema:knowsAbout "analytic number theory" ;
+  schema:award "Fields Medal" .
+ex:Vinogradov a il:Person ; il:name "Askold Ivanovich Vinogradov" ;
+  il:description "Soviet mathematician who independently proved the same equidistribution result (1965/66); namesake of the Bombieri-Vinogradov theorem." .
+ex:DeGiorgi a il:Person ; il:name "Ennio De Giorgi" ;
+  il:description "Italian mathematician; co-author of the 1969 solution of the Bernstein problem and a founder of geometric measure theory." ;
+  il:year "1928"^^xsd:gYear .
+ex:Giusti a il:Person ; il:name "Enrico Giusti" ;
+  il:description "Italian mathematician; co-author of the 1969 Bernstein-problem paper on minimal cones." .
+ex:Davenport a il:Person ; il:name "Harold Davenport" ;
+  il:description "Bombieri's supervisor at Trinity College, Cambridge; analytic and additive number theorist." ;
+  il:year "1907"^^xsd:gYear ;
+  owl:sameAs dav:Davenport .
+ex:Ricci a il:Person ; il:name "Giovanni Ricci" ;
+  il:description "Bombieri's doctoral supervisor at the University of Milan." .
+
+ex:AnalyticNumberTheoryCommunity a il:Community ; il:name "Analytic number theory community" ;
+  il:description "The community studying primes, L-functions, and sieve methods." .
+ex:MinimalSurfaceCommunity a il:Community ; il:name "Minimal surface / GMT community" ;
+  il:description "The community studying minimal surfaces and geometric measure theory." .
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The broad community of number theorists." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AnalyticNumberTheoryDomain a il:Domain ; il:name "Analytic number theory" .
+ex:SieveTheoryDomain a il:Domain ; il:name "Sieve theory" .
+ex:PrimeDistributionDomain a il:Domain ; il:name "Distribution of primes" .
+ex:MinimalSurfaceDomain a il:Domain ; il:name "Minimal surfaces" .
+ex:HarmonicAnalysisDomain a il:Domain ; il:name "Harmonic analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:LargeSieveProblem a il:Problem ;
+  il:name "Sharpening the large sieve" ;
+  il:description "Obtain a sharp inequality bounding averages of exponential sums over many residue classes, improving Linnik-Renyi estimates." ;
+  il:belongsToDomain ex:SieveTheoryDomain .
+
+ex:PrimesInAPProblem a il:Problem ;
+  il:name "Primes in arithmetic progressions, on average" ;
+  il:description "Control the error in the distribution of primes in arithmetic progressions averaged over a wide range of moduli, without assuming the Generalized Riemann Hypothesis." ;
+  il:belongsToDomain ex:PrimeDistributionDomain .
+
+ex:BernsteinProblem a il:Problem ;
+  il:name "Bernstein problem in high dimensions" ;
+  il:description "Is every entire minimal graph in R^n a hyperplane? True through dimension 8 (graphs); the question is whether it persists in all dimensions." ;
+  il:belongsToDomain ex:MinimalSurfaceDomain ;
+  il:hasQuestion ex:SingularConeObservation .
+
+ex:SingularConeObservation a il:Observation ;
+  il:name "Simons' cone is stable" ;
+  il:description "Simons (1968) found a locally stable minimal cone in R^8 and asked whether it is globally area-minimizing." ;
+  il:belongsToDomain ex:MinimalSurfaceDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDirectCountRep a il:RepresentationState ;
+  il:name "Old representation: direct counting in residue classes" ;
+  il:description "Sifted-set distribution estimated by counting elements directly inside residue classes." ;
+  il:representationInput ex:LargeSieveProblem ;
+  il:representationPrimitive ex:ModulusAveraging ;
+  il:representationOutput ex:LargeSieveInequality ;
+  il:representationGoal ex:LargeSieveInequality .
+
+ex:NewDualityInequalityRep a il:RepresentationState ;
+  il:name "New representation: a dual analytic inequality" ;
+  il:description "The sieving problem is recast as bounding a quadratic form / average of exponential sums via the duality (Cauchy-Schwarz) principle." ;
+  il:representationInput ex:LargeSieveProblem ;
+  il:representationPrimitive ex:ExponentialSum ;
+  il:representationPrimitive ex:DualityPrinciple ;
+  il:representationOutput ex:LargeSieveInequality ;
+  il:representationGoal ex:SieveTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LargeSieveInequality a il:Principle ; il:name "Large sieve inequality" ;
+  il:description "A sharp inequality bounding mean values of exponential sums over Farey points; the analytic engine of the large sieve." ; il:createdBy ex:Bombieri ; il:belongsToDomain ex:SieveTheoryDomain .
+ex:ExponentialSum a il:MathematicalObject ; il:name "Exponential sum" ;
+  il:description "A sum of additive characters used to detect equidistribution." ; il:belongsToDomain ex:HarmonicAnalysisDomain .
+ex:DualityPrinciple a il:Principle ; il:name "Duality principle" ;
+  il:description "The Cauchy-Schwarz duality lemma converting a bilinear bound into the dual estimate at the heart of the large sieve." ; il:belongsToDomain ex:HarmonicAnalysisDomain .
+ex:SieveMethod a il:Method ; il:name "Sieve method" ;
+  il:description "Methods for estimating sifted sets; the large sieve is the analytic branch." ; il:belongsToDomain ex:SieveTheoryDomain .
+ex:BombieriVinogradovTheorem a il:Principle ; il:name "Bombieri-Vinogradov theorem" ;
+  il:description "On average over moduli q up to about x^{1/2}/(log x)^A, the error in the prime-counting function in arithmetic progressions is small -- a substitute for GRH on average." ; il:createdBy ex:Bombieri ; il:createdBy ex:Vinogradov ; il:belongsToDomain ex:PrimeDistributionDomain .
+ex:MeanErrorBound a il:Invariant ; il:name "Mean error bound" ;
+  il:description "The averaged error term controlled by the theorem; the invariant that stays small over a range of moduli." ; il:belongsToDomain ex:PrimeDistributionDomain .
+ex:GRHSurrogate a il:Concept ; il:name "Unconditional GRH surrogate" ;
+  il:description "A statement that can replace the Generalized Riemann Hypothesis in many applications, proved unconditionally." ; il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+ex:ModulusAveraging a il:Concept ; il:name "Averaging over the modulus" ;
+  il:description "The idea of averaging the error over a range of moduli rather than fixing one." ; il:belongsToDomain ex:PrimeDistributionDomain .
+ex:MinimalHypersurface a il:MathematicalObject ; il:name "Minimal hypersurface" ;
+  il:description "A codimension-one submanifold locally minimizing area for a given boundary." ; il:belongsToDomain ex:MinimalSurfaceDomain .
+ex:SimonsCone a il:MathematicalObject ; il:name "Simons' cone" ;
+  il:description "The cone {x_1^2+...+x_4^2 = x_5^2+...+x_8^2} in R^8, shown by Bombieri-De Giorgi-Giusti to be area-minimizing." ; il:belongsToDomain ex:MinimalSurfaceDomain .
+ex:AreaMinimizingCone a il:MathematicalObject ; il:name "Area-minimizing cone" ;
+  il:description "A cone that minimizes area among competitors with the same boundary." ; il:belongsToDomain ex:MinimalSurfaceDomain .
+ex:EssentialSingularity a il:Invariant ; il:name "Essential singularity of a minimal hypersurface" ;
+  il:description "A genuine singular point that cannot occur for n <= 7 but does for n >= 8." ; il:createdBy ex:Bombieri ; il:belongsToDomain ex:MinimalSurfaceDomain .
+ex:BernsteinTheorem a il:Principle ; il:name "Bernstein theorem (dimensional limit)" ;
+  il:description "Entire minimal graphs are hyperplanes through dimension 8, but the property fails above; the sharp dimensional threshold." ; il:createdBy ex:Bombieri ; il:belongsToDomain ex:MinimalSurfaceDomain .
+ex:DimensionThreshold a il:Invariant ; il:name "Critical dimension n = 8" ;
+  il:description "The threshold separating regularity (n <= 7) from singular minimizers (n >= 8)." ; il:belongsToDomain ex:MinimalSurfaceDomain .
+ex:GeometricMeasureTheoryObject a il:Theory ; il:name "Geometric measure theory (singular minimizers)" ;
+  il:description "The theory of minimizing currents and their singular sets, advanced by the Bernstein-problem solution." ; il:createdBy ex:Bombieri ; il:belongsToDomain ex:MinimalSurfaceDomain ;
+  il:usesMathematics ex:SimonsCone ; il:addressesProblem ex:BernsteinProblem .
+ex:AnalyticNumberTheoryBody a il:Theory ; il:name "Analytic number theory (large-sieve school)" ;
+  il:description "The body of analytic number theory built on the large sieve and the Bombieri-Vinogradov theorem." ; il:createdBy ex:Bombieri ; il:belongsToDomain ex:AnalyticNumberTheoryDomain ;
+  il:usesMathematics ex:LargeSieveInequality ; il:usesMathematics ex:BombieriVinogradovTheorem ;
+  il:addressesProblem ex:PrimesInAPProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_DualityEstimate a il:ObjectToTransformationPattern ;
+  il:name "Duality-estimate pattern" ;
+  il:description "A counting problem is recast as a dual analytic inequality bounded by Cauchy-Schwarz." .
+ex:Pattern_AverageInvariant a il:InstanceToInvariantPattern ;
+  il:name "Average-invariant pattern" ;
+  il:description "An error that is uncontrollable for a single case is controlled on average over a parameter range." .
+ex:Pattern_DimensionalThreshold a il:SolutionToSolvabilityPattern ;
+  il:name "Dimensional-threshold pattern" ;
+  il:description "A property holds below a critical dimension and fails above; the assumption of universality is inverted." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:LargeSieveRepresentationShift a il:RepresentationShift ;
+  il:name "Large-sieve representation shift" ;
+  il:description "The sieving / counting problem is re-encoded as a dual analytic inequality on averages of exponential sums." ;
+  il:performedBy ex:Bombieri ;
+  il:triggeredBy ex:LargeSieveProblem ;
+  il:hasInput ex:OldDirectCountRep ;
+  il:hasOutput ex:NewDualityInequalityRep ;
+  il:oldRepresentation ex:OldDirectCountRep ;
+  il:newRepresentation ex:NewDualityInequalityRep ;
+  il:introducesPrimitive ex:ExponentialSum ;
+  il:introducesPrimitive ex:DualityPrinciple ;
+  il:hasCognitivePattern ex:Pattern_DualityEstimate ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:BVMeanErrorInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Bombieri-Vinogradov mean-error invariant discovery" ;
+  il:description "The averaged error in primes-in-progressions is shown to stay small over a wide modulus range -- an unconditional surrogate for GRH." ;
+  il:performedBy ex:Bombieri ;
+  il:hasInput ex:PrimesInAPProblem ;
+  il:hasOutput ex:BombieriVinogradovTheorem ;
+  il:hasOutput ex:GRHSurrogate ;
+  il:discoversInvariant ex:MeanErrorBound ;
+  il:hasCognitivePattern ex:Pattern_AverageInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:BernsteinFrameInversion a il:FrameInversionEvent ;
+  il:name "Bernstein frame inversion" ;
+  il:description "The assumption that area-minimizing cones are flat (true through n <= 7) is overturned: Simons' cone in R^8 is area-minimizing and singular." ;
+  il:performedBy ex:Bombieri ; il:performedBy ex:DeGiorgi ; il:performedBy ex:Giusti ;
+  il:hasInput ex:BernsteinProblem ;
+  il:hasOutput ex:BernsteinTheorem ;
+  il:hasOutput ex:EssentialSingularity ;
+  il:invertsAssumption ex:AreaMinimizingCone ;
+  il:hasCognitivePattern ex:Pattern_DimensionalThreshold ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:LargeSieveBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Large sieve breakthrough" ;
+  il:description "Bombieri's 1965 sharpening of the large sieve into a clean analytic inequality, recasting sieving as a duality estimate." ;
+  il:performedBy ex:Bombieri ;
+  il:hasInput ex:LargeSieveProblem ;
+  il:hasOutput ex:LargeSieveInequality ;
+  il:hasOutput ex:SieveMethod ;
+  il:hasCognitivePattern ex:Pattern_DualityEstimate ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Enrico Bombieri" ;
+  bc:year 1965 ;
+  bc:workTitle "On the large sieve (Mathematika 12, 201-225)" ;
+  bc:domain "Sieve theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The sieving / counting problem is re-encoded
+  as a dual analytic inequality bounding averages of exponential sums.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the large sieve inequality and the duality lemma become
+      standard analytic objects of sieve theory.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a tangle of Linnik-Renyi estimates is compressed into
+      one clean sharp inequality (a GBO is never primary -- CL-6).
+
+  Cross-link: the analytic engine extends the analytic number theory of the Davenport
+  lineage (Bombieri's Cambridge supervisor).
+  """ .
+
+ex:BombieriVinogradovBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bombieri-Vinogradov theorem breakthrough" ;
+  il:description "Bombieri's 1965 mean-value theorem on primes in arithmetic progressions averaged over moduli, an unconditional substitute for the Generalized Riemann Hypothesis." ;
+  il:performedBy ex:Bombieri ;
+  il:hasInput ex:PrimesInAPProblem ;
+  il:hasOutput ex:BombieriVinogradovTheorem ;
+  il:hasOutput ex:AnalyticNumberTheoryBody ;
+  il:hasCognitivePattern ex:Pattern_AverageInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Enrico Bombieri" ;
+  bc:year 1965 ;
+  bc:workTitle "On the large sieve / Bombieri mean value theorem" ;
+  bc:domain "Analytic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_6 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The averaged error in primes-in-progressions is
+  shown to remain small over moduli up to about x^{1/2} -- a controlled invariant that
+  substitutes for GRH on average.
+
+  Secondary:
+    SBO-6 Constraint Relaxation: by averaging over the modulus instead of fixing one, the
+      otherwise intractable per-modulus error becomes provable.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the large-sieve inequality, an analytic tool, is
+      transferred to the arithmetic equidistribution problem (a GBO is never primary -- CL-6).
+
+  Cross-link: refines Dirichlet's theorem on primes in arithmetic progressions (Dirichlet
+  lineage); shared independently with A. I. Vinogradov (1965/66).
+  """ .
+
+ex:BernsteinProblemBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bernstein problem breakthrough" ;
+  il:description "The 1969 solution (with De Giorgi and Giusti) showing Simons' cone is area-minimizing, so the Bernstein property fails for ambient dimension n >= 8." ;
+  il:performedBy ex:Bombieri ; il:performedBy ex:DeGiorgi ; il:performedBy ex:Giusti ;
+  il:hasInput ex:BernsteinProblem ;
+  il:hasOutput ex:BernsteinTheorem ;
+  il:hasOutput ex:GeometricMeasureTheoryObject ;
+  il:hasCognitivePattern ex:Pattern_DimensionalThreshold ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Enrico Bombieri, Ennio De Giorgi, Enrico Giusti" ;
+  bc:year 1969 ;
+  bc:workTitle "Minimal cones and the Bernstein problem (Inventiones Math. 7, 243-268)" ;
+  bc:domain "Minimal surfaces" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that area-minimizing cones are flat --
+  established for ambient dimension n <= 7 -- is overturned: Simons' cone in R^8 is
+  area-minimizing and singular, so the Bernstein property is false for n >= 8.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the critical dimension n = 8 is the decisive invariant
+      separating regularity from singular minimizers.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Simons' local stability calculation is transferred
+      to a global area-minimization argument (a GBO is never primary -- CL-6).
+
+  Cross-link: refines the minimal-surface / Plateau theory of the Douglas lineage.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_LargeSieve a il:Trigger ;
+  il:roleEntity ex:LargeSieveProblem ; il:roleInBreakthrough ex:LargeSieveBreakthrough ;
+  il:roleDescription "Sharpening the large sieve is the problem the inequality settles." .
+ex:Role_NewPrimitive_Inequality a il:NewPrimitiveRole ;
+  il:roleEntity ex:LargeSieveInequality ; il:roleInBreakthrough ex:LargeSieveBreakthrough ;
+  il:roleDescription "The large sieve inequality is the new analytic primitive." .
+ex:Role_Invariant_MeanError a il:InvariantRole ;
+  il:roleEntity ex:MeanErrorBound ; il:roleInBreakthrough ex:BombieriVinogradovBreakthrough ;
+  il:roleDescription "The averaged error bound is the controlled invariant." .
+ex:Role_ResultingTheory_ANT a il:ResultingTheoryRole ;
+  il:roleEntity ex:AnalyticNumberTheoryBody ; il:roleInBreakthrough ex:BombieriVinogradovBreakthrough ;
+  il:roleDescription "The large-sieve school of analytic number theory is the resulting framework." .
+ex:Role_Obstacle_Bernstein a il:ObstacleRole ;
+  il:roleEntity ex:BernsteinProblem ; il:roleInBreakthrough ex:BernsteinProblemBreakthrough ;
+  il:roleDescription "The Bernstein problem is the obstacle resolved by the counterexample." .
+ex:Role_Invariant_Threshold a il:InvariantRole ;
+  il:roleEntity ex:DimensionThreshold ; il:roleInBreakthrough ex:BernsteinProblemBreakthrough ;
+  il:roleDescription "The critical dimension n = 8 is the decisive invariant." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_LargeSieve1965 a il:TextSource ;
+  il:name "Bombieri, On the large sieve, Mathematika 12 (1965), 201-225" ;
+  il:description "The large sieve inequality and the Bombieri mean value theorem." ;
+  il:year "1965"^^xsd:gYear .
+ex:Source_BernsteinProblem1969 a il:TextSource ;
+  il:name "Bombieri, De Giorgi, Giusti, Minimal cones and the Bernstein problem, Inventiones Math. 7 (1969), 243-268" ;
+  il:description "The solution of the Bernstein problem via Simons' cone." ;
+  il:year "1969"^^xsd:gYear .
+ex:Source_Britannica a il:TextSource ;
+  il:name "Encyclopaedia Britannica, Enrico Bombieri" ;
+  il:description "Biographical facts: Milan 1940, Fields Medal 1974, IAS." .
+
+ex:Evidence_Bombieri_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Bombieri's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_LargeSieve1965 ;
+  il:derivedFromSource ex:Source_BernsteinProblem1969 ;
+  il:derivedFromSource ex:Source_Britannica .
+ex:Evidence_Bombieri_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Bombieri's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Bombieri_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Bombieri breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Davenport / Dirichlet / Douglas)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:LargeSieveInequality ; il:target dav:AnalyticNumberTheoryDomain ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The large sieve is an analytic engine of the analytic number theory of the Davenport lineage (dav:AnalyticNumberTheoryDomain)." .
+ex:x02 a il:Connection ;
+  il:source ex:ExponentialSum ; il:target dav:ExponentialSum ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Both build on the exponential sums of the Davenport circle-method lineage (dav:ExponentialSum)." .
+ex:x03 a il:Connection ;
+  il:source ex:BombieriVinogradovTheorem ; il:target dir:PrimesInAP ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Bombieri-Vinogradov refines Dirichlet's theorem on primes in arithmetic progressions (dir:PrimesInAP) to an on-average error bound." .
+ex:x04 a il:Connection ;
+  il:source ex:MeanErrorBound ; il:target dir:DirichletLFunction ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The averaged error is governed by the L-functions of the Dirichlet lineage (dir:DirichletLFunction)." .
+ex:x05 a il:Connection ;
+  il:source ex:MinimalHypersurface ; il:target dou:MinimalSurface ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Bernstein-problem work concerns the minimal surfaces of the Douglas lineage (dou:MinimalSurface)." .
+ex:x06 a il:Connection ;
+  il:source ex:GeometricMeasureTheoryObject ; il:target dou:GeometricMeasureTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Singular minimizers advance the geometric measure theory of the Douglas lineage (dou:GeometricMeasureTheory)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:LargeSieveProblem ; il:target ex:LargeSieveRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The large-sieve problem drives the representation shift." .
+ex:c02 a il:Connection ; il:source ex:LargeSieveRepresentationShift ; il:target ex:LargeSieveInequality ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the large sieve inequality." .
+ex:c03 a il:Connection ; il:source ex:DualityPrinciple ; il:target ex:LargeSieveInequality ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Duality (Cauchy-Schwarz) is the engine of the inequality." .
+ex:c04 a il:Connection ; il:source ex:ExponentialSum ; il:target ex:LargeSieveInequality ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The inequality bounds averages of exponential sums." .
+ex:c05 a il:Connection ; il:source ex:LargeSieveInequality ; il:target ex:SieveMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It is the analytic branch of sieve methods." .
+ex:c06 a il:Connection ; il:source ex:LargeSieveInequality ; il:target ex:BombieriVinogradovTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The large sieve is the key new ingredient of Bombieri-Vinogradov." .
+ex:c07 a il:Connection ; il:source ex:PrimesInAPProblem ; il:target ex:BVMeanErrorInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The primes-in-AP question drives the invariant discovery." .
+ex:c08 a il:Connection ; il:source ex:BVMeanErrorInvariantDiscovery ; il:target ex:BombieriVinogradovTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the theorem." .
+ex:c09 a il:Connection ; il:source ex:ModulusAveraging ; il:target ex:BombieriVinogradovTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Averaging over the modulus is what makes the bound provable." .
+ex:c10 a il:Connection ; il:source ex:BombieriVinogradovTheorem ; il:target ex:GRHSurrogate ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It can substitute for the Generalized Riemann Hypothesis on average." .
+ex:c11 a il:Connection ; il:source ex:BombieriVinogradovTheorem ; il:target ex:MeanErrorBound ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The theorem exhibits the controlled mean error." .
+ex:c12 a il:Connection ; il:source ex:BombieriVinogradovTheorem ; il:target ex:AnalyticNumberTheoryBody ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Bombieri_CIT ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "It anchors the large-sieve school of analytic number theory." .
+ex:c13 a il:Connection ; il:source ex:Vinogradov ; il:target ex:BombieriVinogradovTheorem ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "A. I. Vinogradov independently proved the result (1965/66)." .
+ex:c14 a il:Connection ; il:source ex:Davenport ; il:target ex:LargeSieveInequality ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.82"^^xsd:decimal ; il:note "Davenport, Bombieri's Cambridge supervisor, shaped his analytic number theory." .
+ex:c15 a il:Connection ; il:source ex:BernsteinProblem ; il:target ex:SingularConeObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Simons' stable cone raises the global-minimality question." .
+ex:c16 a il:Connection ; il:source ex:BernsteinProblem ; il:target ex:BernsteinFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Bernstein problem drives the frame inversion." .
+ex:c17 a il:Connection ; il:source ex:BernsteinFrameInversion ; il:target ex:BernsteinTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The inversion establishes the sharp dimensional theorem." .
+ex:c18 a il:Connection ; il:source ex:SimonsCone ; il:target ex:AreaMinimizingCone ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Simons' cone is shown to be globally area-minimizing." .
+ex:c19 a il:Connection ; il:source ex:AreaMinimizingCone ; il:target ex:EssentialSingularity ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The minimizing cone carries an essential singularity at the origin." .
+ex:c20 a il:Connection ; il:source ex:DimensionThreshold ; il:target ex:BernsteinTheorem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The critical dimension n = 8 defines the theorem's threshold." .
+ex:c21 a il:Connection ; il:source ex:BernsteinTheorem ; il:target ex:GeometricMeasureTheoryObject ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "It advances the geometric measure theory of singular minimizers." .
+ex:c22 a il:Connection ; il:source ex:MinimalHypersurface ; il:target ex:SimonsCone ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Bombieri_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Simons' cone is the critical minimal hypersurface in R^8." .
