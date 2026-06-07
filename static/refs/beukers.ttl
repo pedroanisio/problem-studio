@@ -1,0 +1,586 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/beukers-lineage#> .
+@prefix ap:   <https://example.org/apery-lineage#> .
+@prefix zud:  <https://example.org/zudilin-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/beukers-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/apery-lineage> ,           # <-- the 1979 integral reproof lives here
+    <https://example.org/zudilin-lineage> ;         # <-- the supercongruence advancement lives here
+  dct:title "Frits Beukers Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Frits Beukers's idea-lineage across hypergeometric functions,
+  transcendence, and the arithmetic of Apéry-like numbers. Three breakthroughs are
+  modelled (his 1979 integral reproof of the irrationality of ζ(2), ζ(3) is already
+  captured as ap:BeukersReproofBranch in the Apéry instance and is cross-linked,
+  not duplicated):
+
+    1. BEUKERS-HECKMAN MONODROMY (1989): the monodromy group classifies the
+       hypergeometric functions ₙFₙ₋₁ (the interlacing criterion for finite
+       monodromy, via complex reflection groups). (Primary SBO-2.)
+    2. APÉRY-NUMBER SUPERCONGRUENCE CONJECTURE (1985): A_{np^r} ≡ A_{np^{r-1}}
+       (mod p^{3r}); a hidden p-adic invariant of the Apéry numbers, later
+       advanced by Zudilin and others. (Primary SBO-5.)
+    3. REFINED SIEGEL-SHIDLOVSKII THEOREM (2006): a sharp relation between linear
+       relations among values of E-functions and relations among the functions
+       themselves. (Primary SBO-4.)
+
+  Beukers is a hub: this instance owl:imports the Apéry and Zudilin lineages and
+  links to ap:BeukersReproofBranch, ap:AperyNumbers, zud:AperySupercongruence,
+  zud:ZudilinSupercongruenceBranch, and zud:HypergeometricMethod. ex:Beukers is
+  asserted owl:sameAs ap:Beukers.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and
+  aesthetic compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Beukers's private psychology. The supercongruence was conjectured by Beukers
+  and advanced by others. Classifications are an interpretive candidate model;
+  dates/attributions are historical simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:BeukersIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Frits Beukers: Hypergeometric Monodromy, Apéry Supercongruences, and Transcendence" ;
+  il:description """
+  A lineage map from Beukers's integral reproof of ζ(3)'s irrationality, through
+  the monodromy classification of hypergeometric functions, the conjecture of
+  Apéry-number supercongruences, and the refined Siegel-Shidlovskii theorem for
+  E-functions.
+  """ ;
+  il:hasNode
+    ex:Beukers , ex:Heckman , ex:Siegel , ex:Shidlovskii , ex:Schlickewei ,
+    ex:TranscendenceCommunity ,
+
+    ex:HypergeometricMonodromyDomain , ex:TranscendenceTheoryDomain , ex:DiophantineEquationsDomain ,
+
+    ex:HypergeometricMonodromyProblem , ex:WhenFiniteMonodromyQuestion , ex:InterlacingObservation ,
+    ex:SupercongruencePatternObservation , ex:EFunctionValuesProblem , ex:SiegelShidlovskiiGapObstacle ,
+
+    ex:OldFunctionRelationRep , ex:NewValueRelationRep ,
+
+    ex:MonodromyInvariantDiscovery , ex:HypergeometricClassificationExpansion ,
+    ex:SupercongruenceConjectureDiscovery , ex:ValueRelationShift ,
+    ex:RefinedTranscendenceCriterionDiscovery ,
+
+    ex:HypergeometricFunction , ex:MonodromyGroup , ex:MonodromyRepresentation ,
+    ex:InterlacingCriterion , ex:ComplexReflectionGroup , ex:RiemannHilbertProblem ,
+    ex:EFunction , ex:GFunction , ex:SiegelShidlovskiiTheorem , ex:RefinedSiegelShidlovskii ,
+    ex:AlgebraicIndependence , ex:SUnitEquation , ex:BeukersSchlickeweiBound ,
+    ex:HypergeometricMonodromyClassification , ex:TranscendenceTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Apéry / Zudilin lineages)
+  il:hasBreakthroughEvent
+    ex:BeukersHeckmanMonodromyBreakthrough ,
+    ex:BeukersSupercongruenceConjectureBreakthrough ,
+    ex:BeukersRefinedSiegelShidlovskiiBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Beukers a il:Person ; il:name "Frits Beukers" ;
+  il:description "Dutch mathematician working on hypergeometric functions, transcendence, irrationality, and Diophantine equations." ;
+  owl:sameAs ap:Beukers .
+ex:Heckman a il:Person ; il:name "Gert Heckman" ;
+  il:description "Co-author of the monodromy classification of hypergeometric functions." .
+ex:Siegel a il:Person ; il:name "Carl Ludwig Siegel" ;
+  il:description "Introduced E-functions and the transcendence method behind the Siegel-Shidlovskii theorem." ;
+  il:year "1896"^^xsd:gYear .
+ex:Shidlovskii a il:Person ; il:name "Andrei Shidlovskii" ;
+  il:description "Developed the Siegel-Shidlovskii theorem on values of E-functions." ;
+  il:year "1915"^^xsd:gYear .
+ex:Schlickewei a il:Person ; il:name "Hans Peter Schlickewei" ;
+  il:description "Co-author with Beukers of the bound on the number of solutions of S-unit equations." .
+
+ex:TranscendenceCommunity a il:Community ; il:name "Transcendence / Diophantine community" ;
+  il:description "The community studying transcendence, irrationality, and Diophantine equations." .
+
+#################################################################
+# 3. DOMAINS  (zeta / number-theory / hypergeometric domains reused from Apéry & Zudilin)
+#################################################################
+
+ex:HypergeometricMonodromyDomain a il:Domain ; il:name "Hypergeometric monodromy" .
+ex:TranscendenceTheoryDomain a il:Domain ; il:name "Transcendence theory" .
+ex:DiophantineEquationsDomain a il:Domain ; il:name "Diophantine equations" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES / QUESTIONS
+#################################################################
+
+ex:HypergeometricMonodromyProblem a il:Problem ;
+  il:name "Monodromy of the hypergeometric function ₙFₙ₋₁" ;
+  il:description "Determine the monodromy group of the generalized hypergeometric differential equation and when it is finite." ;
+  il:belongsToDomain ex:HypergeometricMonodromyDomain ;
+  il:hasQuestion ex:WhenFiniteMonodromyQuestion .
+
+ex:WhenFiniteMonodromyQuestion a il:Question ;
+  il:name "When is the monodromy finite?" ;
+  il:description "For which parameters does ₙFₙ₋₁ have a finite monodromy group (algebraic solutions)?" ;
+  il:belongsToDomain ex:HypergeometricMonodromyDomain .
+
+ex:InterlacingObservation a il:Observation ;
+  il:name "Interlacing of parameters" ;
+  il:description "Whether the parameters interlace on the unit circle governs finiteness of the monodromy group." ;
+  il:belongsToDomain ex:HypergeometricMonodromyDomain ;
+  il:associatedWith ex:Beukers .
+
+ex:SupercongruencePatternObservation a il:Observation ;
+  il:name "Congruence patterns in the Apéry numbers" ;
+  il:description "Computed Apéry numbers exhibit strong congruences modulo prime powers, beyond what ordinary recurrences predict." ;
+  il:belongsToDomain ap:CombinatoricsDomain ;
+  il:associatedWith ex:Beukers .
+
+ex:EFunctionValuesProblem a il:Problem ;
+  il:name "Values of E-functions at algebraic points" ;
+  il:description "Determine the algebraic relations among the values of E-functions at nonzero algebraic points." ;
+  il:belongsToDomain ex:TranscendenceTheoryDomain .
+
+ex:SiegelShidlovskiiGapObstacle a il:Obstacle ;
+  il:name "Relations among values vs. relations among functions" ;
+  il:description "The classical Siegel-Shidlovskii theorem left open how exactly linear relations among E-function values reflect relations among the functions." ;
+  il:belongsToDomain ex:TranscendenceTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldFunctionRelationRep a il:RepresentationState ;
+  il:name "Old representation: relations among the E-functions" ;
+  il:description "Transcendence handled via algebraic relations among the E-functions as a system, with the link to value-relations left implicit." ;
+  il:representationInput ex:EFunctionValuesProblem ;
+  il:representationPrimitive ex:EFunction ;
+  il:representationOutput ex:SiegelShidlovskiiTheorem ;
+  il:representationGoal ex:AlgebraicIndependence .
+
+ex:NewValueRelationRep a il:RepresentationState ;
+  il:name "New representation: relations among the values, controlled exactly" ;
+  il:description "Beukers's refinement pins how linear relations among the values at an algebraic point arise from relations among the functions, evaluated there." ;
+  il:representationInput ex:EFunctionValuesProblem ;
+  il:representationPrimitive ex:RefinedSiegelShidlovskii ;
+  il:representationOutput ex:AlgebraicIndependence ;
+  il:representationGoal ex:AlgebraicIndependence .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:HypergeometricFunction a il:MathematicalObject ; il:name "Generalized hypergeometric function ₙFₙ₋₁" ;
+  il:description "The solutions of the generalized hypergeometric differential equation." ; il:belongsToDomain ex:HypergeometricMonodromyDomain .
+ex:MonodromyGroup a il:Invariant ; il:name "Monodromy group" ;
+  il:description "The group describing how solutions transform under analytic continuation around the singular points; the classifying invariant of the hypergeometric equation." ;
+  il:belongsToDomain ex:HypergeometricMonodromyDomain .
+ex:MonodromyRepresentation a il:MathematicalObject ; il:name "Monodromy representation" ;
+  il:description "The representation of the fundamental group on the solution space." ; il:belongsToDomain ex:HypergeometricMonodromyDomain .
+ex:InterlacingCriterion a il:Principle ; il:name "Beukers-Heckman interlacing criterion" ;
+  il:description "The monodromy is finite iff the two parameter sets interlace on the unit circle." ;
+  il:createdBy ex:Beukers ; il:createdBy ex:Heckman ; il:belongsToDomain ex:HypergeometricMonodromyDomain .
+ex:ComplexReflectionGroup a il:MathematicalObject ; il:name "Complex reflection group" ;
+  il:description "The finite groups arising as hypergeometric monodromy groups." ; il:belongsToDomain ex:HypergeometricMonodromyDomain .
+ex:RiemannHilbertProblem a il:Concept ; il:name "Riemann-Hilbert correspondence" ;
+  il:description "The correspondence between linear ODEs with regular singularities and their monodromy representations." ; il:belongsToDomain ex:HypergeometricMonodromyDomain .
+ex:EFunction a il:MathematicalObject ; il:name "E-function" ;
+  il:description "An entire function with arithmetic growth conditions satisfying a linear ODE (Siegel)." ; il:createdBy ex:Siegel ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:GFunction a il:MathematicalObject ; il:name "G-function" ;
+  il:description "An arithmetic power series with finite radius of convergence (Siegel); related to periods." ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:SiegelShidlovskiiTheorem a il:Principle ; il:name "Siegel-Shidlovskii theorem" ;
+  il:description "Relates the transcendence degree of E-function values to that of the functions." ;
+  il:createdBy ex:Siegel ; il:createdBy ex:Shidlovskii ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:RefinedSiegelShidlovskii a il:Principle ; il:name "Refined Siegel-Shidlovskii theorem (Beukers, 2006)" ;
+  il:description "A sharp statement: every linear relation among E-function values at a nonzero algebraic point comes from a relation among the functions, specialized at that point." ;
+  il:createdBy ex:Beukers ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:AlgebraicIndependence a il:Concept ; il:name "Algebraic independence" ;
+  il:description "The absence of nontrivial polynomial relations among a set of numbers." ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:SUnitEquation a il:MathematicalObject ; il:name "S-unit equation" ; il:symbol "x + y = 1" ;
+  il:description "The equation x + y = 1 in S-units, fundamental in Diophantine geometry." ; il:belongsToDomain ex:DiophantineEquationsDomain .
+ex:BeukersSchlickeweiBound a il:Principle ; il:name "Beukers-Schlickewei bound" ;
+  il:description "A uniform bound on the number of solutions of the S-unit equation x + y = 1." ;
+  il:createdBy ex:Beukers ; il:createdBy ex:Schlickewei ; il:belongsToDomain ex:DiophantineEquationsDomain .
+ex:HypergeometricMonodromyClassification a il:Theory ; il:name "Hypergeometric monodromy classification" ;
+  il:description "The classification of hypergeometric functions by their monodromy groups (Beukers-Heckman)." ;
+  il:createdBy ex:Beukers ; il:createdBy ex:Heckman ; il:belongsToDomain ex:HypergeometricMonodromyDomain ;
+  il:usesMathematics ex:MonodromyGroup ; il:usesMathematics ex:ComplexReflectionGroup ;
+  il:addressesProblem ex:HypergeometricMonodromyProblem .
+ex:TranscendenceTheory a il:Theory ; il:name "Transcendence theory of E-functions" ;
+  il:description "The theory of algebraic relations among special function values, sharpened by the refined Siegel-Shidlovskii theorem." ;
+  il:belongsToDomain ex:TranscendenceTheoryDomain ;
+  il:usesMathematics ex:EFunction ; il:usesMathematics ex:RefinedSiegelShidlovskii ;
+  il:addressesProblem ex:EFunctionValuesProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ClassifyByInvariant a il:InstanceToInvariantPattern ;
+  il:name "Classify-by-invariant pattern" ;
+  il:description "A family of objects is organized by a single computable invariant (the monodromy group)." .
+ex:Pattern_GeometryToGroup a il:RelationToObjectPattern ;
+  il:name "Geometry-to-group pattern" ;
+  il:description "Analytic continuation behavior is encoded as a group acting on solutions." .
+ex:Pattern_CombinatorialToPAdic a il:RelationToObjectPattern ;
+  il:name "Combinatorial-to-p-adic pattern" ;
+  il:description "An integer sequence is shown to carry hidden p-adic congruence structure." .
+ex:Pattern_FunctionToValueRelation a il:ObjectToTransformationPattern ;
+  il:name "Function-to-value-relation pattern" ;
+  il:description "Relations among functions are transferred precisely to relations among their values at a point." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:MonodromyInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Monodromy-group invariant discovery" ;
+  il:description "The monodromy group is recognized as the invariant that classifies the hypergeometric functions, with finiteness governed by interlacing." ;
+  il:performedBy ex:Beukers ; il:performedBy ex:Heckman ;
+  il:hasInput ex:HypergeometricMonodromyProblem ;
+  il:hasInput ex:InterlacingObservation ;
+  il:hasOutput ex:MonodromyGroup ;
+  il:hasOutput ex:InterlacingCriterion ;
+  il:discoversInvariant ex:MonodromyGroup ;
+  il:hasCognitivePattern ex:Pattern_GeometryToGroup ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HypergeometricClassificationExpansion a il:OntologyExpansionEvent ;
+  il:name "Hypergeometric classification ontology expansion" ;
+  il:description "Hypergeometric functions are organized into a classification by monodromy group (with complex reflection groups for finite cases)." ;
+  il:performedBy ex:Beukers ; il:performedBy ex:Heckman ;
+  il:hasInput ex:MonodromyGroup ;
+  il:hasOutput ex:HypergeometricMonodromyClassification ;
+  il:expandsOntologyWith ex:MonodromyGroup ;
+  il:expandsOntologyWith ex:ComplexReflectionGroup ;
+  il:hasCognitivePattern ex:Pattern_ClassifyByInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SupercongruenceConjectureDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Apéry-number supercongruence conjecture" ;
+  il:description "Beukers conjectures a strong p-adic invariant of the Apéry numbers: A_{np^r} ≡ A_{np^{r-1}} (mod p^{3r})." ;
+  il:performedBy ex:Beukers ;
+  il:hasInput ex:SupercongruencePatternObservation ;
+  il:hasInput ap:AperyNumbers ;
+  il:hasOutput zud:AperySupercongruence ;
+  il:discoversInvariant zud:AperySupercongruence ;
+  il:hasCognitivePattern ex:Pattern_CombinatorialToPAdic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ValueRelationShift a il:RepresentationShift ;
+  il:name "Function-relation to value-relation shift" ;
+  il:description "Transcendence is re-represented from relations among E-functions to a precise account of relations among their values at an algebraic point." ;
+  il:performedBy ex:Beukers ;
+  il:triggeredBy ex:SiegelShidlovskiiGapObstacle ;
+  il:hasInput ex:OldFunctionRelationRep ;
+  il:hasOutput ex:NewValueRelationRep ;
+  il:oldRepresentation ex:OldFunctionRelationRep ;
+  il:newRepresentation ex:NewValueRelationRep ;
+  il:introducesPrimitive ex:RefinedSiegelShidlovskii ;
+  il:hasCognitivePattern ex:Pattern_FunctionToValueRelation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:RefinedTranscendenceCriterionDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Refined transcendence criterion discovery" ;
+  il:description "The exact correspondence between value-relations and function-relations is the invariant of the refined Siegel-Shidlovskii theorem." ;
+  il:performedBy ex:Beukers ;
+  il:hasInput ex:NewValueRelationRep ;
+  il:hasInput ex:SiegelShidlovskiiTheorem ;
+  il:hasOutput ex:RefinedSiegelShidlovskii ;
+  il:discoversInvariant ex:RefinedSiegelShidlovskii ;
+  il:hasCognitivePattern ex:Pattern_FunctionToValueRelation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:BeukersHeckmanMonodromyBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Beukers-Heckman monodromy breakthrough" ;
+  il:description "The 1989 determination of the monodromy of ₙFₙ₋₁, classifying hypergeometric functions by their monodromy group with the interlacing criterion for finiteness." ;
+  il:performedBy ex:Beukers ; il:performedBy ex:Heckman ;
+  il:hasInput ex:HypergeometricMonodromyProblem ;
+  il:hasInput ex:HypergeometricFunction ;
+  il:hasOutput ex:MonodromyGroup ;
+  il:hasOutput ex:InterlacingCriterion ;
+  il:hasOutput ex:HypergeometricMonodromyClassification ;
+  il:hasCognitivePattern ex:Pattern_ClassifyByInvariant ;
+  il:hasCognitivePattern ex:Pattern_GeometryToGroup ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:follows ap:BeukersReproofBranch ;
+
+  bc:author "Frits Beukers and Gert Heckman" ;
+  bc:year 1989 ;
+  bc:workTitle "Monodromy for the hypergeometric function nFn-1" ;
+  bc:domain "Hypergeometric functions / complex analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Hypergeometric functions are organized into a
+  classification by their monodromy groups (complex reflection groups in the finite
+  case), with the interlacing criterion deciding finiteness.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the monodromy group is the controlling invariant.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Riemann-Hilbert / monodromy framework is
+      transferred onto the hypergeometric equation (a GBO is never primary -- CL-6).
+
+  Follows Beukers's earlier integral reproof (ap:BeukersReproofBranch), continuing
+  his hypergeometric line of work.
+  """ .
+
+ex:BeukersSupercongruenceConjectureBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Apéry-number supercongruence conjecture breakthrough" ;
+  il:description "Beukers's 1985 conjecture of strong p-adic supercongruences for the Apéry numbers, later advanced by Zudilin and others." ;
+  il:performedBy ex:Beukers ;
+  il:hasInput ex:SupercongruencePatternObservation ;
+  il:hasInput ap:AperyNumbers ;
+  il:hasOutput zud:AperySupercongruence ;
+  il:hasCognitivePattern ex:Pattern_CombinatorialToPAdic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Frits Beukers" ;
+  bc:year 1985 ;
+  bc:workTitle "Some congruences for the Apéry numbers" ;
+  bc:domain "Number theory / combinatorics" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. A hidden p-adic invariant of the Apéry
+  numbers is conjectured: A_{np^r} ≡ A_{np^{r-1}} (mod p^{3r}).
+
+  Secondary:
+    SBO-2 Ontology Expansion: 'Apéry-like' sequences become a class with their own
+      congruence theory.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the clean congruence pattern guides the conjecture
+      (a GBO is never primary -- CL-6).
+
+  The conjecture seeds the supercongruence thread advanced in the Zudilin lineage
+  (zud:ZudilinSupercongruenceBranch).
+  """ .
+
+ex:BeukersRefinedSiegelShidlovskiiBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Refined Siegel-Shidlovskii breakthrough" ;
+  il:description "Beukers's 2006 refinement pinning how linear relations among E-function values at an algebraic point arise from relations among the functions." ;
+  il:performedBy ex:Beukers ;
+  il:hasInput ex:EFunctionValuesProblem ;
+  il:hasInput ex:SiegelShidlovskiiGapObstacle ;
+  il:hasOutput ex:RefinedSiegelShidlovskii ;
+  il:hasOutput ex:TranscendenceTheory ;
+  il:hasCognitivePattern ex:Pattern_FunctionToValueRelation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Frits Beukers" ;
+  bc:year 2006 ;
+  bc:workTitle "A refined version of the Siegel-Shidlovskii theorem" ;
+  bc:domain "Transcendence theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Transcendence is re-represented from
+  relations among the E-functions to a precise account of relations among their
+  values at an algebraic point.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the exact value-relation/function-relation
+      correspondence is the refined invariant.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: differential-Galois / monodromy structure
+      is brought to bear on E-function values (a GBO is never primary -- CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Monodromy a il:Trigger ;
+  il:roleEntity ex:HypergeometricMonodromyProblem ; il:roleInBreakthrough ex:BeukersHeckmanMonodromyBreakthrough ;
+  il:roleDescription "The monodromy of ₙFₙ₋₁ is the problem the classification solves." .
+ex:Role_NewPrimitive_MonodromyGroup a il:NewPrimitiveRole ;
+  il:roleEntity ex:MonodromyGroup ; il:roleInBreakthrough ex:BeukersHeckmanMonodromyBreakthrough ;
+  il:roleDescription "The monodromy group is the classifying primitive." .
+ex:Role_Invariant_Interlacing a il:InvariantRole ;
+  il:roleEntity ex:InterlacingCriterion ; il:roleInBreakthrough ex:BeukersHeckmanMonodromyBreakthrough ;
+  il:roleDescription "Interlacing is the criterion for finite monodromy." .
+ex:Role_ResultingTheory_Monodromy a il:ResultingTheoryRole ;
+  il:roleEntity ex:HypergeometricMonodromyClassification ; il:roleInBreakthrough ex:BeukersHeckmanMonodromyBreakthrough ;
+  il:roleDescription "The monodromy classification is the resulting framework." .
+
+ex:Role_Invariant_Supercongruence a il:InvariantRole ;
+  il:roleEntity zud:AperySupercongruence ; il:roleInBreakthrough ex:BeukersSupercongruenceConjectureBreakthrough ;
+  il:roleDescription "The conjectured supercongruence is the p-adic invariant." .
+
+ex:Role_Obstacle_SSGap a il:ObstacleRole ;
+  il:roleEntity ex:SiegelShidlovskiiGapObstacle ; il:roleInBreakthrough ex:BeukersRefinedSiegelShidlovskiiBreakthrough ;
+  il:roleDescription "The value/function relation gap is the obstacle the refinement closes." .
+ex:Role_Invariant_RefinedSS a il:InvariantRole ;
+  il:roleEntity ex:RefinedSiegelShidlovskii ; il:roleInBreakthrough ex:BeukersRefinedSiegelShidlovskiiBreakthrough ;
+  il:roleDescription "The refined correspondence is the invariant established." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_BeukersHeckman1989 a il:TextSource ;
+  il:name "Beukers and Heckman, Monodromy for the hypergeometric function nFn-1 (Invent. Math. 95, 1989)" ;
+  il:description "The monodromy classification." ;
+  il:year "1989"^^xsd:gYear .
+ex:Source_Beukers1985 a il:TextSource ;
+  il:name "Beukers, Some congruences for the Apéry numbers (J. Number Theory 21, 1985)" ;
+  il:description "The supercongruence conjecture." ;
+  il:year "1985"^^xsd:gYear .
+ex:Source_Beukers2006 a il:TextSource ;
+  il:name "Beukers, A refined version of the Siegel-Shidlovskii theorem (Ann. of Math. 163, 2006)" ;
+  il:description "The refined transcendence theorem for E-functions." ;
+  il:year "2006"^^xsd:gYear .
+
+ex:Evidence_BeukersHeckman_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Beukers-Heckman 1989" ;
+  il:description "Source evidence for the monodromy classification." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_BeukersHeckman1989 .
+ex:Evidence_Supercongruence_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Beukers 1985" ;
+  il:description "Source evidence for the supercongruence conjecture." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_Beukers1985 .
+ex:Evidence_SiegelShidlovskii_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Beukers 2006" ;
+  il:description "Source evidence for the refined Siegel-Shidlovskii theorem." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_Beukers2006 .
+ex:Evidence_Beukers_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Beukers's hypergeometric, arithmetic, and transcendence work." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Beukers_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Beukers breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Apéry / Zudilin lineages)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ap:BeukersReproofBranch ; il:target ex:HypergeometricMonodromyProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Beukers_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Beukers's Legendre-polynomial integral reproof (ap:BeukersReproofBranch) is the seed of his hypergeometric programme." .
+ex:x02 a il:Connection ;
+  il:source ex:HypergeometricMonodromyClassification ; il:target zud:HypergeometricMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Beukers_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The monodromy theory of hypergeometric functions underpins the hypergeometric-arithmetic methods used in the Zudilin lineage." .
+ex:x03 a il:Connection ;
+  il:source ex:BeukersSupercongruenceConjectureBreakthrough ; il:target zud:ZudilinSupercongruenceBranch ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Supercongruence_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Beukers's 1985 conjecture motivated the supercongruence work advanced in the Zudilin lineage." .
+ex:x04 a il:Connection ;
+  il:source ex:BeukersSupercongruenceConjectureBreakthrough ; il:target ap:AperyNumbers ;
+  il:connectionType il:reveals ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Supercongruence_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The conjecture reveals hidden p-adic structure of ap:AperyNumbers." .
+ex:x05 a il:Connection ;
+  il:source ex:Beukers ; il:target ap:IrrationalityOfZeta3 ;
+  il:connectionType il:explains ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Beukers_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Beukers gave the influential integral reproof of the irrationality of ζ(3) (ap:IrrationalityOfZeta3)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:HypergeometricMonodromyProblem ; il:target ex:WhenFiniteMonodromyQuestion ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Beukers_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The monodromy problem raises the finiteness question." .
+ex:c02 a il:Connection ; il:source ex:RiemannHilbertProblem ; il:target ex:MonodromyInvariantDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_BeukersHeckman_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Riemann-Hilbert correspondence enables the monodromy analysis." .
+ex:c03 a il:Connection ; il:source ex:InterlacingObservation ; il:target ex:MonodromyInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_BeukersHeckman_CIT ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The interlacing observation drives the finiteness criterion." .
+ex:c04 a il:Connection ; il:source ex:MonodromyInvariantDiscovery ; il:target ex:MonodromyGroup ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_BeukersHeckman_CIT ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "The discovery establishes the monodromy group." .
+ex:c05 a il:Connection ; il:source ex:MonodromyInvariantDiscovery ; il:target ex:InterlacingCriterion ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_BeukersHeckman_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Finiteness is characterized by interlacing." .
+ex:c06 a il:Connection ; il:source ex:InterlacingCriterion ; il:target ex:ComplexReflectionGroup ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_BeukersHeckman_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Finite monodromy groups are complex reflection groups." .
+ex:c07 a il:Connection ; il:source ex:HypergeometricClassificationExpansion ; il:target ex:HypergeometricMonodromyClassification ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_BeukersHeckman_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion produces the classification." .
+ex:c08 a il:Connection ; il:source ex:MonodromyGroup ; il:target ex:HypergeometricFunction ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Beukers_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The monodromy group constrains the hypergeometric function's behavior." .
+ex:c09 a il:Connection ; il:source ex:SupercongruencePatternObservation ; il:target ex:SupercongruenceConjectureDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Supercongruence_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The observed congruences motivate the conjecture." .
+ex:c10 a il:Connection ; il:source ex:SupercongruenceConjectureDiscovery ; il:target zud:AperySupercongruence ;
+  il:connectionType il:reveals ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Supercongruence_CIT ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The discovery conjectures the supercongruence invariant." .
+ex:c11 a il:Connection ; il:source ex:EFunctionValuesProblem ; il:target ex:SiegelShidlovskiiGapObstacle ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Beukers_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The value/function relation gap obstructs sharp transcendence statements." .
+ex:c12 a il:Connection ; il:source ex:SiegelShidlovskiiTheorem ; il:target ex:ValueRelationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_SiegelShidlovskii_CIT ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The classical theorem motivates the refinement." .
+ex:c13 a il:Connection ; il:source ex:ValueRelationShift ; il:target ex:NewValueRelationRep ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Beukers_HEU ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The shift creates the value-relation representation." .
+ex:c14 a il:Connection ; il:source ex:RefinedTranscendenceCriterionDiscovery ; il:target ex:RefinedSiegelShidlovskii ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_SiegelShidlovskii_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the refined theorem." .
+ex:c15 a il:Connection ; il:source ex:RefinedSiegelShidlovskii ; il:target ex:AlgebraicIndependence ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_SiegelShidlovskii_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The refinement yields sharper algebraic-independence statements for E-function values." .
+ex:c16 a il:Connection ; il:source ex:Schlickewei ; il:target ex:BeukersSchlickeweiBound ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Beukers_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Beukers and Schlickewei bounded the number of S-unit equation solutions (a further Diophantine contribution)." .
