@@ -1,0 +1,470 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/rhoades-lineage#> .
+@prefix ram:  <https://example.org/ramanujan-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/rhoades-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/ramanujan-lineage> ;          # <-- CONNECTS to the Ramanujan instance
+  dct:title "Robert C. Rhoades Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing the idea-lineage around the result of Folsom, Ono, and
+  Rhoades (2013): Ramanujan's mock theta functions are QUANTUM MODULAR FORMS, and
+  the asymptotic claim in Ramanujan's last letter (the radial limits near roots of
+  unity) is made precise and proved.
+
+  "Rhoades" here is Robert C. Rhoades (number theory; mock theta / quantum modular
+  forms). The central breakthrough is collaborative (Folsom-Ono-Rhoades) and builds
+  on Zwegers (mock modular forms) and Zagier (quantum modular forms).
+
+  It builds on the Ramanujan lineage: it owl:imports
+  <https://example.org/ramanujan-lineage> and links to that instance's mock-theta
+  nodes (ram:MockThetaFunction, ram:MockModularForm, ram:MockThetaBreakthrough,
+  ram:Ramanujan) via cross-instance connections (section 9) and il:follows /
+  il:dependsOn. It also reuses the Ramanujan instance's modular-forms and
+  number-theory domains.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthrough,
+  not the authors' private psychology. Classifications are an interpretive
+  candidate model; credit is collaborative and historically simplified.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:RhoadesIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Mock Theta Functions as Quantum Modular Forms (Folsom-Ono-Rhoades)" ;
+  il:description """
+  A lineage map from Ramanujan's mock theta functions and last-letter radial-limit
+  claim, through Zwegers's mock modular forms and Zagier's quantum modular forms,
+  to the Folsom-Ono-Rhoades theorem identifying mock theta functions as quantum
+  modular forms.
+  """ ;
+  il:hasNode
+    ex:Rhoades , ex:Folsom , ex:Ono , ex:Zagier , ex:Bringmann ,
+    ex:ModularFormsCommunity ,
+
+    ex:HarmonicMaassFormsDomain , ex:QuantumModularFormsDomain ,
+
+    ex:MockThetaNatureProblem , ex:RadialLimitConjecture , ex:MockThetaModularGapObstacle ,
+    ex:QuantumModularObservation , ex:CompletionApproachObservation ,
+
+    ex:OldCompletionRepresentation , ex:NewQuantumModularRepresentation ,
+
+    ex:QuantumModularRepresentationShift , ex:RadialLimitInvariantDiscovery ,
+    ex:QuantumModularOntologyExpansion , ex:QuantumModularCompression ,
+
+    ex:HarmonicMaassForm , ex:QuantumModularForm , ex:RadialLimit , ex:RootOfUnity ,
+    ex:Cocycle , ex:EichlerIntegral , ex:OrderThreeMockTheta , ex:DysonRank ,
+    ex:QuantumModularFormsTheory , ex:MockThetaQMFDictionary ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;          # x## = cross-instance edges to the Ramanujan lineage
+  il:hasBreakthroughEvent ex:QuantumModularConnectionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Rhoades a il:Person ; il:name "Robert C. Rhoades" ;
+  il:description "Number theorist; co-author of the identification of mock theta functions with quantum modular forms." .
+ex:Folsom a il:Person ; il:name "Amanda Folsom" ;
+  il:description "Number theorist; co-author on mock theta functions and quantum modular forms." .
+ex:Ono a il:Person ; il:name "Ken Ono" ;
+  il:description "Number theorist; central figure in mock modular forms and harmonic Maass forms." ;
+  il:year "1968"^^xsd:gYear .
+ex:Zagier a il:Person ; il:name "Don Zagier" ;
+  il:description "Number theorist who introduced quantum modular forms (2010)." ;
+  il:year "1951"^^xsd:gYear .
+ex:Bringmann a il:Person ; il:name "Kathrin Bringmann" ;
+  il:description "Number theorist working on harmonic Maass forms and mock modular forms." .
+
+ex:ModularFormsCommunity a il:Community ; il:name "Modular forms community" ;
+  il:description "The community studying modular, mock modular, harmonic Maass, and quantum modular forms." .
+
+#################################################################
+# 3. DOMAINS  (number theory + modular forms reused from the Ramanujan instance)
+#################################################################
+
+ex:HarmonicMaassFormsDomain a il:Domain ; il:name "Harmonic Maass forms" .
+ex:QuantumModularFormsDomain a il:Domain ; il:name "Quantum modular forms" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:MockThetaNatureProblem a il:Problem ;
+  il:name "Nature of mock theta functions" ;
+  il:description "What kind of modular object, if any, are Ramanujan's mock theta functions?" ;
+  il:belongsToDomain ram:ModularFormsDomain ;
+  il:hasObstacle ex:MockThetaModularGapObstacle .
+
+ex:RadialLimitConjecture a il:Question ;
+  il:name "Ramanujan's radial-limit claim (last letter)" ;
+  il:description "Ramanujan's assertion that a mock theta function f(q) and a suitable modular form b(q) differ by a bounded amount (O(1)) as q approaches a root of unity radially." ;
+  il:belongsToDomain ram:ModularFormsDomain ;
+  il:associatedWith ram:Ramanujan .
+
+ex:MockThetaModularGapObstacle a il:Obstacle ;
+  il:name "Mock theta are not modular" ;
+  il:description "Mock theta functions imitate modular forms but fail exact modularity, so classical modular methods do not directly apply." ;
+  il:belongsToDomain ram:ModularFormsDomain .
+
+ex:QuantumModularObservation a il:Observation ;
+  il:name "Quantum modular forms (Zagier)" ;
+  il:description "Zagier's notion (2010): a function on the rationals whose modular obstruction (cocycle) is unexpectedly smooth/continuous." ;
+  il:belongsToDomain ex:QuantumModularFormsDomain ;
+  il:associatedWith ex:Zagier .
+
+ex:CompletionApproachObservation a il:Observation ;
+  il:name "Completion to harmonic Maass forms (Zwegers)" ;
+  il:description "Zwegers's resolution: mock theta functions are holomorphic parts of harmonic Maass forms; adding a non-holomorphic completion restores modularity." ;
+  il:belongsToDomain ex:HarmonicMaassFormsDomain ;
+  il:associatedWith ram:Zwegers .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldCompletionRepresentation a il:RepresentationState ;
+  il:name "Old representation: mock theta -> completed harmonic Maass form" ;
+  il:description "Mock theta understood by adding a non-holomorphic completion to recover a (real-analytic) modular object; the holomorphic mock theta itself remains non-modular." ;
+  il:representationInput ex:MockThetaNatureProblem ;
+  il:representationPrimitive ex:HarmonicMaassForm ;
+  il:representationOutput ram:MockModularForm ;
+  il:representationGoal ex:MockThetaNatureProblem .
+
+ex:NewQuantumModularRepresentation a il:RepresentationState ;
+  il:name "New representation: mock theta at roots of unity -> quantum modular form" ;
+  il:description "Evaluated at rationals/roots of unity, a mock theta function yields a quantum modular form: its radial limits exist and its modular cocycle is smooth." ;
+  il:representationInput ex:RadialLimitConjecture ;
+  il:representationPrimitive ex:QuantumModularForm ;
+  il:representationPrimitive ex:RadialLimit ;
+  il:representationPrimitive ex:Cocycle ;
+  il:representationOutput ex:MockThetaQMFDictionary ;
+  il:representationGoal ex:QuantumModularFormsTheory .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:HarmonicMaassForm a il:MathematicalObject ; il:name "Harmonic Maass form" ;
+  il:description "A real-analytic modular form annihilated by the weight-k hyperbolic Laplacian; mock theta are their holomorphic parts." ;
+  il:belongsToDomain ex:HarmonicMaassFormsDomain .
+ex:QuantumModularForm a il:MathematicalObject ; il:name "Quantum modular form" ;
+  il:description "A function on Q whose modular transformation defect (period cocycle) extends to a continuous/smooth function on the reals (Zagier, 2010)." ;
+  il:createdBy ex:Zagier ; il:belongsToDomain ex:QuantumModularFormsDomain .
+ex:RadialLimit a il:Invariant ; il:name "Radial limit at a root of unity" ;
+  il:description "The limit of a q-series as q approaches a root of unity along a radius; for mock theta these exist and obey near-modular relations." ;
+  il:belongsToDomain ex:QuantumModularFormsDomain .
+ex:RootOfUnity a il:MathematicalObject ; il:name "Root of unity" ;
+  il:description "A point on the unit circle where q-series are evaluated as quantum modular forms." ; il:belongsToDomain ram:NumberTheoryDomain .
+ex:Cocycle a il:MathematicalObject ; il:name "Period cocycle" ;
+  il:description "The modular obstruction measuring failure of exact modularity; smoothness of the cocycle characterizes quantum modularity." ; il:belongsToDomain ex:QuantumModularFormsDomain .
+ex:EichlerIntegral a il:MathematicalObject ; il:name "Eichler integral" ;
+  il:description "A non-modular antiderivative-like object whose period cocycle links to quantum modular behavior." ; il:belongsToDomain ex:QuantumModularFormsDomain .
+ex:OrderThreeMockTheta a il:MathematicalObject ; il:name "Third-order mock theta f(q)" ; il:symbol "f(q) = Σ qⁿ² / ((1+q)²⋯(1+qⁿ)²)" ;
+  il:description "Ramanujan's third-order mock theta function, the central example whose radial limits are made precise." ; il:belongsToDomain ram:ModularFormsDomain .
+ex:DysonRank a il:MathematicalObject ; il:name "Dyson rank" ;
+  il:description "A partition statistic whose generating function is a mock theta function, linking mock theta to partitions." ; il:belongsToDomain ram:PartitionTheoryDomain .
+ex:QuantumModularFormsTheory a il:Theory ; il:name "Quantum modular forms theory (applied to mock theta)" ;
+  il:description "The framework in which mock theta functions are placed as quantum modular forms, with a dictionary to modular forms via radial limits." ;
+  il:belongsToDomain ex:QuantumModularFormsDomain ;
+  il:usesMathematics ex:QuantumModularForm ; il:usesMathematics ex:RadialLimit ;
+  il:addressesProblem ex:MockThetaNatureProblem .
+ex:MockThetaQMFDictionary a il:Principle ; il:name "Mock-theta / quantum-modular dictionary" ;
+  il:description "The precise correspondence between mock theta functions and quantum modular forms established by Folsom-Ono-Rhoades, proving Ramanujan's radial-limit claim." ;
+  il:createdBy ex:Folsom ; il:createdBy ex:Ono ; il:createdBy ex:Rhoades ;
+  il:belongsToDomain ex:QuantumModularFormsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_MimicToHiddenStructure a il:InstanceToInvariantPattern ;
+  il:name "Mimic-to-hidden-structure pattern" ;
+  il:description "Objects failing a known structure are shown to carry a weaker but precise invariant structure (quantum modularity)." .
+ex:Pattern_EvaluateAtBoundary a il:ObjectToTransformationPattern ;
+  il:name "Evaluate-at-boundary pattern" ;
+  il:description "A function defined inside a domain is studied through its limiting behavior at the boundary (roots of unity)." .
+ex:Pattern_FrameworkTransfer a il:RelationToObjectPattern ;
+  il:name "Framework-transfer pattern" ;
+  il:description "A newly available framework (quantum modular forms) is transferred onto older mysterious objects (mock theta)." .
+ex:Pattern_ConjectureToTheorem a il:ProblemToMetaProblemPattern ;
+  il:name "Conjecture-to-theorem pattern" ;
+  il:description "An old asserted-but-unproved claim is reframed in a new framework and proved." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:QuantumModularRepresentationShift a il:RepresentationShift ;
+  il:name "Quantum modular representation shift" ;
+  il:description "Mock theta functions are re-represented not by completion to a real-analytic form but by their values/radial limits at roots of unity as quantum modular forms." ;
+  il:performedBy ex:Rhoades ; il:performedBy ex:Folsom ; il:performedBy ex:Ono ;
+  il:triggeredBy ex:RadialLimitConjecture ;
+  il:triggeredBy ex:QuantumModularObservation ;
+  il:hasInput ex:OldCompletionRepresentation ;
+  il:hasOutput ex:NewQuantumModularRepresentation ;
+  il:oldRepresentation ex:OldCompletionRepresentation ;
+  il:newRepresentation ex:NewQuantumModularRepresentation ;
+  il:replacesPrimitive ex:HarmonicMaassForm ;
+  il:introducesPrimitive ex:QuantumModularForm ;
+  il:introducesPrimitive ex:RadialLimit ;
+  il:hasCognitivePattern ex:Pattern_EvaluateAtBoundary ;
+  il:hasCognitivePattern ex:Pattern_FrameworkTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:RadialLimitInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Radial-limit / cocycle invariant discovery" ;
+  il:description "The radial limits of a mock theta function at roots of unity, and the smoothness of the associated cocycle, are the invariant structure proving Ramanujan's claim." ;
+  il:performedBy ex:Rhoades ; il:performedBy ex:Folsom ; il:performedBy ex:Ono ;
+  il:hasInput ex:OrderThreeMockTheta ;
+  il:hasInput ex:RadialLimitConjecture ;
+  il:hasOutput ex:RadialLimit ;
+  il:discoversInvariant ex:RadialLimit ;
+  il:hasCognitivePattern ex:Pattern_MimicToHiddenStructure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:QuantumModularOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Quantum modular ontology expansion" ;
+  il:description "Quantum modular forms (Zagier) are brought in as the object class housing mock theta functions, expanding the modular-forms ontology." ;
+  il:performedBy ex:Rhoades ; il:performedBy ex:Folsom ; il:performedBy ex:Ono ;
+  il:hasInput ex:QuantumModularObservation ;
+  il:hasOutput ex:QuantumModularFormsTheory ;
+  il:expandsOntologyWith ex:QuantumModularForm ;
+  il:expandsOntologyWith ex:Cocycle ;
+  il:hasCognitivePattern ex:Pattern_FrameworkTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:QuantumModularCompression a il:CompressionEvent ;
+  il:name "Compression of mock theta and modular into a dictionary" ;
+  il:description "The diverse mock theta functions and their modular companions are organized by a single quantum-modular dictionary." ;
+  il:performedBy ex:Rhoades ; il:performedBy ex:Folsom ; il:performedBy ex:Ono ;
+  il:hasInput ram:MockThetaFunction ;
+  il:hasOutput ex:MockThetaQMFDictionary ;
+  il:compressesFamily ram:MockThetaFunction ;
+  il:compressedBy ex:QuantumModularForm ;
+  il:hasCognitivePattern ex:Pattern_MimicToHiddenStructure ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:QuantumModularConnectionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mock theta = quantum modular forms breakthrough" ;
+  il:description "Folsom-Ono-Rhoades (2013): mock theta functions are quantum modular forms; Ramanujan's last-letter radial-limit claim is made precise and proved." ;
+  il:performedBy ex:Folsom ; il:performedBy ex:Ono ; il:performedBy ex:Rhoades ;
+  il:hasInput ex:MockThetaNatureProblem ;
+  il:hasInput ex:RadialLimitConjecture ;
+  il:hasInput ex:QuantumModularObservation ;
+  il:hasOutput ex:MockThetaQMFDictionary ;
+  il:hasOutput ex:QuantumModularFormsTheory ;
+  il:hasCognitivePattern ex:Pattern_MimicToHiddenStructure ;
+  il:hasCognitivePattern ex:Pattern_FrameworkTransfer ;
+  il:hasCognitivePattern ex:Pattern_ConjectureToTheorem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:dependsOn ram:MockThetaBreakthrough ;
+  il:follows ram:MockThetaBreakthrough ;
+
+  bc:author "Amanda Folsom, Ken Ono, and Robert C. Rhoades" ;
+  bc:year 2013 ;
+  bc:workTitle "Mock Theta Functions and Quantum Modular Forms" ;
+  bc:domain "Number theory / modular forms" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Mock theta functions are shown to carry a
+  precise hidden invariant structure -- quantum modularity: their radial limits at
+  roots of unity exist and the associated period cocycle is smooth -- which proves
+  the asymptotic claim in Ramanujan's last letter.
+
+  Secondary:
+    SBO-2 Ontology Expansion: quantum modular forms are placed as the object class
+      housing mock theta functions.
+    SBO-7 Meta-Level Escape: an old asserted-but-unproved claim is reframed in a
+      new framework and settled.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Zagier's quantum-modular-forms framework is
+      transferred onto Ramanujan's mock theta functions.
+    GBO-2 Aesthetic Compression: many mock theta and their modular companions are
+      unified by one dictionary. (A GBO is never primary -- CL-6.)
+
+  This breakthrough depends on, and follows, the Ramanujan mock-theta breakthrough
+  (ram:MockThetaBreakthrough), and builds on Zwegers (mock modular forms) and
+  Zagier (quantum modular forms). Primary SBO-5 is the interpretive choice; SBO-2
+  (the new object class) is a defensible alternative.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_RadialLimit a il:Trigger ;
+  il:roleEntity ex:RadialLimitConjecture ; il:roleInBreakthrough ex:QuantumModularConnectionBreakthrough ;
+  il:roleDescription "Ramanujan's radial-limit claim is the conjecture the result proves." .
+ex:Role_PriorTool_MockModular a il:PriorToolRole ;
+  il:roleEntity ram:MockModularForm ; il:roleInBreakthrough ex:QuantumModularConnectionBreakthrough ;
+  il:roleDescription "Zwegers's mock modular forms are the prior framework for mock theta." .
+ex:Role_PriorTool_QuantumModular a il:PriorToolRole ;
+  il:roleEntity ex:QuantumModularForm ; il:roleInBreakthrough ex:QuantumModularConnectionBreakthrough ;
+  il:roleDescription "Zagier's quantum modular forms supply the framework transferred onto mock theta." .
+ex:Role_NewPrimitive_RadialLimit a il:NewPrimitiveRole ;
+  il:roleEntity ex:RadialLimit ; il:roleInBreakthrough ex:QuantumModularConnectionBreakthrough ;
+  il:roleDescription "Radial limits at roots of unity become the primitive linking mock theta to modular forms." .
+ex:Role_Invariant_Cocycle a il:InvariantRole ;
+  il:roleEntity ex:Cocycle ; il:roleInBreakthrough ex:QuantumModularConnectionBreakthrough ;
+  il:roleDescription "Smoothness of the period cocycle is the invariant characterizing quantum modularity." .
+ex:Role_ResultingTheory_QMFDictionary a il:ResultingTheoryRole ;
+  il:roleEntity ex:MockThetaQMFDictionary ; il:roleInBreakthrough ex:QuantumModularConnectionBreakthrough ;
+  il:roleDescription "The mock-theta / quantum-modular dictionary is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_FolsomOnoRhoades2013 a il:TextSource ;
+  il:name "Folsom, Ono, Rhoades, Mock Theta Functions and Quantum Modular Forms (Forum of Mathematics, Pi, 2013)" ;
+  il:description "The paper identifying mock theta functions with quantum modular forms and proving Ramanujan's radial-limit claim." ;
+  il:year "2013"^^xsd:gYear .
+ex:Source_Zagier2010QMF a il:TextSource ;
+  il:name "Zagier, Quantum Modular Forms (2010)" ;
+  il:description "The paper introducing quantum modular forms." ;
+  il:year "2010"^^xsd:gYear .
+
+ex:Evidence_FolsomOnoRhoades_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Folsom-Ono-Rhoades 2013" ;
+  il:description "Source evidence for the mock-theta / quantum-modular result." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_FolsomOnoRhoades2013 .
+ex:Evidence_Zagier_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Zagier 2010" ;
+  il:description "Source evidence for quantum modular forms." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_Zagier2010QMF .
+ex:Evidence_Ramanujan_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Ramanujan's last letter (via the Ramanujan lineage)" ;
+  il:description "Source evidence for the radial-limit claim, reusing the Ramanujan instance's source." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ram:Source_RamanujanLastLetter1920 .
+ex:Evidence_Rhoades_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependency from mock theta and mock modular forms, through quantum modular forms, to the radial-limit theorem." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Rhoades_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for classifying the result as invariant discovery + ontology expansion via framework transfer." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (to the Ramanujan lineage)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ram:MockThetaBreakthrough ; il:target ex:MockThetaNatureProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Ramanujan_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Ramanujan's mock-theta breakthrough (ram:MockThetaBreakthrough) leaves open the question of their true modular nature." .
+ex:x02 a il:Connection ;
+  il:source ex:QuantumModularConnectionBreakthrough ; il:target ram:MockThetaBreakthrough ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_FolsomOnoRhoades_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The result depends on, and follows, Ramanujan's mock-theta breakthrough." .
+ex:x03 a il:Connection ;
+  il:source ex:QuantumModularFormsTheory ; il:target ram:MockThetaFunction ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_FolsomOnoRhoades_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Quantum modular forms explain the modular nature of ram:MockThetaFunction." .
+ex:x04 a il:Connection ;
+  il:source ex:RadialLimitConjecture ; il:target ram:MockThetaFunction ;
+  il:connectionType il:addresses ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Ramanujan_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Ramanujan's radial-limit claim is a statement about ram:MockThetaFunction near roots of unity." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:MockThetaNatureProblem ; il:target ex:MockThetaModularGapObstacle ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Rhoades_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Failure of exact modularity blocks classical modular methods." .
+ex:c02 a il:Connection ; il:source ram:Zwegers ; il:target ex:CompletionApproachObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Rhoades_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "Zwegers's completion approach (harmonic Maass forms) is one prior resolution." .
+ex:c03 a il:Connection ; il:source ex:CompletionApproachObservation ; il:target ex:HarmonicMaassForm ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Rhoades_DER ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The completion is formalized via harmonic Maass forms." .
+ex:c04 a il:Connection ; il:source ex:HarmonicMaassForm ; il:target ex:OldCompletionRepresentation ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Rhoades_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "Harmonic Maass forms underlie the completion representation." .
+ex:c05 a il:Connection ; il:source ex:Zagier ; il:target ex:QuantumModularObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Zagier_CIT ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "Zagier introduced quantum modular forms (2010)." .
+ex:c06 a il:Connection ; il:source ex:QuantumModularObservation ; il:target ex:QuantumModularForm ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zagier_CIT ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "The observation is formalized as the quantum modular form." .
+ex:c07 a il:Connection ; il:source ex:RadialLimitConjecture ; il:target ex:QuantumModularRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Rhoades_HEU ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The radial-limit claim motivates the quantum-modular representation." .
+ex:c08 a il:Connection ; il:source ex:OldCompletionRepresentation ; il:target ex:QuantumModularRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Rhoades_HEU ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The completion representation is reformulated as a boundary/quantum-modular one." .
+ex:c09 a il:Connection ; il:source ex:QuantumModularRepresentationShift ; il:target ex:NewQuantumModularRepresentation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Rhoades_HEU ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The shift creates the quantum-modular representation." .
+ex:c10 a il:Connection ; il:source ex:QuantumModularForm ; il:target ex:QuantumModularOntologyExpansion ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_FolsomOnoRhoades_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Quantum modular forms enable the ontology expansion onto mock theta." .
+ex:c11 a il:Connection ; il:source ex:OrderThreeMockTheta ; il:target ex:RadialLimitInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_FolsomOnoRhoades_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The third-order mock theta f(q) is the central example analyzed." .
+ex:c12 a il:Connection ; il:source ex:RadialLimitInvariantDiscovery ; il:target ex:RadialLimit ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_FolsomOnoRhoades_CIT ;
+  il:confidence "0.96"^^xsd:decimal ; il:note "The discovery establishes the radial limits and their relations." .
+ex:c13 a il:Connection ; il:source ex:RadialLimit ; il:target ex:MockThetaQMFDictionary ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_FolsomOnoRhoades_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "Radial limits provide the dictionary entries between mock theta and modular forms." .
+ex:c14 a il:Connection ; il:source ex:Cocycle ; il:target ex:QuantumModularForm ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zagier_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "Smoothness of the cocycle is the defining constraint of quantum modularity." .
+ex:c15 a il:Connection ; il:source ex:DysonRank ; il:target ex:OrderThreeMockTheta ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Rhoades_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The Dyson rank generating function is a mock theta function, linking partitions to f(q)." .
+ex:c16 a il:Connection ; il:source ex:QuantumModularConnectionBreakthrough ; il:target ex:MockThetaQMFDictionary ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Rhoades_HEU ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The breakthrough produces the mock-theta / quantum-modular dictionary." .
+ex:c17 a il:Connection ; il:source ex:MockThetaQMFDictionary ; il:target ex:RadialLimitConjecture ;
+  il:connectionType il:solves ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_FolsomOnoRhoades_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The dictionary proves Ramanujan's radial-limit claim." .
+ex:c18 a il:Connection ; il:source ex:Bringmann ; il:target ex:HarmonicMaassForm ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Rhoades_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Bringmann (with Ono and others) developed the harmonic Maass form theory in the background." .
