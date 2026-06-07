@@ -24,12 +24,16 @@
 //
 // Exit 0 if clean, 1 on any violation.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const REFS = join(dirname(fileURLToPath(import.meta.url)), "..", "static", "refs");
-const ONTOLOGY = "idea-lineage-v2.ttl";
+// Layout-aware: corpus reorganized into schemas/ + instances/ + generated/.
+// Fall back to the flat layout (everything in static/refs) when those dirs are absent.
+const SCHEMA_DIR = existsSync(join(REFS, "schemas")) ? "schemas" : "";
+const INSTANCE_DIRS = [existsSync(join(REFS, "instances")) ? "instances" : "", "generated"];
+const ONTOLOGY = join(SCHEMA_DIR, "idea-lineage-v2.ttl");   // relative to REFS
 const IDEA_LINEAGE_NS = "https://w3id.org/idea-lineage";
 
 const read = (f) => readFileSync(join(REFS, f), "utf8");
@@ -50,7 +54,7 @@ const listTtl = (sub) => {
   try { names = readdirSync(dir); } catch { names = []; }
   return names.filter((f) => f.endsWith(".ttl")).map((f) => (sub ? `${sub}/${f}` : f));
 };
-const instances = [...listTtl(), ...listTtl("generated")]
+const instances = INSTANCE_DIRS.flatMap(listTtl)
   .filter((f) => f !== ONTOLOGY)
   .filter((f) => read(f).includes(`owl:imports`) && read(f).includes(IDEA_LINEAGE_NS));
 
