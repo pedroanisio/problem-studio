@@ -57,6 +57,7 @@ import re
 import shlex
 import subprocess
 import sys
+import urllib.request as _urlreq
 from functools import lru_cache
 from pathlib import Path
 
@@ -65,11 +66,16 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 REPO = Path(__file__).resolve().parents[1]
 REFS = REPO / "static" / "refs"
+# Layout-aware: the corpus was reorganized into instances/ + schemas/ + generated/.
+# Fall back to the flat layout (everything in static/refs) if those dirs are absent.
+INSTANCES = REFS / "instances" if (REFS / "instances").is_dir() else REFS   # hand-authored corpus
+SCHEMAS   = REFS / "schemas"   if (REFS / "schemas").is_dir()   else REFS   # ontologies / mapping files
 GENERATED = REFS / "generated"          # bucket for script-authored instances
-ONTOLOGY = REFS / "idea-lineage-v2.ttl"
-BCP = REFS / "breakthrough-cognition.ttl"
+ONTOLOGY  = SCHEMAS / "idea-lineage-v2.ttl"
+BCP       = SCHEMAS / "breakthrough-cognition.ttl"
+EXEMPLAR  = INSTANCES / "hahn.ttl"
 GUARD_CMD = ["npm", "run", "check:idea-lineage"]
-DEFAULT_MODEL = "claude-opus-4-8"
+DEFAULT_MODEL = "claude-sonnet-4-6"   # cost/capability sweet spot; Opus only via --model when needed
 WEB_SEARCH_TOOL = {"type": "web_search_20250305", "name": "web_search", "max_uses": 12}
 
 IL = "https://w3id.org/idea-lineage#"
@@ -100,7 +106,7 @@ def discover_instances():
     import idea-lineage and declare il:hasBreakthroughEvent."""
     import rdflib
     out = {}
-    for fp in sorted(list(REFS.glob("*.ttl")) + list(GENERATED.glob("*.ttl"))):
+    for fp in sorted(list(INSTANCES.glob("*.ttl")) + list(GENERATED.glob("*.ttl"))):
         text = fp.read_text(encoding="utf-8")
         if "il:hasBreakthroughEvent" not in text:
             continue
@@ -243,7 +249,7 @@ def parse_corpus():
     import rdflib
     g = rdflib.Graph()
     n = 0
-    for fp in sorted(list(REFS.glob("*.ttl")) + list(GENERATED.glob("*.ttl"))):
+    for fp in sorted(list(INSTANCES.glob("*.ttl")) + list(GENERATED.glob("*.ttl")) + list(SCHEMAS.glob("*.ttl"))):
         g.parse(str(fp), format="turtle")
         n += 1
     return n, len(g)
@@ -278,18 +284,20 @@ def _name(filename: str) -> str:
 
 
 def _read_ref(filename: str) -> Path:
-    """Resolve an existing instance: generated bucket first, else static/refs."""
+    """Resolve an existing file across the (possibly reorganized) corpus dirs."""
     n = _name(filename)
-    return (GENERATED / n) if (GENERATED / n).exists() else (REFS / n)
+    for d in (GENERATED, INSTANCES, SCHEMAS, REFS):
+        if (d / n).exists():
+            return d / n
+    return GENERATED / n
 
 
 def _write_ref(filename: str) -> Path:
     """Where to write: in place if it already exists; new files -> generated bucket."""
     n = _name(filename)
-    if (GENERATED / n).exists():
-        return GENERATED / n
-    if (REFS / n).exists():
-        return REFS / n
+    for d in (GENERATED, INSTANCES):
+        if (d / n).exists():
+            return d / n
     GENERATED.mkdir(parents=True, exist_ok=True)
     return GENERATED / n
 
@@ -563,6 +571,154 @@ def _short(obj):
 
 
 # ---------------------------------------------------------------------------
+# Ollama provider (local) — the cheap tier; Anthropic is the escalation
+# ---------------------------------------------------------------------------
+def ollama_host():
+    return os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+
+
+def ollama_available(host=None):
+    host = host or ollama_host()
+    try:
+        with _urlreq.urlopen(host + "/api/tags", timeout=4) as r:
+            return r.status == 200
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def ollama_chat(model, system, user, host=None, num_ctx=32768, temperature=0.2, timeout=1200):
+    host = host or ollama_host()
+    body = json.dumps({
+        "model": model, "stream": False,
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        "options": {"temperature": temperature, "num_ctx": num_ctx},
+    }).encode()
+    req = _urlreq.Request(host + "/api/chat", data=body, headers={"Content-Type": "application/json"})
+    with _urlreq.urlopen(req, timeout=timeout) as r:
+        return json.load(r)["message"]["content"]
+
+
+def _extract_turtle(text):
+    m = re.search(r"```(?:turtle|ttl)?\s*([\s\S]*?)```", text)
+    body = m.group(1) if m else text
+    i = body.find("@prefix")
+    return (body[i:] if i >= 0 else body).strip() + "\n"
+
+
+OLLAMA_AUTHOR_SYSTEM = """You author RDF Turtle (.ttl) idea-lineage instances. Output ONLY the complete .ttl
+file content — no prose, no markdown fences. Match the exemplar's structure and obey these rules:
+- 3 bc:BreakthroughEvent, each `a bc:BreakthroughEvent , il:CognitiveEvent`, with il:name, il:performedBy,
+  il:hasInput, il:hasOutput, il:hasCognitivePattern, il:hasExplanatoryStatus, and bc:author/year/workTitle/
+  domain, exactly ONE bc:hasPrimaryOperator (DIVERSE across the 3 breakthroughs), optional secondary, and
+  bc:hasGenerativeSource (a bc:GBO_* — a GBO is NEVER in an operator slot; CL-6).
+- Each typed CognitiveEvent subclass carries its property: InvariantDiscoveryEvent->il:discoversInvariant;
+  OntologyExpansionEvent->il:expandsOntologyWith; MetaLevelEscapeEvent->il:escapesMetaLevelOf;
+  FrameInversionEvent->il:invertsAssumption; DimensionalLiftEvent->il:liftsInto;
+  RepresentationShift->il:oldRepresentation + il:newRepresentation.
+- owl:imports the 3 standard ontologies + the sibling lineages you cross-link; EVERY ex: node referenced
+  must be declared as a subject; il:connectionType must be a real il:ConnectionType individual.
+- GraphMap lists every ex: node under il:hasNode, connections under il:hasConnection, breakthroughs under
+  il:hasBreakthroughEvent. Protagonist Person carries schema:nationality/affiliation/birthPlace/
+  deathDate/knowsAbout/award (omit any you are unsure of).
+Assert only facts you are confident are real; never invent citations."""
+
+
+def _ollama_author_prompt(name, hint=""):
+    onto = ONTOLOGY.read_text(encoding="utf-8")
+    # compact ontology context: class/property/individual declarations only
+    onto_terms = "\n".join(l for l in onto.splitlines()
+                           if re.match(r'^:[A-Za-z]\w*\s', l) or " a owl:Class" in l
+                           or " a owl:ObjectProperty" in l or " a :ConnectionType" in l)[:6000]
+    exemplar = EXEMPLAR.read_text(encoding="utf-8")
+    corpus = tool_list_instances({})
+    return (f"Author the COMPLETE idea-lineage Turtle for the mathematician: {name}\n\n"
+            f"{('CROSS-LINK HINT: ' + hint) if hint else ''}\n\n"
+            f"=== idea-lineage ontology terms (use only these il:/connection terms) ===\n{onto_terms}\n\n"
+            f"=== EXEMPLAR to match exactly (structure, sections, style) ===\n{exemplar}\n\n"
+            f"=== existing instances — import & cross-link to these namespaces, do NOT duplicate ===\n{corpus}\n\n"
+            f"Now output ONLY the complete .ttl for {name}.")
+
+
+def run_ollama_session(name, out_file, args):
+    """Local-only authoring + verify->fix with Ollama. Returns (ok, path).
+    NOTE: facts are NOT web-grounded here — a structural PASS is not a factual PASS."""
+    host = ollama_host()
+    model = args.ollama_model
+    print(f"[ollama] authoring {out_file} with {model} (local, ungrounded) ...")
+    try:
+        content = _extract_turtle(ollama_chat(model, OLLAMA_AUTHOR_SYSTEM, _ollama_author_prompt(name), host))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[ollama] author call failed: {exc}")
+        return False, _write_ref(out_file)
+    fp = _write_ref(out_file)
+    fp.write_text(content, encoding="utf-8")
+    ok, report = verify(fp)
+    print(f"[ollama] verify 1: {'PASS' if ok else 'FAIL'}")
+    for attempt in range(2, args.max_iters + 1):
+        if ok:
+            break
+        fix_user = ("This .ttl FAILED verification. Return the COMPLETE corrected .ttl only (no prose).\n\n"
+                    f"=== verifier errors ===\n{report}\n\n=== current file ===\n{fp.read_text(encoding='utf-8')}")
+        try:
+            content = _extract_turtle(ollama_chat(model, OLLAMA_AUTHOR_SYSTEM, fix_user, host))
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ollama] fix call failed: {exc}")
+            break
+        fp.write_text(content, encoding="utf-8")
+        ok, report = verify(fp)
+        print(f"[ollama] verify {attempt}: {'PASS' if ok else 'FAIL'}")
+    if not ok:
+        print("[ollama] could not reach a clean structural verification locally.")
+    else:
+        print("[ollama] ⚠ STRUCTURALLY VALID but facts are NOT web-grounded — "
+              "run an Anthropic grounding pass (`--provider anthropic improve`) before trusting.")
+    return ok, fp
+
+
+CACHE = GENERATED / ".studio-cache.json"
+
+
+def cache_load():
+    try:
+        return json.loads(CACHE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def cache_record(slug, name, provider, model, ok):
+    d = cache_load()
+    d[slug] = {"name": name, "provider": provider, "model": model, "verified": bool(ok)}
+    GENERATED.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def already_done(out_file):
+    """True + path if the instance exists and verifies clean (so we can skip API spend)."""
+    fp = _read_ref(out_file)
+    if not fp.exists():
+        return False, fp
+    ok, _ = verify(fp)
+    return ok, fp
+
+
+def resolve_provider(args):
+    """auto = local-first with Anthropic escalation; degrade to whatever is available."""
+    have_oll = ollama_available()
+    have_key = bool(os.environ.get("ANTHROPIC_API_KEY"))
+    if args.provider == "ollama":
+        return "ollama"
+    if args.provider == "anthropic":
+        return "anthropic"
+    # auto
+    if have_oll and have_key:
+        return "auto"
+    if have_oll:
+        print("[router] no ANTHROPIC_API_KEY — running local (Ollama) only.")
+        return "ollama"
+    return "anthropic"
+
+
+# ---------------------------------------------------------------------------
 # Orchestration
 # ---------------------------------------------------------------------------
 async def run_session(user_prompt, out_file, args):
@@ -636,7 +792,28 @@ def cmd_generate(args):
     if args.dry_run:
         _dry(prompt, out_file, args)
         return
-    ok, fp = asyncio.run(run_session(prompt, out_file, args))
+    # cache gate: never re-spend on an instance we already have clean (unless --force-refine)
+    if not args.force_refine:
+        done, fp = already_done(out_file)
+        if done:
+            print(f"[cache] {fp.name} already exists and verifies clean — skipping (no API spend). "
+                  f"Use --force-refine to regenerate.")
+            return
+        if fp.exists():
+            print(f"[cache] {fp.name} exists but FAILS verification — regenerating.")
+    prov = resolve_provider(args)
+    print(f"[router] provider = {prov}")
+    if prov == "ollama":
+        ok, fp = run_ollama_session(args.name, out_file, args)
+    elif prov == "auto":
+        ok, fp = run_ollama_session(args.name, out_file, args)  # cheap local tier first
+        if not ok:
+            print("[router] local model did not pass the gate — escalating to Anthropic "
+                  "(the 'real AI power' tier: web-grounded authoring + verify->fix).")
+            ok, fp = asyncio.run(run_session(prompt, out_file, args))
+    else:  # anthropic
+        ok, fp = asyncio.run(run_session(prompt, out_file, args))
+    cache_record(_name(out_file)[:-4], args.name, prov, args.model, ok)
     print(f"\n{'✓ DONE' if ok else '✗ INCOMPLETE'}: {fp.name} "
           f"({'verified clean' if ok else 'did NOT pass verification — review the report above'})")
     sys.exit(0 if ok else 1)
@@ -673,7 +850,7 @@ def _dry(prompt, out_file, args):
         print("  (no MCP servers attached)")
     print("\n--- user prompt ---\n" + prompt)
     print("\n--- verifier self-test on an existing instance (proves the gate runs) ---")
-    sample = next(iter(sorted(REFS.glob("hahn.ttl"))), None)
+    sample = EXEMPLAR if EXEMPLAR.exists() else None
     if sample:
         ok, report = verify(sample)
         print(f"verify({sample.name}) -> {'PASS' if ok else 'FAIL'}\n{report}")
@@ -682,7 +859,12 @@ def _dry(prompt, out_file, args):
 def main():
     # shared flags usable either before OR after the subcommand
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--model", default=DEFAULT_MODEL)
+    common.add_argument("--model", default=DEFAULT_MODEL, help="Anthropic model (the high-power tier)")
+    common.add_argument("--provider", choices=["auto", "anthropic", "ollama"], default="auto",
+                        help="auto=local Ollama first, escalate to Anthropic only if it fails the gate; "
+                             "anthropic=high-power only; ollama=local only (structural, NOT web-grounded)")
+    common.add_argument("--ollama-model", default="qwen2.5-coder:7b",
+                        help="local model for the cheap tier (must be pulled in ollama)")
     common.add_argument("--max-iters", type=int, default=4, help="verify->fix rounds")
     common.add_argument("--mcp", choices=["env", "filesystem", "none"], default="none",
                         help="attach MCP servers: env=all *_MCP_COMMAND from .env; "
@@ -700,6 +882,8 @@ def main():
     g = sub.add_parser("generate", parents=[common], help="author a new instance for a mathematician")
     g.add_argument("name")
     g.add_argument("--out", help="output filename (default: surname.ttl)")
+    g.add_argument("--force-refine", action="store_true",
+                   help="regenerate even if the instance already exists and verifies clean")
     g.set_defaults(func=cmd_generate)
 
     im = sub.add_parser("improve", parents=[common], help="improve an existing instance toward a goal")

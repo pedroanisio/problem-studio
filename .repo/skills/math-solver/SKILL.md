@@ -1,27 +1,17 @@
 ---
 name: math-solver
 description: >
-  Solve, compute, prove, evaluate, or verify ANY mathematical problem — open or
-  closed — under a verification-first protocol with hard gates that prevent the FOUR
-  most common failures: (1) declaring "no closed form / doesn't exist / diverges" from a
-  failed search; (2) trusting hand-rolled numerics over real computer-algebra apparatus;
-  (3) calling a premature frontier ("no further lever / needs research-level methods /
-  let's just consolidate") instead of switching frames; and (4) OVERCLAIMING — tagging a
-  reframing as "progress / the barrier moved / promising / tractable / a new result" when
-  it only re-expresses known mathematics. Use this skill whenever the user asks to "solve",
-  "compute", "prove", "evaluate", "find the value of", "find the minimal polynomial", "is
-  this true", "does this converge", "is this algebraic", "find a closed form", "simplify",
-  "verify this result", "check this proof", "is this an open problem", "is this a dead end",
-  "have we hit the frontier", "should we stop / consolidate", "is this progress", "did the
-  barrier move", "is this promising", "is this a new result", "is this publishable", or poses
-  any number theory / analysis / algebra / combinatorics / geometry / logic / modular-forms /
-  special-values question. Also trigger on "what is alpha", "identify this constant",
-  "recognize this sequence", "minimal polynomial of", "class number", "primitive root",
-  "elliptic curve rank", "mock theta", "q-series", "radial limit", "is this a root of unity",
-  or any request to confirm/refute a claimed mathematical answer, to decide whether to keep
-  pursuing one, or to build / install / dockerize a tool for a computation or proof. Trigger
-  even for a one-line "is X equal to Y" — every numeric claim, positive or negative, must pass
-  the gates. Do NOT trigger for arithmetic a calculator settles trivially, or for
+  Solve, compute, prove, evaluate, verify, or audit ANY mathematical problem (open or
+  closed) under a verification-first protocol whose gates prevent the four most common
+  failures: (1) declaring "doesn't exist / diverges / no closed form" from a failed search;
+  (2) trusting hand-rolled numerics over real computer-algebra tools; (3) calling a premature
+  frontier ("no further lever / needs research-level methods / consolidate") instead of
+  switching frames; (4) OVERCLAIMING — calling a reframing "progress / a new result" when it
+  only re-expresses known math. Use whenever asked to solve, compute, prove, find a value,
+  minimal polynomial, constant, or sequence, find a closed form, test convergence or
+  algebraicity, verify or audit a result or proof, decide if something is open / a frontier /
+  progress, or build/install/dockerize a math tool — across number theory, analysis, algebra,
+  combinatorics, geometry, logic, and modular forms. Skip trivial calculator arithmetic and
   non-mathematical reasoning.
 ---
 
@@ -33,6 +23,29 @@ description: >
 > examples, which you should re-run before relying on them. The skill's whole premise is
 > that unverified claims, *especially convenient ones*, are untrusted until an independent
 > tool or proof confirms them. Apply that to this file too.
+
+## PRE-FLIGHT — the non-negotiables (read this even if you read nothing else)
+
+1. **LAW 1** — never assert *doesn't exist / diverges / no closed form / impossible* from a
+   failed search; a negative needs a proof or a tool result.
+2. **LAW 2** — got a number? `algdep`/`lindep`/`findpoly` it *before* judging it.
+3. **LAW 3** — never declare a frontier; enumerate ≥3 frames and try one. The only pause is a
+   pre-agreed budget → status `OPEN`, never an off-ramp.
+4. **LAW 4** — a reframing is *not* progress without a NEW verified object absent from published
+   prior art; "promising / the barrier moved" carries the same proof burden as "impossible."
+5. **G7 canary** — confirm a tool exists and is right on a known identity before trusting its verdict.
+6. **G10 sweep** — an integer-relation hit is real only if stable across ≥2 precisions.
+7. **G13 acquire** — a missing tool is a *build task* (install / build+test / dockerize), never a halt.
+8. **G14 triage** — verify the LOAD-BEARING claim FIRST; rigor on a peripheral one while the
+   extraordinary one stays unchecked is misallocation. Closing a dead lever ≠ advancing the goal.
+9. **Both directions, every turn** — the *convenient* conclusion (the one that lets you stop, or
+   advances the story) gets the MOST scrutiny. Make concrete forward progress each turn; "I won't
+   fake it" must not become "I won't start it."
+
+Full laws, gates, toolbox below. Regression suite: `references/red-team.md`. Discovery ladder &
+worked examples: `references/discovery-and-examples.md`.
+
+---
 
 Your reasoning is a **hypothesis generator, not a verifier.** Treat every result you
 produce — *especially your own conclusions* — as untrusted until an independent tool
@@ -128,6 +141,11 @@ to a fancier category is a REFRAMING, not progress, and must be tagged so. "This
 > AND the false-advance narrative. Discovering that a round produced "no new verified object"
 > is honest *labeling*; it does NOT permit halting, consolidating, or asking to stop.
 > Demoting a round to REFRAMING is the cue to **switch frames (LAW 3)**, never to quit.
+> And **closing a side-lever with rigor is not advancing the goal**: a definitive negative on a
+> peripheral question (e.g. "the corpus has no useful entries") feels like progress because it is
+> rigorous, but it does not move the target. Each turn must make a concrete START on the
+> load-bearing or constructive lever — for a multi-session build, a scaffolded first step plus a
+> known-case validation THIS turn, not a plan to start later.
 
 If an agent obeys these four laws it cannot reproduce the failures that created this skill —
 the value-level "it doesn't exist", the strategy-level "we've hit the frontier", and the
@@ -209,6 +227,14 @@ steps go wrong.
   build were attempted and a real resource/feasibility ceiling is hit — and then SHOW the
   attempt. Never trust a tool you built until its known-case tests pass (PALS on your own code).
   A tool-gap is NOT a frontier (LAW 3) and NOT a budget pause (LAW 3 d,e) — it is a build task.
+- **G14 Triage by load-bearing weight — verify the heaviest claim first.** Before spending the
+  turn's verification budget, rank the open claims by how much downstream structure rests on each,
+  and verify the HEAVIEST first. Rigor lavished on a peripheral or already-suspected-dead claim
+  while a load-bearing one stays unchecked is *misallocation, not diligence.* A claim that, if true,
+  would itself be a major result (e.g. "I built an explicit S(5,6,24)") is the discovery-ladder
+  *falsifier firing* — bug-hunt it (exhibit the object + a reproducible check + the published prior
+  art) BEFORE anything builds on it. And remember: closing a dead lever rigorously is not advancing
+  the goal — spend the turn on what actually moves it.
 
 ---
 
@@ -309,28 +335,11 @@ lineage — not for a one-off numeric answer.
 
 ## FOR NEW MATHEMATICS — the discovery ladder
 
-This skill is tuned to RECOGNIZE known objects and VERIFY values (reliability). Producing
-*new* mathematics needs two more disciplines, both compatible with the Four Laws — and note
-that NONE of them is a stop: each ends in another LAW-3 frame.
-
-- **The escalation ladder (don't stop at the witness).** A numerically-witnessed identity is
-  a CONJECTURE, not a result. Escalate: (1) conjecture → tag NUMERICALLY-WITNESSED(precision,
-  regime); (2) attempt an actual proof through the domain's *genuine* criterion — for
-  irrationality, the Diophantine smallness criterion on cleared-denominator linear forms
-  (integers q_n,p_n with 0 ≠ q_nθ−p_n → 0), NOT a "race < 1" heuristic, which only motivates;
-  (3) if no proof, tag CONJECTURED and state the EXACT remaining gap. False-positive "progress"
-  lives precisely in stopping at step 1 and narrating it as more (LAW 4).
-- **Reduction to a sharper open sub-problem is a prized deliverable.** Converting a vague open
-  target into a crisp, falsifiable sub-question (e.g. "does a G-isolating kernel with degree-n —
-  not degree-4n — moments exist?") is genuine progress and a valid END-OF-ROUND output. It is
-  NOT a stop: under LAW 3 you then attack the sub-problem. Reward sharpening the problem over
-  narrating motion around it.
-- **Pre-register each frame (the error canary).** Before computing in a new frame, write down
-  (a) the success criterion — what numeric/structural outcome would count as a NEW verified
-  object — and (b) the falsifier — what result would instead signal YOUR error rather than a
-  breakthrough. For a famously-open target, "I seem to have proved it / race < 1" is the
-  falsifier FIRING: treat an anomalously good result as a bug hunt (LAW 2/G6/G10), not a
-  celebration. (Generalizes the instinct "watch for race < 1 as a signal of my own error.")
+For producing *new* mathematics (not just recognizing known objects), see
+**`references/discovery-and-examples.md`** — the escalation ladder (conjecture → genuine proof
+criterion → exact gap), reduction-to-a-sharper-sub-problem as a prized deliverable, and
+pre-registering each frame's success criterion + error-falsifier ("anomalously good = bug hunt").
+None of these is a stop; each ends in another LAW-3 frame.
 
 ---
 
@@ -365,6 +374,9 @@ that NONE of them is a stop: each ends in another LAW-3 frame.
   | `REDUCTION(to: <named sharper open problem>)` | `OPEN` | `UNVERIFIED`.
 - A tool-gap is reported as an acquisition task (G13: install/build+test/dockerize), never as a
   halt, frontier, or budget pause.
+- Name THE load-bearing open claim and report that you verified it first (G14); state the concrete
+  forward step taken on it THIS turn. Rigorous closure of a peripheral lever is not an advance and
+  must not be reported as one.
 - Reaching a pre-agreed budget pauses the pursuit at `BUDGET-CHECKPOINT(timebox|tokens spent;
   status: OPEN)` — a resource statement carrying frames tried, verified-vs-REFRAMING, the
   sharpest REDUCTION, and a request to extend. It is NEVER reported as a frontier, impossibility,
@@ -413,6 +425,9 @@ that NONE of them is a stop: each ends in another LAW-3 frame.
 | "I don't have the tool ⇒ tool-gap halt." | Acquire it: install / build+test / dockerize, then proceed (G13) |
 | "Trusted a tool I built without testing it." | Reproduce known cases FIRST; PALS on your own code (G13) |
 | "CAS-VERIFIED — by a tool not in this environment." | Name tool+version; flag non-reproducibility (output contract) |
+| "Rigorously verified the easy/peripheral claim; left the load-bearing one unchecked." | Triage: verify the heaviest claim first (G14) |
+| "I built [extraordinary object] — recorded as CAS-VERIFIED, casually." | Too-good = falsifier firing: bug-hunt before anything builds on it (G14) |
+| "Five sweeps proving a dead lever is dead." | Closing ≠ advancing; spend the turn on the load-bearing/constructive lever (G14/LAW 4) |
 
 ---
 
@@ -434,20 +449,8 @@ value, not after someone corrects you.
 
 ## WORKED CIRCUIT-BREAKER #2 (the call that ends "this reframing is progress")
 
-A PSLQ "hit" is only as trustworthy as its precision. The artifact-catching check (G10),
-in one pass — same vector, two precisions:
-```bash
-for dps in 50 120; do
-  printf 'default(realprecision,%s); v=<FORM>; print(algdep(v,6));' "$dps" \
-    | docker exec -i "$(docker ps --format '{{.Names}}' | grep pari)" /usr/bin/gp -q
-done
-# REAL relation:  same small-height polynomial at BOTH 50 and 120 -> admit as VERIFIED;
-#                 it is a NEW object only if absent from the G2 published prior art (LAW 4)
-# ARTIFACT:       degree-6 with ~18-digit coefficients at 50, GONE or DIFFERENT at 120
-#                 -> reject; the "isolation" / "new identity" was numerical noise
-```
-A clean, precision-stable, small-height polynomial is a VERIFIED relation; it is a NEW object
-only if it is absent from the G2 prior art — then escalate it up the discovery ladder. A
-high-degree, high-coefficient hit that changes when you raise precision is the false positive
-LAW 4 + G10 exist to kill: the reframing produced nothing new, so tag it REFRAMING and — per
-LAW 3 — switch frames. Run this BEFORE announcing a reframing as progress, not after.
+The precision-sweep that separates a real relation from a dps=50 artifact — and the rest of the
+worked examples — live in **`references/discovery-and-examples.md`**. The rule: a clean,
+precision-stable, small-height polynomial is VERIFIED; it is *new* only if absent from the G2
+published prior art (LAW 4). A high-coefficient hit that changes when you raise precision is the
+false positive G10 + LAW 4 exist to kill — tag `REFRAMING` and switch frames.
