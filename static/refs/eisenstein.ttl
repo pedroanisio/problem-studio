@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -101,7 +102,9 @@ ex:EisensteinIdeaLineageMap
 
 ex:Eisenstein a il:Person ; il:name "Gotthold Eisenstein" ;
   il:description "German mathematician; higher reciprocity, Eisenstein series, and the irreducibility criterion." ;
-  il:year "1823"^^xsd:gYear .
+  il:year "1823"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Berlin" .
 ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
   il:description "Proved quadratic reciprocity; ranked Eisenstein among the greatest." ;
   il:year "1777"^^xsd:gYear ;

@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -99,7 +100,9 @@ ex:TarskiIdeaLineageMap
 ex:Tarski a il:Person ; il:name "Alfred Tarski" ;
   il:description "Polish-American logician; semantic truth, decidability of real closed fields, model theory, and the Banach-Tarski paradox." ;
   il:year "1901"^^xsd:gYear ;
-  owl:sameAs kur:Tarski .
+  owl:sameAs kur:Tarski ;
+  schema:nationality "Polish-American" ;
+  schema:affiliation "University of California, Berkeley" .
 ex:Banach a il:Person ; il:name "Stefan Banach" ;
   il:description "Co-author of the Banach-Tarski paradox; functional analysis." ;
   il:year "1892"^^xsd:gYear .

@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,9 @@ ex:FrobeniusIdeaLineageMap
 
 ex:Frobenius a il:Person ; il:name "Ferdinand Georg Frobenius" ;
   il:description "German mathematician; founder of representation theory and source of the Frobenius element and endomorphism." ;
-  il:year "1849"^^xsd:gYear .
+  il:year "1849"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Berlin" .
 ex:Weierstrass a il:Person ; il:name "Karl Weierstrass" ;
   il:description "Frobenius's teacher at Berlin." ;
   il:year "1815"^^xsd:gYear .

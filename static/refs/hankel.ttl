@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,9 @@ ex:HankelIdeaLineageMap
 
 ex:Hankel a il:Person ; il:name "Hermann Hankel" ;
   il:description "German mathematician; the principle of permanence, Hankel determinants, Hankel functions, and the Hankel contour." ;
-  il:year "1839"^^xsd:gYear .
+  il:year "1839"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Tübingen" .
 ex:Riemann a il:Person ; il:name "Bernhard Riemann" ;
   il:description "Hankel's teacher; complex analysis and contour methods (the zeta functional equation uses a Hankel-type contour)." ;
   il:year "1826"^^xsd:gYear .

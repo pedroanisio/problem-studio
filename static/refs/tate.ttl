@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -101,7 +102,10 @@ ex:TateIdeaLineageMap
 
 ex:Tate a il:Person ; il:name "John Tate" ;
   il:description "American number theorist (Abel Prize 2010); the thesis, rigid geometry, p-adic Hodge theory, and Tate cohomology." ;
-  il:year "1925"^^xsd:gYear .
+  il:year "1925"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "Harvard University" ;
+  schema:award "Abel Prize (2010)" .
 ex:Artin a il:Person ; il:name "Emil Artin" ;
   il:description "Tate's doctoral advisor; class field theory and Artin L-functions (Artin-Tate)." ;
   il:year "1898"^^xsd:gYear .

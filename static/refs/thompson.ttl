@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,10 @@ ex:ThompsonIdeaLineageMap
 
 ex:Thompson a il:Person ; il:name "John Griggs Thompson" ;
   il:description "American mathematician; the Odd Order theorem, the classification of simple groups, and monstrous moonshine." ;
-  il:year "1932"^^xsd:gYear .
+  il:year "1932"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "University of Cambridge" ;
+  schema:award "Fields Medal (1970)" .
 ex:Feit a il:Person ; il:name "Walter Feit" ;
   il:description "Co-author of the Feit-Thompson (Odd Order) theorem." ;
   il:year "1930"^^xsd:gYear .

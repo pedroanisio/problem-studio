@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -98,7 +99,10 @@ ex:ManinIdeaLineageMap
 
 ex:Manin a il:Person ; il:name "Yuri Ivanovich Manin" ;
   il:description "Soviet-Russian-German mathematician; arithmetic geometry, the Gauss-Manin connection, the Brauer-Manin obstruction, and mathematical physics." ;
-  il:year "1937"^^xsd:gYear .
+  il:year "1937"^^xsd:gYear ;
+  schema:nationality "Russian" ;
+  schema:affiliation "Max Planck Institute for Mathematics, Bonn" ;
+  schema:award "Schock Prize (1999)" .
 ex:Grothendieck a il:Person ; il:name "Alexander Grothendieck" ;
   il:description "Foundations of de Rham cohomology and the Brauer group on which Manin built." ;
   il:year "1928"^^xsd:gYear .

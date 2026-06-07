@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -99,7 +100,9 @@ ex:FoxIdeaLineageMap
 
 ex:Fox a il:Person ; il:name "Ralph Hartzler Fox" ;
   il:description "American mathematician; founder of modern knot theory, the free differential calculus, Fox colorings, and covering-space theory." ;
-  il:year "1913"^^xsd:gYear .
+  il:year "1913"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "Princeton University" .
 ex:Alexander a il:Person ; il:name "James Waddell Alexander" ;
   il:description "Introduced the Alexander polynomial, which Fox calculus computes." ;
   il:year "1888"^^xsd:gYear .

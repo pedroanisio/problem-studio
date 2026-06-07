@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -102,7 +103,10 @@ ex:MilnorIdeaLineageMap
 
 ex:Milnor a il:Person ; il:name "John Willard Milnor" ;
   il:description "American mathematician; exotic spheres, Milnor K-theory, characteristic classes, and holomorphic dynamics." ;
-  il:year "1931"^^xsd:gYear .
+  il:year "1931"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "Stony Brook University" ;
+  schema:award "Fields Medal (1962)" .
 ex:Kervaire a il:Person ; il:name "Michel Kervaire" ;
   il:description "Co-author of the Kervaire-Milnor classification of exotic spheres." ;
   il:year "1927"^^xsd:gYear .

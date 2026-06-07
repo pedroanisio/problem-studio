@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -101,7 +102,9 @@ ex:DavenportIdeaLineageMap
 
 ex:Davenport a il:Person ; il:name "Harold Davenport" ;
   il:description "British mathematician; Davenport-Hasse relations, geometry of numbers, and the circle method for forms." ;
-  il:year "1907"^^xsd:gYear .
+  il:year "1907"^^xsd:gYear ;
+  schema:nationality "British" ;
+  schema:affiliation "University of Cambridge" .
 ex:Hasse a il:Person ; il:name "Helmut Hasse" ;
   il:description "Co-author of the Hasse-Davenport relations; class field theory and local-global methods." ;
   il:year "1898"^^xsd:gYear .

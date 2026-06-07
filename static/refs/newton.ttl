@@ -8,6 +8,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -94,7 +95,9 @@ ex:NewtonIdeaLineageMap
 
 ex:Newton a il:Person ; il:name "Isaac Newton" ;
   il:description "English mathematician, physicist, and astronomer; developed the calculus, universal gravitation, and the laws of motion." ;
-  il:year "1643"^^xsd:gYear .
+  il:year "1643"^^xsd:gYear ;
+  schema:nationality "English" ;
+  schema:affiliation "University of Cambridge (Trinity College)" .
 ex:Kepler a il:Person ; il:name "Johannes Kepler" ;
   il:description "Astronomer whose three empirical laws describe planetary orbits." ;
   il:year "1571"^^xsd:gYear .

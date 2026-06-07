@@ -92,18 +92,21 @@ GOLD = "#e1a200"
 GRID = "#e5e7eb"
 
 # Broad node-kind taxonomy (used in lineage graphs + composition chart).
+# Categorical colours are drawn from the Okabe–Ito palette — colourblind-safe and
+# deliberately muted/editorial, so the figures harmonise with the navy/gold chrome
+# instead of looking library-default. Minor structural kinds use neutral greys.
 KIND_COLORS: dict[str, str] = {
-    "Agent": "#e67e22",
-    "Domain": "#7f8c8d",
-    "Problem / Obstacle": "#c0392b",
-    "Object / Concept": "#2980b9",
-    "Method / Theory": "#27ae60",
-    "Process / Event": "#8e44ad",
-    "Cognitive Pattern": "#16a085",
-    "Role": "#aab2bd",
-    "Evidence / Source": "#b8a07e",
-    "Breakthrough": "#e1a200",
-    "Other": "#cbd5e1",
+    "Agent": "#e69f00",            # Okabe-Ito orange
+    "Domain": "#999999",           # neutral grey
+    "Problem / Obstacle": "#d55e00",  # Okabe-Ito vermillion
+    "Object / Concept": "#0072b2",    # Okabe-Ito blue
+    "Method / Theory": "#56b4e9",     # Okabe-Ito sky blue
+    "Process / Event": "#cc79a7",     # Okabe-Ito reddish purple
+    "Cognitive Pattern": "#009e73",   # Okabe-Ito bluish green
+    "Role": "#c4c4c4",             # light grey
+    "Evidence / Source": "#7a7a7a",   # mid grey
+    "Breakthrough": "#e1a200",     # brand gold (ties to chrome accent)
+    "Other": "#dcdcdc",            # pale grey (given an outline for contrast)
 }
 
 # Consistent per-operator colour, reused across the operator chart, the breakthrough
@@ -767,14 +770,18 @@ class Charts:
                 if c.quality:
                     cnt[c.quality] += 1
         order = sorted(cnt, key=lambda q: voc.get(q, (q, 0))[1], reverse=True)
-        labels = [f"{voc.get(q, (q, 0))[0]} ({q})" for q in order]
+        labels = [f"{voc.get(q, (q, 0))[0]} ({q}, rank {voc.get(q, (q, 0))[1]})" for q in order]
         vals = [cnt[q] for q in order]
         ranks = [voc.get(q, (q, 0))[1] for q in order]
-        cmap = plt.cm.RdYlGn
-        rmax = max(ranks) if ranks else 1
-        colors = [cmap(0.15 + 0.7 * (r / rmax)) for r in ranks]
+        # Sequential single-hue ramp ordered by strength rank (stronger = deeper navy,
+        # the brand anchor). Replaces a red↔green diverging scale: that was a
+        # colourblind trap and implied a midpoint the ordinal data does not have.
+        rmin, rmax = (min(ranks), max(ranks)) if ranks else (0, 1)
+        span = (rmax - rmin) or 1
+        cmap = plt.cm.Blues
+        colors = [cmap(0.30 + 0.6 * (r - rmin) / span) for r in ranks]
         fig, ax = plt.subplots(figsize=(8.6, 3.4))
-        ax.bar(labels, vals, color=colors, edgecolor="white")
+        ax.bar(labels, vals, color=colors, edgecolor="#5b6577", linewidth=0.5)
         for i, v in enumerate(vals):
             ax.text(i, v + max(vals) * 0.01, str(v), ha="center", fontsize=8, color=INK)
         ax.set_title("Edge evidence quality (k-tree quality status)")
@@ -811,7 +818,7 @@ class Charts:
         labels = order[::-1]
         colors = [KIND_COLORS.get(k, "#cbd5e1") for k in labels]
         fig, ax = plt.subplots(figsize=(8.6, 0.42 * len(order) + 1.0))
-        ax.barh(labels, vals, color=colors, edgecolor="white")
+        ax.barh(labels, vals, color=colors, edgecolor="#9aa3b2", linewidth=0.5)
         for i, v in enumerate(vals):
             ax.text(v + max(vals) * 0.01, i, str(v), va="center", fontsize=8, color=INK)
         ax.set_title("Corpus node composition by kind")
@@ -943,21 +950,79 @@ class Charts:
 # --------------------------------------------------------------------------- #
 # Fonts (full Unicode for accented names: Erdős, Sierpiński, Łukasiewicz)      #
 # --------------------------------------------------------------------------- #
-def register_fonts() -> tuple[str, str]:
+@dataclass
+class Fonts:
+    sans: str          # DejaVu Sans — headings, labels, tables, data, charts
+    sans_bold: str
+    serif: str         # DejaVu Serif — body prose (wide, readable measure)
+    serif_bold: str
+    serif_italic: str
+    mono: str          # DejaVu Sans Mono — inline file paths / code
+
+
+def register_fonts() -> Fonts:
+    """Register a serif/sans pairing for reportlab. Body prose is set in DejaVu
+    Serif (wide, complete-coverage TrueType — comfortable line measure on A4);
+    headings, tables, and labels stay in DejaVu Sans. Both cover every glyph the
+    corpus uses (Latin Extended, Greek, superscripts). Refined faces like TeX Gyre
+    are CFF/OTF, which reportlab cannot embed, so they are intentionally not used."""
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
 
-    base, bold = "Helvetica", "Helvetica-Bold"
+    fonts = Fonts("Helvetica", "Helvetica-Bold", "Times-Roman", "Times-Bold", "Times-Italic",
+                  "Courier")
+
+    def reg_family(prefix: str, family: str) -> bool:
+        styles = {
+            "": ("normal", "normal"), "-Bold": ("bold", "normal"),
+            "-Italic": ("normal", "italic"), "-BoldItalic": ("bold", "italic"),
+        }
+        try:
+            for suffix, (w, s) in styles.items():
+                path = fm.findfont(fm.FontProperties(family=family, weight=w, style=s),
+                                   fallback_to_default=False)
+                pdfmetrics.registerFont(TTFont(prefix + suffix, path))
+            pdfmetrics.registerFontFamily(
+                prefix, normal=prefix, bold=prefix + "-Bold",
+                italic=prefix + "-Italic", boldItalic=prefix + "-BoldItalic")
+            return True
+        except Exception as exc:  # noqa: BLE001
+            print(f"  ! font registration failed for {family}: {exc}", file=sys.stderr)
+            return False
+
+    if reg_family("DJSans", "DejaVu Sans"):
+        fonts.sans, fonts.sans_bold = "DJSans", "DJSans-Bold"
+    if reg_family("DJSerif", "DejaVu Serif"):
+        fonts.serif, fonts.serif_bold, fonts.serif_italic = (
+            "DJSerif", "DJSerif-Bold", "DJSerif-Italic")
+    else:  # keep prose legible even if the serif is unavailable
+        fonts.serif, fonts.serif_bold, fonts.serif_italic = (
+            fonts.sans, fonts.sans_bold, fonts.sans)
     try:
-        reg = fm.findfont(fm.FontProperties(family="DejaVu Sans", weight="normal"))
-        bld = fm.findfont(fm.FontProperties(family="DejaVu Sans", weight="bold"))
-        pdfmetrics.registerFont(TTFont("DejaVu", reg))
-        pdfmetrics.registerFont(TTFont("DejaVu-Bold", bld))
-        pdfmetrics.registerFontFamily("DejaVu", normal="DejaVu", bold="DejaVu-Bold")
-        base, bold = "DejaVu", "DejaVu-Bold"
+        mpath = fm.findfont(fm.FontProperties(family="DejaVu Sans Mono"),
+                            fallback_to_default=False)
+        pdfmetrics.registerFont(TTFont("DJMono", mpath))
+        fonts.mono = "DJMono"
     except Exception as exc:  # noqa: BLE001
-        print(f"  ! Unicode font registration failed, using Helvetica: {exc}", file=sys.stderr)
-    return base, bold
+        print(f"  ! mono font registration failed: {exc}", file=sys.stderr)
+    return fonts
+
+
+# --------------------------------------------------------------------------- #
+# Typographic normalisation of quoted prose (presentation only)                #
+# --------------------------------------------------------------------------- #
+def pretty(text: str | None) -> str:
+    """Light, meaning-preserving typographic cleanup for display: real em-dashes,
+    ellipsis, and curly quotes. Applied only to prose quoted from the corpus."""
+    t = clean_ws(text)
+    if not t:
+        return ""
+    t = t.replace("---", "—").replace("--", "—")
+    t = t.replace("...", "…")
+    t = re.sub(r'"([^"]*)"', lambda m: "“" + m.group(1) + "”", t)
+    t = re.sub(r"(\w)'(\w)", "\\1’\\2", t)            # possessives / contractions
+    t = re.sub(r"'([^']*)'", lambda m: "‘" + m.group(1) + "’", t)
+    return t
 
 
 # --------------------------------------------------------------------------- #
@@ -966,7 +1031,7 @@ def register_fonts() -> tuple[str, str]:
 def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date: str,
               include_profiles: bool = True) -> None:
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import cm
@@ -977,46 +1042,59 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     )
     from reportlab.platypus.tableofcontents import TableOfContents
 
-    base_font, bold_font = register_fonts()
+    F = register_fonts()
+    base_font, bold_font = F.sans, F.sans_bold
+    serif_font, serif_bold, serif_italic = F.serif, F.serif_bold, F.serif_italic
+    mono_font = F.mono
     cover_img = charts.cover_art(corpus)  # abstract hero graphic for the cover
     page_w, page_h = A4
-    LM = RM = 1.7 * cm
+    LM = RM = 1.9 * cm
     TM = 2.0 * cm
     BM = 1.9 * cm
     content_w = page_w - LM - RM
     content_h = page_h - TM - BM
+    PROSE_INDENT = 16  # narrows the running-text measure for a comfortable line length
 
     c_ink = colors.HexColor(INK)
     c_primary = colors.HexColor(PRIMARY)
     c_muted = colors.HexColor(MUTED)
-    c_teal = colors.HexColor(TEAL)
 
     ss = getSampleStyleSheet()
 
     def style(name, **kw):
         kw.setdefault("fontName", base_font)
+        kw.setdefault("allowWidows", 0)   # avoid a lone last line at the top of a page
+        kw.setdefault("allowOrphans", 0)  # avoid a lone first line at the bottom
         return ParagraphStyle(name, parent=ss["Normal"], **kw)
 
-    body = style("body", fontSize=9.5, leading=14, alignment=TA_JUSTIFY, textColor=c_ink,
-                 spaceAfter=6)
-    body_l = style("body_l", fontSize=9.5, leading=14, alignment=TA_LEFT, textColor=c_ink,
-                   spaceAfter=6)
+    # Body prose: serif, generous leading, a narrowed measure for line length.
+    # Ragged-right (not justified): without a hyphenation engine, justification on a
+    # wide measure opens inter-word "rivers"; left-alignment reads cleaner and modern.
+    body = style("body", fontName=serif_font, fontSize=10.5, leading=15.5,
+                 alignment=TA_LEFT, textColor=c_ink, spaceAfter=8,
+                 leftIndent=PROSE_INDENT, rightIndent=PROSE_INDENT)
+    body_l = style("body_l", fontName=serif_font, fontSize=10.5, leading=15.5,
+                   alignment=TA_LEFT, textColor=c_ink, spaceAfter=8,
+                   leftIndent=PROSE_INDENT, rightIndent=PROSE_INDENT)
     small = style("small", fontSize=8, leading=11, textColor=c_muted)
-    caption = style("caption", fontSize=8, leading=11, textColor=c_muted, alignment=TA_CENTER,
-                    spaceBefore=3, spaceAfter=12, fontName=base_font)
-    quote = style("quote", fontSize=9, leading=13.5, textColor=colors.HexColor("#34405a"),
-                  leftIndent=10, rightIndent=6, alignment=TA_JUSTIFY, spaceAfter=8,
-                  borderColor=colors.HexColor("#d7deea"), borderWidth=0, fontName=base_font)
-    cell = style("cell", fontSize=7.6, leading=9.6, textColor=c_ink)
-    cell_b = style("cell_b", fontSize=7.6, leading=9.6, textColor=colors.white, fontName=bold_font)
-    kpi_num = style("kpi_num", fontSize=20, leading=22, alignment=TA_CENTER, textColor=c_primary,
+    caption = style("caption", fontName=serif_font, fontSize=8.3, leading=11.5,
+                    textColor=c_muted, alignment=TA_CENTER, spaceBefore=4, spaceAfter=14,
+                    leftIndent=PROSE_INDENT + 24, rightIndent=PROSE_INDENT + 24)
+    quote = style("quote", fontName=serif_font, fontSize=9.7, leading=14.5,
+                  textColor=colors.HexColor("#33405c"), alignment=TA_LEFT, spaceAfter=9,
+                  spaceBefore=2, leftIndent=PROSE_INDENT + 12, rightIndent=PROSE_INDENT,
+                  borderColor=colors.HexColor("#c9d3e4"))
+    cell = style("cell", fontSize=8, leading=10.2, textColor=c_ink)
+    cell_b = style("cell_b", fontSize=8, leading=10.2, textColor=colors.white, fontName=bold_font)
+    cell_dense = style("cell_dense", fontSize=7.4, leading=9.2, textColor=c_ink)
+    kpi_num = style("kpi_num", fontSize=21, leading=23, alignment=TA_CENTER, textColor=c_primary,
                     fontName=bold_font)
-    kpi_lbl = style("kpi_lbl", fontSize=7.5, leading=9, alignment=TA_CENTER, textColor=c_muted)
+    kpi_lbl = style("kpi_lbl", fontSize=7.3, leading=9, alignment=TA_CENTER, textColor=c_muted)
 
-    h1 = style("Heading1", fontSize=17, leading=21, textColor=c_primary, fontName=bold_font,
-               spaceBefore=8, spaceAfter=10, keepWithNext=True)
+    h1 = style("Heading1", fontSize=18, leading=22, textColor=c_primary, fontName=bold_font,
+               spaceBefore=8, spaceAfter=11, keepWithNext=True)
     h2 = style("Heading2", fontSize=12.5, leading=16, textColor=c_ink, fontName=bold_font,
-               spaceBefore=12, spaceAfter=6, keepWithNext=True)
+               spaceBefore=13, spaceAfter=6, keepWithNext=True)
 
     class Heading(Paragraph):
         def __init__(self, text, level):
@@ -1033,8 +1111,12 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
                 self.canv.line(0, -3, 4.4 * cm, -3)
                 self.canv.restoreState()
 
-    # ---- chart embed helper --------------------------------------------- #
+    # ---- chart embed helper (auto-numbered captions) -------------------- #
+    fig_no = [0]
+
     def figure(path: str | None, caption_text: str, max_h_frac: float = 0.78):
+        fig_no[0] += 1
+        cap = f"<b>Figure {fig_no[0]}.</b>  <i>{esc(caption_text)}</i>"
         if not path or not Path(path).exists():
             return [Paragraph(f"<i>[figure unavailable: {esc(caption_text)}]</i>", small)]
         iw, ih = ImageReader(path).getSize()
@@ -1046,7 +1128,7 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             w = h * iw / ih
         img = Image(path, width=w, height=h)
         img.hAlign = "CENTER"
-        return [img, Paragraph(caption_text, caption)]
+        return [img, Paragraph(cap, caption)]
 
     # ---- document template with footer, TOC notify, PDF outline ---------- #
     class Dossier(BaseDocTemplate):
@@ -1109,9 +1191,12 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
                     page_w / 2, 7.3 * cm,
                     f"The cross-instance import network — {len(corpus.people)} lineages, "
                     f"coloured by era, sized by influence")
-            # disclaimer band
+            # disclaimer band — muted, but with a gold left rule so the document's
+            # central epistemic premise registers on first glance without shouting.
             canv.setFillColor(colors.HexColor("#f4f6fa"))
             canv.rect(LM, 2.4 * cm, content_w, 3.4 * cm, fill=1, stroke=0)
+            canv.setFillColor(colors.HexColor(GOLD))
+            canv.rect(LM, 2.4 * cm, 0.12 * cm, 3.4 * cm, fill=1, stroke=0)
             canv.setFillColor(c_ink)
             canv.setFont(bold_font, 8.5)
             canv.drawString(LM + 0.4 * cm, 5.4 * cm, "DISCLAIMER")
@@ -1135,24 +1220,33 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             for pg in sorted(smap):
                 if pg <= doc.page:
                     section = smap[pg]
+            def tracked(x, y, text, font, size, cs, align="left"):
+                w = canv.stringWidth(text, font, size) + cs * max(len(text) - 1, 0)
+                if align == "right":
+                    x -= w
+                elif align == "center":
+                    x -= w / 2
+                to = canv.beginText(x, y)
+                to.setFont(font, size)
+                to.setCharSpace(cs)
+                to.textOut(text)
+                canv.drawText(to)
+
             top_y = page_h - TM + 0.5 * cm
-            canv.setFont(bold_font, 7.2)
             canv.setFillColor(c_primary)
-            canv.drawString(LM, top_y, section.upper())
+            tracked(LM, top_y, section.upper(), bold_font, 7.2, 0.7)  # small-caps feel
             canv.setFont(base_font, 7.2)
             canv.setFillColor(c_muted)
             canv.drawRightString(page_w - RM, top_y, "Idea-Lineage Dossier")
             canv.setStrokeColor(colors.HexColor("#dce1ea"))
             canv.setLineWidth(0.5)
             canv.line(LM, top_y - 0.18 * cm, page_w - RM, top_y - 0.18 * cm)
-            # footer
-            canv.line(LM, BM - 0.35 * cm, page_w - RM, BM - 0.35 * cm)
-            canv.setFont(base_font, 7.3)
+            # footer: a quiet centred page number. The PALS framing is reserved for the
+            # methodology contract and the provenance appendix, where it does the real
+            # argumentative work — repeating it on every page dilutes it into a slogan.
+            canv.setFont(base_font, 7.6)
             canv.setFillColor(c_muted)
-            canv.drawString(LM, BM - 0.75 * cm, "Idea-Lineage Dossier")
-            canv.drawRightString(page_w - RM, BM - 0.75 * cm, f"page {doc.page}")
-            canv.drawCentredString(page_w / 2, BM - 0.75 * cm,
-                                   "PALS's LAW: LLM output is unverified by default")
+            tracked(page_w / 2, BM - 0.85 * cm, str(doc.page), base_font, 7.6, 0.5, align="center")
             canv.restoreState()
 
     frame = Frame(LM, BM, content_w, content_h, id="main",
@@ -1166,10 +1260,11 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     ])
 
     # ---- table builder --------------------------------------------------- #
-    def make_table(header, rows, col_widths, aligns=None):
+    def make_table(header, rows, col_widths, aligns=None, cstyle=None):
+        cstyle = cstyle or cell
         data = [[Paragraph(esc(h), cell_b) for h in header]]
         for r in rows:
-            data.append([c if isinstance(c, Paragraph) else Paragraph(esc(c), cell) for c in r])
+            data.append([c if isinstance(c, Paragraph) else Paragraph(esc(c), cstyle) for c in r])
         t = Table(data, colWidths=col_widths, repeatRows=1)
         styl = [
             ("BACKGROUND", (0, 0), (-1, 0), c_primary),
@@ -1214,11 +1309,11 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     story.append(Heading("Methodology &amp; How to Read This Dossier", 0))
     story.append(Paragraph(
         "This dossier is generated programmatically from the idea-lineage corpus "
-        "(<font face='%s'>static/refs/*.ttl</font>) by "
-        "<font face='%s'>scripts/generate_dossier.py</font>. Each source file is an RDF/Turtle "
+        "(<font face='%s' size=9>static/refs/*.ttl</font>) by "
+        "<font face='%s' size=9>scripts/generate_dossier.py</font>. Each source file is an RDF/Turtle "
         "<i>idea-lineage instance</i> for one mathematician (or one mathematical idea), modelling "
         "the structural shape of their breakthroughs: the agents, problems, mathematical objects, "
-        "cognitive events, and the typed connections between them." % (bold_font, bold_font), body))
+        "cognitive events, and the typed connections between them." % (mono_font, mono_font), body))
     story.append(Paragraph(
         "Breakthroughs are classified with the Breakthrough-Cognition (BCP) vocabulary of "
         "structural operators (SBO-1–7) and generative operators (GBO-1–2). Edges carry a "
@@ -1229,9 +1324,9 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     story.append(Paragraph(
         "Every number in this report is computed directly from the RDF graph. Every descriptive "
         "passage is quoted verbatim from the source data (the instance's "
-        "<font face='%s'>rdfs:comment</font>, the graph-map description, the primary agent's "
+        "<font face='%s' size=9>rdfs:comment</font>, the graph-map description, the primary agent's "
         "description, or a breakthrough's classification note). This script invents no "
-        "biographical or mathematical facts." % bold_font, body))
+        "biographical or mathematical facts." % mono_font, body))
 
     story.append(Paragraph("Architectural contract (PALS's Law)", h2))
     story.append(Paragraph(
@@ -1309,7 +1404,7 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             f"Edge confidence averages <b>{np.mean(confs):.2f}</b> "
             f"(min {min(confs):.2f}, max {max(confs):.2f}); <b>{verified}</b> connections carry a "
             f"<i>Verified</i> quality status. Per PALS's Law, these are the corpus's own asserted "
-            f"figures — the verification appendix lists where the data is incomplete.", body))
+            f"figures — the verification appendix reports any incompleteness it found.", body))
     story.append(Paragraph(
         f"The cross-instance import network records <b>{len(corpus.cross_edges)}</b> directed "
         f"“builds-on” edges between instances. The remainder of this dossier presents "
@@ -1374,10 +1469,10 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     # ===================== NETWORK ======================================= #
     story.append(Heading("Cross-Instance Import Network", 0))
     story.append(Paragraph(
-        "Each instance may <font face='%s'>owl:imports</font> other instances when its lineage "
-        "explicitly builds on theirs. The graph below renders those directed edges (A → B means "
-        "A's lineage builds on B's). Node size encodes in-degree (how many other instances build on "
-        "it); colour encodes the primary author's year." % bold_font, body))
+        "Each instance may <font face='%s' size=9>owl:imports</font> other instances when its "
+        "lineage explicitly builds on theirs. The graph below renders those directed edges (A → B "
+        "means A’s lineage builds on B’s). Node size encodes in-degree (how many other instances "
+        "build on it); colour encodes the primary author’s year." % mono_font, body))
     story.extend(figure(charts.network(corpus),
                         "Cross-instance import network. Larger nodes are more frequently built "
                         "upon within the corpus.", max_h_frac=0.92))
@@ -1418,10 +1513,11 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         flow.append(Paragraph(" · ".join(esc(x) for x in meta_bits), small))
         flow.append(Spacer(1, 4))
         if m.bio:
-            flow.append(Paragraph(esc(truncate(m.bio, 600)), body))
+            flow.append(Paragraph(esc(truncate(pretty(m.bio), 600)), body))
         if m.map_description:
-            flow.append(Paragraph("<i>Lineage map.</i> " + esc(truncate(m.map_description, 700)),
-                                  quote))
+            # Rendered verbatim (it self-identifies as "A lineage map …"); a separate
+            # "Lineage map." label would only restate that opening — so it is omitted.
+            flow.append(Paragraph(esc(truncate(pretty(m.map_description), 700)), quote))
         story.append(KeepTogether(flow))
 
         # breakthroughs table
@@ -1429,8 +1525,9 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             rows = []
             for b in m.breakthroughs:
                 title_cell = Paragraph(
-                    f"<b>{esc(truncate(b.name, 70))}</b>"
-                    + (f"<br/><font size=6.6 color='#6b7280'>{esc(truncate(b.work_title, 80))}</font>"
+                    f"<b>{esc(truncate(pretty(b.name), 70))}</b>"
+                    + (f"<br/><font size=6.8 color='#6b7280'>"
+                       f"{esc(truncate(pretty(b.work_title), 80))}</font>"
                        if b.work_title else ""), cell)
                 rows.append([
                     str(b.year) if b.year is not None else "—",
@@ -1450,9 +1547,13 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         # lineage graph
         lin = charts.lineage(m)
         if lin:
-            story.extend(figure(lin, f"{esc(m.display_name)}: internal idea-lineage graph "
-                                     f"({len(m.graph_nodes)} nodes, {len(m.graph_edges)} edges).",
-                                max_h_frac=0.72))
+            story.extend(figure(
+                lin,
+                f"{esc(m.display_name)}: internal idea-lineage graph. Shows the "
+                f"{len(m.graph_nodes)} nodes that participate in internal connections "
+                f"(of {m.n_nodes} total lineage nodes), linked by {len(m.graph_edges)} edges; "
+                f"nodes are grouped into arcs by kind and sized by degree.",
+                max_h_frac=0.72))
         else:
             story.append(Paragraph("<i>Internal lineage graph omitted (insufficient local edges).</i>",
                                    small))
@@ -1501,17 +1602,36 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
 
     total_anom = sum(len(m.anomalies) for m in people)
     files_with = sum(1 for m in people if m.anomalies)
+    # The "what classes were found" sentence fires only when something was actually
+    # flagged — in the one section whose job is honesty, boilerplate describing
+    # anomalies that do not exist would be a self-contradiction.
+    if total_anom:
+        kinds = Counter()
+        for m in people:
+            for a in m.anomalies:
+                key = ("missing confidence" if "confidence" in a else
+                       "missing year" if "bc:year" in a else
+                       "missing primary operator" if "PrimaryOperator" in a else
+                       "CL-6 operator violation" if "CL-6" in a else
+                       "dangling reference" if "referenced" in a else "other")
+                kinds[key] += 1
+        common = ", ".join(f"{k} ({v})" for k, v in kinds.most_common(3))
+        finding = (f"Across <b>{n}</b> parsed instances the generator recorded "
+                   f"<b>{total_anom}</b> structural anomalies in <b>{files_with}</b> "
+                   f"file(s); the most common are {common}.")
+    else:
+        finding = (f"Across <b>{n}</b> parsed instances the generator recorded "
+                   f"<b>no</b> structural anomalies: every file matched the expected "
+                   f"idea-lineage shape.")
     story.append(Paragraph(
-        f"Across <b>{n}</b> parsed instances the generator recorded <b>{total_anom}</b> structural "
-        f"anomalies in <b>{files_with}</b> files. The most common classes are missing edge "
-        f"confidences and breakthroughs without an explicit year or primary operator. A clean parse "
-        f"(rdflib, Turtle) is itself the first verification gate: any file that failed to parse is "
-        f"absent from the corpus and was reported to stderr at generation time.", body))
+        finding + " A clean parse (rdflib, Turtle) is itself the first verification gate: "
+        "any file that failed to parse is absent from the corpus and was reported to stderr "
+        "at generation time.", body))
 
     prov_rows = []
     for m in people:
         prov_rows.append([
-            Paragraph(esc(m.display_name), cell),
+            Paragraph(esc(m.display_name), cell_dense),
             m.file,
             str(len(m.breakthroughs)),
             str(m.n_nodes),
@@ -1523,7 +1643,7 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         prov_rows,
         [content_w - 3.6 * cm - (1.2 + 1.4 + 1.4 + 2.0) * cm,
          3.6 * cm, 1.2 * cm, 1.4 * cm, 1.4 * cm, 2.0 * cm],
-        aligns={2: "CENTER", 3: "CENTER", 4: "CENTER", 5: "CENTER"}))
+        aligns={2: "CENTER", 3: "CENTER", 4: "CENTER", 5: "CENTER"}, cstyle=cell_dense))
     story.append(Spacer(1, 10))
 
     flagged = [m for m in people if m.anomalies]

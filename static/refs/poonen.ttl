@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -99,7 +100,10 @@ ex:PoonenIdeaLineageMap
 
 ex:Poonen a il:Person ; il:name "Bjorn Poonen" ;
   il:description "American mathematician (MIT); undecidability over rings, Bertini over finite fields, and arithmetic statistics." ;
-  il:year "1968"^^xsd:gYear .
+  il:year "1968"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "Massachusetts Institute of Technology" ;
+  schema:award "Chauvenet Prize (2011)" .
 ex:Matiyasevich a il:Person ; il:name "Yuri Matiyasevich" ;
   il:description "Completed the DPRM theorem: Hilbert's Tenth Problem over ℤ is undecidable." ;
   il:year "1947"^^xsd:gYear .

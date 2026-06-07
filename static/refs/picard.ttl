@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -98,7 +99,9 @@ ex:PicardIdeaLineageMap
 
 ex:Picard a il:Person ; il:name "Charles Émile Picard" ;
   il:description "French mathematician; value-distribution theory, differential Galois theory, and successive approximations." ;
-  il:year "1856"^^xsd:gYear .
+  il:year "1856"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "University of Paris (Sorbonne)" .
 ex:Hermite a il:Person ; il:name "Charles Hermite" ;
   il:description "Picard's mentor and father-in-law; complex analysis and number theory." ;
   il:year "1822"^^xsd:gYear .

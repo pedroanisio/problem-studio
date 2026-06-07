@@ -8,6 +8,7 @@
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:   <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -149,7 +150,10 @@ ex:Scholze
   German mathematician associated with perfectoid spaces, diamonds, the
   pro-étale topology, prismatic cohomology, and condensed mathematics.
   """ ;
-  il:year "1987"^^xsd:gYear .
+  il:year "1987"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Bonn" ;
+  schema:award "Fields Medal (2018)" .
 
 ex:Faltings
   a il:Person ;

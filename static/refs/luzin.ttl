@@ -8,6 +8,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -98,7 +99,9 @@ ex:LuzinIdeaLineageMap
 
 ex:Luzin a il:Person ; il:name "Nikolai Luzin" ;
   il:description "Russian/Soviet mathematician; founder of the Moscow school, with foundational work in measure theory and descriptive set theory." ;
-  il:year "1883"^^xsd:gYear .
+  il:year "1883"^^xsd:gYear ;
+  schema:nationality "Russian (Soviet)" ;
+  schema:affiliation "Moscow State University" .
 ex:Egorov a il:Person ; il:name "Dmitri Egorov" ;
   il:description "Luzin's advisor and co-founder of the Moscow school; Egorov's theorem on near-uniform convergence." ;
   il:year "1869"^^xsd:gYear .

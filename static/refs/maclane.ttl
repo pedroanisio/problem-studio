@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -99,7 +100,10 @@ ex:MacLaneIdeaLineageMap
 
 ex:MacLane a il:Person ; il:name "Saunders Mac Lane" ;
   il:description "American mathematician; co-founder of category theory and homological algebra." ;
-  il:year "1909"^^xsd:gYear .
+  il:year "1909"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "University of Chicago" ;
+  schema:award "National Medal of Science (1989)" .
 ex:Eilenberg a il:Person ; il:name "Samuel Eilenberg" ;
   il:description "Co-founder of category theory and the Eilenberg-Mac Lane spaces." ;
   il:year "1913"^^xsd:gYear .

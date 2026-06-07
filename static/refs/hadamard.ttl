@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -105,7 +106,9 @@ ex:HadamardIdeaLineageMap
 
 ex:Hadamard a il:Person ; il:name "Jacques Hadamard" ;
   il:description "French mathematician; the prime number theorem, the factorization theorem, well-posedness, and the study of mathematical invention." ;
-  il:year "1865"^^xsd:gYear .
+  il:year "1865"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "Collège de France" .
 ex:deLaValleePoussin a il:Person ; il:name "Charles Jean de la Vallée Poussin" ;
   il:description "Independently proved the prime number theorem in 1896." ;
   il:year "1866"^^xsd:gYear .

@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -98,7 +99,10 @@ ex:ChaslesIdeaLineageMap
 
 ex:Chasles a il:Person ; il:name "Michel Chasles" ;
   il:description "French mathematician; projective geometry, the cross-ratio, the screw-motion theorem, and enumerative geometry." ;
-  il:year "1793"^^xsd:gYear .
+  il:year "1793"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "École Polytechnique" ;
+  schema:award "Copley Medal (1865)" .
 ex:Poncelet a il:Person ; il:name "Jean-Victor Poncelet" ;
   il:description "Founder of modern projective geometry, Chasles's predecessor." ;
   il:year "1788"^^xsd:gYear .

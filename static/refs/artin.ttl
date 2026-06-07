@@ -12,6 +12,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -107,7 +108,10 @@ ex:ArtinIdeaLineageMap
 ex:Artin a il:Person ; il:name "Emil Artin" ;
   il:description "Austrian-American mathematician; class field theory, L-functions, braid groups, and the structure of rings." ;
   il:year "1898"^^xsd:gYear ;
-  owl:sameAs ta:Artin , fox:Artin .
+  owl:sameAs ta:Artin , fox:Artin ;
+  schema:nationality "Austrian" ;
+  schema:affiliation "University of Hamburg" ;
+  schema:award "Ackermann–Teubner Memorial Award (1932)" .
 ex:Hilbert a il:Person ; il:name "David Hilbert" ;
   il:description "Posed the reciprocity (9th) and sum-of-squares (17th) problems Artin solved." ;
   il:year "1862"^^xsd:gYear .

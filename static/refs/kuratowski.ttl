@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -99,7 +100,9 @@ ex:KuratowskiIdeaLineageMap
 
 ex:Kuratowski a il:Person ; il:name "Kazimierz Kuratowski" ;
   il:description "Polish mathematician; closure axioms, the planarity theorem, the set-theoretic ordered pair, and descriptive set theory." ;
-  il:year "1896"^^xsd:gYear .
+  il:year "1896"^^xsd:gYear ;
+  schema:nationality "Polish" ;
+  schema:affiliation "University of Warsaw" .
 ex:Sierpinski a il:Person ; il:name "Wacław Sierpiński" ;
   il:description "Warsaw-school colleague; descriptive set theory and set theory." ;
   il:year "1882"^^xsd:gYear .

@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,10 @@ ex:SmaleIdeaLineageMap
 
 ex:Smale a il:Person ; il:name "Stephen Smale" ;
   il:description "American mathematician; high-dimensional Poincaré, the horseshoe, and computation over the reals." ;
-  il:year "1930"^^xsd:gYear .
+  il:year "1930"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "University of California, Berkeley" ;
+  schema:award "Fields Medal (1966)" .
 ex:Poincare a il:Person ; il:name "Henri Poincaré" ;
   il:description "Posed the Poincaré conjecture and founded qualitative dynamical systems." ;
   il:year "1854"^^xsd:gYear .

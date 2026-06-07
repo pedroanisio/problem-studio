@@ -8,6 +8,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -111,7 +112,9 @@ ex:EulerIdeaLineageMap
 
 ex:Euler a il:Person ; il:name "Leonhard Euler" ;
   il:description "Swiss mathematician of unmatched breadth; founder or transformer of analysis, number theory, graph theory, topology, and mechanics." ;
-  il:year "1707"^^xsd:gYear .
+  il:year "1707"^^xsd:gYear ;
+  schema:nationality "Swiss" ;
+  schema:affiliation "Saint Petersburg Academy of Sciences" .
 ex:JacobBernoulli a il:Person ; il:name "Jacob Bernoulli" ;
   il:description "Promoted the Basel problem (the sum of reciprocal squares)." ;
   il:year "1655"^^xsd:gYear .

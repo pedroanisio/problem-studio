@@ -8,6 +8,7 @@
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:   <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -143,7 +144,9 @@ ex:Tegmark
   Mathematical Universe Hypothesis, multiverse hierarchy, Life 3.0, and the
   Future of Life Institute.
   """ ;
-  il:year "1967"^^xsd:gYear .
+  il:year "1967"^^xsd:gYear ;
+  schema:nationality "Swedish-American" ;
+  schema:affiliation "Massachusetts Institute of Technology" .
 
 ex:PhysicsCommunity
   a il:Community ;

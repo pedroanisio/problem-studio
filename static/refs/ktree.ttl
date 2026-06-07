@@ -1,0 +1,264 @@
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# KTree Reasoning Specification v0.1.0 -> OWL 2 DL (classification core).
+# Placeholder IRI. STANDALONE (KTree is self-contained, §0.2.6).
+#
+# KTree unifies the earlier specs: §2 = EPCL, §5 = TRAIL, §9/§15 = BCP/RE-CRT,
+# §8/§11/§23-26 = SPARC, §12-20 = RE-CRT, §18 = ADA. This ontology models the
+# CLASSIFICATION layer, where OWL is strong:
+#   - the 2D claim-state model (§2.5) with invariants I-1..I-4  [showcase]
+#   - all closed vocabularies (quality, lifecycle, evidence, verdict, ...)
+#   - identification edges as a symmetric+transitive equivalence (§12.3)
+#   - node/edge typing and structural constraints (§12)
+#   - the three-way open-leaf classification (§16.2)
+#   - breakthrough qualification (§9.2)
+# OUT OF SCOPE for OWL (recorded as data or left to SHACL/code):
+#   confidence c / sigma / sigma* arithmetic (§3.3,§14,§16), the verdict
+#   thresholds, acyclicity (AX-9/§19 V1 -- not OWL-expressible), the CFG and
+#   semantic constraints (§26), gate/loop procedures (§23-24), the failure-mode
+#   voting (§28), tensor encoding (§19), and theorems T-1..T-4 (§20).
+#################################################################
+
+<https://w3id.org/ktree> a owl:Ontology ;
+    owl:versionInfo "0.1.0-owl-draft" ;
+    dct:title "OWL 2 DL mapping of KTree v0.1.0 (classification core)" ;
+    dct:source "KTree Reasoning Specification v0.1.0 (supplied document)" ;
+    rdfs:comment "Models the 2D state model, vocabularies, identification equivalence, node/edge typing, open-leaf classification, and breakthrough qualification. Arithmetic, acyclicity, grammar, procedures, tensors, and theorems are outside OWL; see documentation." .
+
+#################################################################
+# 1. QUALITY STATUS (§2.1) -- with strengthRank for the §2.1 partial order
+#################################################################
+kt:Quality a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( kt:VRF kt:RCL kt:ASR kt:DRV kt:CNJ kt:UNK kt:OPN kt:RFT ) ] .
+kt:VRF a owl:NamedIndividual, kt:Quality ; rdfs:label "Verified" ; kt:strengthRank 6 .
+kt:RCL a owl:NamedIndividual, kt:Quality ; rdfs:label "Recalled" ; kt:strengthRank 5 .
+kt:ASR a owl:NamedIndividual, kt:Quality ; rdfs:label "Asserted" ; kt:strengthRank 4 .
+kt:DRV a owl:NamedIndividual, kt:Quality ; rdfs:label "Derived" ; kt:strengthRank 3 .
+kt:CNJ a owl:NamedIndividual, kt:Quality ; rdfs:label "Conjecture" ; kt:strengthRank 2 .
+kt:OPN a owl:NamedIndividual, kt:Quality ; rdfs:label "Open" ; kt:strengthRank 1 .
+kt:UNK a owl:NamedIndividual, kt:Quality ; rdfs:label "Unknown" ; kt:strengthRank 0 .
+kt:RFT a owl:NamedIndividual, kt:Quality ; rdfs:label "Refuted" ; kt:strengthRank -1 ;
+    rdfs:comment "Separate terminal state, not comparable with the main chain (§2.1)." .
+[] a owl:AllDifferent ; owl:distinctMembers ( kt:VRF kt:RCL kt:ASR kt:DRV kt:CNJ kt:UNK kt:OPN kt:RFT ) .
+
+#################################################################
+# 2. LIFECYCLE (§2.4)
+#################################################################
+kt:Lifecycle a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf ( kt:ACT kt:CTD kt:SUP kt:VAC ) ] .
+kt:ACT a owl:NamedIndividual, kt:Lifecycle ; rdfs:label "Active" .
+kt:CTD a owl:NamedIndividual, kt:Lifecycle ; rdfs:label "Contested" .
+kt:SUP a owl:NamedIndividual, kt:Lifecycle ; rdfs:label "Superseded" .
+kt:VAC a owl:NamedIndividual, kt:Lifecycle ; rdfs:label "Vacuous" .
+[] a owl:AllDifferent ; owl:distinctMembers ( kt:ACT kt:CTD kt:SUP kt:VAC ) .
+
+#################################################################
+# 3. EVIDENCE TYPE (§2.2) -- weights (§3.3) and admissible statuses (§2.2)
+#################################################################
+kt:EvidenceType a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( kt:PRF kt:MCK kt:CIT kt:DER kt:ANL kt:HEU kt:EMP kt:CTR kt:TST kt:WIT ) ] .
+kt:PRF a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Proof" ; kt:evidenceWeight 1.0 ; kt:admissibleFor kt:VRF .
+kt:MCK a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Mechanical check" ; kt:evidenceWeight 0.95 ; kt:admissibleFor kt:VRF .
+kt:CIT a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Citation" ; kt:evidenceWeight 0.7 ; kt:admissibleFor kt:RCL, kt:ASR .
+kt:DER a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Derivation" ; kt:evidenceWeight 0.75 ; kt:admissibleFor kt:DRV .
+kt:ANL a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Analogy" ; kt:evidenceWeight 0.4 ; kt:admissibleFor kt:CNJ .
+kt:HEU a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Heuristic" ; kt:evidenceWeight 0.4 ; kt:admissibleFor kt:CNJ .
+kt:EMP a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Empirical" ; kt:evidenceWeight 0.6 ; kt:admissibleFor kt:DRV, kt:CNJ .
+kt:CTR a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Counter-evidence" ; kt:admissibleFor kt:RFT .
+kt:TST a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Test" ; kt:evidenceWeight 0.8 ; kt:admissibleFor kt:DRV, kt:VRF .
+kt:WIT a owl:NamedIndividual, kt:EvidenceType ; rdfs:label "Witness" ; kt:evidenceWeight 0.8 ; kt:admissibleFor kt:DRV, kt:VRF .
+[] a owl:AllDifferent ; owl:distinctMembers ( kt:PRF kt:MCK kt:CIT kt:DER kt:ANL kt:HEU kt:EMP kt:CTR kt:TST kt:WIT ) .
+
+kt:evidenceWeight a owl:DatatypeProperty ; rdfs:domain kt:EvidenceType ; rdfs:range xsd:decimal .
+kt:admissibleFor a owl:ObjectProperty ; rdfs:domain kt:EvidenceType ; rdfs:range kt:Quality .
+kt:strengthRank a owl:DatatypeProperty ; rdfs:domain kt:Quality ; rdfs:range xsd:integer .
+
+#################################################################
+# 4. OTHER VOCABULARIES (§3, §5, §6, §12, §15, §22)
+#################################################################
+kt:Verdict a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( kt:PROVED kt:CONFIRMED kt:PLAUSIBLE kt:UNDETERMINED kt:IMPLAUSIBLE kt:REFUTED kt:UNREACHABLE ) ] .
+kt:PROVED a owl:NamedIndividual, kt:Verdict . kt:CONFIRMED a owl:NamedIndividual, kt:Verdict .
+kt:PLAUSIBLE a owl:NamedIndividual, kt:Verdict . kt:UNDETERMINED a owl:NamedIndividual, kt:Verdict .
+kt:IMPLAUSIBLE a owl:NamedIndividual, kt:Verdict . kt:REFUTED a owl:NamedIndividual, kt:Verdict .
+kt:UNREACHABLE a owl:NamedIndividual, kt:Verdict .
+[] a owl:AllDifferent ; owl:distinctMembers ( kt:PROVED kt:CONFIRMED kt:PLAUSIBLE kt:UNDETERMINED kt:IMPLAUSIBLE kt:REFUTED kt:UNREACHABLE ) .
+
+kt:ClauseType a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( kt:CL_EVIDENCE kt:CL_DERIVATION kt:CL_ASSUMPTION kt:CL_GAP kt:CL_OBJECTION kt:CL_BOUNDARY ) ] .
+kt:CL_EVIDENCE a owl:NamedIndividual, kt:ClauseType . kt:CL_DERIVATION a owl:NamedIndividual, kt:ClauseType .
+kt:CL_ASSUMPTION a owl:NamedIndividual, kt:ClauseType . kt:CL_GAP a owl:NamedIndividual, kt:ClauseType .
+kt:CL_OBJECTION a owl:NamedIndividual, kt:ClauseType . kt:CL_BOUNDARY a owl:NamedIndividual, kt:ClauseType .
+
+kt:Strategy a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( kt:DIRECT kt:CONTRA kt:INDUCT kt:CASE kt:CONSTRUCT kt:REDUCE kt:BOUND kt:ANALOG kt:COMPUTE kt:EXHAUST ) ] .
+kt:DIRECT a owl:NamedIndividual, kt:Strategy . kt:CONTRA a owl:NamedIndividual, kt:Strategy .
+kt:INDUCT a owl:NamedIndividual, kt:Strategy . kt:CASE a owl:NamedIndividual, kt:Strategy .
+kt:CONSTRUCT a owl:NamedIndividual, kt:Strategy . kt:REDUCE a owl:NamedIndividual, kt:Strategy .
+kt:BOUND a owl:NamedIndividual, kt:Strategy . kt:ANALOG a owl:NamedIndividual, kt:Strategy .
+kt:COMPUTE a owl:NamedIndividual, kt:Strategy . kt:EXHAUST a owl:NamedIndividual, kt:Strategy .
+
+kt:Outcome a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( kt:O_SUCCESS kt:O_PARTIAL kt:O_BLOCKED kt:O_EXHAUSTED kt:O_TIMEOUT kt:O_ERROR ) ] .
+kt:O_SUCCESS a owl:NamedIndividual, kt:Outcome . kt:O_PARTIAL a owl:NamedIndividual, kt:Outcome .
+kt:O_BLOCKED a owl:NamedIndividual, kt:Outcome . kt:O_EXHAUSTED a owl:NamedIndividual, kt:Outcome .
+kt:O_TIMEOUT a owl:NamedIndividual, kt:Outcome . kt:O_ERROR a owl:NamedIndividual, kt:Outcome .
+
+kt:NodeType a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf ( kt:ASM kt:DER_N kt:GOL kt:CND kt:OPN_N ) ] .
+kt:ASM a owl:NamedIndividual, kt:NodeType . kt:DER_N a owl:NamedIndividual, kt:NodeType .
+kt:GOL a owl:NamedIndividual, kt:NodeType . kt:CND a owl:NamedIndividual, kt:NodeType .
+kt:OPN_N a owl:NamedIndividual, kt:NodeType .
+
+kt:EdgeType a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf ( kt:DED kt:EVD kt:STR kt:IDN ) ] .
+kt:DED a owl:NamedIndividual, kt:EdgeType . kt:EVD a owl:NamedIndividual, kt:EdgeType .
+kt:STR a owl:NamedIndividual, kt:EdgeType . kt:IDN a owl:NamedIndividual, kt:EdgeType .
+
+kt:BarrierType a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf ( kt:B_hard kt:B_soft kt:B_unknown ) ] .
+kt:B_hard a owl:NamedIndividual, kt:BarrierType . kt:B_soft a owl:NamedIndividual, kt:BarrierType . kt:B_unknown a owl:NamedIndividual, kt:BarrierType .
+
+kt:BarrierStatus a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf ( kt:active kt:bypassed kt:dissolved ) ] .
+kt:active a owl:NamedIndividual, kt:BarrierStatus . kt:bypassed a owl:NamedIndividual, kt:BarrierStatus . kt:dissolved a owl:NamedIndividual, kt:BarrierStatus .
+
+#################################################################
+# 5. CLAIM + THE 2D STATE MODEL (§2.5, invariants I-1..I-3) -- SHOWCASE
+#################################################################
+kt:Claim a owl:Class ; rdfs:label "A claim with a 2D state (quality, lifecycle)" .
+kt:hasQuality a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:Claim ; rdfs:range kt:Quality .
+kt:hasLifecycle a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:Claim ; rdfs:range kt:Lifecycle .
+
+# I-1: UNK can only be ACT. UNK with CTD/SUP/VAC is illegal.
+[] a owl:Class ; rdfs:label "I-1 violation" ;
+   owl:intersectionOf ( kt:Claim
+       [ a owl:Restriction ; owl:onProperty kt:hasQuality ; owl:hasValue kt:UNK ]
+       [ a owl:Restriction ; owl:onProperty kt:hasLifecycle ;
+         owl:someValuesFrom [ a owl:Class ; owl:oneOf ( kt:CTD kt:SUP kt:VAC ) ] ] ) ;
+   rdfs:subClassOf owl:Nothing .
+# I-2: OPN cannot be CTD or VAC (may be ACT or SUP).
+[] a owl:Class ; rdfs:label "I-2 violation" ;
+   owl:intersectionOf ( kt:Claim
+       [ a owl:Restriction ; owl:onProperty kt:hasQuality ; owl:hasValue kt:OPN ]
+       [ a owl:Restriction ; owl:onProperty kt:hasLifecycle ;
+         owl:someValuesFrom [ a owl:Class ; owl:oneOf ( kt:CTD kt:VAC ) ] ] ) ;
+   rdfs:subClassOf owl:Nothing .
+# I-3: RFT cannot be ACT, CTD, or VAC (always SUP).
+[] a owl:Class ; rdfs:label "I-3 violation" ;
+   owl:intersectionOf ( kt:Claim
+       [ a owl:Restriction ; owl:onProperty kt:hasQuality ; owl:hasValue kt:RFT ]
+       [ a owl:Restriction ; owl:onProperty kt:hasLifecycle ;
+         owl:someValuesFrom [ a owl:Class ; owl:oneOf ( kt:ACT kt:CTD kt:VAC ) ] ] ) ;
+   rdfs:subClassOf owl:Nothing .
+# (I-4 VRF x CTD is transient -- a TEMPORAL rule, not a static illegal state; left to code.)
+
+#################################################################
+# 6. EVIDENCE (§2.2, §4)
+#################################################################
+kt:Evidence a owl:Class ; rdfs:label "A typed evidence item" .
+kt:hasEvidenceType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:Evidence ; rdfs:range kt:EvidenceType .
+kt:supportsClaim a owl:ObjectProperty ; rdfs:domain kt:Evidence ; rdfs:range kt:Claim .
+kt:counterToClaim a owl:ObjectProperty ; rdfs:domain kt:Evidence ; rdfs:range kt:Claim .
+
+#################################################################
+# 7. REASON DAG NODES + EDGES (§12)
+#################################################################
+kt:ReasonNode a owl:Class ; rdfs:label "A node in the reason DAG (§12)" .
+kt:hasNodeType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:ReasonNode ; rdfs:range kt:NodeType .
+
+# General support edge (u supports v). Asymmetric -> catches 2-cycles; full
+# acyclicity (AX-9) needs SHACL. Deductive support is a sub-property.
+kt:supports a owl:ObjectProperty, owl:AsymmetricProperty ; rdfs:domain kt:ReasonNode ; rdfs:range kt:ReasonNode .
+kt:deductivelySupports a owl:ObjectProperty ; rdfs:subPropertyOf kt:supports ;
+    rdfs:comment "A DED edge (§12.3)." .
+kt:deductivelySupportedBy a owl:ObjectProperty ; owl:inverseOf kt:deductivelySupports .
+
+# Identification edge (§12.3): a genuine equivalence -- SYMMETRIC + TRANSITIVE.
+kt:identifiedWith a owl:ObjectProperty, owl:SymmetricProperty, owl:TransitiveProperty ;
+    rdfs:domain kt:ReasonNode ; rdfs:range kt:ReasonNode ;
+    rdfs:comment "IDN edge: payload-equivalence. Symmetric + transitive (§12.3 requires both)." .
+
+# Node subclasses
+kt:AssumptionNode a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( kt:ReasonNode [ a owl:Restriction ; owl:onProperty kt:hasNodeType ; owl:hasValue kt:ASM ] ) ] .
+kt:OpenNode a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( kt:ReasonNode [ a owl:Restriction ; owl:onProperty kt:hasNodeType ; owl:hasValue kt:OPN_N ] ) ] .
+kt:GoalNode a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( kt:ReasonNode [ a owl:Restriction ; owl:onProperty kt:hasNodeType ; owl:hasValue kt:GOL ] ) ] .
+
+# C2 leaf grounding: ASM nodes have no incoming DED edge.
+kt:AssumptionNode rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kt:deductivelySupportedBy ; owl:maxCardinality 0 ] .
+# §12.6 open leaf: OPN node has no outgoing DED edge.
+kt:OpenNode rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kt:deductivelySupports ; owl:maxCardinality 0 ] .
+
+#################################################################
+# 8. PROCESS TREE (§AX-8): every non-root node has exactly one parent
+#################################################################
+kt:ProcessNode a owl:Class ; rdfs:label "A node in the process tree (rooted tree)" .
+kt:hasParent a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:ProcessNode ; rdfs:range kt:ProcessNode ;
+    rdfs:comment "AX-8: at most one parent (functional). A node with two distinct parents is inconsistent." .
+
+#################################################################
+# 9. OBSTRUCTION DAG (§15) + THREE-WAY OPEN-LEAF CLASSIFICATION (§16.2)
+#################################################################
+kt:Barrier a owl:Class ; rdfs:label "A barrier node (§15)" .
+kt:hasBarrierType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:Barrier ; rdfs:range kt:BarrierType .
+kt:hasBarrierStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:Barrier ; rdfs:range kt:BarrierStatus .
+kt:dependsOnBarrier a owl:ObjectProperty ; rdfs:domain kt:Barrier ; rdfs:range kt:Barrier .
+kt:dueToBarrier a owl:ObjectProperty ; rdfs:domain kt:ReasonNode ; rdfs:range kt:Barrier ;
+    rdfs:comment "Duality map delta (§15.3): an open leaf is open because of this barrier." .
+kt:hasFrontierStrategy a owl:ObjectProperty ; rdfs:domain kt:ReasonNode ; rdfs:range kt:Strategy ;
+    rdfs:comment "A viable next strategy in the frontier (§7) for this open goal." .
+
+kt:ActiveBarrier a owl:Class ; owl:equivalentClass
+    [ a owl:Class ; owl:intersectionOf ( kt:Barrier [ a owl:Restriction ; owl:onProperty kt:hasBarrierStatus ; owl:hasValue kt:active ] ) ] .
+
+# 1. Obstructed: delta(n) != bottom and barrier active.
+kt:ObstructedLeaf a owl:Class ; rdfs:label "Open leaf blocked by an active barrier (§16.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( kt:OpenNode
+        [ a owl:Restriction ; owl:onProperty kt:dueToBarrier ; owl:someValuesFrom kt:ActiveBarrier ] ) ] .
+# 2. Frontier: delta(n)=bottom and frontier non-empty.  (negation -> needs closure)
+kt:FrontierLeaf a owl:Class ; rdfs:label "Open leaf with no barrier and a remaining strategy (§16.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( kt:OpenNode
+        [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty kt:dueToBarrier ; owl:someValuesFrom kt:Barrier ] ]
+        [ a owl:Restriction ; owl:onProperty kt:hasFrontierStrategy ; owl:someValuesFrom kt:Strategy ] ) ] .
+# 3. Exhausted: delta(n)=bottom and frontier empty.  (double negation -> needs closure)
+kt:ExhaustedLeaf a owl:Class ; rdfs:label "Open leaf with no barrier and no strategy left (§16.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( kt:OpenNode
+        [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty kt:dueToBarrier ; owl:someValuesFrom kt:Barrier ] ]
+        [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty kt:hasFrontierStrategy ; owl:someValuesFrom kt:Strategy ] ] ) ] .
+
+#################################################################
+# 10. VERDICT + CLAUSE (§3); BREAKTHROUGH QUALIFICATION (§9.2)
+#################################################################
+kt:VerdictRecord a owl:Class ; rdfs:label "A verdict with justification clauses" .
+kt:hasVerdictValue a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:VerdictRecord ; rdfs:range kt:Verdict .
+kt:hasClause a owl:ObjectProperty ; rdfs:domain kt:VerdictRecord ; rdfs:range kt:Clause .
+kt:Clause a owl:Class . kt:hasClauseType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain kt:Clause ; rdfs:range kt:ClauseType .
+
+kt:Breakthrough a owl:Class ; rdfs:label "A resolution classified as a breakthrough (§9.1)" .
+kt:reliesOn a owl:ObjectProperty ; rdfs:domain kt:Breakthrough ; rdfs:range kt:Claim .
+# below DRV = CNJ, OPN, UNK, RFT (strengthRank < 3).
+kt:LowQualityClaim a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( kt:Claim
+    [ a owl:Restriction ; owl:onProperty kt:hasQuality ;
+      owl:someValuesFrom [ a owl:Class ; owl:oneOf ( kt:CNJ kt:OPN kt:UNK kt:RFT ) ] ] ) ] .
+# §9.2: a qualified breakthrough relies on NO claim below DRV.
+kt:QualifiedBreakthrough a owl:Class ; rdfs:label "Breakthrough relying on no sub-DRV claim (§9.2)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( kt:Breakthrough
+        [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty kt:reliesOn ; owl:someValuesFrom kt:LowQualityClaim ] ] ) ] .
+
+#################################################################
+# 11. LIGHTWEIGHT REGISTRIES (traceability; not enforced as logic)
+#   Failure modes (§28.1, 20) and gates (§23, 5). The 21 axioms and 40
+#   anti-patterns are prose rules catalogued in the spec, not re-encoded here.
+#################################################################
+kt:FailureMode a owl:Class . kt:Gate a owl:Class .
+kt:FM_S1 a kt:FailureMode ; rdfs:label "Floating derivation" . kt:FM_S2 a kt:FailureMode ; rdfs:label "Orphan node" .
+kt:FM_S3 a kt:FailureMode ; rdfs:label "Cycle detected" . kt:FM_S4 a kt:FailureMode ; rdfs:label "Type mismatch" .
+kt:FM_R1 a kt:FailureMode ; rdfs:label "Circular justification" . kt:FM_R2 a kt:FailureMode ; rdfs:label "Vacuous argument" .
+kt:FM_R3 a kt:FailureMode ; rdfs:label "Perfunctory challenge" . kt:FM_R4 a kt:FailureMode ; rdfs:label "Ungrounded reflect" .
+kt:GT_1 a kt:Gate ; rdfs:label "Consistency Gate" . kt:GT_2 a kt:Gate ; rdfs:label "Grounding Gate" .
+kt:GT_3 a kt:Gate ; rdfs:label "Auxiliary Consistency Gate" . kt:GT_4 a kt:Gate ; rdfs:label "Invariant Gate" .
+kt:GT_5 a kt:Gate ; rdfs:label "Verdict Gate" .

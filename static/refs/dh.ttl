@@ -8,6 +8,7 @@
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:   <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -126,7 +127,10 @@ ex:Hilbert
   Mathematician associated with the development of integral equation theory,
   axiomatic methods, and the mathematical lineage that gave rise to Hilbert space.
   """ ;
-  il:year "1862"^^xsd:gYear .
+  il:year "1862"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Göttingen" ;
+  schema:award "Bolyai Prize (1910)" .
 
 ex:Fourier
   a il:Person ;

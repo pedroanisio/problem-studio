@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -99,7 +100,9 @@ ex:ReidemeisterIdeaLineageMap
 
 ex:Reidemeister a il:Person ; il:name "Kurt Reidemeister" ;
   il:description "German mathematician; the Reidemeister moves, Reidemeister torsion, and the Reidemeister-Schreier method." ;
-  il:year "1893"^^xsd:gYear .
+  il:year "1893"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Königsberg" .
 ex:Schreier a il:Person ; il:name "Otto Schreier" ;
   il:description "Refined the Reidemeister-Schreier method; the Nielsen-Schreier theorem." ;
   il:year "1901"^^xsd:gYear .

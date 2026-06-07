@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -101,7 +102,9 @@ ex:CartanIdeaLineageMap
 
 ex:Cartan a il:Person ; il:name "Élie Cartan" ;
   il:description "French mathematician; Lie theory, exterior calculus, moving frames, spinors, and symmetric spaces." ;
-  il:year "1869"^^xsd:gYear .
+  il:year "1869"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "University of Paris (Sorbonne)" .
 ex:Lie a il:Person ; il:name "Sophus Lie" ;
   il:description "Founder of the theory of continuous (Lie) groups, which Cartan advanced." ;
   il:year "1842"^^xsd:gYear .

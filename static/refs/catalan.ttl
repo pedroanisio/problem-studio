@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -105,7 +106,9 @@ ex:CatalanIdeaLineageMap
 
 ex:Catalan a il:Person ; il:name "Eugène Charles Catalan" ;
   il:description "Belgian-French mathematician known for the conjecture on consecutive perfect powers, the Catalan numbers, and Catalan's constant." ;
-  il:year "1814"^^xsd:gYear .
+  il:year "1814"^^xsd:gYear ;
+  schema:nationality "Belgian-French" ;
+  schema:affiliation "University of Liège" .
 ex:Mihailescu a il:Person ; il:name "Preda Mihăilescu" ;
   il:description "Proved Catalan's conjecture in 2002 using the theory of cyclotomic fields." .
 ex:Tijdeman a il:Person ; il:name "Robert Tijdeman" ;

@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,9 @@ ex:MesnerIdeaLineageMap
 
 ex:Mesner a il:Person ; il:name "Dale Marsh Mesner" ;
   il:description "American mathematician; the Bose-Mesner algebra, association schemes, and strongly regular graphs." ;
-  il:year "1923"^^xsd:gYear .
+  il:year "1923"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "University of North Carolina (Institute of Statistics)" .
 ex:Bose a il:Person ; il:name "Raj Chandra Bose" ;
   il:description "Co-author of the Bose-Mesner algebra; founder of association schemes and design theory." ;
   il:year "1901"^^xsd:gYear .

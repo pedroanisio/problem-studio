@@ -8,6 +8,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -98,7 +99,10 @@ ex:RamanujanIdeaLineageMap
 
 ex:Ramanujan a il:Person ; il:name "Srinivasa Ramanujan" ;
   il:description "Largely self-taught Indian mathematician of extraordinary intuition; partitions, mock theta functions, modular forms, q-series, and number theory." ;
-  il:year "1887"^^xsd:gYear .
+  il:year "1887"^^xsd:gYear ;
+  schema:nationality "Indian" ;
+  schema:affiliation "University of Cambridge (Trinity College)" ;
+  schema:award "Fellow of the Royal Society (1918)" .
 ex:Hardy a il:Person ; il:name "G. H. Hardy" ;
   il:description "English mathematician; Ramanujan's collaborator at Cambridge, who supplied analytic rigor." ;
   il:year "1877"^^xsd:gYear .

@@ -9,6 +9,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -97,7 +98,9 @@ ex:VoronoiIdeaLineageMap
 
 ex:Voronoi a il:Person ; il:name "Georgy Feodosevich Voronoy" ;
   il:description "Russian/Ukrainian mathematician; Voronoi diagrams, the summation formula, and the geometry of numbers." ;
-  il:year "1868"^^xsd:gYear .
+  il:year "1868"^^xsd:gYear ;
+  schema:nationality "Ukrainian (Russian Empire)" ;
+  schema:affiliation "University of Warsaw" .
 ex:Markov a il:Person ; il:name "Andrey Markov" ;
   il:description "Voronoy's doctoral advisor at St. Petersburg." ;
   il:year "1856"^^xsd:gYear .

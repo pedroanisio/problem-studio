@@ -9,6 +9,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -86,7 +87,9 @@ ex:RhoadesIdeaLineageMap
 #################################################################
 
 ex:Rhoades a il:Person ; il:name "Robert C. Rhoades" ;
-  il:description "Number theorist; co-author of the identification of mock theta functions with quantum modular forms." .
+  il:description "Number theorist; co-author of the identification of mock theta functions with quantum modular forms." ;
+  schema:nationality "American" ;
+  schema:affiliation "Stanford University" .
 ex:Folsom a il:Person ; il:name "Amanda Folsom" ;
   il:description "Number theorist; co-author on mock theta functions and quantum modular forms." .
 ex:Ono a il:Person ; il:name "Ken Ono" ;

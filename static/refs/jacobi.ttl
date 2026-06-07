@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -103,7 +104,9 @@ ex:JacobiIdeaLineageMap
 ex:Jacobi a il:Person ; il:name "Carl Gustav Jacob Jacobi" ;
   il:description "German mathematician; elliptic and theta functions, functional determinants, and analytical dynamics." ;
   il:year "1804"^^xsd:gYear ;
-  owl:sameAs leg:Jacobi , ram:Jacobi .
+  owl:sameAs leg:Jacobi , ram:Jacobi ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Königsberg" .
 ex:Hamilton a il:Person ; il:name "William Rowan Hamilton" ;
   il:description "Reformulated mechanics via the Hamiltonian; the basis Jacobi extended." ;
   il:year "1805"^^xsd:gYear .

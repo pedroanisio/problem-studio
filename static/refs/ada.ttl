@@ -1,0 +1,299 @@
+@prefix ada:  <https://w3id.org/ada#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ADA v1.1 -- OWL 2 DL (classification layer).
+# Implements the high-confidence fixes from the review. CHANGES vs v1.0:
+#   FIX 1 (partition): AXIOMATICALLY_DEPENDENT now -> ContingentFrontier (no
+#          longer falls through); LiveWire/DeadEnd/ContingentFrontier are a
+#          disjoint partition with dead-end MARKS taking PRECEDENCE.
+#   FIX 2 (verdict split): PipelineStatus splits BLOCKED into BLOCKED_FAIL vs
+#          BLOCKED_UNCOMP; the old UNDETERMINED splits into BROKEN (a concrete
+#          assertion FAILURE) vs UNDECIDABLE (blocked only by UNCOMPUTABLE).
+#   FIX 6 (evidence grading): independent tokens carry a typed ground + rank.
+#   FIX 8 (coherence): a token cannot have both its assertion and its negation
+#          return SUCCESS (oracle contradiction) -> inconsistent.
+# The arithmetic/procedural fixes (graded robustness, composition/replay,
+# collateral reachability) are NOT OWL-expressible; see ada-fixes.ts.
+#################################################################
+
+<https://w3id.org/ada> a owl:Ontology ;
+    owl:versionInfo "1.1-owl-draft" ;
+    dct:title "OWL 2 DL mapping of ADA v1.1 (classification core, fixed)" ;
+    dct:source "Adversarial Decomposition Analysis (ADA) v1.0 + review fixes" ;
+    rdfs:comment "v1.1 fixes the Phase 4 partition (hole + overlap), splits the verdict by block reason, grades independent tokens, and adds the assertion/falsification coherence invariant." .
+
+#################################################################
+# 1. ENUMERATIONS
+#################################################################
+
+# FIX 2: UNDETERMINED -> UNDECIDABLE (the precise 'blocked only by uncomputable' verdict).
+ada:Verdict a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( ada:ROBUST ada:BROKEN ada:CONTINGENT ada:UNDECIDABLE ) ] .
+ada:ROBUST a owl:NamedIndividual, ada:Verdict ; rdfs:label "ROBUST" .
+ada:BROKEN a owl:NamedIndividual, ada:Verdict ; rdfs:label "BROKEN" .
+ada:CONTINGENT a owl:NamedIndividual, ada:Verdict ; rdfs:label "CONTINGENT" .
+ada:UNDECIDABLE a owl:NamedIndividual, ada:Verdict ; rdfs:label "UNDECIDABLE" ;
+    rdfs:comment "Replaces v1.0 UNDETERMINED: assertion blocked only by UNCOMPUTABLE, no successful attack." .
+[] a owl:AllDifferent ; owl:distinctMembers ( ada:ROBUST ada:BROKEN ada:CONTINGENT ada:UNDECIDABLE ) .
+
+ada:Method a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( ada:EMPIRICAL ada:LOGICAL ada:CONSTRUCTIVE ) ] .
+ada:EMPIRICAL a owl:NamedIndividual, ada:Method ; rdfs:label "EMPIRICAL" .
+ada:LOGICAL a owl:NamedIndividual, ada:Method ; rdfs:label "LOGICAL" .
+ada:CONSTRUCTIVE a owl:NamedIndividual, ada:Method ; rdfs:label "CONSTRUCTIVE" .
+[] a owl:AllDifferent ; owl:distinctMembers ( ada:EMPIRICAL ada:LOGICAL ada:CONSTRUCTIVE ) .
+
+ada:ReturnStatus a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( ada:SUCCESS ada:FAILURE ada:UNCOMPUTABLE ) ] .
+ada:SUCCESS a owl:NamedIndividual, ada:ReturnStatus ; rdfs:label "SUCCESS" .
+ada:FAILURE a owl:NamedIndividual, ada:ReturnStatus ; rdfs:label "FAILURE" .
+ada:UNCOMPUTABLE a owl:NamedIndividual, ada:ReturnStatus ; rdfs:label "UNCOMPUTABLE" .
+[] a owl:AllDifferent ; owl:distinctMembers ( ada:SUCCESS ada:FAILURE ada:UNCOMPUTABLE ) .
+
+# FIX 2: BLOCKED splits into BLOCKED_FAIL (a concrete FAILURE) and BLOCKED_UNCOMP (only uncomputable).
+ada:PipelineStatus a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( ada:TERMINATES ada:BLOCKED_FAIL ada:BLOCKED_UNCOMP ) ] .
+ada:TERMINATES a owl:NamedIndividual, ada:PipelineStatus ; rdfs:label "TERMINATES" .
+ada:BLOCKED_FAIL a owl:NamedIndividual, ada:PipelineStatus ; rdfs:label "BLOCKED_FAIL" ;
+    rdfs:comment "Blocked because a call returned FAILURE (a concrete defect)." .
+ada:BLOCKED_UNCOMP a owl:NamedIndividual, ada:PipelineStatus ; rdfs:label "BLOCKED_UNCOMP" ;
+    rdfs:comment "Blocked only because a call returned UNCOMPUTABLE (cannot decide)." .
+[] a owl:AllDifferent ; owl:distinctMembers ( ada:TERMINATES ada:BLOCKED_FAIL ada:BLOCKED_UNCOMP ) .
+
+ada:AttackStatus a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( ada:IMMUNE ada:ATTACK_UNCOMPUTABLE ada:VULNERABLE ) ] .
+ada:IMMUNE a owl:NamedIndividual, ada:AttackStatus ; rdfs:label "IMMUNE" .
+ada:ATTACK_UNCOMPUTABLE a owl:NamedIndividual, ada:AttackStatus ; rdfs:label "UNCOMPUTABLE (attack)" .
+ada:VULNERABLE a owl:NamedIndividual, ada:AttackStatus ; rdfs:label "VULNERABLE" .
+[] a owl:AllDifferent ; owl:distinctMembers ( ada:IMMUNE ada:ATTACK_UNCOMPUTABLE ada:VULNERABLE ) .
+
+ada:GapClassification a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( ada:CONSTRUCTIBLE ada:PHYSICALLY_PROHIBITED ada:LOGICALLY_PROHIBITED
+      ada:AXIOMATICALLY_DEPENDENT ada:PARADIGM_SHIFT ada:GAP_UNKNOWN ) ] .
+ada:CONSTRUCTIBLE a owl:NamedIndividual, ada:GapClassification ; rdfs:label "CONSTRUCTIBLE" .
+ada:PHYSICALLY_PROHIBITED a owl:NamedIndividual, ada:GapClassification ; rdfs:label "PHYSICALLY_PROHIBITED" .
+ada:LOGICALLY_PROHIBITED a owl:NamedIndividual, ada:GapClassification ; rdfs:label "LOGICALLY_PROHIBITED" .
+ada:AXIOMATICALLY_DEPENDENT a owl:NamedIndividual, ada:GapClassification ; rdfs:label "AXIOMATICALLY_DEPENDENT" .
+ada:PARADIGM_SHIFT a owl:NamedIndividual, ada:GapClassification ; rdfs:label "PARADIGM_SHIFT" .
+ada:GAP_UNKNOWN a owl:NamedIndividual, ada:GapClassification ; rdfs:label "UNKNOWN" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( ada:CONSTRUCTIBLE ada:PHYSICALLY_PROHIBITED ada:LOGICALLY_PROHIBITED
+      ada:AXIOMATICALLY_DEPENDENT ada:PARADIGM_SHIFT ada:GAP_UNKNOWN ) .
+
+ada:SelfApplicationResult a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( ada:SELF_LIMITING ada:SELF_ESCAPING ada:SELF_REFERENTIALLY_CLOSED ada:SELF_UNDETERMINED ) ] .
+ada:SELF_LIMITING a owl:NamedIndividual, ada:SelfApplicationResult ; rdfs:label "SELF_LIMITING" .
+ada:SELF_ESCAPING a owl:NamedIndividual, ada:SelfApplicationResult ; rdfs:label "SELF_ESCAPING" .
+ada:SELF_REFERENTIALLY_CLOSED a owl:NamedIndividual, ada:SelfApplicationResult ; rdfs:label "SELF_REFERENTIALLY_CLOSED" .
+ada:SELF_UNDETERMINED a owl:NamedIndividual, ada:SelfApplicationResult ; rdfs:label "UNDETERMINED (self)" .
+[] a owl:AllDifferent ; owl:distinctMembers
+    ( ada:SELF_LIMITING ada:SELF_ESCAPING ada:SELF_REFERENTIALLY_CLOSED ada:SELF_UNDETERMINED ) .
+
+# FIX 6: typed grounds for independent tokens (ADA §3.1: axiom / physical fact / definition / logical law).
+ada:Ground a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:oneOf
+    ( ada:AXIOM ada:PHYSICAL_FACT ada:DEFINITION ada:LOGICAL_LAW ) ] .
+ada:AXIOM a owl:NamedIndividual, ada:Ground ; rdfs:label "axiom" ; ada:strengthRank 3 .
+ada:PHYSICAL_FACT a owl:NamedIndividual, ada:Ground ; rdfs:label "physical fact" ; ada:strengthRank 2 .
+ada:DEFINITION a owl:NamedIndividual, ada:Ground ; rdfs:label "definition" ; ada:strengthRank 3 .
+ada:LOGICAL_LAW a owl:NamedIndividual, ada:Ground ; rdfs:label "logical law" ; ada:strengthRank 4 .
+[] a owl:AllDifferent ; owl:distinctMembers ( ada:AXIOM ada:PHYSICAL_FACT ada:DEFINITION ada:LOGICAL_LAW ) .
+
+#################################################################
+# 2. CORE CLASSES
+#################################################################
+
+ada:Theorem a owl:Class ; rdfs:subClassOf ada:Token ;
+    rdfs:label "A theorem or claimed impossibility result T (input) — the sink token of its own decomposition, so the §4 'nothing depends on T' constraint (consumedBy, a Token property) is well-typed. If the ADA source treats T as a non-token artifact, drop the §4 consumedBy constraint instead." .
+ada:Token a owl:Class ; rdfs:label "Smallest unit of logical content (§3.1)" .
+ada:ToolCall a owl:Class ; rdfs:label "A reified computational operation (§3.3)" .
+ada:Pipeline a owl:Class ; rdfs:label "Ordered sequence of ToolCalls (§3.4)" .
+ada:ConceptualGap a owl:Class ; rdfs:label "A concept that, if it existed, would unblock a call (§3.5)" .
+ada:DependencyGraph a owl:Class ; rdfs:label "The DAG G=(V,E) (§3.2)" .
+ada:ADAAnalysis a owl:Class ; rdfs:label "A complete ADA(T) result (§2)" .
+ada:SelfAudit a owl:Class ; rdfs:label "Phase 5 self-application result" .
+
+ada:IndependentToken a owl:Class ; rdfs:subClassOf ada:Token ; rdfs:label "Primitive (§3.1)" .
+ada:DependentToken a owl:Class ; rdfs:subClassOf ada:Token ; rdfs:label "Derived step (§3.1)" .
+ada:IndependentToken owl:disjointWith ada:DependentToken .
+
+ada:AssertionPipeline a owl:Class ; rdfs:subClassOf ada:Pipeline ; rdfs:label "ALL calls SUCCESS (conjunction)" .
+ada:FalsificationPipeline a owl:Class ; rdfs:subClassOf ada:Pipeline ; rdfs:label "ANY call SUCCESS (disjunction)" .
+ada:AssertionPipeline owl:disjointWith ada:FalsificationPipeline .
+
+#################################################################
+# 3. PROPERTIES
+#################################################################
+
+ada:consumes a owl:ObjectProperty, owl:AsymmetricProperty ;
+    rdfs:domain ada:Token ; rdfs:range ada:Token ;
+    rdfs:comment "b consumes a: b depends on a. Asymmetric; general acyclicity needs SHACL." .
+ada:consumedBy a owl:ObjectProperty ; owl:inverseOf ada:consumes .
+
+ada:hasReification a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:Token ; rdfs:range ada:ToolCall .
+ada:hasNegationCall a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:Token ; rdfs:range ada:ToolCall .
+
+ada:callMethod a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:ToolCall ; rdfs:range ada:Method .
+ada:callReturns a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:ToolCall ; rdfs:range ada:ReturnStatus .
+ada:callConsumes a owl:ObjectProperty ; rdfs:domain ada:ToolCall ; rdfs:range ada:ToolCall .
+ada:inPipeline a owl:ObjectProperty ; rdfs:domain ada:ToolCall ; rdfs:range ada:Pipeline .
+
+ada:attackStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:Token ; rdfs:range ada:AttackStatus .
+ada:pipelineStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:Pipeline ; rdfs:range ada:PipelineStatus .
+
+ada:analysisOf a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:ADAAnalysis ; rdfs:range ada:Theorem .
+ada:assertStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:ADAAnalysis ; rdfs:range ada:PipelineStatus .
+ada:falsifyStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:ADAAnalysis ; rdfs:range ada:PipelineStatus .
+ada:hasVerdict a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:ADAAnalysis ; rdfs:range ada:Verdict .
+ada:hasSelfAudit a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:ADAAnalysis ; rdfs:range ada:SelfAudit .
+ada:selfResult a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:SelfAudit ; rdfs:range ada:SelfApplicationResult .
+
+ada:gapClassification a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:ConceptualGap ; rdfs:range ada:GapClassification .
+ada:gapUnblocks a owl:ObjectProperty ; rdfs:domain ada:ConceptualGap ; rdfs:range ada:ToolCall .
+ada:collateralTheorem a owl:ObjectProperty ; rdfs:domain ada:ConceptualGap ; rdfs:range ada:Theorem .
+ada:isCircular a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ada:ConceptualGap ; rdfs:range xsd:boolean .
+ada:isUnfillable a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ada:ConceptualGap ; rdfs:range xsd:boolean .
+ada:isCivilizational a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ada:ConceptualGap ; rdfs:range xsd:boolean .
+
+# FIX 6 properties
+ada:hasGround a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain ada:IndependentToken ; rdfs:range ada:Ground ;
+    rdfs:comment "Typed ground of an independent token; feeds the graded robustness score (ada-fixes.ts)." .
+ada:strengthRank a owl:DatatypeProperty ; rdfs:domain ada:Ground ; rdfs:range xsd:integer ;
+    rdfs:comment "Illustrative ranks (logical_law 4 > axiom/definition 3 > physical_fact 2); confirm before use." .
+
+ada:claim a owl:DatatypeProperty ; rdfs:domain ada:ToolCall ; rdfs:range xsd:string .
+ada:tokenLabel a owl:DatatypeProperty ; rdfs:domain ada:Token ; rdfs:range xsd:string .
+
+#################################################################
+# 4. STRUCTURAL CONSTRAINTS (§4 Phase 1)
+#################################################################
+
+ada:DependentToken rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ada:consumes ; owl:minCardinality 1 ] .
+ada:IndependentToken rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ada:consumes ; owl:maxCardinality 0 ] .
+ada:Theorem rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ada:consumedBy ; owl:maxCardinality 0 ] .
+
+# FIX 8: coherence. A token cannot have its assertion AND its negation both SUCCEED.
+ada:IncoherentToken a owl:Class ; rdfs:label "assertion and negation both return SUCCESS (oracle contradiction)" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:Token
+        [ a owl:Restriction ; owl:onProperty ada:hasReification ;
+          owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ada:callReturns ; owl:hasValue ada:SUCCESS ] ]
+        [ a owl:Restriction ; owl:onProperty ada:hasNegationCall ;
+          owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ada:callReturns ; owl:hasValue ada:SUCCESS ] ] ) ] ;
+    rdfs:subClassOf owl:Nothing .
+
+#################################################################
+# 5. FIX 2 -- VERDICT MATRIX, REFINED BY BLOCK REASON
+#   Partition of the 9 (assertStatus x falsifyStatus) cells:
+#     assert=TERMINATES,     falsify=TERMINATES        -> CONTINGENT
+#     assert=TERMINATES,     falsify in {BLOCKED_*}    -> ROBUST
+#     assert=BLOCKED_FAIL    (any falsify)             -> BROKEN  (concrete defect)
+#     assert=BLOCKED_UNCOMP, falsify=TERMINATES        -> BROKEN  (attack landed)
+#     assert=BLOCKED_UNCOMP, falsify in {BLOCKED_*}    -> UNDECIDABLE
+#################################################################
+
+ada:RobustAnalysis a owl:Class ; rdfs:label "assert TERMINATES, no attack lands -> ROBUST" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ADAAnalysis
+        [ a owl:Restriction ; owl:onProperty ada:assertStatus ; owl:hasValue ada:TERMINATES ]
+        [ a owl:Restriction ; owl:onProperty ada:falsifyStatus ;
+          owl:someValuesFrom [ a owl:Class ; owl:oneOf ( ada:BLOCKED_FAIL ada:BLOCKED_UNCOMP ) ] ] ) ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ada:hasVerdict ; owl:hasValue ada:ROBUST ] .
+
+ada:ContingentAnalysis a owl:Class ; rdfs:label "assert TERMINATES, falsify TERMINATES -> CONTINGENT" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ADAAnalysis
+        [ a owl:Restriction ; owl:onProperty ada:assertStatus ; owl:hasValue ada:TERMINATES ]
+        [ a owl:Restriction ; owl:onProperty ada:falsifyStatus ; owl:hasValue ada:TERMINATES ] ) ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ada:hasVerdict ; owl:hasValue ada:CONTINGENT ] .
+
+ada:BrokenAnalysis a owl:Class ; rdfs:label "concrete assertion FAILURE, or an attack lands -> BROKEN" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ADAAnalysis
+        [ a owl:Class ; owl:unionOf (
+            [ a owl:Restriction ; owl:onProperty ada:assertStatus ; owl:hasValue ada:BLOCKED_FAIL ]
+            [ a owl:Class ; owl:intersectionOf (
+                [ a owl:Restriction ; owl:onProperty ada:assertStatus ; owl:hasValue ada:BLOCKED_UNCOMP ]
+                [ a owl:Restriction ; owl:onProperty ada:falsifyStatus ; owl:hasValue ada:TERMINATES ] ) ] ) ] ) ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ada:hasVerdict ; owl:hasValue ada:BROKEN ] .
+
+ada:UndecidableAnalysis a owl:Class ; rdfs:label "assert blocked only by UNCOMPUTABLE, no attack lands -> UNDECIDABLE" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ADAAnalysis
+        [ a owl:Restriction ; owl:onProperty ada:assertStatus ; owl:hasValue ada:BLOCKED_UNCOMP ]
+        [ a owl:Restriction ; owl:onProperty ada:falsifyStatus ;
+          owl:someValuesFrom [ a owl:Class ; owl:oneOf ( ada:BLOCKED_FAIL ada:BLOCKED_UNCOMP ) ] ] ) ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ada:hasVerdict ; owl:hasValue ada:UNDECIDABLE ] .
+
+#################################################################
+# 6. FIX 1 -- PHASE 4 PARTITION REPAIRED
+#   Dead-end MARKS take precedence; AXIOMATICALLY_DEPENDENT gets its own
+#   category; the three classes are a disjoint partition. (Classifying into
+#   LiveWire/ContingentFrontier requires the marks to be asserted -- closed-world.)
+#################################################################
+
+ada:DeadEnd a owl:Class ; rdfs:label "prohibited base class OR any dead-end mark" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ConceptualGap
+        [ a owl:Class ; owl:unionOf (
+            [ a owl:Restriction ; owl:onProperty ada:gapClassification ;
+              owl:someValuesFrom [ a owl:Class ; owl:oneOf ( ada:PHYSICALLY_PROHIBITED ada:LOGICALLY_PROHIBITED ) ] ]
+            [ a owl:Restriction ; owl:onProperty ada:isCircular ; owl:hasValue true ]
+            [ a owl:Restriction ; owl:onProperty ada:isUnfillable ; owl:hasValue true ]
+            [ a owl:Restriction ; owl:onProperty ada:isCivilizational ; owl:hasValue true ] ) ] ) ] .
+
+ada:LiveWire a owl:Class ; rdfs:label "open frontier (CONSTRUCTIBLE / PARADIGM_SHIFT / UNKNOWN) with no dead-end mark" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ConceptualGap
+        [ a owl:Restriction ; owl:onProperty ada:gapClassification ;
+          owl:someValuesFrom [ a owl:Class ; owl:oneOf ( ada:CONSTRUCTIBLE ada:PARADIGM_SHIFT ada:GAP_UNKNOWN ) ] ]
+        [ a owl:Restriction ; owl:onProperty ada:isCircular ; owl:hasValue false ]
+        [ a owl:Restriction ; owl:onProperty ada:isUnfillable ; owl:hasValue false ]
+        [ a owl:Restriction ; owl:onProperty ada:isCivilizational ; owl:hasValue false ] ) ] .
+
+# FIX 1: the previously-orphaned AXIOMATICALLY_DEPENDENT case.
+ada:ContingentFrontier a owl:Class ; rdfs:label "AXIOMATICALLY_DEPENDENT, no dead-end mark -- reachable only by choosing new axioms" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ConceptualGap
+        [ a owl:Restriction ; owl:onProperty ada:gapClassification ; owl:hasValue ada:AXIOMATICALLY_DEPENDENT ]
+        [ a owl:Restriction ; owl:onProperty ada:isCircular ; owl:hasValue false ]
+        [ a owl:Restriction ; owl:onProperty ada:isUnfillable ; owl:hasValue false ]
+        [ a owl:Restriction ; owl:onProperty ada:isCivilizational ; owl:hasValue false ] ) ] .
+
+# A true partition now: the three are pairwise disjoint.
+[] a owl:AllDisjointClasses ; owl:members ( ada:LiveWire ada:DeadEnd ada:ContingentFrontier ) .
+
+#################################################################
+# 7. G_prove / G_falsify (unchanged from v1.0)
+#################################################################
+
+ada:ProveGap a owl:Class ; rdfs:label "Gap whose blocked call is in the assertion pipeline" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ConceptualGap
+        [ a owl:Restriction ; owl:onProperty ada:gapUnblocks ;
+          owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ada:inPipeline ; owl:someValuesFrom ada:AssertionPipeline ] ] ) ] .
+ada:FalsifyGap a owl:Class ; rdfs:label "Gap whose blocked call is in the falsification pipeline" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:ConceptualGap
+        [ a owl:Restriction ; owl:onProperty ada:gapUnblocks ;
+          owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ada:inPipeline ; owl:someValuesFrom ada:FalsificationPipeline ] ] ) ] .
+
+#################################################################
+# 8. ATTACK STATUS -- complete over ReturnStatus (parallels the FIX 2
+#    UNCOMPUTABLE split): negation SUCCESS -> VULNERABLE, FAILURE -> IMMUNE,
+#    UNCOMPUTABLE -> ATTACK_UNCOMPUTABLE. callReturns is functional, so the
+#    three classes partition tokens that have a negation call.
+#################################################################
+
+ada:VulnerableToken a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:Token
+        [ a owl:Restriction ; owl:onProperty ada:hasNegationCall ;
+          owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ada:callReturns ; owl:hasValue ada:SUCCESS ] ] ) ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ada:attackStatus ; owl:hasValue ada:VULNERABLE ] .
+ada:ImmuneToken a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:Token
+        [ a owl:Restriction ; owl:onProperty ada:hasNegationCall ;
+          owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ada:callReturns ; owl:hasValue ada:FAILURE ] ] ) ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ada:attackStatus ; owl:hasValue ada:IMMUNE ] .
+ada:UncomputableAttackToken a owl:Class ; rdfs:label "negation call returns UNCOMPUTABLE" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ada:Token
+        [ a owl:Restriction ; owl:onProperty ada:hasNegationCall ;
+          owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ada:callReturns ; owl:hasValue ada:UNCOMPUTABLE ] ] ) ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ada:attackStatus ; owl:hasValue ada:ATTACK_UNCOMPUTABLE ] .

@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -106,7 +107,8 @@ ex:LegendreIdeaLineageMap
 ex:Legendre a il:Person ; il:name "Adrien-Marie Legendre" ;
   il:description "French mathematician; number theory, orthogonal polynomials, elliptic integrals, and least squares." ;
   il:year "1752"^^xsd:gYear ;
-  owl:sameAs gau:Legendre .
+  owl:sameAs gau:Legendre ;
+  schema:nationality "French" .
 ex:Abel a il:Person ; il:name "Niels Henrik Abel" ;
   il:description "Inverted elliptic integrals into elliptic functions, eclipsing Legendre's formulation." ;
   il:year "1802"^^xsd:gYear .

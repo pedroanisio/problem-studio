@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,9 @@ ex:HahnIdeaLineageMap
 
 ex:Hahn a il:Person ; il:name "Hans Hahn" ;
   il:description "Austrian mathematician; the Hahn-Banach theorem, the Hahn-Mazurkiewicz theorem, and the Hahn decomposition." ;
-  il:year "1879"^^xsd:gYear .
+  il:year "1879"^^xsd:gYear ;
+  schema:nationality "Austrian" ;
+  schema:affiliation "University of Vienna" .
 ex:Banach a il:Person ; il:name "Stefan Banach" ;
   il:description "Independently proved the extension theorem (Hahn-Banach); founder of functional analysis." ;
   il:year "1892"^^xsd:gYear .

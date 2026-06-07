@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,9 @@ ex:LindemannIdeaLineageMap
 
 ex:Lindemann a il:Person ; il:name "Ferdinand von Lindemann" ;
   il:description "German mathematician; transcendence of π, the Lindemann-Weierstrass theorem, and the impossibility of squaring the circle." ;
-  il:year "1852"^^xsd:gYear .
+  il:year "1852"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Munich" .
 ex:Hermite a il:Person ; il:name "Charles Hermite" ;
   il:description "Proved e transcendental (1873); his auxiliary-function method Lindemann extended." ;
   il:year "1822"^^xsd:gYear .

@@ -11,6 +11,7 @@
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:   <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -126,7 +127,8 @@ ex:Galois
   a il:Person ;
   il:name "Évariste Galois" ;
   il:description "French mathematician associated with the theory connecting polynomial equations, groups, field extensions, and solvability by radicals." ;
-  il:year "1811"^^xsd:gYear .
+  il:year "1811"^^xsd:gYear ;
+  schema:nationality "French" .
 
 ex:Lagrange
   a il:Person ;

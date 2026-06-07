@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -102,7 +103,10 @@ ex:NoetherIdeaLineageMap
 
 ex:Noether a il:Person ; il:name "Emmy Noether" ;
   il:description "German mathematician; founder of modern abstract algebra, Noether's theorem, and the algebraic turn in topology." ;
-  il:year "1882"^^xsd:gYear .
+  il:year "1882"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Göttingen" ;
+  schema:award "Ackermann–Teubner Memorial Award (1932)" .
 ex:Hilbert a il:Person ; il:name "David Hilbert" ;
   il:description "Brought Noether to Göttingen; the GR energy question prompted Noether's theorem; Hilbert's basis theorem (Noetherian)." ;
   il:year "1862"^^xsd:gYear .

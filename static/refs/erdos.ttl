@@ -9,6 +9,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -95,7 +96,10 @@ ex:Erdos
   a il:Person ;
   il:name "Paul Erdős" ;
   il:description "Hungarian mathematician; founder of the probabilistic method in combinatorics." ;
-  il:year "1913"^^xsd:gYear .
+  il:year "1913"^^xsd:gYear ;
+  schema:nationality "Hungarian" ;
+  schema:affiliation "Hungarian Academy of Sciences" ;
+  schema:award "Wolf Prize (1984)" .
 
 ex:ProbabilityTheoryDomain
   a il:Domain ;

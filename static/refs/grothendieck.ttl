@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,10 @@ ex:GrothendieckIdeaLineageMap
 ex:Grothendieck a il:Person ; il:name "Alexander Grothendieck" ;
   il:description "Stateless-French mathematician; schemes, étale cohomology, topos theory, K-theory, and motives." ;
   il:year "1928"^^xsd:gYear ;
-  owl:sameAs mac:Grothendieck , yon:Grothendieck .
+  owl:sameAs mac:Grothendieck , yon:Grothendieck ;
+  schema:nationality "French" ;
+  schema:affiliation "Institut des Hautes Études Scientifiques (IHÉS)" ;
+  schema:award "Fields Medal (1966)" .
 ex:Serre a il:Person ; il:name "Jean-Pierre Serre" ;
   il:description "Close collaborator; sheaf-theoretic algebraic geometry (FAC) and the path to schemes." ;
   il:year "1926"^^xsd:gYear .

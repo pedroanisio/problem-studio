@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,9 @@ ex:MarkovIdeaLineageMap
 
 ex:Markov a il:Person ; il:name "Andrey Andreyevich Markov" ;
   il:description "Russian mathematician; Markov chains, Markov's inequality, and the Gauss-Markov theorem." ;
-  il:year "1856"^^xsd:gYear .
+  il:year "1856"^^xsd:gYear ;
+  schema:nationality "Russian" ;
+  schema:affiliation "Saint Petersburg University" .
 ex:Chebyshev a il:Person ; il:name "Pafnuty Chebyshev" ;
   il:description "Markov's teacher; the inequality, method of moments, and limit theorems." ;
   il:year "1821"^^xsd:gYear .

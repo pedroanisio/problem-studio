@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -104,7 +105,9 @@ ex:SteinerIdeaLineageMap
 ex:Steiner a il:Person ; il:name "Jakob Steiner" ;
   il:description "Swiss mathematician; the leading pure synthetic geometer, projective generation of conics, and the Poncelet-Steiner theorem." ;
   il:year "1796"^^xsd:gYear ;
-  owl:sameAs cha:Steiner .
+  owl:sameAs cha:Steiner ;
+  schema:nationality "Swiss" ;
+  schema:affiliation "University of Berlin" .
 ex:Poncelet a il:Person ; il:name "Jean-Victor Poncelet" ;
   il:description "Founder of projective geometry; conjectured the straightedge-and-one-circle construction theorem." ;
   il:year "1788"^^xsd:gYear ;

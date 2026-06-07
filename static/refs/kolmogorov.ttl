@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,10 @@ ex:KolmogorovIdeaLineageMap
 ex:Kolmogorov a il:Person ; il:name "Andrey Nikolaevich Kolmogorov" ;
   il:description "Soviet mathematician; axiomatic probability, KAM theory, algorithmic complexity, turbulence, and much more." ;
   il:year "1903"^^xsd:gYear ;
-  il:dependsOn lz:Luzin .
+  il:dependsOn lz:Luzin ;
+  schema:nationality "Russian (Soviet)" ;
+  schema:affiliation "Moscow State University" ;
+  schema:award "Wolf Prize (1980)" .
 ex:Lebesgue a il:Person ; il:name "Henri Lebesgue" ;
   il:description "Measure and integration theory, the basis of Kolmogorov's probability axioms." ;
   il:year "1875"^^xsd:gYear .

@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -102,7 +103,9 @@ ex:SierpinskiIdeaLineageMap
 ex:Sierpinski a il:Person ; il:name "Wacław Sierpiński" ;
   il:description "Polish mathematician; descriptive set theory, the axiom of choice, and self-similar fractals." ;
   il:year "1882"^^xsd:gYear ;
-  owl:sameAs kur:Sierpinski .
+  owl:sameAs kur:Sierpinski ;
+  schema:nationality "Polish" ;
+  schema:affiliation "University of Warsaw" .
 ex:Luzin a il:Person ; il:name "Nikolai Luzin" ;
   il:description "Moscow-school collaborator on analytic and projective sets (the Luzin-Sierpiński program)." ;
   il:year "1883"^^xsd:gYear ;

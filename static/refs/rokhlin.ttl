@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,9 @@ ex:RokhlinIdeaLineageMap
 
 ex:Rokhlin a il:Person ; il:name "Vladimir Abramovich Rokhlin" ;
   il:description "Soviet mathematician; the 4-manifold signature theorem, the ergodic-theory lemma, and Lebesgue spaces / entropy." ;
-  il:year "1919"^^xsd:gYear .
+  il:year "1919"^^xsd:gYear ;
+  schema:nationality "Russian (Soviet)" ;
+  schema:affiliation "Leningrad State University" .
 ex:Kolmogorov a il:Person ; il:name "Andrey Kolmogorov" ;
   il:description "Rokhlin's senior in the ergodic-theory / entropy circle; measure-theoretic probability and the KS entropy." ;
   il:year "1903"^^xsd:gYear ;

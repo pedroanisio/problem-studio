@@ -16,6 +16,11 @@
 //   5. GBO MIS-SLOTTED    — bc:hasPrimaryOperator / bc:hasSecondaryOperator points
 //                           at a GBO (a generative operator must be CL:GEN, i.e.
 //                           bc:hasGenerativeSource — BCP-VOCAB CL-6).
+//   6. DANGLING LOCAL REF — an ex:Foo (the instance's own namespace) is referenced
+//                           but never declared as a subject (e.g. a cognitive
+//                           pattern used via hasCognitivePattern but never typed).
+//                           Cross-instance prefixes (ap:, ram:, …) are NOT checked
+//                           here — they resolve against imported instances.
 //
 // Exit 0 if clean, 1 on any violation.
 
@@ -79,6 +84,13 @@ for (const file of instances) {
   // 5. a GBO must never be a primary or secondary operator (CL-6)
   for (const m of t.matchAll(/bc:has(Primary|Secondary)Operator\s+bc:(GBO_\d+)/g)) {
     fail(file, "GBO-MIS-SLOTTED", `bc:has${m[1]}Operator bc:${m[2]} — a GBO must be bc:hasGenerativeSource (CL-6)`);
+  }
+
+  // 6. every ex: term used must be declared as a subject in this file
+  //    (subjects appear at line-start as "ex:Name "; objects appear mid-line)
+  const declared = new Set([...t.matchAll(/^ex:([A-Za-z]\w*)\b/gm)].map((m) => m[1]));
+  for (const term of uniq([...t.matchAll(/\bex:([A-Za-z]\w*)/g)].map((m) => m[1]))) {
+    if (!declared.has(term)) fail(file, "DANGLING-LOCAL", `ex:${term} is referenced but never declared as a subject`);
   }
 }
 

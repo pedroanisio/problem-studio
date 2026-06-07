@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -99,7 +100,9 @@ ex:FejerIdeaLineageMap
 
 ex:Fejer a il:Person ; il:name "Lipót Fejér" ;
   il:description "Hungarian mathematician; Fejér's theorem on Cesàro summability, the Fejér kernel, and founder of the Hungarian analysis school." ;
-  il:year "1880"^^xsd:gYear .
+  il:year "1880"^^xsd:gYear ;
+  schema:nationality "Hungarian" ;
+  schema:affiliation "University of Budapest (Eötvös Loránd)" .
 ex:Dirichlet a il:Person ; il:name "Peter Gustav Lejeune Dirichlet" ;
   il:description "His (non-positive) Dirichlet kernel is the partial-sum kernel Fejér's averaging tames." ;
   il:year "1805"^^xsd:gYear .

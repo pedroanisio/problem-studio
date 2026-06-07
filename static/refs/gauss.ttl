@@ -9,6 +9,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -106,7 +107,10 @@ ex:GaussIdeaLineageMap
 
 ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
   il:description "German mathematician, the 'Prince of Mathematicians'; foundational work in number theory, algebra, geometry, and statistics." ;
-  il:year "1777"^^xsd:gYear .
+  il:year "1777"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Göttingen" ;
+  schema:award "Copley Medal (1838)" .
 ex:Legendre a il:Person ; il:name "Adrien-Marie Legendre" ;
   il:description "Introduced the Legendre symbol and an early (incomplete) account of quadratic reciprocity." ;
   il:year "1752"^^xsd:gYear .

@@ -10,6 +10,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -99,7 +100,8 @@ ex:RodriguesIdeaLineageMap
 
 ex:Rodrigues a il:Person ; il:name "Benjamin Olinde Rodrigues" ;
   il:description "French mathematician (and banker, social reformer); Rodrigues' formula, the Euler-Rodrigues rotation parameters, and permutation inversions." ;
-  il:year "1795"^^xsd:gYear .
+  il:year "1795"^^xsd:gYear ;
+  schema:nationality "French" .
 ex:Euler a il:Person ; il:name "Leonhard Euler" ;
   il:description "Earlier work on rotations and four-parameter descriptions, shared in the Euler-Rodrigues name." ;
   il:year "1707"^^xsd:gYear .

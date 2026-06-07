@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -100,7 +101,10 @@ ex:LanglandsIdeaLineageMap
 
 ex:Langlands a il:Person ; il:name "Robert Phelan Langlands" ;
   il:description "Canadian-American mathematician; the Langlands program, Eisenstein series, and automorphic L-functions." ;
-  il:year "1936"^^xsd:gYear .
+  il:year "1936"^^xsd:gYear ;
+  schema:nationality "Canadian-American" ;
+  schema:affiliation "Institute for Advanced Study, Princeton" ;
+  schema:award "Abel Prize (2018)" .
 ex:Weil a il:Person ; il:name "André Weil" ;
   il:description "Recipient of the 1967 letter that launched the program; the Weil conjectures." ;
   il:year "1906"^^xsd:gYear .

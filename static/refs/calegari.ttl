@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -101,7 +102,10 @@ ex:CalegariIdeaLineageMap
 
 ex:Calegari a il:Person ; il:name "Frank Calegari" ;
   il:description "Australian-American number theorist (Chicago); completed cohomology, automorphy lifting, and modularity." ;
-  il:year "1975"^^xsd:gYear .
+  il:year "1975"^^xsd:gYear ;
+  schema:nationality "Australian-American" ;
+  schema:affiliation "University of Chicago" ;
+  schema:award "Frank Nelson Cole Prize in Number Theory (2026)" .
 ex:Emerton a il:Person ; il:name "Matthew Emerton" ;
   il:description "Co-developer of completed cohomology and the p-adic Langlands program." ;
   il:year "1971"^^xsd:gYear .

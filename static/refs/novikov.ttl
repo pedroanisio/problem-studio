@@ -11,6 +11,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
 
 #################################################################
 # ONTOLOGY / INSTANCE HEADER
@@ -101,7 +102,10 @@ ex:NovikovIdeaLineageMap
 
 ex:Novikov a il:Person ; il:name "Sergei Petrovich Novikov" ;
   il:description "Soviet-Russian mathematician (1938-2024); topology of manifolds, the Adams-Novikov spectral sequence, and finite-gap integrable systems." ;
-  il:year "1938"^^xsd:gYear .
+  il:year "1938"^^xsd:gYear ;
+  schema:nationality "Russian (Soviet)" ;
+  schema:affiliation "Steklov Institute of Mathematics" ;
+  schema:award "Fields Medal (1970)" .
 ex:Pontryagin a il:Person ; il:name "Lev Pontryagin" ;
   il:description "Defined the Pontryagin characteristic classes whose topological invariance Novikov proved." ;
   il:year "1908"^^xsd:gYear .
