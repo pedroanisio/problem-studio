@@ -1,0 +1,565 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/maclane-lineage#> .
+@prefix noe:  <https://example.org/noether-lineage#> .
+@prefix ta:   <https://example.org/tate-lineage#> .
+@prefix fox:  <https://example.org/fox-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/maclane-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/noether-lineage> ,
+    <https://example.org/tate-lineage> ,
+    <https://example.org/fox-lineage> ;
+  dct:title "Saunders Mac Lane Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Saunders Mac Lane's idea-lineage (1909-2005), co-founder of
+  category theory. Three breakthroughs are modelled, with diverse operators:
+
+    1. CATEGORY THEORY (1945, with Eilenberg): categories, functors, and natural
+       transformations -- the structural-foundational framework. (Primary SBO-2.)
+    2. HOMOLOGICAL ALGEBRA (1950s): derived functors, Ext/Tor, and resolutions
+       computing (co)homology functorially. (Primary SBO-4.)
+    3. EILENBERG-MAC LANE SPACES (1945): the spaces K(π,n) representing cohomology.
+       (Primary SBO-5.)
+
+  Mac Lane is the culmination of the corpus's structural thread: category theory is
+  the apotheosis of Noether's morphism-centric method; his homological algebra
+  underlies Tate cohomology and Fox's resolutions; the K(π,n) classify the
+  (co)homology Noether algebraized. It owl:imports the Noether, Tate, and Fox
+  lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Mac Lane's private psychology. Category theory and homological algebra are
+  joint with Eilenberg (and Cartan-Eilenberg); classifications are an interpretive
+  candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:MacLaneIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Saunders Mac Lane: Category Theory, Homological Algebra, and Eilenberg-Mac Lane Spaces" ;
+  il:description """
+  A lineage map from the need to make 'natural transformation' precise, through
+  categories and functors, the derived-functor machinery of homological algebra,
+  and the K(π,n) spaces representing cohomology.
+  """ ;
+  il:hasNode
+    ex:MacLane , ex:Eilenberg , ex:Birkhoff , ex:Grothendieck , ex:Cartan ,
+    ex:CategoryTheoryCommunity , ex:AlgebraCommunity , ex:TopologyCommunity ,
+
+    ex:CategoryTheoryDomain , ex:HomologicalAlgebraDomain , ex:AlgebraicTopologyDomain ,
+    ex:AbstractAlgebraDomain , ex:FoundationsDomain ,
+
+    ex:NaturalityProblem , ex:HomologyComputationProblem , ex:CohomologyClassificationProblem ,
+    ex:ArrowObservation ,
+
+    ex:OldAdHocHomologyRep , ex:NewDerivedFunctorRep ,
+
+    ex:CategoryOntologyExpansion , ex:DerivedFunctorRepresentationShift ,
+    ex:CohomologyRepresentabilityInvariantDiscovery ,
+
+    ex:Category , ex:Functor , ex:NaturalTransformation , ex:CategoricalMorphism , ex:NaturalEquivalence ,
+    ex:CategoryTheory , ex:DerivedFunctor , ex:Ext , ex:Tor , ex:Resolution , ex:ChainComplex ,
+    ex:GroupCohomology , ex:HomologicalAlgebra , ex:EilenbergMacLaneSpace , ex:HomotopyGroup ,
+    ex:CohomologyRepresentability , ex:CoherenceTheorem , ex:MonoidalCategory , ex:AbelianCategory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Noether / Tate / Fox)
+  il:hasBreakthroughEvent
+    ex:CategoryTheoryBreakthrough ,
+    ex:HomologicalAlgebraBreakthrough ,
+    ex:EilenbergMacLaneSpaceBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:MacLane a il:Person ; il:name "Saunders Mac Lane" ;
+  il:description "American mathematician; co-founder of category theory and homological algebra." ;
+  il:year "1909"^^xsd:gYear .
+ex:Eilenberg a il:Person ; il:name "Samuel Eilenberg" ;
+  il:description "Co-founder of category theory and the Eilenberg-Mac Lane spaces." ;
+  il:year "1913"^^xsd:gYear .
+ex:Birkhoff a il:Person ; il:name "Garrett Birkhoff" ;
+  il:description "Co-author of A Survey of Modern Algebra; lattice theory." ;
+  il:year "1911"^^xsd:gYear .
+ex:Grothendieck a il:Person ; il:name "Alexander Grothendieck" ;
+  il:description "Extended category theory (abelian categories, topoi) in algebraic geometry." ;
+  il:year "1928"^^xsd:gYear .
+ex:Cartan a il:Person ; il:name "Henri Cartan" ;
+  il:description "With Eilenberg, wrote the foundational Homological Algebra." ;
+  il:year "1904"^^xsd:gYear .
+
+ex:CategoryTheoryCommunity a il:Community ; il:name "Category theory community" ;
+  il:description "The community studying categories, functors, and higher structure." .
+ex:AlgebraCommunity a il:Community ; il:name "Algebra community" ;
+  il:description "The community studying homological and abstract algebra." .
+ex:TopologyCommunity a il:Community ; il:name "Algebraic topology community" ;
+  il:description "The community studying homotopy and cohomology." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:CategoryTheoryDomain a il:Domain ; il:name "Category theory" .
+ex:HomologicalAlgebraDomain a il:Domain ; il:name "Homological algebra" .
+ex:AlgebraicTopologyDomain a il:Domain ; il:name "Algebraic topology" .
+ex:AbstractAlgebraDomain a il:Domain ; il:name "Abstract algebra" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of mathematics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:NaturalityProblem a il:Problem ;
+  il:name "Making 'natural' precise" ;
+  il:description "What does it mean for a construction or isomorphism to be natural, independent of choices?" ;
+  il:belongsToDomain ex:CategoryTheoryDomain ;
+  il:hasQuestion ex:ArrowObservation .
+
+ex:ArrowObservation a il:Observation ;
+  il:name "Objects are known by their maps" ;
+  il:description "Much mathematical content lies in the structure-preserving maps between objects, not the objects' internals." ;
+  il:belongsToDomain ex:CategoryTheoryDomain .
+
+ex:HomologyComputationProblem a il:Problem ;
+  il:name "A uniform machinery for (co)homology" ;
+  il:description "How to compute and organize homology and cohomology functorially across algebra and topology." ;
+  il:belongsToDomain ex:HomologicalAlgebraDomain .
+
+ex:CohomologyClassificationProblem a il:Problem ;
+  il:name "Classifying cohomology operations" ;
+  il:description "Is there a space whose homotopy classes of maps compute a given cohomology group?" ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldAdHocHomologyRep a il:RepresentationState ;
+  il:name "Old representation: homology computed ad hoc" ;
+  il:description "Homology and cohomology computed case by case, without a unifying functorial machinery." ;
+  il:representationInput ex:HomologyComputationProblem ;
+  il:representationPrimitive ex:ChainComplex ;
+  il:representationOutput ex:HomologicalAlgebra ;
+  il:representationGoal ex:HomologicalAlgebra .
+
+ex:NewDerivedFunctorRep a il:RepresentationState ;
+  il:name "New representation: (co)homology as derived functors" ;
+  il:description "Homological invariants are re-encoded as derived functors (Ext, Tor) computed from resolutions." ;
+  il:representationInput ex:HomologyComputationProblem ;
+  il:representationPrimitive ex:DerivedFunctor ;
+  il:representationPrimitive ex:Resolution ;
+  il:representationOutput ex:HomologicalAlgebra ;
+  il:representationGoal ex:HomologicalAlgebraDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Category a il:MathematicalObject ; il:name "Category" ;
+  il:description "Objects and morphisms with composition; the basic structure of category theory." ; il:createdBy ex:MacLane ; il:createdBy ex:Eilenberg ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:Functor a il:MathematicalObject ; il:name "Functor" ;
+  il:description "A structure-preserving map between categories." ; il:createdBy ex:MacLane ; il:createdBy ex:Eilenberg ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:NaturalTransformation a il:MathematicalObject ; il:name "Natural transformation" ;
+  il:description "A morphism between functors, making 'natural' precise." ; il:createdBy ex:MacLane ; il:createdBy ex:Eilenberg ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:CategoricalMorphism a il:MathematicalObject ; il:name "Morphism (arrow)" ;
+  il:description "A structure-preserving map; the primary datum of a category." ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:NaturalEquivalence a il:Concept ; il:name "Natural equivalence" ;
+  il:description "An invertible natural transformation; the precise notion of canonical isomorphism." ; il:createdBy ex:MacLane ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:CategoryTheory a il:Theory ; il:name "Category theory" ;
+  il:description "The theory of categories, functors, and natural transformations; a structural foundation." ;
+  il:createdBy ex:MacLane ; il:createdBy ex:Eilenberg ; il:belongsToDomain ex:CategoryTheoryDomain ;
+  il:usesMathematics ex:Category ; il:usesMathematics ex:Functor ;
+  il:addressesProblem ex:NaturalityProblem .
+ex:DerivedFunctor a il:MathematicalObject ; il:name "Derived functor" ;
+  il:description "Functors (Ext, Tor) measuring the failure of exactness, computed from resolutions." ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:Ext a il:MathematicalObject ; il:name "Ext functor" ;
+  il:description "The derived functor of Hom, classifying extensions." ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:Tor a il:MathematicalObject ; il:name "Tor functor" ;
+  il:description "The derived functor of the tensor product." ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:Resolution a il:MathematicalObject ; il:name "Resolution" ;
+  il:description "A complex of projectives/injectives resolving a module, used to compute derived functors." ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:ChainComplex a il:MathematicalObject ; il:name "Chain complex" ;
+  il:description "A sequence of modules with boundary maps squaring to zero." ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:GroupCohomology a il:MathematicalObject ; il:name "Group cohomology" ;
+  il:description "The cohomology of a group (Eilenberg-Mac Lane), computed via resolutions." ; il:createdBy ex:MacLane ; il:createdBy ex:Eilenberg ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:HomologicalAlgebra a il:Theory ; il:name "Homological algebra" ;
+  il:description "The functorial theory of derived functors, resolutions, Ext and Tor." ;
+  il:createdBy ex:MacLane ; il:belongsToDomain ex:HomologicalAlgebraDomain ;
+  il:usesMathematics ex:DerivedFunctor ; il:usesMathematics ex:Resolution ;
+  il:addressesProblem ex:HomologyComputationProblem .
+ex:EilenbergMacLaneSpace a il:MathematicalObject ; il:name "Eilenberg-Mac Lane space" ; il:symbol "K(π,n)" ;
+  il:description "A space with a single nonzero homotopy group π in degree n; represents cohomology." ; il:createdBy ex:MacLane ; il:createdBy ex:Eilenberg ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:HomotopyGroup a il:MathematicalObject ; il:name "Homotopy group" ;
+  il:description "The groups πₙ(X); K(π,n) has only one nonzero." ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:CohomologyRepresentability a il:Invariant ; il:name "Cohomology representability" ;
+  il:description "Hⁿ(X;π) ≅ [X, K(π,n)] -- cohomology is represented by the Eilenberg-Mac Lane space." ; il:createdBy ex:MacLane ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:CoherenceTheorem a il:Principle ; il:name "Mac Lane coherence theorem" ;
+  il:description "In a monoidal category, all formal diagrams of associativity/unit commute (the pentagon)." ; il:createdBy ex:MacLane ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:MonoidalCategory a il:MathematicalObject ; il:name "Monoidal category" ;
+  il:description "A category with a tensor product, governed by the coherence theorem." ; il:createdBy ex:MacLane ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:AbelianCategory a il:MathematicalObject ; il:name "Abelian category" ;
+  il:description "The categorical setting for homological algebra (later axiomatized by Grothendieck)." ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ArrowsOverObjects a il:RelationToObjectPattern ;
+  il:name "Arrows-over-objects pattern" ;
+  il:description "Attention shifts from objects to the morphisms (and morphisms of morphisms) between them." .
+ex:Pattern_HomologyViaDerivedFunctors a il:ObjectToTransformationPattern ;
+  il:name "Homology-via-derived-functors pattern" ;
+  il:description "Invariants are computed uniformly as derived functors from resolutions." .
+ex:Pattern_ClassifyByRepresentingObject a il:InstanceToInvariantPattern ;
+  il:name "Classify-by-representing-object pattern" ;
+  il:description "A functor (cohomology) is represented by a single universal object." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:CategoryOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Category-theory ontology expansion" ;
+  il:description "Categories, functors, and natural transformations are introduced as the objects of a structural foundation." ;
+  il:performedBy ex:MacLane ; il:performedBy ex:Eilenberg ;
+  il:hasInput ex:NaturalityProblem ;
+  il:hasInput ex:ArrowObservation ;
+  il:hasOutput ex:Category ;
+  il:expandsOntologyWith ex:Category ;
+  il:expandsOntologyWith ex:Functor ;
+  il:expandsOntologyWith ex:NaturalTransformation ;
+  il:hasCognitivePattern ex:Pattern_ArrowsOverObjects ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:DerivedFunctorRepresentationShift a il:RepresentationShift ;
+  il:name "Derived-functor representation shift" ;
+  il:description "Homology and cohomology are re-represented as derived functors computed from resolutions." ;
+  il:performedBy ex:MacLane ;
+  il:triggeredBy ex:HomologyComputationProblem ;
+  il:hasInput ex:OldAdHocHomologyRep ;
+  il:hasOutput ex:NewDerivedFunctorRep ;
+  il:oldRepresentation ex:OldAdHocHomologyRep ;
+  il:newRepresentation ex:NewDerivedFunctorRep ;
+  il:introducesPrimitive ex:DerivedFunctor ;
+  il:introducesPrimitive ex:Resolution ;
+  il:hasCognitivePattern ex:Pattern_HomologyViaDerivedFunctors ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:CohomologyRepresentabilityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Cohomology-representability invariant discovery" ;
+  il:description "Cohomology Hⁿ(X;π) is shown to be represented by the Eilenberg-Mac Lane space K(π,n)." ;
+  il:performedBy ex:MacLane ; il:performedBy ex:Eilenberg ;
+  il:hasInput ex:CohomologyClassificationProblem ;
+  il:hasOutput ex:EilenbergMacLaneSpace ;
+  il:hasOutput ex:CohomologyRepresentability ;
+  il:discoversInvariant ex:CohomologyRepresentability ;
+  il:hasCognitivePattern ex:Pattern_ClassifyByRepresentingObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:CategoryTheoryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Category theory breakthrough" ;
+  il:description "Eilenberg and Mac Lane's 1945 introduction of categories, functors, and natural transformations." ;
+  il:performedBy ex:MacLane ; il:performedBy ex:Eilenberg ;
+  il:hasInput ex:NaturalityProblem ;
+  il:hasOutput ex:Category ;
+  il:hasOutput ex:NaturalTransformation ;
+  il:hasOutput ex:CategoryTheory ;
+  il:hasCognitivePattern ex:Pattern_ArrowsOverObjects ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Saunders Mac Lane and Samuel Eilenberg" ;
+  bc:year 1945 ;
+  bc:workTitle "General Theory of Natural Equivalences" ;
+  bc:domain "Category theory / foundations" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Categories, functors, and natural
+  transformations are introduced as a new foundational ontology.
+
+  Secondary:
+    SBO-1 Frame Inversion: attention is inverted from objects/elements to the arrows
+      (morphisms and natural transformations) between them.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the need to make 'natural' precise in
+      algebraic topology generalized into a universal language (a GBO is never primary
+      -- CL-6).
+
+  Cross-link: the apotheosis of Noether's morphism-centric structural method.
+  """ .
+
+ex:HomologicalAlgebraBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Homological algebra breakthrough" ;
+  il:description "Mac Lane's (with Eilenberg, Cartan) functorial homological algebra: derived functors, Ext/Tor, group cohomology." ;
+  il:performedBy ex:MacLane ;
+  il:hasInput ex:HomologyComputationProblem ;
+  il:hasOutput ex:HomologicalAlgebra ;
+  il:hasOutput ex:DerivedFunctor ;
+  il:hasOutput ex:GroupCohomology ;
+  il:hasCognitivePattern ex:Pattern_HomologyViaDerivedFunctors ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Saunders Mac Lane (with Eilenberg, Cartan)" ;
+  bc:year 1956 ;
+  bc:workTitle "Homology" ;
+  bc:domain "Homological algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Homology and cohomology are re-represented as
+  derived functors (Ext, Tor) computed from resolutions, uniform across algebra and
+  topology.
+
+  Secondary:
+    SBO-2 Ontology Expansion: derived functors, resolutions, and abelian categories
+      become new objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the categorical/functorial viewpoint applied
+      to homology (a GBO is never primary -- CL-6).
+
+  Cross-link: the framework underlying Tate cohomology and Fox's resolutions.
+  """ .
+
+ex:EilenbergMacLaneSpaceBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Eilenberg-Mac Lane spaces breakthrough" ;
+  il:description "The spaces K(π,n) representing cohomology: Hⁿ(X;π) ≅ [X, K(π,n)]." ;
+  il:performedBy ex:MacLane ; il:performedBy ex:Eilenberg ;
+  il:hasInput ex:CohomologyClassificationProblem ;
+  il:hasOutput ex:EilenbergMacLaneSpace ;
+  il:hasOutput ex:CohomologyRepresentability ;
+  il:hasCognitivePattern ex:Pattern_ClassifyByRepresentingObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Samuel Eilenberg and Saunders Mac Lane" ;
+  bc:year 1945 ;
+  bc:workTitle "Relations between homology and homotopy groups of spaces" ;
+  bc:domain "Algebraic topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Cohomology is represented by a universal space:
+  Hⁿ(X;π) ≅ [X, K(π,n)].
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Eilenberg-Mac Lane spaces K(π,n) become new objects
+      of homotopy theory.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one space classifies an entire cohomology functor
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: classifies the (co)homology Noether algebraized into groups.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Naturality a il:Trigger ;
+  il:roleEntity ex:NaturalityProblem ; il:roleInBreakthrough ex:CategoryTheoryBreakthrough ;
+  il:roleDescription "Making 'natural' precise is the problem category theory solves." .
+ex:Role_NewPrimitive_NaturalTransformation a il:NewPrimitiveRole ;
+  il:roleEntity ex:NaturalTransformation ; il:roleInBreakthrough ex:CategoryTheoryBreakthrough ;
+  il:roleDescription "The natural transformation is the motivating new primitive." .
+ex:Role_ResultingTheory_CategoryTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:CategoryTheory ; il:roleInBreakthrough ex:CategoryTheoryBreakthrough ;
+  il:roleDescription "Category theory is the resulting framework." .
+ex:Role_NewPrimitive_DerivedFunctor a il:NewPrimitiveRole ;
+  il:roleEntity ex:DerivedFunctor ; il:roleInBreakthrough ex:HomologicalAlgebraBreakthrough ;
+  il:roleDescription "The derived functor is the new primitive." .
+ex:Role_PriorTool_Resolution a il:PriorToolRole ;
+  il:roleEntity ex:Resolution ; il:roleInBreakthrough ex:HomologicalAlgebraBreakthrough ;
+  il:roleDescription "Resolutions are the computational tool." .
+ex:Role_Invariant_Representability a il:InvariantRole ;
+  il:roleEntity ex:CohomologyRepresentability ; il:roleInBreakthrough ex:EilenbergMacLaneSpaceBreakthrough ;
+  il:roleDescription "Representability is the invariant established." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_NaturalEquivalences1945 a il:TextSource ;
+  il:name "Eilenberg and Mac Lane, General Theory of Natural Equivalences (1945)" ;
+  il:description "The founding of category theory." ;
+  il:year "1945"^^xsd:gYear .
+ex:Source_Homology1963 a il:TextSource ;
+  il:name "Mac Lane, Homology (1963)" ;
+  il:description "Mac Lane's homological algebra." ;
+  il:year "1963"^^xsd:gYear .
+ex:Source_CWM1971 a il:TextSource ;
+  il:name "Mac Lane, Categories for the Working Mathematician (1971)" ;
+  il:description "The standard category theory text; coherence theorem." ;
+  il:year "1971"^^xsd:gYear .
+
+ex:Evidence_MacLane_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Mac Lane's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_NaturalEquivalences1945 ;
+  il:derivedFromSource ex:Source_Homology1963 ;
+  il:derivedFromSource ex:Source_CWM1971 .
+ex:Evidence_MacLane_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Mac Lane's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_MacLane_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Mac Lane breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Noether / Tate / Fox)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:CategoryTheory ; il:target noe:AbstractStructure ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Category theory generalizes Noether's abstract structures (noe:AbstractStructure) into a universal language of objects and morphisms." .
+ex:x02 a il:Connection ;
+  il:source ex:Functor ; il:target noe:Morphism ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Functors generalize the structure-preserving morphisms central to Noether's method (noe:Morphism)." .
+ex:x03 a il:Connection ;
+  il:source ex:HomologicalAlgebra ; il:target ta:TateCohomology ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Homological algebra (resolutions, group cohomology) is the framework in which Tate cohomology (ta:TateCohomology) is defined." .
+ex:x04 a il:Connection ;
+  il:source ex:HomologicalAlgebra ; il:target fox:AlexanderModule ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The Alexander module (fox:AlexanderModule), computed via free resolutions in Fox calculus, lives in homological algebra." .
+ex:x05 a il:Connection ;
+  il:source ex:EilenbergMacLaneSpace ; il:target noe:HomologyGroup ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The K(π,n) classify the (co)homology Noether algebraized into groups (noe:HomologyGroup)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:NaturalityProblem ; il:target ex:ArrowObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The naturality question surfaces the primacy of arrows." .
+ex:c02 a il:Connection ; il:source ex:NaturalityProblem ; il:target ex:CategoryOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Making 'natural' precise motivates the categorical framework." .
+ex:c03 a il:Connection ; il:source ex:CategoryOntologyExpansion ; il:target ex:Category ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces categories." .
+ex:c04 a il:Connection ; il:source ex:Category ; il:target ex:CategoricalMorphism ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "A category is objects plus morphisms." .
+ex:c05 a il:Connection ; il:source ex:Functor ; il:target ex:Category ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Functors map between categories." .
+ex:c06 a il:Connection ; il:source ex:NaturalTransformation ; il:target ex:Functor ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Natural transformations are morphisms of functors." .
+ex:c07 a il:Connection ; il:source ex:NaturalTransformation ; il:target ex:NaturalEquivalence ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Natural equivalence is an invertible natural transformation." .
+ex:c08 a il:Connection ; il:source ex:Category ; il:target ex:CategoryTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_MacLane_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Categories found category theory." .
+ex:c09 a il:Connection ; il:source ex:MonoidalCategory ; il:target ex:CoherenceTheorem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The coherence theorem governs monoidal categories." .
+ex:c10 a il:Connection ; il:source ex:CategoryTheory ; il:target ex:CoherenceTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Mac Lane's coherence theorem is a deep categorical result." .
+ex:c11 a il:Connection ; il:source ex:HomologyComputationProblem ; il:target ex:DerivedFunctorRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The homology problem motivates derived functors." .
+ex:c12 a il:Connection ; il:source ex:OldAdHocHomologyRep ; il:target ex:DerivedFunctorRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MacLane_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Ad hoc homology is reformulated functorially." .
+ex:c13 a il:Connection ; il:source ex:DerivedFunctorRepresentationShift ; il:target ex:HomologicalAlgebra ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The shift founds homological algebra." .
+ex:c14 a il:Connection ; il:source ex:Resolution ; il:target ex:DerivedFunctor ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Resolutions compute derived functors." .
+ex:c15 a il:Connection ; il:source ex:DerivedFunctor ; il:target ex:Ext ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Ext is the derived functor of Hom." .
+ex:c16 a il:Connection ; il:source ex:DerivedFunctor ; il:target ex:Tor ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Tor is the derived functor of tensor." .
+ex:c17 a il:Connection ; il:source ex:ChainComplex ; il:target ex:Resolution ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "A resolution is a special chain complex." .
+ex:c18 a il:Connection ; il:source ex:HomologicalAlgebra ; il:target ex:GroupCohomology ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Group cohomology is computed homologically (Eilenberg-Mac Lane)." .
+ex:c19 a il:Connection ; il:source ex:AbelianCategory ; il:target ex:HomologicalAlgebra ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Abelian categories are the natural setting (Grothendieck)." .
+ex:c20 a il:Connection ; il:source ex:CohomologyClassificationProblem ; il:target ex:CohomologyRepresentabilityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Classifying cohomology motivates the representing space." .
+ex:c21 a il:Connection ; il:source ex:CohomologyRepresentabilityInvariantDiscovery ; il:target ex:EilenbergMacLaneSpace ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The discovery establishes the K(π,n)." .
+ex:c22 a il:Connection ; il:source ex:HomotopyGroup ; il:target ex:EilenbergMacLaneSpace ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_MacLane_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "K(π,n) has a single nonzero homotopy group." .
