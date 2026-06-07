@@ -1,0 +1,562 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/cartan-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix noe:  <https://example.org/noether-lineage#> .
+@prefix fro:  <https://example.org/frobenius-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/cartan-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/noether-lineage> ,
+    <https://example.org/frobenius-lineage> ;
+  dct:title "Élie Cartan Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Élie Cartan's idea-lineage (1869-1951). Three landmark
+  breakthroughs are modelled, with diverse operators:
+
+    1. EXTERIOR DIFFERENTIAL CALCULUS (1899): differential forms and the exterior
+       derivative -- the calculus of forms on manifolds. (Primary SBO-2.)
+    2. CLASSIFICATION OF SIMPLE LIE ALGEBRAS (1894): the complete classification by
+       root systems (four families plus five exceptionals). (Primary SBO-5.)
+    3. MOVING FRAMES / CARTAN CONNECTIONS (1910s): the method of moving frames and
+       Cartan connections generalizing curvature. (Primary SBO-4.)
+
+  Élie Cartan (whose son Henri Cartan is the homological-algebra Cartan, referenced
+  elsewhere in this corpus) connects widely: his connections generalize Gauss's
+  intrinsic curvature; his Lie theory underpins Noether's continuous symmetries;
+  his Lie-algebra representations extend Frobenius's group representations. It
+  owl:imports the Gauss, Noether, and Frobenius lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Cartan's private psychology. The Lie classification completes Killing's work;
+  Lie theory continues Sophus Lie's. Classifications are an interpretive candidate
+  model; dates are simplifications (spinors, symmetric spaces, and Cartan-Kähler are
+  modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:CartanIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Élie Cartan: Exterior Calculus, Lie Algebra Classification, and Moving Frames" ;
+  il:description """
+  A lineage map across Cartan's exterior differential calculus, the root-system
+  classification of simple Lie algebras, and the method of moving frames with
+  Cartan connections generalizing curvature.
+  """ ;
+  il:hasNode
+    ex:Cartan , ex:Lie , ex:Killing , ex:Weyl , ex:HenriCartan ,
+    ex:GeometryCommunity , ex:LieTheoryCommunity , ex:FrenchSchool ,
+
+    ex:LieTheoryDomain , ex:DifferentialGeometryDomain , ex:RepresentationTheoryDomain ,
+    ex:ExteriorCalculusDomain , ex:AlgebraDomain ,
+
+    ex:CalculusOnManifoldsProblem , ex:LieClassificationProblem , ex:CurvedGeometryProblem ,
+    ex:RootSystemObservation ,
+
+    ex:OldEmbeddedGeometryRep , ex:NewMovingFrameRep ,
+
+    ex:ExteriorCalculusOntologyExpansion , ex:LieClassificationInvariantDiscovery ,
+    ex:MovingFrameRepresentationShift ,
+
+    ex:DifferentialForm , ex:ExteriorDerivative , ex:ExteriorAlgebra , ex:ExteriorCalculus ,
+    ex:LieGroup , ex:LieAlgebra , ex:SimpleLieAlgebra , ex:RootSystem , ex:CartanSubalgebra ,
+    ex:ExceptionalLieAlgebra , ex:LieClassification , ex:MovingFrame , ex:CartanConnection ,
+    ex:CurvatureForm , ex:StructuralEquations , ex:Spinor , ex:SymmetricSpace , ex:LieRepresentation ,
+    ex:DifferentialGeometryCartan ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Gauss / Noether / Frobenius)
+  il:hasBreakthroughEvent
+    ex:ExteriorCalculusBreakthrough ,
+    ex:LieClassificationBreakthrough ,
+    ex:MovingFramesBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Cartan a il:Person ; il:name "Élie Cartan" ;
+  il:description "French mathematician; Lie theory, exterior calculus, moving frames, spinors, and symmetric spaces." ;
+  il:year "1869"^^xsd:gYear .
+ex:Lie a il:Person ; il:name "Sophus Lie" ;
+  il:description "Founder of the theory of continuous (Lie) groups, which Cartan advanced." ;
+  il:year "1842"^^xsd:gYear .
+ex:Killing a il:Person ; il:name "Wilhelm Killing" ;
+  il:description "Began the classification of simple Lie algebras that Cartan completed." ;
+  il:year "1847"^^xsd:gYear .
+ex:Weyl a il:Person ; il:name "Hermann Weyl" ;
+  il:description "Co-developer of the Cartan-Weyl representation theory of Lie groups." ;
+  il:year "1885"^^xsd:gYear .
+ex:HenriCartan a il:Person ; il:name "Henri Cartan" ;
+  il:description "Élie's son; homological algebra and several complex variables (the other Cartan)." ;
+  il:year "1904"^^xsd:gYear .
+
+ex:GeometryCommunity a il:Community ; il:name "Differential geometry community" ;
+  il:description "The community studying manifolds, connections, and curvature." .
+ex:LieTheoryCommunity a il:Community ; il:name "Lie theory community" ;
+  il:description "The community studying Lie groups, algebras, and their representations." .
+ex:FrenchSchool a il:Community ; il:name "French geometry school" ;
+  il:description "Cartan's milieu in French geometry and analysis." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:LieTheoryDomain a il:Domain ; il:name "Lie theory" .
+ex:DifferentialGeometryDomain a il:Domain ; il:name "Differential geometry" .
+ex:RepresentationTheoryDomain a il:Domain ; il:name "Representation theory" .
+ex:ExteriorCalculusDomain a il:Domain ; il:name "Exterior calculus" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:CalculusOnManifoldsProblem a il:Problem ;
+  il:name "A coordinate-free calculus on manifolds" ;
+  il:description "How to do calculus (integration, differentiation) on manifolds independent of coordinates." ;
+  il:belongsToDomain ex:ExteriorCalculusDomain .
+
+ex:LieClassificationProblem a il:Problem ;
+  il:name "Classifying simple Lie algebras" ;
+  il:description "Determine all simple complex Lie algebras." ;
+  il:belongsToDomain ex:LieTheoryDomain ;
+  il:hasQuestion ex:RootSystemObservation .
+
+ex:RootSystemObservation a il:Observation ;
+  il:name "Root structure governs Lie algebras" ;
+  il:description "The eigenvalues (roots) of a Cartan subalgebra acting on the algebra control its structure." ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:CurvedGeometryProblem a il:Problem ;
+  il:name "Intrinsic geometry of curved spaces" ;
+  il:description "How to describe the geometry of a curved space without reference to an ambient embedding." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldEmbeddedGeometryRep a il:RepresentationState ;
+  il:name "Old representation: geometry via embedding and coordinates" ;
+  il:description "Curvature and geometry described through an embedding in ambient space and fixed coordinates." ;
+  il:representationInput ex:CurvedGeometryProblem ;
+  il:representationPrimitive ex:CurvatureForm ;
+  il:representationOutput ex:CartanConnection ;
+  il:representationGoal ex:CartanConnection .
+
+ex:NewMovingFrameRep a il:RepresentationState ;
+  il:name "New representation: geometry via moving frames and connection forms" ;
+  il:description "A frame is attached to each point and its variation is encoded by connection and curvature forms (the structural equations)." ;
+  il:representationInput ex:CurvedGeometryProblem ;
+  il:representationPrimitive ex:MovingFrame ;
+  il:representationPrimitive ex:CartanConnection ;
+  il:representationOutput ex:DifferentialGeometryCartan ;
+  il:representationGoal ex:DifferentialGeometryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:DifferentialForm a il:MathematicalObject ; il:name "Differential form" ;
+  il:description "An antisymmetric multilinear object integrated over submanifolds." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:ExteriorCalculusDomain .
+ex:ExteriorDerivative a il:MathematicalObject ; il:name "Exterior derivative" ; il:symbol "d" ;
+  il:description "The coordinate-free derivative on forms, with d² = 0." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:ExteriorCalculusDomain .
+ex:ExteriorAlgebra a il:MathematicalObject ; il:name "Exterior algebra of forms" ;
+  il:description "The graded algebra of differential forms under the wedge product." ; il:belongsToDomain ex:ExteriorCalculusDomain .
+ex:ExteriorCalculus a il:Theory ; il:name "Exterior differential calculus" ;
+  il:description "Cartan's calculus of differential forms and the exterior derivative." ;
+  il:createdBy ex:Cartan ; il:belongsToDomain ex:ExteriorCalculusDomain ;
+  il:usesMathematics ex:DifferentialForm ; il:usesMathematics ex:ExteriorDerivative ;
+  il:addressesProblem ex:CalculusOnManifoldsProblem .
+ex:LieGroup a il:MathematicalObject ; il:name "Lie group" ;
+  il:description "A group that is also a smooth manifold; a continuous symmetry group." ; il:belongsToDomain ex:LieTheoryDomain .
+ex:LieAlgebra a il:MathematicalObject ; il:name "Lie algebra" ;
+  il:description "The tangent algebra of a Lie group, with the Lie bracket." ; il:belongsToDomain ex:LieTheoryDomain .
+ex:SimpleLieAlgebra a il:MathematicalObject ; il:name "Simple Lie algebra" ;
+  il:description "A non-abelian Lie algebra with no proper ideals; the classified building blocks." ; il:belongsToDomain ex:LieTheoryDomain .
+ex:RootSystem a il:MathematicalObject ; il:name "Root system" ;
+  il:description "The configuration of roots controlling a simple Lie algebra's structure." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:LieTheoryDomain .
+ex:CartanSubalgebra a il:MathematicalObject ; il:name "Cartan subalgebra" ;
+  il:description "A maximal abelian diagonalizable subalgebra, whose action defines the roots." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:LieTheoryDomain .
+ex:ExceptionalLieAlgebra a il:MathematicalObject ; il:name "Exceptional Lie algebra" ;
+  il:description "The five exceptional simple Lie algebras G2, F4, E6, E7, E8." ; il:belongsToDomain ex:LieTheoryDomain .
+ex:LieClassification a il:Principle ; il:name "Classification of simple Lie algebras" ;
+  il:description "Every complex simple Lie algebra is one of A_n, B_n, C_n, D_n or G2, F4, E6, E7, E8." ;
+  il:createdBy ex:Cartan ; il:belongsToDomain ex:LieTheoryDomain .
+ex:MovingFrame a il:MathematicalObject ; il:name "Moving frame (repère mobile)" ;
+  il:description "A frame attached to each point of a manifold, whose variation encodes geometry." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:CartanConnection a il:MathematicalObject ; il:name "Cartan connection" ;
+  il:description "A connection generalizing Levi-Civita, encoding how frames are transported." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:CurvatureForm a il:Invariant ; il:name "Curvature form" ;
+  il:description "The curvature of a connection, expressed as a differential form (the structural equations)." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:StructuralEquations a il:Principle ; il:name "Cartan structural equations" ;
+  il:description "The equations relating connection and curvature forms of a moving frame." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:Spinor a il:MathematicalObject ; il:name "Spinor" ;
+  il:description "Objects in representations of the orthogonal Lie algebras, discovered by Cartan (1913)." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:SymmetricSpace a il:MathematicalObject ; il:name "Symmetric space" ;
+  il:description "Riemannian spaces with point symmetries, classified by Cartan (1926)." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:DifferentialGeometryDomain .
+ex:LieRepresentation a il:MathematicalObject ; il:name "Lie group representation" ;
+  il:description "A linear representation of a Lie group/algebra (Cartan-Weyl highest-weight theory)." ; il:createdBy ex:Cartan ; il:belongsToDomain ex:RepresentationTheoryDomain .
+ex:DifferentialGeometryCartan a il:Theory ; il:name "Cartan differential geometry" ;
+  il:description "The intrinsic differential geometry of connections and moving frames." ;
+  il:createdBy ex:Cartan ; il:belongsToDomain ex:DifferentialGeometryDomain ;
+  il:usesMathematics ex:MovingFrame ; il:usesMathematics ex:CartanConnection ;
+  il:addressesProblem ex:CurvedGeometryProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_CalculusViaForms a il:ObjectToTransformationPattern ;
+  il:name "Calculus-via-forms pattern" ;
+  il:description "Calculus on manifolds is reorganized around differential forms and the exterior derivative." .
+ex:Pattern_ClassifyByRoots a il:InstanceToInvariantPattern ;
+  il:name "Classify-by-roots pattern" ;
+  il:description "A class of algebras is classified by a combinatorial invariant (the root system)." .
+ex:Pattern_FrameAtEachPoint a il:RelationToObjectPattern ;
+  il:name "Frame-at-each-point pattern" ;
+  il:description "Geometry is encoded by attaching and varying a frame at each point." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:ExteriorCalculusOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Exterior-calculus ontology expansion" ;
+  il:description "Differential forms and the exterior derivative are introduced as the objects of a coordinate-free calculus." ;
+  il:performedBy ex:Cartan ;
+  il:hasInput ex:CalculusOnManifoldsProblem ;
+  il:hasOutput ex:DifferentialForm ;
+  il:expandsOntologyWith ex:DifferentialForm ;
+  il:expandsOntologyWith ex:ExteriorDerivative ;
+  il:hasCognitivePattern ex:Pattern_CalculusViaForms ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LieClassificationInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Lie classification invariant discovery" ;
+  il:description "Simple Lie algebras are classified by their root systems -- four families and five exceptionals." ;
+  il:performedBy ex:Cartan ;
+  il:hasInput ex:LieClassificationProblem ;
+  il:hasInput ex:RootSystemObservation ;
+  il:hasOutput ex:LieClassification ;
+  il:hasOutput ex:RootSystem ;
+  il:discoversInvariant ex:RootSystem ;
+  il:hasCognitivePattern ex:Pattern_ClassifyByRoots ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MovingFrameRepresentationShift a il:RepresentationShift ;
+  il:name "Moving-frame representation shift" ;
+  il:description "Geometry is re-represented from embeddings/coordinates to moving frames with connection and curvature forms." ;
+  il:performedBy ex:Cartan ;
+  il:triggeredBy ex:CurvedGeometryProblem ;
+  il:hasInput ex:OldEmbeddedGeometryRep ;
+  il:hasOutput ex:NewMovingFrameRep ;
+  il:oldRepresentation ex:OldEmbeddedGeometryRep ;
+  il:newRepresentation ex:NewMovingFrameRep ;
+  il:introducesPrimitive ex:MovingFrame ;
+  il:introducesPrimitive ex:CartanConnection ;
+  il:hasCognitivePattern ex:Pattern_FrameAtEachPoint ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ExteriorCalculusBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Exterior differential calculus breakthrough" ;
+  il:description "Cartan's 1899 calculus of differential forms and the exterior derivative." ;
+  il:performedBy ex:Cartan ;
+  il:hasInput ex:CalculusOnManifoldsProblem ;
+  il:hasOutput ex:DifferentialForm ;
+  il:hasOutput ex:ExteriorDerivative ;
+  il:hasOutput ex:ExteriorCalculus ;
+  il:hasCognitivePattern ex:Pattern_CalculusViaForms ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Élie Cartan" ;
+  bc:year 1899 ;
+  bc:workTitle "Sur certaines expressions différentielles et le problème de Pfaff" ;
+  bc:domain "Exterior calculus / differential geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Differential forms and the exterior derivative
+  are introduced as the objects of a coordinate-free calculus on manifolds.
+
+  Secondary:
+    SBO-4 Representation Shift: integration and differentiation are re-encoded via
+      forms (Stokes' theorem becomes ∫dω = ∫ω).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Pfaff problem and antisymmetric algebra
+      generalized into a calculus (a GBO is never primary -- CL-6).
+
+  Cross-link: the modern foundation of the differential geometry Gauss began.
+  """ .
+
+ex:LieClassificationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Classification of simple Lie algebras breakthrough" ;
+  il:description "Cartan's 1894 completion of the classification of complex simple Lie algebras by root systems." ;
+  il:performedBy ex:Cartan ;
+  il:hasInput ex:LieClassificationProblem ;
+  il:hasOutput ex:LieClassification ;
+  il:hasOutput ex:RootSystem ;
+  il:hasOutput ex:CartanSubalgebra ;
+  il:hasCognitivePattern ex:Pattern_ClassifyByRoots ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Élie Cartan" ;
+  bc:year 1894 ;
+  bc:workTitle "Sur la structure des groupes de transformations finis et continus" ;
+  bc:domain "Lie theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Simple Lie algebras are classified by their
+  root systems -- the four families A,B,C,D and the five exceptionals.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Cartan subalgebra and root system become organizing
+      objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: completing and rigorizing Killing's program
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the representation theory built on this (Cartan-Weyl) extends Frobenius's
+  representation theory.
+  """ .
+
+ex:MovingFramesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Moving frames / Cartan connections breakthrough" ;
+  il:description "Cartan's method of moving frames and connections, encoding curved geometry intrinsically." ;
+  il:performedBy ex:Cartan ;
+  il:hasInput ex:CurvedGeometryProblem ;
+  il:hasOutput ex:MovingFrame ;
+  il:hasOutput ex:CartanConnection ;
+  il:hasOutput ex:DifferentialGeometryCartan ;
+  il:hasCognitivePattern ex:Pattern_FrameAtEachPoint ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Élie Cartan" ;
+  bc:year 1910 ;
+  bc:workTitle "La méthode du repère mobile (moving frames and connections)" ;
+  bc:domain "Differential geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Geometry is re-represented by attaching a
+  moving frame at each point and tracking its variation via connection forms.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the curvature form is the intrinsic invariant of the
+      connection (the structural equations).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: generalizing the Frenet frame and Levi-Civita
+      connection (a GBO is never primary -- CL-6).
+
+  Cross-link: generalizes Gauss's intrinsic curvature; underpins general relativity.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Manifolds a il:Trigger ;
+  il:roleEntity ex:CalculusOnManifoldsProblem ; il:roleInBreakthrough ex:ExteriorCalculusBreakthrough ;
+  il:roleDescription "Coordinate-free calculus is the problem exterior calculus solves." .
+ex:Role_NewPrimitive_Form a il:NewPrimitiveRole ;
+  il:roleEntity ex:DifferentialForm ; il:roleInBreakthrough ex:ExteriorCalculusBreakthrough ;
+  il:roleDescription "The differential form is the new primitive." .
+ex:Role_Invariant_RootSystem a il:InvariantRole ;
+  il:roleEntity ex:RootSystem ; il:roleInBreakthrough ex:LieClassificationBreakthrough ;
+  il:roleDescription "The root system is the classifying invariant." .
+ex:Role_PriorTool_CartanSubalgebra a il:PriorToolRole ;
+  il:roleEntity ex:CartanSubalgebra ; il:roleInBreakthrough ex:LieClassificationBreakthrough ;
+  il:roleDescription "The Cartan subalgebra defines the roots." .
+ex:Role_NewPrimitive_MovingFrame a il:NewPrimitiveRole ;
+  il:roleEntity ex:MovingFrame ; il:roleInBreakthrough ex:MovingFramesBreakthrough ;
+  il:roleDescription "The moving frame is the new geometric primitive." .
+ex:Role_Invariant_Curvature a il:InvariantRole ;
+  il:roleEntity ex:CurvatureForm ; il:roleInBreakthrough ex:MovingFramesBreakthrough ;
+  il:roleDescription "The curvature form is the intrinsic invariant." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_LieStructure1894 a il:TextSource ;
+  il:name "Cartan, Sur la structure des groupes... (1894 thesis)" ;
+  il:description "The classification of simple Lie algebras." ;
+  il:year "1894"^^xsd:gYear .
+ex:Source_Pfaff1899 a il:TextSource ;
+  il:name "Cartan, Sur certaines expressions différentielles... (1899)" ;
+  il:description "Exterior differential calculus." ;
+  il:year "1899"^^xsd:gYear .
+ex:Source_MovingFrames a il:TextSource ;
+  il:name "Cartan, works on moving frames and connections (1910s-1920s)" ;
+  il:description "The method of moving frames and Cartan connections." ;
+  il:year "1910"^^xsd:gYear .
+
+ex:Evidence_Cartan_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Cartan's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_LieStructure1894 ;
+  il:derivedFromSource ex:Source_Pfaff1899 ;
+  il:derivedFromSource ex:Source_MovingFrames .
+ex:Evidence_Cartan_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Cartan's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Cartan_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Cartan breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss / Noether / Frobenius)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:CartanConnection ; il:target gau:GaussianCurvature ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Cartan's curvature of a connection generalizes Gauss's Gaussian curvature (gau:GaussianCurvature)." .
+ex:x02 a il:Connection ;
+  il:source ex:DifferentialGeometryCartan ; il:target gau:DifferentialGeometryTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Cartan's intrinsic differential geometry generalizes the intrinsic geometry Gauss founded (gau:DifferentialGeometryTheory)." .
+ex:x03 a il:Connection ;
+  il:source ex:LieGroup ; il:target noe:ContinuousSymmetry ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The continuous symmetries of Noether's theorem (noe:ContinuousSymmetry) are Lie-group actions, Cartan's domain." .
+ex:x04 a il:Connection ;
+  il:source ex:LieRepresentation ; il:target fro:GroupRepresentation ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Cartan-Weyl Lie-group representations extend Frobenius's finite-group representation theory (fro:GroupRepresentation)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Lie ; il:target ex:LieGroup ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Cartan_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Sophus Lie founded the theory of continuous groups." .
+ex:c02 a il:Connection ; il:source ex:Killing ; il:target ex:LieClassificationProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Killing began the classification Cartan completed." .
+ex:c03 a il:Connection ; il:source ex:CalculusOnManifoldsProblem ; il:target ex:ExteriorCalculusOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Coordinate-free calculus motivates exterior calculus." .
+ex:c04 a il:Connection ; il:source ex:ExteriorCalculusOntologyExpansion ; il:target ex:DifferentialForm ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces differential forms." .
+ex:c05 a il:Connection ; il:source ex:ExteriorDerivative ; il:target ex:DifferentialForm ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The exterior derivative acts on forms (d²=0)." .
+ex:c06 a il:Connection ; il:source ex:DifferentialForm ; il:target ex:ExteriorAlgebra ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Forms generate the exterior algebra under the wedge." .
+ex:c07 a il:Connection ; il:source ex:DifferentialForm ; il:target ex:ExteriorCalculus ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Cartan_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Forms found exterior calculus." .
+ex:c08 a il:Connection ; il:source ex:LieClassificationProblem ; il:target ex:RootSystemObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The classification surfaces the role of roots." .
+ex:c09 a il:Connection ; il:source ex:CartanSubalgebra ; il:target ex:RootSystem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The Cartan subalgebra's action defines the roots." .
+ex:c10 a il:Connection ; il:source ex:RootSystemObservation ; il:target ex:LieClassificationInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Roots drive the classification." .
+ex:c11 a il:Connection ; il:source ex:LieClassificationInvariantDiscovery ; il:target ex:LieClassification ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the classification." .
+ex:c12 a il:Connection ; il:source ex:LieClassification ; il:target ex:SimpleLieAlgebra ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It lists all simple Lie algebras." .
+ex:c13 a il:Connection ; il:source ex:LieClassification ; il:target ex:ExceptionalLieAlgebra ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It includes the five exceptionals." .
+ex:c14 a il:Connection ; il:source ex:LieAlgebra ; il:target ex:LieGroup ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The Lie algebra is the tangent algebra of the Lie group." .
+ex:c15 a il:Connection ; il:source ex:LieAlgebra ; il:target ex:LieRepresentation ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Representations are linear actions of the Lie algebra (highest weight)." .
+ex:c16 a il:Connection ; il:source ex:LieRepresentation ; il:target ex:Spinor ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Spinors arise as representations of the orthogonal algebras." .
+ex:c17 a il:Connection ; il:source ex:Weyl ; il:target ex:LieRepresentation ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Weyl extended Cartan's representation theory (Cartan-Weyl)." .
+ex:c18 a il:Connection ; il:source ex:CurvedGeometryProblem ; il:target ex:MovingFrameRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Intrinsic curved geometry motivates moving frames." .
+ex:c19 a il:Connection ; il:source ex:MovingFrameRepresentationShift ; il:target ex:MovingFrame ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift introduces moving frames." .
+ex:c20 a il:Connection ; il:source ex:MovingFrame ; il:target ex:CartanConnection ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The frame's variation is the connection." .
+ex:c21 a il:Connection ; il:source ex:CartanConnection ; il:target ex:CurvatureForm ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Curvature is the connection's structural-equation invariant." .
+ex:c22 a il:Connection ; il:source ex:CartanConnection ; il:target ex:SymmetricSpace ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Cartan_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Cartan classified symmetric spaces via this geometry." .

@@ -1,0 +1,551 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/poonen-lineage#> .
+@prefix ta:   <https://example.org/tate-lineage#> .
+@prefix fro:  <https://example.org/frobenius-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/poonen-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/tate-lineage> ,
+    <https://example.org/frobenius-lineage> ;
+  dct:title "Bjorn Poonen Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Bjorn Poonen's idea-lineage (b. 1968), a contemporary number
+  theorist and arithmetic geometer. Three breakthroughs are modelled, with diverse
+  operators:
+
+    1. HILBERT'S TENTH PROBLEM OVER RINGS: undecidability of Diophantine equations
+       extended from ℤ to large subrings of ℚ, function fields, and more. (Primary
+       SBO-7, meta-level escape.)
+    2. BERTINI OVER FINITE FIELDS (2004): the closed-point sieve giving smooth
+       hypersurface sections with density from the zeta function. (Primary SBO-4.)
+    3. SELMER-GROUP HEURISTICS (2012): random-model (Poonen-Rains / BKLPR) predictions
+       for ranks and Tate-Shafarevich groups of elliptic curves. (Primary SBO-2.)
+
+  Poonen connects to the corpus: his Selmer/rank heuristics model the Tate-Shafarevich
+  group (Tate lineage); his Bertini theorem runs on Frobenius and finite-field point
+  counts (Frobenius lineage). It owl:imports the Tate and Frobenius lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Poonen's private psychology. H10 over ℤ is the Davis-Putnam-Robinson-Matiyasevich
+  theorem; the heuristics are joint (Poonen-Rains, BKLPR). Classifications are an
+  interpretive candidate model; dates are simplifications, and statements about a
+  living mathematician's ongoing work are necessarily partial.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:PoonenIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Bjorn Poonen: Undecidability over Rings, Bertini over Finite Fields, and Selmer Heuristics" ;
+  il:description """
+  A lineage map from Hilbert's Tenth Problem and its undecidability over new rings,
+  through the closed-point sieve giving Bertini theorems over finite fields, to the
+  random models predicting Selmer groups and ranks of elliptic curves.
+  """ ;
+  il:hasNode
+    ex:Poonen , ex:Matiyasevich , ex:Rains , ex:Bhargava , ex:Hilbert ,
+    ex:NumberTheoryCommunity , ex:ArithmeticGeometryCommunity , ex:LogicCommunity ,
+
+    ex:NumberTheoryDomain , ex:ArithmeticGeometryDomain , ex:LogicDomain ,
+    ex:AlgebraicGeometryDomain , ex:ArithmeticStatisticsDomain ,
+
+    ex:DiophantineSolvingProblem , ex:SmoothSectionProblem , ex:RankDistributionProblem ,
+    ex:FiniteFieldDensityObservation ,
+
+    ex:OldDirectConstructionRep , ex:NewDensitySieveRep ,
+
+    ex:UndecidabilityMetaLevelEscape , ex:ClosedPointSieveRepresentationShift ,
+    ex:SelmerHeuristicOntologyExpansion ,
+
+    ex:DiophantineEquation , ex:HilbertTenthProblem , ex:Undecidability , ex:RingOfSIntegers ,
+    ex:DPRMTheorem , ex:SmoothHypersurface , ex:BertiniTheorem , ex:ClosedPointSieve ,
+    ex:ZetaFunctionDensity , ex:FiniteField , ex:EllipticCurve , ex:SelmerGroup ,
+    ex:MordellWeilRank , ex:RandomModel , ex:SelmerHeuristic , ex:ArithmeticStatistics ,
+    ex:RationalPoints , ex:ChabautyColeman ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Tate / Frobenius)
+  il:hasBreakthroughEvent
+    ex:HilbertTenthBreakthrough ,
+    ex:BertiniFiniteFieldBreakthrough ,
+    ex:SelmerHeuristicBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Poonen a il:Person ; il:name "Bjorn Poonen" ;
+  il:description "American mathematician (MIT); undecidability over rings, Bertini over finite fields, and arithmetic statistics." ;
+  il:year "1968"^^xsd:gYear .
+ex:Matiyasevich a il:Person ; il:name "Yuri Matiyasevich" ;
+  il:description "Completed the DPRM theorem: Hilbert's Tenth Problem over ℤ is undecidable." ;
+  il:year "1947"^^xsd:gYear .
+ex:Rains a il:Person ; il:name "Eric Rains" ;
+  il:description "Co-author of the Poonen-Rains random-model heuristics for Selmer groups." ;
+  il:year "1974"^^xsd:gYear .
+ex:Bhargava a il:Person ; il:name "Manjul Bhargava" ;
+  il:description "Arithmetic statistics; co-author of the BKLPR heuristics." ;
+  il:year "1974"^^xsd:gYear .
+ex:Hilbert a il:Person ; il:name "David Hilbert" ;
+  il:description "Posed the Tenth Problem on the solvability of Diophantine equations." ;
+  il:year "1862"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying Diophantine equations and arithmetic." .
+ex:ArithmeticGeometryCommunity a il:Community ; il:name "Arithmetic geometry community" ;
+  il:description "The community studying rational points and elliptic curves." .
+ex:LogicCommunity a il:Community ; il:name "Logic / computability community" ;
+  il:description "The community studying decidability and definability." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:ArithmeticGeometryDomain a il:Domain ; il:name "Arithmetic geometry" .
+ex:LogicDomain a il:Domain ; il:name "Logic / computability" .
+ex:AlgebraicGeometryDomain a il:Domain ; il:name "Algebraic geometry" .
+ex:ArithmeticStatisticsDomain a il:Domain ; il:name "Arithmetic statistics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:DiophantineSolvingProblem a il:Problem ;
+  il:name "Deciding solvability of Diophantine equations" ;
+  il:description "Is there an algorithm deciding whether a polynomial equation has solutions in a given ring (Hilbert's Tenth Problem)?" ;
+  il:belongsToDomain ex:LogicDomain .
+
+ex:SmoothSectionProblem a il:Problem ;
+  il:name "Existence of smooth hyperplane/hypersurface sections" ;
+  il:description "Does a variety over a finite field admit a smooth section of bounded degree (Bertini over 𝔽_q)?" ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain ;
+  il:hasQuestion ex:FiniteFieldDensityObservation .
+
+ex:FiniteFieldDensityObservation a il:Observation ;
+  il:name "Smoothness has a computable density" ;
+  il:description "The proportion of degree-d sections that are smooth converges to a value expressible via the zeta function." ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:RankDistributionProblem a il:Problem ;
+  il:name "Distribution of ranks and Selmer groups" ;
+  il:description "How are the Mordell-Weil ranks and Selmer/Tate-Shafarevich groups of elliptic curves distributed?" ;
+  il:belongsToDomain ex:ArithmeticStatisticsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDirectConstructionRep a il:RepresentationState ;
+  il:name "Old representation: smooth sections sought by direct construction" ;
+  il:description "Smooth sections over finite fields sought one at a time, without a counting framework." ;
+  il:representationInput ex:SmoothSectionProblem ;
+  il:representationPrimitive ex:SmoothHypersurface ;
+  il:representationOutput ex:BertiniTheorem ;
+  il:representationGoal ex:BertiniTheorem .
+
+ex:NewDensitySieveRep a il:RepresentationState ;
+  il:name "New representation: existence via a closed-point sieve and density" ;
+  il:description "Existence is established by computing the density of smooth sections through a sieve over closed points, with the zeta function controlling the count." ;
+  il:representationInput ex:SmoothSectionProblem ;
+  il:representationPrimitive ex:ClosedPointSieve ;
+  il:representationPrimitive ex:ZetaFunctionDensity ;
+  il:representationOutput ex:BertiniTheorem ;
+  il:representationGoal ex:AlgebraicGeometryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:DiophantineEquation a il:MathematicalObject ; il:name "Diophantine equation" ;
+  il:description "A polynomial equation sought to be solved in integers (or a given ring)." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:HilbertTenthProblem a il:Problem ; il:name "Hilbert's Tenth Problem" ;
+  il:description "Hilbert's call for an algorithm deciding solvability of Diophantine equations." ; il:createdBy ex:Hilbert ; il:belongsToDomain ex:LogicDomain .
+ex:Undecidability a il:Invariant ; il:name "Undecidability" ;
+  il:description "The non-existence of any algorithm deciding a class of problems." ; il:belongsToDomain ex:LogicDomain .
+ex:RingOfSIntegers a il:MathematicalObject ; il:name "Ring of S-integers / large subring of ℚ" ;
+  il:description "Rings over which Poonen extended the undecidability of Diophantine equations." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:DPRMTheorem a il:Principle ; il:name "DPRM (Matiyasevich) theorem" ;
+  il:description "Diophantine sets equal recursively enumerable sets; H10 over ℤ is undecidable." ; il:createdBy ex:Matiyasevich ; il:belongsToDomain ex:LogicDomain .
+ex:SmoothHypersurface a il:MathematicalObject ; il:name "Smooth hypersurface section" ;
+  il:description "A nonsingular section of a variety, sought over finite fields." ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:BertiniTheorem a il:Principle ; il:name "Bertini theorem over finite fields" ;
+  il:description "Smooth sections of bounded degree exist over 𝔽_q, with a computable density." ; il:createdBy ex:Poonen ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:ClosedPointSieve a il:Method ; il:name "Closed-point sieve" ;
+  il:description "Poonen's sieve over closed points computing the density of smooth sections." ; il:createdBy ex:Poonen ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:ZetaFunctionDensity a il:Invariant ; il:name "Zeta-function density" ;
+  il:description "The smoothness density expressed as a value of the variety's zeta function." ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:FiniteField a il:MathematicalObject ; il:name "Finite field" ; il:symbol "𝔽_q" ;
+  il:description "The base field of the Bertini-over-finite-fields theorem." ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:EllipticCurve a il:MathematicalObject ; il:name "Elliptic curve" ;
+  il:description "The objects whose ranks and Selmer groups the heuristics model." ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:SelmerGroup a il:MathematicalObject ; il:name "Selmer group" ;
+  il:description "A Galois-cohomological group bounding the rank, modeled by random subspaces." ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:MordellWeilRank a il:Invariant ; il:name "Mordell-Weil rank" ;
+  il:description "The rank of the group of rational points of an elliptic curve." ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:RandomModel a il:MathematicalObject ; il:name "Random maximal isotropic model" ;
+  il:description "The probabilistic model (random maximal isotropic subspaces) for Selmer groups." ; il:createdBy ex:Poonen ; il:createdBy ex:Rains ; il:belongsToDomain ex:ArithmeticStatisticsDomain .
+ex:SelmerHeuristic a il:Principle ; il:name "Poonen-Rains / BKLPR heuristics" ;
+  il:description "Predictions for the distribution of Selmer ranks, Mordell-Weil ranks, and Tate-Shafarevich groups." ; il:createdBy ex:Poonen ; il:belongsToDomain ex:ArithmeticStatisticsDomain .
+ex:ArithmeticStatistics a il:Theory ; il:name "Arithmetic statistics" ;
+  il:description "The statistical study of arithmetic invariants over families, framed by random models." ;
+  il:createdBy ex:Poonen ; il:belongsToDomain ex:ArithmeticStatisticsDomain ;
+  il:usesMathematics ex:RandomModel ; il:usesMathematics ex:SelmerGroup ;
+  il:addressesProblem ex:RankDistributionProblem .
+ex:RationalPoints a il:Concept ; il:name "Rational points" ;
+  il:description "Solutions over ℚ of equations defining a variety; the central object of arithmetic geometry." ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:ChabautyColeman a il:Method ; il:name "Chabauty-Coleman method" ;
+  il:description "A p-adic method for computing rational points on curves, advanced by Poonen and collaborators." ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_DecidabilityEscape a il:ProblemToMetaProblemPattern ;
+  il:name "Decidability-escape pattern" ;
+  il:description "Instead of solving instances, one proves no algorithm can decide them (a meta-level result)." .
+ex:Pattern_ExistenceByDensity a il:LocalToGlobalPattern ;
+  il:name "Existence-by-density pattern" ;
+  il:description "Existence is established by showing a positive density of objects has the property." .
+ex:Pattern_ModelByRandomness a il:RelationToObjectPattern ;
+  il:name "Model-by-randomness pattern" ;
+  il:description "An arithmetic invariant is modeled by a random object whose statistics are computed." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:UndecidabilityMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Undecidability meta-level escape" ;
+  il:description "Rather than solving Diophantine equations over a ring, one steps up to prove no algorithm can decide their solvability -- extending undecidability to new rings." ;
+  il:performedBy ex:Poonen ;
+  il:hasInput ex:DiophantineSolvingProblem ;
+  il:hasOutput ex:Undecidability ;
+  il:escapesMetaLevelOf ex:DiophantineSolvingProblem ;
+  il:hasCognitivePattern ex:Pattern_DecidabilityEscape ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase4_GlobalCoherence .
+
+ex:ClosedPointSieveRepresentationShift a il:RepresentationShift ;
+  il:name "Closed-point-sieve representation shift" ;
+  il:description "The existence of smooth sections is re-represented as a density computation via a sieve over closed points." ;
+  il:performedBy ex:Poonen ;
+  il:triggeredBy ex:SmoothSectionProblem ;
+  il:hasInput ex:OldDirectConstructionRep ;
+  il:hasOutput ex:NewDensitySieveRep ;
+  il:oldRepresentation ex:OldDirectConstructionRep ;
+  il:newRepresentation ex:NewDensitySieveRep ;
+  il:introducesPrimitive ex:ClosedPointSieve ;
+  il:introducesPrimitive ex:ZetaFunctionDensity ;
+  il:hasCognitivePattern ex:Pattern_ExistenceByDensity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:SelmerHeuristicOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Selmer-heuristic ontology expansion" ;
+  il:description "Random maximal isotropic models are introduced to predict the statistics of Selmer groups and ranks -- founding a heuristic framework for arithmetic statistics." ;
+  il:performedBy ex:Poonen ; il:performedBy ex:Rains ;
+  il:hasInput ex:RankDistributionProblem ;
+  il:hasOutput ex:SelmerHeuristic ;
+  il:expandsOntologyWith ex:RandomModel ;
+  il:expandsOntologyWith ex:SelmerHeuristic ;
+  il:hasCognitivePattern ex:Pattern_ModelByRandomness ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:HilbertTenthBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hilbert's Tenth Problem over rings breakthrough" ;
+  il:description "Poonen's extension of the undecidability of Diophantine equations from ℤ to large subrings of ℚ, function fields, and beyond." ;
+  il:performedBy ex:Poonen ;
+  il:hasInput ex:DiophantineSolvingProblem ;
+  il:hasOutput ex:Undecidability ;
+  il:hasOutput ex:RingOfSIntegers ;
+  il:hasCognitivePattern ex:Pattern_DecidabilityEscape ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Bjorn Poonen" ;
+  bc:year 2003 ;
+  bc:workTitle "Hilbert's Tenth Problem over rings of number-theoretic interest" ;
+  bc:domain "Logic / number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Rather than solving Diophantine equations, one
+  proves no algorithm can decide their solvability -- extending undecidability to
+  new rings.
+
+  Secondary:
+    SBO-5 Invariant Discovery: undecidability is the invariant property established
+      for each ring.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the DPRM (Matiyasevich) method over ℤ
+      transferred and adapted to new rings (a GBO is never primary -- CL-6).
+
+  Builds on the Davis-Putnam-Robinson-Matiyasevich theorem; addresses a problem of
+  Hilbert. (H10 over ℚ itself remains open.)
+  """ .
+
+ex:BertiniFiniteFieldBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bertini over finite fields breakthrough" ;
+  il:description "Poonen's 2004 closed-point sieve proving Bertini smoothness theorems over finite fields with density from the zeta function." ;
+  il:performedBy ex:Poonen ;
+  il:hasInput ex:SmoothSectionProblem ;
+  il:hasOutput ex:BertiniTheorem ;
+  il:hasOutput ex:ClosedPointSieve ;
+  il:hasCognitivePattern ex:Pattern_ExistenceByDensity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Bjorn Poonen" ;
+  bc:year 2004 ;
+  bc:workTitle "Bertini theorems over finite fields" ;
+  bc:domain "Algebraic geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The existence of smooth sections over 𝔽_q is
+  re-encoded as a density computation via a closed-point sieve.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the smoothness density (a value of the zeta function)
+      is the invariant established.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: classical sieve methods adapted to closed
+      points of a variety (a GBO is never primary -- CL-6).
+
+  Cross-link: the sieve counts points over finite fields, governed by Frobenius.
+  """ .
+
+ex:SelmerHeuristicBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Selmer-group heuristics breakthrough" ;
+  il:description "Poonen-Rains and BKLPR random models predicting the distribution of Selmer groups, ranks, and Tate-Shafarevich groups." ;
+  il:performedBy ex:Poonen ; il:performedBy ex:Rains ;
+  il:hasInput ex:RankDistributionProblem ;
+  il:hasOutput ex:SelmerHeuristic ;
+  il:hasOutput ex:ArithmeticStatistics ;
+  il:hasCognitivePattern ex:Pattern_ModelByRandomness ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Bjorn Poonen and Eric Rains (and BKLPR)" ;
+  bc:year 2012 ;
+  bc:workTitle "Random maximal isotropic subspaces and Selmer groups" ;
+  bc:domain "Arithmetic statistics" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Random maximal isotropic models become the
+  objects of a heuristic framework (arithmetic statistics) for Selmer groups.
+
+  Secondary:
+    SBO-4 Representation Shift: Selmer groups are re-represented as random subspaces
+      whose distribution is computed.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: random-matrix/Cohen-Lenstra-style heuristics
+      transferred to Selmer groups (a GBO is never primary -- CL-6).
+
+  Cross-link: the heuristics predict the Tate-Shafarevich group (Tate lineage).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Diophantine a il:Trigger ;
+  il:roleEntity ex:DiophantineSolvingProblem ; il:roleInBreakthrough ex:HilbertTenthBreakthrough ;
+  il:roleDescription "Deciding Diophantine solvability is the problem; undecidability is the answer." .
+ex:Role_PriorTool_DPRM a il:PriorToolRole ;
+  il:roleEntity ex:DPRMTheorem ; il:roleInBreakthrough ex:HilbertTenthBreakthrough ;
+  il:roleDescription "The DPRM theorem over ℤ is the prior tool extended to new rings." .
+ex:Role_Invariant_Undecidability a il:InvariantRole ;
+  il:roleEntity ex:Undecidability ; il:roleInBreakthrough ex:HilbertTenthBreakthrough ;
+  il:roleDescription "Undecidability is the established invariant." .
+ex:Role_NewPrimitive_Sieve a il:NewPrimitiveRole ;
+  il:roleEntity ex:ClosedPointSieve ; il:roleInBreakthrough ex:BertiniFiniteFieldBreakthrough ;
+  il:roleDescription "The closed-point sieve is the new primitive method." .
+ex:Role_Invariant_Density a il:InvariantRole ;
+  il:roleEntity ex:ZetaFunctionDensity ; il:roleInBreakthrough ex:BertiniFiniteFieldBreakthrough ;
+  il:roleDescription "The zeta-function density is the invariant computed." .
+ex:Role_NewPrimitive_RandomModel a il:NewPrimitiveRole ;
+  il:roleEntity ex:RandomModel ; il:roleInBreakthrough ex:SelmerHeuristicBreakthrough ;
+  il:roleDescription "The random maximal isotropic model is the new primitive." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_H10Rings2003 a il:TextSource ;
+  il:name "Poonen, Hilbert's Tenth Problem over rings of number-theoretic interest (2003)" ;
+  il:description "Undecidability over large subrings of ℚ and related rings." ;
+  il:year "2003"^^xsd:gYear .
+ex:Source_Bertini2004 a il:TextSource ;
+  il:name "Poonen, Bertini theorems over finite fields (Annals of Mathematics, 2004)" ;
+  il:description "The closed-point sieve." ;
+  il:year "2004"^^xsd:gYear .
+ex:Source_SelmerRains2012 a il:TextSource ;
+  il:name "Poonen and Rains, Random maximal isotropic subspaces and Selmer groups (2012)" ;
+  il:description "The random-model heuristics for Selmer groups." ;
+  il:year "2012"^^xsd:gYear .
+
+ex:Evidence_Poonen_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Poonen's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_H10Rings2003 ;
+  il:derivedFromSource ex:Source_Bertini2004 ;
+  il:derivedFromSource ex:Source_SelmerRains2012 .
+ex:Evidence_Poonen_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Poonen's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Poonen_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Poonen breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Tate / Frobenius)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:SelmerHeuristic ; il:target ta:TateShafarevichGroup ;
+  il:connectionType il:explains ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The Poonen-Rains/BKLPR heuristics predict the distribution of the Tate-Shafarevich group (ta:TateShafarevichGroup)." .
+ex:x02 a il:Connection ;
+  il:source ex:SelmerGroup ; il:target ta:GaloisRepresentation ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Selmer groups are defined by Galois cohomology of the Galois representations of the Tate lineage (ta:GaloisRepresentation)." .
+ex:x03 a il:Connection ;
+  il:source ex:ClosedPointSieve ; il:target fro:FrobeniusEndomorphism ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The sieve counts points over finite fields, governed by the Frobenius endomorphism (fro:FrobeniusEndomorphism)." .
+ex:x04 a il:Connection ;
+  il:source ex:BertiniTheorem ; il:target fro:CharacteristicP ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The theorem is a characteristic-p phenomenon (fro:CharacteristicP) where classical Bertini can fail." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Hilbert ; il:target ex:HilbertTenthProblem ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Hilbert posed the Tenth Problem." .
+ex:c02 a il:Connection ; il:source ex:HilbertTenthProblem ; il:target ex:DiophantineSolvingProblem ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It asks for an algorithm deciding Diophantine solvability." .
+ex:c03 a il:Connection ; il:source ex:Matiyasevich ; il:target ex:DPRMTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Matiyasevich completed the DPRM theorem (H10 over ℤ undecidable)." .
+ex:c04 a il:Connection ; il:source ex:DPRMTheorem ; il:target ex:UndecidabilityMetaLevelEscape ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "DPRM over ℤ is the tool extended to new rings." .
+ex:c05 a il:Connection ; il:source ex:UndecidabilityMetaLevelEscape ; il:target ex:Undecidability ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The escape establishes undecidability over the rings." .
+ex:c06 a il:Connection ; il:source ex:RingOfSIntegers ; il:target ex:Undecidability ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Undecidability is proved over these rings." .
+ex:c07 a il:Connection ; il:source ex:DiophantineEquation ; il:target ex:DiophantineSolvingProblem ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The problem is about solving Diophantine equations." .
+ex:c08 a il:Connection ; il:source ex:SmoothSectionProblem ; il:target ex:FiniteFieldDensityObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The section problem surfaces a computable smoothness density." .
+ex:c09 a il:Connection ; il:source ex:SmoothSectionProblem ; il:target ex:ClosedPointSieveRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It motivates the sieve representation." .
+ex:c10 a il:Connection ; il:source ex:ClosedPointSieveRepresentationShift ; il:target ex:ClosedPointSieve ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the closed-point sieve." .
+ex:c11 a il:Connection ; il:source ex:ClosedPointSieve ; il:target ex:ZetaFunctionDensity ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The sieve yields the zeta-function density." .
+ex:c12 a il:Connection ; il:source ex:ZetaFunctionDensity ; il:target ex:BertiniTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Positive density proves existence (the Bertini theorem)." .
+ex:c13 a il:Connection ; il:source ex:SmoothHypersurface ; il:target ex:BertiniTheorem ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The theorem produces smooth sections." .
+ex:c14 a il:Connection ; il:source ex:FiniteField ; il:target ex:BertiniTheorem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "It is set over a finite field." .
+ex:c15 a il:Connection ; il:source ex:RankDistributionProblem ; il:target ex:SelmerHeuristicOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The rank-distribution problem motivates the heuristic models." .
+ex:c16 a il:Connection ; il:source ex:SelmerHeuristicOntologyExpansion ; il:target ex:RandomModel ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The expansion introduces the random model." .
+ex:c17 a il:Connection ; il:source ex:RandomModel ; il:target ex:SelmerGroup ;
+  il:connectionType il:explains ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Random maximal isotropic subspaces model Selmer groups." .
+ex:c18 a il:Connection ; il:source ex:SelmerGroup ; il:target ex:MordellWeilRank ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Selmer groups bound the Mordell-Weil rank." .
+ex:c19 a il:Connection ; il:source ex:SelmerHeuristic ; il:target ex:MordellWeilRank ;
+  il:connectionType il:predicts ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The heuristics predict the rank distribution (e.g. average rank 1/2)." .
+ex:c20 a il:Connection ; il:source ex:SelmerHeuristic ; il:target ex:ArithmeticStatistics ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_CIT ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The heuristics anchor arithmetic statistics." .
+ex:c21 a il:Connection ; il:source ex:Bhargava ; il:target ex:ArithmeticStatistics ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Bhargava's counting results (BKLPR) advance arithmetic statistics." .
+ex:c22 a il:Connection ; il:source ex:ChabautyColeman ; il:target ex:RationalPoints ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Poonen_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Chabauty-Coleman computes rational points on curves (a further contribution)." .
