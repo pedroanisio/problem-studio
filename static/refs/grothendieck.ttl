@@ -1,0 +1,548 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/grothendieck-lineage#> .
+@prefix yon:  <https://example.org/yoneda-lineage#> .
+@prefix sz:   <https://example.org/scholze-lineage#> .
+@prefix mac:  <https://example.org/maclane-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/grothendieck-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/yoneda-lineage> ,
+    <https://example.org/scholze-lineage> ,
+    <https://example.org/maclane-lineage> ;
+  dct:title "Alexander Grothendieck Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Alexander Grothendieck's idea-lineage (1928-2014), Fields
+  Medalist (1966) who rebuilt algebraic geometry. Three breakthroughs are modelled,
+  with diverse operators:
+
+    1. SCHEMES (EGA, 1960): Spec of any commutative ring as a geometric object; the
+       scheme determined by its functor of points. (Primary SBO-2.)
+    2. ÉTALE COHOMOLOGY (SGA, 1963): a Weil cohomology theory carrying a Frobenius
+       action, built to attack the Weil conjectures. (Primary SBO-5.)
+    3. TOPOS THEORY (SGA4, 1963): a generalized space is a category of sheaves on a
+       site (Grothendieck topology). (Primary SBO-1, frame inversion.)
+
+  Grothendieck is a supreme structural hub: schemes are determined by their functor of
+  points (Yoneda lineage) and live in categories (Mac Lane lineage); étale cohomology
+  is the ancestor of Scholze's pro-étale/perfectoid cohomology; topoi reframe space
+  through sheaves. It owl:imports the Yoneda, Scholze, and Mac Lane lineages;
+  ex:Grothendieck owl:sameAs mac:Grothendieck and yon:Grothendieck.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Grothendieck's private psychology. EGA/SGA are joint with Dieudonné, Serre,
+  M. Artin, Verdier, Deligne; the Weil conjectures' final case (RH) was proved by
+  Deligne. Classifications are an interpretive candidate model; dates are
+  simplifications (K-theory/GRR and motives are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:GrothendieckIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Alexander Grothendieck: Schemes, Étale Cohomology, and Topos Theory" ;
+  il:description """
+  A lineage map from the scheme (Spec of any ring, known by its functor of points),
+  through étale cohomology and the Weil-conjecture program, to the topos-theoretic
+  reframing of space as a category of sheaves.
+  """ ;
+  il:hasNode
+    ex:Grothendieck , ex:Serre , ex:Dieudonne , ex:Deligne , ex:MichaelArtin ,
+    ex:AlgebraicGeometryCommunity , ex:IHESCommunity , ex:CategoryTheoryCommunity ,
+
+    ex:AlgebraicGeometryDomain , ex:ArithmeticGeometryDomain , ex:CategoryTheoryDomain ,
+    ex:CohomologyDomain , ex:FoundationsDomain ,
+
+    ex:GeometryFoundationProblem , ex:WeilConjectureProblem , ex:SpaceGeneralizationProblem ,
+    ex:PointSetSpaceAssumption ,
+
+    ex:SchemeOntologyExpansion , ex:WeilCohomologyInvariantDiscovery ,
+    ex:SpaceAsToposFrameInversion ,
+
+    ex:Scheme , ex:AffineScheme , ex:Spec , ex:CommutativeRing , ex:FunctorOfPoints , ex:SchemeTheory ,
+    ex:EtaleTopology , ex:EtaleCohomology , ex:WeilConjectures , ex:FrobeniusAction , ex:WeilCohomology ,
+    ex:Site , ex:GrothendieckTopology , ex:Sheaf , ex:Topos , ex:AbelianCategory ,
+    ex:KTheory , ex:Motive , ex:RiemannRochGrothendieck , ex:AlgebraicGeometry ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges
+  il:hasBreakthroughEvent
+    ex:SchemesBreakthrough ,
+    ex:EtaleCohomologyBreakthrough ,
+    ex:ToposTheoryBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Grothendieck a il:Person ; il:name "Alexander Grothendieck" ;
+  il:description "Stateless-French mathematician; schemes, étale cohomology, topos theory, K-theory, and motives." ;
+  il:year "1928"^^xsd:gYear ;
+  owl:sameAs mac:Grothendieck , yon:Grothendieck .
+ex:Serre a il:Person ; il:name "Jean-Pierre Serre" ;
+  il:description "Close collaborator; sheaf-theoretic algebraic geometry (FAC) and the path to schemes." ;
+  il:year "1926"^^xsd:gYear .
+ex:Dieudonne a il:Person ; il:name "Jean Dieudonné" ;
+  il:description "Co-author of the Éléments de géométrie algébrique (EGA)." ;
+  il:year "1906"^^xsd:gYear .
+ex:Deligne a il:Person ; il:name "Pierre Deligne" ;
+  il:description "Grothendieck's student; completed the Weil conjectures (the Riemann hypothesis case)." ;
+  il:year "1944"^^xsd:gYear .
+ex:MichaelArtin a il:Person ; il:name "Michael Artin" ;
+  il:description "Co-developer (with Grothendieck, Verdier) of étale cohomology and topos theory in SGA4." ;
+  il:year "1934"^^xsd:gYear .
+
+ex:AlgebraicGeometryCommunity a il:Community ; il:name "Algebraic geometry community" ;
+  il:description "The community studying schemes, cohomology, and arithmetic geometry." .
+ex:IHESCommunity a il:Community ; il:name "IHÉS / Grothendieck school" ;
+  il:description "The seminar around Grothendieck at the IHÉS (EGA, SGA)." .
+ex:CategoryTheoryCommunity a il:Community ; il:name "Category theory community" ;
+  il:description "The community studying categories, functors, and topoi." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraicGeometryDomain a il:Domain ; il:name "Algebraic geometry" .
+ex:ArithmeticGeometryDomain a il:Domain ; il:name "Arithmetic geometry" .
+ex:CategoryTheoryDomain a il:Domain ; il:name "Category theory" .
+ex:CohomologyDomain a il:Domain ; il:name "Cohomology theory" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:GeometryFoundationProblem a il:Problem ;
+  il:name "Unifying geometry and arithmetic" ;
+  il:description "How to build a geometry general enough to treat varieties over any ring, including the integers?" ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:WeilConjectureProblem a il:Problem ;
+  il:name "The Weil conjectures" ;
+  il:description "Prove the rationality, functional equation, and Riemann hypothesis for zeta functions of varieties over finite fields." ;
+  il:belongsToDomain ex:ArithmeticGeometryDomain .
+
+ex:SpaceGeneralizationProblem a il:Problem ;
+  il:name "What is a space?" ;
+  il:description "How to generalize topological spaces so that cohomology and gluing work where points are too few (e.g. the étale setting)?" ;
+  il:belongsToDomain ex:FoundationsDomain ;
+  il:hasObstacle ex:PointSetSpaceAssumption .
+
+ex:PointSetSpaceAssumption a il:Obstacle ;
+  il:name "A space is its set of points" ;
+  il:description "The assumption that a space is determined by an underlying point set with a topology." ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+#################################################################
+# 5. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Scheme a il:MathematicalObject ; il:name "Scheme" ;
+  il:description "The basic object of modern algebraic geometry, locally Spec of a commutative ring." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:AffineScheme a il:MathematicalObject ; il:name "Affine scheme" ;
+  il:description "Spec of a commutative ring, the affine building block of schemes." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:Spec a il:MathematicalObject ; il:name "Spectrum (Spec)" ;
+  il:description "The prime spectrum of a ring, turning any commutative ring into geometry." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:CommutativeRing a il:MathematicalObject ; il:name "Commutative ring" ;
+  il:description "Any commutative ring, the algebraic input to Spec." ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:FunctorOfPoints a il:Concept ; il:name "Functor of points" ;
+  il:description "A scheme is determined by its functor Hom(−, X); the Yoneda viewpoint in geometry." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:SchemeTheory a il:Theory ; il:name "Scheme theory" ;
+  il:description "Grothendieck's foundation of algebraic geometry on schemes and the relative point of view." ;
+  il:createdBy ex:Grothendieck ; il:belongsToDomain ex:AlgebraicGeometryDomain ;
+  il:usesMathematics ex:Scheme ; il:usesMathematics ex:FunctorOfPoints ;
+  il:addressesProblem ex:GeometryFoundationProblem .
+ex:EtaleTopology a il:MathematicalObject ; il:name "Étale topology" ;
+  il:description "A Grothendieck topology of étale covers, finer than the Zariski topology." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:CohomologyDomain .
+ex:EtaleCohomology a il:MathematicalObject ; il:name "Étale (ℓ-adic) cohomology" ;
+  il:description "A Weil cohomology theory for varieties over any field, carrying a Galois/Frobenius action." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:CohomologyDomain .
+ex:WeilConjectures a il:Question ; il:name "Weil conjectures" ;
+  il:description "Rationality, functional equation, and RH for zeta functions of varieties over finite fields." ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:FrobeniusAction a il:MathematicalObject ; il:name "Frobenius action on cohomology" ;
+  il:description "The Frobenius operator on étale cohomology, whose eigenvalues count points (Lefschetz)." ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:WeilCohomology a il:Invariant ; il:name "Weil cohomology structure" ;
+  il:description "The cohomological structure (Lefschetz fixed-point formula, RH for varieties) revealed by étale cohomology." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:Site a il:MathematicalObject ; il:name "Site" ;
+  il:description "A category equipped with a Grothendieck topology, the base for sheaves." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:GrothendieckTopology a il:MathematicalObject ; il:name "Grothendieck topology" ;
+  il:description "An abstract notion of covering on a category, replacing open sets." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:Sheaf a il:MathematicalObject ; il:name "Sheaf on a site" ;
+  il:description "A presheaf satisfying gluing for a Grothendieck topology." ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:Topos a il:MathematicalObject ; il:name "Topos" ;
+  il:description "A category of sheaves on a site; a generalized space (and a model of intuitionistic logic)." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:FoundationsDomain .
+ex:AbelianCategory a il:MathematicalObject ; il:name "Abelian category" ;
+  il:description "The categorical setting for homological algebra, axiomatized in the Tôhoku paper." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:KTheory a il:MathematicalObject ; il:name "K-theory (Grothendieck group)" ;
+  il:description "The Grothendieck group K_0 of a category, foundational to algebraic K-theory." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:CohomologyDomain .
+ex:Motive a il:MathematicalObject ; il:name "Motive" ;
+  il:description "The conjectural universal cohomology theory unifying the Weil cohomologies (a further contribution)." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:CohomologyDomain .
+ex:RiemannRochGrothendieck a il:Principle ; il:name "Grothendieck-Riemann-Roch theorem" ;
+  il:description "A functorial generalization of Riemann-Roch via K-theory and the Chern character (a further contribution)." ; il:createdBy ex:Grothendieck ; il:belongsToDomain ex:AlgebraicGeometryDomain .
+ex:AlgebraicGeometry a il:Theory ; il:name "Modern algebraic geometry" ;
+  il:description "The scheme- and cohomology-based algebraic geometry Grothendieck created." ;
+  il:createdBy ex:Grothendieck ; il:belongsToDomain ex:AlgebraicGeometryDomain ;
+  il:usesMathematics ex:Scheme ; il:usesMathematics ex:EtaleCohomology ;
+  il:addressesProblem ex:GeometryFoundationProblem .
+
+#################################################################
+# 6. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SpecOfAnyRing a il:RelationToObjectPattern ;
+  il:name "Spec-of-any-ring pattern" ;
+  il:description "Every commutative ring is turned into a geometric object via its spectrum." .
+ex:Pattern_CohomologyForArithmetic a il:InstanceToInvariantPattern ;
+  il:name "Cohomology-for-arithmetic pattern" ;
+  il:description "A new cohomology theory is built so that its Frobenius eigenvalues encode arithmetic invariants." .
+ex:Pattern_SpaceAsSheaves a il:RelationToObjectPattern ;
+  il:name "Space-as-sheaves pattern" ;
+  il:description "A space is reconceived as the category of sheaves living on it." .
+
+#################################################################
+# 7. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:SchemeOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Scheme ontology expansion" ;
+  il:description "Spec of an arbitrary commutative ring is introduced as a geometric object, with schemes determined by their functor of points." ;
+  il:performedBy ex:Grothendieck ;
+  il:hasInput ex:GeometryFoundationProblem ;
+  il:hasOutput ex:Scheme ;
+  il:expandsOntologyWith ex:Scheme ;
+  il:expandsOntologyWith ex:Spec ;
+  il:hasCognitivePattern ex:Pattern_SpecOfAnyRing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:WeilCohomologyInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Weil cohomology invariant discovery" ;
+  il:description "Étale cohomology is shown to carry a Frobenius action whose eigenvalues count points (Lefschetz), revealing the Weil-conjecture structure." ;
+  il:performedBy ex:Grothendieck ;
+  il:hasInput ex:WeilConjectureProblem ;
+  il:hasOutput ex:EtaleCohomology ;
+  il:hasOutput ex:WeilCohomology ;
+  il:discoversInvariant ex:WeilCohomology ;
+  il:hasCognitivePattern ex:Pattern_CohomologyForArithmetic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SpaceAsToposFrameInversion a il:FrameInversionEvent ;
+  il:name "Space-as-topos frame inversion" ;
+  il:description "The assumption that a space is its point set is inverted: a generalized space is the category of sheaves on a site." ;
+  il:performedBy ex:Grothendieck ;
+  il:triggeredBy ex:SpaceGeneralizationProblem ;
+  il:hasInput ex:PointSetSpaceAssumption ;
+  il:hasOutput ex:Topos ;
+  il:invertsAssumption ex:PointSetSpaceAssumption ;
+  il:hasCognitivePattern ex:Pattern_SpaceAsSheaves ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 8. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:SchemesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Schemes breakthrough" ;
+  il:description "Grothendieck's schemes (EGA): Spec of any commutative ring as a geometric object, determined by its functor of points." ;
+  il:performedBy ex:Grothendieck ;
+  il:hasInput ex:GeometryFoundationProblem ;
+  il:hasOutput ex:Scheme ;
+  il:hasOutput ex:SchemeTheory ;
+  il:hasOutput ex:AlgebraicGeometry ;
+  il:hasCognitivePattern ex:Pattern_SpecOfAnyRing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alexander Grothendieck (with Dieudonné)" ;
+  bc:year 1960 ;
+  bc:workTitle "Éléments de géométrie algébrique (EGA)" ;
+  bc:domain "Algebraic geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Spec of any commutative ring becomes a geometric
+  object; schemes are the new universal objects of algebraic geometry.
+
+  Secondary:
+    SBO-4 Representation Shift: a scheme is re-represented by its functor of points
+      (the Yoneda viewpoint).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Serre's sheaf-theoretic varieties generalized to
+      arbitrary base rings (a GBO is never primary -- CL-6).
+
+  Cross-link: the functor of points is the Yoneda embedding (Yoneda lineage); schemes
+  live in categories (Mac Lane lineage).
+  """ .
+
+ex:EtaleCohomologyBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Étale cohomology breakthrough" ;
+  il:description "Grothendieck's étale (ℓ-adic) cohomology, a Weil cohomology carrying a Frobenius action, built for the Weil conjectures." ;
+  il:performedBy ex:Grothendieck ; il:performedBy ex:MichaelArtin ;
+  il:hasInput ex:WeilConjectureProblem ;
+  il:hasOutput ex:EtaleCohomology ;
+  il:hasOutput ex:WeilCohomology ;
+  il:hasCognitivePattern ex:Pattern_CohomologyForArithmetic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alexander Grothendieck (with M. Artin, Verdier)" ;
+  bc:year 1963 ;
+  bc:workTitle "Séminaire de géométrie algébrique (SGA4/SGA5)" ;
+  bc:domain "Arithmetic geometry / cohomology" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Étale cohomology carries a Frobenius action whose
+  eigenvalues count points (Lefschetz), revealing the Weil-conjecture structure (RH for
+  varieties over finite fields).
+
+  Secondary:
+    SBO-2 Ontology Expansion: the étale topology and ℓ-adic cohomology become new
+      objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: singular cohomology transferred to varieties over
+      any field via the étale topology (a GBO is never primary -- CL-6).
+
+  Cross-link: the ancestor of Scholze's pro-étale/perfectoid cohomology; the Weil RH
+  generalizes Hasse's bound; Deligne completed the proof.
+  """ .
+
+ex:ToposTheoryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Topos theory breakthrough" ;
+  il:description "Grothendieck's sites and topoi: a generalized space is a category of sheaves on a Grothendieck topology." ;
+  il:performedBy ex:Grothendieck ;
+  il:hasInput ex:SpaceGeneralizationProblem ;
+  il:hasOutput ex:Topos ;
+  il:hasOutput ex:GrothendieckTopology ;
+  il:hasCognitivePattern ex:Pattern_SpaceAsSheaves ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alexander Grothendieck (with M. Artin, Verdier)" ;
+  bc:year 1963 ;
+  bc:workTitle "Théorie des topos (SGA4)" ;
+  bc:domain "Foundations / category theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that a space is its point set is
+  inverted: a generalized space is the category of sheaves (a topos) on a site.
+
+  Secondary:
+    SBO-2 Ontology Expansion: sites, Grothendieck topologies, and topoi become new
+      objects (and topoi model intuitionistic logic).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: 'a space is its sheaves' captures topology, logic, and
+      cohomology in one notion (a GBO is never primary -- CL-6).
+
+  Cross-link: built on sheaves/representable presheaves (Yoneda lineage) and the
+  category theory of the Mac Lane lineage.
+  """ .
+
+#################################################################
+# 9. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_GeometryFoundation a il:Trigger ;
+  il:roleEntity ex:GeometryFoundationProblem ; il:roleInBreakthrough ex:SchemesBreakthrough ;
+  il:roleDescription "Unifying geometry and arithmetic is the problem schemes solve." .
+ex:Role_NewPrimitive_Scheme a il:NewPrimitiveRole ;
+  il:roleEntity ex:Scheme ; il:roleInBreakthrough ex:SchemesBreakthrough ;
+  il:roleDescription "The scheme is the new universal geometric primitive." .
+ex:Role_Trigger_Weil a il:Trigger ;
+  il:roleEntity ex:WeilConjectureProblem ; il:roleInBreakthrough ex:EtaleCohomologyBreakthrough ;
+  il:roleDescription "The Weil conjectures are the problem étale cohomology attacks." .
+ex:Role_Invariant_WeilCohomology a il:InvariantRole ;
+  il:roleEntity ex:WeilCohomology ; il:roleInBreakthrough ex:EtaleCohomologyBreakthrough ;
+  il:roleDescription "The Weil-cohomology structure is the discovered invariant." .
+ex:Role_Obstacle_PointSet a il:ObstacleRole ;
+  il:roleEntity ex:PointSetSpaceAssumption ; il:roleInBreakthrough ex:ToposTheoryBreakthrough ;
+  il:roleDescription "The point-set conception of space is the frame topos theory inverts." .
+ex:Role_NewPrimitive_Topos a il:NewPrimitiveRole ;
+  il:roleEntity ex:Topos ; il:roleInBreakthrough ex:ToposTheoryBreakthrough ;
+  il:roleDescription "The topos is the new notion of generalized space." .
+
+#################################################################
+# 10. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_EGA a il:TextSource ;
+  il:name "Grothendieck and Dieudonné, Éléments de géométrie algébrique (1960-67)" ;
+  il:description "Schemes and the foundations of algebraic geometry." ;
+  il:year "1960"^^xsd:gYear .
+ex:Source_SGA4 a il:TextSource ;
+  il:name "Grothendieck, Artin, Verdier, SGA4 (étale cohomology and topoi)" ;
+  il:description "Étale cohomology, sites, and topos theory." ;
+  il:year "1963"^^xsd:gYear .
+ex:Source_Tohoku1957 a il:TextSource ;
+  il:name "Grothendieck, Sur quelques points d'algèbre homologique (Tôhoku, 1957)" ;
+  il:description "Abelian categories and homological algebra." ;
+  il:year "1957"^^xsd:gYear .
+
+ex:Evidence_Grothendieck_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Grothendieck's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_EGA ;
+  il:derivedFromSource ex:Source_SGA4 ;
+  il:derivedFromSource ex:Source_Tohoku1957 .
+ex:Evidence_Grothendieck_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Grothendieck's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Grothendieck_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Grothendieck breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 11. CROSS-INSTANCE CONNECTIONS (Yoneda / Scholze / Mac Lane)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:Scheme ; il:target yon:FunctorOfPoints ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "A scheme is determined by its functor of points (yon:FunctorOfPoints) -- the Yoneda viewpoint in geometry." .
+ex:x02 a il:Connection ;
+  il:source ex:SchemeTheory ; il:target mac:CategoryTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Scheme theory is organized categorically, within the category theory of the Mac Lane lineage (mac:CategoryTheory)." .
+ex:x03 a il:Connection ;
+  il:source ex:EtaleTopology ; il:target sz:ProEtaleTopology ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Scholze's pro-étale topology (sz:ProEtaleTopology) refines Grothendieck's étale topology." .
+ex:x04 a il:Connection ;
+  il:source ex:EtaleCohomology ; il:target mac:HomologicalAlgebra ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Étale cohomology is built with the homological algebra of the Mac Lane lineage (mac:HomologicalAlgebra)." .
+ex:x05 a il:Connection ;
+  il:source ex:EtaleCohomology ; il:target sz:PerfectoidSpace ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Perfectoid spaces (sz:PerfectoidSpace) carry an étale cohomology descending from Grothendieck's." .
+ex:x06 a il:Connection ;
+  il:source ex:Sheaf ; il:target yon:RepresentableFunctor ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Sheaves are presheaves with gluing; representable presheaves (yon:RepresentableFunctor, via Yoneda) sit inside them." .
+
+#################################################################
+# 12. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Serre ; il:target ex:SchemeOntologyExpansion ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Serre's sheaf-theoretic varieties paved the way to schemes." .
+ex:c02 a il:Connection ; il:source ex:GeometryFoundationProblem ; il:target ex:SchemeOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Unifying geometry and arithmetic motivates schemes." .
+ex:c03 a il:Connection ; il:source ex:SchemeOntologyExpansion ; il:target ex:Scheme ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces schemes." .
+ex:c04 a il:Connection ; il:source ex:CommutativeRing ; il:target ex:Spec ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Spec turns any commutative ring into geometry." .
+ex:c05 a il:Connection ; il:source ex:Spec ; il:target ex:AffineScheme ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Spec of a ring is the affine scheme." .
+ex:c06 a il:Connection ; il:source ex:AffineScheme ; il:target ex:Scheme ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Schemes are glued from affine schemes." .
+ex:c07 a il:Connection ; il:source ex:FunctorOfPoints ; il:target ex:Scheme ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "A scheme is determined by its functor of points." .
+ex:c08 a il:Connection ; il:source ex:Scheme ; il:target ex:SchemeTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Grothendieck_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Schemes found scheme theory." .
+ex:c09 a il:Connection ; il:source ex:SchemeTheory ; il:target ex:AlgebraicGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It is the foundation of modern algebraic geometry." .
+ex:c10 a il:Connection ; il:source ex:WeilConjectureProblem ; il:target ex:WeilCohomologyInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The Weil conjectures motivate étale cohomology." .
+ex:c11 a il:Connection ; il:source ex:EtaleTopology ; il:target ex:EtaleCohomology ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The étale topology supports étale cohomology." .
+ex:c12 a il:Connection ; il:source ex:WeilCohomologyInvariantDiscovery ; il:target ex:EtaleCohomology ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes étale cohomology." .
+ex:c13 a il:Connection ; il:source ex:FrobeniusAction ; il:target ex:WeilCohomology ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Frobenius eigenvalues on cohomology count points (Lefschetz)." .
+ex:c14 a il:Connection ; il:source ex:EtaleCohomology ; il:target ex:WeilConjectures ;
+  il:connectionType il:addresses ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It is the framework for the Weil conjectures." .
+ex:c15 a il:Connection ; il:source ex:Deligne ; il:target ex:WeilConjectures ;
+  il:connectionType il:solves ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Deligne proved the final (RH) case." .
+ex:c16 a il:Connection ; il:source ex:SpaceGeneralizationProblem ; il:target ex:SpaceAsToposFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Generalizing space motivates the topos inversion." .
+ex:c17 a il:Connection ; il:source ex:SpaceAsToposFrameInversion ; il:target ex:Topos ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The inversion produces the topos." .
+ex:c18 a il:Connection ; il:source ex:GrothendieckTopology ; il:target ex:Site ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "A site is a category with a Grothendieck topology." .
+ex:c19 a il:Connection ; il:source ex:Site ; il:target ex:Sheaf ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Sheaves are defined on a site." .
+ex:c20 a il:Connection ; il:source ex:Sheaf ; il:target ex:Topos ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "A topos is a category of sheaves." .
+ex:c21 a il:Connection ; il:source ex:AbelianCategory ; il:target ex:EtaleCohomology ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Grothendieck's abelian categories (Tôhoku) underpin the cohomology." .
+ex:c22 a il:Connection ; il:source ex:KTheory ; il:target ex:RiemannRochGrothendieck ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Grothendieck_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "The Grothendieck group K-theory powers Grothendieck-Riemann-Roch (a further contribution)." .

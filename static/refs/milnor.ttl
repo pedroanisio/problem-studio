@@ -1,0 +1,569 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/milnor-lineage#> .
+@prefix sm:   <https://example.org/smale-lineage#> .
+@prefix gro:  <https://example.org/grothendieck-lineage#> .
+@prefix nov:  <https://example.org/novikov-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/milnor-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/smale-lineage> ,
+    <https://example.org/grothendieck-lineage> ,
+    <https://example.org/novikov-lineage> ;
+  dct:title "John Milnor Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing John Willard Milnor's idea-lineage (b. 1931), Fields/Wolf/Abel
+  laureate. Three breakthroughs are modelled, with diverse operators:
+
+    1. EXOTIC SPHERES (1956): smooth 7-manifolds homeomorphic but not diffeomorphic to
+       S^7, founding differential topology. (Primary SBO-1, frame inversion.)
+    2. MILNOR K-THEORY (1970): higher K-groups of a field by generators and Steinberg
+       relations, with the Milnor conjecture linking them to Galois cohomology.
+       (Primary SBO-2.)
+    3. CHARACTERISTIC CLASSES (1974): the systematic theory of Stiefel-Whitney, Chern,
+       and Pontryagin classes. (Primary SBO-4.)
+
+  Milnor is a topology / K-theory hub: exotic spheres extend the differential topology
+  of the Smale lineage; Milnor K-theory builds on the K-theory of the Grothendieck
+  lineage; characteristic classes are the Pontryagin/Chern classes of the Novikov
+  lineage. It owl:imports the Smale, Grothendieck, and Novikov lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Milnor's private psychology. Exotic spheres are classified by Kervaire-Milnor;
+  characteristic classes are joint with Stasheff; the Milnor conjecture was proved by
+  Voevodsky. Classifications are an interpretive candidate model; dates are
+  simplifications, and statements about a living mathematician's ongoing work are
+  necessarily partial.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:MilnorIdeaLineageMap
+  a il:GraphMap ;
+  il:name "John Milnor: Exotic Spheres, Milnor K-Theory, and Characteristic Classes" ;
+  il:description """
+  A lineage map from the discovery of exotic smooth structures on the 7-sphere,
+  through the higher K-theory of fields and the Milnor conjecture, to the systematic
+  theory of characteristic classes.
+  """ ;
+  il:hasNode
+    ex:Milnor , ex:Kervaire , ex:Stasheff , ex:Voevodsky , ex:Thurston ,
+    ex:TopologyCommunity , ex:KTheoryCommunity , ex:DifferentialTopologyCommunity ,
+
+    ex:DifferentialTopologyDomain , ex:AlgebraicKTheoryDomain , ex:TopologyDomain ,
+    ex:DynamicalSystemsDomain , ex:AlgebraDomain ,
+
+    ex:SmoothStructureProblem , ex:KTheoryDefinitionProblem , ex:BundleInvariantProblem ,
+    ex:UniqueSmoothStructureAssumption ,
+
+    ex:OldGeometricBundleRep , ex:NewCharacteristicClassRep ,
+
+    ex:SmoothStructureFrameInversion , ex:MilnorKGroupOntologyExpansion ,
+    ex:CharacteristicClassRepresentationShift ,
+
+    ex:SmoothManifold , ex:DifferentiableStructure , ex:ExoticSphere , ex:LambdaInvariant ,
+    ex:Signature , ex:DifferentialTopology , ex:MilnorKGroup , ex:SteinbergRelation ,
+    ex:MilnorKTheory , ex:MilnorConjecture , ex:GaloisCohomology , ex:CharacteristicClass ,
+    ex:StiefelWhitneyClass , ex:PontryaginClass , ex:VectorBundle , ex:KervaireMilnorGroup ,
+    ex:HolomorphicDynamics ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Smale / Grothendieck / Novikov)
+  il:hasBreakthroughEvent
+    ex:ExoticSphereBreakthrough ,
+    ex:MilnorKTheoryBreakthrough ,
+    ex:CharacteristicClassesBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Milnor a il:Person ; il:name "John Willard Milnor" ;
+  il:description "American mathematician; exotic spheres, Milnor K-theory, characteristic classes, and holomorphic dynamics." ;
+  il:year "1931"^^xsd:gYear .
+ex:Kervaire a il:Person ; il:name "Michel Kervaire" ;
+  il:description "Co-author of the Kervaire-Milnor classification of exotic spheres." ;
+  il:year "1927"^^xsd:gYear .
+ex:Stasheff a il:Person ; il:name "James Stasheff" ;
+  il:description "Co-author of the standard text Characteristic Classes." ;
+  il:year "1936"^^xsd:gYear .
+ex:Voevodsky a il:Person ; il:name "Vladimir Voevodsky" ;
+  il:description "Proved the Milnor conjecture using motivic cohomology (Fields Medal 2002)." ;
+  il:year "1966"^^xsd:gYear .
+ex:Thurston a il:Person ; il:name "William Thurston" ;
+  il:description "Collaborator on one-dimensional dynamics (Milnor-Thurston kneading theory)." ;
+  il:year "1946"^^xsd:gYear .
+
+ex:TopologyCommunity a il:Community ; il:name "Topology community" ;
+  il:description "The community studying manifolds, bundles, and their invariants." .
+ex:KTheoryCommunity a il:Community ; il:name "K-theory community" ;
+  il:description "The community studying algebraic and topological K-theory." .
+ex:DifferentialTopologyCommunity a il:Community ; il:name "Differential topology community" ;
+  il:description "The community studying smooth structures and exotic manifolds." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:DifferentialTopologyDomain a il:Domain ; il:name "Differential topology" .
+ex:AlgebraicKTheoryDomain a il:Domain ; il:name "Algebraic K-theory" .
+ex:TopologyDomain a il:Domain ; il:name "Topology" .
+ex:DynamicalSystemsDomain a il:Domain ; il:name "Dynamical systems" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra (fields, quadratic forms)" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:SmoothStructureProblem a il:Problem ;
+  il:name "Uniqueness of smooth structure" ;
+  il:description "Does a topological manifold carry a unique smooth (differentiable) structure?" ;
+  il:belongsToDomain ex:DifferentialTopologyDomain ;
+  il:hasObstacle ex:UniqueSmoothStructureAssumption .
+
+ex:UniqueSmoothStructureAssumption a il:Obstacle ;
+  il:name "Topology determines smoothness" ;
+  il:description "The assumption that a manifold's topological type fixes its differentiable structure." ;
+  il:belongsToDomain ex:DifferentialTopologyDomain .
+
+ex:KTheoryDefinitionProblem a il:Problem ;
+  il:name "Higher K-theory of fields" ;
+  il:description "How to define higher K-groups of a field algebraically, beyond K_0 and K_1?" ;
+  il:belongsToDomain ex:AlgebraicKTheoryDomain .
+
+ex:BundleInvariantProblem a il:Problem ;
+  il:name "Measuring the twisting of bundles" ;
+  il:description "How to assign computable invariants that detect when a vector bundle is nontrivial?" ;
+  il:belongsToDomain ex:TopologyDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldGeometricBundleRep a il:RepresentationState ;
+  il:name "Old representation: bundles by geometric data" ;
+  il:description "Vector bundles compared through explicit geometric/transition data, hard to invariantize." ;
+  il:representationInput ex:BundleInvariantProblem ;
+  il:representationPrimitive ex:VectorBundle ;
+  il:representationOutput ex:CharacteristicClass ;
+  il:representationGoal ex:CharacteristicClass .
+
+ex:NewCharacteristicClassRep a il:RepresentationState ;
+  il:name "New representation: bundles by characteristic classes" ;
+  il:description "A bundle is re-encoded by its cohomology-valued characteristic classes (Stiefel-Whitney, Chern, Pontryagin)." ;
+  il:representationInput ex:BundleInvariantProblem ;
+  il:representationPrimitive ex:CharacteristicClass ;
+  il:representationPrimitive ex:PontryaginClass ;
+  il:representationOutput ex:CharacteristicClass ;
+  il:representationGoal ex:TopologyDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:SmoothManifold a il:MathematicalObject ; il:name "Smooth manifold" ;
+  il:description "A manifold with a differentiable structure." ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:DifferentiableStructure a il:MathematicalObject ; il:name "Differentiable structure" ;
+  il:description "A smooth atlas on a topological manifold; not always unique." ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:ExoticSphere a il:MathematicalObject ; il:name "Exotic sphere" ;
+  il:description "A manifold homeomorphic but not diffeomorphic to the standard sphere." ; il:createdBy ex:Milnor ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:LambdaInvariant a il:Invariant ; il:name "Milnor's λ-invariant" ;
+  il:description "An invariant (from the signature/Pontryagin number of a bounding manifold) distinguishing exotic spheres." ; il:createdBy ex:Milnor ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:Signature a il:Invariant ; il:name "Signature" ;
+  il:description "The signature of a 4k-manifold, related to Pontryagin numbers (Hirzebruch)." ; il:belongsToDomain ex:TopologyDomain .
+ex:DifferentialTopology a il:Theory ; il:name "Differential topology" ;
+  il:description "The study of smooth manifolds and their differentiable structures, founded by the exotic-sphere discovery." ;
+  il:createdBy ex:Milnor ; il:belongsToDomain ex:DifferentialTopologyDomain ;
+  il:usesMathematics ex:ExoticSphere ; il:usesMathematics ex:LambdaInvariant ;
+  il:addressesProblem ex:SmoothStructureProblem .
+ex:MilnorKGroup a il:MathematicalObject ; il:name "Milnor K-group" ; il:symbol "K^M_n(F)" ;
+  il:description "Higher K-groups of a field defined by generators and Steinberg relations." ; il:createdBy ex:Milnor ; il:belongsToDomain ex:AlgebraicKTheoryDomain .
+ex:SteinbergRelation a il:Principle ; il:name "Steinberg relation" ;
+  il:description "The relation {a, 1−a} = 0 defining Milnor K-theory." ; il:createdBy ex:Milnor ; il:belongsToDomain ex:AlgebraicKTheoryDomain .
+ex:MilnorKTheory a il:Theory ; il:name "Milnor K-theory" ;
+  il:description "The graded ring of Milnor K-groups of a field." ;
+  il:createdBy ex:Milnor ; il:belongsToDomain ex:AlgebraicKTheoryDomain ;
+  il:usesMathematics ex:MilnorKGroup ; il:usesMathematics ex:SteinbergRelation ;
+  il:addressesProblem ex:KTheoryDefinitionProblem .
+ex:MilnorConjecture a il:Principle ; il:name "Milnor conjecture" ;
+  il:description "Milnor K-theory mod 2 is isomorphic to Galois cohomology (and the graded Witt ring); proved by Voevodsky." ; il:createdBy ex:Milnor ; il:belongsToDomain ex:AlgebraicKTheoryDomain .
+ex:GaloisCohomology a il:MathematicalObject ; il:name "Galois cohomology" ;
+  il:description "The cohomology H^n(F, ℤ/2) the Milnor conjecture relates to K-theory." ; il:belongsToDomain ex:AlgebraDomain .
+ex:CharacteristicClass a il:MathematicalObject ; il:name "Characteristic class" ;
+  il:description "A cohomology-valued invariant of a vector bundle (Stiefel-Whitney, Chern, Pontryagin)." ; il:createdBy ex:Milnor ; il:belongsToDomain ex:TopologyDomain .
+ex:StiefelWhitneyClass a il:MathematicalObject ; il:name "Stiefel-Whitney class" ;
+  il:description "Mod-2 characteristic classes of real vector bundles." ; il:belongsToDomain ex:TopologyDomain .
+ex:PontryaginClass a il:MathematicalObject ; il:name "Pontryagin class" ;
+  il:description "Characteristic classes of real bundles, central to exotic-sphere invariants." ; il:belongsToDomain ex:TopologyDomain .
+ex:VectorBundle a il:MathematicalObject ; il:name "Vector bundle" ;
+  il:description "A family of vector spaces over a base; the object characteristic classes measure." ; il:belongsToDomain ex:TopologyDomain .
+ex:KervaireMilnorGroup a il:MathematicalObject ; il:name "Kervaire-Milnor group Θ_n" ;
+  il:description "The group of smooth structures on the n-sphere (a further contribution)." ; il:createdBy ex:Milnor ; il:createdBy ex:Kervaire ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:HolomorphicDynamics a il:Theory ; il:name "Holomorphic dynamics" ;
+  il:description "Milnor's work on one-dimensional complex dynamics and the Mandelbrot set (a further contribution)." ; il:createdBy ex:Milnor ; il:belongsToDomain ex:DynamicalSystemsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SmoothNotTopological a il:ProblemToMetaProblemPattern ;
+  il:name "Smooth-not-topological pattern" ;
+  il:description "Homeomorphic objects are shown to differ smoothly, separating topological from differentiable structure." .
+ex:Pattern_KGroupsByGeneratorsRelations a il:RelationToObjectPattern ;
+  il:name "K-groups-by-generators-relations pattern" ;
+  il:description "Higher invariants of a field are defined directly by generators and relations." .
+ex:Pattern_BundleInvariantsAsClasses a il:ObjectToTransformationPattern ;
+  il:name "Bundle-invariants-as-classes pattern" ;
+  il:description "A bundle's nontriviality is captured by cohomology-valued characteristic classes." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:SmoothStructureFrameInversion a il:FrameInversionEvent ;
+  il:name "Smooth-structure frame inversion" ;
+  il:description "The assumption that a topological manifold has a unique smooth structure is overturned: the 7-sphere has exotic smooth structures, detected by an invariant." ;
+  il:performedBy ex:Milnor ;
+  il:triggeredBy ex:SmoothStructureProblem ;
+  il:hasInput ex:UniqueSmoothStructureAssumption ;
+  il:hasOutput ex:ExoticSphere ;
+  il:hasOutput ex:LambdaInvariant ;
+  il:invertsAssumption ex:UniqueSmoothStructureAssumption ;
+  il:hasCognitivePattern ex:Pattern_SmoothNotTopological ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:MilnorKGroupOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Milnor K-group ontology expansion" ;
+  il:description "Higher K-groups of a field are introduced by generators and Steinberg relations, forming the Milnor K-theory ring." ;
+  il:performedBy ex:Milnor ;
+  il:hasInput ex:KTheoryDefinitionProblem ;
+  il:hasOutput ex:MilnorKTheory ;
+  il:expandsOntologyWith ex:MilnorKGroup ;
+  il:expandsOntologyWith ex:SteinbergRelation ;
+  il:hasCognitivePattern ex:Pattern_KGroupsByGeneratorsRelations ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CharacteristicClassRepresentationShift a il:RepresentationShift ;
+  il:name "Characteristic-class representation shift" ;
+  il:description "Vector bundles are re-represented through their cohomology-valued characteristic classes, systematizing bundle invariants." ;
+  il:performedBy ex:Milnor ; il:performedBy ex:Stasheff ;
+  il:triggeredBy ex:BundleInvariantProblem ;
+  il:hasInput ex:OldGeometricBundleRep ;
+  il:hasOutput ex:NewCharacteristicClassRep ;
+  il:oldRepresentation ex:OldGeometricBundleRep ;
+  il:newRepresentation ex:NewCharacteristicClassRep ;
+  il:introducesPrimitive ex:CharacteristicClass ;
+  il:introducesPrimitive ex:StiefelWhitneyClass ;
+  il:hasCognitivePattern ex:Pattern_BundleInvariantsAsClasses ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase5_Formalization .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ExoticSphereBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Exotic spheres breakthrough" ;
+  il:description "Milnor's 1956 discovery of smooth 7-manifolds homeomorphic but not diffeomorphic to S^7, founding differential topology." ;
+  il:performedBy ex:Milnor ;
+  il:hasInput ex:SmoothStructureProblem ;
+  il:hasOutput ex:ExoticSphere ;
+  il:hasOutput ex:DifferentialTopology ;
+  il:hasCognitivePattern ex:Pattern_SmoothNotTopological ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "John Milnor" ;
+  bc:year 1956 ;
+  bc:workTitle "On manifolds homeomorphic to the 7-sphere" ;
+  bc:domain "Differential topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that a topological manifold has a
+  unique smooth structure is overturned -- S^7 carries exotic smooth structures.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the λ-invariant (from the signature/Pontryagin number of
+      a bounding manifold) distinguishes them.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a single invariant separates smooth structures (a GBO
+      is never primary -- CL-6).
+
+  Cross-link: founds the differential topology of the Smale lineage; the invariant uses
+  Pontryagin classes (Novikov lineage).
+  """ .
+
+ex:MilnorKTheoryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Milnor K-theory breakthrough" ;
+  il:description "Milnor's 1970 higher K-groups of a field by generators and Steinberg relations, with the Milnor conjecture." ;
+  il:performedBy ex:Milnor ;
+  il:hasInput ex:KTheoryDefinitionProblem ;
+  il:hasOutput ex:MilnorKGroup ;
+  il:hasOutput ex:MilnorConjecture ;
+  il:hasOutput ex:MilnorKTheory ;
+  il:hasCognitivePattern ex:Pattern_KGroupsByGeneratorsRelations ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "John Milnor" ;
+  bc:year 1970 ;
+  bc:workTitle "Algebraic K-theory and quadratic forms" ;
+  bc:domain "Algebraic K-theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Higher K-groups of a field are introduced by
+  generators and Steinberg relations as new objects.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the K-functor is lifted to all degrees, organizing fields
+      into a graded ring.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: extending the low-degree K-theory by analogy with
+      symbols and quadratic forms (a GBO is never primary -- CL-6).
+
+  Cross-link: builds on the K-theory of the Grothendieck lineage; the Milnor conjecture
+  links it to Galois/étale cohomology (proved by Voevodsky).
+  """ .
+
+ex:CharacteristicClassesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Characteristic classes breakthrough" ;
+  il:description "Milnor and Stasheff's systematic theory of Stiefel-Whitney, Chern, and Pontryagin classes." ;
+  il:performedBy ex:Milnor ; il:performedBy ex:Stasheff ;
+  il:hasInput ex:BundleInvariantProblem ;
+  il:hasOutput ex:CharacteristicClass ;
+  il:hasOutput ex:PontryaginClass ;
+  il:hasCognitivePattern ex:Pattern_BundleInvariantsAsClasses ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "John Milnor and James Stasheff" ;
+  bc:year 1974 ;
+  bc:workTitle "Characteristic Classes" ;
+  bc:domain "Topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Vector bundles are re-represented by their
+  cohomology-valued characteristic classes, making bundle invariants computable.
+
+  Secondary:
+    SBO-2 Ontology Expansion: Stiefel-Whitney, Chern, and Pontryagin classes are
+      organized as the standard invariants.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Chern-Weil / obstruction viewpoints unified
+      into one framework (a GBO is never primary -- CL-6).
+
+  Cross-link: the Pontryagin classes of the Novikov lineage; built on the curvature
+  classes of the Cartan tradition.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Obstacle_UniqueSmooth a il:ObstacleRole ;
+  il:roleEntity ex:UniqueSmoothStructureAssumption ; il:roleInBreakthrough ex:ExoticSphereBreakthrough ;
+  il:roleDescription "Unique-smooth-structure is the assumption exotic spheres overturn." .
+ex:Role_Invariant_Lambda a il:InvariantRole ;
+  il:roleEntity ex:LambdaInvariant ; il:roleInBreakthrough ex:ExoticSphereBreakthrough ;
+  il:roleDescription "The λ-invariant distinguishes the exotic spheres." .
+ex:Role_NewPrimitive_MilnorKGroup a il:NewPrimitiveRole ;
+  il:roleEntity ex:MilnorKGroup ; il:roleInBreakthrough ex:MilnorKTheoryBreakthrough ;
+  il:roleDescription "The Milnor K-group is the new primitive." .
+ex:Role_ResultingTheory_KTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:MilnorKTheory ; il:roleInBreakthrough ex:MilnorKTheoryBreakthrough ;
+  il:roleDescription "Milnor K-theory is the resulting framework." .
+ex:Role_NewPrimitive_CharacteristicClass a il:NewPrimitiveRole ;
+  il:roleEntity ex:CharacteristicClass ; il:roleInBreakthrough ex:CharacteristicClassesBreakthrough ;
+  il:roleDescription "The characteristic class is the new bundle invariant." .
+ex:Role_PriorTool_VectorBundle a il:PriorToolRole ;
+  il:roleEntity ex:VectorBundle ; il:roleInBreakthrough ex:CharacteristicClassesBreakthrough ;
+  il:roleDescription "The vector bundle is the object characterized." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ExoticSpheres1956 a il:TextSource ;
+  il:name "Milnor, On manifolds homeomorphic to the 7-sphere (1956)" ;
+  il:description "The discovery of exotic spheres." ;
+  il:year "1956"^^xsd:gYear .
+ex:Source_KTheoryQuadratic1970 a il:TextSource ;
+  il:name "Milnor, Algebraic K-theory and quadratic forms (1970)" ;
+  il:description "Milnor K-theory and the Milnor conjecture." ;
+  il:year "1970"^^xsd:gYear .
+ex:Source_CharacteristicClasses1974 a il:TextSource ;
+  il:name "Milnor and Stasheff, Characteristic Classes (1974)" ;
+  il:description "The systematic theory of characteristic classes." ;
+  il:year "1974"^^xsd:gYear .
+
+ex:Evidence_Milnor_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Milnor's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ExoticSpheres1956 ;
+  il:derivedFromSource ex:Source_KTheoryQuadratic1970 ;
+  il:derivedFromSource ex:Source_CharacteristicClasses1974 .
+ex:Evidence_Milnor_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Milnor's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Milnor_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Milnor breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Smale / Grothendieck / Novikov)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ExoticSphere ; il:target sm:HomotopySphere ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Exotic spheres are homotopy spheres (sm:HomotopySphere) that differ smoothly; Smale's h-cobordism handles their topological type." .
+ex:x02 a il:Connection ;
+  il:source ex:DifferentialTopology ; il:target sm:DifferentialTopology ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Milnor and Smale jointly founded high-dimensional differential topology (sm:DifferentialTopology)." .
+ex:x03 a il:Connection ;
+  il:source ex:LambdaInvariant ; il:target nov:PontryaginClass ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The λ-invariant is built from Pontryagin numbers (nov:PontryaginClass) of a bounding manifold." .
+ex:x04 a il:Connection ;
+  il:source ex:MilnorKTheory ; il:target gro:KTheory ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Milnor K-theory builds on the K-theory (Grothendieck group) of the Grothendieck lineage (gro:KTheory)." .
+ex:x05 a il:Connection ;
+  il:source ex:CharacteristicClass ; il:target nov:CharacteristicClass ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Milnor-Stasheff characteristic classes are the same invariants the Novikov lineage proved topologically invariant (nov:CharacteristicClass)." .
+ex:x06 a il:Connection ;
+  il:source ex:MilnorConjecture ; il:target gro:EtaleCohomology ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The Milnor conjecture links K-theory to Galois/étale cohomology (gro:EtaleCohomology); Voevodsky's proof is motivic." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:SmoothStructureProblem ; il:target ex:UniqueSmoothStructureAssumption ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "The uniqueness assumption frames the question." .
+ex:c02 a il:Connection ; il:source ex:SmoothStructureProblem ; il:target ex:SmoothStructureFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It motivates the frame inversion." .
+ex:c03 a il:Connection ; il:source ex:SmoothStructureFrameInversion ; il:target ex:ExoticSphere ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The inversion produces exotic spheres." .
+ex:c04 a il:Connection ; il:source ex:LambdaInvariant ; il:target ex:ExoticSphere ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The λ-invariant detects the exotic structure." .
+ex:c05 a il:Connection ; il:source ex:Signature ; il:target ex:LambdaInvariant ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The signature/Pontryagin number feeds the λ-invariant." .
+ex:c06 a il:Connection ; il:source ex:DifferentiableStructure ; il:target ex:SmoothManifold ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "A smooth manifold carries a differentiable structure." .
+ex:c07 a il:Connection ; il:source ex:ExoticSphere ; il:target ex:DifferentialTopology ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Milnor_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Exotic spheres founded differential topology." .
+ex:c08 a il:Connection ; il:source ex:KervaireMilnorGroup ; il:target ex:ExoticSphere ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Θ_n classifies the exotic spheres (Kervaire-Milnor)." .
+ex:c09 a il:Connection ; il:source ex:KTheoryDefinitionProblem ; il:target ex:MilnorKGroupOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Defining higher K-groups motivates the expansion." .
+ex:c10 a il:Connection ; il:source ex:MilnorKGroupOntologyExpansion ; il:target ex:MilnorKGroup ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces the Milnor K-groups." .
+ex:c11 a il:Connection ; il:source ex:SteinbergRelation ; il:target ex:MilnorKGroup ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The Steinberg relation defines the K-groups." .
+ex:c12 a il:Connection ; il:source ex:MilnorKGroup ; il:target ex:MilnorKTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The K-groups form the Milnor K-theory ring." .
+ex:c13 a il:Connection ; il:source ex:MilnorKTheory ; il:target ex:MilnorConjecture ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "It conjecturally equals Galois cohomology mod 2." .
+ex:c14 a il:Connection ; il:source ex:MilnorConjecture ; il:target ex:GaloisCohomology ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "It identifies K^M/2 with Galois cohomology." .
+ex:c15 a il:Connection ; il:source ex:Voevodsky ; il:target ex:MilnorConjecture ;
+  il:connectionType il:solves ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Voevodsky proved the Milnor conjecture (motivic cohomology)." .
+ex:c16 a il:Connection ; il:source ex:BundleInvariantProblem ; il:target ex:CharacteristicClassRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Measuring bundle twisting motivates characteristic classes." .
+ex:c17 a il:Connection ; il:source ex:CharacteristicClassRepresentationShift ; il:target ex:CharacteristicClass ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift systematizes characteristic classes." .
+ex:c18 a il:Connection ; il:source ex:VectorBundle ; il:target ex:CharacteristicClass ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Characteristic classes are invariants of vector bundles." .
+ex:c19 a il:Connection ; il:source ex:StiefelWhitneyClass ; il:target ex:CharacteristicClass ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Stiefel-Whitney classes are mod-2 characteristic classes." .
+ex:c20 a il:Connection ; il:source ex:PontryaginClass ; il:target ex:CharacteristicClass ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Pontryagin classes are real characteristic classes." .
+ex:c21 a il:Connection ; il:source ex:PontryaginClass ; il:target ex:LambdaInvariant ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Pontryagin numbers feed the exotic-sphere λ-invariant." .
+ex:c22 a il:Connection ; il:source ex:Thurston ; il:target ex:HolomorphicDynamics ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Milnor_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "Milnor-Thurston kneading theory advanced one-dimensional dynamics (a further contribution)." .

@@ -1,0 +1,563 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/nesterenko-lineage#> .
+@prefix ram:  <https://example.org/ramanujan-lineage#> .
+@prefix lin:  <https://example.org/lindemann-lineage#> .
+@prefix zud:  <https://example.org/zudilin-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/nesterenko-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/ramanujan-lineage> ,
+    <https://example.org/lindemann-lineage> ,
+    <https://example.org/zudilin-lineage> ;
+  dct:title "Yuri Nesterenko Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Yuri Valentinovich Nesterenko's idea-lineage (b. 1946), a
+  transcendence theorist (Zudilin's advisor). Three breakthroughs are modelled, with
+  diverse operators:
+
+    1. NESTERENKO'S THEOREM (1996): among q and the Eisenstein values E_2(q), E_4(q),
+       E_6(q), at least three are algebraically independent -- hence π, e^π, Γ(1/4) are
+       algebraically independent. (Primary SBO-5.)
+    2. ALGEBRAIC INDEPENDENCE METHOD: the modular / multiplicity-estimate machinery and
+       measures of algebraic independence. (Primary SBO-2.)
+    3. ζ(3) IRRATIONALITY (1996): a new proof of Apéry's theorem via explicit linear
+       forms. (Primary SBO-4.)
+
+  Nesterenko anchors the transcendence cluster: his theorem is about the Eisenstein /
+  modular values of the Ramanujan lineage, and generalizes the transcendence of π of
+  the Lindemann lineage to algebraic independence; his methods and his ζ(3) proof
+  border the irrationality work of the Zudilin lineage (his student). It owl:imports
+  the Ramanujan, Lindemann, and Zudilin lineages; ex:Zudilin owl:sameAs zud:Zudilin,
+  ex:Ramanujan owl:sameAs ram:Ramanujan.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Nesterenko's private psychology. Classifications are an interpretive candidate
+  model; dates are simplifications, and statements about a living mathematician's
+  ongoing work are necessarily partial.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:NesterenkoIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Yuri Nesterenko: Algebraic Independence of Modular Values, the Method, and ζ(3)" ;
+  il:description """
+  A lineage map from the algebraic independence of the Eisenstein values (and hence
+  π, e^π, Γ(1/4)), through the modular / multiplicity-estimate method of algebraic
+  independence, to a new proof of the irrationality of ζ(3).
+  """ ;
+  il:hasNode
+    ex:Nesterenko , ex:Gelfond , ex:Zudilin , ex:Philippon , ex:Ramanujan ,
+    ex:TranscendenceCommunity , ex:NumberTheoryCommunity , ex:MoscowSchool ,
+
+    ex:TranscendenceTheoryDomain , ex:ModularFormsDomain , ex:NumberTheoryDomain ,
+    ex:AlgebraicIndependenceDomain , ex:DiophantineApproximationDomain ,
+
+    ex:AlgebraicIndependenceProblem , ex:MethodologyProblem , ex:Zeta3IrrationalityProblem ,
+    ex:ModularDifferentialObservation ,
+
+    ex:OldSpecialFunctionRep , ex:NewLinearFormRep ,
+
+    ex:AlgebraicIndependenceInvariantDiscovery , ex:ModularMethodOntologyExpansion ,
+    ex:LinearFormRepresentationShift ,
+
+    ex:EisensteinSeries , ex:RamanujanEquations , ex:ModularValues , ex:AlgebraicIndependence ,
+    ex:TranscendenceDegree , ex:NesterenkoTheorem , ex:AlgebraicIndependenceResult ,
+    ex:MultiplicityEstimate , ex:AuxiliaryFunction , ex:AlgebraicIndependenceMethod ,
+    ex:AlgebraicIndependenceMeasure , ex:Zeta3 , ex:LinearForm , ex:Zeta3Irrationality ,
+    ex:TranscendenceTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Ramanujan / Lindemann / Zudilin)
+  il:hasBreakthroughEvent
+    ex:NesterenkoTheoremBreakthrough ,
+    ex:AlgebraicIndependenceMethodBreakthrough ,
+    ex:Zeta3IrrationalityBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Nesterenko a il:Person ; il:name "Yuri Valentinovich Nesterenko" ;
+  il:description "Russian mathematician; algebraic independence of modular values, the modular method, and a new ζ(3) proof." ;
+  il:year "1946"^^xsd:gYear .
+ex:Gelfond a il:Person ; il:name "Alexander Gelfond" ;
+  il:description "Gelfond-Schneider transcendence; the Moscow transcendence tradition Nesterenko continued." ;
+  il:year "1906"^^xsd:gYear .
+ex:Zudilin a il:Person ; il:name "Wadim Zudilin" ;
+  il:description "Nesterenko's student; irrationality of zeta values via hypergeometric methods." ;
+  il:year "1973"^^xsd:gYear ;
+  owl:sameAs zud:Zudilin .
+ex:Philippon a il:Person ; il:name "Patrice Philippon" ;
+  il:description "Worked on measures of algebraic independence alongside Nesterenko's results." ;
+  il:year "1958"^^xsd:gYear .
+ex:Ramanujan a il:Person ; il:name "Srinivasa Ramanujan" ;
+  il:description "Whose Eisenstein series E_2, E_4, E_6 and their differential equations Nesterenko's theorem concerns." ;
+  il:year "1887"^^xsd:gYear ;
+  owl:sameAs ram:Ramanujan .
+
+ex:TranscendenceCommunity a il:Community ; il:name "Transcendence theory community" ;
+  il:description "The community studying transcendence and algebraic independence." .
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying irrationality and Diophantine questions." .
+ex:MoscowSchool a il:Community ; il:name "Moscow transcendence school" ;
+  il:description "The Gelfond-Nesterenko school of transcendence at Moscow State University." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:TranscendenceTheoryDomain a il:Domain ; il:name "Transcendence theory" .
+ex:ModularFormsDomain a il:Domain ; il:name "Modular forms" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:AlgebraicIndependenceDomain a il:Domain ; il:name "Algebraic independence" .
+ex:DiophantineApproximationDomain a il:Domain ; il:name "Diophantine approximation" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:AlgebraicIndependenceProblem a il:Problem ;
+  il:name "Algebraic independence of classical constants" ;
+  il:description "Are constants such as π, e^π, and Γ(1/4) algebraically independent over the rationals?" ;
+  il:belongsToDomain ex:AlgebraicIndependenceDomain ;
+  il:hasQuestion ex:ModularDifferentialObservation .
+
+ex:ModularDifferentialObservation a il:Observation ;
+  il:name "Eisenstein series satisfy a differential system" ;
+  il:description "E_2, E_4, E_6 satisfy Ramanujan's differential equations, linking them algebraically through q d/dq." ;
+  il:belongsToDomain ex:ModularFormsDomain .
+
+ex:MethodologyProblem a il:Problem ;
+  il:name "Proving algebraic independence" ;
+  il:description "What general method establishes that several numbers are algebraically independent (not just transcendental)?" ;
+  il:belongsToDomain ex:TranscendenceTheoryDomain .
+
+ex:Zeta3IrrationalityProblem a il:Problem ;
+  il:name "Irrationality of ζ(3)" ;
+  il:description "Is Apéry's constant ζ(3) irrational, and can it be proved cleanly via linear forms?" ;
+  il:belongsToDomain ex:DiophantineApproximationDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldSpecialFunctionRep a il:RepresentationState ;
+  il:name "Old representation: ζ(3) via special-value identities" ;
+  il:description "Irrationality of ζ(3) approached through ad hoc series/continued-fraction constructions." ;
+  il:representationInput ex:Zeta3IrrationalityProblem ;
+  il:representationPrimitive ex:Zeta3 ;
+  il:representationOutput ex:Zeta3Irrationality ;
+  il:representationGoal ex:Zeta3Irrationality .
+
+ex:NewLinearFormRep a il:RepresentationState ;
+  il:name "New representation: small linear forms in 1 and ζ(3)" ;
+  il:description "Irrationality follows from explicit small linear forms a + b·ζ(3) (Hermite-Padé type) with controlled denominators." ;
+  il:representationInput ex:Zeta3IrrationalityProblem ;
+  il:representationPrimitive ex:LinearForm ;
+  il:representationOutput ex:Zeta3Irrationality ;
+  il:representationGoal ex:DiophantineApproximationDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:EisensteinSeries a il:MathematicalObject ; il:name "Eisenstein series E_2, E_4, E_6" ;
+  il:description "The (quasi-)modular forms whose values Nesterenko's theorem concerns." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:RamanujanEquations a il:Principle ; il:name "Ramanujan differential equations" ;
+  il:description "The system q dE/dq relating E_2, E_4, E_6, the engine of the proof." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:ModularValues a il:MathematicalObject ; il:name "Modular values" ;
+  il:description "The values q, E_2(q), E_4(q), E_6(q) at a point q = e^{2πiτ}." ; il:createdBy ex:Nesterenko ; il:belongsToDomain ex:ModularFormsDomain .
+ex:AlgebraicIndependence a il:Concept ; il:name "Algebraic independence" ;
+  il:description "Numbers satisfying no nontrivial polynomial relation over the rationals." ; il:belongsToDomain ex:AlgebraicIndependenceDomain .
+ex:TranscendenceDegree a il:Invariant ; il:name "Transcendence degree" ;
+  il:description "The number of algebraically independent elements; here ≥ 3 among the modular values." ; il:createdBy ex:Nesterenko ; il:belongsToDomain ex:AlgebraicIndependenceDomain .
+ex:NesterenkoTheorem a il:Principle ; il:name "Nesterenko's theorem" ;
+  il:description "At least three of q, E_2(q), E_4(q), E_6(q) are algebraically independent over ℚ." ; il:createdBy ex:Nesterenko ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:AlgebraicIndependenceResult a il:Principle ; il:name "Algebraic independence of π, e^π, Γ(1/4)" ;
+  il:description "A corollary: π, e^π, and Γ(1/4) are algebraically independent." ; il:createdBy ex:Nesterenko ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:MultiplicityEstimate a il:Principle ; il:name "Multiplicity estimate (Nesterenko's lemma)" ;
+  il:description "A bound on the order of vanishing of polynomials in the modular functions -- the key zero estimate." ; il:createdBy ex:Nesterenko ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:AuxiliaryFunction a il:MathematicalObject ; il:name "Auxiliary function (several variables)" ;
+  il:description "Multivariate auxiliary functions built to force an algebraic-independence contradiction." ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:AlgebraicIndependenceMethod a il:Method ; il:name "Modular algebraic-independence method" ;
+  il:description "Nesterenko's method combining the Ramanujan equations, auxiliary functions, and multiplicity estimates." ; il:createdBy ex:Nesterenko ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:AlgebraicIndependenceMeasure a il:Invariant ; il:name "Measure of algebraic independence" ;
+  il:description "A quantitative lower bound on polynomial values at the constants." ; il:createdBy ex:Nesterenko ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:Zeta3 a il:MathematicalObject ; il:name "Apéry's constant ζ(3)" ;
+  il:description "The value of the Riemann zeta function at 3." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:LinearForm a il:MathematicalObject ; il:name "Linear form in 1 and ζ(3)" ;
+  il:description "An explicit small linear form a + b·ζ(3) used to prove irrationality." ; il:createdBy ex:Nesterenko ; il:belongsToDomain ex:DiophantineApproximationDomain .
+ex:Zeta3Irrationality a il:Principle ; il:name "Irrationality of ζ(3)" ;
+  il:description "ζ(3) is irrational (Apéry); Nesterenko gave a new proof via linear forms." ; il:belongsToDomain ex:DiophantineApproximationDomain .
+ex:TranscendenceTheory a il:Theory ; il:name "Transcendence and algebraic independence theory" ;
+  il:description "The theory of transcendence and algebraic independence advanced by Nesterenko via modular methods." ;
+  il:createdBy ex:Nesterenko ; il:belongsToDomain ex:TranscendenceTheoryDomain ;
+  il:usesMathematics ex:AlgebraicIndependenceMethod ; il:usesMathematics ex:NesterenkoTheorem ;
+  il:addressesProblem ex:AlgebraicIndependenceProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AlgIndepViaModular a il:InstanceToInvariantPattern ;
+  il:name "Algebraic-independence-via-modular pattern" ;
+  il:description "Algebraic independence is established from the differential relations among modular functions." .
+ex:Pattern_MultiplicityEstimateMethod a il:RelationToObjectPattern ;
+  il:name "Multiplicity-estimate-method pattern" ;
+  il:description "Transcendence proofs are powered by zero/multiplicity estimates plus auxiliary functions." .
+ex:Pattern_LinearFormsApproximation a il:ObjectToTransformationPattern ;
+  il:name "Linear-forms-approximation pattern" ;
+  il:description "Irrationality is shown by constructing small linear forms in the constant with controlled denominators." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:AlgebraicIndependenceInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Algebraic independence invariant discovery" ;
+  il:description "At least three of q, E_2, E_4, E_6 are shown algebraically independent, via the Ramanujan equations and a multiplicity estimate." ;
+  il:performedBy ex:Nesterenko ;
+  il:hasInput ex:AlgebraicIndependenceProblem ;
+  il:hasInput ex:ModularDifferentialObservation ;
+  il:hasOutput ex:NesterenkoTheorem ;
+  il:hasOutput ex:AlgebraicIndependenceResult ;
+  il:discoversInvariant ex:TranscendenceDegree ;
+  il:hasCognitivePattern ex:Pattern_AlgIndepViaModular ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ModularMethodOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Modular-method ontology expansion" ;
+  il:description "Multiplicity estimates, multivariate auxiliary functions, and measures of algebraic independence are introduced as the machinery of the modular method." ;
+  il:performedBy ex:Nesterenko ;
+  il:hasInput ex:MethodologyProblem ;
+  il:hasOutput ex:AlgebraicIndependenceMethod ;
+  il:expandsOntologyWith ex:MultiplicityEstimate ;
+  il:expandsOntologyWith ex:AlgebraicIndependenceMeasure ;
+  il:hasCognitivePattern ex:Pattern_MultiplicityEstimateMethod ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LinearFormRepresentationShift a il:RepresentationShift ;
+  il:name "Linear-form representation shift" ;
+  il:description "The irrationality of ζ(3) is re-represented through explicit small linear forms in 1 and ζ(3) rather than ad hoc series." ;
+  il:performedBy ex:Nesterenko ;
+  il:triggeredBy ex:Zeta3IrrationalityProblem ;
+  il:hasInput ex:OldSpecialFunctionRep ;
+  il:hasOutput ex:NewLinearFormRep ;
+  il:oldRepresentation ex:OldSpecialFunctionRep ;
+  il:newRepresentation ex:NewLinearFormRep ;
+  il:introducesPrimitive ex:LinearForm ;
+  il:hasCognitivePattern ex:Pattern_LinearFormsApproximation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:NesterenkoTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Nesterenko's theorem breakthrough" ;
+  il:description "Nesterenko's 1996 theorem on the algebraic independence of modular values, yielding the algebraic independence of π, e^π, Γ(1/4)." ;
+  il:performedBy ex:Nesterenko ;
+  il:hasInput ex:AlgebraicIndependenceProblem ;
+  il:hasOutput ex:NesterenkoTheorem ;
+  il:hasOutput ex:AlgebraicIndependenceResult ;
+  il:hasOutput ex:TranscendenceTheory ;
+  il:hasCognitivePattern ex:Pattern_AlgIndepViaModular ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Yuri Nesterenko" ;
+  bc:year 1996 ;
+  bc:workTitle "Modular functions and transcendence questions" ;
+  bc:domain "Transcendence theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The transcendence degree of ℚ(q, E_2, E_4, E_6)
+  is at least 3 -- a sharp algebraic-independence invariant.
+
+  Secondary:
+    SBO-2 Ontology Expansion: modular values and the algebraic-independence corollaries
+      (π, e^π, Γ(1/4)) become established objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Ramanujan differential equations among E_2,
+      E_4, E_6 transferred into a transcendence argument (a GBO is never primary -- CL-6).
+
+  Cross-link: about the Eisenstein series of the Ramanujan lineage; generalizes the
+  transcendence of π of the Lindemann lineage to algebraic independence.
+  """ .
+
+ex:AlgebraicIndependenceMethodBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Algebraic independence method breakthrough" ;
+  il:description "Nesterenko's modular / multiplicity-estimate method and measures of algebraic independence." ;
+  il:performedBy ex:Nesterenko ;
+  il:hasInput ex:MethodologyProblem ;
+  il:hasOutput ex:AlgebraicIndependenceMethod ;
+  il:hasOutput ex:MultiplicityEstimate ;
+  il:hasCognitivePattern ex:Pattern_MultiplicityEstimateMethod ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Yuri Nesterenko" ;
+  bc:year 1996 ;
+  bc:workTitle "Multiplicity estimates and measures of algebraic independence" ;
+  bc:domain "Transcendence theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Multiplicity estimates, multivariate auxiliary
+  functions, and measures of algebraic independence become the machinery of a general
+  method.
+
+  Secondary:
+    SBO-4 Representation Shift: transcendence questions are re-encoded as zero-estimate /
+      auxiliary-function problems.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Gelfond-Schneider auxiliary-function tradition
+      extended to algebraic independence (a GBO is never primary -- CL-6).
+
+  Cross-link: extends the transcendence method of the Lindemann lineage; feeds the
+  irrationality methods of the Zudilin lineage.
+  """ .
+
+ex:Zeta3IrrationalityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "ζ(3) irrationality (linear forms) breakthrough" ;
+  il:description "Nesterenko's new proof of the irrationality of ζ(3) via explicit small linear forms." ;
+  il:performedBy ex:Nesterenko ;
+  il:hasInput ex:Zeta3IrrationalityProblem ;
+  il:hasOutput ex:LinearForm ;
+  il:hasOutput ex:Zeta3Irrationality ;
+  il:hasCognitivePattern ex:Pattern_LinearFormsApproximation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Yuri Nesterenko" ;
+  bc:year 1996 ;
+  bc:workTitle "A few remarks on ζ(3)" ;
+  bc:domain "Diophantine approximation" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The irrationality of ζ(3) is re-represented
+  through explicit small linear forms a + b·ζ(3) with controlled denominators.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the resulting small nonzero quantity is the contradiction-
+      bearing invariant proving irrationality.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Hermite-Padé / auxiliary-function approach
+      applied to ζ(3) (a GBO is never primary -- CL-6).
+
+  Cross-link: an alternative to Apéry's proof, in the linear-forms-in-zeta-values style
+  of the Zudilin lineage.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_AlgIndep a il:Trigger ;
+  il:roleEntity ex:AlgebraicIndependenceProblem ; il:roleInBreakthrough ex:NesterenkoTheoremBreakthrough ;
+  il:roleDescription "Algebraic independence of constants is the problem the theorem settles." .
+ex:Role_PriorTool_RamanujanEqs a il:PriorToolRole ;
+  il:roleEntity ex:RamanujanEquations ; il:roleInBreakthrough ex:NesterenkoTheoremBreakthrough ;
+  il:roleDescription "The Ramanujan differential equations are the key prior tool." .
+ex:Role_Invariant_TranscendenceDegree a il:InvariantRole ;
+  il:roleEntity ex:TranscendenceDegree ; il:roleInBreakthrough ex:NesterenkoTheoremBreakthrough ;
+  il:roleDescription "Transcendence degree ≥ 3 is the discovered invariant." .
+ex:Role_NewPrimitive_MultiplicityEstimate a il:NewPrimitiveRole ;
+  il:roleEntity ex:MultiplicityEstimate ; il:roleInBreakthrough ex:AlgebraicIndependenceMethodBreakthrough ;
+  il:roleDescription "The multiplicity estimate is the new methodological primitive." .
+ex:Role_NewPrimitive_LinearForm a il:NewPrimitiveRole ;
+  il:roleEntity ex:LinearForm ; il:roleInBreakthrough ex:Zeta3IrrationalityBreakthrough ;
+  il:roleDescription "The explicit linear form is the new primitive for irrationality." .
+ex:Role_ResultingTheory_Transcendence a il:ResultingTheoryRole ;
+  il:roleEntity ex:TranscendenceTheory ; il:roleInBreakthrough ex:NesterenkoTheoremBreakthrough ;
+  il:roleDescription "Modular transcendence theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ModularTranscendence1996 a il:TextSource ;
+  il:name "Nesterenko, Modular functions and transcendence questions (1996)" ;
+  il:description "Nesterenko's theorem on algebraic independence of modular values." ;
+  il:year "1996"^^xsd:gYear .
+ex:Source_Multiplicity a il:TextSource ;
+  il:name "Nesterenko, multiplicity estimates and measures of algebraic independence" ;
+  il:description "The modular method and its quantitative refinements." ;
+  il:year "1996"^^xsd:gYear .
+ex:Source_Zeta3Remarks1996 a il:TextSource ;
+  il:name "Nesterenko, A few remarks on ζ(3) (1996)" ;
+  il:description "A new proof of the irrationality of ζ(3)." ;
+  il:year "1996"^^xsd:gYear .
+
+ex:Evidence_Nesterenko_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Nesterenko's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ModularTranscendence1996 ;
+  il:derivedFromSource ex:Source_Multiplicity ;
+  il:derivedFromSource ex:Source_Zeta3Remarks1996 .
+ex:Evidence_Nesterenko_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Nesterenko's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Nesterenko_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Nesterenko breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Ramanujan / Lindemann / Zudilin)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ModularValues ; il:target ram:ModularForm ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The modular values are values of the Eisenstein (quasi-)modular forms of the Ramanujan lineage (ram:ModularForm)." .
+ex:x02 a il:Connection ;
+  il:source ex:ModularValues ; il:target ram:RamanujanTau ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "E_4 and E_6 build the discriminant Δ whose coefficients are Ramanujan's τ (ram:RamanujanTau)." .
+ex:x03 a il:Connection ;
+  il:source ex:AlgebraicIndependenceResult ; il:target lin:PiTranscendence ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The algebraic independence of π, e^π, Γ(1/4) generalizes the transcendence of π (lin:PiTranscendence)." .
+ex:x04 a il:Connection ;
+  il:source ex:AlgebraicIndependenceMethod ; il:target lin:TranscendenceMethod ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Nesterenko's method extends the auxiliary-function transcendence method of the Lindemann lineage (lin:TranscendenceMethod) to algebraic independence." .
+ex:x05 a il:Connection ;
+  il:source ex:Nesterenko ; il:target zud:Zudilin ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Nesterenko was the doctoral advisor of Wadim Zudilin (zud:Zudilin)." .
+ex:x06 a il:Connection ;
+  il:source ex:Zeta3Irrationality ; il:target zud:OddZetaIrrationalityConjecture ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The irrationality of ζ(3) is the base case of the odd-zeta irrationality program (zud:OddZetaIrrationalityConjecture)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Gelfond ; il:target ex:AlgebraicIndependenceMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Gelfond's transcendence tradition underlies Nesterenko's method." .
+ex:c02 a il:Connection ; il:source ex:AlgebraicIndependenceProblem ; il:target ex:ModularDifferentialObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "The algebraic-independence question surfaces the modular differential structure." .
+ex:c03 a il:Connection ; il:source ex:ModularDifferentialObservation ; il:target ex:AlgebraicIndependenceInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The Ramanujan equations drive the discovery." .
+ex:c04 a il:Connection ; il:source ex:RamanujanEquations ; il:target ex:AlgebraicIndependenceInvariantDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The differential system is the engine of the proof." .
+ex:c05 a il:Connection ; il:source ex:AlgebraicIndependenceInvariantDiscovery ; il:target ex:NesterenkoTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes Nesterenko's theorem." .
+ex:c06 a il:Connection ; il:source ex:EisensteinSeries ; il:target ex:ModularValues ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The modular values are values of E_2, E_4, E_6." .
+ex:c07 a il:Connection ; il:source ex:ModularValues ; il:target ex:TranscendenceDegree ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Their transcendence degree is at least 3." .
+ex:c08 a il:Connection ; il:source ex:NesterenkoTheorem ; il:target ex:AlgebraicIndependenceResult ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The theorem yields the algebraic independence of π, e^π, Γ(1/4)." .
+ex:c09 a il:Connection ; il:source ex:AlgebraicIndependenceResult ; il:target ex:AlgebraicIndependence ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "These constants are algebraically independent." .
+ex:c10 a il:Connection ; il:source ex:NesterenkoTheorem ; il:target ex:TranscendenceTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Nesterenko_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It is a landmark of modular transcendence theory." .
+ex:c11 a il:Connection ; il:source ex:MethodologyProblem ; il:target ex:ModularMethodOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Proving algebraic independence motivates the method." .
+ex:c12 a il:Connection ; il:source ex:ModularMethodOntologyExpansion ; il:target ex:AlgebraicIndependenceMethod ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The expansion produces the method." .
+ex:c13 a il:Connection ; il:source ex:MultiplicityEstimate ; il:target ex:AlgebraicIndependenceMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The multiplicity estimate (zero estimate) drives the method." .
+ex:c14 a il:Connection ; il:source ex:AuxiliaryFunction ; il:target ex:AlgebraicIndependenceMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Multivariate auxiliary functions are central to the method." .
+ex:c15 a il:Connection ; il:source ex:AlgebraicIndependenceMethod ; il:target ex:AlgebraicIndependenceMeasure ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The method yields quantitative measures of algebraic independence." .
+ex:c16 a il:Connection ; il:source ex:Philippon ; il:target ex:AlgebraicIndependenceMeasure ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "Philippon developed measures of algebraic independence in parallel." .
+ex:c17 a il:Connection ; il:source ex:Zeta3IrrationalityProblem ; il:target ex:LinearFormRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The ζ(3) problem motivates the linear-form approach." .
+ex:c18 a il:Connection ; il:source ex:LinearFormRepresentationShift ; il:target ex:LinearForm ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The shift produces the explicit linear forms." .
+ex:c19 a il:Connection ; il:source ex:LinearForm ; il:target ex:Zeta3Irrationality ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Small nonzero linear forms prove ζ(3) irrational." .
+ex:c20 a il:Connection ; il:source ex:Zeta3 ; il:target ex:LinearForm ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The linear forms are in 1 and ζ(3)." .
+ex:c21 a il:Connection ; il:source ex:AlgebraicIndependenceMethod ; il:target ex:Zeta3Irrationality ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Nesterenko's analytic machinery informs the ζ(3) proof." .
+ex:c22 a il:Connection ; il:source ex:Zudilin ; il:target ex:Zeta3Irrationality ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Nesterenko_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Zudilin (Nesterenko's student) extended ζ(3) irrationality toward other odd zeta values." .

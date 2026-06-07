@@ -1,0 +1,559 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/mesner-lineage#> .
+@prefix fro:  <https://example.org/frobenius-lineage#> .
+@prefix noe:  <https://example.org/noether-lineage#> .
+@prefix eul:  <https://example.org/euler-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/mesner-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/frobenius-lineage> ,
+    <https://example.org/noether-lineage> ,
+    <https://example.org/euler-lineage> ;
+  dct:title "Dale Mesner Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Dale Marsh Mesner's idea-lineage (1923-2009), an algebraic
+  combinatorialist. Three breakthroughs are modelled, with diverse operators:
+
+    1. BOSE-MESNER ALGEBRA (1959): the commutative matrix algebra of an association
+       scheme, with adjacency-matrix and primitive-idempotent bases. (Primary SBO-4.)
+    2. ASSOCIATION SCHEMES: the abstract combinatorial structure partitioning pairs
+       into regular relations. (Primary SBO-2.)
+    3. STRONGLY REGULAR GRAPHS: graphs characterized by their parameters and spectrum
+       (including the negative-Latin-square type). (Primary SBO-5.)
+
+  Mesner bridges combinatorics and algebra: the Bose-Mesner algebra's idempotent
+  decomposition parallels the representation theory of the Frobenius lineage and is a
+  commutative algebra in the sense of the Noether lineage; association schemes and
+  strongly regular graphs build on the graph theory of the Euler lineage. It
+  owl:imports the Frobenius, Noether, and Euler lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Mesner's private psychology. The algebra and schemes are joint with R. C. Bose
+  (association schemes were named by Bose-Shimamoto); Delsarte later applied the
+  algebra to coding theory. Classifications are an interpretive candidate model;
+  dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:MesnerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Dale Mesner: the Bose-Mesner Algebra, Association Schemes, and Strongly Regular Graphs" ;
+  il:description """
+  A lineage map from the matrix-algebra encoding of association schemes (the
+  Bose-Mesner algebra), through the abstract theory of association schemes, to the
+  spectral characterization of strongly regular graphs.
+  """ ;
+  il:hasNode
+    ex:Mesner , ex:Bose , ex:Delsarte , ex:Shimamoto , ex:Higman ,
+    ex:AlgebraicCombinatoricsCommunity , ex:DesignTheoryCommunity , ex:GraphTheoryCommunity ,
+
+    ex:AlgebraicCombinatoricsDomain , ex:AssociationSchemeDomain , ex:GraphTheoryDomain ,
+    ex:LinearAlgebraDomain , ex:DesignTheoryDomain ,
+
+    ex:SchemeComputationProblem , ex:SchemeFormalizationProblem , ex:SRGCharacterizationProblem ,
+    ex:RegularityObservation ,
+
+    ex:OldCombinatorialSchemeRep , ex:NewMatrixAlgebraRep ,
+
+    ex:MatrixAlgebraRepresentationShift , ex:AssociationSchemeOntologyExpansion ,
+    ex:SpectralInvariantDiscovery ,
+
+    ex:AssociationScheme , ex:Relation , ex:AdjacencyMatrix , ex:BoseMesnerAlgebra ,
+    ex:PrimitiveIdempotent , ex:EigenvalueMatrix , ex:HadamardProduct , ex:IntersectionNumbers ,
+    ex:StronglyRegularGraph , ex:NegativeLatinSquareGraph , ex:GraphSpectrum , ex:EigenvalueInvariant ,
+    ex:DelsarteBound , ex:CoherentConfiguration , ex:AlgebraicCombinatorics ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Frobenius / Noether / Euler)
+  il:hasBreakthroughEvent
+    ex:BoseMesnerAlgebraBreakthrough ,
+    ex:AssociationSchemeBreakthrough ,
+    ex:StronglyRegularGraphBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Mesner a il:Person ; il:name "Dale Marsh Mesner" ;
+  il:description "American mathematician; the Bose-Mesner algebra, association schemes, and strongly regular graphs." ;
+  il:year "1923"^^xsd:gYear .
+ex:Bose a il:Person ; il:name "Raj Chandra Bose" ;
+  il:description "Co-author of the Bose-Mesner algebra; founder of association schemes and design theory." ;
+  il:year "1901"^^xsd:gYear .
+ex:Delsarte a il:Person ; il:name "Philippe Delsarte" ;
+  il:description "Applied the Bose-Mesner algebra to coding theory (the Delsarte linear-programming bound)." ;
+  il:year "1942"^^xsd:gYear .
+ex:Shimamoto a il:Person ; il:name "Takeo Shimamoto" ;
+  il:description "Co-named association schemes (Bose-Shimamoto)." ;
+  il:year "1920"^^xsd:gYear .
+ex:Higman a il:Person ; il:name "Donald G. Higman" ;
+  il:description "Generalized association schemes to coherent configurations." ;
+  il:year "1928"^^xsd:gYear .
+
+ex:AlgebraicCombinatoricsCommunity a il:Community ; il:name "Algebraic combinatorics community" ;
+  il:description "The community studying association schemes, designs, and codes algebraically." .
+ex:DesignTheoryCommunity a il:Community ; il:name "Design theory community" ;
+  il:description "The community studying combinatorial designs (PBIBDs) and their parameters." .
+ex:GraphTheoryCommunity a il:Community ; il:name "Graph theory community" ;
+  il:description "The community studying strongly regular and distance-regular graphs." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraicCombinatoricsDomain a il:Domain ; il:name "Algebraic combinatorics" .
+ex:AssociationSchemeDomain a il:Domain ; il:name "Association schemes" .
+ex:GraphTheoryDomain a il:Domain ; il:name "Graph theory" .
+ex:LinearAlgebraDomain a il:Domain ; il:name "Linear algebra" .
+ex:DesignTheoryDomain a il:Domain ; il:name "Design theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:SchemeComputationProblem a il:Problem ;
+  il:name "Computing with association schemes" ;
+  il:description "How to compute systematically with the relations of an association scheme?" ;
+  il:belongsToDomain ex:AssociationSchemeDomain .
+
+ex:SchemeFormalizationProblem a il:Problem ;
+  il:name "Formalizing partially balanced designs" ;
+  il:description "What is the abstract structure underlying partially balanced incomplete block designs?" ;
+  il:belongsToDomain ex:DesignTheoryDomain ;
+  il:hasQuestion ex:RegularityObservation .
+
+ex:RegularityObservation a il:Observation ;
+  il:name "Pairs split into regular relations" ;
+  il:description "In balanced designs the pairs partition into relations with constant intersection counts." ;
+  il:belongsToDomain ex:DesignTheoryDomain .
+
+ex:SRGCharacterizationProblem a il:Problem ;
+  il:name "Characterizing strongly regular graphs" ;
+  il:description "Which parameter sets (n,k,λ,μ) are realizable, and how are such graphs distinguished?" ;
+  il:belongsToDomain ex:GraphTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldCombinatorialSchemeRep a il:RepresentationState ;
+  il:name "Old representation: schemes as combinatorial relations" ;
+  il:description "Association schemes handled as combinatorial incidence data, computed case by case." ;
+  il:representationInput ex:SchemeComputationProblem ;
+  il:representationPrimitive ex:Relation ;
+  il:representationOutput ex:BoseMesnerAlgebra ;
+  il:representationGoal ex:BoseMesnerAlgebra .
+
+ex:NewMatrixAlgebraRep a il:RepresentationState ;
+  il:name "New representation: schemes as a matrix algebra" ;
+  il:description "The relations become adjacency matrices spanning a commutative algebra with a basis of primitive idempotents." ;
+  il:representationInput ex:SchemeComputationProblem ;
+  il:representationPrimitive ex:AdjacencyMatrix ;
+  il:representationPrimitive ex:PrimitiveIdempotent ;
+  il:representationOutput ex:BoseMesnerAlgebra ;
+  il:representationGoal ex:LinearAlgebraDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:AssociationScheme a il:MathematicalObject ; il:name "Association scheme" ;
+  il:description "A partition of ordered pairs into relations with regular intersection numbers." ; il:createdBy ex:Mesner ; il:createdBy ex:Bose ; il:belongsToDomain ex:AssociationSchemeDomain .
+ex:Relation a il:MathematicalObject ; il:name "Relation (class)" ;
+  il:description "One class of the partition of pairs in an association scheme." ; il:belongsToDomain ex:AssociationSchemeDomain .
+ex:AdjacencyMatrix a il:MathematicalObject ; il:name "Adjacency matrix" ;
+  il:description "The 0-1 matrix of a relation; the A_i spanning the Bose-Mesner algebra." ; il:belongsToDomain ex:LinearAlgebraDomain .
+ex:BoseMesnerAlgebra a il:MathematicalObject ; il:name "Bose-Mesner algebra" ;
+  il:description "The commutative algebra spanned by the adjacency matrices, closed under ordinary and Hadamard products." ; il:createdBy ex:Mesner ; il:createdBy ex:Bose ; il:belongsToDomain ex:AlgebraicCombinatoricsDomain .
+ex:PrimitiveIdempotent a il:MathematicalObject ; il:name "Primitive idempotent" ;
+  il:description "The second basis E_i of the algebra, projecting onto the common eigenspaces." ; il:createdBy ex:Mesner ; il:belongsToDomain ex:AlgebraicCombinatoricsDomain .
+ex:EigenvalueMatrix a il:MathematicalObject ; il:name "Eigenvalue matrix (P and Q)" ;
+  il:description "The change-of-basis matrices between adjacency matrices and idempotents -- the scheme's 'character table'." ; il:createdBy ex:Mesner ; il:belongsToDomain ex:AlgebraicCombinatoricsDomain .
+ex:HadamardProduct a il:MathematicalObject ; il:name "Hadamard (entrywise) product" ;
+  il:description "Entrywise matrix multiplication, under which the algebra is also closed." ; il:belongsToDomain ex:LinearAlgebraDomain .
+ex:IntersectionNumbers a il:Invariant ; il:name "Intersection numbers" ;
+  il:description "The structure constants p^k_{ij} of the scheme (counts of common relations)." ; il:belongsToDomain ex:AssociationSchemeDomain .
+ex:StronglyRegularGraph a il:MathematicalObject ; il:name "Strongly regular graph" ;
+  il:description "A regular graph in which adjacent/non-adjacent pairs have constant common-neighbor counts; a 2-class scheme." ; il:belongsToDomain ex:GraphTheoryDomain .
+ex:NegativeLatinSquareGraph a il:MathematicalObject ; il:name "Negative Latin square graph" ;
+  il:description "Strongly regular graphs of negative-Latin-square parameter type, studied by Mesner." ; il:createdBy ex:Mesner ; il:belongsToDomain ex:GraphTheoryDomain .
+ex:GraphSpectrum a il:MathematicalObject ; il:name "Graph spectrum" ;
+  il:description "The eigenvalues of the adjacency matrix; for an SRG, determined by its parameters." ; il:belongsToDomain ex:GraphTheoryDomain .
+ex:EigenvalueInvariant a il:Invariant ; il:name "Eigenvalue invariant" ;
+  il:description "The (few, integer) eigenvalues characterizing a strongly regular graph / association scheme." ; il:createdBy ex:Mesner ; il:belongsToDomain ex:AlgebraicCombinatoricsDomain .
+ex:DelsarteBound a il:Principle ; il:name "Delsarte linear-programming bound" ;
+  il:description "Coding/design bounds derived from the Bose-Mesner algebra (a further development)." ; il:createdBy ex:Delsarte ; il:belongsToDomain ex:DesignTheoryDomain .
+ex:CoherentConfiguration a il:MathematicalObject ; il:name "Coherent configuration" ;
+  il:description "Higman's non-commutative generalization of association schemes (a further development)." ; il:createdBy ex:Higman ; il:belongsToDomain ex:AlgebraicCombinatoricsDomain .
+ex:AlgebraicCombinatorics a il:Theory ; il:name "Algebraic combinatorics" ;
+  il:description "The algebraic study of association schemes, designs, codes, and graphs via the Bose-Mesner algebra." ;
+  il:createdBy ex:Mesner ; il:belongsToDomain ex:AlgebraicCombinatoricsDomain ;
+  il:usesMathematics ex:BoseMesnerAlgebra ; il:usesMathematics ex:AssociationScheme ;
+  il:addressesProblem ex:SchemeComputationProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_CombinatoricsAsMatrixAlgebra a il:ObjectToTransformationPattern ;
+  il:name "Combinatorics-as-matrix-algebra pattern" ;
+  il:description "A combinatorial structure is re-encoded as a matrix algebra so linear-algebraic tools apply." .
+ex:Pattern_RelationPartitionStructure a il:RelationToObjectPattern ;
+  il:name "Relation-partition-structure pattern" ;
+  il:description "Pairs are partitioned into regular relations, turning a design into an abstract scheme." .
+ex:Pattern_SpectrumDeterminesGraph a il:InstanceToInvariantPattern ;
+  il:name "Spectrum-determines-graph pattern" ;
+  il:description "A graph's combinatorial regularity is captured by its few integer eigenvalues." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:MatrixAlgebraRepresentationShift a il:RepresentationShift ;
+  il:name "Matrix-algebra representation shift" ;
+  il:description "An association scheme is re-represented as the commutative algebra spanned by its adjacency matrices, with primitive idempotents." ;
+  il:performedBy ex:Mesner ; il:performedBy ex:Bose ;
+  il:triggeredBy ex:SchemeComputationProblem ;
+  il:hasInput ex:OldCombinatorialSchemeRep ;
+  il:hasOutput ex:NewMatrixAlgebraRep ;
+  il:oldRepresentation ex:OldCombinatorialSchemeRep ;
+  il:newRepresentation ex:NewMatrixAlgebraRep ;
+  il:introducesPrimitive ex:AdjacencyMatrix ;
+  il:introducesPrimitive ex:PrimitiveIdempotent ;
+  il:hasCognitivePattern ex:Pattern_CombinatoricsAsMatrixAlgebra ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:AssociationSchemeOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Association-scheme ontology expansion" ;
+  il:description "Association schemes -- partitions of pairs into regular relations with intersection numbers -- are introduced as abstract objects." ;
+  il:performedBy ex:Mesner ; il:performedBy ex:Bose ;
+  il:hasInput ex:SchemeFormalizationProblem ;
+  il:hasOutput ex:AssociationScheme ;
+  il:expandsOntologyWith ex:AssociationScheme ;
+  il:expandsOntologyWith ex:IntersectionNumbers ;
+  il:hasCognitivePattern ex:Pattern_RelationPartitionStructure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SpectralInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Spectral invariant discovery" ;
+  il:description "Strongly regular graphs are shown to be governed by their few integer eigenvalues, determined by the parameters." ;
+  il:performedBy ex:Mesner ;
+  il:hasInput ex:SRGCharacterizationProblem ;
+  il:hasOutput ex:StronglyRegularGraph ;
+  il:hasOutput ex:EigenvalueInvariant ;
+  il:discoversInvariant ex:EigenvalueInvariant ;
+  il:hasCognitivePattern ex:Pattern_SpectrumDeterminesGraph ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:BoseMesnerAlgebraBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bose-Mesner algebra breakthrough" ;
+  il:description "Bose and Mesner's 1959 commutative matrix algebra of an association scheme, with adjacency-matrix and idempotent bases." ;
+  il:performedBy ex:Mesner ; il:performedBy ex:Bose ;
+  il:hasInput ex:SchemeComputationProblem ;
+  il:hasOutput ex:BoseMesnerAlgebra ;
+  il:hasOutput ex:PrimitiveIdempotent ;
+  il:hasOutput ex:AlgebraicCombinatorics ;
+  il:hasCognitivePattern ex:Pattern_CombinatoricsAsMatrixAlgebra ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "R. C. Bose and Dale Mesner" ;
+  bc:year 1959 ;
+  bc:workTitle "On linear associative algebras corresponding to association schemes" ;
+  bc:domain "Algebraic combinatorics" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. An association scheme is re-represented as the
+  commutative matrix algebra spanned by its adjacency matrices.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the algebra, its primitive idempotents, and the eigenvalue
+      matrices become new objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: linear-algebraic (eigenspace) methods transferred
+      to combinatorial schemes (a GBO is never primary -- CL-6).
+
+  Cross-link: the idempotent decomposition parallels the representation theory of the
+  Frobenius lineage; it is a commutative algebra in the Noether sense.
+  """ .
+
+ex:AssociationSchemeBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Association schemes breakthrough" ;
+  il:description "The abstract theory of association schemes: partitions of pairs into regular relations underlying partially balanced designs." ;
+  il:performedBy ex:Mesner ; il:performedBy ex:Bose ;
+  il:hasInput ex:SchemeFormalizationProblem ;
+  il:hasOutput ex:AssociationScheme ;
+  il:hasOutput ex:IntersectionNumbers ;
+  il:hasCognitivePattern ex:Pattern_RelationPartitionStructure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Dale Mesner (with Bose, Shimamoto)" ;
+  bc:year 1952 ;
+  bc:workTitle "Association schemes of partially balanced designs" ;
+  bc:domain "Design theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Association schemes -- regular partitions of pairs
+  with intersection numbers -- are introduced as the abstract objects unifying balanced
+  designs and regular graphs.
+
+  Secondary:
+    SBO-4 Representation Shift: combinatorial designs are re-encoded as relational
+      schemes.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one regularity structure captures many designs and
+      graphs (a GBO is never primary -- CL-6).
+
+  Cross-link: schemes are built on graphs (Euler lineage); an abstract structure in the
+  Noether spirit.
+  """ .
+
+ex:StronglyRegularGraphBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Strongly regular graphs breakthrough" ;
+  il:description "The spectral characterization of strongly regular graphs (and the negative-Latin-square type) via their parameters and eigenvalues." ;
+  il:performedBy ex:Mesner ;
+  il:hasInput ex:SRGCharacterizationProblem ;
+  il:hasOutput ex:StronglyRegularGraph ;
+  il:hasOutput ex:EigenvalueInvariant ;
+  il:hasCognitivePattern ex:Pattern_SpectrumDeterminesGraph ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Dale Mesner" ;
+  bc:year 1956 ;
+  bc:workTitle "Negative Latin square designs and strongly regular graphs" ;
+  bc:domain "Graph theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. A strongly regular graph is governed by its few
+  integer eigenvalues, determined by the parameters (n,k,λ,μ).
+
+  Secondary:
+    SBO-2 Ontology Expansion: parameter families (e.g. negative-Latin-square type) become
+      objects of study.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: spectral methods transferred to combinatorial
+      regularity (a GBO is never primary -- CL-6).
+
+  Cross-link: strongly regular graphs are graphs (Euler lineage); their eigenvalues
+  play the role of characters (Frobenius lineage).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SchemeComputation a il:Trigger ;
+  il:roleEntity ex:SchemeComputationProblem ; il:roleInBreakthrough ex:BoseMesnerAlgebraBreakthrough ;
+  il:roleDescription "Computing with schemes is the problem the algebra solves." .
+ex:Role_NewPrimitive_Idempotent a il:NewPrimitiveRole ;
+  il:roleEntity ex:PrimitiveIdempotent ; il:roleInBreakthrough ex:BoseMesnerAlgebraBreakthrough ;
+  il:roleDescription "The primitive idempotent is the new primitive (the second basis)." .
+ex:Role_NewPrimitive_Scheme a il:NewPrimitiveRole ;
+  il:roleEntity ex:AssociationScheme ; il:roleInBreakthrough ex:AssociationSchemeBreakthrough ;
+  il:roleDescription "The association scheme is the new combinatorial primitive." .
+ex:Role_Invariant_Intersection a il:InvariantRole ;
+  il:roleEntity ex:IntersectionNumbers ; il:roleInBreakthrough ex:AssociationSchemeBreakthrough ;
+  il:roleDescription "The intersection numbers are the defining invariants." .
+ex:Role_Invariant_Eigenvalue a il:InvariantRole ;
+  il:roleEntity ex:EigenvalueInvariant ; il:roleInBreakthrough ex:StronglyRegularGraphBreakthrough ;
+  il:roleDescription "The eigenvalues are the characterizing invariant." .
+ex:Role_ResultingTheory_AlgComb a il:ResultingTheoryRole ;
+  il:roleEntity ex:AlgebraicCombinatorics ; il:roleInBreakthrough ex:BoseMesnerAlgebraBreakthrough ;
+  il:roleDescription "Algebraic combinatorics is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_BoseMesner1959 a il:TextSource ;
+  il:name "Bose and Mesner, on linear associative algebras of association schemes (1959)" ;
+  il:description "The Bose-Mesner algebra." ;
+  il:year "1959"^^xsd:gYear .
+ex:Source_BoseShimamoto1952 a il:TextSource ;
+  il:name "Bose and Shimamoto, classification of PBIB designs (1952)" ;
+  il:description "Association schemes." ;
+  il:year "1952"^^xsd:gYear .
+ex:Source_MesnerThesis1956 a il:TextSource ;
+  il:name "Mesner, PhD thesis on negative Latin square designs (1956)" ;
+  il:description "Strongly regular / negative-Latin-square graphs." ;
+  il:year "1956"^^xsd:gYear .
+
+ex:Evidence_Mesner_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Mesner's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_BoseMesner1959 ;
+  il:derivedFromSource ex:Source_BoseShimamoto1952 ;
+  il:derivedFromSource ex:Source_MesnerThesis1956 .
+ex:Evidence_Mesner_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Mesner's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Mesner_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Mesner breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Frobenius / Noether / Euler)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:BoseMesnerAlgebra ; il:target fro:RepresentationTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The primitive-idempotent / eigenvalue-matrix structure parallels the representation theory of the Frobenius lineage (fro:RepresentationTheory)." .
+ex:x02 a il:Connection ;
+  il:source ex:BoseMesnerAlgebra ; il:target noe:Ring ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The Bose-Mesner algebra is a commutative associative algebra -- a ring in the sense of the Noether lineage (noe:Ring)." .
+ex:x03 a il:Connection ;
+  il:source ex:AssociationScheme ; il:target eul:Graph ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Each relation of an association scheme is a graph (eul:Graph); schemes generalize regular graphs." .
+ex:x04 a il:Connection ;
+  il:source ex:AssociationScheme ; il:target noe:AbstractStructure ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The association scheme is an abstract combinatorial structure in the structural spirit of the Noether lineage (noe:AbstractStructure)." .
+ex:x05 a il:Connection ;
+  il:source ex:StronglyRegularGraph ; il:target eul:GraphTheory ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Strongly regular graphs are objects of the graph theory of the Euler lineage (eul:GraphTheory)." .
+ex:x06 a il:Connection ;
+  il:source ex:EigenvalueInvariant ; il:target fro:GroupCharacter ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The scheme's eigenvalues (its 'character table') play the role of group characters (fro:GroupCharacter)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Bose ; il:target ex:AssociationScheme ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Bose (with Shimamoto) introduced association schemes." .
+ex:c02 a il:Connection ; il:source ex:SchemeFormalizationProblem ; il:target ex:RegularityObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Balanced designs exhibit regular intersection counts." .
+ex:c03 a il:Connection ; il:source ex:SchemeFormalizationProblem ; il:target ex:AssociationSchemeOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Formalizing PBIB designs motivates schemes." .
+ex:c04 a il:Connection ; il:source ex:AssociationSchemeOntologyExpansion ; il:target ex:AssociationScheme ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces the association scheme." .
+ex:c05 a il:Connection ; il:source ex:Relation ; il:target ex:AssociationScheme ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "A scheme is a partition into relations." .
+ex:c06 a il:Connection ; il:source ex:IntersectionNumbers ; il:target ex:AssociationScheme ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Intersection numbers define the scheme's regularity." .
+ex:c07 a il:Connection ; il:source ex:SchemeComputationProblem ; il:target ex:MatrixAlgebraRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Computing with schemes motivates the matrix algebra." .
+ex:c08 a il:Connection ; il:source ex:AssociationScheme ; il:target ex:AdjacencyMatrix ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Each relation becomes an adjacency matrix." .
+ex:c09 a il:Connection ; il:source ex:MatrixAlgebraRepresentationShift ; il:target ex:BoseMesnerAlgebra ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the Bose-Mesner algebra." .
+ex:c10 a il:Connection ; il:source ex:AdjacencyMatrix ; il:target ex:BoseMesnerAlgebra ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The adjacency matrices span the algebra." .
+ex:c11 a il:Connection ; il:source ex:HadamardProduct ; il:target ex:BoseMesnerAlgebra ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The algebra is closed under the Hadamard product too." .
+ex:c12 a il:Connection ; il:source ex:BoseMesnerAlgebra ; il:target ex:PrimitiveIdempotent ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It has a second basis of primitive idempotents." .
+ex:c13 a il:Connection ; il:source ex:PrimitiveIdempotent ; il:target ex:EigenvalueMatrix ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The change of basis gives the eigenvalue matrices P, Q." .
+ex:c14 a il:Connection ; il:source ex:BoseMesnerAlgebra ; il:target ex:AlgebraicCombinatorics ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Mesner_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It founds algebraic combinatorics." .
+ex:c15 a il:Connection ; il:source ex:BoseMesnerAlgebra ; il:target ex:DelsarteBound ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Delsarte's coding bounds are derived from the algebra." .
+ex:c16 a il:Connection ; il:source ex:Higman ; il:target ex:CoherentConfiguration ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Higman generalized schemes to coherent configurations." .
+ex:c17 a il:Connection ; il:source ex:SRGCharacterizationProblem ; il:target ex:SpectralInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Characterizing SRGs motivates the spectral discovery." .
+ex:c18 a il:Connection ; il:source ex:SpectralInvariantDiscovery ; il:target ex:StronglyRegularGraph ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The discovery characterizes strongly regular graphs." .
+ex:c19 a il:Connection ; il:source ex:StronglyRegularGraph ; il:target ex:GraphSpectrum ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "An SRG has just three eigenvalues." .
+ex:c20 a il:Connection ; il:source ex:GraphSpectrum ; il:target ex:EigenvalueInvariant ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The spectrum gives the eigenvalue invariant." .
+ex:c21 a il:Connection ; il:source ex:StronglyRegularGraph ; il:target ex:NegativeLatinSquareGraph ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Negative-Latin-square graphs are an SRG parameter family Mesner studied." .
+ex:c22 a il:Connection ; il:source ex:StronglyRegularGraph ; il:target ex:AssociationScheme ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mesner_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "A strongly regular graph is a two-class association scheme." .

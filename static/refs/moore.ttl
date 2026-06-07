@@ -1,0 +1,559 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/moore-lineage#> .
+@prefix fro:  <https://example.org/frobenius-lineage#> .
+@prefix mar:  <https://example.org/markov-lineage#> .
+@prefix veb:  <https://example.org/veblen-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/moore-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/frobenius-lineage> ,
+    <https://example.org/markov-lineage> ,
+    <https://example.org/veblen-lineage> ;
+  dct:title "E. H. Moore Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Eliakim Hastings Moore's idea-lineage (1862-1932), founder of the
+  American research school and Veblen's advisor. Three breakthroughs are modelled, with
+  diverse operators:
+
+    1. FINITE FIELDS ARE GALOIS FIELDS (1893): every finite field is GF(p^n),
+       classified by its order. (Primary SBO-5.)
+    2. MOORE-PENROSE GENERALIZED INVERSE (1920): a pseudoinverse defined for every
+       matrix, solving least-squares problems uniquely. (Primary SBO-2.)
+    3. MOORE-SMITH CONVERGENCE (1922): nets, indexed by directed sets, generalizing
+       sequences for convergence in any topological space. (Primary SBO-4.)
+
+  Moore connects to the corpus: finite fields are governed by the Frobenius of the
+  Frobenius lineage; the generalized inverse computes the least-squares estimator of the
+  Markov (Gauss-Markov) lineage; nets characterize convergence in the topology of the
+  Veblen lineage, and Moore was Veblen's doctoral advisor. It owl:imports the Frobenius,
+  Markov, and Veblen lineages; ex:Veblen owl:sameAs veb:Veblen.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Moore's private psychology. The generalized inverse was rediscovered by Penrose;
+  Moore-Smith convergence is joint with H. L. Smith. Classifications are an interpretive
+  candidate model; dates are simplifications (general analysis is modelled as a node).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:MooreIdeaLineageMap
+  a il:GraphMap ;
+  il:name "E. H. Moore: Finite Fields, the Generalized Inverse, and Moore-Smith Convergence" ;
+  il:description """
+  A lineage map from the classification of finite fields as Galois fields, through the
+  generalized (Moore-Penrose) inverse solving least-squares problems, to nets and
+  Moore-Smith convergence in general topological spaces.
+  """ ;
+  il:hasNode
+    ex:Moore , ex:Smith , ex:Penrose , ex:Veblen , ex:Dickson ,
+    ex:AmericanMathSchool , ex:ChicagoSchool , ex:AlgebraCommunity ,
+
+    ex:AlgebraDomain , ex:LinearAlgebraDomain , ex:TopologyDomain ,
+    ex:GeneralAnalysisDomain , ex:FoundationsDomain ,
+
+    ex:FiniteFieldStructureProblem , ex:NoninvertibleMatrixProblem , ex:GeneralConvergenceProblem ,
+    ex:SequenceLimitationObservation ,
+
+    ex:OldSequenceConvergenceRep , ex:NewNetConvergenceRep ,
+
+    ex:FiniteFieldInvariantDiscovery , ex:GeneralizedInverseOntologyExpansion ,
+    ex:NetRepresentationShift ,
+
+    ex:FiniteField , ex:GaloisField , ex:FieldOrder , ex:FiniteFieldClassification , ex:Matrix ,
+    ex:GeneralizedInverse , ex:LeastSquaresSolution , ex:NormalEquations , ex:Sequence ,
+    ex:DirectedSet , ex:Net , ex:MooreSmithConvergence , ex:Limit , ex:TopologicalSpace ,
+    ex:GeneralAnalysis , ex:AbstractStructureProgram ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Frobenius / Markov / Veblen)
+  il:hasBreakthroughEvent
+    ex:FiniteFieldClassificationBreakthrough ,
+    ex:GeneralizedInverseBreakthrough ,
+    ex:MooreSmithConvergenceBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Moore a il:Person ; il:name "Eliakim Hastings Moore" ;
+  il:description "American mathematician; classification of finite fields, the generalized inverse, and Moore-Smith convergence." ;
+  il:year "1862"^^xsd:gYear .
+ex:Smith a il:Person ; il:name "Herman L. Smith" ;
+  il:description "Co-author of Moore-Smith convergence (nets)." ;
+  il:year "1892"^^xsd:gYear .
+ex:Penrose a il:Person ; il:name "Roger Penrose" ;
+  il:description "Rediscovered the generalized inverse (the Moore-Penrose pseudoinverse)." ;
+  il:year "1931"^^xsd:gYear .
+ex:Veblen a il:Person ; il:name "Oswald Veblen" ;
+  il:description "Moore's doctoral student; topology and the foundations of geometry." ;
+  il:year "1880"^^xsd:gYear ;
+  owl:sameAs veb:Veblen .
+ex:Dickson a il:Person ; il:name "Leonard Eugene Dickson" ;
+  il:description "Moore's student; finite fields and the history of number theory." ;
+  il:year "1874"^^xsd:gYear .
+
+ex:AmericanMathSchool a il:Community ; il:name "American mathematical school" ;
+  il:description "The American research school Moore helped found." .
+ex:ChicagoSchool a il:Community ; il:name "Chicago mathematics school" ;
+  il:description "Moore's department at the University of Chicago." .
+ex:AlgebraCommunity a il:Community ; il:name "Algebra community" ;
+  il:description "The community studying finite fields and abstract structures." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraDomain a il:Domain ; il:name "Algebra (finite fields)" .
+ex:LinearAlgebraDomain a il:Domain ; il:name "Linear algebra" .
+ex:TopologyDomain a il:Domain ; il:name "Topology" .
+ex:GeneralAnalysisDomain a il:Domain ; il:name "General analysis" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of mathematics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:FiniteFieldStructureProblem a il:Problem ;
+  il:name "Structure of finite fields" ;
+  il:description "What are all the finite fields, and how are they classified?" ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:NoninvertibleMatrixProblem a il:Problem ;
+  il:name "Inverting non-invertible matrices" ;
+  il:description "How to define a meaningful inverse for rectangular or singular matrices?" ;
+  il:belongsToDomain ex:LinearAlgebraDomain .
+
+ex:GeneralConvergenceProblem a il:Problem ;
+  il:name "Convergence beyond sequences" ;
+  il:description "How to capture limits and continuity in spaces where sequences are insufficient?" ;
+  il:belongsToDomain ex:TopologyDomain ;
+  il:hasObstacle ex:SequenceLimitationObservation .
+
+ex:SequenceLimitationObservation a il:Obstacle ;
+  il:name "Sequences do not suffice" ;
+  il:description "In general topological spaces, ordinary sequences fail to characterize closure and continuity." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldSequenceConvergenceRep a il:RepresentationState ;
+  il:name "Old representation: convergence via sequences" ;
+  il:description "Limits and continuity defined through ordinary sequences indexed by the natural numbers." ;
+  il:representationInput ex:GeneralConvergenceProblem ;
+  il:representationPrimitive ex:Sequence ;
+  il:representationOutput ex:MooreSmithConvergence ;
+  il:representationGoal ex:MooreSmithConvergence .
+
+ex:NewNetConvergenceRep a il:RepresentationState ;
+  il:name "New representation: convergence via nets" ;
+  il:description "Limits defined through nets indexed by arbitrary directed sets, valid in any topological space." ;
+  il:representationInput ex:GeneralConvergenceProblem ;
+  il:representationPrimitive ex:DirectedSet ;
+  il:representationPrimitive ex:Net ;
+  il:representationOutput ex:MooreSmithConvergence ;
+  il:representationGoal ex:TopologyDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:FiniteField a il:MathematicalObject ; il:name "Finite field" ;
+  il:description "A field with finitely many elements." ; il:belongsToDomain ex:AlgebraDomain .
+ex:GaloisField a il:MathematicalObject ; il:name "Galois field GF(p^n)" ;
+  il:description "The field of p^n elements; the unique finite field of that order." ; il:createdBy ex:Moore ; il:belongsToDomain ex:AlgebraDomain .
+ex:FieldOrder a il:Invariant ; il:name "Field order" ;
+  il:description "The number of elements p^n, which determines a finite field up to isomorphism." ; il:belongsToDomain ex:AlgebraDomain .
+ex:FiniteFieldClassification a il:Principle ; il:name "Classification of finite fields" ;
+  il:description "Every finite field is a Galois field GF(p^n), unique for each prime power." ; il:createdBy ex:Moore ; il:belongsToDomain ex:AlgebraDomain .
+ex:Matrix a il:MathematicalObject ; il:name "Matrix" ;
+  il:description "A rectangular array; not generally invertible." ; il:belongsToDomain ex:LinearAlgebraDomain .
+ex:GeneralizedInverse a il:MathematicalObject ; il:name "Generalized (Moore-Penrose) inverse" ;
+  il:description "A pseudoinverse defined for any matrix, agreeing with the inverse when one exists." ; il:createdBy ex:Moore ; il:belongsToDomain ex:LinearAlgebraDomain .
+ex:LeastSquaresSolution a il:Concept ; il:name "Least-squares solution" ;
+  il:description "The minimum-norm least-squares solution, given by the generalized inverse." ; il:belongsToDomain ex:LinearAlgebraDomain .
+ex:NormalEquations a il:MathematicalObject ; il:name "Normal equations" ;
+  il:description "The equations whose solution the pseudoinverse expresses." ; il:belongsToDomain ex:LinearAlgebraDomain .
+ex:Sequence a il:MathematicalObject ; il:name "Sequence" ;
+  il:description "A function on the natural numbers; insufficient for general convergence." ; il:belongsToDomain ex:TopologyDomain .
+ex:DirectedSet a il:MathematicalObject ; il:name "Directed set" ;
+  il:description "A preordered set in which every pair has an upper bound; the index set of a net." ; il:createdBy ex:Moore ; il:belongsToDomain ex:TopologyDomain .
+ex:Net a il:MathematicalObject ; il:name "Net (Moore-Smith sequence)" ;
+  il:description "A function from a directed set into a space, generalizing a sequence." ; il:createdBy ex:Moore ; il:createdBy ex:Smith ; il:belongsToDomain ex:TopologyDomain .
+ex:MooreSmithConvergence a il:Principle ; il:name "Moore-Smith convergence" ;
+  il:description "Convergence of nets, characterizing closure, continuity, and compactness in any topological space." ; il:createdBy ex:Moore ; il:createdBy ex:Smith ; il:belongsToDomain ex:TopologyDomain .
+ex:Limit a il:Concept ; il:name "Limit" ;
+  il:description "The value a net approaches; defined for all topological spaces via nets." ; il:belongsToDomain ex:TopologyDomain .
+ex:TopologicalSpace a il:MathematicalObject ; il:name "Topological space" ;
+  il:description "A general space in which net convergence applies." ; il:belongsToDomain ex:TopologyDomain .
+ex:GeneralAnalysis a il:Theory ; il:name "General analysis" ;
+  il:description "Moore's program of abstracting analysis to functions on general domains (a precursor of functional analysis)." ;
+  il:createdBy ex:Moore ; il:belongsToDomain ex:GeneralAnalysisDomain ;
+  il:usesMathematics ex:GeneralizedInverse ; il:usesMathematics ex:MooreSmithConvergence ;
+  il:addressesProblem ex:GeneralConvergenceProblem .
+ex:AbstractStructureProgram a il:Concept ; il:name "Abstraction program" ;
+  il:description "Moore's drive to unify mathematics by abstraction, shaping the American school (a further contribution)." ; il:createdBy ex:Moore ; il:belongsToDomain ex:FoundationsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ClassifyByOrder a il:InstanceToInvariantPattern ;
+  il:name "Classify-by-order pattern" ;
+  il:description "A class of structures is classified by a single numerical invariant (the order)." .
+ex:Pattern_GeneralizeInverse a il:RelationToObjectPattern ;
+  il:name "Generalize-inverse pattern" ;
+  il:description "An operation defined only on special objects is extended canonically to all of them." .
+ex:Pattern_IndexByDirectedSet a il:ObjectToTransformationPattern ;
+  il:name "Index-by-directed-set pattern" ;
+  il:description "Sequences are generalized by indexing over arbitrary directed sets." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:FiniteFieldInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Finite-field classification discovery" ;
+  il:description "Every finite field is shown to be a Galois field GF(p^n), determined up to isomorphism by its order." ;
+  il:performedBy ex:Moore ;
+  il:hasInput ex:FiniteFieldStructureProblem ;
+  il:hasOutput ex:FiniteFieldClassification ;
+  il:hasOutput ex:GaloisField ;
+  il:discoversInvariant ex:FieldOrder ;
+  il:hasCognitivePattern ex:Pattern_ClassifyByOrder ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:GeneralizedInverseOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Generalized-inverse ontology expansion" ;
+  il:description "A pseudoinverse is introduced for every matrix, extending matrix inversion and solving least-squares problems uniquely." ;
+  il:performedBy ex:Moore ;
+  il:hasInput ex:NoninvertibleMatrixProblem ;
+  il:hasOutput ex:GeneralizedInverse ;
+  il:expandsOntologyWith ex:GeneralizedInverse ;
+  il:expandsOntologyWith ex:LeastSquaresSolution ;
+  il:hasCognitivePattern ex:Pattern_GeneralizeInverse ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:NetRepresentationShift a il:RepresentationShift ;
+  il:name "Net representation shift" ;
+  il:description "Convergence is re-represented from sequences to nets indexed by directed sets, valid in any topological space." ;
+  il:performedBy ex:Moore ; il:performedBy ex:Smith ;
+  il:triggeredBy ex:GeneralConvergenceProblem ;
+  il:hasInput ex:OldSequenceConvergenceRep ;
+  il:hasOutput ex:NewNetConvergenceRep ;
+  il:oldRepresentation ex:OldSequenceConvergenceRep ;
+  il:newRepresentation ex:NewNetConvergenceRep ;
+  il:introducesPrimitive ex:DirectedSet ;
+  il:introducesPrimitive ex:Net ;
+  il:hasCognitivePattern ex:Pattern_IndexByDirectedSet ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:FiniteFieldClassificationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Finite fields are Galois fields breakthrough" ;
+  il:description "Moore's 1893 proof that every finite field is a Galois field GF(p^n)." ;
+  il:performedBy ex:Moore ;
+  il:hasInput ex:FiniteFieldStructureProblem ;
+  il:hasOutput ex:FiniteFieldClassification ;
+  il:hasOutput ex:GaloisField ;
+  il:hasCognitivePattern ex:Pattern_ClassifyByOrder ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Eliakim Hastings Moore" ;
+  bc:year 1893 ;
+  bc:workTitle "A doubly-infinite system of simple groups (finite fields)" ;
+  bc:domain "Algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Every finite field is GF(p^n), classified up to
+  isomorphism by its order -- a complete structural invariant.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Galois fields GF(p^n) become the catalogued objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Galois's finite-field constructions generalized to
+      a uniform classification (a GBO is never primary -- CL-6).
+
+  Cross-link: finite fields are governed by the Frobenius endomorphism of the Frobenius
+  lineage.
+  """ .
+
+ex:GeneralizedInverseBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Generalized inverse breakthrough" ;
+  il:description "Moore's 1920 generalized (Moore-Penrose) inverse, defined for any matrix and solving least-squares problems." ;
+  il:performedBy ex:Moore ;
+  il:hasInput ex:NoninvertibleMatrixProblem ;
+  il:hasOutput ex:GeneralizedInverse ;
+  il:hasOutput ex:LeastSquaresSolution ;
+  il:hasCognitivePattern ex:Pattern_GeneralizeInverse ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Eliakim Hastings Moore" ;
+  bc:year 1920 ;
+  bc:workTitle "On the reciprocal of the general algebraic matrix" ;
+  bc:domain "Linear algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. A pseudoinverse is introduced for every matrix,
+  extending the inverse to rectangular and singular matrices.
+
+  Secondary:
+    SBO-4 Representation Shift: least-squares problems are re-encoded as applications of
+      the generalized inverse.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the notion of inverse generalized beyond the
+      invertible case (a GBO is never primary -- CL-6).
+
+  Cross-link: the pseudoinverse computes the least-squares (BLUE) estimator of the
+  Markov (Gauss-Markov) lineage; rediscovered by Penrose.
+  """ .
+
+ex:MooreSmithConvergenceBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Moore-Smith convergence breakthrough" ;
+  il:description "Moore and Smith's 1922 theory of nets, generalizing sequences for convergence in any topological space." ;
+  il:performedBy ex:Moore ; il:performedBy ex:Smith ;
+  il:hasInput ex:GeneralConvergenceProblem ;
+  il:hasOutput ex:Net ;
+  il:hasOutput ex:MooreSmithConvergence ;
+  il:hasCognitivePattern ex:Pattern_IndexByDirectedSet ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Eliakim Hastings Moore and Herman L. Smith" ;
+  bc:year 1922 ;
+  bc:workTitle "A general theory of limits" ;
+  bc:domain "Topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Convergence is re-represented from sequences to
+  nets indexed by arbitrary directed sets, valid in any topological space.
+
+  Secondary:
+    SBO-2 Ontology Expansion: directed sets and nets become new objects of general
+      topology.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the sequence generalized by replacing ℕ with a
+      directed set (a GBO is never primary -- CL-6).
+
+  Cross-link: nets characterize convergence in the topology of the Veblen lineage; Moore
+  was Veblen's doctoral advisor.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_FiniteFieldStructure a il:Trigger ;
+  il:roleEntity ex:FiniteFieldStructureProblem ; il:roleInBreakthrough ex:FiniteFieldClassificationBreakthrough ;
+  il:roleDescription "The structure of finite fields is the problem the classification solves." .
+ex:Role_Invariant_FieldOrder a il:InvariantRole ;
+  il:roleEntity ex:FieldOrder ; il:roleInBreakthrough ex:FiniteFieldClassificationBreakthrough ;
+  il:roleDescription "The order p^n is the classifying invariant." .
+ex:Role_NewPrimitive_GeneralizedInverse a il:NewPrimitiveRole ;
+  il:roleEntity ex:GeneralizedInverse ; il:roleInBreakthrough ex:GeneralizedInverseBreakthrough ;
+  il:roleDescription "The generalized inverse is the new primitive." .
+ex:Role_ResultingTheory_GeneralAnalysis a il:ResultingTheoryRole ;
+  il:roleEntity ex:GeneralAnalysis ; il:roleInBreakthrough ex:GeneralizedInverseBreakthrough ;
+  il:roleDescription "General analysis is the framework Moore pursued." .
+ex:Role_NewPrimitive_Net a il:NewPrimitiveRole ;
+  il:roleEntity ex:Net ; il:roleInBreakthrough ex:MooreSmithConvergenceBreakthrough ;
+  il:roleDescription "The net is the new primitive generalizing the sequence." .
+ex:Role_Obstacle_SequenceLimitation a il:ObstacleRole ;
+  il:roleEntity ex:SequenceLimitationObservation ; il:roleInBreakthrough ex:MooreSmithConvergenceBreakthrough ;
+  il:roleDescription "The failure of sequences is the obstacle nets overcome." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_FiniteFields1893 a il:TextSource ;
+  il:name "Moore, A doubly-infinite system of simple groups (1893)" ;
+  il:description "Classification of finite fields as Galois fields." ;
+  il:year "1893"^^xsd:gYear .
+ex:Source_Reciprocal1920 a il:TextSource ;
+  il:name "Moore, On the reciprocal of the general algebraic matrix (1920)" ;
+  il:description "The generalized inverse." ;
+  il:year "1920"^^xsd:gYear .
+ex:Source_GeneralLimits1922 a il:TextSource ;
+  il:name "Moore and Smith, A general theory of limits (1922)" ;
+  il:description "Moore-Smith convergence (nets)." ;
+  il:year "1922"^^xsd:gYear .
+
+ex:Evidence_Moore_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Moore's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_FiniteFields1893 ;
+  il:derivedFromSource ex:Source_Reciprocal1920 ;
+  il:derivedFromSource ex:Source_GeneralLimits1922 .
+ex:Evidence_Moore_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Moore's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Moore_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Moore breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Frobenius / Markov / Veblen)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:GaloisField ; il:target fro:FrobeniusEndomorphism ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The Galois group of a finite field is generated by the Frobenius endomorphism (fro:FrobeniusEndomorphism)." .
+ex:x02 a il:Connection ;
+  il:source ex:GaloisField ; il:target fro:PrimeField ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Every finite field is an extension of the prime field (fro:PrimeField), the Frobenius fixed field." .
+ex:x03 a il:Connection ;
+  il:source ex:GeneralizedInverse ; il:target mar:GaussMarkovTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The pseudoinverse yields the least-squares (BLUE) solution of the Gauss-Markov theorem (mar:GaussMarkovTheorem)." .
+ex:x04 a il:Connection ;
+  il:source ex:GeneralizedInverse ; il:target mar:Estimator ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The least-squares estimator (mar:Estimator) is computed by the generalized inverse." .
+ex:x05 a il:Connection ;
+  il:source ex:Net ; il:target veb:Topology ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Nets characterize convergence, closure, and continuity in the topology of the Veblen lineage (veb:Topology)." .
+ex:x06 a il:Connection ;
+  il:source ex:Moore ; il:target veb:Veblen ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Moore was the doctoral advisor of Oswald Veblen (veb:Veblen)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:FiniteFieldStructureProblem ; il:target ex:FiniteFieldInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The structure question drives the classification." .
+ex:c02 a il:Connection ; il:source ex:FiniteFieldInvariantDiscovery ; il:target ex:FiniteFieldClassification ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the classification." .
+ex:c03 a il:Connection ; il:source ex:FiniteField ; il:target ex:GaloisField ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Every finite field is a Galois field." .
+ex:c04 a il:Connection ; il:source ex:FieldOrder ; il:target ex:GaloisField ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The order p^n determines the field." .
+ex:c05 a il:Connection ; il:source ex:Dickson ; il:target ex:FiniteFieldClassification ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Dickson (Moore's student) extended finite-field theory." .
+ex:c06 a il:Connection ; il:source ex:GaloisField ; il:target ex:AlgebraDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Galois fields anchor finite algebra." .
+ex:c07 a il:Connection ; il:source ex:NoninvertibleMatrixProblem ; il:target ex:GeneralizedInverseOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The non-invertibility problem motivates the pseudoinverse." .
+ex:c08 a il:Connection ; il:source ex:GeneralizedInverseOntologyExpansion ; il:target ex:GeneralizedInverse ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces the generalized inverse." .
+ex:c09 a il:Connection ; il:source ex:Matrix ; il:target ex:GeneralizedInverse ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Every matrix has a unique generalized inverse." .
+ex:c10 a il:Connection ; il:source ex:GeneralizedInverse ; il:target ex:LeastSquaresSolution ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It gives the minimum-norm least-squares solution." .
+ex:c11 a il:Connection ; il:source ex:NormalEquations ; il:target ex:LeastSquaresSolution ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The pseudoinverse solves the normal equations." .
+ex:c12 a il:Connection ; il:source ex:Penrose ; il:target ex:GeneralizedInverse ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Penrose rediscovered and axiomatized the inverse." .
+ex:c13 a il:Connection ; il:source ex:GeneralizedInverse ; il:target ex:GeneralAnalysis ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "It is part of Moore's general-analysis program." .
+ex:c14 a il:Connection ; il:source ex:GeneralConvergenceProblem ; il:target ex:SequenceLimitationObservation ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Sequences fail in general spaces." .
+ex:c15 a il:Connection ; il:source ex:GeneralConvergenceProblem ; il:target ex:NetRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The convergence problem motivates nets." .
+ex:c16 a il:Connection ; il:source ex:NetRepresentationShift ; il:target ex:Net ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the net." .
+ex:c17 a il:Connection ; il:source ex:DirectedSet ; il:target ex:Net ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "A net is indexed by a directed set." .
+ex:c18 a il:Connection ; il:source ex:Net ; il:target ex:MooreSmithConvergence ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Nets define Moore-Smith convergence." .
+ex:c19 a il:Connection ; il:source ex:MooreSmithConvergence ; il:target ex:Limit ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It defines limits in any topological space." .
+ex:c20 a il:Connection ; il:source ex:MooreSmithConvergence ; il:target ex:TopologicalSpace ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "It characterizes closure and continuity in topological spaces." .
+ex:c21 a il:Connection ; il:source ex:Sequence ; il:target ex:Net ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Nets generalize sequences." .
+ex:c22 a il:Connection ; il:source ex:AbstractStructureProgram ; il:target ex:GeneralAnalysis ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Moore_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "Moore's abstraction drive shaped general analysis and the American school (a further contribution)." .

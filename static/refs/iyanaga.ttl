@@ -1,0 +1,559 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/iyanaga-lineage#> .
+@prefix ar:   <https://example.org/artin-lineage#> .
+@prefix ta:   <https://example.org/tate-lineage#> .
+@prefix ha:   <https://example.org/hasse-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/iyanaga-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/artin-lineage> ,
+    <https://example.org/tate-lineage> ,
+    <https://example.org/hasse-lineage> ;
+  dct:title "Shokichi Iyanaga Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Shokichi Iyanaga's idea-lineage (1906-2006), a pillar of the
+  Japanese class-field-theory school (Takagi's student; studied with Artin in
+  Hamburg). Three contributions are modelled, with diverse operators:
+
+    1. PRINCIPAL IDEAL THEOREM (1934): Iyanaga's proof that every ideal of a number
+       field becomes principal in its Hilbert class field. (Primary SBO-5.)
+    2. CLASS FIELD THEORY EXPOSITION: a clarified, conceptual reorganization of class
+       field theory. (Primary SBO-4.)
+    3. ENCYCLOPEDIC DICTIONARY OF MATHEMATICS (1954): the monumental Iwanami synthesis
+       of mathematics he edited. (Primary SBO-2.)
+
+  Iyanaga belongs to the corpus's class-field-theory cluster: the principal ideal
+  theorem rests on Artin's transfer reduction; his exposition reorganizes the class
+  field theory of the Artin, Hasse, and (cohomologically) Tate lineages. It owl:imports
+  the Artin, Tate, and Hasse lineages; ex:Artin owl:sameAs ar:Artin, ex:Hasse owl:sameAs
+  ha:Hasse.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the contributions, not
+  Iyanaga's private psychology. Iyanaga's primary historical role was as expositor,
+  organizer, and teacher; the principal-ideal proof rests on Artin's group-transfer
+  reduction (the group theory is Furtwängler's), and the second and third items are an
+  expository and an editorial achievement rather than novel theorems. Classifications
+  are an interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:IyanagaIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Shokichi Iyanaga: the Principal Ideal Theorem, Class Field Theory Exposition, and the Encyclopedic Dictionary" ;
+  il:description """
+  A lineage map from Iyanaga's proof of the principal ideal theorem (capitulation in
+  the Hilbert class field) via Artin's transfer, through his conceptual clarification
+  of class field theory, to the encyclopedic synthesis of mathematics he edited.
+  """ ;
+  il:hasNode
+    ex:Iyanaga , ex:Takagi , ex:Artin , ex:Hasse , ex:Furtwaengler ,
+    ex:NumberTheoryCommunity , ex:JapaneseMathSchool , ex:ClassFieldTheoryCommunity ,
+
+    ex:ClassFieldTheoryDomain , ex:AlgebraicNumberTheoryDomain , ex:NumberTheoryDomain ,
+    ex:MathematicalExpositionDomain , ex:GroupTheoryDomain ,
+
+    ex:CapitulationProblem , ex:CFTComplexityProblem , ex:MathematicsAccessProblem ,
+    ex:OpaqueProofsObstacle ,
+
+    ex:OldArithmeticCFTRep , ex:NewConceptualCFTRep ,
+
+    ex:CapitulationInvariantDiscovery , ex:CFTRepresentationShift ,
+    ex:MathematicsSynthesisOntologyExpansion ,
+
+    ex:HilbertClassField , ex:IdealClassGroup , ex:Capitulation , ex:PrincipalIdealTheorem ,
+    ex:TransferMap , ex:GroupTheoreticReduction , ex:ClassFieldTheoryExposition ,
+    ex:CohomologicalReformulation , ex:IdeleClassGroup , ex:ReciprocityLaw ,
+    ex:EncyclopedicDictionary , ex:MathematicalReference , ex:MathematicsSynthesis , ex:NumberField ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Artin / Tate / Hasse)
+  il:hasBreakthroughEvent
+    ex:PrincipalIdealTheoremBreakthrough ,
+    ex:ClassFieldTheoryExpositionBreakthrough ,
+    ex:EncyclopedicDictionaryBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Iyanaga a il:Person ; il:name "Shokichi Iyanaga" ;
+  il:description "Japanese mathematician; the principal ideal theorem, class field theory exposition, and the Encyclopedic Dictionary of Mathematics." ;
+  il:year "1906"^^xsd:gYear .
+ex:Takagi a il:Person ; il:name "Teiji Takagi" ;
+  il:description "Iyanaga's advisor; founder of class field theory (the Takagi existence theorem)." ;
+  il:year "1875"^^xsd:gYear .
+ex:Artin a il:Person ; il:name "Emil Artin" ;
+  il:description "Hamburg mentor; reduced the principal ideal theorem to a group-theoretic statement via the transfer." ;
+  il:year "1898"^^xsd:gYear ;
+  owl:sameAs ar:Artin .
+ex:Hasse a il:Person ; il:name "Helmut Hasse" ;
+  il:description "Co-architect of class field theory whose treatment Iyanaga clarified." ;
+  il:year "1898"^^xsd:gYear ;
+  owl:sameAs ha:Hasse .
+ex:Furtwaengler a il:Person ; il:name "Philipp Furtwängler" ;
+  il:description "Proved the group-theoretic statement underlying the principal ideal theorem." ;
+  il:year "1869"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying class field theory and algebraic number theory." .
+ex:JapaneseMathSchool a il:Community ; il:name "Japanese mathematical school" ;
+  il:description "The Takagi-Iyanaga school of number theory and its institutions." .
+ex:ClassFieldTheoryCommunity a il:Community ; il:name "Class field theory community" ;
+  il:description "The community studying abelian extensions, reciprocity, and capitulation." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ClassFieldTheoryDomain a il:Domain ; il:name "Class field theory" .
+ex:AlgebraicNumberTheoryDomain a il:Domain ; il:name "Algebraic number theory" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:MathematicalExpositionDomain a il:Domain ; il:name "Mathematical exposition" .
+ex:GroupTheoryDomain a il:Domain ; il:name "Group theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:CapitulationProblem a il:Problem ;
+  il:name "Capitulation of ideals" ;
+  il:description "Does every ideal of a number field become principal in some canonical extension (the Hilbert class field)?" ;
+  il:belongsToDomain ex:ClassFieldTheoryDomain .
+
+ex:CFTComplexityProblem a il:Problem ;
+  il:name "The forbidding complexity of class field theory" ;
+  il:description "Class field theory's proofs were notoriously intricate; can they be reorganized conceptually?" ;
+  il:belongsToDomain ex:ClassFieldTheoryDomain ;
+  il:hasObstacle ex:OpaqueProofsObstacle .
+
+ex:OpaqueProofsObstacle a il:Obstacle ;
+  il:name "Opaque, ad hoc proofs" ;
+  il:description "The early class-field-theory proofs were technical and hard to follow." ;
+  il:belongsToDomain ex:ClassFieldTheoryDomain .
+
+ex:MathematicsAccessProblem a il:Problem ;
+  il:name "Organizing and accessing all of mathematics" ;
+  il:description "How to make the whole of modern mathematics surveyable in a single coherent reference?" ;
+  il:belongsToDomain ex:MathematicalExpositionDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldArithmeticCFTRep a il:RepresentationState ;
+  il:name "Old representation: class field theory via intricate arithmetic" ;
+  il:description "Class field theory presented through technical, analytic and arithmetic constructions." ;
+  il:representationInput ex:CFTComplexityProblem ;
+  il:representationPrimitive ex:ReciprocityLaw ;
+  il:representationOutput ex:ClassFieldTheoryExposition ;
+  il:representationGoal ex:ClassFieldTheoryExposition .
+
+ex:NewConceptualCFTRep a il:RepresentationState ;
+  il:name "New representation: conceptual / cohomological class field theory" ;
+  il:description "Class field theory recast in a cleaner conceptual (and ultimately cohomological) form." ;
+  il:representationInput ex:CFTComplexityProblem ;
+  il:representationPrimitive ex:CohomologicalReformulation ;
+  il:representationPrimitive ex:IdeleClassGroup ;
+  il:representationOutput ex:ClassFieldTheoryExposition ;
+  il:representationGoal ex:ClassFieldTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:NumberField a il:MathematicalObject ; il:name "Number field" ;
+  il:description "A finite extension of the rationals, the setting of class field theory." ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:HilbertClassField a il:MathematicalObject ; il:name "Hilbert class field" ;
+  il:description "The maximal unramified abelian extension of a number field." ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:IdealClassGroup a il:MathematicalObject ; il:name "Ideal class group" ;
+  il:description "The group measuring failure of unique factorization; its ideals capitulate in the Hilbert class field." ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:Capitulation a il:Concept ; il:name "Capitulation" ;
+  il:description "The becoming-principal of ideals in an extension." ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:PrincipalIdealTheorem a il:Principle ; il:name "Principal ideal theorem (Hauptidealsatz)" ;
+  il:description "Every ideal of a number field becomes principal in its Hilbert class field." ; il:createdBy ex:Iyanaga ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:TransferMap a il:MathematicalObject ; il:name "Transfer map (Verlagerung)" ;
+  il:description "The group-theoretic transfer to which Artin reduced the principal ideal theorem." ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:GroupTheoreticReduction a il:Principle ; il:name "Group-theoretic reduction" ;
+  il:description "Artin's reduction of the principal ideal theorem to triviality of the transfer to the commutator subgroup." ; il:createdBy ex:Artin ; il:belongsToDomain ex:GroupTheoryDomain .
+ex:ClassFieldTheoryExposition a il:Theory ; il:name "Class field theory (Iyanaga's exposition)" ;
+  il:description "Iyanaga's clarified, systematic treatment of class field theory." ;
+  il:createdBy ex:Iyanaga ; il:belongsToDomain ex:ClassFieldTheoryDomain ;
+  il:usesMathematics ex:ReciprocityLaw ; il:usesMathematics ex:IdeleClassGroup ;
+  il:addressesProblem ex:CFTComplexityProblem .
+ex:CohomologicalReformulation a il:Concept ; il:name "Cohomological reformulation" ;
+  il:description "The recasting of class field theory in cohomological terms (its modern, clean form)." ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:IdeleClassGroup a il:MathematicalObject ; il:name "Idele class group" ;
+  il:description "The adelic object whose quotients class field theory describes." ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:ReciprocityLaw a il:Principle ; il:name "Reciprocity law" ;
+  il:description "The central law of class field theory (the Artin reciprocity / Artin map)." ; il:belongsToDomain ex:ClassFieldTheoryDomain .
+ex:EncyclopedicDictionary a il:MathematicalObject ; il:name "Encyclopedic Dictionary of Mathematics" ;
+  il:description "The Iwanami Sūgaku Jiten, a comprehensive encyclopedia of mathematics edited by Iyanaga." ; il:createdBy ex:Iyanaga ; il:belongsToDomain ex:MathematicalExpositionDomain .
+ex:MathematicalReference a il:Concept ; il:name "Comprehensive reference" ;
+  il:description "A single coherent reference organizing the whole of mathematics." ; il:belongsToDomain ex:MathematicalExpositionDomain .
+ex:MathematicsSynthesis a il:Theory ; il:name "Synthesis of mathematics" ;
+  il:description "The organized synthesis of modern mathematics embodied in the dictionary." ;
+  il:createdBy ex:Iyanaga ; il:belongsToDomain ex:MathematicalExpositionDomain ;
+  il:usesMathematics ex:EncyclopedicDictionary ;
+  il:addressesProblem ex:MathematicsAccessProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_CapitulationViaTransfer a il:InstanceToInvariantPattern ;
+  il:name "Capitulation-via-transfer pattern" ;
+  il:description "An arithmetic statement (capitulation) is settled by reducing it to a group-theoretic invariant (the transfer)." .
+ex:Pattern_ConceptualReorganization a il:ObjectToTransformationPattern ;
+  il:name "Conceptual-reorganization pattern" ;
+  il:description "An intricate theory is re-presented in a cleaner conceptual (cohomological) form." .
+ex:Pattern_ComprehensiveSynthesis a il:RelationToObjectPattern ;
+  il:name "Comprehensive-synthesis pattern" ;
+  il:description "A whole field is organized into a single coherent surveyable reference." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:CapitulationInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Capitulation invariant discovery" ;
+  il:description "Every ideal is shown to capitulate (become principal) in the Hilbert class field, via the triviality of the group-theoretic transfer." ;
+  il:performedBy ex:Iyanaga ;
+  il:hasInput ex:CapitulationProblem ;
+  il:hasOutput ex:PrincipalIdealTheorem ;
+  il:discoversInvariant ex:Capitulation ;
+  il:hasCognitivePattern ex:Pattern_CapitulationViaTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CFTRepresentationShift a il:RepresentationShift ;
+  il:name "Class-field-theory representation shift" ;
+  il:description "Class field theory is re-presented from intricate arithmetic to a cleaner conceptual (cohomological) form." ;
+  il:performedBy ex:Iyanaga ;
+  il:triggeredBy ex:CFTComplexityProblem ;
+  il:hasInput ex:OldArithmeticCFTRep ;
+  il:hasOutput ex:NewConceptualCFTRep ;
+  il:oldRepresentation ex:OldArithmeticCFTRep ;
+  il:newRepresentation ex:NewConceptualCFTRep ;
+  il:introducesPrimitive ex:CohomologicalReformulation ;
+  il:introducesPrimitive ex:IdeleClassGroup ;
+  il:hasCognitivePattern ex:Pattern_ConceptualReorganization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase5_Formalization .
+
+ex:MathematicsSynthesisOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Mathematics-synthesis ontology expansion" ;
+  il:description "The whole of modern mathematics is organized into a single coherent encyclopedic reference." ;
+  il:performedBy ex:Iyanaga ;
+  il:hasInput ex:MathematicsAccessProblem ;
+  il:hasOutput ex:EncyclopedicDictionary ;
+  il:expandsOntologyWith ex:EncyclopedicDictionary ;
+  il:expandsOntologyWith ex:MathematicalReference ;
+  il:hasCognitivePattern ex:Pattern_ComprehensiveSynthesis ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:PrincipalIdealTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Principal ideal theorem breakthrough" ;
+  il:description "Iyanaga's 1934 proof that every ideal becomes principal in the Hilbert class field, via Artin's transfer reduction." ;
+  il:performedBy ex:Iyanaga ;
+  il:hasInput ex:CapitulationProblem ;
+  il:hasOutput ex:PrincipalIdealTheorem ;
+  il:hasCognitivePattern ex:Pattern_CapitulationViaTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Shokichi Iyanaga" ;
+  bc:year 1934 ;
+  bc:workTitle "Zum Beweis des Hauptidealsatzes (proof of the principal ideal theorem)" ;
+  bc:domain "Class field theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Every ideal capitulates in the Hilbert class
+  field -- the invariant established (via triviality of the transfer).
+
+  Secondary:
+    SBO-4 Representation Shift: the arithmetic capitulation question is re-encoded as a
+      group-theoretic transfer statement.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Artin's reduction to the Verlagerung, with
+      Furtwängler's group theory (a GBO is never primary -- CL-6).
+
+  Cross-link: rests on Artin's map/transfer; part of the class field theory of the
+  Artin and Hasse lineages.
+  """ .
+
+ex:ClassFieldTheoryExpositionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Class field theory exposition breakthrough" ;
+  il:description "Iyanaga's clarified, conceptual (toward cohomological) reorganization of class field theory." ;
+  il:performedBy ex:Iyanaga ;
+  il:hasInput ex:CFTComplexityProblem ;
+  il:hasOutput ex:ClassFieldTheoryExposition ;
+  il:hasOutput ex:CohomologicalReformulation ;
+  il:hasCognitivePattern ex:Pattern_ConceptualReorganization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Shokichi Iyanaga" ;
+  bc:year 1935 ;
+  bc:workTitle "Iyanaga's systematic treatment of class field theory" ;
+  bc:domain "Class field theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Class field theory is re-presented from intricate
+  arithmetic constructions to a cleaner conceptual (ultimately cohomological) form.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the idele class group and cohomological notions are
+      foregrounded as the organizing objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a clearer, more conceptual presentation of a forbidding
+      theory (a GBO is never primary -- CL-6).
+
+  Note: this is an expository/clarifying achievement, not a new theorem. Cross-link: the
+  class field theory of the Artin and Hasse lineages, in its Tate-cohomological form.
+  """ .
+
+ex:EncyclopedicDictionaryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Encyclopedic Dictionary of Mathematics breakthrough" ;
+  il:description "Iyanaga's editing of the Iwanami Encyclopedic Dictionary of Mathematics, a comprehensive synthesis of the field." ;
+  il:performedBy ex:Iyanaga ;
+  il:hasInput ex:MathematicsAccessProblem ;
+  il:hasOutput ex:EncyclopedicDictionary ;
+  il:hasOutput ex:MathematicsSynthesis ;
+  il:hasCognitivePattern ex:Pattern_ComprehensiveSynthesis ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Shokichi Iyanaga (ed.)" ;
+  bc:year 1954 ;
+  bc:workTitle "Encyclopedic Dictionary of Mathematics (Iwanami Sūgaku Jiten)" ;
+  bc:domain "Mathematical exposition" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The whole of modern mathematics is organized into
+  a single coherent reference -- a vast surveyable ontology of the field.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: the work stands above particular results, surveying and
+      relating all of mathematics.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: compressing the field into one navigable reference
+      (a GBO is never primary -- CL-6).
+
+  Note: this is an editorial/synthesis achievement, not a research theorem.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Capitulation a il:Trigger ;
+  il:roleEntity ex:CapitulationProblem ; il:roleInBreakthrough ex:PrincipalIdealTheoremBreakthrough ;
+  il:roleDescription "Capitulation is the problem the theorem settles." .
+ex:Role_PriorTool_Transfer a il:PriorToolRole ;
+  il:roleEntity ex:TransferMap ; il:roleInBreakthrough ex:PrincipalIdealTheoremBreakthrough ;
+  il:roleDescription "The group-theoretic transfer is the key prior tool." .
+ex:Role_Invariant_Capitulation a il:InvariantRole ;
+  il:roleEntity ex:Capitulation ; il:roleInBreakthrough ex:PrincipalIdealTheoremBreakthrough ;
+  il:roleDescription "Universal capitulation is the established invariant." .
+ex:Role_NewPrimitive_Cohomological a il:NewPrimitiveRole ;
+  il:roleEntity ex:CohomologicalReformulation ; il:roleInBreakthrough ex:ClassFieldTheoryExpositionBreakthrough ;
+  il:roleDescription "The cohomological viewpoint is the clarifying primitive." .
+ex:Role_NewPrimitive_Dictionary a il:NewPrimitiveRole ;
+  il:roleEntity ex:EncyclopedicDictionary ; il:roleInBreakthrough ex:EncyclopedicDictionaryBreakthrough ;
+  il:roleDescription "The encyclopedic dictionary is the new reference object." .
+ex:Role_ResultingTheory_Synthesis a il:ResultingTheoryRole ;
+  il:roleEntity ex:MathematicsSynthesis ; il:roleInBreakthrough ex:EncyclopedicDictionaryBreakthrough ;
+  il:roleDescription "A synthesis of mathematics is the resulting whole." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Hauptidealsatz1934 a il:TextSource ;
+  il:name "Iyanaga, Zum Beweis des Hauptidealsatzes (1934)" ;
+  il:description "Iyanaga's proof of the principal ideal theorem." ;
+  il:year "1934"^^xsd:gYear .
+ex:Source_CFTExposition a il:TextSource ;
+  il:name "Iyanaga, systematic treatment of class field theory" ;
+  il:description "Iyanaga's exposition of class field theory." ;
+  il:year "1935"^^xsd:gYear .
+ex:Source_EDM1954 a il:TextSource ;
+  il:name "Iyanaga (ed.), Encyclopedic Dictionary of Mathematics (1954)" ;
+  il:description "The Iwanami encyclopedia of mathematics." ;
+  il:year "1954"^^xsd:gYear .
+
+ex:Evidence_Iyanaga_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Iyanaga's works" ;
+  il:description "Source evidence for the three contributions." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Hauptidealsatz1934 ;
+  il:derivedFromSource ex:Source_CFTExposition ;
+  il:derivedFromSource ex:Source_EDM1954 .
+ex:Evidence_Iyanaga_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Iyanaga's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Iyanaga_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Iyanaga contribution." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Artin / Tate / Hasse)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:PrincipalIdealTheorem ; il:target ar:ArtinMap ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The proof goes through Artin's reduction to the transfer, built on the Artin map (ar:ArtinMap)." .
+ex:x02 a il:Connection ;
+  il:source ex:PrincipalIdealTheorem ; il:target ar:ArtinReciprocity ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The principal ideal theorem refines class field theory's reciprocity (ar:ArtinReciprocity): the transfer is the Artin map on the class group." .
+ex:x03 a il:Connection ;
+  il:source ex:ClassFieldTheoryExposition ; il:target ar:ClassFieldTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Iyanaga's exposition reorganizes the class field theory of the Artin lineage (ar:ClassFieldTheory)." .
+ex:x04 a il:Connection ;
+  il:source ex:CohomologicalReformulation ; il:target ta:TateCohomology ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The cohomological form of class field theory is the Tate-cohomology treatment (ta:TateCohomology)." .
+ex:x05 a il:Connection ;
+  il:source ex:ClassFieldTheoryExposition ; il:target ha:LocalClassFieldTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Iyanaga's treatment incorporates the local class field theory of the Hasse lineage (ha:LocalClassFieldTheory)." .
+ex:x06 a il:Connection ;
+  il:source ex:EncyclopedicDictionary ; il:target ta:ClassFieldTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The dictionary gives the standard reference treatment of class field theory (cf. ta:ClassFieldTheory) among all of mathematics." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Takagi ; il:target ex:Iyanaga ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Takagi (founder of class field theory) trained Iyanaga." .
+ex:c02 a il:Connection ; il:source ex:Artin ; il:target ex:GroupTheoreticReduction ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Artin reduced the principal ideal theorem to a group-theoretic statement." .
+ex:c03 a il:Connection ; il:source ex:CapitulationProblem ; il:target ex:CapitulationInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The capitulation question drives the discovery." .
+ex:c04 a il:Connection ; il:source ex:GroupTheoreticReduction ; il:target ex:CapitulationInvariantDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Artin's reduction enables Iyanaga's proof." .
+ex:c05 a il:Connection ; il:source ex:Furtwaengler ; il:target ex:GroupTheoreticReduction ;
+  il:connectionType il:solves ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Furtwängler proved the underlying group-theoretic statement." .
+ex:c06 a il:Connection ; il:source ex:CapitulationInvariantDiscovery ; il:target ex:PrincipalIdealTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the principal ideal theorem." .
+ex:c07 a il:Connection ; il:source ex:TransferMap ; il:target ex:GroupTheoreticReduction ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The reduction is to the triviality of the transfer." .
+ex:c08 a il:Connection ; il:source ex:IdealClassGroup ; il:target ex:Capitulation ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Ideal classes capitulate in the Hilbert class field." .
+ex:c09 a il:Connection ; il:source ex:HilbertClassField ; il:target ex:PrincipalIdealTheorem ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Capitulation happens in the Hilbert class field." .
+ex:c10 a il:Connection ; il:source ex:NumberField ; il:target ex:HilbertClassField ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The Hilbert class field is an extension of the number field." .
+ex:c11 a il:Connection ; il:source ex:CFTComplexityProblem ; il:target ex:OpaqueProofsObstacle ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Opaque proofs obstruct understanding." .
+ex:c12 a il:Connection ; il:source ex:CFTComplexityProblem ; il:target ex:CFTRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The complexity motivates the conceptual reorganization." .
+ex:c13 a il:Connection ; il:source ex:CFTRepresentationShift ; il:target ex:ClassFieldTheoryExposition ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The shift produces Iyanaga's exposition." .
+ex:c14 a il:Connection ; il:source ex:CohomologicalReformulation ; il:target ex:ClassFieldTheoryExposition ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Cohomology gives the clean modern form." .
+ex:c15 a il:Connection ; il:source ex:IdeleClassGroup ; il:target ex:ReciprocityLaw ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Reciprocity is stated on the idele class group." .
+ex:c16 a il:Connection ; il:source ex:ReciprocityLaw ; il:target ex:ClassFieldTheoryExposition ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Reciprocity is the core of the exposition." .
+ex:c17 a il:Connection ; il:source ex:MathematicsAccessProblem ; il:target ex:MathematicsSynthesisOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The access problem motivates the encyclopedia." .
+ex:c18 a il:Connection ; il:source ex:MathematicsSynthesisOntologyExpansion ; il:target ex:EncyclopedicDictionary ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The expansion produces the dictionary." .
+ex:c19 a il:Connection ; il:source ex:EncyclopedicDictionary ; il:target ex:MathematicalReference ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "It is the comprehensive reference." .
+ex:c20 a il:Connection ; il:source ex:EncyclopedicDictionary ; il:target ex:MathematicsSynthesis ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "It realizes a synthesis of mathematics." .
+ex:c21 a il:Connection ; il:source ex:ClassFieldTheoryExposition ; il:target ex:EncyclopedicDictionary ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.82"^^xsd:decimal ; il:note "His expository mastery of CFT fed the encyclopedic project." .
+ex:c22 a il:Connection ; il:source ex:JapaneseMathSchool ; il:target ex:EncyclopedicDictionary ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Iyanaga_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "The Japanese mathematical community produced the dictionary under Iyanaga's editorship." .

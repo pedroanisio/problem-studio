@@ -1,0 +1,564 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/steiner-lineage#> .
+@prefix cha:  <https://example.org/chasles-lineage#> .
+@prefix veb:  <https://example.org/veblen-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/steiner-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/chasles-lineage> ,
+    <https://example.org/veblen-lineage> ,
+    <https://example.org/gauss-lineage> ;
+  dct:title "Jakob Steiner Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Jakob Steiner's idea-lineage (1796-1863), the leading pure
+  synthetic geometer. Three breakthroughs are modelled, with diverse operators:
+
+    1. SYNTHETIC PROJECTIVE GEOMETRY (1832): the coordinate-free generation of conics
+       from projectively related pencils, and projective geometry done synthetically.
+       (Primary SBO-4.)
+    2. STEINER'S ENUMERATIVE PROBLEM (1848): the number of conics tangent to five
+       conics (Steiner's 7776, corrected to 3264 by Chasles). (Primary SBO-3.)
+    3. PONCELET-STEINER THEOREM (1833): every compass-and-straightedge construction is
+       possible with the straightedge alone given one fixed circle. (Primary SBO-5.)
+
+  Steiner is a projective-geometry hub: his synthetic methods sit beside Chasles's
+  cross-ratio and the projective geometry of the Veblen lineage; his enumerative
+  problem is the one Chasles solved (3264); the Poncelet-Steiner theorem is a
+  constructibility result of the Gauss lineage. It owl:imports the Chasles, Veblen,
+  and Gauss lineages; ex:Steiner owl:sameAs cha:Steiner, ex:Poncelet owl:sameAs
+  cha:Poncelet, ex:Chasles owl:sameAs cha:Chasles.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Steiner's private psychology. He posed (not solved) the 3264 problem and gave
+  7776; the Poncelet-Steiner theorem was conjectured by Poncelet. Classifications are
+  an interpretive candidate model; dates are simplifications (Steiner systems and
+  symmetrization are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:SteinerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Jakob Steiner: Synthetic Projective Geometry, the Enumerative Problem, and the Poncelet-Steiner Theorem" ;
+  il:description """
+  A lineage map across Steiner's coordinate-free generation of conics and synthetic
+  projective geometry, the enumerative problem of conics tangent to five conics, and
+  the reduction of constructions to the straightedge with one fixed circle.
+  """ ;
+  il:hasNode
+    ex:Steiner , ex:Poncelet , ex:Chasles , ex:Jacobi , ex:Pestalozzi ,
+    ex:GeometryCommunity , ex:SyntheticGeometrySchool , ex:BerlinSchool ,
+
+    ex:ProjectiveGeometryDomain , ex:SyntheticGeometryDomain , ex:EnumerativeGeometryDomain ,
+    ex:GeometryDomain , ex:CombinatoricsDomain ,
+
+    ex:ConicDefinitionProblem , ex:ConicCountingProblem , ex:ToolReductionProblem ,
+    ex:AnalyticDistasteObservation ,
+
+    ex:OldAnalyticGeometryRep , ex:NewSyntheticProjectiveRep ,
+
+    ex:ProjectiveGenerationRepresentationShift , ex:ConicCountingDimensionalLift ,
+    ex:ConstructibilityInvariantDiscovery ,
+
+    ex:ProjectivePencil , ex:ConicGeneration , ex:SteinerConic , ex:SyntheticMethod ,
+    ex:SyntheticProjectiveGeometry , ex:ConicParameterSpace , ex:TangencyCondition ,
+    ex:ConservationOfNumber , ex:SteinerEnumerativeProblem , ex:Straightedge , ex:FixedCircle ,
+    ex:ConstructibleByStraightedge , ex:PonceletSteinerTheorem , ex:SteinerSystem ,
+    ex:SteinerSymmetrization , ex:IsoperimetricInequality , ex:Conic ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Chasles / Veblen / Gauss)
+  il:hasBreakthroughEvent
+    ex:SyntheticProjectiveGeometryBreakthrough ,
+    ex:SteinerEnumerativeBreakthrough ,
+    ex:PonceletSteinerBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Steiner a il:Person ; il:name "Jakob Steiner" ;
+  il:description "Swiss mathematician; the leading pure synthetic geometer, projective generation of conics, and the Poncelet-Steiner theorem." ;
+  il:year "1796"^^xsd:gYear ;
+  owl:sameAs cha:Steiner .
+ex:Poncelet a il:Person ; il:name "Jean-Victor Poncelet" ;
+  il:description "Founder of projective geometry; conjectured the straightedge-and-one-circle construction theorem." ;
+  il:year "1788"^^xsd:gYear ;
+  owl:sameAs cha:Poncelet .
+ex:Chasles a il:Person ; il:name "Michel Chasles" ;
+  il:description "Fellow projective geometer; corrected Steiner's conic count to 3264." ;
+  il:year "1793"^^xsd:gYear ;
+  owl:sameAs cha:Chasles .
+ex:Jacobi a il:Person ; il:name "Carl Gustav Jacob Jacobi" ;
+  il:description "Steiner's Berlin colleague (with Dirichlet)." ;
+  il:year "1804"^^xsd:gYear .
+ex:Pestalozzi a il:Person ; il:name "Johann Heinrich Pestalozzi" ;
+  il:description "Educator whose intuitive method shaped the self-taught Steiner." ;
+  il:year "1746"^^xsd:gYear .
+
+ex:GeometryCommunity a il:Community ; il:name "Geometry community" ;
+  il:description "The community studying projective, synthetic, and enumerative geometry." .
+ex:SyntheticGeometrySchool a il:Community ; il:name "Synthetic geometry school" ;
+  il:description "The Poncelet-Steiner-Chasles tradition of coordinate-free geometry." .
+ex:BerlinSchool a il:Community ; il:name "Berlin school" ;
+  il:description "The Berlin circle of Steiner, Jacobi, and Dirichlet." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ProjectiveGeometryDomain a il:Domain ; il:name "Projective geometry" .
+ex:SyntheticGeometryDomain a il:Domain ; il:name "Synthetic geometry" .
+ex:EnumerativeGeometryDomain a il:Domain ; il:name "Enumerative geometry" .
+ex:GeometryDomain a il:Domain ; il:name "Geometry (constructions)" .
+ex:CombinatoricsDomain a il:Domain ; il:name "Combinatorics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ConicDefinitionProblem a il:Problem ;
+  il:name "Generating conics intrinsically" ;
+  il:description "How to define and generate conics by purely projective (coordinate-free) means?" ;
+  il:belongsToDomain ex:ProjectiveGeometryDomain ;
+  il:hasQuestion ex:AnalyticDistasteObservation .
+
+ex:AnalyticDistasteObservation a il:Observation ;
+  il:name "Coordinates obscure geometric thought" ;
+  il:description "Steiner held that calculation replaces thinking, while pure geometry stimulates it." ;
+  il:belongsToDomain ex:SyntheticGeometryDomain .
+
+ex:ConicCountingProblem a il:Problem ;
+  il:name "Counting conics tangent to five conics" ;
+  il:description "How many conics are tangent to five given conics?" ;
+  il:belongsToDomain ex:EnumerativeGeometryDomain .
+
+ex:ToolReductionProblem a il:Problem ;
+  il:name "Which tools suffice for constructions?" ;
+  il:description "Can all compass-and-straightedge constructions be done with the straightedge alone?" ;
+  il:belongsToDomain ex:GeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldAnalyticGeometryRep a il:RepresentationState ;
+  il:name "Old representation: curves via coordinates and equations" ;
+  il:description "Conics handled analytically as solution sets of quadratic equations in coordinates." ;
+  il:representationInput ex:ConicDefinitionProblem ;
+  il:representationPrimitive ex:Conic ;
+  il:representationOutput ex:SyntheticProjectiveGeometry ;
+  il:representationGoal ex:SyntheticProjectiveGeometry .
+
+ex:NewSyntheticProjectiveRep a il:RepresentationState ;
+  il:name "New representation: conics by projective generation" ;
+  il:description "A conic is generated as the locus of intersections of corresponding lines in two projectively related pencils -- no coordinates." ;
+  il:representationInput ex:ConicDefinitionProblem ;
+  il:representationPrimitive ex:ProjectivePencil ;
+  il:representationPrimitive ex:ConicGeneration ;
+  il:representationOutput ex:SteinerConic ;
+  il:representationGoal ex:SyntheticGeometryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ProjectivePencil a il:MathematicalObject ; il:name "Projective pencil" ;
+  il:description "A one-parameter family of lines through a point, related projectively to another pencil." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:ConicGeneration a il:Principle ; il:name "Projective generation of conics" ;
+  il:description "Steiner's theorem: corresponding lines of two projective pencils meet on a conic." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:SteinerConic a il:MathematicalObject ; il:name "Steiner conic" ;
+  il:description "The conic generated projectively from two pencils." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:SyntheticMethod a il:Method ; il:name "Synthetic method" ;
+  il:description "Coordinate-free geometric reasoning, Steiner's signature approach." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:SyntheticGeometryDomain .
+ex:SyntheticProjectiveGeometry a il:Theory ; il:name "Synthetic projective geometry" ;
+  il:description "Steiner's systematic, coordinate-free development of projective geometry." ;
+  il:createdBy ex:Steiner ; il:belongsToDomain ex:ProjectiveGeometryDomain ;
+  il:usesMathematics ex:ProjectivePencil ; il:usesMathematics ex:ConicGeneration ;
+  il:addressesProblem ex:ConicDefinitionProblem .
+ex:Conic a il:MathematicalObject ; il:name "Conic" ;
+  il:description "A degree-two curve, generated projectively and counted enumeratively." ; il:belongsToDomain ex:ProjectiveGeometryDomain .
+ex:ConicParameterSpace a il:MathematicalObject ; il:name "Space of conics" ;
+  il:description "The five-dimensional projective space of all conics, where tangency conditions are counted." ; il:belongsToDomain ex:EnumerativeGeometryDomain .
+ex:TangencyCondition a il:Concept ; il:name "Tangency condition" ;
+  il:description "The condition that a conic be tangent to a given conic; a hypersurface in the parameter space." ; il:belongsToDomain ex:EnumerativeGeometryDomain .
+ex:ConservationOfNumber a il:Principle ; il:name "Conservation of number" ;
+  il:description "The heuristic that solution counts are preserved under deformation, behind enumerative counts." ; il:belongsToDomain ex:EnumerativeGeometryDomain .
+ex:SteinerEnumerativeProblem a il:Problem ;
+  il:name "Steiner's problem of 3264 conics" ;
+  il:description "How many conics are tangent to five given conics? Steiner answered 7776 (wrongly by naive multiplication); Chasles found 3264." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:EnumerativeGeometryDomain .
+ex:Straightedge a il:MathematicalObject ; il:name "Straightedge" ;
+  il:description "The line-drawing tool; shown sufficient with one fixed circle." ; il:belongsToDomain ex:GeometryDomain .
+ex:FixedCircle a il:MathematicalObject ; il:name "Fixed circle (with center)" ;
+  il:description "A single given circle and its center, the only extra datum needed." ; il:belongsToDomain ex:GeometryDomain .
+ex:ConstructibleByStraightedge a il:Invariant ; il:name "Straightedge-constructibility" ;
+  il:description "The reach of straightedge-plus-one-circle constructions: equal to compass-and-straightedge." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:GeometryDomain .
+ex:PonceletSteinerTheorem a il:Principle ; il:name "Poncelet-Steiner theorem" ;
+  il:description "Every compass-and-straightedge construction is achievable with the straightedge alone, given one fixed circle and its center." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:GeometryDomain .
+ex:SteinerSystem a il:MathematicalObject ; il:name "Steiner system" ;
+  il:description "A combinatorial design (e.g. Steiner triple system); a further contribution." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:CombinatoricsDomain .
+ex:SteinerSymmetrization a il:Method ; il:name "Steiner symmetrization" ;
+  il:description "A symmetrizing transformation increasing symmetry without decreasing area; used for the isoperimetric problem (a further contribution)." ; il:createdBy ex:Steiner ; il:belongsToDomain ex:GeometryDomain .
+ex:IsoperimetricInequality a il:Principle ; il:name "Isoperimetric inequality" ;
+  il:description "The circle maximizes area for given perimeter; Steiner argued this by symmetrization (existence later supplied by Weierstrass)." ; il:belongsToDomain ex:GeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ProjectiveGeneration a il:ObjectToTransformationPattern ;
+  il:name "Projective-generation pattern" ;
+  il:description "A curve is generated coordinate-free as the locus from projectively related families." .
+ex:Pattern_CountInParameterSpace a il:LocalToGlobalPattern ;
+  il:name "Count-in-parameter-space pattern" ;
+  il:description "Counting geometric objects is recast as intersection in their parameter space." .
+ex:Pattern_ReduceConstructionTools a il:InstanceToInvariantPattern ;
+  il:name "Reduce-construction-tools pattern" ;
+  il:description "The constructive reach is shown invariant under removing a tool, given a fixed datum." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:ProjectiveGenerationRepresentationShift a il:RepresentationShift ;
+  il:name "Projective-generation representation shift" ;
+  il:description "Conics and projective geometry are re-represented from analytic equations to coordinate-free projective generation." ;
+  il:performedBy ex:Steiner ;
+  il:triggeredBy ex:ConicDefinitionProblem ;
+  il:hasInput ex:OldAnalyticGeometryRep ;
+  il:hasOutput ex:NewSyntheticProjectiveRep ;
+  il:oldRepresentation ex:OldAnalyticGeometryRep ;
+  il:newRepresentation ex:NewSyntheticProjectiveRep ;
+  il:introducesPrimitive ex:ProjectivePencil ;
+  il:introducesPrimitive ex:ConicGeneration ;
+  il:hasCognitivePattern ex:Pattern_ProjectiveGeneration ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:ConicCountingDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Conic-counting dimensional lift" ;
+  il:description "Counting conics tangent to five conics is lifted into the five-dimensional space of all conics, where tangency conditions become hypersurfaces." ;
+  il:performedBy ex:Steiner ;
+  il:hasInput ex:ConicCountingProblem ;
+  il:hasOutput ex:SteinerEnumerativeProblem ;
+  il:liftsInto ex:ConicParameterSpace ;
+  il:liftsInto ex:EnumerativeGeometryDomain ;
+  il:hasCognitivePattern ex:Pattern_CountInParameterSpace ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ConstructibilityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Straightedge-constructibility invariant discovery" ;
+  il:description "The set of constructible points is shown invariant when the compass is removed, provided one fixed circle with center is given." ;
+  il:performedBy ex:Steiner ;
+  il:hasInput ex:ToolReductionProblem ;
+  il:hasOutput ex:PonceletSteinerTheorem ;
+  il:discoversInvariant ex:ConstructibleByStraightedge ;
+  il:hasCognitivePattern ex:Pattern_ReduceConstructionTools ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:SyntheticProjectiveGeometryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Synthetic projective geometry breakthrough" ;
+  il:description "Steiner's 1832 coordinate-free generation of conics and systematic synthetic projective geometry." ;
+  il:performedBy ex:Steiner ;
+  il:hasInput ex:ConicDefinitionProblem ;
+  il:hasOutput ex:ConicGeneration ;
+  il:hasOutput ex:SyntheticProjectiveGeometry ;
+  il:hasCognitivePattern ex:Pattern_ProjectiveGeneration ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jakob Steiner" ;
+  bc:year 1832 ;
+  bc:workTitle "Systematische Entwicklung der Abhängigkeit geometrischer Gestalten voneinander" ;
+  bc:domain "Projective geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Conics and projective geometry are re-represented
+  from analytic equations to coordinate-free projective generation (corresponding lines
+  of two projective pencils meet on a conic).
+
+  Secondary:
+    SBO-2 Ontology Expansion: projective pencils, the Steiner conic, and the synthetic
+      method become organizing objects.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a single projective construction generates all conics
+      without calculation (a GBO is never primary -- CL-6).
+
+  Cross-link: a synthetic projective geometry beside Chasles's cross-ratio and the
+  projective geometry of the Veblen lineage.
+  """ .
+
+ex:SteinerEnumerativeBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Steiner enumerative problem breakthrough" ;
+  il:description "Steiner's 1848 posing of the problem of conics tangent to five conics, lifting it into the parameter space of conics." ;
+  il:performedBy ex:Steiner ;
+  il:hasInput ex:ConicCountingProblem ;
+  il:hasOutput ex:SteinerEnumerativeProblem ;
+  il:hasOutput ex:ConicParameterSpace ;
+  il:hasCognitivePattern ex:Pattern_CountInParameterSpace ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jakob Steiner" ;
+  bc:year 1848 ;
+  bc:workTitle "Steiner's problem of conics tangent to five conics" ;
+  bc:domain "Enumerative geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Counting conics tangent to five conics is lifted
+  into the five-dimensional space of all conics, where tangency conditions become
+  hypersurfaces to intersect.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the parameter space of conics and tangency conditions
+      become objects of enumerative geometry.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: degree-of-freedom counting transferred to a
+      tangency problem (a GBO is never primary -- CL-6).
+
+  Cross-link: Steiner's answer (7776) was corrected to 3264 by Chasles
+  (cha:ConicsProblem3264); naive multiplication overcounts.
+  """ .
+
+ex:PonceletSteinerBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Poncelet-Steiner theorem breakthrough" ;
+  il:description "Steiner's 1833 proof that the straightedge alone, with one fixed circle, achieves all compass-and-straightedge constructions." ;
+  il:performedBy ex:Steiner ;
+  il:hasInput ex:ToolReductionProblem ;
+  il:hasOutput ex:PonceletSteinerTheorem ;
+  il:hasOutput ex:ConstructibleByStraightedge ;
+  il:hasCognitivePattern ex:Pattern_ReduceConstructionTools ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jakob Steiner" ;
+  bc:year 1833 ;
+  bc:workTitle "Die geometrischen Constructionen ausgeführt mittelst der geraden Linie und eines festen Kreises" ;
+  bc:domain "Geometry (constructions)" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The reach of constructions is invariant under
+  removing the compass, provided one fixed circle with center is given.
+
+  Secondary:
+    SBO-1 Frame Inversion: the assumption that the compass is indispensable is
+      overturned -- a single circle suffices once.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: projective methods transferred to ruler
+      constructions (a GBO is never primary -- CL-6).
+
+  Cross-link: a constructibility result alongside the constructibility criterion of
+  the Gauss lineage; conjectured by Poncelet.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ConicDefinition a il:Trigger ;
+  il:roleEntity ex:ConicDefinitionProblem ; il:roleInBreakthrough ex:SyntheticProjectiveGeometryBreakthrough ;
+  il:roleDescription "Generating conics intrinsically is the problem the synthetic method solves." .
+ex:Role_NewPrimitive_Pencil a il:NewPrimitiveRole ;
+  il:roleEntity ex:ProjectivePencil ; il:roleInBreakthrough ex:SyntheticProjectiveGeometryBreakthrough ;
+  il:roleDescription "The projective pencil is the new generative primitive." .
+ex:Role_Trigger_ConicCounting a il:Trigger ;
+  il:roleEntity ex:ConicCountingProblem ; il:roleInBreakthrough ex:SteinerEnumerativeBreakthrough ;
+  il:roleDescription "Counting tangent conics is the problem posed." .
+ex:Role_NewPrimitive_ParameterSpace a il:NewPrimitiveRole ;
+  il:roleEntity ex:ConicParameterSpace ; il:roleInBreakthrough ex:SteinerEnumerativeBreakthrough ;
+  il:roleDescription "The space of conics is the new counting arena." .
+ex:Role_Invariant_Constructibility a il:InvariantRole ;
+  il:roleEntity ex:ConstructibleByStraightedge ; il:roleInBreakthrough ex:PonceletSteinerBreakthrough ;
+  il:roleDescription "Straightedge-constructibility is the discovered invariant." .
+ex:Role_PriorTool_FixedCircle a il:PriorToolRole ;
+  il:roleEntity ex:FixedCircle ; il:roleInBreakthrough ex:PonceletSteinerBreakthrough ;
+  il:roleDescription "One fixed circle is the single needed datum." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Systematische1832 a il:TextSource ;
+  il:name "Steiner, Systematische Entwicklung... (1832)" ;
+  il:description "Synthetic projective geometry and the projective generation of conics." ;
+  il:year "1832"^^xsd:gYear .
+ex:Source_Constructions1833 a il:TextSource ;
+  il:name "Steiner, Die geometrischen Constructionen... (1833)" ;
+  il:description "The Poncelet-Steiner theorem." ;
+  il:year "1833"^^xsd:gYear .
+ex:Source_Enumerative1848 a il:TextSource ;
+  il:name "Steiner, on conics tangent to five conics (1848)" ;
+  il:description "The enumerative problem (7776)." ;
+  il:year "1848"^^xsd:gYear .
+
+ex:Evidence_Steiner_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Steiner's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Systematische1832 ;
+  il:derivedFromSource ex:Source_Constructions1833 ;
+  il:derivedFromSource ex:Source_Enumerative1848 .
+ex:Evidence_Steiner_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Steiner's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Steiner_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Steiner breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Chasles / Veblen / Gauss)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:SyntheticProjectiveGeometry ; il:target cha:ProjectiveGeometryMethods ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Steiner's synthetic projective geometry runs parallel to Chasles's projective methods (cha:ProjectiveGeometryMethods)." .
+ex:x02 a il:Connection ;
+  il:source ex:ConicGeneration ; il:target cha:CrossRatio ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Projective generation of conics relies on the cross-ratio (cha:CrossRatio) relating the two pencils." .
+ex:x03 a il:Connection ;
+  il:source ex:SyntheticProjectiveGeometry ; il:target veb:ProjectiveGeometry ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Steiner's synthetic projective geometry is an ancestor of the projective geometry the Veblen lineage axiomatized (veb:ProjectiveGeometry)." .
+ex:x04 a il:Connection ;
+  il:source ex:SteinerEnumerativeProblem ; il:target cha:ConicsProblem3264 ;
+  il:connectionType il:motivates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Steiner posed the problem (answering 7776); Chasles corrected it to 3264 (cha:ConicsProblem3264)." .
+ex:x05 a il:Connection ;
+  il:source ex:PonceletSteinerTheorem ; il:target gau:ConstructibilityCriterion ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The Poncelet-Steiner theorem is a constructibility result alongside the constructibility criterion of the Gauss lineage (gau:ConstructibilityCriterion)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Pestalozzi ; il:target ex:Steiner ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Pestalozzi's intuitive method shaped the self-taught Steiner." .
+ex:c02 a il:Connection ; il:source ex:Poncelet ; il:target ex:SyntheticProjectiveGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Poncelet founded the projective geometry Steiner systematized." .
+ex:c03 a il:Connection ; il:source ex:ConicDefinitionProblem ; il:target ex:AnalyticDistasteObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "The wish for intrinsic conics reflects Steiner's distaste for coordinates." .
+ex:c04 a il:Connection ; il:source ex:ConicDefinitionProblem ; il:target ex:ProjectiveGenerationRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Generating conics intrinsically motivates the projective representation." .
+ex:c05 a il:Connection ; il:source ex:ProjectiveGenerationRepresentationShift ; il:target ex:ConicGeneration ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the projective generation of conics." .
+ex:c06 a il:Connection ; il:source ex:ProjectivePencil ; il:target ex:ConicGeneration ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Two projective pencils generate the conic." .
+ex:c07 a il:Connection ; il:source ex:ConicGeneration ; il:target ex:SteinerConic ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The generation yields the Steiner conic." .
+ex:c08 a il:Connection ; il:source ex:SteinerConic ; il:target ex:Conic ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Steiner conic is a (any) conic, generated projectively." .
+ex:c09 a il:Connection ; il:source ex:SyntheticMethod ; il:target ex:SyntheticProjectiveGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Steiner_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The synthetic method founds Steiner's projective geometry." .
+ex:c10 a il:Connection ; il:source ex:ConicGeneration ; il:target ex:SyntheticProjectiveGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Conic generation anchors the synthetic theory." .
+ex:c11 a il:Connection ; il:source ex:ConicCountingProblem ; il:target ex:ConicCountingDimensionalLift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Counting tangent conics motivates the parameter-space lift." .
+ex:c12 a il:Connection ; il:source ex:ConicCountingDimensionalLift ; il:target ex:SteinerEnumerativeProblem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The lift frames Steiner's enumerative problem." .
+ex:c13 a il:Connection ; il:source ex:ConicParameterSpace ; il:target ex:SteinerEnumerativeProblem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The space of conics is where the count happens." .
+ex:c14 a il:Connection ; il:source ex:TangencyCondition ; il:target ex:ConicParameterSpace ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Each tangency is a hypersurface in the parameter space." .
+ex:c15 a il:Connection ; il:source ex:ConservationOfNumber ; il:target ex:SteinerEnumerativeProblem ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Conservation of number is the heuristic behind the count (subtle: naive use overcounts to 7776)." .
+ex:c16 a il:Connection ; il:source ex:Chasles ; il:target ex:SteinerEnumerativeProblem ;
+  il:connectionType il:refutes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Chasles corrected Steiner's 7776 to 3264." .
+ex:c17 a il:Connection ; il:source ex:ToolReductionProblem ; il:target ex:ConstructibilityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Asking which tools suffice motivates the discovery." .
+ex:c18 a il:Connection ; il:source ex:ConstructibilityInvariantDiscovery ; il:target ex:PonceletSteinerTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the Poncelet-Steiner theorem." .
+ex:c19 a il:Connection ; il:source ex:Straightedge ; il:target ex:PonceletSteinerTheorem ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The straightedge is the sole drawing tool." .
+ex:c20 a il:Connection ; il:source ex:FixedCircle ; il:target ex:PonceletSteinerTheorem ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "One fixed circle with center is the single needed datum." .
+ex:c21 a il:Connection ; il:source ex:SteinerSymmetrization ; il:target ex:IsoperimetricInequality ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Symmetrization argues the circle maximizes area (a further contribution)." .
+ex:c22 a il:Connection ; il:source ex:SteinerSystem ; il:target ex:CombinatoricsDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Steiner_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "Steiner systems found combinatorial design theory (a further contribution)." .
