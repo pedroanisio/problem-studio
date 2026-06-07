@@ -43,8 +43,15 @@ const definedTerms = new Set([...onto.matchAll(/(?:^|\n)\s*:([A-Za-z]\w*)\b/g)].
 const connectionTypes = new Set([...onto.matchAll(/:([A-Za-z]\w*)\s+a\s+:ConnectionType\b/g)].map((m) => m[1]));
 
 // --- find instance files: *.ttl that owl:import the idea-lineage ontology ---
-const instances = readdirSync(REFS)
-  .filter((f) => f.endsWith(".ttl") && f !== ONTOLOGY)
+//     scanned in static/refs AND the generated/ bucket (script-authored instances)
+const listTtl = (sub) => {
+  const dir = sub ? join(REFS, sub) : REFS;
+  let names = [];
+  try { names = readdirSync(dir); } catch { names = []; }
+  return names.filter((f) => f.endsWith(".ttl")).map((f) => (sub ? `${sub}/${f}` : f));
+};
+const instances = [...listTtl(), ...listTtl("generated")]
+  .filter((f) => f !== ONTOLOGY)
   .filter((f) => read(f).includes(`owl:imports`) && read(f).includes(IDEA_LINEAGE_NS));
 
 let errors = 0;

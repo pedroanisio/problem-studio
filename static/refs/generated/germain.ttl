@@ -1,0 +1,587 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/germain-lineage#> .
+@prefix leg:  <https://example.org/legendre-lineage#> .
+@prefix gss:  <https://example.org/gauss-lineage#> .
+@prefix lag:  <https://example.org/lagrange-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/germain-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/legendre-lineage> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/lagrange-lineage> ;
+  dct:title "Sophie Germain Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Sophie Germain's idea-lineage (1776-1831), a French mathematician,
+  physicist, and philosopher who worked independently, barred from a formal career by
+  prejudice against her sex. She corresponded under the pseudonym M. Le Blanc with
+  Lagrange, Legendre, and Gauss. Three breakthroughs are modelled, with diverse operators:
+
+    1. SOPHIE GERMAIN'S THEOREM (1823): if p and 2p+1 are both odd primes, the first case
+       of Fermat's Last Theorem holds for p (such p are now "Sophie Germain primes").
+       (Primary SBO-2: the auxiliary prime / Sophie Germain prime is a new object class.)
+    2. GRAND PLAN FOR FERMAT'S LAST THEOREM (her strategy in letters to Gauss, ~1819):
+       instead of attacking one exponent at a time, seek conditions (non-consecutivity of
+       p-th power residues mod auxiliary primes) covering whole classes of exponents.
+       (Primary SBO-7: a meta-level escape from per-exponent descent.)
+    3. THEORY OF ELASTIC SURFACES (Paris Academy grand prize, 1816): a mathematical model
+       of vibrating plates re-representing Chladni's empirical sand figures as a 4th-order
+       PDE governed by surface curvature. (Primary SBO-4: representation shift.)
+
+  Germain sits across three corpus clusters: her FLT work feeds the number theory of the
+  Legendre lineage (Legendre published a version and built his n=5 proof on her method)
+  and the number theory of the Gauss lineage (her correspondent and intellectual patron);
+  her elasticity work continues the analytical-mechanics tradition of the Lagrange lineage
+  (Lagrange, her first mentor, derived a corrected plate equation from her hypothesis). It
+  owl:imports the Legendre, Gauss, and Lagrange lineages; ex:Legendre owl:sameAs leg:Legendre,
+  ex:Gauss owl:sameAs gss:Gauss, ex:Lagrange owl:sameAs lag:Lagrange.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs, not
+  Germain's private psychology. Sophie Germain's Theorem was first published within
+  Legendre's 1823 memoir and is partly entangled with his contributions; her grand plan
+  never reached its strategic goal (she could not establish infinitely many valid auxiliary
+  primes); her prize-winning elasticity memoir contained an acknowledged error in the
+  governing equation later corrected by others. Classifications are an interpretive
+  candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:GermainIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Sophie Germain: Sophie Germain's theorem, the grand plan for FLT, and the theory of elastic surfaces" ;
+  il:description """
+  A lineage map from the introduction of auxiliary (Sophie Germain) primes proving the
+  first case of Fermat's Last Theorem, through her grand-plan meta-strategy for the whole
+  theorem, to the re-representation of Chladni's vibrating-plate figures as a curvature PDE.
+  """ ;
+  il:hasNode
+    ex:Germain , ex:Lagrange , ex:Legendre , ex:Gauss , ex:Chladni , ex:Fourier ,
+    ex:NumberTheoryCommunity , ex:ElasticityCommunity , ex:ParisAcademy ,
+
+    ex:NumberTheoryDomain , ex:ElasticityDomain , ex:AcousticsDomain ,
+    ex:MathematicalPhysicsDomain , ex:AnalysisDomain ,
+
+    ex:FirstCaseFLTProblem , ex:GeneralFLTProblem , ex:VibratingPlateProblem ,
+    ex:ChladniFigureObservation ,
+
+    ex:OldEmpiricalFigureRep , ex:NewCurvaturePDERep ,
+
+    ex:AuxiliaryPrimeOntologyExpansion , ex:GrandPlanMetaLevelEscape ,
+    ex:ElasticSurfaceRepresentationShift ,
+
+    ex:FermatEquation , ex:AuxiliaryPrime , ex:SophieGermainPrime , ex:NonConsecutivityCondition ,
+    ex:SophieGermainTheorem , ex:FirstCaseFLT , ex:GrandPlan , ex:FLTStrategy ,
+    ex:NumberTheory , ex:ElasticPlate , ex:MeanCurvature , ex:PlateEquation ,
+    ex:ChladniFigure , ex:ElasticityTheory , ex:DescentMethod ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges (Legendre / Gauss / Lagrange)
+  il:hasBreakthroughEvent
+    ex:SophieGermainTheoremBreakthrough ,
+    ex:GrandPlanBreakthrough ,
+    ex:ElasticityBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Germain a il:Person ; il:name "Sophie Germain" ;
+  il:description "French mathematician, physicist, and philosopher; Sophie Germain's theorem and the grand plan for Fermat's Last Theorem, and a founder of the mathematical theory of elasticity." ;
+  il:year "1776"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:birthPlace "Paris, France" ;
+  schema:deathDate "1831"^^xsd:gYear ;
+  schema:knowsAbout "number theory" ;
+  schema:award "Grand Prize of the Paris Academy of Sciences (1816)" .
+ex:Lagrange a il:Person ; il:name "Joseph-Louis Lagrange" ;
+  il:description "Germain's first mentor; recognised 'M. Le Blanc' and derived a corrected plate equation from her elasticity hypothesis." ;
+  il:year "1736"^^xsd:gYear ;
+  owl:sameAs lag:Lagrange .
+ex:Legendre a il:Person ; il:name "Adrien-Marie Legendre" ;
+  il:description "Germain's correspondent and mentor; published a version of her FLT theorem and based his n=5 proof on her method." ;
+  il:year "1752"^^xsd:gYear ;
+  owl:sameAs leg:Legendre .
+ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
+  il:description "Germain's correspondent in number theory; she outlined her grand plan for FLT to him." ;
+  il:year "1777"^^xsd:gYear ;
+  owl:sameAs gss:Gauss .
+ex:Chladni a il:Person ; il:name "Ernst Chladni" ;
+  il:description "German physicist whose vibrating-plate sand figures (1808 Paris lectures) prompted the Academy's elasticity prize." ;
+  il:year "1756"^^xsd:gYear .
+ex:Fourier a il:Person ; il:name "Joseph Fourier" ;
+  il:description "Academician whose friendship helped Germain participate more fully in Parisian scientific life." ;
+  il:year "1768"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community working on Fermat's Last Theorem and Diophantine problems." .
+ex:ElasticityCommunity a il:Community ; il:name "Elasticity / mathematical physics community" ;
+  il:description "The community studying vibrating elastic surfaces after Chladni." .
+ex:ParisAcademy a il:Community ; il:name "Paris Academy of Sciences" ;
+  il:description "The Academie Royale des Sciences whose grand prize Germain won in 1816." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:ElasticityDomain a il:Domain ; il:name "Theory of elasticity" .
+ex:AcousticsDomain a il:Domain ; il:name "Acoustics" .
+ex:MathematicalPhysicsDomain a il:Domain ; il:name "Mathematical physics" .
+ex:AnalysisDomain a il:Domain ; il:name "Analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:FirstCaseFLTProblem a il:Problem ;
+  il:name "First case of Fermat's Last Theorem" ;
+  il:description "Show that x^p + y^p = z^p has no solution with p not dividing xyz, for prime exponents p." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:GeneralFLTProblem a il:Problem ;
+  il:name "Fermat's Last Theorem in general" ;
+  il:description "Prove x^n + y^n = z^n has no nonzero integer solution for any integer n > 2, rather than one exponent at a time." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:VibratingPlateProblem a il:Problem ;
+  il:name "Mathematical theory of vibrating elastic surfaces" ;
+  il:description "Formulate a mathematical theory of elastic surfaces and show it agrees with Chladni's empirical figures (Paris Academy prize challenge, 1809)." ;
+  il:belongsToDomain ex:ElasticityDomain ;
+  il:hasQuestion ex:ChladniFigureObservation .
+
+ex:ChladniFigureObservation a il:Observation ;
+  il:name "Chladni nodal figures" ;
+  il:description "Sand on a bowed glass plate gathers along nodal lines, producing characteristic patterns for each vibration mode." ;
+  il:belongsToDomain ex:AcousticsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldEmpiricalFigureRep a il:RepresentationState ;
+  il:name "Old representation: plate vibration as empirical sand figures" ;
+  il:description "Vibration modes catalogued as observed Chladni nodal patterns, with no governing equation." ;
+  il:representationInput ex:VibratingPlateProblem ;
+  il:representationPrimitive ex:ChladniFigure ;
+  il:representationOutput ex:ElasticityTheory ;
+  il:representationGoal ex:ElasticityTheory .
+
+ex:NewCurvaturePDERep a il:RepresentationState ;
+  il:name "New representation: plate vibration as a curvature PDE" ;
+  il:description "Vibration governed by a fourth-order partial differential equation in which the restoring term depends on the surface curvature of the plate." ;
+  il:representationInput ex:VibratingPlateProblem ;
+  il:representationPrimitive ex:MeanCurvature ;
+  il:representationPrimitive ex:PlateEquation ;
+  il:representationOutput ex:PlateEquation ;
+  il:representationGoal ex:ElasticityDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:FermatEquation a il:Equation ; il:name "Fermat equation" ;
+  il:description "x^p + y^p = z^p for prime exponent p." ; il:formula "x^p + y^p = z^p" ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:AuxiliaryPrime a il:MathematicalObject ; il:name "Auxiliary prime" ;
+  il:description "A prime theta = 2kp+1 used to derive congruence obstructions to the Fermat equation mod theta." ; il:createdBy ex:Germain ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:SophieGermainPrime a il:MathematicalObject ; il:name "Sophie Germain prime" ;
+  il:description "An odd prime p such that 2p+1 is also prime; the simplest valid auxiliary case." ; il:createdBy ex:Germain ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:NonConsecutivityCondition a il:Invariant ; il:name "Non-consecutivity condition" ;
+  il:description "The arithmetic condition that the nonzero p-th power residues mod an auxiliary prime contain no consecutive pair; controls whether an auxiliary prime forces p | xyz." ; il:createdBy ex:Germain ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:SophieGermainTheorem a il:Principle ; il:name "Sophie Germain's theorem" ;
+  il:description "If p and 2p+1 are both odd primes, then the first case of Fermat's Last Theorem holds for p." ; il:createdBy ex:Germain ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:FirstCaseFLT a il:Principle ; il:name "First case of FLT" ;
+  il:description "The statement that the Fermat equation has no solution with p not dividing xyz." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:GrandPlan a il:Method ; il:name "Germain's grand plan" ;
+  il:description "Strategy to prove FLT for an exponent p by exhibiting infinitely many auxiliary primes satisfying the non-consecutivity condition, forcing xyz to be divisible by all of them and hence impossible." ; il:createdBy ex:Germain ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:FLTStrategy a il:Concept ; il:name "Class-of-exponents strategy" ;
+  il:description "The idea of attacking whole classes of exponents through a uniform condition rather than treating each exponent ad hoc." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:NumberTheory a il:Theory ; il:name "Number theory (Germain's FLT work)" ;
+  il:description "Germain's body of number-theoretic results on Fermat's Last Theorem, foundational for over a century." ;
+  il:createdBy ex:Germain ; il:belongsToDomain ex:NumberTheoryDomain ;
+  il:usesMathematics ex:SophieGermainTheorem ; il:usesMathematics ex:AuxiliaryPrime ;
+  il:addressesProblem ex:FirstCaseFLTProblem .
+ex:DescentMethod a il:Method ; il:name "Fermat's method of infinite descent" ;
+  il:description "The prior per-exponent technique Germain's grand plan sought to transcend." ; il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:ElasticPlate a il:MathematicalObject ; il:name "Elastic plate" ;
+  il:description "A thin elastic surface whose transverse vibrations produce Chladni figures." ; il:belongsToDomain ex:ElasticityDomain .
+ex:MeanCurvature a il:MathematicalObject ; il:name "Surface curvature term" ;
+  il:description "The curvature of the deformed plate, whose role Germain posited as the source of the elastic restoring force." ; il:createdBy ex:Germain ; il:belongsToDomain ex:ElasticityDomain .
+ex:PlateEquation a il:Equation ; il:name "Vibrating-plate equation" ;
+  il:description "A fourth-order PDE governing plate vibration; the corrected biharmonic form descends from Germain's curvature hypothesis." ; il:createdBy ex:Germain ; il:belongsToDomain ex:ElasticityDomain .
+ex:ChladniFigure a il:MathematicalObject ; il:name "Chladni figure" ;
+  il:description "A nodal pattern formed by sand on a vibrating plate." ; il:belongsToDomain ex:AcousticsDomain .
+ex:ElasticityTheory a il:Theory ; il:name "Theory of elasticity" ;
+  il:description "The mathematical theory of elastic surfaces Germain helped found, winning the Paris Academy grand prize in 1816." ;
+  il:createdBy ex:Germain ; il:belongsToDomain ex:ElasticityDomain ;
+  il:usesMathematics ex:PlateEquation ; il:usesMathematics ex:MeanCurvature ;
+  il:addressesProblem ex:VibratingPlateProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AuxiliaryPrimeObstruction a il:RelationToObjectPattern ;
+  il:name "Auxiliary-prime-obstruction pattern" ;
+  il:description "A new family of auxiliary primes is introduced whose modular arithmetic obstructs solutions of the target equation." .
+ex:Pattern_ClassOfExponents a il:ProblemToMetaProblemPattern ;
+  il:name "Class-of-exponents pattern" ;
+  il:description "Instead of solving one exponent, characterise the condition under which an entire class of exponents is settled." .
+ex:Pattern_EmpiricalToPDE a il:ObjectToTransformationPattern ;
+  il:name "Empirical-figure-to-PDE pattern" ;
+  il:description "An observed family of physical patterns is re-encoded as the solution set of a governing differential equation." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:AuxiliaryPrimeOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Auxiliary-prime ontology expansion" ;
+  il:description "The auxiliary prime theta = 2kp+1 (and in particular the Sophie Germain prime, k=1) is introduced as a new object whose residue arithmetic obstructs the first case of FLT." ;
+  il:performedBy ex:Germain ;
+  il:hasInput ex:FirstCaseFLTProblem ;
+  il:hasOutput ex:SophieGermainTheorem ;
+  il:hasOutput ex:AuxiliaryPrime ;
+  il:expandsOntologyWith ex:AuxiliaryPrime ;
+  il:expandsOntologyWith ex:SophieGermainPrime ;
+  il:hasCognitivePattern ex:Pattern_AuxiliaryPrimeObstruction ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:GrandPlanMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Grand-plan meta-level escape" ;
+  il:description "Rather than proving FLT exponent by exponent via descent, Germain reframes the goal as finding a condition on auxiliary primes covering whole classes of exponents at once." ;
+  il:performedBy ex:Germain ;
+  il:hasInput ex:GeneralFLTProblem ;
+  il:hasOutput ex:GrandPlan ;
+  il:hasOutput ex:NonConsecutivityCondition ;
+  il:escapesMetaLevelOf ex:GeneralFLTProblem ;
+  il:hasCognitivePattern ex:Pattern_ClassOfExponents ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ElasticSurfaceRepresentationShift a il:RepresentationShift ;
+  il:name "Elastic-surface representation shift" ;
+  il:description "Chladni's empirical sand figures are re-represented as the modes of a fourth-order curvature PDE for the elastic plate." ;
+  il:performedBy ex:Germain ;
+  il:triggeredBy ex:VibratingPlateProblem ;
+  il:hasInput ex:OldEmpiricalFigureRep ;
+  il:hasOutput ex:NewCurvaturePDERep ;
+  il:oldRepresentation ex:OldEmpiricalFigureRep ;
+  il:newRepresentation ex:NewCurvaturePDERep ;
+  il:introducesPrimitive ex:MeanCurvature ;
+  il:introducesPrimitive ex:PlateEquation ;
+  il:hasCognitivePattern ex:Pattern_EmpiricalToPDE ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase4_GlobalCoherence .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:SophieGermainTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Sophie Germain's theorem breakthrough" ;
+  il:description "Germain's theorem that the first case of FLT holds for p when p and 2p+1 are both odd primes (Sophie Germain primes), via auxiliary-prime obstructions." ;
+  il:performedBy ex:Germain ;
+  il:hasInput ex:FirstCaseFLTProblem ;
+  il:hasOutput ex:SophieGermainTheorem ;
+  il:hasOutput ex:SophieGermainPrime ;
+  il:hasCognitivePattern ex:Pattern_AuxiliaryPrimeObstruction ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sophie Germain" ;
+  bc:year 1823 ;
+  bc:workTitle "Sophie Germain's theorem (pub. by Legendre, Mem. Acad. Sci. 6, 1823)" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The auxiliary prime theta = 2kp+1, and especially the
+  Sophie Germain prime (k=1, i.e. 2p+1 prime), enters number theory as a new object whose
+  residue structure obstructs the Fermat equation.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the non-consecutivity of p-th power residues mod theta is the
+      decisive invariant determining whether an auxiliary prime forces p | xyz.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Fermat's-little-theorem residue arithmetic transferred
+      to a constructed auxiliary modulus (a GBO is never primary -- CL-6).
+
+  Cross-link: published within Legendre's memoir; basis of his n=5 proof (Legendre lineage);
+  rests on the modular/reciprocity number theory of the Gauss lineage.
+  """ .
+
+ex:GrandPlanBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Grand-plan breakthrough" ;
+  il:description "Germain's strategic reframing of FLT: prove it for an exponent by exhibiting infinitely many auxiliary primes meeting the non-consecutivity condition, rather than by per-exponent descent." ;
+  il:performedBy ex:Germain ;
+  il:hasInput ex:GeneralFLTProblem ;
+  il:hasOutput ex:GrandPlan ;
+  il:hasOutput ex:FLTStrategy ;
+  il:hasCognitivePattern ex:Pattern_ClassOfExponents ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sophie Germain" ;
+  bc:year 1819 ;
+  bc:workTitle "Letters to Gauss outlining the grand plan for Fermat's Last Theorem" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Germain steps out of solving FLT one exponent at a time
+  and instead asks for a uniform condition on auxiliary primes that would settle whole classes
+  of exponents -- a shift from the object problem to its possibility space.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the non-consecutivity condition is the structural invariant the
+      meta-strategy is organised around.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the drive to replace ad hoc per-exponent descent with one
+      unifying mechanism (a GBO is never primary -- CL-6).
+
+  Caveat: the plan never reached its goal; Germain could not establish infinitely many valid
+  auxiliary primes. Cross-link: addressed to Gauss (Gauss lineage), her number-theory patron.
+  """ .
+
+ex:ElasticityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Theory of elastic surfaces breakthrough" ;
+  il:description "Germain's prize-winning model re-representing Chladni's vibrating-plate figures as the modes of a fourth-order curvature PDE, founding the mathematical theory of elasticity." ;
+  il:performedBy ex:Germain ;
+  il:hasInput ex:VibratingPlateProblem ;
+  il:hasOutput ex:PlateEquation ;
+  il:hasOutput ex:ElasticityTheory ;
+  il:hasCognitivePattern ex:Pattern_EmpiricalToPDE ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sophie Germain" ;
+  bc:year 1816 ;
+  bc:workTitle "Recherches sur la théorie des surfaces élastiques (Paris Academy grand prize)" ;
+  bc:domain "Theory of elasticity" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Chladni's empirically catalogued nodal figures are
+  re-encoded as the eigenmodes of a governing fourth-order partial differential equation in
+  which the restoring force depends on the plate's surface curvature.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the elastic plate, its curvature term, and the plate equation
+      become first-class objects of a mathematical theory of elasticity.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the analytical-mechanics habit of deriving motion from a
+      variational/curvature law transferred to elastic surfaces (a GBO is never primary -- CL-6).
+
+  Caveat: her prize memoir contained an error in the governing equation later corrected (Lagrange
+  and others). Cross-link: continues the analytical mechanics of the Lagrange lineage.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_NewPrimitive_AuxiliaryPrime a il:NewPrimitiveRole ;
+  il:roleEntity ex:AuxiliaryPrime ; il:roleInBreakthrough ex:SophieGermainTheoremBreakthrough ;
+  il:roleDescription "The auxiliary / Sophie Germain prime is the new object the theorem rests on." .
+ex:Role_Invariant_NonConsecutivity a il:InvariantRole ;
+  il:roleEntity ex:NonConsecutivityCondition ; il:roleInBreakthrough ex:SophieGermainTheoremBreakthrough ;
+  il:roleDescription "The non-consecutivity condition is the decisive invariant." .
+ex:Role_Trigger_GeneralFLT a il:Trigger ;
+  il:roleEntity ex:GeneralFLTProblem ; il:roleInBreakthrough ex:GrandPlanBreakthrough ;
+  il:roleDescription "The whole of Fermat's Last Theorem is the meta-problem the grand plan addresses." .
+ex:Role_PriorTool_Descent a il:PriorToolRole ;
+  il:roleEntity ex:DescentMethod ; il:roleInBreakthrough ex:GrandPlanBreakthrough ;
+  il:roleDescription "Infinite descent is the per-exponent prior tool the grand plan sought to transcend." .
+ex:Role_NewPrimitive_PlateEquation a il:NewPrimitiveRole ;
+  il:roleEntity ex:PlateEquation ; il:roleInBreakthrough ex:ElasticityBreakthrough ;
+  il:roleDescription "The curvature PDE is the new governing object for vibrating plates." .
+ex:Role_ResultingTheory_Elasticity a il:ResultingTheoryRole ;
+  il:roleEntity ex:ElasticityTheory ; il:roleInBreakthrough ex:ElasticityBreakthrough ;
+  il:roleDescription "The mathematical theory of elasticity is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Elastiques1821 a il:TextSource ;
+  il:name "Germain, Recherches sur la théorie des surfaces élastiques (1821)" ;
+  il:description "Germain's published memoir on elastic surfaces, following the 1816 prize." ;
+  il:year "1821"^^xsd:gYear .
+ex:Source_LegendreMemoir1823 a il:TextSource ;
+  il:name "Legendre, Mémoire (Mem. Acad. Sci. 6, 1823) containing Sophie Germain's theorem" ;
+  il:description "The memoir in which Sophie Germain's theorem first appears in print." ;
+  il:year "1823"^^xsd:gYear .
+ex:Source_LettersToGauss a il:TextSource ;
+  il:name "Germain's correspondence with Gauss (grand plan for FLT)" ;
+  il:description "Letters outlining her strategy for a general proof of Fermat's Last Theorem." ;
+  il:year "1819"^^xsd:gYear .
+
+ex:Evidence_Germain_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Germain's works and correspondence" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Elastiques1821 ;
+  il:derivedFromSource ex:Source_LegendreMemoir1823 ;
+  il:derivedFromSource ex:Source_LettersToGauss .
+ex:Evidence_Germain_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Germain's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Germain_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Germain breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Legendre / Gauss / Lagrange)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:SophieGermainTheorem ; il:target leg:NumberTheoryDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Sophie Germain's theorem was published within Legendre's number-theory work (leg:NumberTheoryDomain) and underpins his n=5 proof of FLT." .
+ex:x02 a il:Connection ;
+  il:source ex:NumberTheory ; il:target leg:Source_Essai1798 ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Germain first took up number theory through Legendre's Essai sur la théorie des nombres (leg:Source_Essai1798)." .
+ex:x03 a il:Connection ;
+  il:source ex:GrandPlan ; il:target gss:Gauss ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Germain outlined the grand plan in correspondence with Gauss (gss:Gauss)." .
+ex:x04 a il:Connection ;
+  il:source ex:AuxiliaryPrime ; il:target gss:QuadraticReciprocity ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "The residue arithmetic of auxiliary primes draws on the quadratic-reciprocity number theory of the Gauss lineage (gss:QuadraticReciprocity)." .
+ex:x05 a il:Connection ;
+  il:source ex:ElasticityTheory ; il:target lag:AnalyticalMechanics ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Germain's theory of elastic surfaces continues the analytical mechanics of the Lagrange lineage (lag:AnalyticalMechanics)." .
+ex:x06 a il:Connection ;
+  il:source ex:PlateEquation ; il:target lag:Lagrange ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Lagrange (lag:Lagrange), Germain's mentor, derived a corrected plate equation from her elasticity hypothesis." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:FirstCaseFLTProblem ; il:target ex:AuxiliaryPrimeOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The first-case problem drives the auxiliary-prime expansion." .
+ex:c02 a il:Connection ; il:source ex:AuxiliaryPrimeOntologyExpansion ; il:target ex:SophieGermainTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion yields Sophie Germain's theorem." .
+ex:c03 a il:Connection ; il:source ex:SophieGermainPrime ; il:target ex:AuxiliaryPrime ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "A Sophie Germain prime is the simplest auxiliary prime (2p+1)." .
+ex:c04 a il:Connection ; il:source ex:NonConsecutivityCondition ; il:target ex:SophieGermainTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Non-consecutivity of residues is the engine of the theorem." .
+ex:c05 a il:Connection ; il:source ex:SophieGermainTheorem ; il:target ex:FirstCaseFLT ;
+  il:connectionType il:solves ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It establishes the first case for the relevant primes." .
+ex:c06 a il:Connection ; il:source ex:SophieGermainTheorem ; il:target ex:NumberTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "It anchors Germain's number-theoretic work." .
+ex:c07 a il:Connection ; il:source ex:FermatEquation ; il:target ex:FirstCaseFLTProblem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The Fermat equation defines the first-case problem." .
+ex:c08 a il:Connection ; il:source ex:GeneralFLTProblem ; il:target ex:GrandPlanMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The general theorem motivates the grand plan." .
+ex:c09 a il:Connection ; il:source ex:GrandPlanMetaLevelEscape ; il:target ex:GrandPlan ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The meta-level escape produces the grand plan." .
+ex:c10 a il:Connection ; il:source ex:GrandPlan ; il:target ex:FLTStrategy ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "The plan embodies a class-of-exponents strategy." .
+ex:c11 a il:Connection ; il:source ex:GrandPlan ; il:target ex:DescentMethod ;
+  il:connectionType il:contradicts ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.80"^^xsd:decimal ; il:note "The plan aims to supersede ad hoc per-exponent descent." .
+ex:c12 a il:Connection ; il:source ex:NonConsecutivityCondition ; il:target ex:GrandPlan ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "The non-consecutivity condition is the hinge of the grand plan." .
+ex:c13 a il:Connection ; il:source ex:AuxiliaryPrime ; il:target ex:GrandPlan ;
+  il:connectionType il:requires ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "The plan requires infinitely many valid auxiliary primes." .
+ex:c14 a il:Connection ; il:source ex:Gauss ; il:target ex:GrandPlan ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.82"^^xsd:decimal ; il:note "Germain developed the plan in dialogue with Gauss." .
+ex:c15 a il:Connection ; il:source ex:VibratingPlateProblem ; il:target ex:ChladniFigureObservation ;
+  il:connectionType il:addresses ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The prize problem is to explain Chladni's figures." .
+ex:c16 a il:Connection ; il:source ex:VibratingPlateProblem ; il:target ex:ElasticSurfaceRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The plate problem motivates the representation shift." .
+ex:c17 a il:Connection ; il:source ex:ElasticSurfaceRepresentationShift ; il:target ex:PlateEquation ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The shift produces the plate equation." .
+ex:c18 a il:Connection ; il:source ex:ChladniFigure ; il:target ex:VibratingPlateProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Chladni figures pose the question to be explained." .
+ex:c19 a il:Connection ; il:source ex:MeanCurvature ; il:target ex:PlateEquation ;
+  il:connectionType il:constrains ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "Germain's curvature hypothesis shapes the governing equation." .
+ex:c20 a il:Connection ; il:source ex:PlateEquation ; il:target ex:ElasticityTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "The plate equation founds the theory of elasticity." .
+ex:c21 a il:Connection ; il:source ex:Chladni ; il:target ex:ChladniFigure ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Germain_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Chladni produced the figures that prompted the prize." .
+ex:c22 a il:Connection ; il:source ex:Fourier ; il:target ex:ElasticityTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Germain_DER ;
+  il:confidence "0.78"^^xsd:decimal ; il:note "Fourier's friendship helped Germain's scientific participation around her elasticity work." .
