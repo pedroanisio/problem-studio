@@ -1,0 +1,563 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/zudilin-lineage#> .
+@prefix ap:   <https://example.org/apery-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/zudilin-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/apery-lineage> ;          # <-- CONNECTS to the Apéry instance
+  dct:title "Wadim Zudilin Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Wadim Zudilin's idea-lineage in the irrationality of zeta
+  values, continuing the Apéry programme. Two breakthroughs are modelled:
+
+    1. ONE OF ζ(5),ζ(7),ζ(9),ζ(11) IS IRRATIONAL (2001): very-well-poised
+       hypergeometric linear forms in odd zeta values, with sharp arithmetic
+       (denominator) control, refining the Ball-Rivoal dimension bound enough to
+       localize irrationality among four specific values. (Primary SBO-4.)
+    2. APÉRY-NUMBER SUPERCONGRUENCES: hidden p-adic invariants of the Apéry
+       numbers (conjectured by Beukers, 1985; advanced by Zudilin and others).
+       (Primary SBO-5.)
+
+  It builds on, and owl:imports, the Apéry instance
+  <https://example.org/apery-lineage>, linking to ap:AperyZeta3Breakthrough,
+  ap:BallRivoalTheorem, ap:ZudilinResult, ap:OddZetaProgramFormation,
+  ap:AperyNumbers, ap:IrrationalityCriterion, and reusing its zeta/Diophantine
+  domains. ex:Zudilin is asserted owl:sameAs ap:Zudilin.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; the generalization of the
+  Apéry-Beukers-Rivoal method (GBO-1) and the elegance of the well-poised
+  structure (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Zudilin's private psychology. The supercongruence thread is collaborative
+  (Beukers's conjecture; advanced by many). Classifications are an interpretive
+  candidate model; dates/attributions are historical simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:ZudilinIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Wadim Zudilin: Odd Zeta Values and the Arithmetic of Hypergeometric Linear Forms" ;
+  il:description """
+  A lineage map from the Apéry programme and the Ball-Rivoal dimension bound,
+  through very-well-poised hypergeometric linear forms and sharp arithmetic
+  control, to the localization 'one of ζ(5),ζ(7),ζ(9),ζ(11) is irrational' and to
+  Apéry-number supercongruences.
+  """ ;
+  il:hasNode
+    ex:Zudilin , ex:Nesterenko , ex:Rhin , ex:Viola , ex:Ball ,
+    ex:NumberTheoryCommunity ,
+
+    ex:HypergeometricSeriesDomain ,
+
+    ex:OddZetaIrrationalityProblem , ex:LocalizeIrrationalityQuestion ,
+    ex:ArithmeticControlObstacle , ex:HypergeometricObservation ,
+    ex:DimensionGrowthObservation , ex:SupercongruenceObservation ,
+
+    ex:OldSingleValueApproximationRep , ex:NewHypergeometricLinearFormRep ,
+
+    ex:HypergeometricRepresentationShift , ex:DimensionLift ,
+    ex:ArithmeticRefinementInvariantDiscovery , ex:OddZetaLocalizationDiscovery ,
+    ex:SupercongruenceInvariantDiscovery ,
+
+    ex:WellPoisedHypergeometricSeries , ex:LinearFormInZetaValues ,
+    ex:RhinViolaGroupMethod , ex:DenominatorEstimate , ex:NesterenkoCriterion ,
+    ex:DimensionLowerBound , ex:OddZetaValues , ex:Zeta5 , ex:AperySupercongruence ,
+    ex:OddZetaIrrationalityConjecture , ex:HypergeometricMethod ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges to the Apéry lineage
+  il:hasBreakthroughEvent
+    ex:ZudilinOddZetaBreakthrough ,
+    ex:ZudilinSupercongruenceBranch .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Zudilin a il:Person ; il:name "Wadim Zudilin" ;
+  il:description "Number theorist specializing in the irrationality and arithmetic of zeta values, hypergeometric series, and supercongruences." ;
+  owl:sameAs ap:Zudilin .
+ex:Nesterenko a il:Person ; il:name "Yuri Nesterenko" ;
+  il:description "Number theorist whose linear-independence criterion underpins these irrationality proofs." .
+ex:Rhin a il:Person ; il:name "Georges Rhin" ;
+  il:description "Co-developed the group-structure arithmetic method for irrationality measures." .
+ex:Viola a il:Person ; il:name "Carlo Viola" ;
+  il:description "Co-developed the group-structure arithmetic method (Rhin-Viola)." .
+ex:Ball a il:Person ; il:name "Keith Ball" ;
+  il:description "With Rivoal, proved the dimension lower bound for the span of odd zeta values." .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Irrationality / number theory community" ;
+  il:description "The community studying the irrationality and arithmetic of zeta values." .
+
+#################################################################
+# 3. DOMAINS  (zeta / Diophantine / number-theory domains reused from the Apéry instance)
+#################################################################
+
+ex:HypergeometricSeriesDomain a il:Domain ; il:name "Hypergeometric series" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:OddZetaIrrationalityProblem a il:Problem ;
+  il:name "Irrationality of the odd zeta values" ;
+  il:description "Which of ζ(3), ζ(5), ζ(7), ... are irrational? Only ζ(3) was individually known (Apéry)." ;
+  il:belongsToDomain ap:SpecialZetaValuesDomain ;
+  il:hasQuestion ex:LocalizeIrrationalityQuestion ;
+  il:hasObstacle ex:ArithmeticControlObstacle .
+
+ex:LocalizeIrrationalityQuestion a il:Question ;
+  il:name "Can irrationality be localized among specific odd values?" ;
+  il:description "Beyond 'infinitely many are irrational', can one name a short list guaranteed to contain an irrational?" ;
+  il:belongsToDomain ap:SpecialZetaValuesDomain .
+
+ex:ArithmeticControlObstacle a il:Obstacle ;
+  il:name "Denominators grow too fast" ;
+  il:description "The naive linear forms in odd zeta values have denominators that overwhelm their smallness; sharp arithmetic control is needed." ;
+  il:belongsToDomain ap:DiophantineApproximationDomain .
+
+ex:HypergeometricObservation a il:Observation ;
+  il:name "Well-poised hypergeometric series give good linear forms" ;
+  il:description "Very-well-poised hypergeometric series produce small linear forms in 1 and the odd zeta values." ;
+  il:belongsToDomain ex:HypergeometricSeriesDomain .
+
+ex:DimensionGrowthObservation a il:Observation ;
+  il:name "Ball-Rivoal dimension growth" ;
+  il:description "The Q-dimension of the span of 1, ζ(3), ζ(5), ..., ζ(2n+1) grows at least like log n, so infinitely many are irrational." ;
+  il:belongsToDomain ap:SpecialZetaValuesDomain ;
+  il:associatedWith ex:Ball .
+
+ex:SupercongruenceObservation a il:Observation ;
+  il:name "Apéry numbers exhibit p-adic congruences" ;
+  il:description "The Apéry numbers satisfy strong congruences modulo powers of primes (supercongruences), conjectured by Beukers." ;
+  il:belongsToDomain ap:CombinatoricsDomain ;
+  il:associatedWith ap:Beukers .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldSingleValueApproximationRep a il:RepresentationState ;
+  il:name "Old representation: approximations to a single zeta value" ;
+  il:description "The Apéry/Beukers approach builds rational approximations to one constant (ζ(3)) at a time." ;
+  il:representationInput ex:OddZetaIrrationalityProblem ;
+  il:representationPrimitive ap:RationalApproximation ;
+  il:representationOutput ap:IrrationalityOfZeta3 ;
+  il:representationGoal ap:IrrationalityMeasure .
+
+ex:NewHypergeometricLinearFormRep a il:RepresentationState ;
+  il:name "New representation: hypergeometric linear forms in many odd zeta values" ;
+  il:description "Very-well-poised hypergeometric series are used to build small linear forms in 1 and several odd zeta values simultaneously, with controlled arithmetic." ;
+  il:representationInput ex:OddZetaIrrationalityProblem ;
+  il:representationPrimitive ex:WellPoisedHypergeometricSeries ;
+  il:representationPrimitive ex:LinearFormInZetaValues ;
+  il:representationPrimitive ex:DenominatorEstimate ;
+  il:representationOutput ex:DimensionLowerBound ;
+  il:representationGoal ex:OddZetaValues .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:WellPoisedHypergeometricSeries a il:MathematicalObject ; il:name "Very-well-poised hypergeometric series" ;
+  il:description "A symmetric class of hypergeometric series yielding small, arithmetically controlled linear forms in zeta values." ;
+  il:belongsToDomain ex:HypergeometricSeriesDomain .
+ex:LinearFormInZetaValues a il:MathematicalObject ; il:name "Linear form in zeta values" ; il:symbol "a₀ + a₁ζ(5) + a₂ζ(7) + …" ;
+  il:description "An integer linear combination of 1 and odd zeta values, made small by the hypergeometric construction." ;
+  il:belongsToDomain ap:DiophantineApproximationDomain .
+ex:RhinViolaGroupMethod a il:Method ; il:name "Rhin-Viola group method" ;
+  il:description "A group-structure technique giving sharp arithmetic (denominator) estimates for the linear forms." ;
+  il:createdBy ex:Rhin ; il:createdBy ex:Viola ; il:belongsToDomain ap:DiophantineApproximationDomain .
+ex:DenominatorEstimate a il:Invariant ; il:name "Arithmetic denominator estimate" ;
+  il:description "The sharp control of the denominators of the linear forms -- the arithmetic invariant deciding whether smallness forces irrationality." ;
+  il:belongsToDomain ap:DiophantineApproximationDomain .
+ex:NesterenkoCriterion a il:Principle ; il:name "Nesterenko's linear-independence criterion" ;
+  il:description "A criterion turning a family of small linear forms into a lower bound on the dimension of the span of the values." ;
+  il:createdBy ex:Nesterenko ; il:belongsToDomain ap:DiophantineApproximationDomain .
+ex:DimensionLowerBound a il:Principle ; il:name "Dimension lower bound (Ball-Rivoal)" ;
+  il:description "dim_Q span{1, ζ(3), ζ(5), ..., ζ(2n+1)} grows at least like log n." ;
+  il:createdBy ex:Ball ; il:belongsToDomain ap:SpecialZetaValuesDomain .
+ex:OddZetaValues a il:MathematicalObject ; il:name "Odd zeta values" ; il:symbol "ζ(2n+1)" ;
+  il:description "The values ζ(3), ζ(5), ζ(7), ... whose irrationality is the central question." ;
+  il:belongsToDomain ap:SpecialZetaValuesDomain .
+ex:Zeta5 a il:MathematicalObject ; il:name "ζ(5)" ; il:symbol "ζ(5) = Σ 1/n⁵" ;
+  il:description "The first odd value beyond ζ(3) whose individual irrationality is still unknown." ;
+  il:belongsToDomain ap:SpecialZetaValuesDomain .
+ex:AperySupercongruence a il:Invariant ; il:name "Apéry-number supercongruence" ; il:symbol "A_{np^r} ≡ A_{np^{r-1}} (mod p^{3r})" ;
+  il:description "A strong p-adic congruence of the Apéry numbers (conjectured by Beukers, 1985)." ;
+  il:belongsToDomain ap:NumberTheoryDomain .
+ex:OddZetaIrrationalityConjecture a il:Question ;
+  il:name "All odd zeta values are irrational (conjecture)" ;
+  il:description "The open conjecture that every ζ(2n+1) is irrational (indeed, with π, algebraically independent)." ;
+  il:belongsToDomain ap:SpecialZetaValuesDomain .
+ex:HypergeometricMethod a il:Theory ; il:name "Hypergeometric-arithmetic method for irrationality" ;
+  il:description "The body of technique -- well-poised hypergeometric series plus arithmetic refinement -- for proving irrationality of zeta values." ;
+  il:belongsToDomain ex:HypergeometricSeriesDomain ;
+  il:usesMathematics ex:WellPoisedHypergeometricSeries ; il:usesMathematics ex:DenominatorEstimate ;
+  il:addressesProblem ex:OddZetaIrrationalityProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SingleToSimultaneous a il:ObjectToTransformationPattern ;
+  il:name "Single-to-simultaneous pattern" ;
+  il:description "Approximating one constant is generalized to small linear forms in many constants at once." .
+ex:Pattern_SmallnessPlusArithmetic a il:InstanceToInvariantPattern ;
+  il:name "Smallness-plus-arithmetic pattern" ;
+  il:description "Analytic smallness is combined with sharp arithmetic control to yield an irrationality/independence invariant." .
+ex:Pattern_BoundToLocalization a il:ProblemToMetaProblemPattern ;
+  il:name "Bound-to-localization pattern" ;
+  il:description "A general existence bound is sharpened to localize the phenomenon among specific cases." .
+ex:Pattern_CombinatorialToPAdic a il:RelationToObjectPattern ;
+  il:name "Combinatorial-to-p-adic pattern" ;
+  il:description "Combinatorial sequences are shown to carry hidden p-adic (congruence) structure." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:HypergeometricRepresentationShift a il:RepresentationShift ;
+  il:name "Hypergeometric linear-form representation shift" ;
+  il:description "From single-value rational approximations to very-well-poised hypergeometric linear forms in several odd zeta values simultaneously." ;
+  il:performedBy ex:Zudilin ;
+  il:triggeredBy ex:OddZetaIrrationalityProblem ;
+  il:triggeredBy ex:HypergeometricObservation ;
+  il:hasInput ex:OldSingleValueApproximationRep ;
+  il:hasOutput ex:NewHypergeometricLinearFormRep ;
+  il:oldRepresentation ex:OldSingleValueApproximationRep ;
+  il:newRepresentation ex:NewHypergeometricLinearFormRep ;
+  il:replacesPrimitive ap:RationalApproximation ;
+  il:introducesPrimitive ex:WellPoisedHypergeometricSeries ;
+  il:introducesPrimitive ex:LinearFormInZetaValues ;
+  il:hasCognitivePattern ex:Pattern_SingleToSimultaneous ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:DimensionLift a il:DimensionalLiftEvent ;
+  il:name "Lift to simultaneous linear forms / dimension argument" ;
+  il:description "The single-value question is lifted into the space of simultaneous linear forms, where Nesterenko's criterion gives a dimension lower bound (Ball-Rivoal)." ;
+  il:performedBy ex:Zudilin ;
+  il:performedBy ex:Ball ;
+  il:hasInput ex:DimensionGrowthObservation ;
+  il:hasOutput ex:DimensionLowerBound ;
+  il:liftsInto ex:LinearFormInZetaValues ;
+  il:liftsInto ex:HypergeometricSeriesDomain ;
+  il:hasCognitivePattern ex:Pattern_SingleToSimultaneous ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ArithmeticRefinementInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Arithmetic-refinement invariant discovery" ;
+  il:description "Sharp denominator estimates (Rhin-Viola type) are the arithmetic invariant that makes the linear forms small enough to bound the dimension strongly." ;
+  il:performedBy ex:Zudilin ;
+  il:hasInput ex:ArithmeticControlObstacle ;
+  il:hasInput ex:RhinViolaGroupMethod ;
+  il:hasOutput ex:DenominatorEstimate ;
+  il:discoversInvariant ex:DenominatorEstimate ;
+  il:hasCognitivePattern ex:Pattern_SmallnessPlusArithmetic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:OddZetaLocalizationDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Localization to four values" ;
+  il:description "The refined bound is strong enough to guarantee that at least one of ζ(5),ζ(7),ζ(9),ζ(11) is irrational." ;
+  il:performedBy ex:Zudilin ;
+  il:hasInput ex:DimensionLowerBound ;
+  il:hasInput ex:DenominatorEstimate ;
+  il:hasOutput ap:ZudilinResult ;
+  il:discoversInvariant ap:ZudilinResult ;
+  il:hasCognitivePattern ex:Pattern_BoundToLocalization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SupercongruenceInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Apéry-number supercongruence invariant" ;
+  il:description "The Apéry numbers are shown to satisfy strong p-adic supercongruences -- a hidden arithmetic invariant of the sequence." ;
+  il:performedBy ex:Zudilin ;
+  il:hasInput ex:SupercongruenceObservation ;
+  il:hasInput ap:AperyNumbers ;
+  il:hasOutput ex:AperySupercongruence ;
+  il:discoversInvariant ex:AperySupercongruence ;
+  il:hasCognitivePattern ex:Pattern_CombinatorialToPAdic ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ZudilinOddZetaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "One of ζ(5),ζ(7),ζ(9),ζ(11) is irrational" ;
+  il:description "Zudilin's 2001 theorem: very-well-poised hypergeometric linear forms with sharp arithmetic localize irrationality among four odd zeta values." ;
+  il:performedBy ex:Zudilin ;
+  il:hasInput ex:OddZetaIrrationalityProblem ;
+  il:hasInput ex:HypergeometricObservation ;
+  il:hasInput ex:ArithmeticControlObstacle ;
+  il:hasOutput ap:ZudilinResult ;
+  il:hasOutput ex:HypergeometricMethod ;
+  il:hasCognitivePattern ex:Pattern_SingleToSimultaneous ;
+  il:hasCognitivePattern ex:Pattern_SmallnessPlusArithmetic ;
+  il:hasCognitivePattern ex:Pattern_BoundToLocalization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:dependsOn ap:AperyZeta3Breakthrough ;
+  il:follows ap:OddZetaProgramFormation ;
+
+  bc:author "Wadim Zudilin" ;
+  bc:year 2001 ;
+  bc:workTitle "One of the numbers ζ(5), ζ(7), ζ(9), ζ(11) is irrational" ;
+  bc:domain "Number theory / Diophantine approximation" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Irrationality is attacked not through
+  single-value approximations but through very-well-poised hypergeometric linear
+  forms in 1 and several odd zeta values simultaneously.
+
+  Secondary:
+    SBO-5 Invariant Discovery: sharp arithmetic (denominator) control is the
+      invariant that makes the bound strong enough to localize irrationality.
+    SBO-3 Dimensional Lift: the problem is lifted into the space of simultaneous
+      linear forms (Nesterenko's criterion / Ball-Rivoal dimension argument).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Apéry-Beukers-Rivoal construction is
+      generalized and refined.
+    GBO-2 Aesthetic Compression: the symmetry of well-poised series guides the
+      construction (a GBO is never primary -- CL-6).
+
+  Depends on, and follows, the Apéry programme (ap:AperyZeta3Breakthrough,
+  ap:OddZetaProgramFormation); the result itself is ap:ZudilinResult in the Apéry
+  lineage. Primary SBO-4 is the interpretive choice; SBO-5 (arithmetic invariant)
+  is a defensible alternative.
+  """ .
+
+ex:ZudilinSupercongruenceBranch
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Apéry-number supercongruences branch" ;
+  il:description "Establishing strong p-adic supercongruences of the Apéry numbers (Beukers's 1985 conjecture; advanced by Zudilin and others)." ;
+  il:performedBy ex:Zudilin ;
+  il:hasInput ex:SupercongruenceObservation ;
+  il:hasInput ap:AperyNumbers ;
+  il:hasOutput ex:AperySupercongruence ;
+  il:hasCognitivePattern ex:Pattern_CombinatorialToPAdic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:dependsOn ap:AperyZeta3Breakthrough ;
+
+  bc:author "Wadim Zudilin and others (conjecture: Frits Beukers)" ;
+  bc:year 2009 ;
+  bc:workTitle "Arithmetic / supercongruences of Apéry-like numbers" ;
+  bc:domain "Number theory / combinatorics" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The Apéry numbers are shown to satisfy
+  strong p-adic supercongruences -- a hidden arithmetic invariant of the sequence.
+
+  Secondary:
+    SBO-2 Ontology Expansion: 'Apéry-like' sequences become a studied class with
+      their own congruence theory (links to modular forms and Calabi-Yau).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the search for clean congruence patterns (a GBO is
+      never primary -- CL-6).
+
+  This thread is collaborative: the supercongruence was conjectured by Beukers
+  (1985) and advanced by many; it is attributed here to Zudilin's research line on
+  the arithmetic of Apéry-like numbers.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_OddZeta a il:Trigger ;
+  il:roleEntity ex:OddZetaIrrationalityProblem ; il:roleInBreakthrough ex:ZudilinOddZetaBreakthrough ;
+  il:roleDescription "The irrationality of the odd zeta values is the driving problem." .
+ex:Role_PriorTool_IrrationalityCriterion a il:PriorToolRole ;
+  il:roleEntity ap:IrrationalityCriterion ; il:roleInBreakthrough ex:ZudilinOddZetaBreakthrough ;
+  il:roleDescription "The Diophantine irrationality criterion (from the Apéry lineage) is the prior tool the linear forms feed." .
+ex:Role_PriorTool_Nesterenko a il:PriorToolRole ;
+  il:roleEntity ex:NesterenkoCriterion ; il:roleInBreakthrough ex:ZudilinOddZetaBreakthrough ;
+  il:roleDescription "Nesterenko's criterion converts small linear forms into a dimension bound." .
+ex:Role_NewPrimitive_WellPoised a il:NewPrimitiveRole ;
+  il:roleEntity ex:WellPoisedHypergeometricSeries ; il:roleInBreakthrough ex:ZudilinOddZetaBreakthrough ;
+  il:roleDescription "Very-well-poised hypergeometric series are the new primitive." .
+ex:Role_Invariant_Denominator a il:InvariantRole ;
+  il:roleEntity ex:DenominatorEstimate ; il:roleInBreakthrough ex:ZudilinOddZetaBreakthrough ;
+  il:roleDescription "The sharp denominator estimate is the arithmetic invariant." .
+ex:Role_ResultingTheory_Hypergeometric a il:ResultingTheoryRole ;
+  il:roleEntity ex:HypergeometricMethod ; il:roleInBreakthrough ex:ZudilinOddZetaBreakthrough ;
+  il:roleDescription "The hypergeometric-arithmetic method is the resulting framework." .
+ex:Role_Invariant_Supercongruence a il:InvariantRole ;
+  il:roleEntity ex:AperySupercongruence ; il:roleInBreakthrough ex:ZudilinSupercongruenceBranch ;
+  il:roleDescription "The supercongruence is the p-adic invariant of the Apéry numbers." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Zudilin2001 a il:TextSource ;
+  il:name "Zudilin, One of the numbers ζ(5),ζ(7),ζ(9),ζ(11) is irrational (Russian Math. Surveys, 2001)" ;
+  il:description "The localization theorem." ;
+  il:year "2001"^^xsd:gYear .
+ex:Source_BallRivoal2001 a il:TextSource ;
+  il:name "Ball-Rivoal, Irrationalité d'une infinité de valeurs de la fonction zêta (2001)" ;
+  il:description "The dimension lower bound: infinitely many odd zeta values are irrational." ;
+  il:year "2001"^^xsd:gYear .
+ex:Source_RhinViola2001 a il:TextSource ;
+  il:name "Rhin and Viola, The group method for irrationality measures" ;
+  il:description "The group-structure arithmetic method." ;
+  il:year "2001"^^xsd:gYear .
+
+ex:Evidence_Zudilin_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Zudilin 2001" ;
+  il:description "Source evidence for the localization theorem." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_Zudilin2001 .
+ex:Evidence_BallRivoal_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Ball-Rivoal 2001" ;
+  il:description "Source evidence for the dimension lower bound." ;
+  il:hasEvidenceType kt:CIT ; il:derivedFromSource ex:Source_BallRivoal2001 .
+ex:Evidence_Zudilin_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependency from hypergeometric linear forms and arithmetic refinement to the localization." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Zudilin_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the representation-shift / arithmetic-invariant classification." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (to the Apéry lineage)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ZudilinOddZetaBreakthrough ; il:target ap:AperyZeta3Breakthrough ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Zudilin_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Zudilin's result depends on, and follows, Apéry's breakthrough." .
+ex:x02 a il:Connection ;
+  il:source ap:BallRivoalTheorem ; il:target ex:DimensionLift ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_BallRivoal_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The Ball-Rivoal dimension theorem (Apéry lineage) is the platform Zudilin sharpens." .
+ex:x03 a il:Connection ;
+  il:source ex:ZudilinOddZetaBreakthrough ; il:target ap:ZudilinResult ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The breakthrough establishes ap:ZudilinResult (defined in the Apéry lineage)." .
+ex:x04 a il:Connection ;
+  il:source ap:OddZetaProgramFormation ; il:target ex:OddZetaIrrationalityProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The odd-zeta programme (seeded by Apéry) frames the problem Zudilin attacks." .
+ex:x05 a il:Connection ;
+  il:source ex:ZudilinSupercongruenceBranch ; il:target ap:AperyNumbers ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The supercongruence branch reveals hidden p-adic structure of ap:AperyNumbers." .
+ex:x06 a il:Connection ;
+  il:source ap:ZudilinResult ; il:target ex:OddZetaIrrationalityConjecture ;
+  il:connectionType il:addresses ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The localization is partial progress toward the full odd-zeta irrationality conjecture." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:OddZetaIrrationalityProblem ; il:target ex:LocalizeIrrationalityQuestion ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The general problem raises the sharper localization question." .
+ex:c02 a il:Connection ; il:source ex:OddZetaIrrationalityProblem ; il:target ex:ArithmeticControlObstacle ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Fast-growing denominators are the central obstacle." .
+ex:c03 a il:Connection ; il:source ex:HypergeometricObservation ; il:target ex:HypergeometricRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Well-poised series motivate the linear-form representation." .
+ex:c04 a il:Connection ; il:source ex:OldSingleValueApproximationRep ; il:target ex:HypergeometricRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_HEU ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Single-value approximation is reformulated as simultaneous linear forms." .
+ex:c05 a il:Connection ; il:source ex:HypergeometricRepresentationShift ; il:target ex:NewHypergeometricLinearFormRep ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_HEU ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The shift creates the hypergeometric linear-form representation." .
+ex:c06 a il:Connection ; il:source ex:WellPoisedHypergeometricSeries ; il:target ex:LinearFormInZetaValues ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "Well-poised series produce the small linear forms." .
+ex:c07 a il:Connection ; il:source ex:RhinViolaGroupMethod ; il:target ex:ArithmeticRefinementInvariantDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The group method enables the sharp denominator estimates." .
+ex:c08 a il:Connection ; il:source ex:ArithmeticRefinementInvariantDiscovery ; il:target ex:DenominatorEstimate ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The refinement yields the sharp denominator estimate." .
+ex:c09 a il:Connection ; il:source ex:LinearFormInZetaValues ; il:target ex:DimensionLift ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Families of linear forms feed the dimension argument." .
+ex:c10 a il:Connection ; il:source ex:NesterenkoCriterion ; il:target ex:DimensionLift ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Nesterenko's criterion converts smallness into a dimension bound." .
+ex:c11 a il:Connection ; il:source ex:DimensionLift ; il:target ex:DimensionLowerBound ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_BallRivoal_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The lift yields the Ball-Rivoal dimension lower bound." .
+ex:c12 a il:Connection ; il:source ex:DimensionLowerBound ; il:target ex:OddZetaLocalizationDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The bound, sharpened, enables the localization." .
+ex:c13 a il:Connection ; il:source ex:DenominatorEstimate ; il:target ex:OddZetaLocalizationDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Sharp arithmetic is what makes the bound strong enough to localize." .
+ex:c14 a il:Connection ; il:source ex:OddZetaLocalizationDiscovery ; il:target ex:Zeta5 ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "ζ(5) is one of the four values among which an irrational must lie." .
+ex:c15 a il:Connection ; il:source ex:OddZetaValues ; il:target ex:OddZetaIrrationalityProblem ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The odd zeta values are the objects of the problem." .
+ex:c16 a il:Connection ; il:source ex:OddZetaLocalizationDiscovery ; il:target ex:HypergeometricMethod ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The proof consolidates the hypergeometric-arithmetic method." .
+ex:c17 a il:Connection ; il:source ex:SupercongruenceObservation ; il:target ex:SupercongruenceInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Observed congruences motivate the supercongruence result." .
+ex:c18 a il:Connection ; il:source ex:SupercongruenceInvariantDiscovery ; il:target ex:AperySupercongruence ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The discovery establishes the Apéry-number supercongruence." .
+ex:c19 a il:Connection ; il:source ex:Nesterenko ; il:target ex:NesterenkoCriterion ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Zudilin_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Nesterenko created the linear-independence criterion." .
+ex:c20 a il:Connection ; il:source ex:HypergeometricMethod ; il:target ex:OddZetaIrrationalityConjecture ;
+  il:connectionType il:addresses ; il:qualityStatus kt:CNJ ; il:hasEvidence ex:Evidence_Zudilin_HEU ;
+  il:confidence "0.80"^^xsd:decimal ; il:note "The method is the current route toward the full conjecture (still open)." .
