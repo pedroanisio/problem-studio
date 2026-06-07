@@ -1,7 +1,7 @@
 @prefix il:   <https://w3id.org/idea-lineage#> .
 @prefix ex:   <https://example.org/fejer-lineage#> .
 @prefix lz:   <https://example.org/luzin-lineage#> .
-@prefix erd:  <https://example.org/erdos-lineage#> .
+@prefix erd:  <https://example.org/erdos-probabilistic-lineage#> .
 @prefix kt:   <https://w3id.org/ktree#> .
 @prefix bc:   <https://w3id.org/breakthrough-cognition#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -22,7 +22,7 @@
     <https://w3id.org/ktree> ,
     <https://w3id.org/breakthrough-cognition> ,
     <https://example.org/luzin-lineage> ,
-    <https://example.org/erdos-lineage> ;
+    <https://example.org/erdos-probabilistic-lineage> ;
   dct:title "Lipót Fejér Idea-Lineage Instance" ;
   rdfs:comment """
   Instance describing Lipót Fejér's idea-lineage (1880-1959), founder of the

@@ -1,0 +1,560 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/calegari-lineage#> .
+@prefix sz:   <https://example.org/scholze-lineage#> .
+@prefix ta:   <https://example.org/tate-lineage#> .
+@prefix ar:   <https://example.org/artin-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/calegari-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/scholze-lineage> ,
+    <https://example.org/tate-lineage> ,
+    <https://example.org/artin-lineage> ;
+  dct:title "Frank Calegari Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Frank Calegari's idea-lineage (b. 1975), a contemporary number
+  theorist (his brother Danny Calegari is the geometric topologist). Three
+  breakthroughs are modelled, with diverse operators:
+
+    1. COMPLETED COHOMOLOGY (Calegari-Emerton): the p-adically completed cohomology of
+       a tower of arithmetic manifolds -- a home for p-adic automorphic forms.
+       (Primary SBO-2.)
+    2. CALEGARI-GERAGHTY METHOD (2018): automorphy lifting beyond Taylor-Wiles when
+       the patching has a defect, via derived/homotopical methods. (Primary SBO-4.)
+    3. MODULARITY OF ABELIAN SURFACES (Boxer-Calegari-Gee-Pilloni, 2021): abelian
+       surfaces over totally real fields are potentially modular. (Primary SBO-5.)
+
+  Calegari sits in the corpus's number-theory cluster: completed cohomology runs on
+  Scholze's perfectoid p-adic geometry and realizes Galois representations (Tate);
+  the Calegari-Geraghty method and modularity are about Galois representations and
+  reciprocity (Artin). It owl:imports the Scholze, Tate, and Artin lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Calegari's private psychology. Completed cohomology is joint with Emerton; the
+  method with Geraghty; the abelian-surfaces theorem with Boxer, Gee, and Pilloni.
+  Classifications are an interpretive candidate model; dates are simplifications, and
+  statements about a living mathematician's ongoing work are necessarily partial.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:CalegariIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Frank Calegari: Completed Cohomology, the Calegari-Geraghty Method, and Modularity of Abelian Surfaces" ;
+  il:description """
+  A lineage map from completed cohomology as a home for p-adic automorphic forms,
+  through the derived patching that lifts automorphy beyond Taylor-Wiles, to the
+  potential modularity of abelian surfaces.
+  """ ;
+  il:hasNode
+    ex:Calegari , ex:Emerton , ex:Geraghty , ex:Gee , ex:DannyCalegari ,
+    ex:NumberTheoryCommunity , ex:LanglandsCommunity , ex:ChicagoSchool ,
+
+    ex:NumberTheoryDomain , ex:ArithmeticGeometryDomain , ex:AutomorphicFormsDomain ,
+    ex:GaloisRepresentationsDomain , ex:PAdicGeometryDomain ,
+
+    ex:PAdicAutomorphicProblem , ex:AutomorphyLiftingProblem , ex:ModularityProblem ,
+    ex:PatchingDefectObstacle ,
+
+    ex:OldNumericalPatchingRep , ex:NewDerivedPatchingRep ,
+
+    ex:CompletedCohomologyOntologyExpansion , ex:DerivedPatchingRepresentationShift ,
+    ex:ModularityInvariantDiscovery ,
+
+    ex:ArithmeticGroup , ex:Tower , ex:CompletedCohomology , ex:PAdicAutomorphicForm , ex:HeckeAlgebra ,
+    ex:PAdicLanglands , ex:TaylorWilesPatching , ex:DerivedHeckeAlgebra , ex:AutomorphyLifting ,
+    ex:CalegariGeraghtyMethod , ex:AbelianSurface , ex:SiegelModularForm , ex:Modularity ,
+    ex:AbelianSurfaceModularity , ex:EisensteinIdeal , ex:LanglandsProgram ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges
+  il:hasBreakthroughEvent
+    ex:CompletedCohomologyBreakthrough ,
+    ex:CalegariGeraghtyBreakthrough ,
+    ex:AbelianSurfaceModularityBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Calegari a il:Person ; il:name "Frank Calegari" ;
+  il:description "Australian-American number theorist (Chicago); completed cohomology, automorphy lifting, and modularity." ;
+  il:year "1975"^^xsd:gYear .
+ex:Emerton a il:Person ; il:name "Matthew Emerton" ;
+  il:description "Co-developer of completed cohomology and the p-adic Langlands program." ;
+  il:year "1971"^^xsd:gYear .
+ex:Geraghty a il:Person ; il:name "David Geraghty" ;
+  il:description "Co-author of the Calegari-Geraghty automorphy-lifting method." ;
+  il:year "1981"^^xsd:gYear .
+ex:Gee a il:Person ; il:name "Toby Gee" ;
+  il:description "Co-author (Boxer-Calegari-Gee-Pilloni) of the modularity of abelian surfaces." ;
+  il:year "1980"^^xsd:gYear .
+ex:DannyCalegari a il:Person ; il:name "Danny Calegari" ;
+  il:description "Frank's brother; geometric topologist (foliations, stable commutator length)." ;
+  il:year "1972"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying automorphic forms and Galois representations." .
+ex:LanglandsCommunity a il:Community ; il:name "Langlands program community" ;
+  il:description "The community pursuing the (p-adic) Langlands correspondence." .
+ex:ChicagoSchool a il:Community ; il:name "Chicago number theory school" ;
+  il:description "The Calegari-Emerton circle at the University of Chicago." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:ArithmeticGeometryDomain a il:Domain ; il:name "Arithmetic geometry" .
+ex:AutomorphicFormsDomain a il:Domain ; il:name "Automorphic forms" .
+ex:GaloisRepresentationsDomain a il:Domain ; il:name "Galois representations" .
+ex:PAdicGeometryDomain a il:Domain ; il:name "p-adic geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:PAdicAutomorphicProblem a il:Problem ;
+  il:name "A home for p-adic automorphic forms" ;
+  il:description "Where do p-adic automorphic forms and their families live, across all levels at once?" ;
+  il:belongsToDomain ex:AutomorphicFormsDomain .
+
+ex:AutomorphyLiftingProblem a il:Problem ;
+  il:name "Automorphy lifting beyond Taylor-Wiles" ;
+  il:description "How to prove a Galois representation is automorphic when the Taylor-Wiles patching has a defect (l_0 > 0)?" ;
+  il:belongsToDomain ex:GaloisRepresentationsDomain ;
+  il:hasObstacle ex:PatchingDefectObstacle .
+
+ex:PatchingDefectObstacle a il:Obstacle ;
+  il:name "Patching defect (l_0 > 0)" ;
+  il:description "When cohomology is spread over several degrees, the Taylor-Wiles numerical coincidence fails." ;
+  il:belongsToDomain ex:GaloisRepresentationsDomain .
+
+ex:ModularityProblem a il:Problem ;
+  il:name "Modularity of higher-dimensional abelian varieties" ;
+  il:description "Are abelian surfaces (genus-2 Jacobians) modular, as elliptic curves are?" ;
+  il:belongsToDomain ex:ArithmeticGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldNumericalPatchingRep a il:RepresentationState ;
+  il:name "Old representation: Taylor-Wiles numerical patching" ;
+  il:description "Modularity lifting via a numerical coincidence of dimensions, valid only when cohomology is concentrated in one degree." ;
+  il:representationInput ex:AutomorphyLiftingProblem ;
+  il:representationPrimitive ex:TaylorWilesPatching ;
+  il:representationOutput ex:AutomorphyLifting ;
+  il:representationGoal ex:AutomorphyLifting .
+
+ex:NewDerivedPatchingRep a il:RepresentationState ;
+  il:name "New representation: derived patching" ;
+  il:description "Patching is recast with derived/homotopical commutative algebra acting on cohomology in several degrees, handling the defect." ;
+  il:representationInput ex:AutomorphyLiftingProblem ;
+  il:representationPrimitive ex:DerivedHeckeAlgebra ;
+  il:representationPrimitive ex:CalegariGeraghtyMethod ;
+  il:representationOutput ex:AutomorphyLifting ;
+  il:representationGoal ex:GaloisRepresentationsDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ArithmeticGroup a il:MathematicalObject ; il:name "Arithmetic group" ;
+  il:description "A group like SL(n,ℤ) whose cohomology carries automorphic information." ; il:belongsToDomain ex:AutomorphicFormsDomain .
+ex:Tower a il:MathematicalObject ; il:name "Tower of arithmetic manifolds" ;
+  il:description "The tower over increasing p-power level, completed p-adically." ; il:belongsToDomain ex:AutomorphicFormsDomain .
+ex:CompletedCohomology a il:MathematicalObject ; il:name "Completed cohomology" ;
+  il:description "The p-adically completed cohomology of the tower; a home for p-adic automorphic forms." ; il:createdBy ex:Calegari ; il:createdBy ex:Emerton ; il:belongsToDomain ex:AutomorphicFormsDomain .
+ex:PAdicAutomorphicForm a il:MathematicalObject ; il:name "p-adic automorphic form" ;
+  il:description "An automorphic form varying p-adically, housed in completed cohomology." ; il:belongsToDomain ex:AutomorphicFormsDomain .
+ex:HeckeAlgebra a il:MathematicalObject ; il:name "Hecke algebra" ;
+  il:description "The algebra of Hecke operators acting on (completed) cohomology." ; il:belongsToDomain ex:AutomorphicFormsDomain .
+ex:PAdicLanglands a il:Theory ; il:name "p-adic Langlands program" ;
+  il:description "The p-adic correspondence between Galois representations and p-adic automorphic forms." ;
+  il:createdBy ex:Calegari ; il:createdBy ex:Emerton ; il:belongsToDomain ex:NumberTheoryDomain ;
+  il:usesMathematics ex:CompletedCohomology ; il:usesMathematics ex:PAdicAutomorphicForm ;
+  il:addressesProblem ex:PAdicAutomorphicProblem .
+ex:TaylorWilesPatching a il:Method ; il:name "Taylor-Wiles patching" ;
+  il:description "The patching argument behind Wiles's modularity proof, valid when cohomology is in one degree." ; il:belongsToDomain ex:GaloisRepresentationsDomain .
+ex:DerivedHeckeAlgebra a il:MathematicalObject ; il:name "Derived Hecke algebra" ;
+  il:description "The derived/graded Hecke action used to patch in the presence of defect." ; il:createdBy ex:Calegari ; il:belongsToDomain ex:GaloisRepresentationsDomain .
+ex:AutomorphyLifting a il:Principle ; il:name "Automorphy lifting" ;
+  il:description "The statement that a Galois representation residually automorphic is automorphic." ; il:belongsToDomain ex:GaloisRepresentationsDomain .
+ex:CalegariGeraghtyMethod a il:Method ; il:name "Calegari-Geraghty method" ;
+  il:description "Automorphy lifting beyond Taylor-Wiles via derived patching, handling l_0 > 0." ; il:createdBy ex:Calegari ; il:createdBy ex:Geraghty ; il:belongsToDomain ex:GaloisRepresentationsDomain .
+ex:AbelianSurface a il:MathematicalObject ; il:name "Abelian surface" ;
+  il:description "A two-dimensional abelian variety, e.g. the Jacobian of a genus-2 curve." ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:SiegelModularForm a il:MathematicalObject ; il:name "Siegel modular form" ;
+  il:description "The automorphic forms (for GSp(4)) matching abelian surfaces." ; il:belongsToDomain ex:AutomorphicFormsDomain .
+ex:Modularity a il:Principle ; il:name "Modularity" ;
+  il:description "The matching of a Galois representation (or variety) to an automorphic form -- a reciprocity statement." ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:AbelianSurfaceModularity a il:Principle ; il:name "Modularity of abelian surfaces" ;
+  il:description "Abelian surfaces over totally real fields are potentially modular (Boxer-Calegari-Gee-Pilloni)." ; il:createdBy ex:Calegari ; il:belongsToDomain ex:ArithmeticGeometryDomain .
+ex:EisensteinIdeal a il:MathematicalObject ; il:name "Eisenstein ideal" ;
+  il:description "The ideal measuring congruences with Eisenstein series, studied by Calegari in higher settings (a further contribution)." ; il:createdBy ex:Calegari ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:LanglandsProgram a il:Theory ; il:name "Langlands program" ;
+  il:description "The web of conjectures relating Galois representations and automorphic forms, advanced p-adically by Calegari." ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:usesMathematics ex:Modularity ; il:usesMathematics ex:CompletedCohomology .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_PAdicInterpolation a il:RelationToObjectPattern ;
+  il:name "p-adic-interpolation pattern" ;
+  il:description "Objects at finite levels are assembled into a single p-adically completed object." .
+ex:Pattern_DerivedPatching a il:ObjectToTransformationPattern ;
+  il:name "Derived-patching pattern" ;
+  il:description "A patching argument is recast with derived structures to handle cohomology in several degrees." .
+ex:Pattern_GaloisAutomorphicMatch a il:InstanceToInvariantPattern ;
+  il:name "Galois-automorphic-match pattern" ;
+  il:description "A variety's Galois representation is shown to match an automorphic form (modularity)." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:CompletedCohomologyOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Completed-cohomology ontology expansion" ;
+  il:description "The p-adically completed cohomology of the tower is introduced as the object housing p-adic automorphic forms." ;
+  il:performedBy ex:Calegari ; il:performedBy ex:Emerton ;
+  il:hasInput ex:PAdicAutomorphicProblem ;
+  il:hasOutput ex:CompletedCohomology ;
+  il:expandsOntologyWith ex:CompletedCohomology ;
+  il:expandsOntologyWith ex:PAdicAutomorphicForm ;
+  il:hasCognitivePattern ex:Pattern_PAdicInterpolation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:DerivedPatchingRepresentationShift a il:RepresentationShift ;
+  il:name "Derived-patching representation shift" ;
+  il:description "Modularity lifting is re-represented from numerical Taylor-Wiles patching to derived patching that handles the defect." ;
+  il:performedBy ex:Calegari ; il:performedBy ex:Geraghty ;
+  il:triggeredBy ex:AutomorphyLiftingProblem ;
+  il:hasInput ex:OldNumericalPatchingRep ;
+  il:hasOutput ex:NewDerivedPatchingRep ;
+  il:oldRepresentation ex:OldNumericalPatchingRep ;
+  il:newRepresentation ex:NewDerivedPatchingRep ;
+  il:introducesPrimitive ex:DerivedHeckeAlgebra ;
+  il:introducesPrimitive ex:CalegariGeraghtyMethod ;
+  il:hasCognitivePattern ex:Pattern_DerivedPatching ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:ModularityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Abelian-surface modularity discovery" ;
+  il:description "Abelian surfaces over totally real fields are shown to be potentially modular -- their Galois representations match Siegel modular forms." ;
+  il:performedBy ex:Calegari ;
+  il:hasInput ex:ModularityProblem ;
+  il:hasOutput ex:AbelianSurfaceModularity ;
+  il:discoversInvariant ex:Modularity ;
+  il:hasCognitivePattern ex:Pattern_GaloisAutomorphicMatch ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:CompletedCohomologyBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Completed cohomology breakthrough" ;
+  il:description "Calegari and Emerton's completed cohomology, a home for p-adic automorphic forms and the p-adic Langlands program." ;
+  il:performedBy ex:Calegari ; il:performedBy ex:Emerton ;
+  il:hasInput ex:PAdicAutomorphicProblem ;
+  il:hasOutput ex:CompletedCohomology ;
+  il:hasOutput ex:PAdicLanglands ;
+  il:hasCognitivePattern ex:Pattern_PAdicInterpolation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Frank Calegari and Matthew Emerton" ;
+  bc:year 2012 ;
+  bc:workTitle "Completed cohomology -- a survey (and the underlying work)" ;
+  bc:domain "Automorphic forms / p-adic Langlands" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Completed cohomology is introduced as the object
+  housing p-adic automorphic forms across all levels.
+
+  Secondary:
+    SBO-3 Dimensional Lift: cohomology at finite levels is p-adically interpolated into
+      a single large completed object.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Iwasawa-theoretic p-adic interpolation
+      transferred to the cohomology of arithmetic groups (a GBO is never primary -- CL-6).
+
+  Cross-link: realized via Scholze's perfectoid p-adic geometry and carrying Galois
+  representations of the Tate kind.
+  """ .
+
+ex:CalegariGeraghtyBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Calegari-Geraghty method breakthrough" ;
+  il:description "Calegari and Geraghty's 2018 automorphy lifting beyond Taylor-Wiles, via derived patching handling the defect." ;
+  il:performedBy ex:Calegari ; il:performedBy ex:Geraghty ;
+  il:hasInput ex:AutomorphyLiftingProblem ;
+  il:hasOutput ex:CalegariGeraghtyMethod ;
+  il:hasOutput ex:AutomorphyLifting ;
+  il:hasCognitivePattern ex:Pattern_DerivedPatching ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Frank Calegari and David Geraghty" ;
+  bc:year 2018 ;
+  bc:workTitle "Modularity lifting beyond the Taylor-Wiles method" ;
+  bc:domain "Galois representations" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The patching argument is re-represented with
+  derived/homotopical commutative algebra acting on cohomology in several degrees.
+
+  Secondary:
+    SBO-5 Invariant Discovery: automorphy lifting holds even when the Taylor-Wiles
+      numerical coincidence fails (l_0 > 0).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: derived commutative algebra transferred into
+      the modularity-lifting framework (a GBO is never primary -- CL-6).
+
+  Cross-link: about the Galois representations of the Artin/Scholze lineages.
+  """ .
+
+ex:AbelianSurfaceModularityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Modularity of abelian surfaces breakthrough" ;
+  il:description "Boxer-Calegari-Gee-Pilloni's 2021 proof that abelian surfaces over totally real fields are potentially modular." ;
+  il:performedBy ex:Calegari ; il:performedBy ex:Gee ;
+  il:hasInput ex:ModularityProblem ;
+  il:hasOutput ex:AbelianSurfaceModularity ;
+  il:hasOutput ex:Modularity ;
+  il:hasCognitivePattern ex:Pattern_GaloisAutomorphicMatch ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "George Boxer, Frank Calegari, Toby Gee, Vincent Pilloni" ;
+  bc:year 2021 ;
+  bc:workTitle "Abelian surfaces over totally real fields are potentially modular" ;
+  bc:domain "Arithmetic geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Modularity is the invariant correspondence: an
+  abelian surface's Galois representation matches a Siegel modular form.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the relevant Siegel modular forms and Galois
+      representations are organized as the matching objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the elliptic-curve modularity strategy
+      transferred to abelian surfaces (a GBO is never primary -- CL-6).
+
+  Cross-link: about the Tate module / Galois representation of the abelian surface and
+  a non-abelian (Langlands) reciprocity generalizing Artin's.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_PAdicAutomorphic a il:Trigger ;
+  il:roleEntity ex:PAdicAutomorphicProblem ; il:roleInBreakthrough ex:CompletedCohomologyBreakthrough ;
+  il:roleDescription "Housing p-adic automorphic forms is the problem completed cohomology solves." .
+ex:Role_NewPrimitive_CompletedCohomology a il:NewPrimitiveRole ;
+  il:roleEntity ex:CompletedCohomology ; il:roleInBreakthrough ex:CompletedCohomologyBreakthrough ;
+  il:roleDescription "Completed cohomology is the new primitive." .
+ex:Role_Obstacle_Defect a il:ObstacleRole ;
+  il:roleEntity ex:PatchingDefectObstacle ; il:roleInBreakthrough ex:CalegariGeraghtyBreakthrough ;
+  il:roleDescription "The patching defect is the obstacle the method overcomes." .
+ex:Role_NewPrimitive_DerivedHecke a il:NewPrimitiveRole ;
+  il:roleEntity ex:DerivedHeckeAlgebra ; il:roleInBreakthrough ex:CalegariGeraghtyBreakthrough ;
+  il:roleDescription "The derived Hecke algebra is the new primitive." .
+ex:Role_Invariant_Modularity a il:InvariantRole ;
+  il:roleEntity ex:Modularity ; il:roleInBreakthrough ex:AbelianSurfaceModularityBreakthrough ;
+  il:roleDescription "Modularity is the discovered correspondence invariant." .
+ex:Role_ResultingTheory_Langlands a il:ResultingTheoryRole ;
+  il:roleEntity ex:LanglandsProgram ; il:roleInBreakthrough ex:AbelianSurfaceModularityBreakthrough ;
+  il:roleDescription "The Langlands program is the framework advanced." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_CompletedCohomology a il:TextSource ;
+  il:name "Calegari and Emerton, completed cohomology (and survey)" ;
+  il:description "Completed cohomology and the p-adic Langlands program." ;
+  il:year "2012"^^xsd:gYear .
+ex:Source_BeyondTaylorWiles2018 a il:TextSource ;
+  il:name "Calegari and Geraghty, Modularity lifting beyond the Taylor-Wiles method (2018)" ;
+  il:description "The Calegari-Geraghty method." ;
+  il:year "2018"^^xsd:gYear .
+ex:Source_AbelianSurfaces2021 a il:TextSource ;
+  il:name "Boxer, Calegari, Gee, Pilloni, Abelian surfaces are potentially modular (2021)" ;
+  il:description "Modularity of abelian surfaces." ;
+  il:year "2021"^^xsd:gYear .
+
+ex:Evidence_Calegari_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Calegari's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_CompletedCohomology ;
+  il:derivedFromSource ex:Source_BeyondTaylorWiles2018 ;
+  il:derivedFromSource ex:Source_AbelianSurfaces2021 .
+ex:Evidence_Calegari_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Calegari's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Calegari_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Calegari breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Scholze / Tate / Artin)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:CompletedCohomology ; il:target sz:PerfectoidSpace ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Completed cohomology of Shimura varieties is computed via Scholze's perfectoid spaces (sz:PerfectoidSpace)." .
+ex:x02 a il:Connection ;
+  il:source ex:CompletedCohomology ; il:target ta:GaloisRepresentation ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Completed cohomology carries and produces the Galois representations of the Tate lineage (ta:GaloisRepresentation)." .
+ex:x03 a il:Connection ;
+  il:source ex:AutomorphyLifting ; il:target sz:GaloisRepresentationApplications ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Automorphy lifting works with Galois deformations, in the circle of Scholze's Galois-representation applications (sz:GaloisRepresentationApplications)." .
+ex:x04 a il:Connection ;
+  il:source ex:CalegariGeraghtyMethod ; il:target ar:GaloisRepresentation ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The method proves automorphy of the Galois representations of the Artin lineage (ar:GaloisRepresentation)." .
+ex:x05 a il:Connection ;
+  il:source ex:AbelianSurfaceModularity ; il:target ta:TateModule ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Modularity of an abelian surface concerns the Galois action on its Tate module (ta:TateModule)." .
+ex:x06 a il:Connection ;
+  il:source ex:Modularity ; il:target ar:ArtinReciprocity ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Modularity is a non-abelian (Langlands) reciprocity generalizing Artin's reciprocity (ar:ArtinReciprocity)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:PAdicAutomorphicProblem ; il:target ex:CompletedCohomologyOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Housing p-adic automorphic forms motivates completed cohomology." .
+ex:c02 a il:Connection ; il:source ex:CompletedCohomologyOntologyExpansion ; il:target ex:CompletedCohomology ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces completed cohomology." .
+ex:c03 a il:Connection ; il:source ex:Tower ; il:target ex:CompletedCohomology ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It is the p-adic limit over the tower." .
+ex:c04 a il:Connection ; il:source ex:ArithmeticGroup ; il:target ex:Tower ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Arithmetic groups define the manifolds of the tower." .
+ex:c05 a il:Connection ; il:source ex:CompletedCohomology ; il:target ex:PAdicAutomorphicForm ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It houses the p-adic automorphic forms." .
+ex:c06 a il:Connection ; il:source ex:HeckeAlgebra ; il:target ex:CompletedCohomology ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Hecke operators act on completed cohomology." .
+ex:c07 a il:Connection ; il:source ex:CompletedCohomology ; il:target ex:PAdicLanglands ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Calegari_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It is the home of the p-adic Langlands program." .
+ex:c08 a il:Connection ; il:source ex:AutomorphyLiftingProblem ; il:target ex:PatchingDefectObstacle ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The defect blocks Taylor-Wiles patching." .
+ex:c09 a il:Connection ; il:source ex:AutomorphyLiftingProblem ; il:target ex:DerivedPatchingRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The lifting problem motivates derived patching." .
+ex:c10 a il:Connection ; il:source ex:TaylorWilesPatching ; il:target ex:DerivedPatchingRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Calegari_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Numerical patching is reformulated derivedly." .
+ex:c11 a il:Connection ; il:source ex:DerivedPatchingRepresentationShift ; il:target ex:CalegariGeraghtyMethod ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the Calegari-Geraghty method." .
+ex:c12 a il:Connection ; il:source ex:DerivedHeckeAlgebra ; il:target ex:CalegariGeraghtyMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The derived Hecke algebra drives the method." .
+ex:c13 a il:Connection ; il:source ex:CalegariGeraghtyMethod ; il:target ex:AutomorphyLifting ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It yields automorphy lifting beyond Taylor-Wiles." .
+ex:c14 a il:Connection ; il:source ex:CompletedCohomology ; il:target ex:CalegariGeraghtyMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Cohomology in several degrees (the completed setting) is where the method is needed." .
+ex:c15 a il:Connection ; il:source ex:ModularityProblem ; il:target ex:ModularityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The modularity problem drives the discovery." .
+ex:c16 a il:Connection ; il:source ex:ModularityInvariantDiscovery ; il:target ex:AbelianSurfaceModularity ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes modularity of abelian surfaces." .
+ex:c17 a il:Connection ; il:source ex:AbelianSurface ; il:target ex:AbelianSurfaceModularity ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The theorem concerns abelian surfaces." .
+ex:c18 a il:Connection ; il:source ex:SiegelModularForm ; il:target ex:AbelianSurfaceModularity ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Abelian surfaces match Siegel modular forms (GSp(4))." .
+ex:c19 a il:Connection ; il:source ex:CalegariGeraghtyMethod ; il:target ex:AbelianSurfaceModularity ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "The derived-patching method is a tool in the modularity proof." .
+ex:c20 a il:Connection ; il:source ex:AbelianSurfaceModularity ; il:target ex:Modularity ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "It instantiates modularity in dimension two." .
+ex:c21 a il:Connection ; il:source ex:Modularity ; il:target ex:LanglandsProgram ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Modularity is a case of Langlands reciprocity." .
+ex:c22 a il:Connection ; il:source ex:EisensteinIdeal ; il:target ex:LanglandsProgram ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Calegari_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "Calegari's Eisenstein-ideal work feeds the broader program (a further contribution)." .

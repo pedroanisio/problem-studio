@@ -1,0 +1,568 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/yoneda-lineage#> .
+@prefix mac:  <https://example.org/maclane-lineage#> .
+@prefix noe:  <https://example.org/noether-lineage#> .
+@prefix fro:  <https://example.org/frobenius-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/yoneda-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/maclane-lineage> ,
+    <https://example.org/noether-lineage> ,
+    <https://example.org/frobenius-lineage> ;
+  dct:title "Nobuo Yoneda Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Nobuo Yoneda's idea-lineage (1930-1996). Three breakthroughs
+  are modelled, with diverse operators:
+
+    1. YONEDA LEMMA (1954): natural transformations Hom(A,−) ⇒ F correspond to elements
+       of F(A) -- an object is determined by its functor of points. (Primary SBO-5.)
+    2. YONEDA EMBEDDING: a category embeds fully faithfully into its presheaf category
+       via representable functors (generalizing Cayley's theorem). (Primary SBO-4.)
+    3. YONEDA EXT / PRODUCT (1954): Ext^n interpreted as classes of n-fold extensions,
+       with the Yoneda composition product. (Primary SBO-2.)
+
+  Yoneda sits at the heart of the corpus's structural cluster: the lemma and embedding
+  are category theory (Mac Lane lineage) and generalize the regular representation
+  (Frobenius lineage); the Yoneda interpretation of Ext is homological algebra of
+  modules (Mac Lane and Noether lineages). It owl:imports the Mac Lane, Noether, and
+  Frobenius lineages; the shared category-theory agents are owl:sameAs the Mac Lane
+  ones.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Yoneda's private psychology. The lemma was named by Mac Lane after a Paris
+  conversation. Classifications are an interpretive candidate model; dates are
+  simplifications (Yoneda's work on programming languages is modelled as a node).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:YonedaIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Nobuo Yoneda: the Yoneda Lemma, the Embedding, and Yoneda Ext" ;
+  il:description """
+  A lineage map from the natural bijection at the heart of category theory (the
+  Yoneda lemma), through the fully faithful embedding of a category into its
+  presheaves, to the extension-class interpretation of Ext with the Yoneda product.
+  """ ;
+  il:hasNode
+    ex:Yoneda , ex:MacLane , ex:Eilenberg , ex:Cartan , ex:Grothendieck ,
+    ex:CategoryTheoryCommunity , ex:AlgebraCommunity , ex:TokyoSchool ,
+
+    ex:CategoryTheoryDomain , ex:HomologicalAlgebraDomain , ex:FoundationsDomain ,
+    ex:AlgebraDomain , ex:ComputerScienceDomain ,
+
+    ex:ObjectIdentityProblem , ex:CategoryComparisonProblem , ex:ExtComputationProblem ,
+    ex:RelationalObservation ,
+
+    ex:OldIntrinsicObjectRep , ex:NewRepresentableFunctorRep ,
+
+    ex:YonedaCorrespondenceInvariantDiscovery , ex:RepresentableFunctorRepresentationShift ,
+    ex:YonedaExtOntologyExpansion ,
+
+    ex:Functor , ex:HomFunctor , ex:RepresentableFunctor , ex:YonedaLemma , ex:NaturalBijection ,
+    ex:FunctorOfPoints , ex:RelationalIdentity , ex:YonedaEmbedding , ex:PresheafCategory ,
+    ex:FullyFaithful , ex:CayleyTheorem , ex:Object , ex:YonedaExt , ex:NFoldExtension ,
+    ex:YonedaProduct , ex:ExtGroup , ex:CategoryTheory , ex:ProgrammingLanguage ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges
+  il:hasBreakthroughEvent
+    ex:YonedaLemmaBreakthrough ,
+    ex:YonedaEmbeddingBreakthrough ,
+    ex:YonedaExtBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Yoneda a il:Person ; il:name "Nobuo Yoneda" ;
+  il:description "Japanese mathematician and computer scientist; the Yoneda lemma, embedding, and Ext product." ;
+  il:year "1930"^^xsd:gYear .
+ex:MacLane a il:Person ; il:name "Saunders Mac Lane" ;
+  il:description "Named the Yoneda lemma; co-founder of category theory." ;
+  il:year "1909"^^xsd:gYear ;
+  owl:sameAs mac:MacLane .
+ex:Eilenberg a il:Person ; il:name "Samuel Eilenberg" ;
+  il:description "Co-founder of category theory and homological algebra." ;
+  il:year "1913"^^xsd:gYear ;
+  owl:sameAs mac:Eilenberg .
+ex:Cartan a il:Person ; il:name "Henri Cartan" ;
+  il:description "His Paris seminar (with Eilenberg) framed the homological algebra Yoneda contributed to." ;
+  il:year "1904"^^xsd:gYear ;
+  owl:sameAs mac:Cartan .
+ex:Grothendieck a il:Person ; il:name "Alexander Grothendieck" ;
+  il:description "Made the functor-of-points / Yoneda viewpoint central to algebraic geometry." ;
+  il:year "1928"^^xsd:gYear ;
+  owl:sameAs mac:Grothendieck .
+
+ex:CategoryTheoryCommunity a il:Community ; il:name "Category theory community" ;
+  il:description "The community studying categories, functors, and natural transformations." .
+ex:AlgebraCommunity a il:Community ; il:name "Algebra community" ;
+  il:description "The community studying homological and abstract algebra." .
+ex:TokyoSchool a il:Community ; il:name "Tokyo school" ;
+  il:description "Yoneda's milieu at the University of Tokyo, spanning mathematics and computing." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:CategoryTheoryDomain a il:Domain ; il:name "Category theory" .
+ex:HomologicalAlgebraDomain a il:Domain ; il:name "Homological algebra" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of mathematics" .
+ex:AlgebraDomain a il:Domain ; il:name "Abstract algebra" .
+ex:ComputerScienceDomain a il:Domain ; il:name "Computer science" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ObjectIdentityProblem a il:Problem ;
+  il:name "What determines an object?" ;
+  il:description "How is an object of a category characterized -- by its internals, or by its relationships to other objects?" ;
+  il:belongsToDomain ex:CategoryTheoryDomain ;
+  il:hasQuestion ex:RelationalObservation .
+
+ex:RelationalObservation a il:Observation ;
+  il:name "Objects are probed by morphisms" ;
+  il:description "All accessible information about an object is carried by the morphisms into (or out of) it." ;
+  il:belongsToDomain ex:CategoryTheoryDomain .
+
+ex:CategoryComparisonProblem a il:Problem ;
+  il:name "Comparing a category with a concrete one" ;
+  il:description "Can an abstract category be faithfully represented inside a familiar (functor) category?" ;
+  il:belongsToDomain ex:CategoryTheoryDomain .
+
+ex:ExtComputationProblem a il:Problem ;
+  il:name "A concrete meaning for Ext" ;
+  il:description "What do the higher Ext groups classify, and how do they compose?" ;
+  il:belongsToDomain ex:HomologicalAlgebraDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldIntrinsicObjectRep a il:RepresentationState ;
+  il:name "Old representation: objects by their internal structure" ;
+  il:description "Objects studied through their elements/internal makeup, category by category." ;
+  il:representationInput ex:CategoryComparisonProblem ;
+  il:representationPrimitive ex:Object ;
+  il:representationOutput ex:YonedaEmbedding ;
+  il:representationGoal ex:YonedaEmbedding .
+
+ex:NewRepresentableFunctorRep a il:RepresentationState ;
+  il:name "New representation: objects as representable functors" ;
+  il:description "Each object is re-encoded as its representable functor Hom(−,A), embedding the category into presheaves." ;
+  il:representationInput ex:CategoryComparisonProblem ;
+  il:representationPrimitive ex:RepresentableFunctor ;
+  il:representationPrimitive ex:PresheafCategory ;
+  il:representationOutput ex:YonedaEmbedding ;
+  il:representationGoal ex:CategoryTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Functor a il:MathematicalObject ; il:name "Functor" ;
+  il:description "A structure-preserving map between categories." ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:HomFunctor a il:MathematicalObject ; il:name "Hom-functor" ; il:symbol "Hom(A,−)" ;
+  il:description "The functor of morphisms from a fixed object A." ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:RepresentableFunctor a il:MathematicalObject ; il:name "Representable functor" ;
+  il:description "A functor isomorphic to a Hom-functor; the image of an object under Yoneda." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:YonedaLemma a il:Principle ; il:name "Yoneda lemma" ;
+  il:description "Nat(Hom(A,−), F) ≅ F(A), naturally -- the fundamental lemma of category theory." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:NaturalBijection a il:Invariant ; il:name "Natural bijection" ;
+  il:description "The natural one-to-one correspondence asserted by the lemma." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:FunctorOfPoints a il:Concept ; il:name "Functor of points" ;
+  il:description "An object viewed through all morphisms into it; it determines the object." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:RelationalIdentity a il:Concept ; il:name "Relational identity of objects" ;
+  il:description "The principle that an object is determined (up to iso) by its web of morphisms." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:YonedaEmbedding a il:Principle ; il:name "Yoneda embedding" ;
+  il:description "The fully faithful functor C → [C^op, Set] sending A to Hom(−,A)." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:PresheafCategory a il:MathematicalObject ; il:name "Presheaf category" ;
+  il:description "The category of functors [C^op, Set] into which C embeds." ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:FullyFaithful a il:Invariant ; il:name "Fully faithful" ;
+  il:description "The embedding preserves and reflects all morphisms -- no information is lost." ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:CayleyTheorem a il:Principle ; il:name "Cayley's theorem" ;
+  il:description "A group embeds in its symmetric group via the regular representation -- the one-object Yoneda embedding." ; il:belongsToDomain ex:AlgebraDomain .
+ex:Object a il:MathematicalObject ; il:name "Object" ;
+  il:description "An object of a category, characterized by Yoneda through its morphisms." ; il:belongsToDomain ex:CategoryTheoryDomain .
+ex:YonedaExt a il:MathematicalObject ; il:name "Yoneda Ext" ;
+  il:description "Ext^n interpreted as equivalence classes of n-fold exact sequences (extensions)." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:NFoldExtension a il:MathematicalObject ; il:name "n-fold extension" ;
+  il:description "A long exact sequence representing a class in Ext^n." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:YonedaProduct a il:Principle ; il:name "Yoneda product" ;
+  il:description "The composition of extensions making Ext a graded ring." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:ExtGroup a il:MathematicalObject ; il:name "Ext group" ;
+  il:description "The derived functor of Hom, given a concrete extension-class meaning by Yoneda." ; il:belongsToDomain ex:HomologicalAlgebraDomain .
+ex:CategoryTheory a il:Theory ; il:name "Category theory (the Yoneda perspective)" ;
+  il:description "Category theory organized around representability and the functor of points." ;
+  il:createdBy ex:Yoneda ; il:belongsToDomain ex:CategoryTheoryDomain ;
+  il:usesMathematics ex:YonedaLemma ; il:usesMathematics ex:RepresentableFunctor ;
+  il:addressesProblem ex:ObjectIdentityProblem .
+ex:ProgrammingLanguage a il:MathematicalObject ; il:name "Programming language semantics" ;
+  il:description "Yoneda's work on programming languages (ALGOL); category theory later grounded semantics (a further contribution)." ; il:createdBy ex:Yoneda ; il:belongsToDomain ex:ComputerScienceDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ObjectAsRelations a il:RelationToObjectPattern ;
+  il:name "Object-as-relations pattern" ;
+  il:description "An object is captured entirely by the morphisms relating it to all others." .
+ex:Pattern_EmbedViaRepresentables a il:ObjectToTransformationPattern ;
+  il:name "Embed-via-representables pattern" ;
+  il:description "A category is faithfully re-encoded by replacing each object with its representable functor." .
+ex:Pattern_ExtAsExtensions a il:InstanceToInvariantPattern ;
+  il:name "Ext-as-extensions pattern" ;
+  il:description "Abstract derived-functor groups are realized as concrete classes of extensions with a product." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:YonedaCorrespondenceInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Yoneda correspondence discovery" ;
+  il:description "A natural bijection Nat(Hom(A,−), F) ≅ F(A) is discovered, showing an object is determined by its functor of points." ;
+  il:performedBy ex:Yoneda ;
+  il:hasInput ex:ObjectIdentityProblem ;
+  il:hasInput ex:RelationalObservation ;
+  il:hasOutput ex:YonedaLemma ;
+  il:hasOutput ex:NaturalBijection ;
+  il:discoversInvariant ex:NaturalBijection ;
+  il:hasCognitivePattern ex:Pattern_ObjectAsRelations ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:RepresentableFunctorRepresentationShift a il:RepresentationShift ;
+  il:name "Representable-functor representation shift" ;
+  il:description "Objects are re-represented as their representable functors, embedding the category into its presheaves fully faithfully." ;
+  il:performedBy ex:Yoneda ;
+  il:triggeredBy ex:CategoryComparisonProblem ;
+  il:hasInput ex:OldIntrinsicObjectRep ;
+  il:hasOutput ex:NewRepresentableFunctorRep ;
+  il:oldRepresentation ex:OldIntrinsicObjectRep ;
+  il:newRepresentation ex:NewRepresentableFunctorRep ;
+  il:introducesPrimitive ex:RepresentableFunctor ;
+  il:introducesPrimitive ex:PresheafCategory ;
+  il:hasCognitivePattern ex:Pattern_EmbedViaRepresentables ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:YonedaExtOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Yoneda Ext ontology expansion" ;
+  il:description "Ext^n is given a concrete ontology of n-fold extension classes, with the Yoneda composition product." ;
+  il:performedBy ex:Yoneda ;
+  il:hasInput ex:ExtComputationProblem ;
+  il:hasOutput ex:YonedaExt ;
+  il:expandsOntologyWith ex:NFoldExtension ;
+  il:expandsOntologyWith ex:YonedaProduct ;
+  il:hasCognitivePattern ex:Pattern_ExtAsExtensions ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:YonedaLemmaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Yoneda lemma breakthrough" ;
+  il:description "Yoneda's 1954 lemma: natural transformations from a Hom-functor correspond to elements of the target functor." ;
+  il:performedBy ex:Yoneda ;
+  il:hasInput ex:ObjectIdentityProblem ;
+  il:hasOutput ex:YonedaLemma ;
+  il:hasOutput ex:FunctorOfPoints ;
+  il:hasOutput ex:CategoryTheory ;
+  il:hasCognitivePattern ex:Pattern_ObjectAsRelations ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nobuo Yoneda" ;
+  bc:year 1954 ;
+  bc:workTitle "The Yoneda lemma (communicated via Mac Lane)" ;
+  bc:domain "Category theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The natural bijection Nat(Hom(A,−),F) ≅ F(A) is
+  the fundamental correspondence -- an object is determined by its functor of points.
+
+  Secondary:
+    SBO-1 Frame Inversion: identity is reframed from an object's internals to its web
+      of relationships (morphisms).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a single elegant bijection encapsulates representability
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the central lemma of the category theory of the Mac Lane lineage.
+  """ .
+
+ex:YonedaEmbeddingBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Yoneda embedding breakthrough" ;
+  il:description "Yoneda's fully faithful embedding of a category into its presheaf category via representable functors." ;
+  il:performedBy ex:Yoneda ;
+  il:hasInput ex:CategoryComparisonProblem ;
+  il:hasOutput ex:YonedaEmbedding ;
+  il:hasOutput ex:RepresentableFunctor ;
+  il:hasCognitivePattern ex:Pattern_EmbedViaRepresentables ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nobuo Yoneda" ;
+  bc:year 1954 ;
+  bc:workTitle "The Yoneda embedding into presheaves" ;
+  bc:domain "Category theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Each object is re-represented as its representable
+  functor, embedding the category fully faithfully into its presheaves.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the presheaf category and representable functors become
+      organizing objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the regular-representation idea generalized from
+      groups to categories (a GBO is never primary -- CL-6).
+
+  Cross-link: generalizes Cayley's theorem / the regular representation (Frobenius
+  lineage); the morphism-centric view echoes Noether's structural method.
+  """ .
+
+ex:YonedaExtBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Yoneda Ext / product breakthrough" ;
+  il:description "Yoneda's interpretation of Ext^n as n-fold extension classes, with the Yoneda composition product." ;
+  il:performedBy ex:Yoneda ;
+  il:hasInput ex:ExtComputationProblem ;
+  il:hasOutput ex:YonedaExt ;
+  il:hasOutput ex:YonedaProduct ;
+  il:hasCognitivePattern ex:Pattern_ExtAsExtensions ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Nobuo Yoneda" ;
+  bc:year 1954 ;
+  bc:workTitle "On the homology theory of modules (Yoneda Ext)" ;
+  bc:domain "Homological algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Ext^n is given a concrete ontology of n-fold
+  extension classes, with the Yoneda product as a composition.
+
+  Secondary:
+    SBO-4 Representation Shift: the abstract derived functor is re-represented through
+      exact sequences (extensions).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: composition of extensions modelled on the
+      composition of morphisms (a GBO is never primary -- CL-6).
+
+  Cross-link: a concrete realization of the Ext functor of Mac Lane's homological
+  algebra, for modules in Noether's sense.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ObjectIdentity a il:Trigger ;
+  il:roleEntity ex:ObjectIdentityProblem ; il:roleInBreakthrough ex:YonedaLemmaBreakthrough ;
+  il:roleDescription "Characterizing objects is the problem the lemma settles." .
+ex:Role_Invariant_NaturalBijection a il:InvariantRole ;
+  il:roleEntity ex:NaturalBijection ; il:roleInBreakthrough ex:YonedaLemmaBreakthrough ;
+  il:roleDescription "The natural bijection is the discovered invariant." .
+ex:Role_NewPrimitive_Representable a il:NewPrimitiveRole ;
+  il:roleEntity ex:RepresentableFunctor ; il:roleInBreakthrough ex:YonedaEmbeddingBreakthrough ;
+  il:roleDescription "The representable functor is the new primitive." .
+ex:Role_PriorTool_Cayley a il:PriorToolRole ;
+  il:roleEntity ex:CayleyTheorem ; il:roleInBreakthrough ex:YonedaEmbeddingBreakthrough ;
+  il:roleDescription "Cayley's theorem is the one-object precedent." .
+ex:Role_NewPrimitive_Extension a il:NewPrimitiveRole ;
+  il:roleEntity ex:NFoldExtension ; il:roleInBreakthrough ex:YonedaExtBreakthrough ;
+  il:roleDescription "The n-fold extension is the new primitive for Ext." .
+ex:Role_ResultingTheory_CategoryTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:CategoryTheory ; il:roleInBreakthrough ex:YonedaLemmaBreakthrough ;
+  il:roleDescription "The representability-centered category theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_YonedaLemma1954 a il:TextSource ;
+  il:name "Yoneda lemma and embedding (1954, via Mac Lane)" ;
+  il:description "The Yoneda lemma and the embedding into presheaves." ;
+  il:year "1954"^^xsd:gYear .
+ex:Source_YonedaExt1954 a il:TextSource ;
+  il:name "Yoneda, On the homology theory of modules (1954)" ;
+  il:description "The Yoneda Ext and product." ;
+  il:year "1954"^^xsd:gYear .
+ex:Source_YonedaExt1960 a il:TextSource ;
+  il:name "Yoneda, On Ext and exact sequences (1960)" ;
+  il:description "The extension-class interpretation of Ext." ;
+  il:year "1960"^^xsd:gYear .
+
+ex:Evidence_Yoneda_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Yoneda's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_YonedaLemma1954 ;
+  il:derivedFromSource ex:Source_YonedaExt1954 ;
+  il:derivedFromSource ex:Source_YonedaExt1960 .
+ex:Evidence_Yoneda_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Yoneda's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Yoneda_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Yoneda breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Mac Lane / Noether / Frobenius)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:YonedaLemma ; il:target mac:NaturalTransformation ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The Yoneda lemma counts the natural transformations of the Mac Lane lineage (mac:NaturalTransformation)." .
+ex:x02 a il:Connection ;
+  il:source ex:YonedaEmbedding ; il:target fro:GroupRepresentation ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Yoneda embedding generalizes Cayley's theorem -- the regular group representation (fro:GroupRepresentation) is its one-object case." .
+ex:x03 a il:Connection ;
+  il:source ex:YonedaEmbedding ; il:target mac:Functor ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The embedding lands in a category of functors (mac:Functor) -- the presheaves." .
+ex:x04 a il:Connection ;
+  il:source ex:YonedaEmbedding ; il:target noe:AbstractStructure ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Characterizing objects by their morphisms is the categorical apex of Noether's structural method (noe:AbstractStructure)." .
+ex:x05 a il:Connection ;
+  il:source ex:YonedaExt ; il:target mac:Ext ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Yoneda reformulated the Ext functor (mac:Ext) as classes of extensions with a product." .
+ex:x06 a il:Connection ;
+  il:source ex:YonedaExt ; il:target noe:Module ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Yoneda Ext classifies extensions of the modules of the Noether lineage (noe:Module)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:ObjectIdentityProblem ; il:target ex:RelationalObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The identity question surfaces the primacy of morphisms." .
+ex:c02 a il:Connection ; il:source ex:ObjectIdentityProblem ; il:target ex:YonedaCorrespondenceInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It motivates the Yoneda correspondence." .
+ex:c03 a il:Connection ; il:source ex:YonedaCorrespondenceInvariantDiscovery ; il:target ex:YonedaLemma ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the Yoneda lemma." .
+ex:c04 a il:Connection ; il:source ex:HomFunctor ; il:target ex:YonedaLemma ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The lemma is stated for the Hom-functor." .
+ex:c05 a il:Connection ; il:source ex:YonedaLemma ; il:target ex:NaturalBijection ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Its content is the natural bijection." .
+ex:c06 a il:Connection ; il:source ex:YonedaLemma ; il:target ex:FunctorOfPoints ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It shows the functor of points determines the object." .
+ex:c07 a il:Connection ; il:source ex:FunctorOfPoints ; il:target ex:RelationalIdentity ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "An object is its web of relationships." .
+ex:c08 a il:Connection ; il:source ex:YonedaLemma ; il:target ex:CategoryTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Yoneda_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It is the central lemma of category theory." .
+ex:c09 a il:Connection ; il:source ex:CategoryComparisonProblem ; il:target ex:RepresentableFunctorRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Comparing categories motivates the embedding." .
+ex:c10 a il:Connection ; il:source ex:RepresentableFunctorRepresentationShift ; il:target ex:YonedaEmbedding ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the Yoneda embedding." .
+ex:c11 a il:Connection ; il:source ex:YonedaEmbedding ; il:target ex:RepresentableFunctor ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Objects map to representable functors." .
+ex:c12 a il:Connection ; il:source ex:RepresentableFunctor ; il:target ex:PresheafCategory ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Representables live in the presheaf category." .
+ex:c13 a il:Connection ; il:source ex:YonedaEmbedding ; il:target ex:FullyFaithful ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The embedding is fully faithful." .
+ex:c14 a il:Connection ; il:source ex:YonedaEmbedding ; il:target ex:CayleyTheorem ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Cayley's theorem is the one-object special case." .
+ex:c15 a il:Connection ; il:source ex:Object ; il:target ex:RepresentableFunctor ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Each object becomes its representable functor." .
+ex:c16 a il:Connection ; il:source ex:ExtComputationProblem ; il:target ex:YonedaExtOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Giving Ext a concrete meaning motivates the expansion." .
+ex:c17 a il:Connection ; il:source ex:YonedaExtOntologyExpansion ; il:target ex:YonedaExt ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces Yoneda Ext." .
+ex:c18 a il:Connection ; il:source ex:NFoldExtension ; il:target ex:YonedaExt ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Ext^n classes are n-fold extensions." .
+ex:c19 a il:Connection ; il:source ex:YonedaProduct ; il:target ex:YonedaExt ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Yoneda product makes Ext a graded ring." .
+ex:c20 a il:Connection ; il:source ex:YonedaExt ; il:target ex:ExtGroup ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It gives the Ext groups a concrete interpretation." .
+ex:c21 a il:Connection ; il:source ex:MacLane ; il:target ex:YonedaLemma ;
+  il:connectionType il:explains ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Mac Lane named and popularized the lemma." .
+ex:c22 a il:Connection ; il:source ex:CategoryTheory ; il:target ex:ProgrammingLanguage ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Yoneda_DER ;
+  il:confidence "0.82"^^xsd:decimal ; il:note "Category theory later grounded programming-language semantics, a field Yoneda also worked in (a further contribution)." .

@@ -1,0 +1,559 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/smale-lineage#> .
+@prefix veb:  <https://example.org/veblen-lineage#> .
+@prefix kol:  <https://example.org/kolmogorov-lineage#> .
+@prefix ch:   <https://example.org/church-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/smale-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/veblen-lineage> ,
+    <https://example.org/kolmogorov-lineage> ,
+    <https://example.org/church-lineage> ;
+  dct:title "Stephen Smale Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Stephen Smale's idea-lineage (b. 1930), Fields Medalist (1966).
+  Three breakthroughs are modelled, with diverse operators:
+
+    1. GENERALIZED POINCARÉ CONJECTURE (dim ≥ 5, 1961): a homotopy n-sphere is
+       homeomorphic to Sⁿ, via the h-cobordism theorem. (Primary SBO-5.)
+    2. SMALE HORSESHOE (1960): a structurally stable chaotic map, founding hyperbolic
+       dynamical systems. (Primary SBO-2.)
+    3. BLUM-SHUB-SMALE MODEL (1989): a theory of computation over the real numbers.
+       (Primary SBO-4.)
+
+  Smale is a cross-domain hub: his high-dimensional topology builds on Veblen's
+  topology; the horseshoe is the chaotic pillar of modern dynamics opposite
+  Kolmogorov's KAM order; the BSS model is the real-number analogue of Church's
+  Turing computation. It owl:imports the Veblen, Kolmogorov, and Church lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Smale's private psychology. The BSS model is joint with Blum and Shub; the
+  h-cobordism theorem uses the Whitney trick. Classifications are an interpretive
+  candidate model; dates are simplifications, and statements about a living
+  mathematician's ongoing work are necessarily partial (sphere eversion and Smale's
+  problems are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:SmaleIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Stephen Smale: High-Dimensional Poincaré, the Horseshoe, and Computation over the Reals" ;
+  il:description """
+  A lineage map across the generalized Poincaré conjecture and h-cobordism theorem in
+  high dimensions, the Smale horseshoe founding hyperbolic dynamics, and the
+  Blum-Shub-Smale model of computation over the real numbers.
+  """ ;
+  il:hasNode
+    ex:Smale , ex:Poincare , ex:Blum , ex:Shub , ex:Whitney ,
+    ex:TopologyCommunity , ex:DynamicalSystemsCommunity , ex:ComputationCommunity ,
+
+    ex:TopologyDomain , ex:DynamicalSystemsDomain , ex:ComputationDomain ,
+    ex:DifferentialTopologyDomain , ex:GeometryDomain ,
+
+    ex:HighDimPoincareProblem , ex:ChaosProblem , ex:RealComputationProblem ,
+    ex:HighDimensionObservation ,
+
+    ex:OldDiscreteComputationRep , ex:NewRealComputationRep ,
+
+    ex:HCobordismInvariantDiscovery , ex:HorseshoeOntologyExpansion ,
+    ex:RealComputationRepresentationShift ,
+
+    ex:HomotopySphere , ex:HCobordism , ex:HandleDecomposition , ex:WhitneyTrick ,
+    ex:GeneralizedPoincare , ex:HCobordismTheorem , ex:DifferentialTopology , ex:HorseshoeMap ,
+    ex:SymbolicDynamics , ex:HyperbolicSet , ex:AxiomA , ex:StructuralStability , ex:SmaleHorseshoe ,
+    ex:RealNumberMachine , ex:BSSMachine , ex:RealComputability , ex:SphereEversion , ex:SmaleProblems ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Veblen / Kolmogorov / Church)
+  il:hasBreakthroughEvent
+    ex:GeneralizedPoincareBreakthrough ,
+    ex:SmaleHorseshoeBreakthrough ,
+    ex:BSSModelBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Smale a il:Person ; il:name "Stephen Smale" ;
+  il:description "American mathematician; high-dimensional Poincaré, the horseshoe, and computation over the reals." ;
+  il:year "1930"^^xsd:gYear .
+ex:Poincare a il:Person ; il:name "Henri Poincaré" ;
+  il:description "Posed the Poincaré conjecture and founded qualitative dynamical systems." ;
+  il:year "1854"^^xsd:gYear .
+ex:Blum a il:Person ; il:name "Lenore Blum" ;
+  il:description "Co-author of the Blum-Shub-Smale model of real computation." ;
+  il:year "1942"^^xsd:gYear .
+ex:Shub a il:Person ; il:name "Michael Shub" ;
+  il:description "Co-author of the BSS model; dynamical systems and complexity." ;
+  il:year "1943"^^xsd:gYear .
+ex:Whitney a il:Person ; il:name "Hassler Whitney" ;
+  il:description "The Whitney trick, the key device in the h-cobordism theorem." ;
+  il:year "1907"^^xsd:gYear .
+
+ex:TopologyCommunity a il:Community ; il:name "Topology community" ;
+  il:description "The community studying manifolds and their classification." .
+ex:DynamicalSystemsCommunity a il:Community ; il:name "Dynamical systems community" ;
+  il:description "The community studying chaos, hyperbolicity, and stability." .
+ex:ComputationCommunity a il:Community ; il:name "Theory of computation community" ;
+  il:description "The community studying models of computation and complexity." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:TopologyDomain a il:Domain ; il:name "Topology" .
+ex:DynamicalSystemsDomain a il:Domain ; il:name "Dynamical systems" .
+ex:ComputationDomain a il:Domain ; il:name "Theory of computation" .
+ex:DifferentialTopologyDomain a il:Domain ; il:name "Differential topology" .
+ex:GeometryDomain a il:Domain ; il:name "Geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:HighDimPoincareProblem a il:Problem ;
+  il:name "Poincaré conjecture in high dimensions" ;
+  il:description "Is a homotopy n-sphere homeomorphic to the n-sphere for n ≥ 5?" ;
+  il:belongsToDomain ex:DifferentialTopologyDomain ;
+  il:hasQuestion ex:HighDimensionObservation .
+
+ex:HighDimensionObservation a il:Observation ;
+  il:name "High dimensions afford more room" ;
+  il:description "In dimension ≥ 5 there is enough room to apply the Whitney trick and slide handles past one another." ;
+  il:belongsToDomain ex:DifferentialTopologyDomain .
+
+ex:ChaosProblem a il:Problem ;
+  il:name "Structurally stable chaos" ;
+  il:description "Is complicated (chaotic) dynamics ever robust under perturbation?" ;
+  il:belongsToDomain ex:DynamicalSystemsDomain .
+
+ex:RealComputationProblem a il:Problem ;
+  il:name "Computation over the real numbers" ;
+  il:description "How to define computability and complexity for algorithms on real-number (continuous) inputs?" ;
+  il:belongsToDomain ex:ComputationDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDiscreteComputationRep a il:RepresentationState ;
+  il:name "Old representation: computation over finite alphabets" ;
+  il:description "Computability framed over discrete bit-strings, ill-suited to numerical analysis over the reals." ;
+  il:representationInput ex:RealComputationProblem ;
+  il:representationPrimitive ex:RealNumberMachine ;
+  il:representationOutput ex:BSSMachine ;
+  il:representationGoal ex:BSSMachine .
+
+ex:NewRealComputationRep a il:RepresentationState ;
+  il:name "New representation: machines over the reals" ;
+  il:description "Computation is re-encoded as a machine operating on real numbers, with decidability and complexity over ℝ." ;
+  il:representationInput ex:RealComputationProblem ;
+  il:representationPrimitive ex:BSSMachine ;
+  il:representationPrimitive ex:RealComputability ;
+  il:representationOutput ex:BSSMachine ;
+  il:representationGoal ex:ComputationDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:HomotopySphere a il:MathematicalObject ; il:name "Homotopy sphere" ;
+  il:description "A manifold homotopy equivalent to the sphere; shown homeomorphic to it in high dimension." ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:HCobordism a il:MathematicalObject ; il:name "h-cobordism" ;
+  il:description "A cobordism whose inclusions are homotopy equivalences." ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:HandleDecomposition a il:MathematicalObject ; il:name "Handle decomposition" ;
+  il:description "Building a manifold by attaching handles; the tool for cancelling them." ; il:createdBy ex:Smale ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:WhitneyTrick a il:Principle ; il:name "Whitney trick" ;
+  il:description "Cancelling pairs of intersection points in dimension ≥ 5; the engine of h-cobordism." ; il:createdBy ex:Whitney ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:GeneralizedPoincare a il:Principle ; il:name "Generalized Poincaré conjecture (dim ≥ 5)" ;
+  il:description "A homotopy n-sphere is homeomorphic to Sⁿ for n ≥ 5 (Smale 1961)." ; il:createdBy ex:Smale ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:HCobordismTheorem a il:Principle ; il:name "h-cobordism theorem" ;
+  il:description "A simply-connected h-cobordism of dimension ≥ 6 is a product; the high-dimensional classification tool." ; il:createdBy ex:Smale ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:DifferentialTopology a il:Theory ; il:name "Differential topology of high-dimensional manifolds" ;
+  il:description "The classification of manifolds via handles and cobordism, transformed by Smale." ;
+  il:createdBy ex:Smale ; il:belongsToDomain ex:DifferentialTopologyDomain ;
+  il:usesMathematics ex:HCobordismTheorem ; il:usesMathematics ex:HandleDecomposition ;
+  il:addressesProblem ex:HighDimPoincareProblem .
+ex:HorseshoeMap a il:MathematicalObject ; il:name "Horseshoe map" ;
+  il:description "Smale's map folding and stretching the square, with a chaotic invariant Cantor set." ; il:createdBy ex:Smale ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:SymbolicDynamics a il:MathematicalObject ; il:name "Symbolic dynamics" ;
+  il:description "Coding orbits as symbol sequences; the horseshoe is conjugate to the full shift." ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:HyperbolicSet a il:MathematicalObject ; il:name "Hyperbolic set" ;
+  il:description "An invariant set with uniform stretching/contracting directions." ; il:createdBy ex:Smale ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:AxiomA a il:Principle ; il:name "Axiom A" ;
+  il:description "Smale's structural condition isolating well-behaved hyperbolic dynamics." ; il:createdBy ex:Smale ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:StructuralStability a il:Invariant ; il:name "Structural stability" ;
+  il:description "Robustness of the qualitative dynamics under perturbation; the horseshoe is structurally stable." ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:SmaleHorseshoe a il:Principle ; il:name "Smale horseshoe" ;
+  il:description "The structurally stable chaotic example founding hyperbolic dynamical systems." ; il:createdBy ex:Smale ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:RealNumberMachine a il:MathematicalObject ; il:name "Real-number machine" ;
+  il:description "An idealized machine operating exactly on real numbers." ; il:belongsToDomain ex:ComputationDomain .
+ex:BSSMachine a il:MathematicalObject ; il:name "Blum-Shub-Smale machine" ;
+  il:description "A model of computation over the reals (or any ring), with decidability and complexity over ℝ." ; il:createdBy ex:Smale ; il:createdBy ex:Blum ; il:belongsToDomain ex:ComputationDomain .
+ex:RealComputability a il:Concept ; il:name "Computability over the reals" ;
+  il:description "Decidability of subsets of ℝⁿ in the BSS model (e.g. the Mandelbrot set is undecidable)." ; il:createdBy ex:Smale ; il:belongsToDomain ex:ComputationDomain .
+ex:SphereEversion a il:Principle ; il:name "Sphere eversion" ;
+  il:description "The sphere can be turned inside out by a regular homotopy (Smale-Hirsch immersion theory; a further contribution)." ; il:createdBy ex:Smale ; il:belongsToDomain ex:TopologyDomain .
+ex:SmaleProblems a il:Question ; il:name "Smale's problems" ;
+  il:description "Smale's 1998 list of 18 problems for the 21st century (a further contribution)." ; il:createdBy ex:Smale ; il:belongsToDomain ex:GeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_HighDimensionalRoom a il:InstanceToInvariantPattern ;
+  il:name "High-dimensional-room pattern" ;
+  il:description "A problem hard in low dimension becomes tractable in high dimension, where handles can be cancelled." .
+ex:Pattern_SymbolicChaos a il:RelationToObjectPattern ;
+  il:name "Symbolic-chaos pattern" ;
+  il:description "Chaotic dynamics is captured by a robust geometric model coded symbolically." .
+ex:Pattern_ComputationOverContinuum a il:ObjectToTransformationPattern ;
+  il:name "Computation-over-continuum pattern" ;
+  il:description "Computation is re-encoded to operate over a continuum rather than discrete symbols." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:HCobordismInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "h-cobordism invariant discovery" ;
+  il:description "In dimension ≥ 5, homotopy type determines homeomorphism type for simply-connected manifolds, via cancelling handles (Whitney trick)." ;
+  il:performedBy ex:Smale ;
+  il:hasInput ex:HighDimPoincareProblem ;
+  il:hasInput ex:HighDimensionObservation ;
+  il:hasOutput ex:HCobordismTheorem ;
+  il:hasOutput ex:GeneralizedPoincare ;
+  il:discoversInvariant ex:HCobordismTheorem ;
+  il:hasCognitivePattern ex:Pattern_HighDimensionalRoom ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HorseshoeOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Horseshoe ontology expansion" ;
+  il:description "The horseshoe map, hyperbolic sets, and Axiom A are introduced as the objects of structurally stable chaotic dynamics." ;
+  il:performedBy ex:Smale ;
+  il:hasInput ex:ChaosProblem ;
+  il:hasOutput ex:SmaleHorseshoe ;
+  il:expandsOntologyWith ex:HorseshoeMap ;
+  il:expandsOntologyWith ex:HyperbolicSet ;
+  il:hasCognitivePattern ex:Pattern_SymbolicChaos ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:RealComputationRepresentationShift a il:RepresentationShift ;
+  il:name "Real-computation representation shift" ;
+  il:description "Computation is re-represented from discrete bit-strings to machines operating over the real numbers." ;
+  il:performedBy ex:Smale ; il:performedBy ex:Blum ;
+  il:triggeredBy ex:RealComputationProblem ;
+  il:hasInput ex:OldDiscreteComputationRep ;
+  il:hasOutput ex:NewRealComputationRep ;
+  il:oldRepresentation ex:OldDiscreteComputationRep ;
+  il:newRepresentation ex:NewRealComputationRep ;
+  il:introducesPrimitive ex:BSSMachine ;
+  il:introducesPrimitive ex:RealComputability ;
+  il:hasCognitivePattern ex:Pattern_ComputationOverContinuum ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:GeneralizedPoincareBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Generalized Poincaré conjecture breakthrough" ;
+  il:description "Smale's 1961 proof of the Poincaré conjecture in dimensions ≥ 5, via the h-cobordism theorem." ;
+  il:performedBy ex:Smale ;
+  il:hasInput ex:HighDimPoincareProblem ;
+  il:hasOutput ex:GeneralizedPoincare ;
+  il:hasOutput ex:HCobordismTheorem ;
+  il:hasOutput ex:DifferentialTopology ;
+  il:hasCognitivePattern ex:Pattern_HighDimensionalRoom ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Stephen Smale" ;
+  bc:year 1961 ;
+  bc:workTitle "Generalized Poincaré's conjecture in dimensions greater than four" ;
+  bc:domain "Differential topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The h-cobordism theorem -- homotopy type
+  determines homeomorphism type for simply-connected manifolds of dimension ≥ 5 -- is
+  the structural invariant established.
+
+  Secondary:
+    SBO-1 Frame Inversion: the intuition that higher dimensions are harder is inverted;
+      dimension ≥ 5 affords the room for the Whitney trick.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Morse-theoretic handle cancellation transferred
+      to the Poincaré problem (a GBO is never primary -- CL-6).
+
+  Cross-link: a deep result of the topology of the Veblen lineage.
+  """ .
+
+ex:SmaleHorseshoeBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Smale horseshoe breakthrough" ;
+  il:description "Smale's 1960 horseshoe: a structurally stable chaotic map founding hyperbolic dynamical systems." ;
+  il:performedBy ex:Smale ;
+  il:hasInput ex:ChaosProblem ;
+  il:hasOutput ex:SmaleHorseshoe ;
+  il:hasOutput ex:HyperbolicSet ;
+  il:hasCognitivePattern ex:Pattern_SymbolicChaos ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Stephen Smale" ;
+  bc:year 1960 ;
+  bc:workTitle "Differentiable dynamical systems (the horseshoe)" ;
+  bc:domain "Dynamical systems" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The horseshoe map, hyperbolic sets, and Axiom A
+  are introduced as the objects of structurally stable chaotic dynamics.
+
+  Secondary:
+    SBO-4 Representation Shift: chaotic orbits are re-encoded symbolically (conjugacy
+      to the full shift on two symbols).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: one simple folding map captures robust chaos (a GBO
+      is never primary -- CL-6).
+
+  Cross-link: the chaotic pillar of modern dynamics, complementary to the order of
+  Kolmogorov's KAM theorem.
+  """ .
+
+ex:BSSModelBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Blum-Shub-Smale model breakthrough" ;
+  il:description "Smale's (with Blum and Shub) 1989 model of computation and complexity over the real numbers." ;
+  il:performedBy ex:Smale ; il:performedBy ex:Blum ;
+  il:hasInput ex:RealComputationProblem ;
+  il:hasOutput ex:BSSMachine ;
+  il:hasOutput ex:RealComputability ;
+  il:hasCognitivePattern ex:Pattern_ComputationOverContinuum ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Lenore Blum, Michael Shub, Stephen Smale" ;
+  bc:year 1989 ;
+  bc:workTitle "On a theory of computation and complexity over the real numbers" ;
+  bc:domain "Theory of computation" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Computation is re-represented over the real
+  numbers rather than finite alphabets, with decidability and complexity over ℝ.
+
+  Secondary:
+    SBO-2 Ontology Expansion: real-number machines and real decidability/complexity
+      classes become new objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Turing model transferred to continuous
+      (real) inputs (a GBO is never primary -- CL-6).
+
+  Cross-link: the real-number analogue of Church's Turing computation and computability.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_HighDimPoincare a il:Trigger ;
+  il:roleEntity ex:HighDimPoincareProblem ; il:roleInBreakthrough ex:GeneralizedPoincareBreakthrough ;
+  il:roleDescription "The high-dimensional Poincaré conjecture is the problem solved." .
+ex:Role_PriorTool_WhitneyTrick a il:PriorToolRole ;
+  il:roleEntity ex:WhitneyTrick ; il:roleInBreakthrough ex:GeneralizedPoincareBreakthrough ;
+  il:roleDescription "The Whitney trick is the key prior tool." .
+ex:Role_Invariant_HCobordism a il:InvariantRole ;
+  il:roleEntity ex:HCobordismTheorem ; il:roleInBreakthrough ex:GeneralizedPoincareBreakthrough ;
+  il:roleDescription "The h-cobordism theorem is the structural invariant." .
+ex:Role_NewPrimitive_Horseshoe a il:NewPrimitiveRole ;
+  il:roleEntity ex:HorseshoeMap ; il:roleInBreakthrough ex:SmaleHorseshoeBreakthrough ;
+  il:roleDescription "The horseshoe map is the new dynamical primitive." .
+ex:Role_NewPrimitive_BSS a il:NewPrimitiveRole ;
+  il:roleEntity ex:BSSMachine ; il:roleInBreakthrough ex:BSSModelBreakthrough ;
+  il:roleDescription "The BSS machine is the new computational primitive." .
+ex:Role_ResultingTheory_DiffTop a il:ResultingTheoryRole ;
+  il:roleEntity ex:DifferentialTopology ; il:roleInBreakthrough ex:GeneralizedPoincareBreakthrough ;
+  il:roleDescription "High-dimensional differential topology is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Poincare1961 a il:TextSource ;
+  il:name "Smale, Generalized Poincaré's conjecture in dimensions greater than four (1961)" ;
+  il:description "The high-dimensional Poincaré conjecture and h-cobordism." ;
+  il:year "1961"^^xsd:gYear .
+ex:Source_DynamicalSystems1967 a il:TextSource ;
+  il:name "Smale, Differentiable dynamical systems (1967)" ;
+  il:description "The horseshoe and hyperbolic dynamics." ;
+  il:year "1967"^^xsd:gYear .
+ex:Source_BSS1989 a il:TextSource ;
+  il:name "Blum, Shub, Smale, On a theory of computation over the reals (1989)" ;
+  il:description "The BSS model." ;
+  il:year "1989"^^xsd:gYear .
+
+ex:Evidence_Smale_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Smale's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Poincare1961 ;
+  il:derivedFromSource ex:Source_DynamicalSystems1967 ;
+  il:derivedFromSource ex:Source_BSS1989 .
+ex:Evidence_Smale_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Smale's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Smale_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Smale breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Veblen / Kolmogorov / Church)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:GeneralizedPoincare ; il:target veb:Topology ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The generalized Poincaré conjecture is a deep result of the topology of the Veblen lineage (veb:Topology)." .
+ex:x02 a il:Connection ;
+  il:source ex:HCobordismTheorem ; il:target veb:AnalysisSitus ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The h-cobordism theorem builds on the combinatorial topology (analysis situs) Veblen developed (veb:AnalysisSitus)." .
+ex:x03 a il:Connection ;
+  il:source ex:SmaleHorseshoe ; il:target kol:KAMTheorem ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The horseshoe (robust chaos) and the KAM theorem (persistent order, kol:KAMTheorem) are the two complementary pillars of modern dynamics." .
+ex:x04 a il:Connection ;
+  il:source ex:BSSMachine ; il:target ch:TuringMachine ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The BSS machine is the real-number analogue of Church's Turing machine (ch:TuringMachine)." .
+ex:x05 a il:Connection ;
+  il:source ex:RealComputability ; il:target ch:Computability ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Decidability over ℝ generalizes the classical computability of the Church lineage (ch:Computability)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Poincare ; il:target ex:HighDimPoincareProblem ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Poincaré posed the conjecture Smale settled in high dimensions." .
+ex:c02 a il:Connection ; il:source ex:HighDimPoincareProblem ; il:target ex:HighDimensionObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "High dimensions surprisingly afford more room." .
+ex:c03 a il:Connection ; il:source ex:HighDimensionObservation ; il:target ex:HCobordismInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The extra room drives the h-cobordism discovery." .
+ex:c04 a il:Connection ; il:source ex:WhitneyTrick ; il:target ex:HCobordismInvariantDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Whitney trick is the device that cancels handles." .
+ex:c05 a il:Connection ; il:source ex:HCobordismInvariantDiscovery ; il:target ex:HCobordismTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the h-cobordism theorem." .
+ex:c06 a il:Connection ; il:source ex:HandleDecomposition ; il:target ex:HCobordismTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Handle decompositions are the framework of the proof." .
+ex:c07 a il:Connection ; il:source ex:HCobordismTheorem ; il:target ex:GeneralizedPoincare ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It implies the generalized Poincaré conjecture." .
+ex:c08 a il:Connection ; il:source ex:HomotopySphere ; il:target ex:GeneralizedPoincare ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It concerns homotopy spheres in dimension ≥ 5." .
+ex:c09 a il:Connection ; il:source ex:GeneralizedPoincare ; il:target ex:DifferentialTopology ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Smale_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It transformed high-dimensional differential topology." .
+ex:c10 a il:Connection ; il:source ex:SphereEversion ; il:target ex:DifferentialTopology ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Smale's immersion theory (sphere eversion) is part of the same program." .
+ex:c11 a il:Connection ; il:source ex:ChaosProblem ; il:target ex:HorseshoeOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The robust-chaos question motivates the horseshoe." .
+ex:c12 a il:Connection ; il:source ex:HorseshoeOntologyExpansion ; il:target ex:HorseshoeMap ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces the horseshoe map." .
+ex:c13 a il:Connection ; il:source ex:HorseshoeMap ; il:target ex:SymbolicDynamics ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Its invariant set is conjugate to a symbolic shift." .
+ex:c14 a il:Connection ; il:source ex:HorseshoeMap ; il:target ex:HyperbolicSet ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It is the prototype hyperbolic set." .
+ex:c15 a il:Connection ; il:source ex:HyperbolicSet ; il:target ex:AxiomA ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Hyperbolic sets define Axiom A systems." .
+ex:c16 a il:Connection ; il:source ex:HorseshoeMap ; il:target ex:StructuralStability ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The horseshoe is structurally stable." .
+ex:c17 a il:Connection ; il:source ex:SmaleHorseshoe ; il:target ex:HorseshoeMap ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The breakthrough is built around the horseshoe map." .
+ex:c18 a il:Connection ; il:source ex:RealComputationProblem ; il:target ex:RealComputationRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Computation over the reals motivates the BSS representation." .
+ex:c19 a il:Connection ; il:source ex:OldDiscreteComputationRep ; il:target ex:RealComputationRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Smale_HEU ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Discrete computation is reformulated over the reals." .
+ex:c20 a il:Connection ; il:source ex:RealComputationRepresentationShift ; il:target ex:BSSMachine ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the BSS machine." .
+ex:c21 a il:Connection ; il:source ex:BSSMachine ; il:target ex:RealComputability ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It defines decidability over ℝ (e.g. the Mandelbrot set is undecidable)." .
+ex:c22 a il:Connection ; il:source ex:SmaleProblems ; il:target ex:GeometryDomain ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Smale_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "Smale's problems set an agenda across mathematics (a further contribution)." .

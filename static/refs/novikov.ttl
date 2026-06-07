@@ -1,0 +1,568 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/novikov-lineage#> .
+@prefix car:  <https://example.org/cartan-lineage#> .
+@prefix mac:  <https://example.org/maclane-lineage#> .
+@prefix jac:  <https://example.org/jacobi-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/novikov-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/cartan-lineage> ,
+    <https://example.org/maclane-lineage> ,
+    <https://example.org/jacobi-lineage> ;
+  dct:title "Sergei Novikov Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Sergei Petrovich Novikov's idea-lineage (1938-2024), Fields
+  Medalist (1970); his father Pyotr Novikov is the word-problem logician. Three
+  breakthroughs are modelled, with diverse operators:
+
+    1. TOPOLOGICAL INVARIANCE OF PONTRYAGIN CLASSES (1965): the rational Pontryagin
+       classes of a manifold are topological invariants. (Primary SBO-5.)
+    2. ADAMS-NOVIKOV SPECTRAL SEQUENCE (1967): stable homotopy computed via complex
+       cobordism (with the Novikov conjecture nearby). (Primary SBO-4.)
+    3. FINITE-GAP SOLITONS (1974): algebro-geometric solutions of the KdV equation via
+       Riemann theta functions. (Primary SBO-3.)
+
+  Novikov is a topology + integrable-systems hub: his Pontryagin invariance concerns
+  characteristic classes built from connections/curvature (Cartan lineage); the
+  Adams-Novikov spectral sequence and Novikov conjecture are homological/cohomological
+  (Mac Lane lineage); the finite-gap method solves solitons by theta functions on a
+  Jacobian (Jacobi lineage). It owl:imports the Cartan, Mac Lane, and Jacobi lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Novikov's private psychology. Finite-gap theory is joint with Dubrovin,
+  Krichever, Its, and Matveev. Classifications are an interpretive candidate model;
+  dates are simplifications (the Novikov ring and Morse theory of closed 1-forms are
+  modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:NovikovIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Sergei Novikov: Pontryagin Invariance, the Adams-Novikov Spectral Sequence, and Finite-Gap Solitons" ;
+  il:description """
+  A lineage map from the topological invariance of rational Pontryagin classes,
+  through the complex-cobordism Adams-Novikov spectral sequence (and the Novikov
+  conjecture), to the algebro-geometric (finite-gap) integration of soliton equations.
+  """ ;
+  il:hasNode
+    ex:Novikov , ex:Pontryagin , ex:Adams , ex:Dubrovin , ex:PyotrNovikov ,
+    ex:TopologyCommunity , ex:IntegrableSystemsCommunity , ex:MoscowSchool ,
+
+    ex:AlgebraicTopologyDomain , ex:DifferentialTopologyDomain , ex:IntegrableSystemsDomain ,
+    ex:HomotopyTheoryDomain , ex:MathematicalPhysicsDomain ,
+
+    ex:PontryaginInvarianceProblem , ex:StableHomotopyProblem , ex:PeriodicKdVProblem ,
+    ex:SmoothDependenceAssumption ,
+
+    ex:OldOrdinaryAdamsRep , ex:NewCobordismAdamsRep ,
+
+    ex:PontryaginInvarianceDiscovery , ex:CobordismSpectralRepresentationShift ,
+    ex:FiniteGapDimensionalLift ,
+
+    ex:CharacteristicClass , ex:PontryaginClass , ex:RationalPontryaginClass , ex:TopologicalInvariant ,
+    ex:NovikovConjecture , ex:HigherSignature , ex:AdamsNovikovSpectralSequence , ex:ComplexCobordism ,
+    ex:StableHomotopy , ex:KdVEquation , ex:Soliton , ex:FiniteGapSolution , ex:SpectralCurve ,
+    ex:ThetaFunctionSolution , ex:IntegrableSystem , ex:NovikovRing , ex:TopologyTheory , ex:SolitonTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges
+  il:hasBreakthroughEvent
+    ex:PontryaginInvarianceBreakthrough ,
+    ex:AdamsNovikovBreakthrough ,
+    ex:FiniteGapSolitonBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Novikov a il:Person ; il:name "Sergei Petrovich Novikov" ;
+  il:description "Soviet-Russian mathematician (1938-2024); topology of manifolds, the Adams-Novikov spectral sequence, and finite-gap integrable systems." ;
+  il:year "1938"^^xsd:gYear .
+ex:Pontryagin a il:Person ; il:name "Lev Pontryagin" ;
+  il:description "Defined the Pontryagin characteristic classes whose topological invariance Novikov proved." ;
+  il:year "1908"^^xsd:gYear .
+ex:Adams a il:Person ; il:name "J. Frank Adams" ;
+  il:description "The Adams spectral sequence, refined by Novikov via complex cobordism." ;
+  il:year "1930"^^xsd:gYear .
+ex:Dubrovin a il:Person ; il:name "Boris Dubrovin" ;
+  il:description "Novikov's collaborator on finite-gap integration and integrable systems." ;
+  il:year "1950"^^xsd:gYear .
+ex:PyotrNovikov a il:Person ; il:name "Pyotr Novikov" ;
+  il:description "Sergei's father; logician who proved the unsolvability of the word problem for groups." ;
+  il:year "1901"^^xsd:gYear .
+
+ex:TopologyCommunity a il:Community ; il:name "Topology community" ;
+  il:description "The community studying manifolds, characteristic classes, and homotopy." .
+ex:IntegrableSystemsCommunity a il:Community ; il:name "Integrable systems community" ;
+  il:description "The community studying solitons and algebro-geometric integration." .
+ex:MoscowSchool a il:Community ; il:name "Moscow mathematical school" ;
+  il:description "The Soviet school of topology and mathematical physics." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraicTopologyDomain a il:Domain ; il:name "Algebraic topology" .
+ex:DifferentialTopologyDomain a il:Domain ; il:name "Differential topology" .
+ex:IntegrableSystemsDomain a il:Domain ; il:name "Integrable systems" .
+ex:HomotopyTheoryDomain a il:Domain ; il:name "Stable homotopy theory" .
+ex:MathematicalPhysicsDomain a il:Domain ; il:name "Mathematical physics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:PontryaginInvarianceProblem a il:Problem ;
+  il:name "Are Pontryagin classes topological?" ;
+  il:description "Do the rational Pontryagin classes, defined via the smooth structure, depend only on the topology?" ;
+  il:belongsToDomain ex:DifferentialTopologyDomain ;
+  il:hasObstacle ex:SmoothDependenceAssumption .
+
+ex:SmoothDependenceAssumption a il:Obstacle ;
+  il:name "Characteristic classes depend on the smooth structure" ;
+  il:description "The expectation that Pontryagin classes, built from curvature, are only smooth (not topological) invariants." ;
+  il:belongsToDomain ex:DifferentialTopologyDomain .
+
+ex:StableHomotopyProblem a il:Problem ;
+  il:name "Computing stable homotopy groups of spheres" ;
+  il:description "How to compute the stable homotopy groups beyond the reach of the ordinary Adams spectral sequence?" ;
+  il:belongsToDomain ex:HomotopyTheoryDomain .
+
+ex:PeriodicKdVProblem a il:Problem ;
+  il:name "Periodic solutions of the KdV equation" ;
+  il:description "How to construct and describe the periodic and quasi-periodic solutions of the Korteweg-de Vries equation?" ;
+  il:belongsToDomain ex:IntegrableSystemsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldOrdinaryAdamsRep a il:RepresentationState ;
+  il:name "Old representation: the ordinary Adams spectral sequence" ;
+  il:description "Stable homotopy approached via mod-p cohomology and the Steenrod algebra, with a large E2 page." ;
+  il:representationInput ex:StableHomotopyProblem ;
+  il:representationPrimitive ex:StableHomotopy ;
+  il:representationOutput ex:AdamsNovikovSpectralSequence ;
+  il:representationGoal ex:AdamsNovikovSpectralSequence .
+
+ex:NewCobordismAdamsRep a il:RepresentationState ;
+  il:name "New representation: the complex-cobordism Adams-Novikov sequence" ;
+  il:description "Stable homotopy is filtered by complex cobordism (MU/BP), giving a more tractable spectral sequence." ;
+  il:representationInput ex:StableHomotopyProblem ;
+  il:representationPrimitive ex:ComplexCobordism ;
+  il:representationPrimitive ex:AdamsNovikovSpectralSequence ;
+  il:representationOutput ex:StableHomotopy ;
+  il:representationGoal ex:HomotopyTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:CharacteristicClass a il:MathematicalObject ; il:name "Characteristic class" ;
+  il:description "A cohomology class measuring the twisting of a bundle, built from curvature (Chern-Weil)." ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:PontryaginClass a il:MathematicalObject ; il:name "Pontryagin class" ;
+  il:description "A characteristic class of a real vector bundle." ; il:createdBy ex:Pontryagin ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:RationalPontryaginClass a il:MathematicalObject ; il:name "Rational Pontryagin class" ;
+  il:description "The Pontryagin class with rational coefficients, shown topologically invariant." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:TopologicalInvariant a il:Invariant ; il:name "Topological invariant" ;
+  il:description "A quantity unchanged under homeomorphism; Novikov showed rational Pontryagin classes are such." ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:NovikovConjecture a il:Question ; il:name "Novikov conjecture" ;
+  il:description "The higher signatures (signatures twisted by classes from Bπ₁) are homotopy invariants." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:HigherSignature a il:Invariant ; il:name "Higher signature" ;
+  il:description "A signature twisted by a cohomology class pulled back from the classifying space of π₁." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+ex:AdamsNovikovSpectralSequence a il:MathematicalObject ; il:name "Adams-Novikov spectral sequence" ;
+  il:description "The Adams spectral sequence based on complex cobordism, computing stable homotopy." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:HomotopyTheoryDomain .
+ex:ComplexCobordism a il:MathematicalObject ; il:name "Complex cobordism (MU)" ;
+  il:description "The generalized cohomology theory of complex cobordism, the basis of the spectral sequence." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:HomotopyTheoryDomain .
+ex:StableHomotopy a il:MathematicalObject ; il:name "Stable homotopy groups of spheres" ;
+  il:description "The deep invariants the spectral sequence computes." ; il:belongsToDomain ex:HomotopyTheoryDomain .
+ex:KdVEquation a il:MathematicalObject ; il:name "Korteweg-de Vries equation" ;
+  il:description "The integrable PDE whose periodic solutions Novikov constructed." ; il:belongsToDomain ex:IntegrableSystemsDomain .
+ex:Soliton a il:MathematicalObject ; il:name "Soliton" ;
+  il:description "A stable localized wave; the special solutions of integrable PDEs." ; il:belongsToDomain ex:IntegrableSystemsDomain .
+ex:FiniteGapSolution a il:Principle ; il:name "Finite-gap solution" ;
+  il:description "Quasi-periodic KdV solutions associated to a finite-genus spectral curve, written via theta functions." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:IntegrableSystemsDomain .
+ex:SpectralCurve a il:MathematicalObject ; il:name "Spectral curve" ;
+  il:description "The hyperelliptic Riemann surface encoding a finite-gap solution." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:IntegrableSystemsDomain .
+ex:ThetaFunctionSolution a il:MathematicalObject ; il:name "Theta-function solution" ;
+  il:description "The explicit KdV solution as a Riemann theta function on the Jacobian of the spectral curve." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:IntegrableSystemsDomain .
+ex:IntegrableSystem a il:MathematicalObject ; il:name "Integrable system" ;
+  il:description "A system with enough conserved quantities to be solved by algebro-geometric means." ; il:belongsToDomain ex:IntegrableSystemsDomain .
+ex:NovikovRing a il:MathematicalObject ; il:name "Novikov ring" ;
+  il:description "The ring used in the Morse theory of closed 1-forms / Novikov inequalities (a further contribution)." ; il:createdBy ex:Novikov ; il:belongsToDomain ex:DifferentialTopologyDomain .
+ex:TopologyTheory a il:Theory ; il:name "Topology of manifolds" ;
+  il:description "The theory of characteristic classes and homotopy invariants advanced by Novikov." ;
+  il:createdBy ex:Novikov ; il:belongsToDomain ex:AlgebraicTopologyDomain ;
+  il:usesMathematics ex:RationalPontryaginClass ; il:usesMathematics ex:HigherSignature ;
+  il:addressesProblem ex:PontryaginInvarianceProblem .
+ex:SolitonTheory a il:Theory ; il:name "Algebro-geometric theory of solitons" ;
+  il:description "The finite-gap theory integrating soliton equations via algebraic geometry and theta functions." ;
+  il:createdBy ex:Novikov ; il:belongsToDomain ex:IntegrableSystemsDomain ;
+  il:usesMathematics ex:SpectralCurve ; il:usesMathematics ex:ThetaFunctionSolution ;
+  il:addressesProblem ex:PeriodicKdVProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SmoothInvariantIsTopological a il:InstanceToInvariantPattern ;
+  il:name "Smooth-invariant-is-topological pattern" ;
+  il:description "An invariant defined via the smooth structure is shown to depend only on the topology." .
+ex:Pattern_CobordismFiltration a il:ObjectToTransformationPattern ;
+  il:name "Cobordism-filtration pattern" ;
+  il:description "A hard invariant is computed by filtering through a generalized (cobordism) cohomology theory." .
+ex:Pattern_AlgebroGeometricIntegration a il:LocalToGlobalPattern ;
+  il:name "Algebro-geometric-integration pattern" ;
+  il:description "A PDE is solved by lifting it to a spectral curve and linearizing the flow on its Jacobian." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:PontryaginInvarianceDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Pontryagin invariance discovery" ;
+  il:description "The rational Pontryagin classes, though defined via curvature, are shown to be invariant under homeomorphism." ;
+  il:performedBy ex:Novikov ;
+  il:hasInput ex:PontryaginInvarianceProblem ;
+  il:hasInput ex:SmoothDependenceAssumption ;
+  il:hasOutput ex:RationalPontryaginClass ;
+  il:hasOutput ex:TopologicalInvariant ;
+  il:discoversInvariant ex:TopologicalInvariant ;
+  il:hasCognitivePattern ex:Pattern_SmoothInvariantIsTopological ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CobordismSpectralRepresentationShift a il:RepresentationShift ;
+  il:name "Cobordism spectral representation shift" ;
+  il:description "Stable homotopy is re-represented through the complex-cobordism filtration, yielding the Adams-Novikov spectral sequence." ;
+  il:performedBy ex:Novikov ;
+  il:triggeredBy ex:StableHomotopyProblem ;
+  il:hasInput ex:OldOrdinaryAdamsRep ;
+  il:hasOutput ex:NewCobordismAdamsRep ;
+  il:oldRepresentation ex:OldOrdinaryAdamsRep ;
+  il:newRepresentation ex:NewCobordismAdamsRep ;
+  il:introducesPrimitive ex:ComplexCobordism ;
+  il:introducesPrimitive ex:AdamsNovikovSpectralSequence ;
+  il:hasCognitivePattern ex:Pattern_CobordismFiltration ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:FiniteGapDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Finite-gap dimensional lift" ;
+  il:description "The periodic KdV problem is lifted into algebraic geometry -- a spectral curve and its Jacobian -- where the flow linearizes and theta functions give explicit solutions." ;
+  il:performedBy ex:Novikov ;
+  il:hasInput ex:PeriodicKdVProblem ;
+  il:hasOutput ex:FiniteGapSolution ;
+  il:liftsInto ex:SpectralCurve ;
+  il:liftsInto ex:IntegrableSystemsDomain ;
+  il:hasCognitivePattern ex:Pattern_AlgebroGeometricIntegration ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:PontryaginInvarianceBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Topological invariance of Pontryagin classes breakthrough" ;
+  il:description "Novikov's 1965 theorem that rational Pontryagin classes are topological invariants." ;
+  il:performedBy ex:Novikov ;
+  il:hasInput ex:PontryaginInvarianceProblem ;
+  il:hasOutput ex:RationalPontryaginClass ;
+  il:hasOutput ex:TopologyTheory ;
+  il:hasCognitivePattern ex:Pattern_SmoothInvariantIsTopological ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sergei Novikov" ;
+  bc:year 1965 ;
+  bc:workTitle "Topological invariance of rational Pontryagin classes" ;
+  bc:domain "Differential topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The rational Pontryagin classes are shown to be
+  topological (homeomorphism) invariants, not merely smooth ones.
+
+  Secondary:
+    SBO-1 Frame Inversion: the assumption that curvature-defined classes depend on the
+      smooth structure is inverted.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: surgery/topology techniques transferred to
+      characteristic classes (a GBO is never primary -- CL-6).
+
+  Cross-link: Pontryagin classes are built from connections/curvature in the Cartan
+  lineage (Chern-Weil theory).
+  """ .
+
+ex:AdamsNovikovBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Adams-Novikov spectral sequence breakthrough" ;
+  il:description "Novikov's 1967 spectral sequence based on complex cobordism, computing stable homotopy (with the Novikov conjecture nearby)." ;
+  il:performedBy ex:Novikov ;
+  il:hasInput ex:StableHomotopyProblem ;
+  il:hasOutput ex:AdamsNovikovSpectralSequence ;
+  il:hasOutput ex:NovikovConjecture ;
+  il:hasCognitivePattern ex:Pattern_CobordismFiltration ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sergei Novikov" ;
+  bc:year 1967 ;
+  bc:workTitle "The methods of algebraic topology... (complex cobordism)" ;
+  bc:domain "Stable homotopy theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Stable homotopy is re-represented through the
+  complex-cobordism (MU/BP) filtration rather than ordinary cohomology.
+
+  Secondary:
+    SBO-2 Ontology Expansion: complex cobordism as a generalized cohomology theory and
+      the associated spectral sequence become new objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Adams spectral sequence transferred to a
+      richer cohomology theory (a GBO is never primary -- CL-6).
+
+  Cross-link: a piece of homological algebra (Mac Lane lineage); the Novikov
+  conjecture concerns group cohomology of the fundamental group.
+  """ .
+
+ex:FiniteGapSolitonBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Finite-gap solitons breakthrough" ;
+  il:description "Novikov's 1974 algebro-geometric (finite-gap) integration of the KdV equation via Riemann theta functions." ;
+  il:performedBy ex:Novikov ;
+  il:hasInput ex:PeriodicKdVProblem ;
+  il:hasOutput ex:FiniteGapSolution ;
+  il:hasOutput ex:SolitonTheory ;
+  il:hasCognitivePattern ex:Pattern_AlgebroGeometricIntegration ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sergei Novikov" ;
+  bc:year 1974 ;
+  bc:workTitle "The periodic problem for the Korteweg-de Vries equation" ;
+  bc:domain "Integrable systems" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The periodic KdV problem is lifted into algebraic
+  geometry -- a spectral curve and its Jacobian -- where the flow linearizes.
+
+  Secondary:
+    SBO-4 Representation Shift: solutions are re-represented as Riemann theta functions
+      on the Jacobian.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the inverse-scattering / spectral viewpoint
+      transferred to the periodic case (a GBO is never primary -- CL-6).
+
+  Cross-link: solutions are theta functions on a Jacobian -- the higher-genus
+  descendant of Jacobi's elliptic/theta theory (Jacobi lineage).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Obstacle_SmoothDependence a il:ObstacleRole ;
+  il:roleEntity ex:SmoothDependenceAssumption ; il:roleInBreakthrough ex:PontryaginInvarianceBreakthrough ;
+  il:roleDescription "Smooth-dependence is the assumption Novikov overturns." .
+ex:Role_Invariant_Topological a il:InvariantRole ;
+  il:roleEntity ex:TopologicalInvariant ; il:roleInBreakthrough ex:PontryaginInvarianceBreakthrough ;
+  il:roleDescription "Topological invariance is the discovered invariant." .
+ex:Role_NewPrimitive_ComplexCobordism a il:NewPrimitiveRole ;
+  il:roleEntity ex:ComplexCobordism ; il:roleInBreakthrough ex:AdamsNovikovBreakthrough ;
+  il:roleDescription "Complex cobordism is the new primitive cohomology theory." .
+ex:Role_ResultingTheory_Topology a il:ResultingTheoryRole ;
+  il:roleEntity ex:TopologyTheory ; il:roleInBreakthrough ex:PontryaginInvarianceBreakthrough ;
+  il:roleDescription "The topology of manifolds is the framework advanced." .
+ex:Role_NewPrimitive_SpectralCurve a il:NewPrimitiveRole ;
+  il:roleEntity ex:SpectralCurve ; il:roleInBreakthrough ex:FiniteGapSolitonBreakthrough ;
+  il:roleDescription "The spectral curve is the new algebro-geometric primitive." .
+ex:Role_ResultingTheory_Soliton a il:ResultingTheoryRole ;
+  il:roleEntity ex:SolitonTheory ; il:roleInBreakthrough ex:FiniteGapSolitonBreakthrough ;
+  il:roleDescription "The algebro-geometric soliton theory is the resulting field." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Pontryagin1965 a il:TextSource ;
+  il:name "Novikov, Topological invariance of rational Pontryagin classes (1965)" ;
+  il:description "The invariance theorem." ;
+  il:year "1965"^^xsd:gYear .
+ex:Source_Cobordism1967 a il:TextSource ;
+  il:name "Novikov, methods of algebraic topology / complex cobordism (1967)" ;
+  il:description "The Adams-Novikov spectral sequence." ;
+  il:year "1967"^^xsd:gYear .
+ex:Source_KdV1974 a il:TextSource ;
+  il:name "Novikov, The periodic problem for the KdV equation (1974)" ;
+  il:description "Finite-gap integration." ;
+  il:year "1974"^^xsd:gYear .
+
+ex:Evidence_Novikov_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Novikov's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Pontryagin1965 ;
+  il:derivedFromSource ex:Source_Cobordism1967 ;
+  il:derivedFromSource ex:Source_KdV1974 .
+ex:Evidence_Novikov_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Novikov's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Novikov_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Novikov breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Cartan / Mac Lane / Jacobi)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:PontryaginClass ; il:target car:CurvatureForm ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Pontryagin classes are represented by curvature (Chern-Weil), via the curvature form of the Cartan lineage (car:CurvatureForm)." .
+ex:x02 a il:Connection ;
+  il:source ex:CharacteristicClass ; il:target car:CartanConnection ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Characteristic classes are built from a connection (car:CartanConnection) and its curvature." .
+ex:x03 a il:Connection ;
+  il:source ex:AdamsNovikovSpectralSequence ; il:target mac:HomologicalAlgebra ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The spectral sequence is homological-algebra machinery of the Mac Lane lineage (mac:HomologicalAlgebra)." .
+ex:x04 a il:Connection ;
+  il:source ex:NovikovConjecture ; il:target mac:GroupCohomology ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The higher signatures of the Novikov conjecture are governed by the group cohomology of π₁ (mac:GroupCohomology)." .
+ex:x05 a il:Connection ;
+  il:source ex:FiniteGapSolution ; il:target jac:ThetaFunctions ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Finite-gap solutions are written as Riemann theta functions -- the higher-genus form of Jacobi's theta functions (jac:ThetaFunctions)." .
+ex:x06 a il:Connection ;
+  il:source ex:SpectralCurve ; il:target jac:EllipticFunctionTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The algebro-geometric integration on a spectral curve generalizes Jacobi's elliptic-function theory to higher genus (jac:EllipticFunctionTheory)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Pontryagin ; il:target ex:PontryaginClass ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Pontryagin introduced the classes." .
+ex:c02 a il:Connection ; il:source ex:PontryaginInvarianceProblem ; il:target ex:SmoothDependenceAssumption ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Smooth-dependence intuition blocks topological invariance." .
+ex:c03 a il:Connection ; il:source ex:PontryaginInvarianceProblem ; il:target ex:PontryaginInvarianceDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The invariance question drives the discovery." .
+ex:c04 a il:Connection ; il:source ex:PontryaginInvarianceDiscovery ; il:target ex:RationalPontryaginClass ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the invariance of rational Pontryagin classes." .
+ex:c05 a il:Connection ; il:source ex:PontryaginClass ; il:target ex:RationalPontryaginClass ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The rational class is the topologically invariant version." .
+ex:c06 a il:Connection ; il:source ex:CharacteristicClass ; il:target ex:PontryaginClass ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Pontryagin classes are characteristic classes." .
+ex:c07 a il:Connection ; il:source ex:RationalPontryaginClass ; il:target ex:TopologicalInvariant ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "They are topological invariants." .
+ex:c08 a il:Connection ; il:source ex:TopologicalInvariant ; il:target ex:TopologyTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Novikov_CIT ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "It reshaped the topology of manifolds." .
+ex:c09 a il:Connection ; il:source ex:NovikovConjecture ; il:target ex:HigherSignature ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The conjecture asserts homotopy invariance of higher signatures." .
+ex:c10 a il:Connection ; il:source ex:HigherSignature ; il:target ex:TopologyTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Higher signatures are central topological invariants." .
+ex:c11 a il:Connection ; il:source ex:StableHomotopyProblem ; il:target ex:CobordismSpectralRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Computing stable homotopy motivates the cobordism filtration." .
+ex:c12 a il:Connection ; il:source ex:Adams ; il:target ex:OldOrdinaryAdamsRep ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Adams built the ordinary spectral sequence Novikov refined." .
+ex:c13 a il:Connection ; il:source ex:CobordismSpectralRepresentationShift ; il:target ex:AdamsNovikovSpectralSequence ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the Adams-Novikov spectral sequence." .
+ex:c14 a il:Connection ; il:source ex:ComplexCobordism ; il:target ex:AdamsNovikovSpectralSequence ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Complex cobordism is the basis of the sequence." .
+ex:c15 a il:Connection ; il:source ex:AdamsNovikovSpectralSequence ; il:target ex:StableHomotopy ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It computes stable homotopy groups." .
+ex:c16 a il:Connection ; il:source ex:PeriodicKdVProblem ; il:target ex:FiniteGapDimensionalLift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The periodic KdV problem motivates the algebro-geometric lift." .
+ex:c17 a il:Connection ; il:source ex:KdVEquation ; il:target ex:Soliton ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "KdV has soliton solutions." .
+ex:c18 a il:Connection ; il:source ex:FiniteGapDimensionalLift ; il:target ex:FiniteGapSolution ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The lift produces finite-gap solutions." .
+ex:c19 a il:Connection ; il:source ex:SpectralCurve ; il:target ex:FiniteGapSolution ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The spectral curve encodes the finite-gap solution." .
+ex:c20 a il:Connection ; il:source ex:ThetaFunctionSolution ; il:target ex:FiniteGapSolution ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Solutions are theta functions on the Jacobian." .
+ex:c21 a il:Connection ; il:source ex:Dubrovin ; il:target ex:SolitonTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Dubrovin (and Krichever, Its, Matveev) extended the finite-gap theory." .
+ex:c22 a il:Connection ; il:source ex:NovikovRing ; il:target ex:DifferentialTopologyDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Novikov_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "The Novikov ring underlies the Morse theory of closed 1-forms (a further contribution)." .

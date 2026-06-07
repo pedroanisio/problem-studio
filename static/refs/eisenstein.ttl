@@ -1,0 +1,555 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/eisenstein-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix ar:   <https://example.org/artin-lineage#> .
+@prefix ram:  <https://example.org/ramanujan-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/eisenstein-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/artin-lineage> ,
+    <https://example.org/ramanujan-lineage> ;
+  dct:title "Gotthold Eisenstein Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Ferdinand Gotthold Max Eisenstein's idea-lineage (1823-1852),
+  whom Gauss ranked with Archimedes and Newton. Three breakthroughs are modelled,
+  with diverse operators:
+
+    1. HIGHER RECIPROCITY (1844): cubic and biquadratic reciprocity (and new proofs
+       of quadratic reciprocity), via the Eisenstein integers. (Primary SBO-5.)
+    2. EISENSTEIN SERIES (1847): the fundamental modular forms G_{2k}, generators of
+       the ring of modular forms. (Primary SBO-2.)
+    3. EISENSTEIN'S CRITERION (1850): irreducibility of a polynomial from a simple
+       prime-divisibility condition on its coefficients. (Primary SBO-4.)
+
+  Eisenstein connects to the corpus: his higher reciprocity extends Gauss's and is a
+  precursor of Artin's; his Eisenstein series build the discriminant Δ and hence
+  Ramanujan's τ; his criterion proves irreducibility for the field extensions of
+  Galois theory. It owl:imports the Gauss, Artin, and Ramanujan lineages; ex:Gauss
+  owl:sameAs gau:Gauss.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Eisenstein's private psychology. Classifications are an interpretive candidate
+  model; dates are simplifications (Eisenstein reciprocity, the theorem on algebraic
+  power series, and elliptic functions are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:EisensteinIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Gotthold Eisenstein: Higher Reciprocity, Eisenstein Series, and the Irreducibility Criterion" ;
+  il:description """
+  A lineage map from cubic and biquadratic reciprocity via the Eisenstein integers,
+  through the Eisenstein series as fundamental modular forms, to the prime-
+  divisibility criterion for irreducibility of polynomials.
+  """ ;
+  il:hasNode
+    ex:Eisenstein , ex:Gauss , ex:Dirichlet , ex:Jacobi , ex:Riemann ,
+    ex:NumberTheoryCommunity , ex:BerlinSchool ,
+
+    ex:NumberTheoryDomain , ex:ReciprocityDomain , ex:ModularFormsDomain ,
+    ex:AlgebraDomain , ex:AlgebraicNumberTheoryDomain ,
+
+    ex:HigherReciprocityProblem , ex:ModularStructureProblem , ex:IrreducibilityProblem ,
+    ex:HigherPowerObservation ,
+
+    ex:OldGlobalFactoringRep , ex:NewLocalDivisibilityRep ,
+
+    ex:HigherReciprocityInvariantDiscovery , ex:EisensteinSeriesOntologyExpansion ,
+    ex:IrreducibilityCriterionRepresentationShift ,
+
+    ex:CubicReciprocity , ex:BiquadraticReciprocity , ex:HigherReciprocity , ex:EisensteinInteger ,
+    ex:CubeRootOfUnity , ex:ReciprocityLaw , ex:EisensteinSeries , ex:ModularGroup ,
+    ex:FourierExpansion , ex:RingOfModularForms , ex:Discriminant , ex:Polynomial ,
+    ex:EisensteinCriterion , ex:CyclotomicPolynomial , ex:EisensteinTheorem , ex:EllipticFunction ,
+    ex:NumberTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Gauss / Artin / Ramanujan)
+  il:hasBreakthroughEvent
+    ex:HigherReciprocityBreakthrough ,
+    ex:EisensteinSeriesBreakthrough ,
+    ex:EisensteinCriterionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Eisenstein a il:Person ; il:name "Gotthold Eisenstein" ;
+  il:description "German mathematician; higher reciprocity, Eisenstein series, and the irreducibility criterion." ;
+  il:year "1823"^^xsd:gYear .
+ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
+  il:description "Proved quadratic reciprocity; ranked Eisenstein among the greatest." ;
+  il:year "1777"^^xsd:gYear ;
+  owl:sameAs gau:Gauss .
+ex:Dirichlet a il:Person ; il:name "Peter Gustav Lejeune Dirichlet" ;
+  il:description "Berlin colleague; analytic number theory." ;
+  il:year "1805"^^xsd:gYear .
+ex:Jacobi a il:Person ; il:name "Carl Gustav Jacob Jacobi" ;
+  il:description "Influenced Eisenstein's work on elliptic functions and reciprocity." ;
+  il:year "1804"^^xsd:gYear .
+ex:Riemann a il:Person ; il:name "Bernhard Riemann" ;
+  il:description "Berlin contemporary; complex analysis and number theory." ;
+  il:year "1826"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying reciprocity, modular forms, and Diophantine questions." .
+ex:BerlinSchool a il:Community ; il:name "Berlin school" ;
+  il:description "The Berlin circle of Gauss's heirs: Dirichlet, Jacobi, Eisenstein, Kummer." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:ReciprocityDomain a il:Domain ; il:name "Reciprocity laws" .
+ex:ModularFormsDomain a il:Domain ; il:name "Modular forms" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra (polynomials)" .
+ex:AlgebraicNumberTheoryDomain a il:Domain ; il:name "Algebraic number theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:HigherReciprocityProblem a il:Problem ;
+  il:name "Reciprocity beyond quadratic" ;
+  il:description "Is there a reciprocity law for cubic and biquadratic (and higher) residues, generalizing quadratic reciprocity?" ;
+  il:belongsToDomain ex:ReciprocityDomain ;
+  il:hasQuestion ex:HigherPowerObservation .
+
+ex:HigherPowerObservation a il:Observation ;
+  il:name "Higher residues need larger rings" ;
+  il:description "Cubic and biquadratic residues are naturally studied in ℤ[ω] and ℤ[i], not just ℤ." ;
+  il:belongsToDomain ex:ReciprocityDomain .
+
+ex:ModularStructureProblem a il:Problem ;
+  il:name "Concrete examples of modular forms" ;
+  il:description "What explicit functions exhibit the modular transformation behavior and generate the modular forms?" ;
+  il:belongsToDomain ex:ModularFormsDomain .
+
+ex:IrreducibilityProblem a il:Problem ;
+  il:name "Deciding irreducibility of polynomials" ;
+  il:description "How to certify that a polynomial cannot be factored over the rationals." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldGlobalFactoringRep a il:RepresentationState ;
+  il:name "Old representation: irreducibility by attempted factorization" ;
+  il:description "Irreducibility tested by searching for factors -- a global, unbounded check." ;
+  il:representationInput ex:IrreducibilityProblem ;
+  il:representationPrimitive ex:Polynomial ;
+  il:representationOutput ex:EisensteinCriterion ;
+  il:representationGoal ex:EisensteinCriterion .
+
+ex:NewLocalDivisibilityRep a il:RepresentationState ;
+  il:name "New representation: irreducibility by a prime-divisibility pattern" ;
+  il:description "Irreducibility is read off a local condition: a prime divides all lower coefficients, its square not the constant term." ;
+  il:representationInput ex:IrreducibilityProblem ;
+  il:representationPrimitive ex:EisensteinCriterion ;
+  il:representationOutput ex:EisensteinCriterion ;
+  il:representationGoal ex:AlgebraDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:CubicReciprocity a il:Principle ; il:name "Cubic reciprocity" ;
+  il:description "The reciprocity law for cubic residues, proved in the Eisenstein integers." ; il:createdBy ex:Eisenstein ; il:belongsToDomain ex:ReciprocityDomain .
+ex:BiquadraticReciprocity a il:Principle ; il:name "Biquadratic reciprocity" ;
+  il:description "The reciprocity law for fourth-power residues, in the Gaussian integers." ; il:createdBy ex:Eisenstein ; il:belongsToDomain ex:ReciprocityDomain .
+ex:HigherReciprocity a il:Principle ; il:name "Higher reciprocity laws" ;
+  il:description "Eisenstein's cubic and biquadratic reciprocity (and Eisenstein reciprocity for ℓ-th powers)." ; il:createdBy ex:Eisenstein ; il:belongsToDomain ex:ReciprocityDomain .
+ex:EisensteinInteger a il:MathematicalObject ; il:name "Eisenstein integer" ; il:symbol "ℤ[ω]" ;
+  il:description "The ring ℤ[ω] with ω a primitive cube root of unity, where cubic reciprocity lives." ; il:createdBy ex:Eisenstein ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:CubeRootOfUnity a il:MathematicalObject ; il:name "Cube root of unity" ; il:symbol "ω" ;
+  il:description "The primitive cube root of unity generating the Eisenstein integers." ; il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+ex:ReciprocityLaw a il:Concept ; il:name "Reciprocity law" ;
+  il:description "A symmetry relating the solvability of x^n ≡ a mod p across primes." ; il:belongsToDomain ex:ReciprocityDomain .
+ex:EisensteinSeries a il:MathematicalObject ; il:name "Eisenstein series" ; il:symbol "G_{2k}(τ)" ;
+  il:description "The fundamental modular forms summed over a lattice; E_4 and E_6 generate the ring." ; il:createdBy ex:Eisenstein ; il:belongsToDomain ex:ModularFormsDomain .
+ex:ModularGroup a il:MathematicalObject ; il:name "Modular group" ; il:symbol "SL(2,ℤ)" ;
+  il:description "The group under which modular forms transform." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:FourierExpansion a il:MathematicalObject ; il:name "q-expansion" ;
+  il:description "The Fourier expansion of a modular form, with arithmetic coefficients." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:RingOfModularForms a il:MathematicalObject ; il:name "Ring of modular forms" ;
+  il:description "The graded ring generated by the Eisenstein series E_4 and E_6." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:Discriminant a il:MathematicalObject ; il:name "Modular discriminant" ; il:symbol "Δ = (E_4³ − E_6²)/1728" ;
+  il:description "The weight-12 cusp form built from Eisenstein series; its coefficients are Ramanujan's τ." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:Polynomial a il:MathematicalObject ; il:name "Polynomial" ;
+  il:description "A polynomial over ℚ whose irreducibility is in question." ; il:belongsToDomain ex:AlgebraDomain .
+ex:EisensteinCriterion a il:Principle ; il:name "Eisenstein's criterion" ;
+  il:description "If a prime divides all but the leading coefficient and its square not the constant term, the polynomial is irreducible." ; il:createdBy ex:Eisenstein ; il:belongsToDomain ex:AlgebraDomain .
+ex:CyclotomicPolynomial a il:MathematicalObject ; il:name "Cyclotomic polynomial" ;
+  il:description "Φ_p, proved irreducible via Eisenstein's criterion (after a shift)." ; il:belongsToDomain ex:AlgebraDomain .
+ex:EisensteinTheorem a il:Principle ; il:name "Eisenstein's theorem on algebraic power series" ;
+  il:description "The Taylor coefficients of an algebraic function have denominators with only finitely many prime factors (a further contribution)." ; il:createdBy ex:Eisenstein ; il:belongsToDomain ex:NumberTheoryDomain .
+ex:EllipticFunction a il:MathematicalObject ; il:name "Elliptic function" ;
+  il:description "Doubly periodic functions Eisenstein studied (a further contribution)." ; il:belongsToDomain ex:ModularFormsDomain .
+ex:NumberTheory a il:Theory ; il:name "Higher number theory" ;
+  il:description "The arithmetic of reciprocity, modular forms, and irreducibility advanced by Eisenstein." ;
+  il:createdBy ex:Eisenstein ; il:belongsToDomain ex:NumberTheoryDomain ;
+  il:usesMathematics ex:HigherReciprocity ; il:usesMathematics ex:EisensteinSeries ;
+  il:addressesProblem ex:HigherReciprocityProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ReciprocityToHigherPowers a il:InstanceToInvariantPattern ;
+  il:name "Reciprocity-to-higher-powers pattern" ;
+  il:description "A reciprocity invariant is extended from squares to higher powers by enlarging the ring." .
+ex:Pattern_CanonicalModularExamples a il:RelationToObjectPattern ;
+  il:name "Canonical-modular-examples pattern" ;
+  il:description "Abstract modular behavior is anchored by explicit, lattice-summed examples." .
+ex:Pattern_LocalDivisibilityTest a il:ObjectToTransformationPattern ;
+  il:name "Local-divisibility-test pattern" ;
+  il:description "A global property (irreducibility) is decided by a simple local (prime-divisibility) condition." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:HigherReciprocityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Higher-reciprocity invariant discovery" ;
+  il:description "Reciprocity is extended to cubic and biquadratic residues by working in the Eisenstein and Gaussian integers." ;
+  il:performedBy ex:Eisenstein ;
+  il:hasInput ex:HigherReciprocityProblem ;
+  il:hasInput ex:HigherPowerObservation ;
+  il:hasOutput ex:HigherReciprocity ;
+  il:hasOutput ex:EisensteinInteger ;
+  il:discoversInvariant ex:ReciprocityLaw ;
+  il:hasCognitivePattern ex:Pattern_ReciprocityToHigherPowers ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:EisensteinSeriesOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Eisenstein-series ontology expansion" ;
+  il:description "The Eisenstein series are introduced as explicit modular forms generating the ring of modular forms." ;
+  il:performedBy ex:Eisenstein ;
+  il:hasInput ex:ModularStructureProblem ;
+  il:hasOutput ex:EisensteinSeries ;
+  il:expandsOntologyWith ex:EisensteinSeries ;
+  il:expandsOntologyWith ex:RingOfModularForms ;
+  il:hasCognitivePattern ex:Pattern_CanonicalModularExamples ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:IrreducibilityCriterionRepresentationShift a il:RepresentationShift ;
+  il:name "Irreducibility-criterion representation shift" ;
+  il:description "Irreducibility is re-represented from attempted factorization to a prime-divisibility condition on the coefficients." ;
+  il:performedBy ex:Eisenstein ;
+  il:triggeredBy ex:IrreducibilityProblem ;
+  il:hasInput ex:OldGlobalFactoringRep ;
+  il:hasOutput ex:NewLocalDivisibilityRep ;
+  il:oldRepresentation ex:OldGlobalFactoringRep ;
+  il:newRepresentation ex:NewLocalDivisibilityRep ;
+  il:introducesPrimitive ex:EisensteinCriterion ;
+  il:hasCognitivePattern ex:Pattern_LocalDivisibilityTest ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:HigherReciprocityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Higher reciprocity breakthrough" ;
+  il:description "Eisenstein's cubic and biquadratic reciprocity laws (and new proofs of quadratic reciprocity), via the Eisenstein integers." ;
+  il:performedBy ex:Eisenstein ;
+  il:hasInput ex:HigherReciprocityProblem ;
+  il:hasOutput ex:HigherReciprocity ;
+  il:hasOutput ex:EisensteinInteger ;
+  il:hasCognitivePattern ex:Pattern_ReciprocityToHigherPowers ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gotthold Eisenstein" ;
+  bc:year 1844 ;
+  bc:workTitle "Beweis des Reciprocitätssatzes für die cubischen Reste" ;
+  bc:domain "Reciprocity / number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The reciprocity invariant is extended from
+  quadratic to cubic and biquadratic residues.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Eisenstein integers ℤ[ω] (and Gaussian integers)
+      become the objects in which higher reciprocity is stated.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: extending Gauss's quadratic reciprocity to
+      higher powers (a GBO is never primary -- CL-6).
+
+  Cross-link: generalizes Gauss's quadratic reciprocity and is a precursor of Artin's
+  general reciprocity.
+  """ .
+
+ex:EisensteinSeriesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Eisenstein series breakthrough" ;
+  il:description "Eisenstein's introduction of the series G_{2k}, the fundamental modular forms generating the ring." ;
+  il:performedBy ex:Eisenstein ;
+  il:hasInput ex:ModularStructureProblem ;
+  il:hasOutput ex:EisensteinSeries ;
+  il:hasOutput ex:RingOfModularForms ;
+  il:hasCognitivePattern ex:Pattern_CanonicalModularExamples ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gotthold Eisenstein" ;
+  bc:year 1847 ;
+  bc:workTitle "Genaue Untersuchung der unendlichen Doppelprodukte (Eisenstein series)" ;
+  bc:domain "Modular forms" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The Eisenstein series are introduced as explicit
+  modular-form objects, generating the ring of modular forms.
+
+  Secondary:
+    SBO-4 Representation Shift: modular behavior is re-encoded through concrete
+      lattice sums with arithmetic q-expansions.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: two series (E_4, E_6) generate all modular forms
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the discriminant Δ = (E_4³ − E_6²)/1728 built from Eisenstein series has
+  Ramanujan's τ as its coefficients.
+  """ .
+
+ex:EisensteinCriterionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Eisenstein's criterion breakthrough" ;
+  il:description "Eisenstein's prime-divisibility criterion certifying irreducibility of a polynomial over ℚ." ;
+  il:performedBy ex:Eisenstein ;
+  il:hasInput ex:IrreducibilityProblem ;
+  il:hasOutput ex:EisensteinCriterion ;
+  il:hasOutput ex:CyclotomicPolynomial ;
+  il:hasCognitivePattern ex:Pattern_LocalDivisibilityTest ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gotthold Eisenstein" ;
+  bc:year 1850 ;
+  bc:workTitle "Über die Irreductibilität... (Eisenstein's criterion)" ;
+  bc:domain "Algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Irreducibility is re-represented from a global
+  search for factors to a simple local prime-divisibility condition on coefficients.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the divisibility pattern is the invariant certifying
+      irreducibility.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: reduction modulo a prime applied to
+      factorization (a GBO is never primary -- CL-6).
+
+  Cross-link: proves irreducibility of the polynomials whose splitting fields Galois
+  theory studies (e.g. cyclotomic Φ_p).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_HigherReciprocity a il:Trigger ;
+  il:roleEntity ex:HigherReciprocityProblem ; il:roleInBreakthrough ex:HigherReciprocityBreakthrough ;
+  il:roleDescription "Reciprocity beyond quadratic is the problem Eisenstein solves." .
+ex:Role_NewPrimitive_EisensteinInteger a il:NewPrimitiveRole ;
+  il:roleEntity ex:EisensteinInteger ; il:roleInBreakthrough ex:HigherReciprocityBreakthrough ;
+  il:roleDescription "The Eisenstein integers are the new primitive ring." .
+ex:Role_NewPrimitive_Series a il:NewPrimitiveRole ;
+  il:roleEntity ex:EisensteinSeries ; il:roleInBreakthrough ex:EisensteinSeriesBreakthrough ;
+  il:roleDescription "The Eisenstein series are the new modular-form primitives." .
+ex:Role_ResultingTheory_ModularRing a il:ResultingTheoryRole ;
+  il:roleEntity ex:RingOfModularForms ; il:roleInBreakthrough ex:EisensteinSeriesBreakthrough ;
+  il:roleDescription "The ring of modular forms is the downstream structure." .
+ex:Role_NewPrimitive_Criterion a il:NewPrimitiveRole ;
+  il:roleEntity ex:EisensteinCriterion ; il:roleInBreakthrough ex:EisensteinCriterionBreakthrough ;
+  il:roleDescription "The criterion is the new irreducibility test." .
+ex:Role_Invariant_Divisibility a il:InvariantRole ;
+  il:roleEntity ex:EisensteinCriterion ; il:roleInBreakthrough ex:EisensteinCriterionBreakthrough ;
+  il:roleDescription "The divisibility pattern is the certifying invariant." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_CubicReciprocity1844 a il:TextSource ;
+  il:name "Eisenstein, cubic reciprocity (1844)" ;
+  il:description "Cubic reciprocity in the Eisenstein integers." ;
+  il:year "1844"^^xsd:gYear .
+ex:Source_EisensteinSeries1847 a il:TextSource ;
+  il:name "Eisenstein, on infinite double products / series (1847)" ;
+  il:description "The Eisenstein series." ;
+  il:year "1847"^^xsd:gYear .
+ex:Source_Criterion1850 a il:TextSource ;
+  il:name "Eisenstein, on irreducibility (1850)" ;
+  il:description "Eisenstein's criterion." ;
+  il:year "1850"^^xsd:gYear .
+
+ex:Evidence_Eisenstein_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Eisenstein's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_CubicReciprocity1844 ;
+  il:derivedFromSource ex:Source_EisensteinSeries1847 ;
+  il:derivedFromSource ex:Source_Criterion1850 .
+ex:Evidence_Eisenstein_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Eisenstein's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Eisenstein_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Eisenstein breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss / Artin / Ramanujan)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:HigherReciprocity ; il:target gau:QuadraticReciprocity ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Eisenstein's cubic and biquadratic reciprocity generalize Gauss's quadratic reciprocity (gau:QuadraticReciprocity)." .
+ex:x02 a il:Connection ;
+  il:source ex:HigherReciprocity ; il:target ar:ArtinReciprocity ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Eisenstein's higher reciprocity laws are precursors that Artin's general reciprocity (ar:ArtinReciprocity) unifies." .
+ex:x03 a il:Connection ;
+  il:source ex:EisensteinSeries ; il:target ram:RamanujanTau ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The discriminant Δ = (E_4³ − E_6²)/1728 is built from Eisenstein series; its coefficients are Ramanujan's τ (ram:RamanujanTau)." .
+ex:x04 a il:Connection ;
+  il:source ex:EisensteinCriterion ; il:target ar:GaloisTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The criterion certifies irreducibility of polynomials whose splitting fields Galois theory studies (ar:GaloisTheory)." .
+ex:x05 a il:Connection ;
+  il:source ex:EisensteinInteger ; il:target gau:GaussianInteger ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Eisenstein integers ℤ[ω] parallel Gauss's Gaussian integers ℤ[i] (gau:GaussianInteger), homes of cubic and biquadratic reciprocity." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Gauss ; il:target ex:HigherReciprocityProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Gauss's quadratic reciprocity and conjectures motivated the higher laws." .
+ex:c02 a il:Connection ; il:source ex:HigherReciprocityProblem ; il:target ex:HigherPowerObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Higher residues call for larger integer rings." .
+ex:c03 a il:Connection ; il:source ex:HigherReciprocityProblem ; il:target ex:HigherReciprocityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The problem drives the discovery." .
+ex:c04 a il:Connection ; il:source ex:CubeRootOfUnity ; il:target ex:EisensteinInteger ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "ω generates the Eisenstein integers." .
+ex:c05 a il:Connection ; il:source ex:EisensteinInteger ; il:target ex:CubicReciprocity ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Cubic reciprocity lives in ℤ[ω]." .
+ex:c06 a il:Connection ; il:source ex:HigherReciprocityInvariantDiscovery ; il:target ex:HigherReciprocity ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the higher laws." .
+ex:c07 a il:Connection ; il:source ex:CubicReciprocity ; il:target ex:HigherReciprocity ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Cubic is one of the higher reciprocity laws." .
+ex:c08 a il:Connection ; il:source ex:BiquadraticReciprocity ; il:target ex:HigherReciprocity ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Biquadratic is another of the higher laws." .
+ex:c09 a il:Connection ; il:source ex:HigherReciprocity ; il:target ex:ReciprocityLaw ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "They instantiate the reciprocity-law invariant." .
+ex:c10 a il:Connection ; il:source ex:ModularStructureProblem ; il:target ex:EisensteinSeriesOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The need for explicit modular forms motivates the series." .
+ex:c11 a il:Connection ; il:source ex:EisensteinSeriesOntologyExpansion ; il:target ex:EisensteinSeries ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The expansion introduces the Eisenstein series." .
+ex:c12 a il:Connection ; il:source ex:ModularGroup ; il:target ex:EisensteinSeries ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Eisenstein series transform under the modular group." .
+ex:c13 a il:Connection ; il:source ex:EisensteinSeries ; il:target ex:FourierExpansion ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Their q-expansions have arithmetic coefficients (divisor sums)." .
+ex:c14 a il:Connection ; il:source ex:EisensteinSeries ; il:target ex:RingOfModularForms ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "E_4 and E_6 generate the ring of modular forms." .
+ex:c15 a il:Connection ; il:source ex:EisensteinSeries ; il:target ex:Discriminant ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Δ = (E_4³ − E_6²)/1728 is built from Eisenstein series." .
+ex:c16 a il:Connection ; il:source ex:EllipticFunction ; il:target ex:EisensteinSeries ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Eisenstein's elliptic-function work led to the series." .
+ex:c17 a il:Connection ; il:source ex:IrreducibilityProblem ; il:target ex:IrreducibilityCriterionRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Deciding irreducibility motivates the criterion." .
+ex:c18 a il:Connection ; il:source ex:OldGlobalFactoringRep ; il:target ex:IrreducibilityCriterionRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Eisenstein_HEU ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Factor-search is reformulated as a divisibility test." .
+ex:c19 a il:Connection ; il:source ex:IrreducibilityCriterionRepresentationShift ; il:target ex:EisensteinCriterion ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces Eisenstein's criterion." .
+ex:c20 a il:Connection ; il:source ex:EisensteinCriterion ; il:target ex:Polynomial ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It certifies a polynomial as irreducible." .
+ex:c21 a il:Connection ; il:source ex:EisensteinCriterion ; il:target ex:CyclotomicPolynomial ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "It proves Φ_p irreducible (after substitution)." .
+ex:c22 a il:Connection ; il:source ex:EisensteinTheorem ; il:target ex:NumberTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Eisenstein_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Eisenstein's theorem on algebraic power series enriches number theory (toward G-functions)." .

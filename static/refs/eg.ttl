@@ -1,5 +1,8 @@
 @prefix il:    <https://w3id.org/idea-lineage#> .
 @prefix ex:    <https://example.org/galois-lineage#> .
+@prefix art:   <https://example.org/artin-lineage#> .
+@prefix frob:  <https://example.org/frobenius-lineage#> .
+@prefix noe:   <https://example.org/noether-lineage#> .
 @prefix kt:    <https://w3id.org/ktree#> .
 @prefix bc:    <https://w3id.org/breakthrough-cognition#> .
 @prefix owl:   <http://www.w3.org/2002/07/owl#> .
@@ -18,7 +21,10 @@
   owl:imports
     <https://w3id.org/idea-lineage>
     , <https://w3id.org/ktree>
-    , <https://w3id.org/breakthrough-cognition> ;
+    , <https://w3id.org/breakthrough-cognition>
+    , <https://example.org/artin-lineage>
+    , <https://example.org/frobenius-lineage>
+    , <https://example.org/noether-lineage> ;
   dct:title "Galois Idea-Lineage Instance" ;
   rdfs:comment """
   Instance describing the emergence of Galois theory as an idea-lineage map.
@@ -34,6 +40,27 @@
   Galois generated the insight. It records the structural shape of the
   breakthrough: the move from equation-root-formula reasoning to
   transformation-group-solvability reasoning.
+
+  CITATION GROUNDING. Historically-attested edges (kt:CIT) are backed by the
+  real primary and scholarly sources collected in section 11: Galois's 1831
+  Mémoire (published by Liouville, 1846), Liouville's Œuvres edition, Neumann's
+  scholarly translation (EMS, 2011), Edwards's Galois Theory (GTM 101, 1984),
+  Lagrange's 1771 Réflexions, and the Ruffini (1799) / Abel (1824) impossibility
+  memoirs. Mathematical reconstructions are kt:DER; operator classifications are
+  kt:HEU (interpretive).
+
+  CROSS-INSTANCE LINKS. This instance owl:imports the Artin, Frobenius, and
+  Noether lineages and ties the Galois-group object into the modern algebra it
+  founded: ex:GaloisGroup owl:sameAs art:GaloisGroup and frob:GaloisGroup;
+  Artin reformulates ex:GaloisTheory (art:GaloisTheory) and builds Galois
+  representations on the group; the Frobenius element lives in the Galois group;
+  and the permutation-group structure is an early instance of Noether's abstract
+  structure / modern algebra. See section 12 (x01–x06).
+
+  SCOPE NOTE / DISCLAIMER. This is an interpretive candidate model recording the
+  structural shape of the breakthrough, not anyone's psychology; dates are
+  historical simplifications and any claim not backed by a cited source may be
+  wrong. Verify factual claims against the apparatus.
   """ .
 
 #################################################################
@@ -87,7 +114,8 @@ ex:GaloisIdeaLineageMap
     ex:c06 , ex:c07 , ex:c08 , ex:c09 , ex:c10 ,
     ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 ,
     ex:c16 , ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
-    ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ;
+    ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;  # x## = cross-instance edges (Artin / Frobenius / Noether lineages)
   il:hasBreakthroughEvent ex:GaloisBreakthrough .
 
 #################################################################
@@ -310,7 +338,9 @@ ex:GaloisGroup
   """ ;
   il:belongsToDomain ex:GroupTheory ;
   il:usesMathematics ex:GroupStructure ;
-  il:hasInvariant ex:PreservedAlgebraicRelation .
+  il:hasInvariant ex:PreservedAlgebraicRelation ;
+  owl:sameAs art:GaloisGroup ;
+  owl:sameAs frob:GaloisGroup .
 
 ex:SolvableGroup
   a il:Structure ;
@@ -616,26 +646,160 @@ ex:Role_ResultingTheory_GaloisTheory
 # 11. EVIDENCE INDIVIDUALS
 #################################################################
 
-ex:Evidence_HistoricalCitation_Generic
-  a il:SourceEvidence ;
-  il:name "Historical source evidence" ;
-  il:description "Placeholder source evidence for historically recalled claims about Lagrange, Abel, and Galois." ;
-  il:hasEvidenceType kt:CIT .
+# ---- Primary and scholarly sources (real citations) ----
 
-ex:Evidence_MathematicalDerivation_Generic
+ex:Source_GaloisMemoir1831 a il:TextSource ;
+  il:name "Galois, Mémoire sur les conditions de résolubilité des équations par radicaux (1831)" ;
+  il:description "Galois's principal memoir, submitted to the Académie des Sciences in 1831; gives the group attached to an equation and the solvable-group criterion for solvability by radicals. Published posthumously by Liouville in 1846." ;
+  il:year "1831"^^xsd:gYear .
+
+ex:Source_LiouvilleOeuvres1846 a il:TextSource ;
+  il:name "Œuvres mathématiques d'Évariste Galois, ed. J. Liouville, J. Math. Pures Appl. XI (1846), 381-444" ;
+  il:description "Liouville's edition that first published Galois's memoirs eleven years after his death, making the work available to the mathematical community." ;
+  il:year "1846"^^xsd:gYear .
+
+ex:Source_Neumann2011 a il:TextSource ;
+  il:name "P. M. Neumann, The Mathematical Writings of Évariste Galois (EMS, 2011)" ;
+  il:description "The standard scholarly French-English edition and commentary of Galois's complete writings (Heritage of European Mathematics)." ;
+  il:year "2011"^^xsd:gYear .
+
+ex:Source_Edwards1984 a il:TextSource ;
+  il:name "H. M. Edwards, Galois Theory, Graduate Texts in Mathematics 101 (Springer, 1984)" ;
+  il:description "A historically-oriented modern exposition reconstructing Galois's argument and the group-solvability connection." ;
+  il:year "1984"^^xsd:gYear .
+
+ex:Source_Lagrange1771 a il:TextSource ;
+  il:name "Lagrange, Réflexions sur la résolution algébrique des équations (Nouv. Mém. Acad. Berlin, 1770-1771)" ;
+  il:description "Lagrange's analysis of solution formulas via resolvents, exposing the role of permutations of the roots -- the prior tool behind the breakthrough." ;
+  il:year "1771"^^xsd:gYear .
+
+ex:Source_Ruffini1799 a il:TextSource ;
+  il:name "P. Ruffini, Teoria generale delle equazioni (1799)" ;
+  il:description "The first (incomplete) argument for the impossibility of solving the general quintic by radicals, later completed by Abel." ;
+  il:year "1799"^^xsd:gYear .
+
+ex:Source_Abel1824 a il:TextSource ;
+  il:name "N. H. Abel, Mémoire sur les équations algébriques... du cinquième degré (1824; Crelle 1, 1826)" ;
+  il:description "The Abel-Ruffini theorem: the general quintic is not solvable by radicals -- the impossibility result that reframed the problem." ;
+  il:year "1824"^^xsd:gYear .
+
+# ---- Evidence individuals (cite the sources above) ----
+
+ex:Evidence_Galois_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Galois, Lagrange, Abel" ;
+  il:description "Source evidence for the historically-attested claims in the lineage, grounded in the primary memoirs and standard scholarly editions." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_GaloisMemoir1831 ;
+  il:derivedFromSource ex:Source_LiouvilleOeuvres1846 ;
+  il:derivedFromSource ex:Source_Neumann2011 ;
+  il:derivedFromSource ex:Source_Edwards1984 .
+
+ex:Evidence_Lagrange1771
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Lagrange's resolvents (1771)" ;
+  il:description "Source evidence that resolvents exposed the significance of root permutations." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Lagrange1771 .
+
+ex:Evidence_AbelRuffini
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Ruffini-Abel impossibility" ;
+  il:description "Source evidence for the impossibility of solving the general quintic by radicals." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Ruffini1799 ;
+  il:derivedFromSource ex:Source_Abel1824 .
+
+ex:Evidence_GaloisMemoir
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Galois's 1831 memoir" ;
+  il:description "Source evidence for the solvable-group criterion and the equation-to-group correspondence, the core content of the 1831 memoir." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_GaloisMemoir1831 ;
+  il:derivedFromSource ex:Source_Neumann2011 ;
+  il:derivedFromSource ex:Source_Edwards1984 .
+
+ex:Evidence_Galois_DER
   a il:InferenceEvidence ;
   il:name "Mathematical reconstruction evidence" ;
-  il:description "Derived mathematical reconstruction of the dependency from root permutations to groups and solvability." ;
+  il:description "Derived mathematical reconstruction of the dependency from root permutations to groups, field extensions, and solvability." ;
   il:hasEvidenceType kt:DER .
 
-ex:Evidence_InterpretiveHeuristic_Generic
+ex:Evidence_Galois_HEU
   a il:HeuristicEvidence ;
-  il:name "Interpretive reconstruction evidence" ;
-  il:description "Heuristic evidence used for classifying the cognitive pattern of the breakthrough." ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence used for classifying the cognitive pattern and breakthrough operators." ;
   il:hasEvidenceType kt:HEU .
 
 #################################################################
-# 12. REIFIED CONNECTIONS
+# 12. CROSS-INSTANCE CONNECTIONS (Artin / Frobenius / Noether lineages)
+#################################################################
+# These edges situate Galois's breakthrough inside the algebra it founded.
+# Targets are real nodes in the imported lineages; ex:GaloisGroup owl:sameAs
+# art:GaloisGroup and frob:GaloisGroup is asserted on the node itself (section 6).
+
+ex:x01
+  a il:Connection ;
+  il:source ex:GaloisTheory ;
+  il:target art:GaloisTheory ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Galois_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Artin gave the modern, linear-algebraic reformulation of Galois's theory (art:GaloisTheory)." .
+
+ex:x02
+  a il:Connection ;
+  il:source ex:GaloisGroup ;
+  il:target art:GaloisRepresentation ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "A Galois representation is a linear representation of the Galois group, the input to Artin L-functions (art:GaloisRepresentation)." .
+
+ex:x03
+  a il:Connection ;
+  il:source ex:GaloisGroup ;
+  il:target frob:FrobeniusElement ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The Frobenius element is a distinguished conjugacy class inside the Galois group (frob:FrobeniusElement)." .
+
+ex:x04
+  a il:Connection ;
+  il:source ex:GroupStructure ;
+  il:target frob:GroupRepresentation ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Group structure is studied through its linear representations, the subject Frobenius founded (frob:GroupRepresentation)." .
+
+ex:x05
+  a il:Connection ;
+  il:source ex:GroupStructure ;
+  il:target noe:AbstractStructure ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Galois_HEU ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Galois's permutation groups are an early concrete instance of the axiomatic abstract structure later founded by Noether's conceptual method (noe:AbstractStructure)." .
+
+ex:x06
+  a il:Connection ;
+  il:source ex:GaloisTheory ;
+  il:target noe:ModerneAlgebra ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Galois theory is a pillar of the modern, structural abstract algebra Noether founded (noe:ModerneAlgebra)." .
+
+#################################################################
+# 13. REIFIED CONNECTIONS
 #################################################################
 
 ex:c01
@@ -644,7 +808,7 @@ ex:c01
   il:target ex:CubicQuarticSuccess ;
   il:connectionType il:motivates ;
   il:qualityStatus kt:RCL ;
-  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_CIT ;
   il:confidence "0.95"^^xsd:decimal ;
   il:note "Known formulas for lower degrees reinforced the broader formula program." .
 
@@ -654,7 +818,7 @@ ex:c02
   il:target ex:QuinticObstacle ;
   il:connectionType il:motivates ;
   il:qualityStatus kt:RCL ;
-  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_CIT ;
   il:confidence "0.95"^^xsd:decimal ;
   il:note "After success in degrees three and four, the fifth degree became the next natural target." .
 
@@ -664,7 +828,7 @@ ex:c03
   il:target ex:FormulaExistenceQuestion ;
   il:connectionType il:creates ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.97"^^xsd:decimal ;
   il:note "The program naturally creates the question of universal radical solvability." .
 
@@ -674,7 +838,7 @@ ex:c04
   il:target ex:LagrangeResolventMethod ;
   il:connectionType il:creates ;
   il:qualityStatus kt:RCL ;
-  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:hasEvidence ex:Evidence_Lagrange1771 ;
   il:confidence "0.94"^^xsd:decimal ;
   il:note "Lagrange developed resolvent methods in studying algebraic equations." .
 
@@ -684,7 +848,7 @@ ex:c05
   il:target ex:LagrangeRootPermutationObservation ;
   il:connectionType il:reveals ;
   il:qualityStatus kt:RCL ;
-  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:hasEvidence ex:Evidence_Lagrange1771 ;
   il:confidence "0.93"^^xsd:decimal ;
   il:note "Resolvents reveal that root permutations matter to algebraic solution formulas." .
 
@@ -694,7 +858,7 @@ ex:c06
   il:target ex:AbelImpossibilityResult ;
   il:connectionType il:formalizes ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:hasEvidence ex:Evidence_AbelRuffini ;
   il:confidence "0.98"^^xsd:decimal ;
   il:note "The obstacle becomes a theorem: the general quintic is not solvable by radicals." .
 
@@ -704,7 +868,7 @@ ex:c07
   il:target ex:AbelImpossibilityResult ;
   il:connectionType il:creates ;
   il:qualityStatus kt:RCL ;
-  il:hasEvidence ex:Evidence_HistoricalCitation_Generic ;
+  il:hasEvidence ex:Evidence_AbelRuffini ;
   il:confidence "0.98"^^xsd:decimal ;
   il:note "Abel is associated with the impossibility result." .
 
@@ -714,7 +878,7 @@ ex:c08
   il:target ex:SolvabilityMetaQuestion ;
   il:connectionType il:motivates ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.96"^^xsd:decimal ;
   il:note "Impossibility changes the problem from finding formulas to explaining solvability conditions." .
 
@@ -724,7 +888,7 @@ ex:c09
   il:target ex:GaloisRepresentationShift ;
   il:connectionType il:reformulates ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.96"^^xsd:decimal ;
   il:note "The old representation is the object being reformulated." .
 
@@ -734,7 +898,7 @@ ex:c10
   il:target ex:GaloisRepresentationShift ;
   il:connectionType il:motivates ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.96"^^xsd:decimal ;
   il:note "The meta-question motivates the representation shift." .
 
@@ -744,7 +908,7 @@ ex:c11
   il:target ex:GaloisRepresentationShift ;
   il:connectionType il:enables ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.94"^^xsd:decimal ;
   il:note "The observation that root permutations matter enables the shift toward transformation structure." .
 
@@ -754,7 +918,7 @@ ex:c12
   il:target ex:NewTransformationGroupSolvabilityRepresentation ;
   il:connectionType il:creates ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.97"^^xsd:decimal ;
   il:note "The shift produces a new representation of the problem." .
 
@@ -764,7 +928,7 @@ ex:c13
   il:target ex:PermutationObjectification ;
   il:connectionType il:transforms ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_InterpretiveHeuristic_Generic ;
+  il:hasEvidence ex:Evidence_Galois_HEU ;
   il:confidence "0.91"^^xsd:decimal ;
   il:note "Permutations are transformed from operations into objects of study." .
 
@@ -774,7 +938,7 @@ ex:c14
   il:target ex:GroupStructure ;
   il:connectionType il:abstractsFrom ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.96"^^xsd:decimal ;
   il:note "The objectified permutations are abstracted as group structure." .
 
@@ -784,7 +948,7 @@ ex:c15
   il:target ex:GaloisGroup ;
   il:connectionType il:formalizes ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.97"^^xsd:decimal ;
   il:note "Root symmetries are formalized as a Galois group." .
 
@@ -794,7 +958,7 @@ ex:c16
   il:target ex:PreservedAlgebraicRelation ;
   il:connectionType il:reveals ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.95"^^xsd:decimal ;
   il:note "The invariant-discovery event reveals preserved algebraic relations as controlling structure." .
 
@@ -804,7 +968,7 @@ ex:c17
   il:target ex:GaloisGroup ;
   il:connectionType il:constrains ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.98"^^xsd:decimal ;
   il:note "The Galois group is constrained by transformations preserving the relevant algebraic relations." .
 
@@ -814,7 +978,7 @@ ex:c18
   il:target ex:GaloisGroup ;
   il:connectionType il:enables ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.98"^^xsd:decimal ;
   il:note "The automorphisms of a splitting field over the base field form the relevant group in modern formulation." .
 
@@ -824,7 +988,7 @@ ex:c19
   il:target ex:SplittingField ;
   il:connectionType il:generalizes ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.97"^^xsd:decimal ;
   il:note "A splitting field is a particular field extension generated by the roots." .
 
@@ -834,9 +998,10 @@ ex:c20
   il:target ex:SolvabilityCriterion ;
   il:connectionType il:explains ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
+  il:hasEvidence ex:Evidence_GaloisMemoir ;
   il:confidence "0.99"^^xsd:decimal ;
-  il:note "The structure of the Galois group explains solvability by radicals." .
+  il:note "The structure of the Galois group explains solvability by radicals (the 1831 memoir's central theorem)." .
 
 ex:c21
   a il:Connection ;
@@ -844,7 +1009,7 @@ ex:c21
   il:target ex:SolvableGroup ;
   il:connectionType il:formalizes ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.98"^^xsd:decimal ;
   il:note "The criterion is formalized through the notion of solvable group." .
 
@@ -854,7 +1019,7 @@ ex:c22
   il:target ex:GaloisCorrespondence ;
   il:connectionType il:enables ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.98"^^xsd:decimal ;
   il:note "The group structure enables the subgroup-field correspondence." .
 
@@ -864,7 +1029,8 @@ ex:c23
   il:target ex:GaloisTheory ;
   il:connectionType il:enables ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
+  il:hasEvidence ex:Evidence_GaloisMemoir ;
   il:confidence "0.98"^^xsd:decimal ;
   il:note "The solvability criterion is a central component of Galois theory." .
 
@@ -874,7 +1040,7 @@ ex:c24
   il:target ex:GaloisTheory ;
   il:connectionType il:enables ;
   il:qualityStatus kt:VRF ;
-  il:hasEvidence ex:Evidence_MathematicalDerivation_Generic ;
+  il:hasEvidence ex:Evidence_Galois_DER ;
   il:confidence "0.98"^^xsd:decimal ;
   il:note "The correspondence is a central organizing principle of Galois theory." .
 
@@ -884,6 +1050,6 @@ ex:c25
   il:target ex:GaloisTheory ;
   il:connectionType il:creates ;
   il:qualityStatus kt:DRV ;
-  il:hasEvidence ex:Evidence_InterpretiveHeuristic_Generic ;
+  il:hasEvidence ex:Evidence_Galois_HEU ;
   il:confidence "0.93"^^xsd:decimal ;
   il:note "The breakthrough event is modeled as producing the theory through representation shift, ontology expansion, invariant discovery, and meta-level escape." .

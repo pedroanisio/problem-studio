@@ -1,0 +1,556 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/davenport-lineage#> .
+@prefix fro:  <https://example.org/frobenius-lineage#> .
+@prefix dir:  <https://example.org/dirichlet-lineage#> .
+@prefix poo:  <https://example.org/poonen-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/davenport-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/frobenius-lineage> ,
+    <https://example.org/dirichlet-lineage> ,
+    <https://example.org/poonen-lineage> ;
+  dct:title "Harold Davenport Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Harold Davenport's idea-lineage (1907-1969), the British
+  analytic and Diophantine number theorist. Three breakthroughs are modelled, with
+  diverse operators:
+
+    1. DAVENPORT-HASSE RELATIONS (1934): Gauss-sum lifting relations and the zeta
+       functions of curves over finite fields (RH for those curves). (Primary SBO-5.)
+    2. GEOMETRY OF NUMBERS (Diophantine approximation): recasting arithmetic
+       inequalities as lattice/convex-body geometry. (Primary SBO-3.)
+    3. CUBIC FORMS / CIRCLE METHOD (1963): a cubic form in 16 variables represents
+       zero, via the Hardy-Littlewood circle method. (Primary SBO-4.)
+
+  Davenport connects to the corpus: his finite-field zeta runs on Frobenius (and is
+  kin to Poonen's zeta densities); his geometry of numbers extends Dirichlet's
+  approximation; his cubic-forms work is about rational points on forms (Poonen). It
+  owl:imports the Frobenius, Dirichlet, and Poonen lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Davenport's private psychology. The Hasse-Davenport relation is joint with
+  Hasse; the 16-variable bound was later improved (Heath-Brown). Classifications are
+  an interpretive candidate model; dates are simplifications (the Davenport constant,
+  Davenport-Schinzel sequences, and multiplicative number theory are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:DavenportIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Harold Davenport: Davenport-Hasse Relations, Geometry of Numbers, and Cubic Forms" ;
+  il:description """
+  A lineage map across the Davenport-Hasse Gauss-sum relations and finite-field zeta
+  functions, the geometry-of-numbers approach to Diophantine approximation, and the
+  circle method applied to cubic forms in many variables.
+  """ ;
+  il:hasNode
+    ex:Davenport , ex:Hasse , ex:Littlewood , ex:Mordell , ex:Schinzel ,
+    ex:NumberTheoryCommunity , ex:BritishNumberTheorySchool , ex:AnalysisCommunity ,
+
+    ex:AnalyticNumberTheoryDomain , ex:GeometryOfNumbersDomain , ex:DiophantineEquationsDomain ,
+    ex:FiniteFieldsDomain , ex:AdditiveCombinatoricsDomain ,
+
+    ex:ZetaCurveProblem , ex:ApproximationProblem , ex:FormZerosProblem ,
+    ex:ManyVariablesObservation ,
+
+    ex:OldDirectCountRep , ex:NewExponentialSumIntegralRep ,
+
+    ex:DavenportHasseInvariantDiscovery , ex:GeometryOfNumbersDimensionalLift ,
+    ex:CircleMethodRepresentationShift ,
+
+    ex:GaussSum , ex:JacobiSum , ex:DavenportHasseRelation , ex:ZetaCurveFiniteField ,
+    ex:RiemannHypothesisCurves , ex:Lattice , ex:ConvexBody , ex:GeometryOfNumbers ,
+    ex:DiophantineApproximation , ex:InhomogeneousMinima , ex:CubicForm , ex:CircleMethod ,
+    ex:ExponentialSum , ex:CubicFormZeros , ex:WaringProblem , ex:DavenportConstant ,
+    ex:DavenportSchinzel , ex:MultiplicativeNumberTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Frobenius / Dirichlet / Poonen)
+  il:hasBreakthroughEvent
+    ex:DavenportHasseBreakthrough ,
+    ex:GeometryOfNumbersBreakthrough ,
+    ex:CubicFormsBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Davenport a il:Person ; il:name "Harold Davenport" ;
+  il:description "British mathematician; Davenport-Hasse relations, geometry of numbers, and the circle method for forms." ;
+  il:year "1907"^^xsd:gYear .
+ex:Hasse a il:Person ; il:name "Helmut Hasse" ;
+  il:description "Co-author of the Hasse-Davenport relations; class field theory and local-global methods." ;
+  il:year "1898"^^xsd:gYear .
+ex:Littlewood a il:Person ; il:name "John Edensor Littlewood" ;
+  il:description "Davenport's doctoral advisor; analysis and the circle method (Hardy-Littlewood)." ;
+  il:year "1885"^^xsd:gYear .
+ex:Mordell a il:Person ; il:name "Louis Mordell" ;
+  il:description "Davenport's Manchester mentor; Diophantine equations and the geometry of numbers." ;
+  il:year "1888"^^xsd:gYear .
+ex:Schinzel a il:Person ; il:name "Andrzej Schinzel" ;
+  il:description "Co-author of the Davenport-Schinzel sequences." ;
+  il:year "1937"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying Diophantine equations, forms, and exponential sums." .
+ex:BritishNumberTheorySchool a il:Community ; il:name "British number theory school" ;
+  il:description "The Hardy-Littlewood-Mordell-Davenport circle of analytic number theory." .
+ex:AnalysisCommunity a il:Community ; il:name "Analysis community" ;
+  il:description "The community studying exponential sums and the circle method." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AnalyticNumberTheoryDomain a il:Domain ; il:name "Analytic number theory" .
+ex:GeometryOfNumbersDomain a il:Domain ; il:name "Geometry of numbers" .
+ex:DiophantineEquationsDomain a il:Domain ; il:name "Diophantine equations" .
+ex:FiniteFieldsDomain a il:Domain ; il:name "Finite fields" .
+ex:AdditiveCombinatoricsDomain a il:Domain ; il:name "Additive combinatorics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ZetaCurveProblem a il:Problem ;
+  il:name "Zeta functions of curves over finite fields" ;
+  il:description "Determine the zeros of the congruence zeta function of a curve over a finite field (RH for curves)." ;
+  il:belongsToDomain ex:FiniteFieldsDomain .
+
+ex:ApproximationProblem a il:Problem ;
+  il:name "Diophantine approximation and minima of forms" ;
+  il:description "How well can reals be approximated by rationals, and how small can the values of forms at integer points be?" ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain .
+
+ex:FormZerosProblem a il:Problem ;
+  il:name "When does a form represent zero?" ;
+  il:description "How many variables guarantee that a cubic form over ℚ has a nontrivial zero?" ;
+  il:belongsToDomain ex:DiophantineEquationsDomain ;
+  il:hasQuestion ex:ManyVariablesObservation .
+
+ex:ManyVariablesObservation a il:Observation ;
+  il:name "Many variables force solutions" ;
+  il:description "Forms in enough variables should always represent zero, by a counting/density heuristic." ;
+  il:belongsToDomain ex:DiophantineEquationsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDirectCountRep a il:RepresentationState ;
+  il:name "Old representation: solutions sought directly" ;
+  il:description "Integer solutions of a form sought by direct or algebraic construction, with no asymptotic count." ;
+  il:representationInput ex:FormZerosProblem ;
+  il:representationPrimitive ex:CubicForm ;
+  il:representationOutput ex:CubicFormZeros ;
+  il:representationGoal ex:CubicFormZeros .
+
+ex:NewExponentialSumIntegralRep a il:RepresentationState ;
+  il:name "New representation: solution count as an exponential-sum integral" ;
+  il:description "The number of solutions is written as an integral of exponential sums (major and minor arcs) -- the circle method." ;
+  il:representationInput ex:FormZerosProblem ;
+  il:representationPrimitive ex:CircleMethod ;
+  il:representationPrimitive ex:ExponentialSum ;
+  il:representationOutput ex:CubicFormZeros ;
+  il:representationGoal ex:AnalyticNumberTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:GaussSum a il:MathematicalObject ; il:name "Gauss sum" ;
+  il:description "A character sum over a finite field, central to the Davenport-Hasse relations." ; il:belongsToDomain ex:FiniteFieldsDomain .
+ex:JacobiSum a il:MathematicalObject ; il:name "Jacobi sum" ;
+  il:description "A product/sum of characters related to Gauss sums and the number of points on curves." ; il:belongsToDomain ex:FiniteFieldsDomain .
+ex:DavenportHasseRelation a il:Principle ; il:name "Davenport-Hasse relation" ;
+  il:description "Lifting and product relations for Gauss sums under finite-field extension." ; il:createdBy ex:Davenport ; il:createdBy ex:Hasse ; il:belongsToDomain ex:FiniteFieldsDomain .
+ex:ZetaCurveFiniteField a il:MathematicalObject ; il:name "Congruence zeta function of a curve" ;
+  il:description "The zeta function of a curve over a finite field, computed via Gauss/Jacobi sums." ; il:createdBy ex:Davenport ; il:belongsToDomain ex:FiniteFieldsDomain .
+ex:RiemannHypothesisCurves a il:Principle ; il:name "RH for curves over finite fields" ;
+  il:description "The zeros of the congruence zeta function lie on the critical line (verified by Davenport-Hasse for their cases; later Weil)." ; il:belongsToDomain ex:FiniteFieldsDomain .
+ex:Lattice a il:MathematicalObject ; il:name "Lattice" ;
+  il:description "A discrete subgroup of ℝⁿ, the central object of the geometry of numbers." ; il:belongsToDomain ex:GeometryOfNumbersDomain .
+ex:ConvexBody a il:MathematicalObject ; il:name "Convex body" ;
+  il:description "A symmetric convex region whose lattice points encode arithmetic (Minkowski)." ; il:belongsToDomain ex:GeometryOfNumbersDomain .
+ex:GeometryOfNumbers a il:Theory ; il:name "Geometry of numbers" ;
+  il:description "The study of lattice points in convex bodies, applied to Diophantine problems." ;
+  il:createdBy ex:Davenport ; il:belongsToDomain ex:GeometryOfNumbersDomain ;
+  il:usesMathematics ex:Lattice ; il:usesMathematics ex:ConvexBody ;
+  il:addressesProblem ex:ApproximationProblem .
+ex:DiophantineApproximation a il:Principle ; il:name "Diophantine approximation" ;
+  il:description "The theory of approximating reals by rationals and the minima of forms, advanced by Davenport." ; il:createdBy ex:Davenport ; il:belongsToDomain ex:GeometryOfNumbersDomain .
+ex:InhomogeneousMinima a il:Invariant ; il:name "Inhomogeneous minima of forms" ;
+  il:description "The infimum of |form| over a shifted lattice; a Davenport speciality (product of inhomogeneous linear forms)." ; il:createdBy ex:Davenport ; il:belongsToDomain ex:GeometryOfNumbersDomain .
+ex:CubicForm a il:MathematicalObject ; il:name "Cubic form" ;
+  il:description "A homogeneous degree-three polynomial whose nontrivial zeros are sought." ; il:belongsToDomain ex:DiophantineEquationsDomain .
+ex:CircleMethod a il:Method ; il:name "Hardy-Littlewood circle method" ;
+  il:description "Counting solutions by integrating exponential sums over major and minor arcs." ; il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+ex:ExponentialSum a il:MathematicalObject ; il:name "Exponential sum" ;
+  il:description "A sum of additive characters whose cancellation drives the circle method." ; il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+ex:CubicFormZeros a il:Principle ; il:name "Cubic forms in sixteen variables" ;
+  il:description "A cubic form over ℚ in at least 16 variables has a nontrivial zero (Davenport 1963)." ; il:createdBy ex:Davenport ; il:belongsToDomain ex:DiophantineEquationsDomain .
+ex:WaringProblem a il:Problem ;
+  il:name "Waring's problem" ;
+  il:description "Representing integers as sums of k-th powers, attacked by the circle method." ; il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+ex:DavenportConstant a il:Invariant ; il:name "Davenport constant" ;
+  il:description "The longest zero-sum-free sequence length in a finite abelian group (a further contribution)." ; il:createdBy ex:Davenport ; il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+ex:DavenportSchinzel a il:MathematicalObject ; il:name "Davenport-Schinzel sequence" ;
+  il:description "Sequences avoiding alternating subsequences, with applications in geometry (a further contribution)." ; il:createdBy ex:Davenport ; il:createdBy ex:Schinzel ; il:belongsToDomain ex:AdditiveCombinatoricsDomain .
+ex:MultiplicativeNumberTheory a il:Theory ; il:name "Multiplicative number theory" ;
+  il:description "The analytic theory of primes and characters expounded in Davenport's textbook." ;
+  il:createdBy ex:Davenport ; il:belongsToDomain ex:AnalyticNumberTheoryDomain ;
+  il:usesMathematics ex:ExponentialSum .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_LiftingRelation a il:InstanceToInvariantPattern ;
+  il:name "Lifting-relation pattern" ;
+  il:description "An invariant (Gauss sum) over a base field determines its value over extensions by a clean relation." .
+ex:Pattern_ArithmeticAsGeometry a il:RelationToObjectPattern ;
+  il:name "Arithmetic-as-geometry pattern" ;
+  il:description "Arithmetic inequalities are recast as lattice points in convex bodies." .
+ex:Pattern_CountByExponentialSums a il:LocalToGlobalPattern ;
+  il:name "Count-by-exponential-sums pattern" ;
+  il:description "Global solution counts are obtained by integrating local exponential sums." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:DavenportHasseInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Davenport-Hasse invariant discovery" ;
+  il:description "Gauss sums are shown to satisfy lifting/product relations under field extension, determining the zeta functions of certain curves." ;
+  il:performedBy ex:Davenport ; il:performedBy ex:Hasse ;
+  il:hasInput ex:ZetaCurveProblem ;
+  il:hasOutput ex:DavenportHasseRelation ;
+  il:hasOutput ex:ZetaCurveFiniteField ;
+  il:discoversInvariant ex:DavenportHasseRelation ;
+  il:hasCognitivePattern ex:Pattern_LiftingRelation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:GeometryOfNumbersDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Geometry-of-numbers dimensional lift" ;
+  il:description "Diophantine inequalities are lifted into the geometry of lattices and convex bodies, where Minkowski's methods apply." ;
+  il:performedBy ex:Davenport ;
+  il:hasInput ex:ApproximationProblem ;
+  il:hasOutput ex:GeometryOfNumbers ;
+  il:liftsInto ex:GeometryOfNumbersDomain ;
+  il:liftsInto ex:Lattice ;
+  il:hasCognitivePattern ex:Pattern_ArithmeticAsGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CircleMethodRepresentationShift a il:RepresentationShift ;
+  il:name "Circle-method representation shift" ;
+  il:description "The count of zeros of a form is re-represented as an integral of exponential sums over major and minor arcs." ;
+  il:performedBy ex:Davenport ;
+  il:triggeredBy ex:FormZerosProblem ;
+  il:hasInput ex:OldDirectCountRep ;
+  il:hasOutput ex:NewExponentialSumIntegralRep ;
+  il:oldRepresentation ex:OldDirectCountRep ;
+  il:newRepresentation ex:NewExponentialSumIntegralRep ;
+  il:introducesPrimitive ex:CircleMethod ;
+  il:introducesPrimitive ex:ExponentialSum ;
+  il:hasCognitivePattern ex:Pattern_CountByExponentialSums ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:DavenportHasseBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Davenport-Hasse relations breakthrough" ;
+  il:description "Davenport and Hasse's 1934 Gauss-sum relations determining the zeta functions of curves over finite fields." ;
+  il:performedBy ex:Davenport ; il:performedBy ex:Hasse ;
+  il:hasInput ex:ZetaCurveProblem ;
+  il:hasOutput ex:DavenportHasseRelation ;
+  il:hasOutput ex:ZetaCurveFiniteField ;
+  il:hasCognitivePattern ex:Pattern_LiftingRelation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Harold Davenport and Helmut Hasse" ;
+  bc:year 1934 ;
+  bc:workTitle "Die Nullstellen der Kongruenzzetafunktionen in gewissen zyklischen Fällen" ;
+  bc:domain "Finite fields / number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The Davenport-Hasse relation is the invariant
+  identity relating Gauss sums under field extension, determining the zeta functions.
+
+  Secondary:
+    SBO-2 Ontology Expansion: lifted Gauss/Jacobi sums and congruence zeta functions
+      become objects of study.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: norm/trace behavior under extension transferred
+      to character sums (a GBO is never primary -- CL-6).
+
+  Cross-link: the finite-field zeta runs on Frobenius and is a precursor of the Weil
+  conjectures (kin to Poonen's finite-field zeta densities).
+  """ .
+
+ex:GeometryOfNumbersBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Geometry of numbers breakthrough" ;
+  il:description "Davenport's lattice/convex-body methods for Diophantine approximation and the minima of forms." ;
+  il:performedBy ex:Davenport ;
+  il:hasInput ex:ApproximationProblem ;
+  il:hasOutput ex:GeometryOfNumbers ;
+  il:hasOutput ex:InhomogeneousMinima ;
+  il:hasCognitivePattern ex:Pattern_ArithmeticAsGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Harold Davenport" ;
+  bc:year 1937 ;
+  bc:workTitle "On the product of inhomogeneous linear forms (geometry of numbers)" ;
+  bc:domain "Geometry of numbers" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Diophantine inequalities are lifted into the
+  geometry of lattices and convex bodies in ℝⁿ, where Minkowski's methods apply.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the inhomogeneous minima of forms are the invariants
+      bounded.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Minkowski's geometry of numbers extended to new
+      forms (a GBO is never primary -- CL-6).
+
+  Cross-link: extends Dirichlet's approximation theorem.
+  """ .
+
+ex:CubicFormsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Cubic forms / circle method breakthrough" ;
+  il:description "Davenport's 1963 theorem that a cubic form in 16 variables represents zero, via the Hardy-Littlewood circle method." ;
+  il:performedBy ex:Davenport ;
+  il:hasInput ex:FormZerosProblem ;
+  il:hasOutput ex:CubicFormZeros ;
+  il:hasOutput ex:CircleMethod ;
+  il:hasCognitivePattern ex:Pattern_CountByExponentialSums ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Harold Davenport" ;
+  bc:year 1963 ;
+  bc:workTitle "Cubic forms in sixteen variables" ;
+  bc:domain "Diophantine equations / analytic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The count of zeros of a form is re-represented
+  as an integral of exponential sums (major and minor arcs) -- the circle method.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the threshold (16 variables suffice for cubic forms) is
+      the invariant established.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Hardy-Littlewood circle method (from
+      Waring's problem) applied to forms (a GBO is never primary -- CL-6).
+
+  Cross-link: representing zero by a form is finding rational points on it (Poonen
+  lineage); later improved to 14 variables by Heath-Brown.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ZetaCurve a il:Trigger ;
+  il:roleEntity ex:ZetaCurveProblem ; il:roleInBreakthrough ex:DavenportHasseBreakthrough ;
+  il:roleDescription "Zeta of curves over finite fields is the problem the relations address." .
+ex:Role_Invariant_DHRelation a il:InvariantRole ;
+  il:roleEntity ex:DavenportHasseRelation ; il:roleInBreakthrough ex:DavenportHasseBreakthrough ;
+  il:roleDescription "The Davenport-Hasse relation is the discovered invariant." .
+ex:Role_NewPrimitive_Lattice a il:NewPrimitiveRole ;
+  il:roleEntity ex:Lattice ; il:roleInBreakthrough ex:GeometryOfNumbersBreakthrough ;
+  il:roleDescription "The lattice is the geometric primitive." .
+ex:Role_ResultingTheory_GoN a il:ResultingTheoryRole ;
+  il:roleEntity ex:GeometryOfNumbers ; il:roleInBreakthrough ex:GeometryOfNumbersBreakthrough ;
+  il:roleDescription "The geometry of numbers is the resulting framework." .
+ex:Role_NewPrimitive_CircleMethod a il:NewPrimitiveRole ;
+  il:roleEntity ex:CircleMethod ; il:roleInBreakthrough ex:CubicFormsBreakthrough ;
+  il:roleDescription "The circle method is the new analytic primitive." .
+ex:Role_Invariant_Threshold a il:InvariantRole ;
+  il:roleEntity ex:CubicFormZeros ; il:roleInBreakthrough ex:CubicFormsBreakthrough ;
+  il:roleDescription "The 16-variable threshold is the invariant established." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_DavenportHasse1934 a il:TextSource ;
+  il:name "Davenport and Hasse, on congruence zeta functions (1934)" ;
+  il:description "The Davenport-Hasse relations." ;
+  il:year "1934"^^xsd:gYear .
+ex:Source_GeometryNumbers1937 a il:TextSource ;
+  il:name "Davenport, on the product of inhomogeneous linear forms (1937)" ;
+  il:description "Geometry of numbers / Diophantine approximation." ;
+  il:year "1937"^^xsd:gYear .
+ex:Source_CubicForms1963 a il:TextSource ;
+  il:name "Davenport, Cubic forms in sixteen variables (1963)" ;
+  il:description "The circle method for cubic forms." ;
+  il:year "1963"^^xsd:gYear .
+
+ex:Evidence_Davenport_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Davenport's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_DavenportHasse1934 ;
+  il:derivedFromSource ex:Source_GeometryNumbers1937 ;
+  il:derivedFromSource ex:Source_CubicForms1963 .
+ex:Evidence_Davenport_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Davenport's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Davenport_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Davenport breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Frobenius / Dirichlet / Poonen)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ZetaCurveFiniteField ; il:target fro:FrobeniusEndomorphism ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The congruence zeta function counts points fixed by powers of the Frobenius endomorphism (fro:FrobeniusEndomorphism)." .
+ex:x02 a il:Connection ;
+  il:source ex:DiophantineApproximation ; il:target dir:DirichletApproximation ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Davenport's geometry-of-numbers approximation extends Dirichlet's approximation theorem (dir:DirichletApproximation)." .
+ex:x03 a il:Connection ;
+  il:source ex:CubicFormZeros ; il:target poo:RationalPoints ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Representing zero by a cubic form is finding rational points on it (poo:RationalPoints)." .
+ex:x04 a il:Connection ;
+  il:source ex:ZetaCurveFiniteField ; il:target poo:ZetaFunctionDensity ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Both are finite-field zeta-function computations; Poonen's densities (poo:ZetaFunctionDensity) are a modern descendant." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Littlewood ; il:target ex:Davenport ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Littlewood trained Davenport (and co-created the circle method)." .
+ex:c02 a il:Connection ; il:source ex:ZetaCurveProblem ; il:target ex:DavenportHasseInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The zeta-of-curves problem drives the discovery." .
+ex:c03 a il:Connection ; il:source ex:GaussSum ; il:target ex:DavenportHasseRelation ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The relation governs Gauss sums under extension." .
+ex:c04 a il:Connection ; il:source ex:JacobiSum ; il:target ex:GaussSum ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Jacobi sums are built from Gauss sums." .
+ex:c05 a il:Connection ; il:source ex:DavenportHasseInvariantDiscovery ; il:target ex:DavenportHasseRelation ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the relation." .
+ex:c06 a il:Connection ; il:source ex:DavenportHasseRelation ; il:target ex:ZetaCurveFiniteField ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It determines the congruence zeta function." .
+ex:c07 a il:Connection ; il:source ex:ZetaCurveFiniteField ; il:target ex:RiemannHypothesisCurves ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Its zeros confirm RH for those curves." .
+ex:c08 a il:Connection ; il:source ex:ApproximationProblem ; il:target ex:GeometryOfNumbersDimensionalLift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Approximation motivates the geometric lift." .
+ex:c09 a il:Connection ; il:source ex:GeometryOfNumbersDimensionalLift ; il:target ex:GeometryOfNumbers ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The lift founds the geometry-of-numbers approach." .
+ex:c10 a il:Connection ; il:source ex:ConvexBody ; il:target ex:Lattice ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Minkowski's theorem links convex bodies and lattice points." .
+ex:c11 a il:Connection ; il:source ex:Lattice ; il:target ex:DiophantineApproximation ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Lattice geometry yields approximation results." .
+ex:c12 a il:Connection ; il:source ex:GeometryOfNumbers ; il:target ex:InhomogeneousMinima ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "It bounds the inhomogeneous minima of forms." .
+ex:c13 a il:Connection ; il:source ex:Mordell ; il:target ex:GeometryOfNumbers ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Mordell guided Davenport toward the geometry of numbers." .
+ex:c14 a il:Connection ; il:source ex:FormZerosProblem ; il:target ex:ManyVariablesObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Enough variables should force a zero." .
+ex:c15 a il:Connection ; il:source ex:FormZerosProblem ; il:target ex:CircleMethodRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The form-zeros problem motivates the circle method." .
+ex:c16 a il:Connection ; il:source ex:OldDirectCountRep ; il:target ex:CircleMethodRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Davenport_HEU ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Direct counting is reformulated as an integral." .
+ex:c17 a il:Connection ; il:source ex:CircleMethodRepresentationShift ; il:target ex:CircleMethod ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The shift deploys the circle method." .
+ex:c18 a il:Connection ; il:source ex:ExponentialSum ; il:target ex:CircleMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Exponential-sum cancellation drives the method." .
+ex:c19 a il:Connection ; il:source ex:CircleMethod ; il:target ex:CubicFormZeros ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "It proves cubic forms in 16 variables represent zero." .
+ex:c20 a il:Connection ; il:source ex:CubicForm ; il:target ex:CubicFormZeros ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The theorem concerns nontrivial zeros of the cubic form." .
+ex:c21 a il:Connection ; il:source ex:WaringProblem ; il:target ex:CircleMethod ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Waring's problem is the classic circle-method application Davenport advanced." .
+ex:c22 a il:Connection ; il:source ex:ExponentialSum ; il:target ex:MultiplicativeNumberTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Davenport_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Exponential and character sums underpin Davenport's multiplicative number theory." .

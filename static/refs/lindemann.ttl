@@ -1,0 +1,555 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/lindemann-lineage#> .
+@prefix zud:  <https://example.org/zudilin-lineage#> .
+@prefix beu:  <https://example.org/beukers-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/lindemann-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/zudilin-lineage> ,
+    <https://example.org/beukers-lineage> ,
+    <https://example.org/gauss-lineage> ;
+  dct:title "Ferdinand von Lindemann Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Carl Louis Ferdinand von Lindemann's idea-lineage (1852-1939).
+  Three breakthroughs are modelled, with diverse operators:
+
+    1. LINDEMANN-WEIERSTRASS THEOREM (1882): distinct algebraic exponents give
+       linearly independent exponentials, so e^α is transcendental and π is
+       transcendental. (Primary SBO-5.)
+    2. TRANSCENDENCE METHOD (1882): the auxiliary-function / integral technique
+       extending Hermite's proof of e's transcendence. (Primary SBO-4.)
+    3. IMPOSSIBILITY OF SQUARING THE CIRCLE (1882): π's transcendence proves the
+       ancient construction impossible. (Primary SBO-7, meta-level escape.)
+
+  Lindemann anchors the corpus's transcendence cluster: his theorem and method are
+  the ancestors of the irrationality/transcendence work of the Zudilin and Beukers
+  lineages; squaring the circle is settled by the constructibility theory of the
+  Gauss lineage. He advised Hilbert. It owl:imports the Zudilin, Beukers, and Gauss
+  lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Lindemann's private psychology. The theorem builds on Hermite and was rigorized
+  by Weierstrass. Classifications are an interpretive candidate model; dates are
+  simplifications (Lindemann's physics work is modelled as a node).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:LindemannIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Ferdinand von Lindemann: Transcendence of π, the Auxiliary-Function Method, and Squaring the Circle" ;
+  il:description """
+  A lineage map from the Lindemann-Weierstrass theorem (transcendence of e^α and π),
+  through the auxiliary-function transcendence method extending Hermite, to the proof
+  that squaring the circle is impossible.
+  """ ;
+  il:hasNode
+    ex:Lindemann , ex:Hermite , ex:Weierstrass , ex:Hilbert , ex:Klein ,
+    ex:NumberTheoryCommunity , ex:MunichSchool , ex:TranscendenceCommunity ,
+
+    ex:TranscendenceTheoryDomain , ex:NumberTheoryDomain , ex:GeometryDomain ,
+    ex:AnalysisDomain , ex:AlgebraDomain ,
+
+    ex:PiNatureProblem , ex:TranscendenceProofProblem , ex:SquaringCircleProblem ,
+    ex:ConstructionAttemptObstacle ,
+
+    ex:OldDirectAlgebraicRep , ex:NewAuxiliaryFunctionRep ,
+
+    ex:TranscendenceInvariantDiscovery , ex:AuxiliaryFunctionRepresentationShift ,
+    ex:SquaringImpossibilityMetaLevelEscape ,
+
+    ex:AlgebraicNumber , ex:TranscendentalNumber , ex:Exponential , ex:LinearIndependence ,
+    ex:LindemannWeierstrass , ex:PiTranscendence , ex:ETranscendence , ex:AuxiliaryFunction ,
+    ex:IntegralRepresentation , ex:TranscendenceMethod , ex:SquaringTheCircle , ex:ConstructibleNumber ,
+    ex:CompassStraightedge , ex:GeometricConstruction , ex:TranscendenceTheory , ex:ElectronModel ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Zudilin / Beukers / Gauss)
+  il:hasBreakthroughEvent
+    ex:LindemannWeierstrassBreakthrough ,
+    ex:TranscendenceMethodBreakthrough ,
+    ex:SquaringTheCircleBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Lindemann a il:Person ; il:name "Ferdinand von Lindemann" ;
+  il:description "German mathematician; transcendence of π, the Lindemann-Weierstrass theorem, and the impossibility of squaring the circle." ;
+  il:year "1852"^^xsd:gYear .
+ex:Hermite a il:Person ; il:name "Charles Hermite" ;
+  il:description "Proved e transcendental (1873); his auxiliary-function method Lindemann extended." ;
+  il:year "1822"^^xsd:gYear .
+ex:Weierstrass a il:Person ; il:name "Karl Weierstrass" ;
+  il:description "Rigorized and generalized Lindemann's theorem (the Lindemann-Weierstrass theorem)." ;
+  il:year "1815"^^xsd:gYear .
+ex:Hilbert a il:Person ; il:name "David Hilbert" ;
+  il:description "Lindemann's doctoral student; later gave a streamlined transcendence proof." ;
+  il:year "1862"^^xsd:gYear .
+ex:Klein a il:Person ; il:name "Felix Klein" ;
+  il:description "Lindemann's doctoral advisor." ;
+  il:year "1849"^^xsd:gYear .
+
+ex:NumberTheoryCommunity a il:Community ; il:name "Number theory community" ;
+  il:description "The community studying transcendence and Diophantine questions." .
+ex:MunichSchool a il:Community ; il:name "Munich school" ;
+  il:description "Lindemann's circle at Munich (with his many students)." .
+ex:TranscendenceCommunity a il:Community ; il:name "Transcendence theory community" ;
+  il:description "The community studying transcendental numbers and irrationality." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:TranscendenceTheoryDomain a il:Domain ; il:name "Transcendence theory" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:GeometryDomain a il:Domain ; il:name "Geometry (constructions)" .
+ex:AnalysisDomain a il:Domain ; il:name "Analysis" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:PiNatureProblem a il:Problem ;
+  il:name "Is π algebraic or transcendental?" ;
+  il:description "Determine whether π satisfies a polynomial equation with rational coefficients." ;
+  il:belongsToDomain ex:TranscendenceTheoryDomain .
+
+ex:TranscendenceProofProblem a il:Problem ;
+  il:name "How to prove a number transcendental" ;
+  il:description "What method establishes that a given number is not algebraic?" ;
+  il:belongsToDomain ex:TranscendenceTheoryDomain .
+
+ex:SquaringCircleProblem a il:Problem ;
+  il:name "Squaring the circle" ;
+  il:description "Can a square of area equal to a given circle be constructed with compass and straightedge?" ;
+  il:belongsToDomain ex:GeometryDomain ;
+  il:hasObstacle ex:ConstructionAttemptObstacle .
+
+ex:ConstructionAttemptObstacle a il:Obstacle ;
+  il:name "Two millennia of failed constructions" ;
+  il:description "Repeated attempts to square the circle had failed, but impossibility was unproven." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDirectAlgebraicRep a il:RepresentationState ;
+  il:name "Old representation: seek a polynomial for the number" ;
+  il:description "Transcendence approached by trying (and failing) to find or exclude an algebraic equation directly." ;
+  il:representationInput ex:TranscendenceProofProblem ;
+  il:representationPrimitive ex:AlgebraicNumber ;
+  il:representationOutput ex:TranscendenceMethod ;
+  il:representationGoal ex:TranscendenceMethod .
+
+ex:NewAuxiliaryFunctionRep a il:RepresentationState ;
+  il:name "New representation: auxiliary functions and integrals" ;
+  il:description "Transcendence is established by constructing auxiliary analytic functions/integrals and deriving an arithmetic contradiction." ;
+  il:representationInput ex:TranscendenceProofProblem ;
+  il:representationPrimitive ex:AuxiliaryFunction ;
+  il:representationPrimitive ex:IntegralRepresentation ;
+  il:representationOutput ex:TranscendenceMethod ;
+  il:representationGoal ex:TranscendenceTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:AlgebraicNumber a il:MathematicalObject ; il:name "Algebraic number" ;
+  il:description "A root of a polynomial with rational coefficients." ; il:belongsToDomain ex:AlgebraDomain .
+ex:TranscendentalNumber a il:MathematicalObject ; il:name "Transcendental number" ;
+  il:description "A number that is not algebraic; e and π are such." ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:Exponential a il:MathematicalObject ; il:name "Exponential function" ; il:symbol "e^α" ;
+  il:description "The exponential whose values at algebraic points the theorem controls." ; il:belongsToDomain ex:AnalysisDomain .
+ex:LinearIndependence a il:Invariant ; il:name "Linear independence over the algebraic numbers" ;
+  il:description "The independence of e^{α_i} for distinct algebraic α_i -- the core invariant." ; il:createdBy ex:Lindemann ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:LindemannWeierstrass a il:Principle ; il:name "Lindemann-Weierstrass theorem" ;
+  il:description "Distinct algebraic exponents yield exponentials linearly independent over the algebraic numbers." ; il:createdBy ex:Lindemann ; il:createdBy ex:Weierstrass ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:PiTranscendence a il:Principle ; il:name "Transcendence of π" ;
+  il:description "π is transcendental (since e^{iπ} = -1 is algebraic, iπ and hence π cannot be)." ; il:createdBy ex:Lindemann ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:ETranscendence a il:Principle ; il:name "Transcendence of e" ;
+  il:description "Hermite's theorem that e is transcendental; the base case Lindemann extended." ; il:createdBy ex:Hermite ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:AuxiliaryFunction a il:MathematicalObject ; il:name "Auxiliary function" ;
+  il:description "An analytic function built to force an arithmetic contradiction in a transcendence proof." ; il:createdBy ex:Lindemann ; il:belongsToDomain ex:AnalysisDomain .
+ex:IntegralRepresentation a il:MathematicalObject ; il:name "Integral representation" ;
+  il:description "Integral expressions (Hermite-Lindemann) yielding small nonzero algebraic quantities." ; il:belongsToDomain ex:AnalysisDomain .
+ex:TranscendenceMethod a il:Method ; il:name "Auxiliary-function transcendence method" ;
+  il:description "The technique of auxiliary functions and integrals proving transcendence, extending Hermite." ; il:createdBy ex:Lindemann ; il:belongsToDomain ex:TranscendenceTheoryDomain .
+ex:SquaringTheCircle a il:Principle ; il:name "Impossibility of squaring the circle" ;
+  il:description "Squaring the circle with compass and straightedge is impossible, since π is transcendental." ; il:createdBy ex:Lindemann ; il:belongsToDomain ex:GeometryDomain .
+ex:ConstructibleNumber a il:MathematicalObject ; il:name "Constructible number" ;
+  il:description "A number obtainable by compass and straightedge; necessarily algebraic of degree a power of two." ; il:belongsToDomain ex:GeometryDomain .
+ex:CompassStraightedge a il:Method ; il:name "Compass and straightedge" ;
+  il:description "The classical construction tools; their reach is the constructible numbers." ; il:belongsToDomain ex:GeometryDomain .
+ex:GeometricConstruction a il:Concept ; il:name "Geometric construction" ;
+  il:description "A construction by classical tools, recast algebraically as building constructible numbers." ; il:belongsToDomain ex:GeometryDomain .
+ex:TranscendenceTheory a il:Theory ; il:name "Transcendence theory" ;
+  il:description "The theory of transcendental numbers, founded by Hermite and Lindemann." ;
+  il:createdBy ex:Lindemann ; il:belongsToDomain ex:TranscendenceTheoryDomain ;
+  il:usesMathematics ex:LindemannWeierstrass ; il:usesMathematics ex:AuxiliaryFunction ;
+  il:addressesProblem ex:PiNatureProblem .
+ex:ElectronModel a il:MathematicalObject ; il:name "Electron model" ;
+  il:description "Lindemann's later (less successful) work in physics on the electron (a further contribution)." ; il:createdBy ex:Lindemann ; il:belongsToDomain ex:AnalysisDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_LinearIndependenceOfExponentials a il:InstanceToInvariantPattern ;
+  il:name "Linear-independence-of-exponentials pattern" ;
+  il:description "Transcendence is captured by the linear independence of exponentials at algebraic points." .
+ex:Pattern_AuxiliaryFunctionMethod a il:ObjectToTransformationPattern ;
+  il:name "Auxiliary-function-method pattern" ;
+  il:description "Transcendence is proved by constructing auxiliary functions yielding an impossible small integer." .
+ex:Pattern_ImpossibilityViaTranscendence a il:ProblemToMetaProblemPattern ;
+  il:name "Impossibility-via-transcendence pattern" ;
+  il:description "A construction problem is recast algebraically and shown impossible because a number is transcendental." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:TranscendenceInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Transcendence invariant discovery" ;
+  il:description "Exponentials at distinct algebraic points are shown linearly independent over the algebraic numbers, making e^α and π transcendental." ;
+  il:performedBy ex:Lindemann ;
+  il:hasInput ex:PiNatureProblem ;
+  il:hasOutput ex:LindemannWeierstrass ;
+  il:hasOutput ex:PiTranscendence ;
+  il:discoversInvariant ex:LinearIndependence ;
+  il:hasCognitivePattern ex:Pattern_LinearIndependenceOfExponentials ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AuxiliaryFunctionRepresentationShift a il:RepresentationShift ;
+  il:name "Auxiliary-function representation shift" ;
+  il:description "Proving transcendence is re-represented from seeking polynomials to building auxiliary functions and integrals that force a contradiction." ;
+  il:performedBy ex:Lindemann ;
+  il:triggeredBy ex:TranscendenceProofProblem ;
+  il:hasInput ex:OldDirectAlgebraicRep ;
+  il:hasOutput ex:NewAuxiliaryFunctionRep ;
+  il:oldRepresentation ex:OldDirectAlgebraicRep ;
+  il:newRepresentation ex:NewAuxiliaryFunctionRep ;
+  il:introducesPrimitive ex:AuxiliaryFunction ;
+  il:introducesPrimitive ex:IntegralRepresentation ;
+  il:hasCognitivePattern ex:Pattern_AuxiliaryFunctionMethod ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:SquaringImpossibilityMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Squaring-impossibility meta-level escape" ;
+  il:description "Rather than attempt a construction, one proves no compass-and-straightedge construction can exist, because π is transcendental." ;
+  il:performedBy ex:Lindemann ;
+  il:hasInput ex:SquaringCircleProblem ;
+  il:hasOutput ex:SquaringTheCircle ;
+  il:escapesMetaLevelOf ex:SquaringCircleProblem ;
+  il:hasCognitivePattern ex:Pattern_ImpossibilityViaTranscendence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase4_GlobalCoherence .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:LindemannWeierstrassBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Lindemann-Weierstrass theorem breakthrough" ;
+  il:description "Lindemann's 1882 theorem on linear independence of exponentials, proving e^α and π transcendental." ;
+  il:performedBy ex:Lindemann ;
+  il:hasInput ex:PiNatureProblem ;
+  il:hasOutput ex:LindemannWeierstrass ;
+  il:hasOutput ex:PiTranscendence ;
+  il:hasOutput ex:TranscendenceTheory ;
+  il:hasCognitivePattern ex:Pattern_LinearIndependenceOfExponentials ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ferdinand von Lindemann" ;
+  bc:year 1882 ;
+  bc:workTitle "Über die Zahl π" ;
+  bc:domain "Transcendence theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The linear independence of e^{α_i} over the
+  algebraic numbers is the invariant, yielding transcendence of e^α and of π.
+
+  Secondary:
+    SBO-2 Ontology Expansion: transcendental numbers and the class of provably
+      transcendental values become objects of study.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Hermite's proof of e's transcendence extended
+      to a general linear-independence theorem (a GBO is never primary -- CL-6).
+
+  Cross-link: the ancestor of the transcendence/irrationality results of the Zudilin
+  and Beukers lineages.
+  """ .
+
+ex:TranscendenceMethodBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Auxiliary-function transcendence method breakthrough" ;
+  il:description "Lindemann's auxiliary-function / integral technique for proving transcendence, extending Hermite." ;
+  il:performedBy ex:Lindemann ;
+  il:hasInput ex:TranscendenceProofProblem ;
+  il:hasOutput ex:TranscendenceMethod ;
+  il:hasOutput ex:AuxiliaryFunction ;
+  il:hasCognitivePattern ex:Pattern_AuxiliaryFunctionMethod ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ferdinand von Lindemann" ;
+  bc:year 1882 ;
+  bc:workTitle "Über die Zahl π (auxiliary-function method)" ;
+  bc:domain "Transcendence theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Proving transcendence is re-represented from
+  the search for polynomials to constructing auxiliary functions and integrals that
+  force an arithmetic contradiction.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the resulting small nonzero algebraic integer is the
+      contradiction-bearing invariant.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Hermite's integral method generalized
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the ancestor of the auxiliary / hypergeometric methods used for
+  irrationality in the Beukers and Zudilin lineages.
+  """ .
+
+ex:SquaringTheCircleBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Impossibility of squaring the circle breakthrough" ;
+  il:description "Lindemann's proof that squaring the circle is impossible, from the transcendence of π." ;
+  il:performedBy ex:Lindemann ;
+  il:hasInput ex:SquaringCircleProblem ;
+  il:hasOutput ex:SquaringTheCircle ;
+  il:hasCognitivePattern ex:Pattern_ImpossibilityViaTranscendence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Ferdinand von Lindemann" ;
+  bc:year 1882 ;
+  bc:workTitle "Über die Zahl π (squaring the circle)" ;
+  bc:domain "Geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of attempting a construction, Lindemann
+  proves that no compass-and-straightedge construction can exist.
+
+  Secondary:
+    SBO-4 Representation Shift: the geometric construction problem is recast
+      algebraically as the (non-)constructibility of π.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the algebraic theory of constructible numbers
+      applied to π (a GBO is never primary -- CL-6).
+
+  Cross-link: settled by the constructibility theory of the Gauss lineage; the curved
+  counterpart of Gauss's polygon-constructibility results.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_PiNature a il:Trigger ;
+  il:roleEntity ex:PiNatureProblem ; il:roleInBreakthrough ex:LindemannWeierstrassBreakthrough ;
+  il:roleDescription "The nature of π is the problem the theorem settles." .
+ex:Role_Invariant_LinearIndependence a il:InvariantRole ;
+  il:roleEntity ex:LinearIndependence ; il:roleInBreakthrough ex:LindemannWeierstrassBreakthrough ;
+  il:roleDescription "Linear independence of exponentials is the discovered invariant." .
+ex:Role_PriorTool_ETranscendence a il:PriorToolRole ;
+  il:roleEntity ex:ETranscendence ; il:roleInBreakthrough ex:LindemannWeierstrassBreakthrough ;
+  il:roleDescription "Hermite's transcendence of e is the base case extended." .
+ex:Role_NewPrimitive_AuxiliaryFunction a il:NewPrimitiveRole ;
+  il:roleEntity ex:AuxiliaryFunction ; il:roleInBreakthrough ex:TranscendenceMethodBreakthrough ;
+  il:roleDescription "The auxiliary function is the new methodological primitive." .
+ex:Role_Obstacle_Construction a il:ObstacleRole ;
+  il:roleEntity ex:ConstructionAttemptObstacle ; il:roleInBreakthrough ex:SquaringTheCircleBreakthrough ;
+  il:roleDescription "Centuries of failed constructions are the backdrop the impossibility explains." .
+ex:Role_ResultingTheory_Transcendence a il:ResultingTheoryRole ;
+  il:roleEntity ex:TranscendenceTheory ; il:roleInBreakthrough ex:LindemannWeierstrassBreakthrough ;
+  il:roleDescription "Transcendence theory is the resulting field." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_UberPi1882 a il:TextSource ;
+  il:name "Lindemann, Über die Zahl π (1882)" ;
+  il:description "Transcendence of π, the Lindemann-Weierstrass theorem, and squaring the circle." ;
+  il:year "1882"^^xsd:gYear .
+ex:Source_Hermite1873 a il:TextSource ;
+  il:name "Hermite, Sur la fonction exponentielle (1873)" ;
+  il:description "Transcendence of e and the auxiliary-function method." ;
+  il:year "1873"^^xsd:gYear .
+ex:Source_Weierstrass1885 a il:TextSource ;
+  il:name "Weierstrass, rigorization of the Lindemann theorem (1885)" ;
+  il:description "The general Lindemann-Weierstrass theorem." ;
+  il:year "1885"^^xsd:gYear .
+
+ex:Evidence_Lindemann_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Lindemann's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_UberPi1882 ;
+  il:derivedFromSource ex:Source_Hermite1873 ;
+  il:derivedFromSource ex:Source_Weierstrass1885 .
+ex:Evidence_Lindemann_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Lindemann's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Lindemann_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Lindemann breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Zudilin / Beukers / Gauss)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:LindemannWeierstrass ; il:target zud:OddZetaIrrationalityConjecture ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Transcendence of π and the irrationality of odd zeta values (zud:OddZetaIrrationalityConjecture) are kindred statements about fundamental constants." .
+ex:x02 a il:Connection ;
+  il:source ex:AuxiliaryFunction ; il:target beu:HypergeometricFunction ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Lindemann's auxiliary functions are the ancestors of the hypergeometric auxiliary functions (beu:HypergeometricFunction) used in modern irrationality proofs." .
+ex:x03 a il:Connection ;
+  il:source ex:TranscendenceMethod ; il:target zud:HypergeometricMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The Hermite-Lindemann auxiliary-function method is the precursor of Zudilin's hypergeometric method (zud:HypergeometricMethod)." .
+ex:x04 a il:Connection ;
+  il:source ex:SquaringTheCircle ; il:target gau:ConstructibilityCriterion ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The impossibility is settled by the constructibility criterion (gau:ConstructibilityCriterion): constructible numbers are algebraic, π is not." .
+ex:x05 a il:Connection ;
+  il:source ex:SquaringTheCircle ; il:target gau:PolygonConstructibilityProblem ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Squaring the circle is the curved counterpart of Gauss's polygon-constructibility problem (gau:PolygonConstructibilityProblem)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Hermite ; il:target ex:ETranscendence ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lindemann_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Hermite proved e transcendental." .
+ex:c02 a il:Connection ; il:source ex:ETranscendence ; il:target ex:TranscendenceInvariantDiscovery ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Hermite's result is the base Lindemann extends." .
+ex:c03 a il:Connection ; il:source ex:PiNatureProblem ; il:target ex:TranscendenceInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The nature of π drives the discovery." .
+ex:c04 a il:Connection ; il:source ex:TranscendenceInvariantDiscovery ; il:target ex:LindemannWeierstrass ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The discovery establishes the theorem." .
+ex:c05 a il:Connection ; il:source ex:Exponential ; il:target ex:LinearIndependence ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The independence is among exponentials at algebraic points." .
+ex:c06 a il:Connection ; il:source ex:LinearIndependence ; il:target ex:LindemannWeierstrass ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Linear independence is the content of the theorem." .
+ex:c07 a il:Connection ; il:source ex:LindemannWeierstrass ; il:target ex:PiTranscendence ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Applying it at iπ gives the transcendence of π." .
+ex:c08 a il:Connection ; il:source ex:PiTranscendence ; il:target ex:TranscendentalNumber ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "π joins the transcendental numbers." .
+ex:c09 a il:Connection ; il:source ex:LindemannWeierstrass ; il:target ex:TranscendenceTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lindemann_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It founds transcendence theory." .
+ex:c10 a il:Connection ; il:source ex:TranscendenceProofProblem ; il:target ex:AuxiliaryFunctionRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "How to prove transcendence motivates the method." .
+ex:c11 a il:Connection ; il:source ex:OldDirectAlgebraicRep ; il:target ex:AuxiliaryFunctionRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lindemann_HEU ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Direct algebra is reformulated via auxiliary functions." .
+ex:c12 a il:Connection ; il:source ex:AuxiliaryFunctionRepresentationShift ; il:target ex:TranscendenceMethod ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces the auxiliary-function method." .
+ex:c13 a il:Connection ; il:source ex:IntegralRepresentation ; il:target ex:AuxiliaryFunction ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Integral representations realize the auxiliary functions." .
+ex:c14 a il:Connection ; il:source ex:TranscendenceMethod ; il:target ex:LindemannWeierstrass ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The method proves the theorem." .
+ex:c15 a il:Connection ; il:source ex:Hermite ; il:target ex:TranscendenceMethod ;
+  il:connectionType il:motivates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Hermite's technique is the seed of the method." .
+ex:c16 a il:Connection ; il:source ex:SquaringCircleProblem ; il:target ex:ConstructionAttemptObstacle ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Failed attempts left the problem open." .
+ex:c17 a il:Connection ; il:source ex:SquaringCircleProblem ; il:target ex:SquaringImpossibilityMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The construction problem motivates the impossibility proof." .
+ex:c18 a il:Connection ; il:source ex:PiTranscendence ; il:target ex:SquaringImpossibilityMetaLevelEscape ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "π's transcendence is what forces impossibility." .
+ex:c19 a il:Connection ; il:source ex:SquaringImpossibilityMetaLevelEscape ; il:target ex:SquaringTheCircle ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The escape establishes the impossibility." .
+ex:c20 a il:Connection ; il:source ex:ConstructibleNumber ; il:target ex:SquaringTheCircle ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Constructible numbers are algebraic, so transcendental π is unreachable." .
+ex:c21 a il:Connection ; il:source ex:CompassStraightedge ; il:target ex:GeometricConstruction ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The tools determine which constructions are possible." .
+ex:c22 a il:Connection ; il:source ex:Hilbert ; il:target ex:TranscendenceMethod ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lindemann_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Hilbert (Lindemann's student) later streamlined the transcendence proof." .

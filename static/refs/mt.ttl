@@ -78,6 +78,8 @@ ex:TegmarkIdeaLineageMap
 
     ex:OldMathAsDescriptionRepresentation ,
     ex:NewRealityAsMathStructureRepresentation ,
+    ex:OldLifeAsBiologicalRep ,
+    ex:NewLifeAsInformationRep ,
 
     ex:TegmarkMUHRepresentationShift ,
     ex:RealityObjectificationAsStructure ,
@@ -316,6 +318,30 @@ ex:NewRealityAsMathStructureRepresentation
   il:representationPrimitive ex:MathematicalStructure ;
   il:representationOutput ex:MathematicalUniverseHypothesis ;
   il:representationGoal ex:OntologyOfRealityAsStructure .
+
+ex:OldLifeAsBiologicalRep
+  a il:RepresentationState ;
+  il:name "Old representation: life as biological organism" ;
+  il:description """
+  Life represented primarily through biological embodiment (Life 1.0 and Life 2.0),
+  with hardware and software fixed or only slowly evolvable.
+  """ ;
+  il:representationInput ex:LifeAsInformationProcessingProblem ;
+  il:representationPrimitive ex:BiologicalOrganism ;
+  il:representationOutput ex:Life20 ;
+  il:representationGoal ex:Life30 .
+
+ex:NewLifeAsInformationRep
+  a il:RepresentationState ;
+  il:name "New representation: life as information-processing system" ;
+  il:description """
+  Life re-encoded as an information-processing agent able to redesign its own
+  software and eventually its hardware (Life 3.0).
+  """ ;
+  il:representationInput ex:LifeAsInformationProcessingProblem ;
+  il:representationPrimitive ex:InformationProcessingAgent ;
+  il:representationOutput ex:Life30 ;
+  il:representationGoal ex:Life30 .
 
 #################################################################
 # 6. AUXILIARY CONCEPTS / MATHEMATICAL OBJECTS
@@ -757,6 +783,8 @@ ex:AIRepresentationShift
   il:hasOutput ex:Life30 ;
   il:replacesPrimitive ex:BiologicalOrganism ;
   il:introducesPrimitive ex:InformationProcessingAgent ;
+  il:oldRepresentation ex:OldLifeAsBiologicalRep ;
+  il:newRepresentation ex:NewLifeAsInformationRep ;
   il:hasCognitivePattern ex:Pattern_LifeToInformationProcessing ;
   il:hasExplanatoryStatus il:HistoricallyAttested .
 

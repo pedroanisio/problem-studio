@@ -1,0 +1,557 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/tarski-lineage#> .
+@prefix poo:  <https://example.org/poonen-lineage#> .
+@prefix kur:  <https://example.org/kuratowski-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/tarski-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/poonen-lineage> ,
+    <https://example.org/kuratowski-lineage> ;
+  dct:title "Alfred Tarski Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Alfred Tarski's idea-lineage (1901-1983), one of the greatest
+  logicians. Three breakthroughs are modelled, with diverse operators:
+
+    1. SEMANTIC THEORY OF TRUTH (1933): truth defined via satisfaction in a
+       metalanguage; truth is undefinable within the object language. (Primary SBO-7,
+       meta-level escape.)
+    2. DECIDABILITY OF REAL CLOSED FIELDS (1948): elementary algebra and geometry are
+       decidable via quantifier elimination. (Primary SBO-4.)
+    3. BANACH-TARSKI PARADOX (1924): a ball is equidecomposable with two copies of
+       itself, using the axiom of choice. (Primary SBO-1, frame inversion.)
+
+  Tarski connects to the corpus: his undefinability of truth and decidability of RCF
+  sit beside Poonen's decidability frontier (RCF decidable vs. Hilbert's Tenth
+  Problem undecidable); the Banach-Tarski paradox depends on the AC/Zorn of the
+  Warsaw-school set theory (Kuratowski lineage). It owl:imports the Poonen and
+  Kuratowski lineages; ex:Tarski owl:sameAs kur:Tarski (the Warsaw-school agent).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Tarski's private psychology. Banach-Tarski is joint with Banach. Classifications
+  are an interpretive candidate model; dates are simplifications (model theory, the
+  Knaster-Tarski fixed-point theorem, and cylindric algebras are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:TarskiIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Alfred Tarski: Semantic Truth, Decidability of Real Closed Fields, and the Banach-Tarski Paradox" ;
+  il:description """
+  A lineage map across Tarski's semantic theory of truth (and its undefinability),
+  the quantifier-elimination decision procedure for real closed fields, and the
+  paradoxical decomposition of the ball.
+  """ ;
+  il:hasNode
+    ex:Tarski , ex:Banach , ex:Lesniewski , ex:Godel , ex:Mostowski ,
+    ex:LogicCommunity , ex:WarsawSchool , ex:ModelTheoryCommunity ,
+
+    ex:LogicDomain , ex:ModelTheoryDomain , ex:SetTheoryDomain ,
+    ex:FoundationsDomain , ex:AlgebraDomain ,
+
+    ex:TruthDefinitionProblem , ex:DecisionProblem , ex:MeasureProblem ,
+    ex:VolumePreservationAssumption ,
+
+    ex:OldQuantifiedFormulaRep , ex:NewQuantifierFreeRep ,
+
+    ex:TruthMetaLevelEscape , ex:QuantifierEliminationRepresentationShift ,
+    ex:VolumeFrameInversion ,
+
+    ex:TruthPredicate , ex:SatisfactionRelation , ex:TSchema , ex:Metalanguage , ex:ObjectLanguage ,
+    ex:UndefinabilityTheorem , ex:SemanticTruth , ex:RealClosedField , ex:QuantifierElimination ,
+    ex:DecisionProcedure , ex:RCFDecidability , ex:BanachTarskiParadox , ex:ParadoxicalDecomposition ,
+    ex:AxiomOfChoice , ex:NonmeasurableSet , ex:ModelTheory , ex:FixedPointTheorem ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Poonen / Kuratowski)
+  il:hasBreakthroughEvent
+    ex:SemanticTruthBreakthrough ,
+    ex:RealClosedFieldBreakthrough ,
+    ex:BanachTarskiBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Tarski a il:Person ; il:name "Alfred Tarski" ;
+  il:description "Polish-American logician; semantic truth, decidability of real closed fields, model theory, and the Banach-Tarski paradox." ;
+  il:year "1901"^^xsd:gYear ;
+  owl:sameAs kur:Tarski .
+ex:Banach a il:Person ; il:name "Stefan Banach" ;
+  il:description "Co-author of the Banach-Tarski paradox; functional analysis." ;
+  il:year "1892"^^xsd:gYear .
+ex:Lesniewski a il:Person ; il:name "Stanisław Leśniewski" ;
+  il:description "Tarski's doctoral advisor in the Warsaw school of logic." ;
+  il:year "1886"^^xsd:gYear .
+ex:Godel a il:Person ; il:name "Kurt Gödel" ;
+  il:description "Incompleteness theorems, closely related to Tarski's undefinability of truth." ;
+  il:year "1906"^^xsd:gYear .
+ex:Mostowski a il:Person ; il:name "Andrzej Mostowski" ;
+  il:description "Co-author of Undecidable Theories; logic and set theory." ;
+  il:year "1913"^^xsd:gYear .
+
+ex:LogicCommunity a il:Community ; il:name "Logic community" ;
+  il:description "The community studying formal logic, truth, and decidability." .
+ex:WarsawSchool a il:Community ; il:name "Warsaw school of logic" ;
+  il:description "The Lwów-Warsaw school (Łukasiewicz, Leśniewski, Tarski, Kuratowski)." .
+ex:ModelTheoryCommunity a il:Community ; il:name "Model theory community" ;
+  il:description "The community studying structures, satisfaction, and definability." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:LogicDomain a il:Domain ; il:name "Mathematical logic" .
+ex:ModelTheoryDomain a il:Domain ; il:name "Model theory" .
+ex:SetTheoryDomain a il:Domain ; il:name "Set theory" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of mathematics" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra (real closed fields)" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:TruthDefinitionProblem a il:Problem ;
+  il:name "Defining truth rigorously" ;
+  il:description "Can the notion of truth for a formalized language be defined precisely, avoiding the liar paradox?" ;
+  il:belongsToDomain ex:LogicDomain .
+
+ex:DecisionProblem a il:Problem ;
+  il:name "Decidability of elementary algebra and geometry" ;
+  il:description "Is there an algorithm deciding the truth of any first-order statement about the real numbers?" ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:MeasureProblem a il:Problem ;
+  il:name "Finitely-additive invariant measure" ;
+  il:description "Is there a finitely-additive, isometry-invariant measure defined on all subsets of space?" ;
+  il:belongsToDomain ex:SetTheoryDomain ;
+  il:hasObstacle ex:VolumePreservationAssumption .
+
+ex:VolumePreservationAssumption a il:Obstacle ;
+  il:name "Decomposition preserves volume" ;
+  il:description "The intuition that cutting an object into pieces and rearranging them by rigid motions preserves total volume." ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldQuantifiedFormulaRep a il:RepresentationState ;
+  il:name "Old representation: statements with quantifiers" ;
+  il:description "First-order statements about the reals carrying quantifiers, with no general decision method." ;
+  il:representationInput ex:DecisionProblem ;
+  il:representationPrimitive ex:RealClosedField ;
+  il:representationOutput ex:RCFDecidability ;
+  il:representationGoal ex:RCFDecidability .
+
+ex:NewQuantifierFreeRep a il:RepresentationState ;
+  il:name "New representation: quantifier-free equivalents" ;
+  il:description "Every formula is re-expressed as an equivalent quantifier-free (decidable) condition on the coefficients." ;
+  il:representationInput ex:DecisionProblem ;
+  il:representationPrimitive ex:QuantifierElimination ;
+  il:representationOutput ex:DecisionProcedure ;
+  il:representationGoal ex:AlgebraDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:TruthPredicate a il:MathematicalObject ; il:name "Truth predicate" ;
+  il:description "The predicate 'is true', defined for an object language in a metalanguage." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:LogicDomain .
+ex:SatisfactionRelation a il:MathematicalObject ; il:name "Satisfaction relation" ;
+  il:description "The relation 'sequence s satisfies formula φ', the basis of Tarski's definition of truth." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:ModelTheoryDomain .
+ex:TSchema a il:Principle ; il:name "T-schema" ; il:symbol "'p' is true ⟺ p" ;
+  il:description "The material adequacy condition any definition of truth must satisfy." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:LogicDomain .
+ex:Metalanguage a il:MathematicalObject ; il:name "Metalanguage" ;
+  il:description "The language in which truth for the object language is defined." ; il:belongsToDomain ex:LogicDomain .
+ex:ObjectLanguage a il:MathematicalObject ; il:name "Object language" ;
+  il:description "The language whose sentences are spoken about; truth for it is undefinable within it." ; il:belongsToDomain ex:LogicDomain .
+ex:UndefinabilityTheorem a il:Principle ; il:name "Tarski's undefinability theorem" ;
+  il:description "Arithmetical truth is not arithmetically definable; truth requires a richer metalanguage." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:LogicDomain .
+ex:SemanticTruth a il:Theory ; il:name "Semantic theory of truth" ;
+  il:description "Tarski's definition of truth via satisfaction, founding formal semantics and model theory." ;
+  il:createdBy ex:Tarski ; il:belongsToDomain ex:LogicDomain ;
+  il:usesMathematics ex:SatisfactionRelation ; il:usesMathematics ex:TruthPredicate ;
+  il:addressesProblem ex:TruthDefinitionProblem .
+ex:RealClosedField a il:MathematicalObject ; il:name "Real closed field" ;
+  il:description "A field elementarily equivalent to the reals; its first-order theory is decidable." ; il:belongsToDomain ex:AlgebraDomain .
+ex:QuantifierElimination a il:Method ; il:name "Quantifier elimination" ;
+  il:description "The procedure replacing quantified formulas by equivalent quantifier-free ones." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:ModelTheoryDomain .
+ex:DecisionProcedure a il:Method ; il:name "Decision procedure" ;
+  il:description "The algorithm deciding the truth of statements in elementary algebra and geometry." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:AlgebraDomain .
+ex:RCFDecidability a il:Principle ; il:name "Decidability of real closed fields" ;
+  il:description "The first-order theory of real closed fields is complete and decidable." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:AlgebraDomain .
+ex:BanachTarskiParadox a il:Principle ; il:name "Banach-Tarski paradox" ;
+  il:description "A solid ball can be cut into finitely many pieces and reassembled into two identical balls (using AC)." ; il:createdBy ex:Tarski ; il:createdBy ex:Banach ; il:belongsToDomain ex:SetTheoryDomain .
+ex:ParadoxicalDecomposition a il:MathematicalObject ; il:name "Paradoxical decomposition" ;
+  il:description "A decomposition exploiting a free group of rotations to duplicate volume." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:SetTheoryDomain .
+ex:AxiomOfChoice a il:Principle ; il:name "Axiom of choice" ;
+  il:description "The choice principle the paradox requires (equivalent to Zorn's lemma)." ; il:belongsToDomain ex:SetTheoryDomain .
+ex:NonmeasurableSet a il:MathematicalObject ; il:name "Nonmeasurable set" ;
+  il:description "The non-measurable pieces revealed by the paradox; no invariant total measure exists." ; il:belongsToDomain ex:SetTheoryDomain .
+ex:ModelTheory a il:Theory ; il:name "Model theory" ;
+  il:description "The theory of structures and satisfaction, which Tarski co-founded." ;
+  il:createdBy ex:Tarski ; il:belongsToDomain ex:ModelTheoryDomain ;
+  il:usesMathematics ex:SatisfactionRelation ; il:usesMathematics ex:RealClosedField .
+ex:FixedPointTheorem a il:Principle ; il:name "Knaster-Tarski fixed-point theorem" ;
+  il:description "A monotone map on a complete lattice has a complete lattice of fixed points (a further contribution)." ; il:createdBy ex:Tarski ; il:belongsToDomain ex:FoundationsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AscendToMetalanguage a il:ProblemToMetaProblemPattern ;
+  il:name "Ascend-to-metalanguage pattern" ;
+  il:description "A notion undefinable within a language is defined by ascending to a richer metalanguage." .
+ex:Pattern_EliminateQuantifiers a il:ObjectToTransformationPattern ;
+  il:name "Eliminate-quantifiers pattern" ;
+  il:description "A theory is decided by transforming every formula into a quantifier-free equivalent." .
+ex:Pattern_ParadoxicalDecomposition a il:RelationToObjectPattern ;
+  il:name "Paradoxical-decomposition pattern" ;
+  il:description "An invariance intuition is overturned by a choice-based decomposition." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:TruthMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Truth meta-level escape" ;
+  il:description "Truth for a language cannot be defined within it; one ascends to a metalanguage to define it, and proves its undefinability in the object language." ;
+  il:performedBy ex:Tarski ;
+  il:hasInput ex:TruthDefinitionProblem ;
+  il:hasOutput ex:SemanticTruth ;
+  il:hasOutput ex:UndefinabilityTheorem ;
+  il:escapesMetaLevelOf ex:TruthDefinitionProblem ;
+  il:hasCognitivePattern ex:Pattern_AscendToMetalanguage ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase4_GlobalCoherence .
+
+ex:QuantifierEliminationRepresentationShift a il:RepresentationShift ;
+  il:name "Quantifier-elimination representation shift" ;
+  il:description "Statements about the reals are re-represented as quantifier-free conditions, yielding a decision procedure." ;
+  il:performedBy ex:Tarski ;
+  il:triggeredBy ex:DecisionProblem ;
+  il:hasInput ex:OldQuantifiedFormulaRep ;
+  il:hasOutput ex:NewQuantifierFreeRep ;
+  il:oldRepresentation ex:OldQuantifiedFormulaRep ;
+  il:newRepresentation ex:NewQuantifierFreeRep ;
+  il:introducesPrimitive ex:QuantifierElimination ;
+  il:introducesPrimitive ex:DecisionProcedure ;
+  il:hasCognitivePattern ex:Pattern_EliminateQuantifiers ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:VolumeFrameInversion a il:FrameInversionEvent ;
+  il:name "Volume-preservation frame inversion" ;
+  il:description "The assumption that decomposition preserves volume is inverted: with the axiom of choice, a ball is equidecomposable with two copies of itself." ;
+  il:performedBy ex:Tarski ;
+  il:triggeredBy ex:MeasureProblem ;
+  il:hasInput ex:VolumePreservationAssumption ;
+  il:hasOutput ex:BanachTarskiParadox ;
+  il:hasOutput ex:NonmeasurableSet ;
+  il:invertsAssumption ex:VolumePreservationAssumption ;
+  il:hasCognitivePattern ex:Pattern_ParadoxicalDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:SemanticTruthBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Semantic theory of truth breakthrough" ;
+  il:description "Tarski's 1933 definition of truth via satisfaction and the undefinability theorem." ;
+  il:performedBy ex:Tarski ;
+  il:hasInput ex:TruthDefinitionProblem ;
+  il:hasOutput ex:SemanticTruth ;
+  il:hasOutput ex:UndefinabilityTheorem ;
+  il:hasCognitivePattern ex:Pattern_AscendToMetalanguage ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alfred Tarski" ;
+  bc:year 1933 ;
+  bc:workTitle "The Concept of Truth in Formalized Languages" ;
+  bc:domain "Mathematical logic" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Truth cannot be defined within a language; Tarski
+  ascends to a metalanguage to define it, proving truth undefinable in the object
+  language.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the satisfaction relation, T-schema, and object/meta
+      language distinction become new objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the liar paradox's self-reference recast as a
+      hierarchy of languages (a GBO is never primary -- CL-6).
+
+  Cross-link: a limitative result kindred to Gödel's incompleteness and Poonen's
+  undecidability.
+  """ .
+
+ex:RealClosedFieldBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Decidability of real closed fields breakthrough" ;
+  il:description "Tarski's 1948 quantifier-elimination decision procedure for elementary algebra and geometry." ;
+  il:performedBy ex:Tarski ;
+  il:hasInput ex:DecisionProblem ;
+  il:hasOutput ex:QuantifierElimination ;
+  il:hasOutput ex:RCFDecidability ;
+  il:hasCognitivePattern ex:Pattern_EliminateQuantifiers ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alfred Tarski" ;
+  bc:year 1948 ;
+  bc:workTitle "A Decision Method for Elementary Algebra and Geometry" ;
+  bc:domain "Model theory / algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Statements about the reals are re-represented
+  as quantifier-free conditions, yielding a decision procedure.
+
+  Secondary:
+    SBO-5 Invariant Discovery: decidability/completeness of the theory of real closed
+      fields is the invariant established.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Sturm's theorem and elimination methods scaled
+      into a full procedure (a GBO is never primary -- CL-6).
+
+  Cross-link: the decidable counterpart to the undecidability of Diophantine
+  equations in the Poonen lineage -- the famous reals-vs-integers contrast.
+  """ .
+
+ex:BanachTarskiBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Banach-Tarski paradox breakthrough" ;
+  il:description "Tarski and Banach's 1924 paradoxical decomposition duplicating a ball using the axiom of choice." ;
+  il:performedBy ex:Tarski ; il:performedBy ex:Banach ;
+  il:hasInput ex:MeasureProblem ;
+  il:hasOutput ex:BanachTarskiParadox ;
+  il:hasOutput ex:NonmeasurableSet ;
+  il:hasCognitivePattern ex:Pattern_ParadoxicalDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alfred Tarski and Stefan Banach" ;
+  bc:year 1924 ;
+  bc:workTitle "Sur la décomposition des ensembles de points en parties respectivement congruentes" ;
+  bc:domain "Set theory / measure theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that decomposition preserves volume
+  is inverted: with the axiom of choice a ball is equidecomposable with two copies of
+  itself.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the impossibility of a finitely-additive isometry-
+      invariant measure on all subsets is the invariant revealed.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: free groups of rotations transferred into a
+      geometric decomposition (a GBO is never primary -- CL-6).
+
+  Note: this breakthrough increases (does not reduce) intuitive complexity, exposing
+  the strength of the axiom of choice. Cross-link: depends on the AC/Zorn principle
+  of the Warsaw-school set theory (Kuratowski lineage).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Truth a il:Trigger ;
+  il:roleEntity ex:TruthDefinitionProblem ; il:roleInBreakthrough ex:SemanticTruthBreakthrough ;
+  il:roleDescription "Defining truth rigorously is the problem the theory solves." .
+ex:Role_NewPrimitive_Satisfaction a il:NewPrimitiveRole ;
+  il:roleEntity ex:SatisfactionRelation ; il:roleInBreakthrough ex:SemanticTruthBreakthrough ;
+  il:roleDescription "The satisfaction relation is the new primitive." .
+ex:Role_NewPrimitive_QE a il:NewPrimitiveRole ;
+  il:roleEntity ex:QuantifierElimination ; il:roleInBreakthrough ex:RealClosedFieldBreakthrough ;
+  il:roleDescription "Quantifier elimination is the new method primitive." .
+ex:Role_Invariant_Decidability a il:InvariantRole ;
+  il:roleEntity ex:RCFDecidability ; il:roleInBreakthrough ex:RealClosedFieldBreakthrough ;
+  il:roleDescription "Decidability is the invariant established." .
+ex:Role_Obstacle_VolumePreservation a il:ObstacleRole ;
+  il:roleEntity ex:VolumePreservationAssumption ; il:roleInBreakthrough ex:BanachTarskiBreakthrough ;
+  il:roleDescription "Volume preservation is the intuition the paradox inverts." .
+ex:Role_NewPrimitive_Decomposition a il:NewPrimitiveRole ;
+  il:roleEntity ex:ParadoxicalDecomposition ; il:roleInBreakthrough ex:BanachTarskiBreakthrough ;
+  il:roleDescription "The paradoxical decomposition is the new construction." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Truth1933 a il:TextSource ;
+  il:name "Tarski, The Concept of Truth in Formalized Languages (1933)" ;
+  il:description "The semantic theory of truth and undefinability." ;
+  il:year "1933"^^xsd:gYear .
+ex:Source_DecisionMethod1948 a il:TextSource ;
+  il:name "Tarski, A Decision Method for Elementary Algebra and Geometry (1948)" ;
+  il:description "Decidability of real closed fields by quantifier elimination." ;
+  il:year "1948"^^xsd:gYear .
+ex:Source_BanachTarski1924 a il:TextSource ;
+  il:name "Banach and Tarski, Sur la décomposition des ensembles... (1924)" ;
+  il:description "The Banach-Tarski paradox." ;
+  il:year "1924"^^xsd:gYear .
+
+ex:Evidence_Tarski_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Tarski's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Truth1933 ;
+  il:derivedFromSource ex:Source_DecisionMethod1948 ;
+  il:derivedFromSource ex:Source_BanachTarski1924 .
+ex:Evidence_Tarski_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Tarski's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Tarski_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Tarski breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Poonen / Kuratowski)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:UndefinabilityTheorem ; il:target poo:Undecidability ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Tarski's undefinability of truth is a limitative result kindred to the undecidability of the Poonen lineage (poo:Undecidability)." .
+ex:x02 a il:Connection ;
+  il:source ex:RCFDecidability ; il:target poo:HilbertTenthProblem ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Decidability of real closed fields is the striking counterpart to the undecidability of Hilbert's Tenth Problem (poo:HilbertTenthProblem): reals decidable, integers not." .
+ex:x03 a il:Connection ;
+  il:source ex:BanachTarskiParadox ; il:target kur:KuratowskiZornLemma ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The paradox depends on the axiom of choice, equivalent to the Kuratowski-Zorn lemma (kur:KuratowskiZornLemma)." .
+ex:x04 a il:Connection ;
+  il:source ex:BanachTarskiParadox ; il:target kur:SetTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The paradox is a Warsaw-school set-theoretic phenomenon, kin to the set theory of the Kuratowski lineage (kur:SetTheory)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Lesniewski ; il:target ex:Tarski ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Leśniewski trained Tarski in the Warsaw school." .
+ex:c02 a il:Connection ; il:source ex:TruthDefinitionProblem ; il:target ex:TruthMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Defining truth motivates the meta-level ascent." .
+ex:c03 a il:Connection ; il:source ex:TruthMetaLevelEscape ; il:target ex:SemanticTruth ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The escape founds the semantic theory of truth." .
+ex:c04 a il:Connection ; il:source ex:SatisfactionRelation ; il:target ex:TruthPredicate ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Truth is defined via satisfaction." .
+ex:c05 a il:Connection ; il:source ex:TSchema ; il:target ex:TruthPredicate ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The T-schema is the adequacy condition on the truth predicate." .
+ex:c06 a il:Connection ; il:source ex:Metalanguage ; il:target ex:TruthPredicate ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Truth is definable only in a metalanguage." .
+ex:c07 a il:Connection ; il:source ex:ObjectLanguage ; il:target ex:UndefinabilityTheorem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Truth is undefinable within the object language." .
+ex:c08 a il:Connection ; il:source ex:UndefinabilityTheorem ; il:target ex:SemanticTruth ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Undefinability is the theory's limitative core." .
+ex:c09 a il:Connection ; il:source ex:Godel ; il:target ex:UndefinabilityTheorem ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Gödel's incompleteness is closely related to undefinability." .
+ex:c10 a il:Connection ; il:source ex:SatisfactionRelation ; il:target ex:ModelTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Satisfaction founds model theory." .
+ex:c11 a il:Connection ; il:source ex:DecisionProblem ; il:target ex:QuantifierEliminationRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The decision problem motivates quantifier elimination." .
+ex:c12 a il:Connection ; il:source ex:OldQuantifiedFormulaRep ; il:target ex:QuantifierEliminationRepresentationShift ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Tarski_HEU ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Quantified formulas are reformulated quantifier-free." .
+ex:c13 a il:Connection ; il:source ex:QuantifierEliminationRepresentationShift ; il:target ex:QuantifierElimination ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift produces quantifier elimination." .
+ex:c14 a il:Connection ; il:source ex:QuantifierElimination ; il:target ex:DecisionProcedure ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "QE yields a decision procedure." .
+ex:c15 a il:Connection ; il:source ex:RealClosedField ; il:target ex:QuantifierElimination ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "RCF admit quantifier elimination." .
+ex:c16 a il:Connection ; il:source ex:DecisionProcedure ; il:target ex:RCFDecidability ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "It establishes decidability of RCF." .
+ex:c17 a il:Connection ; il:source ex:MeasureProblem ; il:target ex:VolumeFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The invariant-measure problem motivates the paradox." .
+ex:c18 a il:Connection ; il:source ex:VolumeFrameInversion ; il:target ex:BanachTarskiParadox ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The inversion produces the paradox." .
+ex:c19 a il:Connection ; il:source ex:AxiomOfChoice ; il:target ex:ParadoxicalDecomposition ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "AC enables the paradoxical decomposition." .
+ex:c20 a il:Connection ; il:source ex:ParadoxicalDecomposition ; il:target ex:BanachTarskiParadox ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The decomposition realizes the paradox." .
+ex:c21 a il:Connection ; il:source ex:BanachTarskiParadox ; il:target ex:NonmeasurableSet ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It reveals non-measurable sets (no invariant total measure)." .
+ex:c22 a il:Connection ; il:source ex:FixedPointTheorem ; il:target ex:FoundationsDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Tarski_DER ;
+  il:confidence "0.83"^^xsd:decimal ; il:note "The Knaster-Tarski fixed-point theorem underpins lattice/semantics foundations (a further contribution)." .

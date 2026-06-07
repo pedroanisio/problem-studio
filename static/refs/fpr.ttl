@@ -1,5 +1,6 @@
 @prefix il:    <https://w3id.org/idea-lineage#> .
 @prefix ex:    <https://example.org/ramsey-lineage#> .
+@prefix erd:   <https://example.org/erdos-probabilistic-lineage#> .
 @prefix kt:    <https://w3id.org/ktree#> .
 @prefix bc:    <https://w3id.org/breakthrough-cognition#> .
 @prefix owl:   <http://www.w3.org/2002/07/owl#> .
@@ -36,6 +37,13 @@
   It does not claim to explain the private psychological mechanism by which
   Ramsey generated the theorem. It records the structural shape of the
   breakthrough.
+
+  Cross-instance: the downstream quantitative development of the Ramsey number
+  is carried by the Erdős probabilistic lineage
+  (<https://example.org/erdos-probabilistic-lineage>), which imports this
+  instance and links back to ram:RamseyTheorem / ram:RamseyNumber /
+  ram:RamseyBreakthrough. This file reciprocates with rdfs:seeAlso forward
+  links (skos:closeMatch / rdfs:seeAlso are NOT owl:sameAs).
   """ .
 
 #################################################################
@@ -99,7 +107,7 @@ ex:RamseyIdeaLineageMap
     ex:c16 , ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
     ex:c21 , ex:c22 , ex:c23 , ex:c24 , ex:c25 ,
     ex:c26 , ex:c27 , ex:c28 , ex:c29 , ex:c30 ,
-    ex:c31 , ex:c32 ;
+    ex:c31 , ex:c32 , ex:c33 ;
   il:hasBreakthroughEvent ex:RamseyBreakthrough .
 
 #################################################################
@@ -110,8 +118,11 @@ ex:Ramsey
   a il:Person ;
   il:name "Frank Plumpton Ramsey" ;
   il:description """
-  British mathematician, philosopher, and logician associated with the theorem
-  that initiated Ramsey theory.
+  British mathematician, philosopher, and logician (1903–1930) associated with
+  the theorem that initiated Ramsey theory. He died at 26, in the same year his
+  paper "On a Problem of Formal Logic" appeared in print (read to the London
+  Mathematical Society in 1928, published 1930); the combinatorial theorem that
+  bears his name was a lemma within that paper rather than its stated goal.
   """ ;
   il:year "1903"^^xsd:gYear .
 
@@ -153,8 +164,8 @@ ex:DecisionProblemForLogic
   a il:Problem ;
   il:name "Decision problem for formal logic" ;
   il:description """
-  The broad problem of determining whether there is an effective decision
-  method for classes of logical formulas.
+  The broad problem (Hilbert's Entscheidungsproblem) of determining whether
+  there is an effective decision method for classes of logical formulas.
   """ ;
   il:belongsToDomain ex:FormalLogicDomain ;
   il:associatedWith ex:LogicCommunity ;
@@ -174,7 +185,11 @@ ex:FirstOrderFormulaFragmentProblem
   il:name "Restricted first-order formula fragment problem" ;
   il:description """
   A restricted decision problem in first-order logic where the structure of
-  formulas makes finite combinatorial bounds relevant.
+  formulas makes finite combinatorial bounds relevant. Historically this is the
+  ∃…∃∀…∀ prefix class (no function symbols, equality permitted) now called the
+  Bernays–Schönfinkel–Ramsey class: Ramsey (1930) established its decidability,
+  and the combinatorial theorem entered the paper as the key lemma toward that
+  result.
   """ ;
   il:belongsToDomain ex:FormalLogicDomain ;
   il:hasObstacle ex:QuantifierPatternObstacle .
@@ -332,7 +347,14 @@ ex:RamseyNumber
   A threshold number such that any sufficiently large colored structure
   contains a prescribed homogeneous substructure.
   """ ;
-  il:belongsToDomain ex:CombinatoricsDomain .
+  il:belongsToDomain ex:CombinatoricsDomain ;
+  rdfs:seeAlso erd:DiagonalRamseyLowerBound ;
+  rdfs:comment """
+  Forward cross-link (not identity): the diagonal Ramsey number R(k,k) was
+  bounded from below by Erdős (1947), R(k,k) > 2^(k/2), via the probabilistic
+  method — see erd:DiagonalRamseyLowerBound in the Erdős lineage. This existence
+  threshold is the object that downstream development renders quantitative.
+  """ .
 
 ex:RamseyTheorem
   a il:Principle ;
@@ -624,6 +646,7 @@ ex:RamseyBreakthrough
 
   bc:hasPrimaryOperator bc:SBO_4 ;
   bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
   bc:hasSecondaryOperator bc:SBO_3 ;
   bc:hasSecondaryOperator bc:SBO_5 ;
   bc:hasSecondaryOperator bc:SBO_7 ;
@@ -646,6 +669,12 @@ ex:RamseyBreakthrough
   Secondary operators:
     SBO-1 Frame Inversion:
       arbitrary disorder is re-seen as forcing order at sufficient scale.
+
+    SBO-2 Ontology Expansion:
+      the working ontology grows from formulas, assignments, and decision
+      procedures to partitions, colorings, homogeneous sets, complete graphs,
+      monochromatic substructures, and the threshold (Ramsey number) — see
+      ex:RamseyOntologyExpansion and ex:RamseyCaseObjectification.
 
     SBO-3 Dimensional Lift:
       the problem is lifted from logical cases to subset/coloring space.
@@ -721,7 +750,11 @@ ex:Role_ResultingTheory_RamseyTheory
 ex:Source_Ramsey1930
   a il:TextSource ;
   il:name "Frank P. Ramsey, On a Problem of Formal Logic" ;
-  il:description "Ramsey's 1930 paper in which the theorem appears in the context of formal logic." ;
+  il:description """
+  Ramsey's paper in which the theorem appears in the context of formal logic:
+  Proceedings of the London Mathematical Society, Series 2, vol. 30 (1930),
+  pp. 264–286; read to the Society on 13 December 1928.
+  """ ;
   il:year "1930"^^xsd:gYear .
 
 ex:Source_StanfordRamseyEntry
@@ -1095,3 +1128,13 @@ ex:c32
   il:hasEvidence ex:Evidence_HistoricalCitation_Reference ;
   il:confidence "0.92"^^xsd:decimal ;
   il:note "The later combinatorics community formalizes the theorem into a broader theory." .
+
+ex:c33
+  a il:Connection ;
+  il:source ex:RamseyOntologyExpansion ;
+  il:target ex:RamseyNumber ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_InterpretiveHeuristic_Ramsey ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The ontology-expansion event (SBO-2) introduces the threshold (Ramsey number) as a genuinely new explanatory primitive, alongside colorings, partitions, and homogeneous sets." .

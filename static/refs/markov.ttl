@@ -1,0 +1,553 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/markov-lineage#> .
+@prefix kol:  <https://example.org/kolmogorov-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix leg:  <https://example.org/legendre-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/markov-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/kolmogorov-lineage> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/legendre-lineage> ;
+  dct:title "Andrey Markov (Sr.) Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Andrey Andreyevich Markov Sr.'s idea-lineage (1856-1922), the
+  probabilist (his son Andrey Markov Jr. is the constructive-logic / computability
+  Markov). Three breakthroughs are modelled, with diverse operators:
+
+    1. MARKOV CHAINS (1906): memoryless dependent stochastic processes, extending the
+       law of large numbers beyond independence. (Primary SBO-2.)
+    2. MARKOV'S INEQUALITY: a tail bound P(X ≥ a) ≤ E[X]/a for nonnegative X. (Primary
+       SBO-5.)
+    3. GAUSS-MARKOV THEOREM: least squares gives the best linear unbiased estimator.
+       (Primary SBO-4.)
+
+  Markov connects to the corpus: his chains are formalized in Kolmogorov's probability
+  space (and Kolmogorov built Markov-process theory); the Gauss-Markov theorem rests
+  on the least-squares method of Legendre and the Gaussian error model. It owl:imports
+  the Kolmogorov, Gauss, and Legendre lineages; ex:Gauss owl:sameAs gau:Gauss.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Markov's private psychology. The Gauss-Markov theorem is joint with Gauss;
+  Markov's chains were partly developed to refute Nekrasov. Classifications are an
+  interpretive candidate model; dates are simplifications (the method of moments and
+  the Markov brothers' inequality are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:MarkovIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Andrey Markov (Sr.): Markov Chains, Markov's Inequality, and the Gauss-Markov Theorem" ;
+  il:description """
+  A lineage map from the law of large numbers for dependent variables (Markov chains),
+  through the expectation-based tail bound (Markov's inequality), to the optimality of
+  least-squares estimation (the Gauss-Markov theorem).
+  """ ;
+  il:hasNode
+    ex:Markov , ex:Chebyshev , ex:MarkovJr , ex:Nekrasov , ex:Gauss ,
+    ex:ProbabilityCommunity , ex:StPetersburgSchool , ex:StatisticsCommunity ,
+
+    ex:ProbabilityDomain , ex:StochasticProcessesDomain , ex:StatisticsDomain ,
+    ex:LimitTheoremsDomain , ex:MathematicalAnalysisDomain ,
+
+    ex:DependentLLNProblem , ex:TailEstimationProblem , ex:EstimationOptimalityProblem ,
+    ex:IndependenceAssumption ,
+
+    ex:OldRawObservationRep , ex:NewLinearEstimatorRep ,
+
+    ex:MarkovChainOntologyExpansion , ex:TailBoundInvariantDiscovery ,
+    ex:LeastSquaresRepresentationShift ,
+
+    ex:StochasticProcess , ex:MarkovChain , ex:MarkovProperty , ex:TransitionProbability ,
+    ex:StationaryDistribution , ex:StateSpace , ex:LawOfLargeNumbers , ex:MarkovInequality ,
+    ex:Expectation , ex:ChebyshevInequality , ex:LinearModel , ex:Estimator , ex:GaussMarkovTheorem ,
+    ex:BestLinearUnbiased , ex:MethodOfMoments , ex:StochasticProcessesTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 ;   # x## = cross-instance edges (Kolmogorov / Legendre / Gauss)
+  il:hasBreakthroughEvent
+    ex:MarkovChainsBreakthrough ,
+    ex:MarkovInequalityBreakthrough ,
+    ex:GaussMarkovBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Markov a il:Person ; il:name "Andrey Andreyevich Markov" ;
+  il:description "Russian mathematician; Markov chains, Markov's inequality, and the Gauss-Markov theorem." ;
+  il:year "1856"^^xsd:gYear .
+ex:Chebyshev a il:Person ; il:name "Pafnuty Chebyshev" ;
+  il:description "Markov's teacher; the inequality, method of moments, and limit theorems." ;
+  il:year "1821"^^xsd:gYear .
+ex:MarkovJr a il:Person ; il:name "Andrey Markov Jr." ;
+  il:description "Markov's son; constructive mathematics, normal algorithms, and undecidability." ;
+  il:year "1903"^^xsd:gYear .
+ex:Nekrasov a il:Person ; il:name "Pavel Nekrasov" ;
+  il:description "Claimed the law of large numbers requires independence; Markov's chains refuted this." ;
+  il:year "1853"^^xsd:gYear .
+ex:Gauss a il:Person ; il:name "Carl Friedrich Gauss" ;
+  il:description "Co-name of the Gauss-Markov theorem; the theory of errors and least squares." ;
+  il:year "1777"^^xsd:gYear ;
+  owl:sameAs gau:Gauss .
+
+ex:ProbabilityCommunity a il:Community ; il:name "Probability community" ;
+  il:description "The community studying limit theorems and stochastic processes." .
+ex:StPetersburgSchool a il:Community ; il:name "St. Petersburg school" ;
+  il:description "The Chebyshev-Markov-Lyapunov school of probability." .
+ex:StatisticsCommunity a il:Community ; il:name "Statistics community" ;
+  il:description "The community studying estimation and regression." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ProbabilityDomain a il:Domain ; il:name "Probability theory" .
+ex:StochasticProcessesDomain a il:Domain ; il:name "Stochastic processes" .
+ex:StatisticsDomain a il:Domain ; il:name "Statistics" .
+ex:LimitTheoremsDomain a il:Domain ; il:name "Limit theorems" .
+ex:MathematicalAnalysisDomain a il:Domain ; il:name "Mathematical analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:DependentLLNProblem a il:Problem ;
+  il:name "Law of large numbers for dependent variables" ;
+  il:description "Does the law of large numbers hold when the random variables are not independent?" ;
+  il:belongsToDomain ex:LimitTheoremsDomain ;
+  il:hasObstacle ex:IndependenceAssumption .
+
+ex:IndependenceAssumption a il:Obstacle ;
+  il:name "Independence is required for limit theorems" ;
+  il:description "The prevailing assumption (urged by Nekrasov) that the law of large numbers needs independent trials." ;
+  il:belongsToDomain ex:LimitTheoremsDomain .
+
+ex:TailEstimationProblem a il:Problem ;
+  il:name "Bounding the tail of a distribution" ;
+  il:description "How to bound the probability that a nonnegative random variable is large, using only its mean?" ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:EstimationOptimalityProblem a il:Problem ;
+  il:name "Optimality of least-squares estimation" ;
+  il:description "Among unbiased linear estimators in a linear model, which has least variance?" ;
+  il:belongsToDomain ex:StatisticsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldRawObservationRep a il:RepresentationState ;
+  il:name "Old representation: raw observations" ;
+  il:description "Measurements treated individually, without an optimal way to combine them." ;
+  il:representationInput ex:EstimationOptimalityProblem ;
+  il:representationPrimitive ex:LinearModel ;
+  il:representationOutput ex:GaussMarkovTheorem ;
+  il:representationGoal ex:GaussMarkovTheorem .
+
+ex:NewLinearEstimatorRep a il:RepresentationState ;
+  il:name "New representation: best linear unbiased estimator" ;
+  il:description "Observations combined by the least-squares estimator, shown optimal among unbiased linear estimators." ;
+  il:representationInput ex:EstimationOptimalityProblem ;
+  il:representationPrimitive ex:Estimator ;
+  il:representationPrimitive ex:BestLinearUnbiased ;
+  il:representationOutput ex:GaussMarkovTheorem ;
+  il:representationGoal ex:StatisticsDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:StochasticProcess a il:MathematicalObject ; il:name "Stochastic process" ;
+  il:description "A family of random variables indexed by time." ; il:belongsToDomain ex:StochasticProcessesDomain .
+ex:MarkovChain a il:MathematicalObject ; il:name "Markov chain" ;
+  il:description "A stochastic process whose future depends on the past only through the present." ; il:createdBy ex:Markov ; il:belongsToDomain ex:StochasticProcessesDomain .
+ex:MarkovProperty a il:Principle ; il:name "Markov property" ;
+  il:description "Memorylessness: the conditional distribution of the future given the present is independent of the past." ; il:createdBy ex:Markov ; il:belongsToDomain ex:StochasticProcessesDomain .
+ex:TransitionProbability a il:MathematicalObject ; il:name "Transition probability" ;
+  il:description "The probability of moving between states, organizing a Markov chain." ; il:createdBy ex:Markov ; il:belongsToDomain ex:StochasticProcessesDomain .
+ex:StationaryDistribution a il:Invariant ; il:name "Stationary distribution" ;
+  il:description "The equilibrium distribution invariant under the transition probabilities." ; il:belongsToDomain ex:StochasticProcessesDomain .
+ex:StateSpace a il:MathematicalObject ; il:name "State space" ;
+  il:description "The set of states a chain can occupy." ; il:belongsToDomain ex:StochasticProcessesDomain .
+ex:LawOfLargeNumbers a il:Principle ; il:name "Law of large numbers" ;
+  il:description "The convergence of averages; Markov extended it to dependent (chain) variables." ; il:belongsToDomain ex:LimitTheoremsDomain .
+ex:MarkovInequality a il:Principle ; il:name "Markov's inequality" ; il:symbol "P(X ≥ a) ≤ E[X]/a" ;
+  il:description "A tail bound for a nonnegative random variable in terms of its mean." ; il:createdBy ex:Markov ; il:belongsToDomain ex:ProbabilityDomain .
+ex:Expectation a il:MathematicalObject ; il:name "Expectation" ;
+  il:description "The mean of a random variable, the quantity bounding the tail." ; il:belongsToDomain ex:ProbabilityDomain .
+ex:ChebyshevInequality a il:Principle ; il:name "Chebyshev's inequality" ;
+  il:description "A variance-based tail bound following from Markov's inequality." ; il:createdBy ex:Chebyshev ; il:belongsToDomain ex:ProbabilityDomain .
+ex:LinearModel a il:MathematicalObject ; il:name "Linear model" ;
+  il:description "A regression model y = Xβ + ε with uncorrelated homoscedastic errors." ; il:belongsToDomain ex:StatisticsDomain .
+ex:Estimator a il:MathematicalObject ; il:name "Estimator" ;
+  il:description "A function of the data estimating an unknown parameter." ; il:belongsToDomain ex:StatisticsDomain .
+ex:GaussMarkovTheorem a il:Principle ; il:name "Gauss-Markov theorem" ;
+  il:description "In a linear model with uncorrelated homoscedastic errors, least squares is the best linear unbiased estimator." ; il:createdBy ex:Markov ; il:createdBy ex:Gauss ; il:belongsToDomain ex:StatisticsDomain .
+ex:BestLinearUnbiased a il:Invariant ; il:name "Best linear unbiased estimator (BLUE)" ;
+  il:description "The minimum-variance estimator among linear unbiased ones." ; il:belongsToDomain ex:StatisticsDomain .
+ex:MethodOfMoments a il:Method ; il:name "Method of moments" ;
+  il:description "Estimation by matching sample and population moments (Chebyshev-Markov; a further contribution)." ; il:createdBy ex:Markov ; il:belongsToDomain ex:StatisticsDomain .
+ex:StochasticProcessesTheory a il:Theory ; il:name "Theory of stochastic processes" ;
+  il:description "The theory of random processes founded on Markov chains and limit theorems." ;
+  il:createdBy ex:Markov ; il:belongsToDomain ex:StochasticProcessesDomain ;
+  il:usesMathematics ex:MarkovChain ; il:usesMathematics ex:TransitionProbability ;
+  il:addressesProblem ex:DependentLLNProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_DependenceWithMemory a il:RelationToObjectPattern ;
+  il:name "Dependence-with-memory pattern" ;
+  il:description "Limit theorems are extended by allowing dependence mediated only through the present state." .
+ex:Pattern_BoundByExpectation a il:InstanceToInvariantPattern ;
+  il:name "Bound-by-expectation pattern" ;
+  il:description "A tail probability is universally bounded using only the mean." .
+ex:Pattern_OptimalLinearEstimation a il:ObjectToTransformationPattern ;
+  il:name "Optimal-linear-estimation pattern" ;
+  il:description "Raw observations are combined into the minimum-variance unbiased linear estimator." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:MarkovChainOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Markov-chain ontology expansion" ;
+  il:description "Markov chains, the Markov property, and transition probabilities are introduced, extending limit theorems to dependent variables." ;
+  il:performedBy ex:Markov ;
+  il:hasInput ex:DependentLLNProblem ;
+  il:hasInput ex:IndependenceAssumption ;
+  il:hasOutput ex:MarkovChain ;
+  il:expandsOntologyWith ex:MarkovChain ;
+  il:expandsOntologyWith ex:MarkovProperty ;
+  il:hasCognitivePattern ex:Pattern_DependenceWithMemory ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:TailBoundInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Tail-bound invariant discovery" ;
+  il:description "The probability that a nonnegative variable exceeds a is bounded by its mean over a -- Markov's inequality." ;
+  il:performedBy ex:Markov ;
+  il:hasInput ex:TailEstimationProblem ;
+  il:hasOutput ex:MarkovInequality ;
+  il:discoversInvariant ex:MarkovInequality ;
+  il:hasCognitivePattern ex:Pattern_BoundByExpectation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LeastSquaresRepresentationShift a il:RepresentationShift ;
+  il:name "Least-squares representation shift" ;
+  il:description "Estimation is re-represented from raw observations to the least-squares estimator, shown best among linear unbiased ones." ;
+  il:performedBy ex:Markov ;
+  il:triggeredBy ex:EstimationOptimalityProblem ;
+  il:hasInput ex:OldRawObservationRep ;
+  il:hasOutput ex:NewLinearEstimatorRep ;
+  il:oldRepresentation ex:OldRawObservationRep ;
+  il:newRepresentation ex:NewLinearEstimatorRep ;
+  il:introducesPrimitive ex:Estimator ;
+  il:introducesPrimitive ex:BestLinearUnbiased ;
+  il:hasCognitivePattern ex:Pattern_OptimalLinearEstimation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:MarkovChainsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Markov chains breakthrough" ;
+  il:description "Markov's 1906 chains: memoryless dependent processes extending the law of large numbers beyond independence." ;
+  il:performedBy ex:Markov ;
+  il:hasInput ex:DependentLLNProblem ;
+  il:hasOutput ex:MarkovChain ;
+  il:hasOutput ex:StochasticProcessesTheory ;
+  il:hasCognitivePattern ex:Pattern_DependenceWithMemory ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Andrey Markov" ;
+  bc:year 1906 ;
+  bc:workTitle "Extension of the law of large numbers to dependent quantities" ;
+  bc:domain "Stochastic processes" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Markov chains, the Markov property, and
+  transition probabilities are introduced as new stochastic objects.
+
+  Secondary:
+    SBO-1 Frame Inversion: the assumption that limit theorems require independence is
+      inverted -- the law of large numbers holds for dependent (chain) variables.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the law of large numbers extended by analogy to
+      a controlled form of dependence (a GBO is never primary -- CL-6).
+
+  Cross-link: formalized in Kolmogorov's probability space; Kolmogorov built the theory
+  of Markov processes on these chains. Developed partly to refute Nekrasov.
+  """ .
+
+ex:MarkovInequalityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Markov's inequality breakthrough" ;
+  il:description "Markov's universal tail bound P(X ≥ a) ≤ E[X]/a for nonnegative random variables." ;
+  il:performedBy ex:Markov ;
+  il:hasInput ex:TailEstimationProblem ;
+  il:hasOutput ex:MarkovInequality ;
+  il:hasOutput ex:ChebyshevInequality ;
+  il:hasCognitivePattern ex:Pattern_BoundByExpectation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Andrey Markov" ;
+  bc:year 1884 ;
+  bc:workTitle "Markov's inequality (and the method of moments)" ;
+  bc:domain "Probability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. A universal tail bound depending only on the
+  mean is the invariant established.
+
+  Secondary:
+    SBO-2 Ontology Expansion: expectation-based bounds become standard tools.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Chebyshev's moment methods refined into a clean
+      bound (a GBO is never primary -- CL-6).
+
+  Cross-link: a foundational bound within Kolmogorov's probability; it implies
+  Chebyshev's inequality and underlies the law of large numbers.
+  """ .
+
+ex:GaussMarkovBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Gauss-Markov theorem breakthrough" ;
+  il:description "Markov's (with Gauss) theorem that least squares is the best linear unbiased estimator in a linear model." ;
+  il:performedBy ex:Markov ;
+  il:hasInput ex:EstimationOptimalityProblem ;
+  il:hasOutput ex:GaussMarkovTheorem ;
+  il:hasOutput ex:BestLinearUnbiased ;
+  il:hasCognitivePattern ex:Pattern_OptimalLinearEstimation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Andrey Markov (with Carl Friedrich Gauss)" ;
+  bc:year 1900 ;
+  bc:workTitle "Gauss-Markov theorem (least squares optimality)" ;
+  bc:domain "Statistics" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Estimation is re-represented through the
+  least-squares estimator and the class of linear unbiased estimators.
+
+  Secondary:
+    SBO-5 Invariant Discovery: least squares is the minimum-variance (best) linear
+      unbiased estimator -- the optimality invariant.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Gauss's theory of errors recast as an
+      optimality statement (a GBO is never primary -- CL-6).
+
+  Cross-link: rests on Legendre's least-squares method and the Gaussian error model.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Obstacle_Independence a il:ObstacleRole ;
+  il:roleEntity ex:IndependenceAssumption ; il:roleInBreakthrough ex:MarkovChainsBreakthrough ;
+  il:roleDescription "The independence assumption is the frame Markov inverts." .
+ex:Role_NewPrimitive_Chain a il:NewPrimitiveRole ;
+  il:roleEntity ex:MarkovChain ; il:roleInBreakthrough ex:MarkovChainsBreakthrough ;
+  il:roleDescription "The Markov chain is the new stochastic primitive." .
+ex:Role_Invariant_TailBound a il:InvariantRole ;
+  il:roleEntity ex:MarkovInequality ; il:roleInBreakthrough ex:MarkovInequalityBreakthrough ;
+  il:roleDescription "The expectation tail bound is the discovered invariant." .
+ex:Role_Trigger_TailEstimation a il:Trigger ;
+  il:roleEntity ex:TailEstimationProblem ; il:roleInBreakthrough ex:MarkovInequalityBreakthrough ;
+  il:roleDescription "Bounding tails is the problem the inequality solves." .
+ex:Role_NewPrimitive_Estimator a il:NewPrimitiveRole ;
+  il:roleEntity ex:Estimator ; il:roleInBreakthrough ex:GaussMarkovBreakthrough ;
+  il:roleDescription "The least-squares estimator is the new primitive." .
+ex:Role_Invariant_BLUE a il:InvariantRole ;
+  il:roleEntity ex:BestLinearUnbiased ; il:roleInBreakthrough ex:GaussMarkovBreakthrough ;
+  il:roleDescription "BLUE optimality is the invariant established." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_MarkovChains1906 a il:TextSource ;
+  il:name "Markov, Extension of the law of large numbers to dependent quantities (1906)" ;
+  il:description "The introduction of Markov chains." ;
+  il:year "1906"^^xsd:gYear .
+ex:Source_MarkovInequality1884 a il:TextSource ;
+  il:name "Markov, on the method of moments and the inequality (1884)" ;
+  il:description "Markov's inequality and moment methods." ;
+  il:year "1884"^^xsd:gYear .
+ex:Source_GaussMarkov a il:TextSource ;
+  il:name "Markov, on least squares (Gauss-Markov theorem)" ;
+  il:description "Markov's treatment of least-squares optimality." ;
+  il:year "1900"^^xsd:gYear .
+
+ex:Evidence_Markov_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Markov's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_MarkovChains1906 ;
+  il:derivedFromSource ex:Source_MarkovInequality1884 ;
+  il:derivedFromSource ex:Source_GaussMarkov .
+ex:Evidence_Markov_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Markov's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Markov_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Markov breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Kolmogorov / Legendre / Gauss)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:MarkovChain ; il:target kol:ProbabilitySpace ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Markov chains are rigorously formalized within Kolmogorov's probability space (kol:ProbabilitySpace)." .
+ex:x02 a il:Connection ;
+  il:source ex:StochasticProcess ; il:target kol:RandomVariable ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "A stochastic process is a family of the random variables of Kolmogorov's theory (kol:RandomVariable)." .
+ex:x03 a il:Connection ;
+  il:source ex:MarkovInequality ; il:target kol:ProbabilityMeasure ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Markov's inequality bounds a probability measure (kol:ProbabilityMeasure) of a tail event." .
+ex:x04 a il:Connection ;
+  il:source ex:GaussMarkovTheorem ; il:target leg:LeastSquares ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The theorem certifies the optimality of Legendre's least-squares method (leg:LeastSquares)." .
+ex:x05 a il:Connection ;
+  il:source ex:GaussMarkovTheorem ; il:target gau:NormalDistribution ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "It sits within Gauss's theory of errors and the Gaussian (normal) error model (gau:NormalDistribution)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Chebyshev ; il:target ex:Markov ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Chebyshev trained Markov in the St. Petersburg school." .
+ex:c02 a il:Connection ; il:source ex:Nekrasov ; il:target ex:IndependenceAssumption ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Nekrasov claimed the law of large numbers requires independence." .
+ex:c03 a il:Connection ; il:source ex:DependentLLNProblem ; il:target ex:MarkovChainOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The dependent-LLN question motivates Markov chains." .
+ex:c04 a il:Connection ; il:source ex:MarkovChainOntologyExpansion ; il:target ex:MarkovChain ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces Markov chains." .
+ex:c05 a il:Connection ; il:source ex:MarkovProperty ; il:target ex:MarkovChain ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The Markov property defines a chain." .
+ex:c06 a il:Connection ; il:source ex:TransitionProbability ; il:target ex:MarkovChain ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Transition probabilities organize the chain." .
+ex:c07 a il:Connection ; il:source ex:MarkovChain ; il:target ex:StationaryDistribution ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Chains approach a stationary distribution." .
+ex:c08 a il:Connection ; il:source ex:StateSpace ; il:target ex:MarkovChain ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "A chain moves over its state space." .
+ex:c09 a il:Connection ; il:source ex:MarkovChain ; il:target ex:LawOfLargeNumbers ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Chains extend the LLN to dependent variables." .
+ex:c10 a il:Connection ; il:source ex:MarkovChain ; il:target ex:StochasticProcessesTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Markov_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Chains found the theory of stochastic processes." .
+ex:c11 a il:Connection ; il:source ex:MarkovChain ; il:target ex:StochasticProcess ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "A chain is a stochastic process with the Markov property." .
+ex:c12 a il:Connection ; il:source ex:TailEstimationProblem ; il:target ex:TailBoundInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Bounding tails motivates the inequality." .
+ex:c13 a il:Connection ; il:source ex:TailBoundInvariantDiscovery ; il:target ex:MarkovInequality ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes Markov's inequality." .
+ex:c14 a il:Connection ; il:source ex:Expectation ; il:target ex:MarkovInequality ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The bound is in terms of the expectation." .
+ex:c15 a il:Connection ; il:source ex:MarkovInequality ; il:target ex:ChebyshevInequality ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Chebyshev's inequality follows from Markov's." .
+ex:c16 a il:Connection ; il:source ex:ChebyshevInequality ; il:target ex:LawOfLargeNumbers ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The variance bound yields the weak law of large numbers." .
+ex:c17 a il:Connection ; il:source ex:EstimationOptimalityProblem ; il:target ex:LeastSquaresRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Estimation optimality motivates the least-squares treatment." .
+ex:c18 a il:Connection ; il:source ex:LeastSquaresRepresentationShift ; il:target ex:GaussMarkovTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The shift establishes the Gauss-Markov theorem." .
+ex:c19 a il:Connection ; il:source ex:LinearModel ; il:target ex:GaussMarkovTheorem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The theorem holds in a linear model with uncorrelated homoscedastic errors." .
+ex:c20 a il:Connection ; il:source ex:Estimator ; il:target ex:BestLinearUnbiased ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Least squares is the BLUE among estimators." .
+ex:c21 a il:Connection ; il:source ex:GaussMarkovTheorem ; il:target ex:BestLinearUnbiased ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It identifies least squares as the optimal linear unbiased estimator." .
+ex:c22 a il:Connection ; il:source ex:MethodOfMoments ; il:target ex:StatisticsDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Markov_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "The method of moments (Chebyshev-Markov) enriches statistical estimation (a further contribution)." .

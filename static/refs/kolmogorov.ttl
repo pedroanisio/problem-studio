@@ -1,0 +1,538 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/kolmogorov-lineage#> .
+@prefix lz:   <https://example.org/luzin-lineage#> .
+@prefix jac:  <https://example.org/jacobi-lineage#> .
+@prefix poo:  <https://example.org/poonen-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/kolmogorov-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/luzin-lineage> ,
+    <https://example.org/jacobi-lineage> ,
+    <https://example.org/poonen-lineage> ;
+  dct:title "Andrey Kolmogorov Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Andrey Nikolaevich Kolmogorov's idea-lineage (1903-1987).
+  Three landmark breakthroughs are modelled, with diverse operators:
+
+    1. AXIOMATIC PROBABILITY (1933): the measure-theoretic foundation of probability
+       -- the probability space (Ω, ℱ, P). (Primary SBO-2.)
+    2. KAM THEORY (1954): invariant tori of an integrable Hamiltonian system persist
+       under small perturbation. (Primary SBO-5.)
+    3. KOLMOGOROV COMPLEXITY (1965): information/randomness defined by the length of
+       the shortest program -- incompressibility. (Primary SBO-1, frame inversion.)
+
+  Kolmogorov connects to the corpus: he was Luzin's student (Moscow school), and his
+  probability axiomatics grow from measure/descriptive set theory; his KAM theory is
+  about the Hamiltonian systems of the Jacobi lineage; his algorithmic complexity
+  sits beside Poonen's computability frontier. It owl:imports the Luzin, Jacobi, and
+  Poonen lineages; ex:Kolmogorov dependsOn lz:Luzin (his teacher).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Kolmogorov's private psychology. KAM is joint with Arnold and Moser; complexity
+  is independent with Solomonoff and Chaitin. Classifications are an interpretive
+  candidate model; dates are simplifications (the Kolmogorov-Arnold representation,
+  K41 turbulence, and cohomology are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:KolmogorovIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Andrey Kolmogorov: Axiomatic Probability, KAM Theory, and Algorithmic Complexity" ;
+  il:description """
+  A lineage map from the measure-theoretic axiomatization of probability, through
+  the persistence of invariant tori under perturbation (KAM), to the definition of
+  information and randomness by shortest description length.
+  """ ;
+  il:hasNode
+    ex:Kolmogorov , ex:Lebesgue , ex:Arnold , ex:Moser , ex:Chaitin ,
+    ex:ProbabilityCommunity , ex:MoscowSchool , ex:DynamicalSystemsCommunity ,
+
+    ex:ProbabilityDomain , ex:MeasureTheoryDomain , ex:DynamicalSystemsDomain ,
+    ex:AlgorithmicInformationDomain , ex:AnalysisDomain ,
+
+    ex:ProbabilityFoundationProblem , ex:StabilityProblem , ex:InformationQuantificationProblem ,
+    ex:ProbabilisticRandomnessAssumption ,
+
+    ex:ProbabilityOntologyExpansion , ex:InvariantToriInvariantDiscovery ,
+    ex:AlgorithmicRandomnessFrameInversion ,
+
+    ex:ProbabilitySpace , ex:SigmaAlgebra , ex:ProbabilityMeasure , ex:RandomVariable ,
+    ex:ConditionalExpectation , ex:ProbabilityTheory , ex:IntegrableSystem , ex:InvariantTorus ,
+    ex:SmallDivisor , ex:DiophantineFrequency , ex:Perturbation , ex:KAMTheorem ,
+    ex:KolmogorovComplexity , ex:ShortestProgram , ex:Incompressibility , ex:UniversalMachine ,
+    ex:AlgorithmicInformationTheory , ex:Cohomology , ex:KolmogorovArnoldRepresentation , ex:TurbulenceK41 ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 ;   # x## = cross-instance edges (Luzin / Jacobi / Poonen)
+  il:hasBreakthroughEvent
+    ex:AxiomaticProbabilityBreakthrough ,
+    ex:KAMTheoryBreakthrough ,
+    ex:KolmogorovComplexityBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Kolmogorov a il:Person ; il:name "Andrey Nikolaevich Kolmogorov" ;
+  il:description "Soviet mathematician; axiomatic probability, KAM theory, algorithmic complexity, turbulence, and much more." ;
+  il:year "1903"^^xsd:gYear ;
+  il:dependsOn lz:Luzin .
+ex:Lebesgue a il:Person ; il:name "Henri Lebesgue" ;
+  il:description "Measure and integration theory, the basis of Kolmogorov's probability axioms." ;
+  il:year "1875"^^xsd:gYear .
+ex:Arnold a il:Person ; il:name "Vladimir Arnold" ;
+  il:description "Kolmogorov's student; co-developer of KAM theory and the Kolmogorov-Arnold representation." ;
+  il:year "1937"^^xsd:gYear .
+ex:Moser a il:Person ; il:name "Jürgen Moser" ;
+  il:description "Co-developer of KAM theory (the smooth case)." ;
+  il:year "1928"^^xsd:gYear .
+ex:Chaitin a il:Person ; il:name "Gregory Chaitin" ;
+  il:description "Independently developed algorithmic information theory (with Solomonoff)." ;
+  il:year "1947"^^xsd:gYear .
+
+ex:ProbabilityCommunity a il:Community ; il:name "Probability community" ;
+  il:description "The community studying probability and stochastic processes." .
+ex:MoscowSchool a il:Community ; il:name "Moscow mathematical school" ;
+  il:description "The Luzin school (Luzitania) of analysis, measure, and probability." .
+ex:DynamicalSystemsCommunity a il:Community ; il:name "Dynamical systems community" ;
+  il:description "The community studying Hamiltonian dynamics and stability." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ProbabilityDomain a il:Domain ; il:name "Probability theory" .
+ex:MeasureTheoryDomain a il:Domain ; il:name "Measure theory" .
+ex:DynamicalSystemsDomain a il:Domain ; il:name "Dynamical systems" .
+ex:AlgorithmicInformationDomain a il:Domain ; il:name "Algorithmic information theory" .
+ex:AnalysisDomain a il:Domain ; il:name "Analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ProbabilityFoundationProblem a il:Problem ;
+  il:name "Rigorous foundations for probability" ;
+  il:description "How to ground probability on a rigorous mathematical footing (Hilbert's sixth problem in part)." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:StabilityProblem a il:Problem ;
+  il:name "Stability of integrable Hamiltonian systems" ;
+  il:description "Do the quasi-periodic motions of an integrable system survive a small perturbation (the stability of the solar system)?" ;
+  il:belongsToDomain ex:DynamicalSystemsDomain ;
+  il:hasObstacle ex:SmallDivisor .
+
+ex:InformationQuantificationProblem a il:Problem ;
+  il:name "Quantifying the information of an individual object" ;
+  il:description "How much information does a single string contain, independent of any probability distribution?" ;
+  il:belongsToDomain ex:AlgorithmicInformationDomain ;
+  il:hasObstacle ex:ProbabilisticRandomnessAssumption .
+
+ex:ProbabilisticRandomnessAssumption a il:Obstacle ;
+  il:name "Randomness as a property of distributions" ;
+  il:description "The assumption that randomness is meaningful only for distributions/processes, not for individual objects." ;
+  il:belongsToDomain ex:AlgorithmicInformationDomain .
+
+#################################################################
+# 5. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ProbabilitySpace a il:MathematicalObject ; il:name "Probability space" ; il:symbol "(Ω, ℱ, P)" ;
+  il:description "The triple of a sample space, σ-algebra, and probability measure -- the foundation of probability." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:ProbabilityDomain .
+ex:SigmaAlgebra a il:MathematicalObject ; il:name "σ-algebra" ;
+  il:description "The collection of measurable events." ; il:belongsToDomain ex:MeasureTheoryDomain .
+ex:ProbabilityMeasure a il:MathematicalObject ; il:name "Probability measure" ;
+  il:description "A countably additive measure of total mass one." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:MeasureTheoryDomain .
+ex:RandomVariable a il:MathematicalObject ; il:name "Random variable" ;
+  il:description "A measurable function on the probability space." ; il:belongsToDomain ex:ProbabilityDomain .
+ex:ConditionalExpectation a il:MathematicalObject ; il:name "Conditional expectation" ;
+  il:description "Expectation given a sub-σ-algebra, defined via Radon-Nikodym." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:ProbabilityDomain .
+ex:ProbabilityTheory a il:Theory ; il:name "Measure-theoretic probability theory" ;
+  il:description "Modern probability founded on measure theory by Kolmogorov (1933)." ;
+  il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:ProbabilityDomain ;
+  il:usesMathematics ex:ProbabilitySpace ; il:usesMathematics ex:ProbabilityMeasure ;
+  il:addressesProblem ex:ProbabilityFoundationProblem .
+ex:IntegrableSystem a il:MathematicalObject ; il:name "Integrable Hamiltonian system" ;
+  il:description "A Hamiltonian system foliated by invariant tori (action-angle variables)." ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:InvariantTorus a il:MathematicalObject ; il:name "Invariant torus" ;
+  il:description "A torus carrying quasi-periodic motion; KAM concerns its persistence." ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:SmallDivisor a il:Obstacle ; il:name "Small divisors" ;
+  il:description "The near-resonances that make perturbation series diverge -- the obstacle KAM overcomes." ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:DiophantineFrequency a il:Concept ; il:name "Diophantine frequency" ;
+  il:description "A frequency vector badly approximable by rationals; its tori survive perturbation." ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:Perturbation a il:Concept ; il:name "Small perturbation" ;
+  il:description "A small change to the Hamiltonian whose effect on the tori is studied." ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:KAMTheorem a il:Principle ; il:name "Kolmogorov-Arnold-Moser theorem" ;
+  il:description "Invariant tori with Diophantine frequencies persist under small perturbations of an integrable system." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:DynamicalSystemsDomain .
+ex:KolmogorovComplexity a il:Invariant ; il:name "Kolmogorov complexity" ; il:symbol "K(x)" ;
+  il:description "The length of the shortest program (on a universal machine) outputting x." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:AlgorithmicInformationDomain .
+ex:ShortestProgram a il:MathematicalObject ; il:name "Shortest program" ;
+  il:description "The minimal description of an object; its length is the complexity." ; il:belongsToDomain ex:AlgorithmicInformationDomain .
+ex:Incompressibility a il:Concept ; il:name "Incompressibility" ;
+  il:description "An object is random iff it cannot be compressed below its length (Martin-Löf)." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:AlgorithmicInformationDomain .
+ex:UniversalMachine a il:MathematicalObject ; il:name "Universal Turing machine" ;
+  il:description "The reference machine making complexity well-defined up to a constant." ; il:belongsToDomain ex:AlgorithmicInformationDomain .
+ex:AlgorithmicInformationTheory a il:Theory ; il:name "Algorithmic information theory" ;
+  il:description "The theory of information and randomness via description length." ;
+  il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:AlgorithmicInformationDomain ;
+  il:usesMathematics ex:KolmogorovComplexity ; il:usesMathematics ex:UniversalMachine ;
+  il:addressesProblem ex:InformationQuantificationProblem .
+ex:Cohomology a il:MathematicalObject ; il:name "Cohomology" ;
+  il:description "Cohomology, introduced by Kolmogorov (with Alexander) around 1936 (a further contribution)." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:AnalysisDomain .
+ex:KolmogorovArnoldRepresentation a il:Principle ; il:name "Kolmogorov-Arnold representation theorem" ;
+  il:description "Every continuous multivariate function is a composition of univariate functions and addition (Hilbert's 13th problem; a further contribution)." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:AnalysisDomain .
+ex:TurbulenceK41 a il:Principle ; il:name "Kolmogorov 1941 turbulence theory" ;
+  il:description "The −5/3 energy spectrum and energy cascade of turbulence (a further contribution)." ; il:createdBy ex:Kolmogorov ; il:belongsToDomain ex:AnalysisDomain .
+
+#################################################################
+# 6. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_FoundOnMeasure a il:RelationToObjectPattern ;
+  il:name "Found-on-measure pattern" ;
+  il:description "A vague notion is rigorously founded by identifying it with a measure-theoretic object." .
+ex:Pattern_PersistenceUnderPerturbation a il:InstanceToInvariantPattern ;
+  il:name "Persistence-under-perturbation pattern" ;
+  il:description "A structure is shown to survive small perturbations under an arithmetic (Diophantine) condition." .
+ex:Pattern_RandomnessAsIncompressibility a il:ProblemToMetaProblemPattern ;
+  il:name "Randomness-as-incompressibility pattern" ;
+  il:description "Randomness of an individual object is redefined as the impossibility of compressing it." .
+
+#################################################################
+# 7. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:ProbabilityOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Probability ontology expansion" ;
+  il:description "The probability space, σ-algebra, and probability measure are introduced as the objects founding probability." ;
+  il:performedBy ex:Kolmogorov ;
+  il:hasInput ex:ProbabilityFoundationProblem ;
+  il:hasOutput ex:ProbabilitySpace ;
+  il:expandsOntologyWith ex:ProbabilitySpace ;
+  il:expandsOntologyWith ex:ProbabilityMeasure ;
+  il:hasCognitivePattern ex:Pattern_FoundOnMeasure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:InvariantToriInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Invariant-tori persistence discovery" ;
+  il:description "Invariant tori with Diophantine frequencies are shown to persist under small perturbation -- overcoming small divisors." ;
+  il:performedBy ex:Kolmogorov ;
+  il:hasInput ex:StabilityProblem ;
+  il:hasInput ex:SmallDivisor ;
+  il:hasOutput ex:KAMTheorem ;
+  il:discoversInvariant ex:InvariantTorus ;
+  il:hasCognitivePattern ex:Pattern_PersistenceUnderPerturbation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AlgorithmicRandomnessFrameInversion a il:FrameInversionEvent ;
+  il:name "Algorithmic-randomness frame inversion" ;
+  il:description "The assumption that randomness pertains only to distributions is inverted: randomness of an individual object is its incompressibility (shortest-program length)." ;
+  il:performedBy ex:Kolmogorov ;
+  il:triggeredBy ex:InformationQuantificationProblem ;
+  il:hasInput ex:ProbabilisticRandomnessAssumption ;
+  il:hasOutput ex:KolmogorovComplexity ;
+  il:invertsAssumption ex:ProbabilisticRandomnessAssumption ;
+  il:hasCognitivePattern ex:Pattern_RandomnessAsIncompressibility ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 8. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:AxiomaticProbabilityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Axiomatic probability breakthrough" ;
+  il:description "Kolmogorov's 1933 measure-theoretic axiomatization of probability." ;
+  il:performedBy ex:Kolmogorov ;
+  il:hasInput ex:ProbabilityFoundationProblem ;
+  il:hasOutput ex:ProbabilitySpace ;
+  il:hasOutput ex:ProbabilityTheory ;
+  il:hasCognitivePattern ex:Pattern_FoundOnMeasure ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Andrey Kolmogorov" ;
+  bc:year 1933 ;
+  bc:workTitle "Grundbegriffe der Wahrscheinlichkeitsrechnung" ;
+  bc:domain "Probability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The probability space (Ω, ℱ, P), σ-algebra, and
+  probability measure are introduced as the objects founding probability.
+
+  Secondary:
+    SBO-4 Representation Shift: probability is re-represented as a measure and random
+      variables as measurable functions.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Lebesgue's measure theory transferred to
+      probability (a GBO is never primary -- CL-6).
+
+  Cross-link: grows from the measure/descriptive set theory of the Luzin school.
+  """ .
+
+ex:KAMTheoryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "KAM theory breakthrough" ;
+  il:description "Kolmogorov's 1954 theorem that invariant tori persist under small perturbation, founding KAM theory." ;
+  il:performedBy ex:Kolmogorov ;
+  il:hasInput ex:StabilityProblem ;
+  il:hasOutput ex:KAMTheorem ;
+  il:hasOutput ex:InvariantTorus ;
+  il:hasCognitivePattern ex:Pattern_PersistenceUnderPerturbation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Andrey Kolmogorov (with Arnold and Moser)" ;
+  bc:year 1954 ;
+  bc:workTitle "On conservation of conditionally periodic motions for a small change in Hamilton's function" ;
+  bc:domain "Dynamical systems" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The invariant is the persistence of tori with
+  Diophantine frequencies under small perturbation -- defeating the small-divisor
+  obstacle.
+
+  Secondary:
+    SBO-2 Ontology Expansion: Diophantine frequencies and the persistent tori become
+      organizing objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: a rapidly-convergent (Newton-like) iteration
+      transferred to perturbation theory (a GBO is never primary -- CL-6).
+
+  Cross-link: addresses the stability of the Hamiltonian/Hamilton-Jacobi mechanics of
+  the Jacobi lineage.
+  """ .
+
+ex:KolmogorovComplexityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Kolmogorov complexity breakthrough" ;
+  il:description "Kolmogorov's 1965 definition of information and randomness by the length of the shortest program." ;
+  il:performedBy ex:Kolmogorov ;
+  il:hasInput ex:InformationQuantificationProblem ;
+  il:hasOutput ex:KolmogorovComplexity ;
+  il:hasOutput ex:AlgorithmicInformationTheory ;
+  il:hasCognitivePattern ex:Pattern_RandomnessAsIncompressibility ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Andrey Kolmogorov" ;
+  bc:year 1965 ;
+  bc:workTitle "Three approaches to the quantitative definition of information" ;
+  bc:domain "Algorithmic information theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that randomness pertains only to
+  distributions is inverted: an individual object's randomness is its incompressibility
+  (the length of its shortest program).
+
+  Secondary:
+    SBO-2 Ontology Expansion: complexity, the shortest program, and the universal
+      machine become new objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: computability/description applied to
+      information (a GBO is never primary -- CL-6).
+
+  Cross-link: an algorithmic notion bordering Poonen's undecidability/computability.
+  Independent with Solomonoff and Chaitin.
+  """ .
+
+#################################################################
+# 9. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ProbFoundation a il:Trigger ;
+  il:roleEntity ex:ProbabilityFoundationProblem ; il:roleInBreakthrough ex:AxiomaticProbabilityBreakthrough ;
+  il:roleDescription "Founding probability is the problem the axioms solve." .
+ex:Role_NewPrimitive_ProbSpace a il:NewPrimitiveRole ;
+  il:roleEntity ex:ProbabilitySpace ; il:roleInBreakthrough ex:AxiomaticProbabilityBreakthrough ;
+  il:roleDescription "The probability space is the new primitive." .
+ex:Role_Obstacle_SmallDivisor a il:ObstacleRole ;
+  il:roleEntity ex:SmallDivisor ; il:roleInBreakthrough ex:KAMTheoryBreakthrough ;
+  il:roleDescription "Small divisors are the obstacle KAM overcomes." .
+ex:Role_Invariant_Tori a il:InvariantRole ;
+  il:roleEntity ex:InvariantTorus ; il:roleInBreakthrough ex:KAMTheoryBreakthrough ;
+  il:roleDescription "The persistent invariant tori are the discovered invariant." .
+ex:Role_NewPrimitive_Complexity a il:NewPrimitiveRole ;
+  il:roleEntity ex:KolmogorovComplexity ; il:roleInBreakthrough ex:KolmogorovComplexityBreakthrough ;
+  il:roleDescription "Complexity is the new primitive measure of information." .
+ex:Role_ResultingTheory_AIT a il:ResultingTheoryRole ;
+  il:roleEntity ex:AlgorithmicInformationTheory ; il:roleInBreakthrough ex:KolmogorovComplexityBreakthrough ;
+  il:roleDescription "Algorithmic information theory is the resulting field." .
+
+#################################################################
+# 10. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Grundbegriffe1933 a il:TextSource ;
+  il:name "Kolmogorov, Grundbegriffe der Wahrscheinlichkeitsrechnung (1933)" ;
+  il:description "The axiomatization of probability." ;
+  il:year "1933"^^xsd:gYear .
+ex:Source_KAM1954 a il:TextSource ;
+  il:name "Kolmogorov, on conditionally periodic motions (1954)" ;
+  il:description "The KAM theorem." ;
+  il:year "1954"^^xsd:gYear .
+ex:Source_Information1965 a il:TextSource ;
+  il:name "Kolmogorov, Three approaches to the definition of information (1965)" ;
+  il:description "Kolmogorov complexity." ;
+  il:year "1965"^^xsd:gYear .
+
+ex:Evidence_Kolmogorov_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Kolmogorov's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Grundbegriffe1933 ;
+  il:derivedFromSource ex:Source_KAM1954 ;
+  il:derivedFromSource ex:Source_Information1965 .
+ex:Evidence_Kolmogorov_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Kolmogorov's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Kolmogorov_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Kolmogorov breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 11. CROSS-INSTANCE CONNECTIONS (Luzin / Jacobi / Poonen)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:Kolmogorov ; il:target lz:Luzin ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Kolmogorov was the student of Nikolai Luzin (lz:Luzin) in the Moscow school." .
+ex:x02 a il:Connection ;
+  il:source ex:ProbabilityTheory ; il:target lz:DescriptiveSetTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Kolmogorov's measure-theoretic probability shares the measure/set-theoretic ground of Luzin's descriptive set theory (lz:DescriptiveSetTheory)." .
+ex:x03 a il:Connection ;
+  il:source ex:KAMTheorem ; il:target jac:HamiltonJacobiEquation ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "KAM concerns the integrable Hamiltonian systems governed by the Hamilton-Jacobi equation (jac:HamiltonJacobiEquation)." .
+ex:x04 a il:Connection ;
+  il:source ex:KolmogorovComplexity ; il:target poo:Undecidability ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Kolmogorov complexity is non-computable; it borders the undecidability results of the Poonen lineage (poo:Undecidability)." .
+
+#################################################################
+# 12. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:Lebesgue ; il:target ex:ProbabilityOntologyExpansion ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Lebesgue's measure theory enables the probability axioms." .
+ex:c02 a il:Connection ; il:source ex:ProbabilityFoundationProblem ; il:target ex:ProbabilityOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Founding probability motivates the expansion." .
+ex:c03 a il:Connection ; il:source ex:ProbabilityOntologyExpansion ; il:target ex:ProbabilitySpace ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces the probability space." .
+ex:c04 a il:Connection ; il:source ex:SigmaAlgebra ; il:target ex:ProbabilitySpace ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The space requires a σ-algebra of events." .
+ex:c05 a il:Connection ; il:source ex:ProbabilityMeasure ; il:target ex:ProbabilitySpace ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The space requires a probability measure." .
+ex:c06 a il:Connection ; il:source ex:RandomVariable ; il:target ex:ProbabilitySpace ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Random variables are measurable functions on the space." .
+ex:c07 a il:Connection ; il:source ex:ConditionalExpectation ; il:target ex:ProbabilityTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Conditional expectation (via Radon-Nikodym) underpins the theory." .
+ex:c08 a il:Connection ; il:source ex:ProbabilitySpace ; il:target ex:ProbabilityTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kolmogorov_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The space founds modern probability." .
+ex:c09 a il:Connection ; il:source ex:StabilityProblem ; il:target ex:SmallDivisor ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Small divisors obstruct naive perturbation series." .
+ex:c10 a il:Connection ; il:source ex:SmallDivisor ; il:target ex:InvariantToriInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Overcoming small divisors drives the discovery." .
+ex:c11 a il:Connection ; il:source ex:DiophantineFrequency ; il:target ex:InvariantTorus ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Only Diophantine-frequency tori survive." .
+ex:c12 a il:Connection ; il:source ex:Perturbation ; il:target ex:InvariantTorus ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Small perturbations deform but do not destroy the surviving tori." .
+ex:c13 a il:Connection ; il:source ex:InvariantToriInvariantDiscovery ; il:target ex:KAMTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery establishes the KAM theorem." .
+ex:c14 a il:Connection ; il:source ex:IntegrableSystem ; il:target ex:InvariantTorus ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Integrable systems are foliated by invariant tori." .
+ex:c15 a il:Connection ; il:source ex:Arnold ; il:target ex:KAMTheorem ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "Arnold (and Moser) extended Kolmogorov's theorem." .
+ex:c16 a il:Connection ; il:source ex:Moser ; il:target ex:KAMTheorem ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Moser proved the smooth (finite-differentiability) version." .
+ex:c17 a il:Connection ; il:source ex:InformationQuantificationProblem ; il:target ex:AlgorithmicRandomnessFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Quantifying individual information motivates the inversion." .
+ex:c18 a il:Connection ; il:source ex:AlgorithmicRandomnessFrameInversion ; il:target ex:KolmogorovComplexity ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The inversion produces Kolmogorov complexity." .
+ex:c19 a il:Connection ; il:source ex:ShortestProgram ; il:target ex:KolmogorovComplexity ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Complexity is the length of the shortest program." .
+ex:c20 a il:Connection ; il:source ex:UniversalMachine ; il:target ex:KolmogorovComplexity ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "A universal machine makes complexity well-defined up to a constant." .
+ex:c21 a il:Connection ; il:source ex:KolmogorovComplexity ; il:target ex:Incompressibility ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Randomness is incompressibility (Martin-Löf)." .
+ex:c22 a il:Connection ; il:source ex:Chaitin ; il:target ex:AlgorithmicInformationTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kolmogorov_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Chaitin (and Solomonoff) independently developed the theory." .

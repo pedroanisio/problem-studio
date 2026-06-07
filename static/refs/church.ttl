@@ -1,0 +1,544 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/church-lineage#> .
+@prefix tar:  <https://example.org/tarski-lineage#> .
+@prefix poo:  <https://example.org/poonen-lineage#> .
+@prefix kol:  <https://example.org/kolmogorov-lineage#> .
+@prefix veb:  <https://example.org/veblen-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/church-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/tarski-lineage> ,
+    <https://example.org/poonen-lineage> ,
+    <https://example.org/kolmogorov-lineage> ,
+    <https://example.org/veblen-lineage> ;
+  dct:title "Alonzo Church Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Alonzo Church's idea-lineage (1903-1995), a founder of
+  computability theory. Three breakthroughs are modelled, with diverse operators:
+
+    1. LAMBDA CALCULUS (1936): a formal system of computation by function abstraction
+       and application. (Primary SBO-2.)
+    2. CHURCH-TURING THESIS (1936): effective calculability coincides with lambda-
+       definability, Turing-computability, and general recursiveness. (Primary SBO-5.)
+    3. CHURCH'S THEOREM (1936): the Entscheidungsproblem is undecidable -- no algorithm
+       decides validity in first-order logic. (Primary SBO-7, meta-level escape.)
+
+  Church connects across the corpus's logic cluster: his theorem pairs with Tarski's
+  decidability of real closed fields (decidable vs. undecidable) and Poonen's
+  undecidability; lambda calculus and the thesis ground Kolmogorov's universal
+  machine and Poonen's computability. His doctoral advisor was Veblen. It owl:imports
+  the Tarski, Poonen, Kolmogorov, and Veblen lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Church's private psychology. The thesis is joint with Turing (and Kleene,
+  Gödel, Post); Church's theorem is contemporaneous with Turing's. Classifications
+  are an interpretive candidate model; dates are simplifications (the Church-Rosser
+  theorem and simply typed lambda calculus are modelled as nodes).
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:ChurchIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Alonzo Church: Lambda Calculus, the Church-Turing Thesis, and Church's Theorem" ;
+  il:description """
+  A lineage map from the lambda calculus as a model of computation, through the
+  Church-Turing identification of the models of computability, to the undecidability
+  of the Entscheidungsproblem.
+  """ ;
+  il:hasNode
+    ex:Church , ex:Turing , ex:Kleene , ex:Godel , ex:Rosser ,
+    ex:LogicCommunity , ex:ComputabilityCommunity , ex:PrincetonSchool ,
+
+    ex:LogicDomain , ex:ComputabilityDomain , ex:TypeTheoryDomain ,
+    ex:FoundationsDomain , ex:ComputerScienceDomain ,
+
+    ex:ComputationFormalizationProblem , ex:ComputabilityDefinitionProblem , ex:EntscheidungsproblemProblem ,
+    ex:ModelConvergenceObservation ,
+
+    ex:LambdaCalculusOntologyExpansion , ex:ComputabilityInvariantDiscovery ,
+    ex:EntscheidungsproblemMetaLevelEscape ,
+
+    ex:LambdaTerm , ex:Abstraction , ex:Application , ex:BetaReduction , ex:ChurchRosser ,
+    ex:LambdaCalculus , ex:ChurchNumeral , ex:EffectiveCalculability , ex:TuringMachine ,
+    ex:GeneralRecursiveFunction , ex:ChurchTuringThesis , ex:Computability , ex:FirstOrderLogic ,
+    ex:DecisionProcedure , ex:ChurchTheorem , ex:Undecidability , ex:TypedLambdaCalculus ,
+    ex:ComputabilityTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;   # x## = cross-instance edges
+  il:hasBreakthroughEvent
+    ex:LambdaCalculusBreakthrough ,
+    ex:ChurchTuringThesisBreakthrough ,
+    ex:ChurchTheoremBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Church a il:Person ; il:name "Alonzo Church" ;
+  il:description "American logician; lambda calculus, the Church-Turing thesis, and the undecidability of the Entscheidungsproblem." ;
+  il:year "1903"^^xsd:gYear .
+ex:Turing a il:Person ; il:name "Alan Turing" ;
+  il:description "Church's student; Turing machines and the Church-Turing thesis." ;
+  il:year "1912"^^xsd:gYear .
+ex:Kleene a il:Person ; il:name "Stephen Kleene" ;
+  il:description "Church's student; recursion theory and the lambda calculus." ;
+  il:year "1909"^^xsd:gYear .
+ex:Godel a il:Person ; il:name "Kurt Gödel" ;
+  il:description "General recursive functions and incompleteness, related to computability." ;
+  il:year "1906"^^xsd:gYear .
+ex:Rosser a il:Person ; il:name "J. Barkley Rosser" ;
+  il:description "Church's student; the Church-Rosser confluence theorem." ;
+  il:year "1907"^^xsd:gYear .
+
+ex:LogicCommunity a il:Community ; il:name "Logic community" ;
+  il:description "The community studying formal logic and decidability." .
+ex:ComputabilityCommunity a il:Community ; il:name "Computability community" ;
+  il:description "The community studying models of computation and recursion." .
+ex:PrincetonSchool a il:Community ; il:name "Princeton logic school" ;
+  il:description "The Princeton circle around Veblen, Church, and the early theory of computation." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:LogicDomain a il:Domain ; il:name "Mathematical logic" .
+ex:ComputabilityDomain a il:Domain ; il:name "Computability theory" .
+ex:TypeTheoryDomain a il:Domain ; il:name "Type theory" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of mathematics" .
+ex:ComputerScienceDomain a il:Domain ; il:name "Theoretical computer science" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ComputationFormalizationProblem a il:Problem ;
+  il:name "Formalizing computation" ;
+  il:description "How to capture the notion of an effective procedure in a precise formal system." ;
+  il:belongsToDomain ex:ComputabilityDomain .
+
+ex:ComputabilityDefinitionProblem a il:Problem ;
+  il:name "Defining effective calculability" ;
+  il:description "What is the precise class of effectively calculable functions?" ;
+  il:belongsToDomain ex:ComputabilityDomain ;
+  il:hasQuestion ex:ModelConvergenceObservation .
+
+ex:ModelConvergenceObservation a il:Observation ;
+  il:name "Different models compute the same functions" ;
+  il:description "Lambda-definability, general recursiveness, and Turing-computability all yield the same class." ;
+  il:belongsToDomain ex:ComputabilityDomain .
+
+ex:EntscheidungsproblemProblem a il:Problem ;
+  il:name "The Entscheidungsproblem" ;
+  il:description "Hilbert's question: is there an algorithm deciding validity of first-order formulas?" ;
+  il:belongsToDomain ex:LogicDomain .
+
+#################################################################
+# 5. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LambdaTerm a il:MathematicalObject ; il:name "Lambda term" ;
+  il:description "An expression built from variables by abstraction and application." ; il:createdBy ex:Church ; il:belongsToDomain ex:ComputabilityDomain .
+ex:Abstraction a il:MathematicalObject ; il:name "Lambda abstraction" ; il:symbol "λx.M" ;
+  il:description "The formation of an anonymous function from a body." ; il:createdBy ex:Church ; il:belongsToDomain ex:ComputabilityDomain .
+ex:Application a il:MathematicalObject ; il:name "Application" ;
+  il:description "Applying one term to another, the basic computational step." ; il:belongsToDomain ex:ComputabilityDomain .
+ex:BetaReduction a il:Principle ; il:name "Beta reduction" ;
+  il:description "The rewrite (λx.M)N → M[x:=N], the engine of computation." ; il:createdBy ex:Church ; il:belongsToDomain ex:ComputabilityDomain .
+ex:ChurchRosser a il:Principle ; il:name "Church-Rosser theorem" ;
+  il:description "Reduction is confluent: the order of reduction does not affect the normal form." ; il:createdBy ex:Church ; il:createdBy ex:Rosser ; il:belongsToDomain ex:ComputabilityDomain .
+ex:LambdaCalculus a il:Theory ; il:name "Lambda calculus" ;
+  il:description "Church's formal system of computation by abstraction and application." ;
+  il:createdBy ex:Church ; il:belongsToDomain ex:ComputabilityDomain ;
+  il:usesMathematics ex:LambdaTerm ; il:usesMathematics ex:BetaReduction ;
+  il:addressesProblem ex:ComputationFormalizationProblem .
+ex:ChurchNumeral a il:MathematicalObject ; il:name "Church numeral" ;
+  il:description "The encoding of natural numbers as iteration operators in the lambda calculus." ; il:createdBy ex:Church ; il:belongsToDomain ex:ComputabilityDomain .
+ex:EffectiveCalculability a il:Concept ; il:name "Effective calculability" ;
+  il:description "The informal notion of a function computable by a mechanical procedure." ; il:belongsToDomain ex:ComputabilityDomain .
+ex:TuringMachine a il:MathematicalObject ; il:name "Turing machine" ;
+  il:description "Turing's model of computation, equivalent to the lambda calculus." ; il:createdBy ex:Turing ; il:belongsToDomain ex:ComputabilityDomain .
+ex:GeneralRecursiveFunction a il:MathematicalObject ; il:name "General recursive function" ;
+  il:description "Herbrand-Gödel recursive functions, a third equivalent model." ; il:belongsToDomain ex:ComputabilityDomain .
+ex:ChurchTuringThesis a il:Principle ; il:name "Church-Turing thesis" ;
+  il:description "Effective calculability equals lambda-definability, Turing-computability, and general recursiveness." ; il:createdBy ex:Church ; il:createdBy ex:Turing ; il:belongsToDomain ex:ComputabilityDomain .
+ex:Computability a il:Invariant ; il:name "Computability" ;
+  il:description "The robust class of computable functions, invariant across formal models." ; il:belongsToDomain ex:ComputabilityDomain .
+ex:FirstOrderLogic a il:MathematicalObject ; il:name "First-order logic" ;
+  il:description "The logic whose validity problem is the Entscheidungsproblem." ; il:belongsToDomain ex:LogicDomain .
+ex:DecisionProcedure a il:Concept ; il:name "Decision procedure" ;
+  il:description "An algorithm deciding membership; shown not to exist for FOL validity." ; il:belongsToDomain ex:LogicDomain .
+ex:ChurchTheorem a il:Principle ; il:name "Church's theorem" ;
+  il:description "There is no algorithm deciding validity in first-order logic (the Entscheidungsproblem is undecidable)." ; il:createdBy ex:Church ; il:belongsToDomain ex:LogicDomain .
+ex:Undecidability a il:Invariant ; il:name "Undecidability" ;
+  il:description "The non-existence of any deciding algorithm for a problem." ; il:belongsToDomain ex:LogicDomain .
+ex:TypedLambdaCalculus a il:MathematicalObject ; il:name "Simply typed lambda calculus" ;
+  il:description "Church's 1940 typed system, a foundation of type theory (a further contribution)." ; il:createdBy ex:Church ; il:belongsToDomain ex:TypeTheoryDomain .
+ex:ComputabilityTheory a il:Theory ; il:name "Computability theory" ;
+  il:description "The theory of computable functions and undecidable problems, founded by Church (and Turing)." ;
+  il:createdBy ex:Church ; il:belongsToDomain ex:ComputabilityDomain ;
+  il:usesMathematics ex:ChurchTuringThesis ; il:usesMathematics ex:LambdaCalculus ;
+  il:addressesProblem ex:ComputabilityDefinitionProblem .
+
+#################################################################
+# 6. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ComputationAsFunctions a il:RelationToObjectPattern ;
+  il:name "Computation-as-functions pattern" ;
+  il:description "Computation is built entirely from function abstraction and application." .
+ex:Pattern_RobustnessConvergence a il:InstanceToInvariantPattern ;
+  il:name "Robustness-convergence pattern" ;
+  il:description "Several independent formalizations are recognized to define the same invariant class." .
+ex:Pattern_DiagonalUndecidability a il:ProblemToMetaProblemPattern ;
+  il:name "Diagonal-undecidability pattern" ;
+  il:description "Self-reference/diagonalization shows no algorithm can decide a problem." .
+
+#################################################################
+# 7. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:LambdaCalculusOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Lambda-calculus ontology expansion" ;
+  il:description "Lambda terms, abstraction, application, and beta reduction are introduced as the objects of a computation calculus." ;
+  il:performedBy ex:Church ;
+  il:hasInput ex:ComputationFormalizationProblem ;
+  il:hasOutput ex:LambdaCalculus ;
+  il:expandsOntologyWith ex:LambdaTerm ;
+  il:expandsOntologyWith ex:BetaReduction ;
+  il:hasCognitivePattern ex:Pattern_ComputationAsFunctions ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ComputabilityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Computability invariant discovery" ;
+  il:description "Lambda-definability, Turing-computability, and general recursiveness are recognized to define one robust class -- effective calculability." ;
+  il:performedBy ex:Church ; il:performedBy ex:Turing ;
+  il:hasInput ex:ComputabilityDefinitionProblem ;
+  il:hasInput ex:ModelConvergenceObservation ;
+  il:hasOutput ex:ChurchTuringThesis ;
+  il:discoversInvariant ex:Computability ;
+  il:hasCognitivePattern ex:Pattern_RobustnessConvergence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:EntscheidungsproblemMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Entscheidungsproblem meta-level escape" ;
+  il:description "Rather than seeking a decision procedure for first-order validity, one proves (by diagonalization, given the thesis) that no algorithm can exist." ;
+  il:performedBy ex:Church ;
+  il:hasInput ex:EntscheidungsproblemProblem ;
+  il:hasOutput ex:ChurchTheorem ;
+  il:hasOutput ex:Undecidability ;
+  il:escapesMetaLevelOf ex:EntscheidungsproblemProblem ;
+  il:hasCognitivePattern ex:Pattern_DiagonalUndecidability ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase4_GlobalCoherence .
+
+#################################################################
+# 8. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:LambdaCalculusBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Lambda calculus breakthrough" ;
+  il:description "Church's 1936 lambda calculus, a formal system of computation by function abstraction and application." ;
+  il:performedBy ex:Church ;
+  il:hasInput ex:ComputationFormalizationProblem ;
+  il:hasOutput ex:LambdaCalculus ;
+  il:hasOutput ex:BetaReduction ;
+  il:hasCognitivePattern ex:Pattern_ComputationAsFunctions ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alonzo Church" ;
+  bc:year 1936 ;
+  bc:workTitle "An unsolvable problem of elementary number theory (lambda calculus)" ;
+  bc:domain "Computability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Lambda terms, abstraction, application, and beta
+  reduction are introduced as the objects of a self-contained computation calculus.
+
+  Secondary:
+    SBO-4 Representation Shift: all data and computation are re-encoded as functions
+      (Church numerals, etc.).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: everything is a function -- a single primitive
+      generates all of computation (a GBO is never primary -- CL-6).
+
+  Cross-link: a universal model of computation equivalent to Kolmogorov's universal
+  machine; the ancestor of functional programming and type theory.
+  """ .
+
+ex:ChurchTuringThesisBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Church-Turing thesis breakthrough" ;
+  il:description "Church and Turing's identification of effective calculability with the equivalent formal models of computation." ;
+  il:performedBy ex:Church ; il:performedBy ex:Turing ;
+  il:hasInput ex:ComputabilityDefinitionProblem ;
+  il:hasOutput ex:ChurchTuringThesis ;
+  il:hasOutput ex:Computability ;
+  il:hasCognitivePattern ex:Pattern_RobustnessConvergence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alonzo Church and Alan Turing" ;
+  bc:year 1936 ;
+  bc:workTitle "Church-Turing thesis (effective calculability)" ;
+  bc:domain "Computability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Lambda-definability, Turing-computability, and
+  general recursiveness are the same invariant class -- effective calculability.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: the thesis identifies an informal notion (algorithm) with
+      a precise formal class, a statement about computation itself.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: recognizing the coincidence of independently
+      motivated models (a GBO is never primary -- CL-6).
+
+  Cross-link: underpins the machine-independence of Kolmogorov complexity and the
+  fixed notion of computation behind Poonen's undecidability.
+  """ .
+
+ex:ChurchTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Church's theorem breakthrough" ;
+  il:description "Church's 1936 proof that the Entscheidungsproblem is undecidable: no algorithm decides first-order validity." ;
+  il:performedBy ex:Church ;
+  il:hasInput ex:EntscheidungsproblemProblem ;
+  il:hasOutput ex:ChurchTheorem ;
+  il:hasOutput ex:Undecidability ;
+  il:hasCognitivePattern ex:Pattern_DiagonalUndecidability ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Alonzo Church" ;
+  bc:year 1936 ;
+  bc:workTitle "A note on the Entscheidungsproblem" ;
+  bc:domain "Mathematical logic" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of seeking a decision procedure, Church
+  proves no algorithm can decide first-order validity -- a statement about the limits
+  of computation.
+
+  Secondary:
+    SBO-5 Invariant Discovery: undecidability is the invariant property established for
+      the Entscheidungsproblem.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: diagonalization (from Gödel/Cantor) transferred
+      to decision problems (a GBO is never primary -- CL-6).
+
+  Cross-link: the undecidable counterpart to Tarski's decidable real closed fields,
+  and kin to the undecidability of the Poonen lineage (both Hilbert problems).
+  """ .
+
+#################################################################
+# 9. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Formalization a il:Trigger ;
+  il:roleEntity ex:ComputationFormalizationProblem ; il:roleInBreakthrough ex:LambdaCalculusBreakthrough ;
+  il:roleDescription "Formalizing computation is the problem the lambda calculus solves." .
+ex:Role_NewPrimitive_LambdaTerm a il:NewPrimitiveRole ;
+  il:roleEntity ex:LambdaTerm ; il:roleInBreakthrough ex:LambdaCalculusBreakthrough ;
+  il:roleDescription "The lambda term is the new computational primitive." .
+ex:Role_Invariant_Computability a il:InvariantRole ;
+  il:roleEntity ex:Computability ; il:roleInBreakthrough ex:ChurchTuringThesisBreakthrough ;
+  il:roleDescription "Computability is the robust invariant the thesis identifies." .
+ex:Role_PriorTool_TuringMachine a il:PriorToolRole ;
+  il:roleEntity ex:TuringMachine ; il:roleInBreakthrough ex:ChurchTuringThesisBreakthrough ;
+  il:roleDescription "The Turing machine is an equivalent model in the identification." .
+ex:Role_Trigger_Entscheidung a il:Trigger ;
+  il:roleEntity ex:EntscheidungsproblemProblem ; il:roleInBreakthrough ex:ChurchTheoremBreakthrough ;
+  il:roleDescription "The Entscheidungsproblem is the problem Church proves unsolvable." .
+ex:Role_Invariant_Undecidability a il:InvariantRole ;
+  il:roleEntity ex:Undecidability ; il:roleInBreakthrough ex:ChurchTheoremBreakthrough ;
+  il:roleDescription "Undecidability is the established invariant." .
+
+#################################################################
+# 10. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_LambdaCalculus1936 a il:TextSource ;
+  il:name "Church, An unsolvable problem of elementary number theory (1936)" ;
+  il:description "The lambda calculus and an unsolvable problem." ;
+  il:year "1936"^^xsd:gYear .
+ex:Source_Entscheidung1936 a il:TextSource ;
+  il:name "Church, A note on the Entscheidungsproblem (1936)" ;
+  il:description "Church's theorem on the undecidability of first-order validity." ;
+  il:year "1936"^^xsd:gYear .
+ex:Source_TypedLambda1940 a il:TextSource ;
+  il:name "Church, A formulation of the simple theory of types (1940)" ;
+  il:description "The simply typed lambda calculus." ;
+  il:year "1940"^^xsd:gYear .
+
+ex:Evidence_Church_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Church's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_LambdaCalculus1936 ;
+  il:derivedFromSource ex:Source_Entscheidung1936 ;
+  il:derivedFromSource ex:Source_TypedLambda1940 .
+ex:Evidence_Church_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Church's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+ex:Evidence_Church_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Church breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 11. CROSS-INSTANCE CONNECTIONS (Tarski / Poonen / Kolmogorov / Veblen)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:LambdaCalculus ; il:target kol:UniversalMachine ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The lambda calculus and the universal Turing machine (kol:UniversalMachine) are equivalent universal models of computation." .
+ex:x02 a il:Connection ;
+  il:source ex:ChurchTuringThesis ; il:target kol:KolmogorovComplexity ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The machine-independence (up to a constant) of Kolmogorov complexity (kol:KolmogorovComplexity) rests on the Church-Turing invariance." .
+ex:x03 a il:Connection ;
+  il:source ex:ChurchTuringThesis ; il:target poo:Undecidability ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Undecidability results (poo:Undecidability) presuppose the fixed notion of computation the thesis provides." .
+ex:x04 a il:Connection ;
+  il:source ex:ChurchTheorem ; il:target poo:HilbertTenthProblem ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Church's theorem and Hilbert's Tenth Problem (poo:HilbertTenthProblem) are both undecidability resolutions of Hilbert problems." .
+ex:x05 a il:Connection ;
+  il:source ex:ChurchTheorem ; il:target tar:RCFDecidability ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Church's undecidability of first-order logic is the striking counterpart to Tarski's decidability of real closed fields (tar:RCFDecidability)." .
+ex:x06 a il:Connection ;
+  il:source ex:Church ; il:target veb:Veblen ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Church's doctoral advisor at Princeton was Oswald Veblen (veb:Veblen)." .
+
+#################################################################
+# 12. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:ComputationFormalizationProblem ; il:target ex:LambdaCalculusOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "Formalizing computation motivates the lambda calculus." .
+ex:c02 a il:Connection ; il:source ex:LambdaCalculusOntologyExpansion ; il:target ex:LambdaCalculus ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion introduces the lambda calculus." .
+ex:c03 a il:Connection ; il:source ex:Abstraction ; il:target ex:LambdaTerm ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Abstraction forms lambda terms." .
+ex:c04 a il:Connection ; il:source ex:Application ; il:target ex:LambdaTerm ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Application combines lambda terms." .
+ex:c05 a il:Connection ; il:source ex:BetaReduction ; il:target ex:LambdaTerm ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Beta reduction computes by rewriting terms." .
+ex:c06 a il:Connection ; il:source ex:ChurchRosser ; il:target ex:BetaReduction ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Church-Rosser guarantees confluence of reduction." .
+ex:c07 a il:Connection ; il:source ex:ChurchNumeral ; il:target ex:LambdaCalculus ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Church numerals encode arithmetic in the calculus." .
+ex:c08 a il:Connection ; il:source ex:LambdaCalculus ; il:target ex:ComputabilityTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Church_CIT ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The lambda calculus founds computability theory." .
+ex:c09 a il:Connection ; il:source ex:ComputabilityDefinitionProblem ; il:target ex:ModelConvergenceObservation ;
+  il:connectionType il:creates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The definition problem surfaces the convergence of models." .
+ex:c10 a il:Connection ; il:source ex:ModelConvergenceObservation ; il:target ex:ComputabilityInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The convergence drives the thesis." .
+ex:c11 a il:Connection ; il:source ex:ComputabilityInvariantDiscovery ; il:target ex:ChurchTuringThesis ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The discovery yields the Church-Turing thesis." .
+ex:c12 a il:Connection ; il:source ex:LambdaCalculus ; il:target ex:ChurchTuringThesis ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Lambda-definability is one model in the thesis." .
+ex:c13 a il:Connection ; il:source ex:TuringMachine ; il:target ex:ChurchTuringThesis ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Turing-computability is another model in the thesis." .
+ex:c14 a il:Connection ; il:source ex:GeneralRecursiveFunction ; il:target ex:ChurchTuringThesis ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "General recursiveness is a third equivalent model." .
+ex:c15 a il:Connection ; il:source ex:ChurchTuringThesis ; il:target ex:Computability ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The thesis pins down the invariant class of computable functions." .
+ex:c16 a il:Connection ; il:source ex:EntscheidungsproblemProblem ; il:target ex:EntscheidungsproblemMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The decision problem motivates the meta-level escape." .
+ex:c17 a il:Connection ; il:source ex:ChurchTuringThesis ; il:target ex:EntscheidungsproblemMetaLevelEscape ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The thesis lets 'no algorithm' be proved rigorously." .
+ex:c18 a il:Connection ; il:source ex:EntscheidungsproblemMetaLevelEscape ; il:target ex:ChurchTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The escape establishes Church's theorem." .
+ex:c19 a il:Connection ; il:source ex:FirstOrderLogic ; il:target ex:ChurchTheorem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The theorem concerns validity in first-order logic." .
+ex:c20 a il:Connection ; il:source ex:ChurchTheorem ; il:target ex:DecisionProcedure ;
+  il:connectionType il:refutes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "It shows no decision procedure for FOL validity exists." .
+ex:c21 a il:Connection ; il:source ex:Godel ; il:target ex:GeneralRecursiveFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Gödel (with Herbrand) defined the general recursive functions." .
+ex:c22 a il:Connection ; il:source ex:TypedLambdaCalculus ; il:target ex:TypeTheoryDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Church_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "The simply typed lambda calculus founds type theory (a further contribution)." .
