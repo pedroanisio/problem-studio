@@ -20,6 +20,7 @@
     "check:idea-lineage": "node scripts/check-idea-lineage.mjs",
     "build:dossier-fonts": "python3 scripts/build_iande_fonts.py",
     "gen:dossier": "python3 scripts/generate_dossier.py",
+    "serve:graphql": "python3 scripts/graphql_api.py",
     "gen:frame-owl": "tsx scripts/generate-frame-owl.ts",
     "check:frame-owl": "tsx scripts/generate-frame-owl.ts --check",
     "gen:frame-instances": "tsx scripts/generate-frame-instances.ts",

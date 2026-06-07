@@ -207,9 +207,11 @@ class Vocab:
 # --------------------------------------------------------------------------- #
 def load_vocab(refs: Path) -> Vocab:
     g = Graph()
-    for f in VOCAB_FILES:
-        p = refs / f
-        if p.exists():
+    for name in VOCAB_FILES:
+        p = refs / name
+        if not p.exists():               # tolerate reorg into subdirs (e.g. refs/schemas/)
+            p = next(refs.rglob(name), None)
+        if p and p.exists():
             g.parse(p, format="turtle")
 
     operators: dict[str, tuple[str, str]] = {}

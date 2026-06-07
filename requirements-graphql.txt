@@ -1,0 +1,4 @@
+# Idea-Lineage GraphQL API — runtime dependencies (all pure-Python, no build deps).
+graphql-core>=3.2,<3.3
+flask>=3.0
+rdflib>=7.0

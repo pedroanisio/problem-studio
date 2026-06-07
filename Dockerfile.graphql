@@ -1,0 +1,34 @@
+# Idea-Lineage GraphQL API — a read-only, hot-reloading corpus server.
+#
+#   docker build -f Dockerfile.graphql -t idea-lineage-graphql .
+#   docker run --rm -p 8000:8000 -v "$PWD/static/refs:/app/static/refs:ro" idea-lineage-graphql
+#
+# Mount the corpus as a volume (as above, or via docker-compose.graphql.yml) and
+# the in-container watcher hot-reloads when *.ttl files change — no restart.
+# syntax=docker/dockerfile:1.7
+FROM python:3.12-slim AS runtime
+
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    REFS=/app/static/refs \
+    PORT=8000 \
+    WATCH_INTERVAL=3
+
+# pure-Python deps only (graphql-core, flask, rdflib) — no apt/build toolchain needed
+COPY requirements-graphql.txt ./
+RUN pip install -r requirements-graphql.txt
+
+# the only code the API needs: the shared rdflib data layer + the server
+COPY scripts/corpus.py scripts/graphql_api.py ./scripts/
+
+# a baseline copy of the corpus so the image runs standalone; a bind mount or
+# named volume at /app/static/refs overrides it and enables live data reload.
+COPY static/refs ./static/refs
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"
+
+# exec form + a shell wrapper so the env vars (PORT/REFS/WATCH_INTERVAL) apply
+CMD ["sh", "-c", "exec python scripts/graphql_api.py --host 0.0.0.0 --port \"$PORT\" --refs \"$REFS\" --watch --watch-interval \"$WATCH_INTERVAL\""]
