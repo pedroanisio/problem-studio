@@ -1,0 +1,832 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/fourier-lineage#> .
+@prefix dir:  <https://example.org/dirichlet-lineage#> .
+@prefix fej:  <https://example.org/fejer-lineage#> .
+@prefix dbn:  <https://example.org/dbernoulli-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/fourier-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/dirichlet-lineage> ,
+    <https://example.org/fejer-lineage> ,
+    <https://example.org/dbernoulli-lineage> ;
+  dct:title "Joseph Fourier Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Joseph Fourier's idea-lineage (1768–1830), a French mathematician
+  and physicist, founder of harmonic analysis, and pioneer of the mathematical theory
+  of heat. Three breakthroughs are modelled with diverse BCP operators:
+
+    1. HEAT EQUATION (1807/1822): Fourier derives the partial differential equation
+       governing heat diffusion in solid bodies — the heat equation ∂u/∂t = k∇²u —
+       inverting the classical approach that sought closed-form solutions into a
+       boundary-value problem governed by a single PDE. (Primary SBO-1 Frame Inversion.)
+
+    2. FOURIER SERIES REPRESENTATION (1807/1822): Fourier proposes that any (even
+       discontinuous) periodic function can be expressed as an infinite trigonometric
+       series, radically expanding what counts as a representable function and solving
+       the heat equation via separation of variables. (Primary SBO-2 Ontology Expansion.)
+
+    3. FOURIER INTEGRAL / TRANSFORM (1822): Fourier extends his trigonometric series
+       beyond periodic functions to aperiodic ones via an integral formula — lifting the
+       problem from the time domain into a continuous frequency (spectral) domain.
+       (Primary SBO-3 Dimensional Lift.)
+
+  Cross-links:
+    - Dirichlet lineage: Dirichlet studied Fourier-series convergence rigorously
+      (dir:FourierSeries, dir:FourierConvergence, dir:DirichletKernel).
+    - Fejér lineage: Fejér's Cesàro-mean kernel refines Fourier-series summability
+      (fej:FourierSeries, fej:FejerKernel).
+    - Daniel Bernoulli lineage: Bernoulli's superposition of harmonic vibrations
+      was the precursor (dbn:HydrodynamicaTheory).
+
+  Per BCP-VOCAB CL-6, a GBO is never primary; GBO-1 (analogy transfer) and GBO-2
+  (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of Fourier's breakthroughs,
+  not his private psychology. Operator classifications are an interpretive candidate
+  model; dates are simplifications of a complex publication history (1807 memoir
+  unpublished, 1822 treatise published). Some precursors (d'Alembert, Euler, Bernoulli)
+  used related series; Fourier's innovation was systematic, general treatment.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:FourierIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Joseph Fourier: Heat Equation, Fourier Series, and the Fourier Transform" ;
+  il:description """
+  A lineage map from the physical problem of heat diffusion, through the invention of
+  Fourier series as a universal function-representation tool, to the Fourier integral
+  transform — a spectral lifting that shaped all of modern analysis and signal processing.
+  """ ;
+  il:hasNode
+    ex:Fourier , ex:Lagrange , ex:Laplace , ex:Poisson , ex:DAlembert ,
+    ex:AnalysisCommunity , ex:PhysicsMathCommunity ,
+
+    ex:HeatDiffusionDomain , ex:HarmonicAnalysisDomain , ex:AnalysisDomain ,
+    ex:MathematicalPhysicsDomain ,
+
+    ex:HeatConductionProblem , ex:FunctionRepresentationProblem ,
+    ex:AperiodicFunctionProblem , ex:DiscontinuousFunctionObstacle ,
+    ex:BoundaryValueObservation ,
+
+    ex:OldCalorimetricRep , ex:NewPDERep ,
+    ex:OldPeriodicFunctionRep , ex:NewTrigSeriesRep ,
+
+    ex:HeatEquationFrameInversion ,
+    ex:FourierSeriesOntologyExpansion ,
+    ex:FourierTransformDimensionalLift ,
+
+    ex:HeatEquation , ex:HeatDiffusivity , ex:BoundaryCondition ,
+    ex:TrigonometricSeries , ex:FourierCoefficient , ex:FourierSeries ,
+    ex:FourierIntegral , ex:FourierTransform , ex:SpectralDomain ,
+    ex:SeparationOfVariables , ex:EigenfunctionExpansion ,
+    ex:HarmonicAnalysis , ex:TheorieAnalytiqueDeLaChaleur ,
+
+    ex:Pattern_PhysicsToAbstractPDE ,
+    ex:Pattern_LocalToGlobalSeries ,
+    ex:Pattern_TimeToDomainLift ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:HeatEquationBreakthrough ,
+    ex:FourierSeriesBreakthrough ,
+    ex:FourierTransformBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Fourier a il:Person ;
+  il:name "Joseph Fourier" ;
+  il:description "French mathematician and physicist; founder of Fourier analysis and mathematical theory of heat." ;
+  il:year "1768"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "École Normale Supérieure; Grenoble Préfecture; Institut de France" ;
+  schema:birthPlace "Auxerre, Burgundy, France" ;
+  schema:deathDate "1830"^^xsd:gYear ;
+  schema:knowsAbout "harmonic analysis, heat conduction, Fourier series" .
+
+ex:Lagrange a il:Person ;
+  il:name "Joseph-Louis Lagrange" ;
+  il:description "Fourier's teacher at the École Normale; objected to Fourier's series as insufficiently rigorous." ;
+  il:year "1736"^^xsd:gYear .
+
+ex:Laplace a il:Person ;
+  il:name "Pierre-Simon Laplace" ;
+  il:description "Contemporary of Fourier; doubted the generality of Fourier series." ;
+  il:year "1749"^^xsd:gYear .
+
+ex:Poisson a il:Person ;
+  il:name "Siméon Denis Poisson" ;
+  il:description "Rival of Fourier on the heat prize; used different methods." ;
+  il:year "1781"^^xsd:gYear .
+
+ex:DAlembert a il:Person ;
+  il:name "Jean le Rond d'Alembert" ;
+  il:description "Earlier worked on the wave equation and trigonometric series; precursor to Fourier." ;
+  il:year "1717"^^xsd:gYear .
+
+ex:AnalysisCommunity a il:Community ;
+  il:name "Analysis community (early 19th century)" ;
+  il:description "The community of mathematicians studying real functions, series, and differential equations." .
+
+ex:PhysicsMathCommunity a il:Community ;
+  il:name "Mathematical physics community" ;
+  il:description "The community applying mathematical methods to physical problems including heat and wave propagation." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:HeatDiffusionDomain a il:Domain ;
+  il:name "Mathematical theory of heat diffusion" .
+
+ex:HarmonicAnalysisDomain a il:Domain ;
+  il:name "Harmonic analysis" .
+
+ex:AnalysisDomain a il:Domain ;
+  il:name "Mathematical analysis" .
+
+ex:MathematicalPhysicsDomain a il:Domain ;
+  il:name "Mathematical physics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:HeatConductionProblem a il:Problem ;
+  il:name "How does heat flow through a solid body?" ;
+  il:description "Find a mathematical description of how heat distributes in a solid over time, subject to boundary conditions." ;
+  il:belongsToDomain ex:HeatDiffusionDomain ;
+  il:hasObstacle ex:DiscontinuousFunctionObstacle .
+
+ex:FunctionRepresentationProblem a il:Problem ;
+  il:name "Which functions can be represented as trigonometric series?" ;
+  il:description "Can discontinuous or piecewise-defined functions — not just analytic ones — be expressed as infinite sums of sines and cosines?" ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain ;
+  il:hasObstacle ex:DiscontinuousFunctionObstacle .
+
+ex:AperiodicFunctionProblem a il:Problem ;
+  il:name "Extending the series to non-periodic functions" ;
+  il:description "How can the trigonometric series be extended to represent functions that are not periodic — defined on the whole real line?" ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:DiscontinuousFunctionObstacle a il:Obstacle ;
+  il:name "Discontinuous functions cannot be expressed by a single analytic formula" ;
+  il:description "The classical assumption that a function must be given by a single analytic expression prevented handling of piecewise-defined or discontinuous boundary data." .
+
+ex:BoundaryValueObservation a il:Observation ;
+  il:name "Heat distribution is determined by boundary conditions" ;
+  il:description "Fourier noticed that the temperature at every interior point is governed by the boundary data and the PDE — not by a global formula." ;
+  il:belongsToDomain ex:HeatDiffusionDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldCalorimetricRep a il:RepresentationState ;
+  il:name "Old representation: caloric fluid model of heat" ;
+  il:description "Heat conceived as a fluid (caloric) flowing from hot to cold bodies; described by algebraic balances rather than PDEs." ;
+  il:representationPrimitive ex:HeatDiffusivity ;
+  il:representationInput ex:HeatConductionProblem ;
+  il:representationGoal ex:HeatEquation .
+
+ex:NewPDERep a il:RepresentationState ;
+  il:name "New representation: heat as a boundary-value PDE" ;
+  il:description "Heat flow governed by a partial differential equation ∂u/∂t = k∇²u with initial and boundary conditions." ;
+  il:representationPrimitive ex:HeatEquation ;
+  il:representationInput ex:HeatConductionProblem ;
+  il:representationGoal ex:TheorieAnalytiqueDeLaChaleur .
+
+ex:OldPeriodicFunctionRep a il:RepresentationState ;
+  il:name "Old representation: functions as single analytic formulas" ;
+  il:description "Functions considered legitimate only if given by a single algebraic or transcendental expression; discontinuous functions excluded." ;
+  il:representationPrimitive ex:HeatConductionProblem ;
+  il:representationInput ex:FunctionRepresentationProblem ;
+  il:representationGoal ex:FourierSeries .
+
+ex:NewTrigSeriesRep a il:RepresentationState ;
+  il:name "New representation: functions as Fourier series" ;
+  il:description "Any periodic function — including discontinuous ones — represented as an infinite sum of sines and cosines with Fourier coefficients." ;
+  il:representationPrimitive ex:FourierSeries ;
+  il:representationInput ex:FunctionRepresentationProblem ;
+  il:representationGoal ex:HarmonicAnalysis .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:HeatEquation a il:Equation ;
+  il:name "Heat equation (diffusion equation)" ;
+  il:description "The PDE ∂u/∂t = k∇²u governing the temperature distribution u in a solid body; Fourier's primary physical-mathematical object." ;
+  il:formula "∂u/∂t = k · ∇²u" ;
+  il:createdBy ex:Fourier ;
+  il:belongsToDomain ex:HeatDiffusionDomain .
+
+ex:HeatDiffusivity a il:Invariant ;
+  il:name "Thermal diffusivity constant k" ;
+  il:description "The material-dependent constant k appearing in the heat equation, characterizing how fast heat spreads." ;
+  il:belongsToDomain ex:HeatDiffusionDomain .
+
+ex:BoundaryCondition a il:MathematicalObject ;
+  il:name "Boundary condition" ;
+  il:description "The prescribed temperature or heat-flux values on the boundary of a solid that determine the unique solution of the heat equation." ;
+  il:belongsToDomain ex:HeatDiffusionDomain .
+
+ex:TrigonometricSeries a il:MathematicalObject ;
+  il:name "Trigonometric series" ;
+  il:description "An infinite series of the form Σ(aₙ cos(nx) + bₙ sin(nx)); the representational building block of Fourier analysis." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:FourierCoefficient a il:MathematicalObject ;
+  il:name "Fourier coefficient" ;
+  il:description "The integral formula aₙ = (1/π)∫f(x)cos(nx)dx giving the weight of each harmonic in the expansion of f." ;
+  il:createdBy ex:Fourier ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:FourierSeries a il:MathematicalObject ;
+  il:name "Fourier series" ;
+  il:description "The infinite trigonometric series whose coefficients are computed by Fourier's integral formulas; represents any periodic function." ;
+  il:createdBy ex:Fourier ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:FourierIntegral a il:MathematicalObject ;
+  il:name "Fourier integral" ;
+  il:description "Fourier's extension of his series to aperiodic functions — the continuous analogue of the series sum." ;
+  il:createdBy ex:Fourier ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:FourierTransform a il:Transformation ;
+  il:name "Fourier transform" ;
+  il:description "The integral operator F̂(ξ) = ∫f(x)e^{-iξx}dx mapping a function to its spectral representation; derived from the Fourier integral." ;
+  il:createdBy ex:Fourier ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:SpectralDomain a il:MathematicalObject ;
+  il:name "Spectral (frequency) domain" ;
+  il:description "The richer ambient space of frequencies into which the Fourier transform lifts a time-domain function, making convolutions and differential operators algebraic." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:SeparationOfVariables a il:Method ;
+  il:name "Separation of variables" ;
+  il:description "Fourier's technique of writing u(x,t) = X(x)T(t) to reduce the heat PDE to ordinary DEs, whose solutions are trigonometric eigenfunctions." ;
+  il:createdBy ex:Fourier ;
+  il:belongsToDomain ex:HeatDiffusionDomain .
+
+ex:EigenfunctionExpansion a il:MathematicalObject ;
+  il:name "Eigenfunction expansion" ;
+  il:description "The representation of a solution to a boundary-value problem as a sum of eigenfunctions; directly descends from Fourier's series method." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:HarmonicAnalysis a il:Theory ;
+  il:name "Harmonic analysis" ;
+  il:description "The mathematical field — founded by Fourier — studying the decomposition of functions into frequency components." ;
+  il:createdBy ex:Fourier ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain ;
+  il:usesMathematics ex:FourierSeries ;
+  il:usesMathematics ex:FourierTransform ;
+  il:addressesProblem ex:FunctionRepresentationProblem .
+
+ex:TheorieAnalytiqueDeLaChaleur a il:TextSource ;
+  il:name "Théorie analytique de la chaleur (1822)" ;
+  il:description "Fourier's treatise: the first systematic mathematical theory of heat conduction, introducing Fourier series and the heat equation." ;
+  il:year "1822"^^xsd:gYear .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_PhysicsToAbstractPDE a il:FrameInversionEvent ;
+  il:name "Physical-to-PDE inversion pattern (as cognitive pattern type)" ;
+  il:description "A physical process re-cast as a PDE boundary-value problem, inverting the search for closed-form solutions into a structural question about existence and form of solutions." ;
+  il:invertsAssumption ex:OldCalorimetricRep ;
+  il:hasInput ex:HeatConductionProblem ;
+  il:hasOutput ex:HeatEquation ;
+  il:performedBy ex:Fourier ;
+  il:hasExplanatoryStatus il:InterpretiveReconstruction .
+
+ex:Pattern_LocalToGlobalSeries a il:LocalToGlobalPattern ;
+  il:name "Local-to-global trigonometric series pattern" ;
+  il:description "Local harmonic components (individual sines and cosines) assembled into a globally valid representation of an arbitrary function." .
+
+ex:Pattern_TimeToDomainLift a il:ObjectToTransformationPattern ;
+  il:name "Time-to-frequency domain lift pattern" ;
+  il:description "A function defined in the time domain is lifted into the frequency/spectral domain where the problem structure becomes algebraic." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:HeatEquationFrameInversion a il:FrameInversionEvent ;
+  il:name "Heat-equation frame inversion" ;
+  il:description "Fourier inverts the classical assumption that heat problems require global analytic formulas; instead, heat flow is governed by a single PDE with boundary conditions, whose solutions need not be expressible in closed form." ;
+  il:performedBy ex:Fourier ;
+  il:hasInput ex:HeatConductionProblem ;
+  il:hasInput ex:OldCalorimetricRep ;
+  il:hasOutput ex:HeatEquation ;
+  il:hasOutput ex:NewPDERep ;
+  il:invertsAssumption ex:OldCalorimetricRep ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalSeries ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:FourierSeriesOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Fourier-series ontology expansion" ;
+  il:description "Fourier introduces the claim that ANY periodic function — even a discontinuous one — can be expressed as an infinite trigonometric series with coefficients given by integral formulas." ;
+  il:performedBy ex:Fourier ;
+  il:hasInput ex:FunctionRepresentationProblem ;
+  il:hasInput ex:HeatConductionProblem ;
+  il:hasOutput ex:FourierSeries ;
+  il:hasOutput ex:FourierCoefficient ;
+  il:hasOutput ex:HarmonicAnalysis ;
+  il:expandsOntologyWith ex:FourierSeries ;
+  il:expandsOntologyWith ex:FourierCoefficient ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalSeries ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:FourierTransformDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Fourier-transform dimensional lift" ;
+  il:description "Fourier extends his series to a continuous integral formula for aperiodic functions, lifting functions from the time domain into the spectral (frequency) domain where differential operators become algebraic multiplications." ;
+  il:performedBy ex:Fourier ;
+  il:hasInput ex:AperiodicFunctionProblem ;
+  il:hasInput ex:FourierIntegral ;
+  il:hasOutput ex:FourierTransform ;
+  il:hasOutput ex:SpectralDomain ;
+  il:liftsInto ex:SpectralDomain ;
+  il:hasCognitivePattern ex:Pattern_TimeToDomainLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS
+#################################################################
+
+ex:HeatEquationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Heat equation breakthrough" ;
+  il:description "Fourier derives the heat PDE ∂u/∂t = k∇²u (1807/1822), establishing that heat conduction is governed by a single boundary-value PDE — inverting the classical search for closed-form algebraic solutions." ;
+  il:performedBy ex:Fourier ;
+  il:hasInput ex:HeatConductionProblem ;
+  il:hasOutput ex:HeatEquation ;
+  il:hasOutput ex:SeparationOfVariables ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalSeries ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Joseph Fourier" ;
+  bc:year 1807 ;
+  bc:workTitle "Mémoire sur la propagation de la chaleur dans les corps solides" ;
+  bc:domain "Mathematical physics / Analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. Fourier replaces the classical assumption that heat
+  problems require global analytic formulas (caloric-fluid model) with the axiom that
+  heat is governed by a PDE with boundary conditions.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the thermal diffusivity constant k is identified as the
+      material-dependent invariant controlling the rate of diffusion.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Fourier drew on Newton's law of cooling and
+      analogized discrete-particle flow to a continuum PDE (a GBO is never
+      primary — CL-6).
+  """ .
+
+ex:FourierSeriesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Fourier series breakthrough" ;
+  il:description "Fourier proposes (1807/1822) that ANY periodic function — including discontinuous ones — can be represented as an infinite trigonometric series, founding harmonic analysis." ;
+  il:performedBy ex:Fourier ;
+  il:hasInput ex:FunctionRepresentationProblem ;
+  il:hasInput ex:DiscontinuousFunctionObstacle ;
+  il:hasOutput ex:FourierSeries ;
+  il:hasOutput ex:FourierCoefficient ;
+  il:hasOutput ex:HarmonicAnalysis ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalSeries ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Joseph Fourier" ;
+  bc:year 1822 ;
+  bc:workTitle "Théorie analytique de la chaleur" ;
+  bc:domain "Analysis / Harmonic analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The domain of representable functions is radically
+  enlarged: discontinuous, piecewise, and even arbitrary periodic functions are now
+  legitimate mathematical objects fully specified by their Fourier coefficients.
+
+  Secondary:
+    SBO-4 Representation Shift: the representation of a function shifts from a single
+      analytic formula to an infinite series of sines and cosines.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the elegant, uniform integral formula for coefficients
+      compresses an infinite family of particular cases into a single unifying recipe
+      (a GBO is never primary — CL-6).
+  """ .
+
+ex:FourierTransformBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Fourier transform / Fourier integral breakthrough" ;
+  il:description "Fourier extends his series to the continuous Fourier integral (1822), lifting functions into a spectral domain where convolution becomes multiplication and differential equations become algebraic — founding signal analysis." ;
+  il:performedBy ex:Fourier ;
+  il:hasInput ex:AperiodicFunctionProblem ;
+  il:hasOutput ex:FourierIntegral ;
+  il:hasOutput ex:FourierTransform ;
+  il:hasOutput ex:SpectralDomain ;
+  il:hasCognitivePattern ex:Pattern_TimeToDomainLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Joseph Fourier" ;
+  bc:year 1822 ;
+  bc:workTitle "Théorie analytique de la chaleur (integral formula)" ;
+  bc:domain "Analysis / Harmonic analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Fourier maps functions from the time domain into the
+  spectral (frequency) domain via an integral transform, making differential operators
+  algebraic and enabling the analysis of aperiodic signals.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the spectral domain and the notion of a spectrum become
+      first-class mathematical objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Fourier series is taken to its periodic-period
+      → ∞ limit, generating the integral by analogy with the series sum (a GBO is never
+      primary — CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_HeatConduction a il:Trigger ;
+  il:roleEntity ex:HeatConductionProblem ;
+  il:roleInBreakthrough ex:HeatEquationBreakthrough ;
+  il:roleDescription "The physical problem of heat flow in solid bodies motivates the heat PDE." .
+
+ex:Role_Invariant_Diffusivity a il:InvariantRole ;
+  il:roleEntity ex:HeatDiffusivity ;
+  il:roleInBreakthrough ex:HeatEquationBreakthrough ;
+  il:roleDescription "Thermal diffusivity k is the material-specific invariant controlling heat spread." .
+
+ex:Role_Obstacle_Discontinuity a il:ObstacleRole ;
+  il:roleEntity ex:DiscontinuousFunctionObstacle ;
+  il:roleInBreakthrough ex:FourierSeriesBreakthrough ;
+  il:roleDescription "Classical prejudice against discontinuous functions was the obstacle Fourier's series overcame." .
+
+ex:Role_NewPrimitive_FourierSeries a il:NewPrimitiveRole ;
+  il:roleEntity ex:FourierSeries ;
+  il:roleInBreakthrough ex:FourierSeriesBreakthrough ;
+  il:roleDescription "The trigonometric series with integral-formula coefficients is Fourier's new representational primitive." .
+
+ex:Role_ResultingTheory_HarmonicAnalysis a il:ResultingTheoryRole ;
+  il:roleEntity ex:HarmonicAnalysis ;
+  il:roleInBreakthrough ex:FourierSeriesBreakthrough ;
+  il:roleDescription "Harmonic analysis — the study of frequency decomposition of functions — is the resulting theory." .
+
+ex:Role_NewPrimitive_SpectralDomain a il:NewPrimitiveRole ;
+  il:roleEntity ex:SpectralDomain ;
+  il:roleInBreakthrough ex:FourierTransformBreakthrough ;
+  il:roleDescription "The spectral/frequency domain is the new ambient space introduced by the Fourier transform." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Memoir1807 a il:TextSource ;
+  il:name "Fourier, Mémoire sur la propagation de la chaleur dans les corps solides (1807)" ;
+  il:description "Fourier's unpublished 1807 memoir presented to the Institut de France; first statement of the heat equation and Fourier series." ;
+  il:year "1807"^^xsd:gYear .
+
+ex:Source_Theorie1822 a il:TextSource ;
+  il:name "Fourier, Théorie analytique de la chaleur (1822)" ;
+  il:description "The published treatise containing the complete theory of heat conduction, Fourier series, and the Fourier integral." ;
+  il:year "1822"^^xsd:gYear .
+
+ex:Evidence_Fourier_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Fourier's primary sources" ;
+  il:description "Source evidence from Fourier's 1807 memoir and 1822 treatise." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Memoir1807 ;
+  il:derivedFromSource ex:Source_Theorie1822 .
+
+ex:Evidence_Fourier_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies between Fourier's contributions and their corpus cross-links (Dirichlet, Fejér, D. Bernoulli)." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Fourier_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Fourier breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#################################################################
+
+# --- Dirichlet lineage ---
+ex:x01 a il:Connection ;
+  il:source ex:FourierSeries ;
+  il:target dir:FourierSeries ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Fourier's series (ex:FourierSeries) is the same object refined by Dirichlet's convergence theorem (dir:FourierSeries)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:FourierSeriesBreakthrough ;
+  il:target dir:FourierConvergence ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Fourier's unproven convergence claim directly motivates Dirichlet's 1829 rigorous convergence theorem (dir:FourierConvergence)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:SeparationOfVariables ;
+  il:target dir:DirichletKernel ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Separation of variables yields the partial sums whose kernel (dir:DirichletKernel) Dirichlet analyzed." .
+
+# --- Fejér lineage ---
+ex:x04 a il:Connection ;
+  il:source ex:FourierSeries ;
+  il:target fej:FourierSeries ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Fourier's series (ex:FourierSeries) is the object whose summability Fejér improves via Cesàro means (fej:FourierSeries)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:FourierCoefficient ;
+  il:target fej:FejerKernel ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Fourier's coefficient integrals are the raw material out of which Fejér constructs the positive Fejér kernel (fej:FejerKernel)." .
+
+# --- Daniel Bernoulli lineage ---
+ex:x06 a il:Connection ;
+  il:source ex:TrigonometricSeries ;
+  il:target dbn:HydrodynamicaTheory ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Daniel Bernoulli's superposition of harmonic vibrations in his Hydrodynamica (dbn:HydrodynamicaTheory) is a direct precursor to Fourier's trigonometric series." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:HeatConductionProblem ;
+  il:target ex:HeatEquationFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The heat-conduction problem drives the frame inversion." .
+
+ex:c02 a il:Connection ;
+  il:source ex:HeatEquationFrameInversion ;
+  il:target ex:HeatEquation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The frame inversion produces the heat PDE." .
+
+ex:c03 a il:Connection ;
+  il:source ex:BoundaryValueObservation ;
+  il:target ex:HeatConductionProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Fourier's observation that boundaries determine interior temperature motivates the PDE formulation." .
+
+ex:c04 a il:Connection ;
+  il:source ex:HeatEquation ;
+  il:target ex:FunctionRepresentationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Solving the heat PDE via separation of variables forces the question of which functions are representable by trigonometric series." .
+
+ex:c05 a il:Connection ;
+  il:source ex:DiscontinuousFunctionObstacle ;
+  il:target ex:FunctionRepresentationProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The obstacle of discontinuous functions blocked classical analysis from handling general boundary data." .
+
+ex:c06 a il:Connection ;
+  il:source ex:FunctionRepresentationProblem ;
+  il:target ex:FourierSeriesOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The problem of representing arbitrary functions motivates the ontology expansion." .
+
+ex:c07 a il:Connection ;
+  il:source ex:FourierSeriesOntologyExpansion ;
+  il:target ex:FourierSeries ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The ontology expansion introduces Fourier series as a new mathematical object." .
+
+ex:c08 a il:Connection ;
+  il:source ex:FourierSeriesOntologyExpansion ;
+  il:target ex:FourierCoefficient ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The expansion event produces the integral-formula Fourier coefficients." .
+
+ex:c09 a il:Connection ;
+  il:source ex:SeparationOfVariables ;
+  il:target ex:FourierSeries ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Separation of variables yields the trigonometric eigenfunctions whose superposition is the Fourier series." .
+
+ex:c10 a il:Connection ;
+  il:source ex:FourierSeries ;
+  il:target ex:HarmonicAnalysis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Fourier series is the foundational object on which harmonic analysis is built." .
+
+ex:c11 a il:Connection ;
+  il:source ex:AperiodicFunctionProblem ;
+  il:target ex:FourierTransformDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Extending Fourier series to non-periodic functions motivates the dimensional lift to the spectral domain." .
+
+ex:c12 a il:Connection ;
+  il:source ex:FourierTransformDimensionalLift ;
+  il:target ex:FourierTransform ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional lift produces the Fourier transform operator." .
+
+ex:c13 a il:Connection ;
+  il:source ex:FourierSeries ;
+  il:target ex:FourierIntegral ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Fourier integral is the period → ∞ limit / generalization of the Fourier series." .
+
+ex:c14 a il:Connection ;
+  il:source ex:FourierIntegral ;
+  il:target ex:FourierTransform ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The Fourier transform is the formalized operator extracted from the Fourier integral formula." .
+
+ex:c15 a il:Connection ;
+  il:source ex:FourierTransform ;
+  il:target ex:SpectralDomain ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The transform reveals the spectral domain as the natural ambient space for analysis." .
+
+ex:c16 a il:Connection ;
+  il:source ex:Lagrange ;
+  il:target ex:FourierSeries ;
+  il:connectionType il:refutes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Lagrange (Fourier's teacher) doubted the general validity of trigonometric series for arbitrary functions." .
+
+ex:c17 a il:Connection ;
+  il:source ex:TrigonometricSeries ;
+  il:target ex:FourierSeries ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Fourier's series is the systematic formalization of the trigonometric series with integral-determined coefficients." .
+
+ex:c18 a il:Connection ;
+  il:source ex:HeatEquation ;
+  il:target ex:SeparationOfVariables ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The PDE structure of the heat equation admits the separation-of-variables method." .
+
+ex:c19 a il:Connection ;
+  il:source ex:EigenfunctionExpansion ;
+  il:target ex:HarmonicAnalysis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Eigenfunction expansions — generalized Fourier series — are a pillar of harmonic analysis." .
+
+ex:c20 a il:Connection ;
+  il:source ex:FourierSeries ;
+  il:target ex:EigenfunctionExpansion ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Eigenfunction expansions generalize Fourier series to other complete orthogonal systems." .
+
+ex:c21 a il:Connection ;
+  il:source ex:BoundaryCondition ;
+  il:target ex:HeatEquation ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Boundary conditions constrain the heat equation to select the physically correct solution." .
+
+ex:c22 a il:Connection ;
+  il:source ex:TheorieAnalytiqueDeLaChaleur ;
+  il:target ex:HarmonicAnalysis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Fourier_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The 1822 treatise is the founding document of harmonic analysis." .

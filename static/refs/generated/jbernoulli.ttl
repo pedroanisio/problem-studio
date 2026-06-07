@@ -1,0 +1,764 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/jbernoulli-lineage#> .
+@prefix lbn:  <https://example.org/leibniz-lineage#> .
+@prefix huy:  <https://example.org/huygens-lineage#> .
+@prefix pas:  <https://example.org/pascal-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/jbernoulli-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/leibniz-lineage> ,
+    <https://example.org/huygens-lineage> ,
+    <https://example.org/pascal-lineage> ;
+  dct:title "Jacob Bernoulli Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Jacob Bernoulli's idea-lineage (1655-1705), a Swiss mathematician,
+  pioneer of probability theory, an early champion of Leibnizian calculus, and founder
+  of the mathematical study of stochastics. Three breakthroughs are modelled:
+
+    1. LAW OF LARGE NUMBERS (Ars Conjectandi, composed ~1684-1705, published 1713):
+       the first proof that the empirical frequency of a repeated Bernoulli trial converges
+       to the true probability, Bernoulli's 'Golden Theorem'. (Primary SBO-7.)
+
+    2. INTEGRAL CALCULUS / ISOCHRONE (1690, Acta Eruditorum): first use of the word
+       'integral' in its modern sense; reduction of the isochrone problem to a first-order
+       nonlinear differential equation solved by separation of variables. (Primary SBO-4.)
+
+    3. BERNOULLI NUMBERS AND POWER-SUM FORMULA (Ars Conjectandi, 1713): discovery of the
+       sequence of rational numbers B_k that govern sums of integer powers, a new class
+       of mathematical constants later central to number theory. (Primary SBO-2.)
+
+  Jacob Bernoulli stands at the intersection of three corpus lineages:
+    - Leibniz lineage: Bernoulli was among the very first to master and extend Leibnizian
+      calculus, naming 'integral' calculus (lbn:CalculusTheory, lbn:Integral).
+    - Huygens lineage: Bernoulli's Ars Conjectandi opens by annotating Huygens's
+      De Ratiociniis in Aleae Ludo, the primary text on probability before Bernoulli
+      (huy:DeRatiociniis, huy:ExpectedValue).
+    - Pascal lineage: the combinatorial triangle and theory of combinations underpins
+      Bernoulli's Ars Conjectandi (pas:ArithmeticalTriangle, pas:ProbabilityCalculus).
+
+  Per BCP-VOCAB CL-6, a GBO is never primary or secondary; GBO-1 (analogy transfer)
+  and GBO-2 (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of idea formation, not
+  Bernoulli's private psychology. The Ars Conjectandi was published posthumously (1713)
+  and incomplete; dates refer to composition/publication as noted. All operator
+  classifications are an interpretive candidate model; they may be revised.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:JacobBernoulliIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Jacob Bernoulli: Law of Large Numbers, Integral Calculus, and Bernoulli Numbers" ;
+  il:description """
+  A lineage map spanning Bernoulli's three principal breakthroughs: the foundational
+  theorem of probability (Law of Large Numbers), the naming and application of integral
+  calculus to the isochrone, and the discovery of Bernoulli numbers governing power sums.
+  """ ;
+  il:hasNode
+    ex:JacobBernoulli , ex:JohannBernoulli , ex:NicolausIBernoulli ,
+    ex:BaselMathCommunity , ex:ProbabilityPioneers ,
+
+    ex:ProbabilityDomain , ex:CalculusDomain , ex:NumberTheoryDomain ,
+    ex:CombinatoricsDomain , ex:MechanicsDomain ,
+
+    ex:FrequencyConvergenceProblem , ex:IsochroneProblem ,
+    ex:PowerSumProblem , ex:GamesOfChanceObstacle ,
+    ex:ObstacleNoRigorousFrequencyLimit ,
+
+    ex:OldCaseProbabilityRep , ex:NewLimitingFrequencyRep ,
+
+    ex:LawOfLargeNumbersMetaLevelEscape ,
+    ex:IntegralCalculusRepresentationShift ,
+    ex:BernoulliNumbersOntologyExpansion ,
+
+    ex:BernoulliTrial , ex:EmpiricalFrequency , ex:LimitingProbability ,
+    ex:LawOfLargeNumbers , ex:Stochastics ,
+    ex:IsochroneCurve , ex:SeparationOfVariables , ex:IntegralSign ,
+    ex:DifferentialEquation , ex:IntegralCalculus ,
+    ex:BernoulliNumbers , ex:PowerSumFormula , ex:ExponentialSeries ,
+    ex:ArsConjectandi , ex:MathematicalInduction ,
+
+    ex:Pattern_TrialToLimit , ex:Pattern_CurveAsDiffEq ,
+    ex:Pattern_SeriesCoefficient ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:LawOfLargeNumbersBreakthrough ,
+    ex:IntegralCalculusBreakthrough ,
+    ex:BernoulliNumbersBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:JacobBernoulli a il:Person ;
+  il:name "Jacob Bernoulli" ;
+  il:description "Swiss mathematician; professor at University of Basel 1687-1705; pioneer of probability, calculus, and number theory." ;
+  il:year "1655"^^xsd:gYear ;
+  schema:nationality "Swiss" ;
+  schema:affiliation "University of Basel" ;
+  schema:birthPlace "Basel, Switzerland" ;
+  schema:deathDate "1705"^^xsd:gYear ;
+  schema:knowsAbout "probability theory, calculus, number theory" .
+
+ex:JohannBernoulli a il:Person ;
+  il:name "Johann Bernoulli" ;
+  il:description "Jacob's younger brother; co-developer of Leibnizian calculus; rival and collaborator." ;
+  il:year "1667"^^xsd:gYear .
+
+ex:NicolausIBernoulli a il:Person ;
+  il:name "Nicolaus I Bernoulli" ;
+  il:description "Jacob's nephew; published the Ars Conjectandi posthumously in 1713." ;
+  il:year "1687"^^xsd:gYear .
+
+ex:BaselMathCommunity a il:Community ;
+  il:name "Basel mathematical community" ;
+  il:description "The circle of mathematicians at the University of Basel who studied and extended Leibnizian calculus." .
+
+ex:ProbabilityPioneers a il:Community ;
+  il:name "Early probability community" ;
+  il:description "The community of scholars — Pascal, Fermat, Huygens, Bernoulli — who founded probability theory." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ProbabilityDomain a il:Domain ; il:name "Probability theory" .
+ex:CalculusDomain a il:Domain ; il:name "Calculus and analysis" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:CombinatoricsDomain a il:Domain ; il:name "Combinatorics" .
+ex:MechanicsDomain a il:Domain ; il:name "Mechanics and geometry of curves" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:FrequencyConvergenceProblem a il:Problem ;
+  il:name "Long-run frequency convergence problem" ;
+  il:description "Does the observed frequency of an event in repeated independent trials converge to its true probability? Can one quantify the rate of convergence?" ;
+  il:belongsToDomain ex:ProbabilityDomain ;
+  il:hasObstacle ex:ObstacleNoRigorousFrequencyLimit .
+
+ex:ObstacleNoRigorousFrequencyLimit a il:Obstacle ;
+  il:name "No rigorous proof of frequency-to-probability convergence" ;
+  il:description "Before Bernoulli, the intuition that more trials yields better estimates lacked rigorous mathematical proof; there was no limit theorem in probability." .
+
+ex:GamesOfChanceObstacle a il:Observation ;
+  il:name "Games-of-chance calculations: only individual-game methods" ;
+  il:description "Huygens, Pascal, and Fermat had quantified expectations for finite games, but had no theorem about indefinitely repeated experiments." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:IsochroneProblem a il:Problem ;
+  il:name "Isochrone (curve of constant descent) problem" ;
+  il:description "Find the curve along which a particle descends under gravity in the same time regardless of starting point. Huygens studied it in 1687, Leibniz in 1689." ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:PowerSumProblem a il:Problem ;
+  il:name "Summation of integer powers problem" ;
+  il:description "Find a general formula for 1^k + 2^k + ... + n^k for arbitrary natural number k." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldCaseProbabilityRep a il:RepresentationState ;
+  il:name "Old representation: probability as case-by-case game analysis" ;
+  il:description "Probability expressed through enumeration of equally likely cases in finite games; no notion of a limiting frequency for repeated trials." ;
+  il:representationInput ex:FrequencyConvergenceProblem ;
+  il:representationPrimitive ex:BernoulliTrial ;
+  il:representationOutput ex:GamesOfChanceObstacle ;
+  il:representationGoal ex:LawOfLargeNumbers .
+
+ex:NewLimitingFrequencyRep a il:RepresentationState ;
+  il:name "New representation: probability as limiting frequency with error bounds" ;
+  il:description "Probability re-represented as the limit of empirical relative frequencies; the theorem gives explicit sample-size bounds for any required accuracy." ;
+  il:representationInput ex:FrequencyConvergenceProblem ;
+  il:representationPrimitive ex:LimitingProbability ;
+  il:representationOutput ex:LawOfLargeNumbers ;
+  il:representationGoal ex:Stochastics .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:BernoulliTrial a il:MathematicalObject ;
+  il:name "Bernoulli trial" ;
+  il:description "A binary random experiment with probability p of success; the basic unit of Bernoulli's probability theory." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:EmpiricalFrequency a il:MathematicalObject ;
+  il:name "Empirical frequency (relative frequency)" ;
+  il:description "The ratio of observed successes to total trials in n repetitions of a Bernoulli trial." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:LimitingProbability a il:Invariant ;
+  il:name "True limiting probability p" ;
+  il:description "The fixed probability p to which the empirical frequency converges as trials increase; the invariant of the Law of Large Numbers." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:LawOfLargeNumbers a il:Principle ;
+  il:name "Law of Large Numbers (Bernoulli's Golden Theorem)" ;
+  il:description "The empirical frequency of successes in repeated Bernoulli trials converges in probability to the true probability p; first proved by Jacob Bernoulli." ;
+  il:createdBy ex:JacobBernoulli ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:Stochastics a il:Theory ;
+  il:name "Stochastics (mathematical probability theory)" ;
+  il:description "Bernoulli's term for the mathematical science of chance and uncertainty, founded in the Ars Conjectandi." ;
+  il:createdBy ex:JacobBernoulli ;
+  il:belongsToDomain ex:ProbabilityDomain ;
+  il:usesMathematics ex:LawOfLargeNumbers ;
+  il:addressesProblem ex:FrequencyConvergenceProblem .
+
+ex:IsochroneCurve a il:MathematicalObject ;
+  il:name "Isochrone (tautochrone)" ;
+  il:description "The curve of constant descent; Bernoulli showed in 1690 that its determination reduces to a first-order differential equation solved by separation of variables." ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:SeparationOfVariables a il:Method ;
+  il:name "Separation of variables" ;
+  il:description "The technique of separating a differential equation so that each side involves only one variable; used by Bernoulli to solve the isochrone equation." ;
+  il:createdBy ex:JacobBernoulli ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:IntegralSign a il:MathematicalObject ;
+  il:name "Integral sign and the term 'integral'" ;
+  il:description "Jacob Bernoulli, in his May 1690 Acta Eruditorum paper, was the first to use the word 'integral' in its modern mathematical sense (Leibniz had called it 'calculus summatorium')." ;
+  il:createdBy ex:JacobBernoulli ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:DifferentialEquation a il:MathematicalObject ;
+  il:name "First-order differential equation (isochrone)" ;
+  il:description "The nonlinear first-order ODE to which Bernoulli reduced the isochrone problem, solving it by separation of variables." ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:IntegralCalculus a il:Theory ;
+  il:name "Integral calculus (Leibnizian)" ;
+  il:description "The theory of integration developed by Leibniz and systematically applied and extended by Jacob Bernoulli, who named it 'integral calculus'." ;
+  il:belongsToDomain ex:CalculusDomain ;
+  il:usesMathematics ex:IntegralSign ;
+  il:usesMathematics ex:SeparationOfVariables ;
+  il:addressesProblem ex:IsochroneProblem .
+
+ex:BernoulliNumbers a il:MathematicalObject ;
+  il:name "Bernoulli numbers" ;
+  il:description "The sequence of rational numbers B_0, B_1, B_2, ... governing the formula for sums of powers of integers; introduced in the Ars Conjectandi and later central to number theory and the Riemann zeta function." ;
+  il:symbol "B_k" ;
+  il:createdBy ex:JacobBernoulli ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:PowerSumFormula a il:Equation ;
+  il:name "Bernoulli power-sum formula" ;
+  il:description "The closed-form expression for 1^k + 2^k + ... + n^k in terms of Bernoulli numbers; presented in the Ars Conjectandi." ;
+  il:formula "sum_{i=1}^{n} i^k = (1/(k+1)) * sum_{j=0}^{k} C(k+1,j) B_j n^{k+1-j}" ;
+  il:createdBy ex:JacobBernoulli ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:ExponentialSeries a il:MathematicalObject ;
+  il:name "Exponential series and the constant e" ;
+  il:description "Bernoulli discovered the constant e ≈ 2.71828 while studying compound interest and the limit of (1 + 1/n)^n as n → ∞; the Ars Conjectandi also addresses the exponential series." ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:ArsConjectandi a il:TextSource ;
+  il:name "Ars Conjectandi (The Art of Conjecturing)" ;
+  il:description "Jacob Bernoulli's posthumous masterwork (Basel, 1713), containing the Law of Large Numbers, Bernoulli numbers, combinatorics, and the first systematic treatment of probability theory." ;
+  il:year "1713"^^xsd:gYear .
+
+ex:MathematicalInduction a il:Method ;
+  il:name "Mathematical induction" ;
+  il:description "The method of proof employed by Bernoulli in the power-sum derivations; closely related to Pascal's recursive treatment of the Arithmetical Triangle." ;
+  il:belongsToDomain ex:CombinatoricsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_TrialToLimit a il:SolutionToSolvabilityPattern ;
+  il:name "Trial-to-limit meta-pattern" ;
+  il:description "The shift from computing outcomes of individual trials to proving a universal theorem about the limiting behaviour of infinitely many trials — the meta-level escape from case analysis to a limit theorem." .
+
+ex:Pattern_CurveAsDiffEq a il:ObjectToTransformationPattern ;
+  il:name "Curve-as-differential-equation pattern" ;
+  il:description "Re-encoding a geometric problem (finding a special curve) as an analytic problem (solving a differential equation), enabling algebraic solution techniques." .
+
+ex:Pattern_SeriesCoefficient a il:InstanceToInvariantPattern ;
+  il:name "Power-sum-series-coefficient pattern" ;
+  il:description "Identifying a fixed sequence of rational constants (Bernoulli numbers) that uniformly governs all power-sum formulas across all exponents k." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:LawOfLargeNumbersMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Law of Large Numbers: meta-level escape" ;
+  il:description "Bernoulli escaped from computing individual game expectations to proving a universal limit theorem for repeated Bernoulli trials -- a shift from game analysis to asymptotic mathematics." ;
+  il:performedBy ex:JacobBernoulli ;
+  il:hasInput ex:FrequencyConvergenceProblem ;
+  il:hasInput ex:ObstacleNoRigorousFrequencyLimit ;
+  il:hasOutput ex:LawOfLargeNumbers ;
+  il:hasOutput ex:Stochastics ;
+  il:escapesMetaLevelOf ex:FrequencyConvergenceProblem ;
+  il:hasCognitivePattern ex:Pattern_TrialToLimit ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:IntegralCalculusRepresentationShift a il:RepresentationShift ;
+  il:name "Integral calculus / isochrone representation shift" ;
+  il:description "Bernoulli re-represented the geometric isochrone problem as a first-order differential equation, solved it by separation of variables, and in the same 1690 paper coined the term 'integral'." ;
+  il:performedBy ex:JacobBernoulli ;
+  il:triggeredBy ex:IsochroneProblem ;
+  il:hasInput ex:OldCaseProbabilityRep ;
+  il:hasOutput ex:NewLimitingFrequencyRep ;
+  il:oldRepresentation ex:OldCaseProbabilityRep ;
+  il:newRepresentation ex:NewLimitingFrequencyRep ;
+  il:introducesPrimitive ex:IntegralSign ;
+  il:introducesPrimitive ex:SeparationOfVariables ;
+  il:hasCognitivePattern ex:Pattern_CurveAsDiffEq ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:BernoulliNumbersOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Bernoulli numbers ontology expansion" ;
+  il:description "Bernoulli introduced the sequence of rational numbers B_k, providing a new class of mathematical constants that uniformly governs all power-sum formulas and later proved central to number theory." ;
+  il:performedBy ex:JacobBernoulli ;
+  il:hasInput ex:PowerSumProblem ;
+  il:hasOutput ex:BernoulliNumbers ;
+  il:hasOutput ex:PowerSumFormula ;
+  il:expandsOntologyWith ex:BernoulliNumbers ;
+  il:expandsOntologyWith ex:PowerSumFormula ;
+  il:hasCognitivePattern ex:Pattern_SeriesCoefficient ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:LawOfLargeNumbersBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Law of Large Numbers breakthrough" ;
+  il:description "Bernoulli's proof that the empirical frequency of Bernoulli trials converges in probability to the true probability p, with explicit sample-size bounds -- the founding theorem of mathematical probability." ;
+  il:performedBy ex:JacobBernoulli ;
+  il:hasInput ex:FrequencyConvergenceProblem ;
+  il:hasInput ex:ObstacleNoRigorousFrequencyLimit ;
+  il:hasOutput ex:LawOfLargeNumbers ;
+  il:hasOutput ex:Stochastics ;
+  il:hasCognitivePattern ex:Pattern_TrialToLimit ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jacob Bernoulli" ;
+  bc:year 1713 ;
+  bc:workTitle "Ars Conjectandi (Part IV)" ;
+  bc:domain "Probability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Bernoulli escaped from computing the expectation of
+  individual games (inside-the-system) to proving a universal theorem about the behaviour
+  of arbitrarily long sequences of trials (meta-level theorem about the probability system).
+
+  Secondary:
+    SBO-5 Invariant Discovery: the limiting probability p is revealed as the invariant
+      to which empirical frequencies converge; explicit bounds make p measurable.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Huygens's expectation calculus for finite games
+      extended by analogy to infinite repetitions (GBO never primary -- CL-6).
+
+  Cross-links: annotates Huygens's De Ratiociniis (huy:DeRatiociniis); extends Pascal's
+  combinatorics (pas:ProbabilityCalculus).
+  """ .
+
+ex:IntegralCalculusBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Integral calculus / isochrone breakthrough" ;
+  il:description "Bernoulli's 1690 paper in Acta Eruditorum: the isochrone problem reduced to a first-order differential equation, solved by separation of variables; first use of the word 'integral' in its modern sense." ;
+  il:performedBy ex:JacobBernoulli ;
+  il:hasInput ex:IsochroneProblem ;
+  il:hasOutput ex:IntegralSign ;
+  il:hasOutput ex:SeparationOfVariables ;
+  il:hasOutput ex:IntegralCalculus ;
+  il:hasCognitivePattern ex:Pattern_CurveAsDiffEq ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jacob Bernoulli" ;
+  bc:year 1690 ;
+  bc:workTitle "Acta Eruditorum (May 1690, isochrone paper)" ;
+  bc:domain "Calculus and analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The isochrone -- a geometric curve -- is
+  re-represented as a first-order differential equation in analytic form, enabling
+  separation of variables as an algebraic solution method.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the curve problem is lifted into the analytic space of
+      differential equations, where Leibniz's new calculus acts as the ambient structure.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: analogy between Leibniz's differential formalism
+      and the geometry of curves enables the re-representation (GBO never primary -- CL-6).
+
+  Cross-link: extends Leibniz's calculus (lbn:CalculusTheory) and adopts Leibniz's
+  integral notation (lbn:Integral), re-naming it 'integral calculus'.
+  """ .
+
+ex:BernoulliNumbersBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bernoulli numbers and power-sum formula breakthrough" ;
+  il:description "Bernoulli's introduction of the sequence B_k of rational constants governing all power-sum formulas; presented in the Ars Conjectandi and later central to number theory and the Riemann zeta function." ;
+  il:performedBy ex:JacobBernoulli ;
+  il:hasInput ex:PowerSumProblem ;
+  il:hasOutput ex:BernoulliNumbers ;
+  il:hasOutput ex:PowerSumFormula ;
+  il:hasCognitivePattern ex:Pattern_SeriesCoefficient ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Jacob Bernoulli" ;
+  bc:year 1713 ;
+  bc:workTitle "Ars Conjectandi (Part II)" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The sequence B_k of Bernoulli numbers is introduced
+  as a new class of mathematical object -- rational constants intrinsic to power sums --
+  expanding the ontology of number theory with a new primitive.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the Bernoulli numbers are the invariant coefficients
+      governing all power-sum formulas simultaneously across all exponents k.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the recognition that a single sequence of constants
+      unifies all infinitely many power-sum formulas is an aesthetic compression
+      (GBO never primary -- CL-6).
+
+  Cross-link: Pascal's Arithmetical Triangle (pas:ArithmeticalTriangle) provides the
+  combinatorial backbone; builds on Pascal's combinatorics (pas:ProbabilityCalculus).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_FrequencyProblem a il:Trigger ;
+  il:roleEntity ex:FrequencyConvergenceProblem ;
+  il:roleInBreakthrough ex:LawOfLargeNumbersBreakthrough ;
+  il:roleDescription "The absence of a rigorous frequency-limit theorem is the trigger." .
+
+ex:Role_Obstacle_NoLimit a il:ObstacleRole ;
+  il:roleEntity ex:ObstacleNoRigorousFrequencyLimit ;
+  il:roleInBreakthrough ex:LawOfLargeNumbersBreakthrough ;
+  il:roleDescription "No rigorous proof existed before Bernoulli's 20-year effort." .
+
+ex:Role_Invariant_LimitP a il:InvariantRole ;
+  il:roleEntity ex:LimitingProbability ;
+  il:roleInBreakthrough ex:LawOfLargeNumbersBreakthrough ;
+  il:roleDescription "The true probability p is the invariant limit discovered." .
+
+ex:Role_ResultingTheory_Stochastics a il:ResultingTheoryRole ;
+  il:roleEntity ex:Stochastics ;
+  il:roleInBreakthrough ex:LawOfLargeNumbersBreakthrough ;
+  il:roleDescription "Mathematical probability / stochastics is the resulting theory." .
+
+ex:Role_Trigger_Isochrone a il:Trigger ;
+  il:roleEntity ex:IsochroneProblem ;
+  il:roleInBreakthrough ex:IntegralCalculusBreakthrough ;
+  il:roleDescription "The isochrone problem is the trigger for the representational shift." .
+
+ex:Role_NewPrimitive_Integral a il:NewPrimitiveRole ;
+  il:roleEntity ex:IntegralSign ;
+  il:roleInBreakthrough ex:IntegralCalculusBreakthrough ;
+  il:roleDescription "The term and concept 'integral' is the new primitive." .
+
+ex:Role_NewPrimitive_BernoulliNumbers a il:NewPrimitiveRole ;
+  il:roleEntity ex:BernoulliNumbers ;
+  il:roleInBreakthrough ex:BernoulliNumbersBreakthrough ;
+  il:roleDescription "Bernoulli numbers are the new mathematical primitive introduced." .
+
+ex:Role_ResultingTheory_PowerSums a il:ResultingTheoryRole ;
+  il:roleEntity ex:PowerSumFormula ;
+  il:roleInBreakthrough ex:BernoulliNumbersBreakthrough ;
+  il:roleDescription "The unified power-sum formula is the resulting mathematical object." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ActaEruditorum1690 a il:TextSource ;
+  il:name "Acta Eruditorum, May 1690 (isochrone paper)" ;
+  il:description "Bernoulli's paper coining 'integral' and solving the isochrone via separation of variables." ;
+  il:year "1690"^^xsd:gYear .
+
+ex:Source_ArsConjectandi1713 a il:TextSource ;
+  il:name "Ars Conjectandi (1713)" ;
+  il:description "Bernoulli's posthumous masterwork; contains the Law of Large Numbers, Bernoulli numbers, and combinatorics." ;
+  il:year "1713"^^xsd:gYear .
+
+ex:Evidence_JB_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Bernoulli's published works" ;
+  il:description "Source evidence from the Acta Eruditorum 1690 and Ars Conjectandi 1713." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ActaEruditorum1690 ;
+  il:derivedFromSource ex:Source_ArsConjectandi1713 .
+
+ex:Evidence_JB_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the lineage dependencies between Bernoulli's contributions and the corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_JB_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive operator-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Bernoulli breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Leibniz / Huygens / Pascal)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:IntegralSign ; il:target lbn:Integral ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Bernoulli renamed Leibniz's 'calculus summatorium' as 'integral calculus' (lbn:Integral), the defining term now used worldwide." .
+
+ex:x02 a il:Connection ;
+  il:source ex:IntegralCalculus ; il:target lbn:CalculusTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Bernoulli was among the first to systematically apply and extend Leibnizian calculus (lbn:CalculusTheory), proving its power on curve problems." .
+
+ex:x03 a il:Connection ;
+  il:source ex:LawOfLargeNumbers ; il:target huy:DeRatiociniis ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Ars Conjectandi Part I is a running commentary on Huygens's De Ratiociniis (huy:DeRatiociniis), which Bernoulli then surpassed with the Law of Large Numbers." .
+
+ex:x04 a il:Connection ;
+  il:source ex:Stochastics ; il:target huy:ExpectedValue ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Bernoulli's stochastics generalizes Huygens's expected-value framework (huy:ExpectedValue) from finite games to limit theorems." .
+
+ex:x05 a il:Connection ;
+  il:source ex:PowerSumFormula ; il:target pas:ArithmeticalTriangle ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The Bernoulli power-sum formula uses binomial coefficients from Pascal's Arithmetical Triangle (pas:ArithmeticalTriangle) as its structural backbone." .
+
+ex:x06 a il:Connection ;
+  il:source ex:ArsConjectandi ; il:target pas:ProbabilityCalculus ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Ars Conjectandi systematizes and substantially extends Pascal's combinatorial probability calculus (pas:ProbabilityCalculus) into a general theory." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:FrequencyConvergenceProblem ; il:target ex:LawOfLargeNumbersMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The unanswered frequency-convergence question is the engine of Bernoulli's 20-year effort." .
+
+ex:c02 a il:Connection ;
+  il:source ex:ObstacleNoRigorousFrequencyLimit ; il:target ex:FrequencyConvergenceProblem ;
+  il:connectionType il:blocks ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The lack of a rigorous limit theorem blocked progress from Huygens-style game analysis." .
+
+ex:c03 a il:Connection ;
+  il:source ex:LawOfLargeNumbersMetaLevelEscape ; il:target ex:LawOfLargeNumbers ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The meta-level escape from game analysis to limit theorem produces Bernoulli's Golden Theorem." .
+
+ex:c04 a il:Connection ;
+  il:source ex:LawOfLargeNumbers ; il:target ex:Stochastics ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The Law of Large Numbers is the cornerstone of mathematical stochastics." .
+
+ex:c05 a il:Connection ;
+  il:source ex:BernoulliTrial ; il:target ex:EmpiricalFrequency ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Repeated Bernoulli trials generate the empirical frequency." .
+
+ex:c06 a il:Connection ;
+  il:source ex:EmpiricalFrequency ; il:target ex:LimitingProbability ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The empirical frequency reveals the limiting probability p (as trials increase)." .
+
+ex:c07 a il:Connection ;
+  il:source ex:GamesOfChanceObstacle ; il:target ex:FrequencyConvergenceProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The limitations of game-by-game calculation motivate the frequency convergence question." .
+
+ex:c08 a il:Connection ;
+  il:source ex:IsochroneProblem ; il:target ex:IntegralCalculusRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The isochrone problem directly motivates the 1690 representational shift." .
+
+ex:c09 a il:Connection ;
+  il:source ex:IntegralCalculusRepresentationShift ; il:target ex:IntegralSign ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The 1690 shift produces the term and concept 'integral'." .
+
+ex:c10 a il:Connection ;
+  il:source ex:IntegralCalculusRepresentationShift ; il:target ex:SeparationOfVariables ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Bernoulli introduces separation of variables as a solution method." .
+
+ex:c11 a il:Connection ;
+  il:source ex:IntegralSign ; il:target ex:IntegralCalculus ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The term 'integral' names the new branch of calculus." .
+
+ex:c12 a il:Connection ;
+  il:source ex:DifferentialEquation ; il:target ex:IsochroneCurve ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The ODE whose solution is the isochrone explains the curve geometrically." .
+
+ex:c13 a il:Connection ;
+  il:source ex:SeparationOfVariables ; il:target ex:DifferentialEquation ;
+  il:connectionType il:solves ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Separation of variables solves the isochrone differential equation." .
+
+ex:c14 a il:Connection ;
+  il:source ex:PowerSumProblem ; il:target ex:BernoulliNumbersOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The desire for a general power-sum formula motivates the introduction of Bernoulli numbers." .
+
+ex:c15 a il:Connection ;
+  il:source ex:BernoulliNumbersOntologyExpansion ; il:target ex:BernoulliNumbers ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The expansion event introduces Bernoulli numbers as a new mathematical object." .
+
+ex:c16 a il:Connection ;
+  il:source ex:BernoulliNumbers ; il:target ex:PowerSumFormula ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Bernoulli numbers are the coefficients that make the unified power-sum formula possible." .
+
+ex:c17 a il:Connection ;
+  il:source ex:MathematicalInduction ; il:target ex:PowerSumFormula ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Mathematical induction is a key proof tool in deriving the power-sum formulas." .
+
+ex:c18 a il:Connection ;
+  il:source ex:ArsConjectandi ; il:target ex:LawOfLargeNumbers ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "The Ars Conjectandi is the formal publication of the Law of Large Numbers." .
+
+ex:c19 a il:Connection ;
+  il:source ex:ArsConjectandi ; il:target ex:BernoulliNumbers ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The Ars Conjectandi is the formal publication of Bernoulli numbers." .
+
+ex:c20 a il:Connection ;
+  il:source ex:ExponentialSeries ; il:target ex:BernoulliNumbers ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "The exponential series (and discovery of e via compound interest) is mathematically related to the Bernoulli-number generating function." .
+
+ex:c21 a il:Connection ;
+  il:source ex:JohannBernoulli ; il:target ex:IntegralCalculus ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_JB_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Johann Bernoulli extended and reformulated integral calculus alongside Jacob, including brachistochrone/catenary work." .
+
+ex:c22 a il:Connection ;
+  il:source ex:NicolausIBernoulli ; il:target ex:ArsConjectandi ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JB_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Nicolaus I Bernoulli edited and published the Ars Conjectandi posthumously in 1713." .

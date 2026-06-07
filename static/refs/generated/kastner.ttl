@@ -1,0 +1,781 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/kastner-lineage#> .
+@prefix eucl: <https://example.org/euclid-lineage#> .
+@prefix gaus: <https://example.org/gauss-lineage#> .
+@prefix leib: <https://example.org/leibniz-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/kastner-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/euclid-lineage> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/leibniz-lineage> ;
+  dct:title "Abraham G. Kästner Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Abraham Gotthelf Kästner's idea-lineage (1719-1800), a German
+  mathematician, encyclopedist, and epigrammatist at the University of Göttingen.
+  Three breakthroughs are modelled with diverse primary operators:
+
+    1. PARALLEL POSTULATE CRITIQUE (1763): Kästner supervised G. S. Klügel's
+       dissertation reviewing 28-30 attempts to prove Euclid's fifth postulate, finding
+       all defective, and arguing the postulate is likely unprovable. This constitutes
+       a decisive FrameInversion (SBO-1) — questioning the axiom's own status.
+       (Primary SBO-1.)
+
+    2. TRIGONOMETRIC FUNCTIONS AS PURE NUMBERS (1758): In Anfangsgründe der Mathematik
+       Kästner was the first writer to define the trigonometric functions expressly as
+       pure ratios (pure numbers) rather than as lengths of specific geometric line
+       segments, shifting their conceptual home from geometry to arithmetic/analysis.
+       (Primary SBO-2.)
+
+    3. GESCHICHTE DER MATHEMATIK (1796-1800): Kästner composed a four-volume history
+       of mathematics — the first major German-language historiography of the
+       discipline — stepping outside individual theorems to map the whole field's
+       development. (Primary SBO-7.)
+
+  Kästner sits at the confluence of three corpus clusters: his parallel-postulate work
+  directly links to the Euclid lineage (ParallelPostulate) and the Gauss lineage
+  (GeometryDomain), and his encyclopedic and foundational method echoes the Leibniz
+  lineage (FoundationsDomain). Cross-links x01-x06 connect to verified nodes in those
+  three lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; GBO_1 (analogy transfer)
+  and GBO_2 (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of Kästner's breakthroughs,
+  not his private cognition. Kästner is credited as a precursor rather than a founder of
+  non-Euclidean geometry; the trigonometric redefinition is attributed primarily on the
+  authority of D. E. Smith. All dates are verifiable; classifications are an interpretive
+  candidate model and may be revised.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:KastnerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Abraham G. Kästner: Parallel Postulate Critique, Trigonometric Functions, and Geschichte der Mathematik" ;
+  il:description """
+  A lineage map tracing Kästner's foundational critiques: the unprovability of Euclid's
+  parallel postulate, the arithmetisation of trigonometric functions, and the historiographic
+  meta-survey of all mathematics.
+  """ ;
+  il:hasNode
+    ex:Kastner , ex:Klugel , ex:Gauss , ex:Pfaff , ex:Lichtenberg ,
+    ex:GoettingenCommunity , ex:EighteenthCenturyMathCommunity ,
+
+    ex:FoundationsDomain , ex:GeometryDomain , ex:TrigonometryDomain ,
+    ex:HistoryOfMathematicsDomain ,
+
+    ex:ParallelPostulateProvabilityProblem , ex:AxiomStatusObstacle ,
+    ex:TrigLineSegmentObstacle , ex:HistoriographyProblem ,
+
+    ex:OldTrigRep , ex:NewTrigRep ,
+
+    ex:ParallelPostulateFrameInversion ,
+    ex:TrigFunctionOntologyExpansion ,
+    ex:MathHistoryMetaLevelEscape ,
+
+    ex:ParallelPostulateAxiom , ex:UnprovabilityConjecture ,
+    ex:TrigonometricFunction , ex:PureRatioDefinition , ex:GeometricLineSegmentView ,
+    ex:AnfangsgruendeTextbook , ex:GeschichteDerMathematik ,
+    ex:EuclideanGeometrySystem , ex:NonEuclideanGeometryIdea ,
+    ex:MathematicsHistoriography ,
+
+    ex:Pattern_AxiomQuestioningFromInsideSystem ,
+    ex:Pattern_RelengthToNumberTransfer ,
+    ex:Pattern_IndividualToWholeField ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:ParallelPostulateBreakthrough ,
+    ex:TrigFunctionBreakthrough ,
+    ex:GeschichteBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Kastner a il:Person ;
+  il:name "Abraham Gotthelf Kästner" ;
+  il:description "German mathematician, encyclopedist, and epigrammatist; professor at Göttingen 1756-1800; teacher of Gauss's teacher Pfaff; pioneer of foundations of geometry and historiography of mathematics." ;
+  il:year "1719"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Göttingen" ;
+  schema:birthPlace "Leipzig, Germany" ;
+  schema:deathDate "1800"^^xsd:gYear ;
+  schema:knowsAbout "foundations of geometry" .
+
+ex:Klugel a il:Person ;
+  il:name "Georg Simon Klügel" ;
+  il:description "Kästner's doctoral student whose 1763 dissertation reviewed and refuted all known proofs of Euclid's parallel postulate." ;
+  il:year "1739"^^xsd:gYear .
+
+ex:Gauss a il:Person ;
+  il:name "Carl Friedrich Gauss" ;
+  il:description "Student at Göttingen during Kästner's tenure; influenced by Kästner's critique of the parallel postulate; later developed non-Euclidean geometry." ;
+  il:year "1777"^^xsd:gYear .
+
+ex:Pfaff a il:Person ;
+  il:name "Johann Friedrich Pfaff" ;
+  il:description "Notable student of Kästner at Göttingen; later teacher of Gauss." ;
+  il:year "1765"^^xsd:gYear .
+
+ex:Lichtenberg a il:Person ;
+  il:name "Georg Christoph Lichtenberg" ;
+  il:description "Doctoral student and later colleague of Kästner at Göttingen; physicist and aphorist." ;
+  il:year "1742"^^xsd:gYear .
+
+ex:GoettingenCommunity a il:Community ;
+  il:name "Göttingen mathematics and physics community" ;
+  il:description "The community of scholars at the University of Göttingen in the second half of the 18th century." .
+
+ex:EighteenthCenturyMathCommunity a il:Community ;
+  il:name "18th-century European mathematics community" ;
+  il:description "The broader community engaged with foundations, trigonometry, and mathematical encyclopedism." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:FoundationsDomain a il:Domain ;
+  il:name "Foundations of mathematics" .
+
+ex:GeometryDomain a il:Domain ;
+  il:name "Geometry and foundations of geometry" .
+
+ex:TrigonometryDomain a il:Domain ;
+  il:name "Trigonometry" .
+
+ex:HistoryOfMathematicsDomain a il:Domain ;
+  il:name "History of mathematics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ParallelPostulateProvabilityProblem a il:Problem ;
+  il:name "Is Euclid's parallel postulate provable from the other four?" ;
+  il:description "For centuries mathematicians tried to derive Euclid's fifth postulate from the first four, without success." ;
+  il:belongsToDomain ex:GeometryDomain ;
+  il:hasObstacle ex:AxiomStatusObstacle .
+
+ex:AxiomStatusObstacle a il:Obstacle ;
+  il:name "Unrecognised axiomatic independence" ;
+  il:description "The fifth postulate's logical independence of the other four was not yet understood; every attempted proof contained a hidden equivalent assumption." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:TrigLineSegmentObstacle a il:Obstacle ;
+  il:name "Trigonometric functions defined as geometric line segments" ;
+  il:description "The classical definition tied sine, cosine, etc. to the lengths of specific line segments in a circle of fixed radius, making them geometric magnitudes rather than pure numbers." ;
+  il:belongsToDomain ex:TrigonometryDomain .
+
+ex:HistoriographyProblem a il:Problem ;
+  il:name "No systematic history of mathematics existed in German" ;
+  il:description "The development of mathematics had never been mapped as a unified historical discipline in a comprehensive German-language work." ;
+  il:belongsToDomain ex:HistoryOfMathematicsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for TrigonometricFunction shift)
+#################################################################
+
+ex:OldTrigRep a il:RepresentationState ;
+  il:name "Old representation: trig functions as geometric line segments" ;
+  il:description "Sine, cosine, tangent etc. were lengths of specific lines in a circle of a given radius — geometric magnitudes, not dimensionless numbers." ;
+  il:representationInput ex:TrigLineSegmentObstacle ;
+  il:representationPrimitive ex:GeometricLineSegmentView ;
+  il:representationOutput ex:TrigonometricFunction ;
+  il:representationGoal ex:TrigonometryDomain .
+
+ex:NewTrigRep a il:RepresentationState ;
+  il:name "New representation: trig functions as pure ratios (numbers)" ;
+  il:description "Kästner defined sine, cosine, etc. expressly as ratios of sides — pure dimensionless numbers — freeing them from dependence on a particular circle radius." ;
+  il:representationInput ex:TrigLineSegmentObstacle ;
+  il:representationPrimitive ex:PureRatioDefinition ;
+  il:representationOutput ex:TrigonometricFunction ;
+  il:representationGoal ex:TrigonometryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ParallelPostulateAxiom a il:MathematicalObject ;
+  il:name "Euclid's parallel postulate (fifth postulate)" ;
+  il:description "The axiom asserting that through a point not on a line there is exactly one parallel line; the target of centuries of attempted proof." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:UnprovabilityConjecture a il:Concept ;
+  il:name "Conjecture that the parallel postulate is unprovable" ;
+  il:description "Klügel's conclusion (endorsed by Kästner) that no proof of the fifth postulate from the other four is possible — anticipating non-Euclidean geometry." ;
+  il:createdBy ex:Kastner ; il:createdBy ex:Klugel ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:TrigonometricFunction a il:MathematicalObject ;
+  il:name "Trigonometric function (as pure ratio)" ;
+  il:description "Sine, cosine, tangent, etc. redefined by Kästner as pure dimensionless ratios of side lengths." ;
+  il:createdBy ex:Kastner ;
+  il:belongsToDomain ex:TrigonometryDomain .
+
+ex:PureRatioDefinition a il:Concept ;
+  il:name "Trigonometric functions as pure numbers" ;
+  il:description "Kästner's definition of trig functions as ratios (pure numbers) independent of a fixed circle radius; identified as the first such explicit definition by D. E. Smith." ;
+  il:createdBy ex:Kastner ;
+  il:belongsToDomain ex:TrigonometryDomain .
+
+ex:GeometricLineSegmentView a il:Concept ;
+  il:name "Trigonometric functions as geometric line segments" ;
+  il:description "The older treatment of trig functions as lengths of arcs or chords in a circle of fixed radius." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:AnfangsgruendeTextbook a il:TextSource ;
+  il:name "Anfangsgründe der Mathematik" ;
+  il:description "Kästner's foundational mathematics textbook series (Göttingen, 1758-1800, 4 volumes in multiple editions); introduced trig functions as pure ratios." ;
+  il:year "1758"^^xsd:gYear ;
+  il:createdBy ex:Kastner ;
+  il:belongsToDomain ex:TrigonometryDomain .
+
+ex:GeschichteDerMathematik a il:TextSource ;
+  il:name "Geschichte der Mathematik" ;
+  il:description "Kästner's four-volume history of mathematics (Göttingen, 1796-1800); the first major German-language historiography of the discipline." ;
+  il:year "1796"^^xsd:gYear ;
+  il:createdBy ex:Kastner ;
+  il:belongsToDomain ex:HistoryOfMathematicsDomain .
+
+ex:EuclideanGeometrySystem a il:Theory ;
+  il:name "Euclidean geometry as axiomatic system" ;
+  il:description "The received axiomatic structure of geometry inherited from Euclid's Elements, with the five postulates." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:NonEuclideanGeometryIdea a il:Concept ;
+  il:name "Idea of non-Euclidean geometry" ;
+  il:description "The emerging possibility, catalysed by Kästner and Klügel, that a consistent geometry exists in which the parallel postulate fails." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:MathematicsHistoriography a il:Theory ;
+  il:name "Mathematics as a subject of historical study" ;
+  il:description "The disciplinary framework treating the development of mathematics as a coherent historical narrative." ;
+  il:createdBy ex:Kastner ;
+  il:belongsToDomain ex:HistoryOfMathematicsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AxiomQuestioningFromInsideSystem a il:SolutionToSolvabilityPattern ;
+  il:name "Axiom-questioning-from-inside-system pattern" ;
+  il:description "Instead of seeking a proof within the system, the question is inverted: can this axiom be an independent postulate whose negation is consistent?" .
+
+ex:Pattern_RelengthToNumberTransfer a il:ObjectToTransformationPattern ;
+  il:name "Geometric-length-to-pure-number pattern" ;
+  il:description "A magnitude previously defined as a geometric length is reconceived as a dimensionless numerical ratio, de-coupling it from a specific geometric embedding." .
+
+ex:Pattern_IndividualToWholeField a il:ProblemToMetaProblemPattern ;
+  il:name "Individual-theorem-to-whole-field-history pattern" ;
+  il:description "The mathematician steps back from proving individual theorems to surveying and ordering the historical development of mathematics as a discipline." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:ParallelPostulateFrameInversion a il:FrameInversionEvent ;
+  il:name "Parallel postulate frame inversion" ;
+  il:description "Kästner supervises Klügel's 1763 dissertation, which examines 28-30 attempts to prove the parallel postulate, finds all defective, and concludes the postulate is likely unprovable — inverting the foundational assumption that the fifth postulate is derivable from the others." ;
+  il:performedBy ex:Kastner ; il:performedBy ex:Klugel ;
+  il:hasInput ex:ParallelPostulateProvabilityProblem ;
+  il:hasOutput ex:UnprovabilityConjecture ;
+  il:hasOutput ex:NonEuclideanGeometryIdea ;
+  il:invertsAssumption ex:ParallelPostulateAxiom ;
+  il:hasCognitivePattern ex:Pattern_AxiomQuestioningFromInsideSystem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:TrigFunctionOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Trigonometric functions defined as pure ratios" ;
+  il:description "In the 1758 Anfangsgründe der Mathematik Kästner was the first to define the trigonometric functions expressly as pure dimensionless ratios rather than as lengths of geometric line segments, introducing them as members of the domain of arithmetic / analysis." ;
+  il:performedBy ex:Kastner ;
+  il:hasInput ex:TrigLineSegmentObstacle ;
+  il:hasOutput ex:TrigonometricFunction ;
+  il:hasOutput ex:PureRatioDefinition ;
+  il:expandsOntologyWith ex:TrigonometricFunction ;
+  il:expandsOntologyWith ex:PureRatioDefinition ;
+  il:hasCognitivePattern ex:Pattern_RelengthToNumberTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MathHistoryMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Geschichte der Mathematik — meta-level escape to historiography" ;
+  il:description "From 1796 to 1800 Kästner composed the first major German-language history of mathematics, stepping outside individual mathematical results to survey the entire development of the discipline as a unified historical subject." ;
+  il:performedBy ex:Kastner ;
+  il:hasInput ex:HistoriographyProblem ;
+  il:hasOutput ex:GeschichteDerMathematik ;
+  il:hasOutput ex:MathematicsHistoriography ;
+  il:escapesMetaLevelOf ex:HistoriographyProblem ;
+  il:hasCognitivePattern ex:Pattern_IndividualToWholeField ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ParallelPostulateBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Parallel postulate critique breakthrough" ;
+  il:description "Kästner's 1763 sponsorship of the Klügel dissertation, the first systematic refutation of all attempts to prove Euclid's fifth postulate and the first conjecture of its independence." ;
+  il:performedBy ex:Kastner ;
+  il:hasInput ex:ParallelPostulateProvabilityProblem ;
+  il:hasOutput ex:UnprovabilityConjecture ;
+  il:hasOutput ex:NonEuclideanGeometryIdea ;
+  il:hasCognitivePattern ex:Pattern_AxiomQuestioningFromInsideSystem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Abraham Gotthelf Kästner and Georg Simon Klügel" ;
+  bc:year 1763 ;
+  bc:workTitle "Conatuum praecipuorum theoriam parallelarum demonstrandi recensio (Klügel, supervised by Kästner)" ;
+  bc:domain "Foundations of geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption that Euclid's fifth
+  postulate is derivable from the other four is systematically overturned; the
+  postulate is reconceived as logically independent — the decisive conceptual
+  precondition for non-Euclidean geometry.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: the work escapes the object-level task of proving the
+      postulate, re-posing it as a meta-level question about the postulate's
+      axiomatic status.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the analogy between the parallel postulate's
+      logical role and the role of independence axioms in other systems guides the
+      conjecture (a GBO is never primary or secondary — CL-6).
+
+  Cross-link: directly targets eucl:ParallelPostulate and gaus:GeometryDomain; the
+  Klügel dissertation influenced Lambert and then Gauss, Bolyai, and Lobachevsky.
+  """ .
+
+ex:TrigFunctionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Trigonometric functions as pure numbers breakthrough" ;
+  il:description "Kästner's 1758 Anfangsgründe der Mathematik introduces the first explicit definition of the trigonometric functions as pure dimensionless ratios rather than geometric line lengths." ;
+  il:performedBy ex:Kastner ;
+  il:hasInput ex:TrigLineSegmentObstacle ;
+  il:hasOutput ex:TrigonometricFunction ;
+  il:hasOutput ex:PureRatioDefinition ;
+  il:hasCognitivePattern ex:Pattern_RelengthToNumberTransfer ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Abraham Gotthelf Kästner" ;
+  bc:year 1758 ;
+  bc:workTitle "Anfangsgründe der Mathematik (Göttingen, 1758)" ;
+  bc:domain "Trigonometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The trigonometric functions are introduced into
+  the domain of arithmetic/analysis as new first-class objects — pure numerical ratios
+  — rather than being geometric lengths dependent on a chosen circle radius.
+
+  Secondary:
+    SBO-4 Representation Shift: the encoding of trig functions shifts from the
+      old geometric line-segment representation to the new pure-ratio representation,
+      making a RepresentationShift (old->new) precise.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: defining trig functions as ratios achieves a simpler,
+      more elegant and radius-independent formulation (a GBO is never primary or
+      secondary — CL-6).
+
+  Cross-link: the pure-ratio formulation depends on arithmetic foundations developed
+  in the Leibniz lineage (leib:FoundationsDomain) and prefigures the analytical
+  treatment of trigonometry in the Gauss lineage.
+  """ .
+
+ex:GeschichteBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Geschichte der Mathematik — historiography of mathematics breakthrough" ;
+  il:description "Kästner's four-volume Geschichte der Mathematik (1796-1800), the first major German-language history of mathematics, constituting a meta-level escape from individual results to a systematic survey of the discipline." ;
+  il:performedBy ex:Kastner ;
+  il:hasInput ex:HistoriographyProblem ;
+  il:hasOutput ex:GeschichteDerMathematik ;
+  il:hasOutput ex:MathematicsHistoriography ;
+  il:hasCognitivePattern ex:Pattern_IndividualToWholeField ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Abraham Gotthelf Kästner" ;
+  bc:year 1796 ;
+  bc:workTitle "Geschichte der Mathematik (Göttingen, 1796-1800, 4 volumes)" ;
+  bc:domain "History of mathematics" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Kästner steps outside the practice of mathematics
+  to treat the history of mathematics itself as an object of systematic study —
+  escaping the meta-level of individual mathematical results.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the historiography of mathematics is introduced as a
+      new intellectual object and discipline.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the analogy between the encyclopedic tradition
+      in natural philosophy and a possible analogous encyclopedic treatment of
+      mathematics guides the project (a GBO is never primary or secondary — CL-6).
+
+  Cross-link: the scope of the Geschichte connects to the Leibniz lineage's
+  FoundationsDomain and the encyclopedic project; the coverage of geometry anchors
+  it to the Euclid and Gauss lineages.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ParallelPostulate a il:Trigger ;
+  il:roleEntity ex:ParallelPostulateProvabilityProblem ;
+  il:roleInBreakthrough ex:ParallelPostulateBreakthrough ;
+  il:roleDescription "The centuries-long failed project of proving the fifth postulate triggers the critique." .
+
+ex:Role_Invariant_UnprovabilityConjecture a il:InvariantRole ;
+  il:roleEntity ex:UnprovabilityConjecture ;
+  il:roleInBreakthrough ex:ParallelPostulateBreakthrough ;
+  il:roleDescription "The conjecture that the postulate is unprovable is the preserved intellectual output." .
+
+ex:Role_Obstacle_TrigLineSegment a il:ObstacleRole ;
+  il:roleEntity ex:TrigLineSegmentObstacle ;
+  il:roleInBreakthrough ex:TrigFunctionBreakthrough ;
+  il:roleDescription "Binding trig functions to geometric lengths is the obstacle that Kästner's ratio definition dissolves." .
+
+ex:Role_NewPrimitive_PureRatio a il:NewPrimitiveRole ;
+  il:roleEntity ex:PureRatioDefinition ;
+  il:roleInBreakthrough ex:TrigFunctionBreakthrough ;
+  il:roleDescription "The pure-ratio definition is the new primitive." .
+
+ex:Role_Trigger_HistoriographyProblem a il:Trigger ;
+  il:roleEntity ex:HistoriographyProblem ;
+  il:roleInBreakthrough ex:GeschichteBreakthrough ;
+  il:roleDescription "The absence of a systematic history of mathematics triggers the project." .
+
+ex:Role_ResultingTheory_MathHistoriography a il:ResultingTheoryRole ;
+  il:roleEntity ex:MathematicsHistoriography ;
+  il:roleInBreakthrough ex:GeschichteBreakthrough ;
+  il:roleDescription "Mathematics historiography is the resulting disciplinary framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Klugel1763 a il:TextSource ;
+  il:name "Klügel, Conatuum praecipuorum theoriam parallelarum demonstrandi recensio (1763)" ;
+  il:description "Klügel's doctoral dissertation, supervised by Kästner, reviewing and refuting ~28 proofs of Euclid's parallel postulate." ;
+  il:year "1763"^^xsd:gYear .
+
+ex:Source_Anfangsgruende1758 a il:TextSource ;
+  il:name "Kästner, Anfangsgründe der Mathematik (1758)" ;
+  il:description "First edition of Kästner's foundational mathematics textbook; first explicit definition of trig functions as pure ratios." ;
+  il:year "1758"^^xsd:gYear .
+
+ex:Source_Geschichte1796 a il:TextSource ;
+  il:name "Kästner, Geschichte der Mathematik (1796-1800)" ;
+  il:description "Four-volume history of mathematics; first major German-language historiography of the discipline." ;
+  il:year "1796"^^xsd:gYear .
+
+ex:Evidence_Kastner_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Kästner's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Klugel1763 ;
+  il:derivedFromSource ex:Source_Anfangsgruende1758 ;
+  il:derivedFromSource ex:Source_Geschichte1796 .
+
+ex:Evidence_Kastner_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Kästner's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Kastner_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Kästner breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Euclid / Gauss / Leibniz)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:UnprovabilityConjecture ;
+  il:target eucl:ParallelPostulate ;
+  il:connectionType il:refutes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Kästner and Klügel's refutation of all known proofs directly addresses Euclid's parallel postulate (eucl:ParallelPostulate), the same object modelled in the Euclid lineage." .
+
+ex:x02 a il:Connection ;
+  il:source ex:ParallelPostulateBreakthrough ;
+  il:target eucl:AxiomaticReorganisationFrameInversion ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Kästner's frame inversion of the parallel postulate's provability mirrors and deepens the axiomatic reorganisation frame inversion in the Euclid lineage (eucl:AxiomaticReorganisationFrameInversion)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:NonEuclideanGeometryIdea ;
+  il:target gaus:GeometryDomain ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The non-Euclidean geometry idea emerging from Kästner's work motivates the geometry domain (gaus:GeometryDomain) later explored by Gauss at Göttingen." .
+
+ex:x04 a il:Connection ;
+  il:source ex:UnprovabilityConjecture ;
+  il:target gaus:IntrinsicGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "The conjecture that the parallel postulate is independent enables the later development of intrinsic (non-Euclidean) geometry (gaus:IntrinsicGeometry) in the Gauss lineage." .
+
+ex:x05 a il:Connection ;
+  il:source ex:GeschichteDerMathematik ;
+  il:target leib:FoundationsDomain ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Kästner's Geschichte der Mathematik surveys and builds on the foundations tradition (leib:FoundationsDomain) including the Leibnizian encyclopedic programme." .
+
+ex:x06 a il:Connection ;
+  il:source ex:AnfangsgruendeTextbook ;
+  il:target leib:MathematicsCommunity ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "The Anfangsgründe textbook series enables the broader German mathematics community (leib:MathematicsCommunity) by providing the first comprehensive German-language mathematical foundations textbook." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:ParallelPostulateProvabilityProblem ;
+  il:target ex:ParallelPostulateFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The failed-proof problem drives the frame inversion." .
+
+ex:c02 a il:Connection ;
+  il:source ex:AxiomStatusObstacle ;
+  il:target ex:ParallelPostulateFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The obstacle of unrecognised axiomatic independence drives the inversion." .
+
+ex:c03 a il:Connection ;
+  il:source ex:ParallelPostulateFrameInversion ;
+  il:target ex:UnprovabilityConjecture ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The inversion event creates the conjecture of unprovability." .
+
+ex:c04 a il:Connection ;
+  il:source ex:ParallelPostulateFrameInversion ;
+  il:target ex:NonEuclideanGeometryIdea ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Inverting the provability assumption reveals the possibility of non-Euclidean geometry." .
+
+ex:c05 a il:Connection ;
+  il:source ex:EuclideanGeometrySystem ;
+  il:target ex:ParallelPostulateAxiom ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Euclidean system uses the parallel postulate as a constraining axiom." .
+
+ex:c06 a il:Connection ;
+  il:source ex:UnprovabilityConjecture ;
+  il:target ex:NonEuclideanGeometryIdea ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Recognising the postulate as unprovable opens the door to non-Euclidean geometry." .
+
+ex:c07 a il:Connection ;
+  il:source ex:TrigLineSegmentObstacle ;
+  il:target ex:TrigFunctionOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The geometric line-segment obstacle motivates the new pure-ratio definition." .
+
+ex:c08 a il:Connection ;
+  il:source ex:TrigFunctionOntologyExpansion ;
+  il:target ex:TrigonometricFunction ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The expansion event creates the trig function as a first-class pure-number object." .
+
+ex:c09 a il:Connection ;
+  il:source ex:TrigFunctionOntologyExpansion ;
+  il:target ex:PureRatioDefinition ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The expansion event creates the pure-ratio definition." .
+
+ex:c10 a il:Connection ;
+  il:source ex:GeometricLineSegmentView ;
+  il:target ex:TrigonometricFunction ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Kästner transforms the geometric-length view into the pure-ratio view." .
+
+ex:c11 a il:Connection ;
+  il:source ex:PureRatioDefinition ;
+  il:target ex:AnfangsgruendeTextbook ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Anfangsgründe formalizes and disseminates the pure-ratio definition." .
+
+ex:c12 a il:Connection ;
+  il:source ex:AnfangsgruendeTextbook ;
+  il:target ex:GoettingenCommunity ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The textbook enables the Göttingen community's learning of modern mathematics." .
+
+ex:c13 a il:Connection ;
+  il:source ex:HistoriographyProblem ;
+  il:target ex:MathHistoryMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The absence of a comprehensive history motivates the meta-level escape." .
+
+ex:c14 a il:Connection ;
+  il:source ex:MathHistoryMetaLevelEscape ;
+  il:target ex:GeschichteDerMathematik ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The escape event produces the Geschichte der Mathematik." .
+
+ex:c15 a il:Connection ;
+  il:source ex:MathHistoryMetaLevelEscape ;
+  il:target ex:MathematicsHistoriography ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The escape produces mathematics historiography as a discipline." .
+
+ex:c16 a il:Connection ;
+  il:source ex:GeschichteDerMathematik ;
+  il:target ex:EighteenthCenturyMathCommunity ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The Geschichte enables the broader community to understand mathematics' cumulative development." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Klugel ;
+  il:target ex:UnprovabilityConjecture ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Klügel's dissertation creates the unprovability conjecture under Kästner's supervision." .
+
+ex:c18 a il:Connection ;
+  il:source ex:Kastner ;
+  il:target ex:Klugel ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Kästner supervised and enabled Klügel's landmark dissertation." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Kastner ;
+  il:target ex:Gauss ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Kästner's tenure at Göttingen and his parallel-postulate work influenced the young Gauss (through Pfaff)." .
+
+ex:c20 a il:Connection ;
+  il:source ex:NonEuclideanGeometryIdea ;
+  il:target ex:EuclideanGeometrySystem ;
+  il:connectionType il:refutes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Kastner_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The emerging non-Euclidean idea eventually refutes the universality of the Euclidean system." .

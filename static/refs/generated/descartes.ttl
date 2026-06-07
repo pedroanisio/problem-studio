@@ -1,0 +1,830 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/descartes-lineage#> .
+@prefix fer:  <https://example.org/fermat-lineage#> .
+@prefix pas:  <https://example.org/pascal-lineage#> .
+@prefix nwt:  <https://example.org/newton-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/descartes-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/fermat-lineage> ,
+    <https://example.org/pascal-lineage> ,
+    <https://example.org/newton-lineage> ;
+  dct:title "René Descartes Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing René Descartes's idea-lineage (1596–1650), French
+  mathematician and philosopher who unified algebra and geometry, established
+  the coordinate plane, and founded rationalist epistemology. Three breakthroughs
+  are modelled with diverse primary BCP operators:
+
+    1. ANALYTIC GEOMETRY / LA GÉOMÉTRIE (1637): curves and loci are translated
+       into algebraic equations via a coordinate system — fusing previously
+       separate domains. (Primary SBO-4: Representation Shift.)
+    2. DESCARTES' RULE OF SIGNS (1637): the number of positive real roots of a
+       polynomial is bounded by sign changes in its coefficient sequence — an
+       invariant linking polynomial structure to root behaviour. (Primary SBO-5:
+       Invariant Discovery.)
+    3. COGITO AND METHOD OF RADICAL DOUBT (1637/1641): all inherited beliefs are
+       suspended; the act of doubting itself guarantees the thinker's existence —
+       a meta-level escape from empirical grounding. (Primary SBO-7: Meta-Level
+       Escape.)
+
+  Cross-links: the Fermat lineage (Fermat independently developed analytic
+  methods; Descartes and Fermat shared the tangent / extrema programme);
+  the Pascal lineage (Desargues, projective geometry, and the wider Mersenne
+  circle); the Newton lineage (Cartesian analytic geometry is Newton's prior
+  tool for fluxions and gravitational mathematics).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and
+  aesthetic compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of Descartes's
+  breakthroughs, not his private psychology. Dates given are those of first
+  publication. Classifications are an interpretive candidate model.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:DescartesIdeaLineageMap
+  a il:GraphMap ;
+  il:name "René Descartes: Analytic Geometry, Rule of Signs, and the Cogito" ;
+  il:description """
+  A lineage map from the fusion of algebra and geometry (La Géométrie, 1637),
+  through the combinatorial invariant bounding polynomial roots (Rule of Signs,
+  1637), to the meta-level epistemological escape that grounds certainty in the
+  act of thought itself (Cogito, Ergo Sum, 1637/1641).
+  """ ;
+  il:hasNode
+    ex:Descartes , ex:Mersenne , ex:Beeckman , ex:Fermat , ex:Desargues ,
+    ex:MathematicsCommunity , ex:PhilosophyCommunity ,
+
+    ex:AlgebraDomain , ex:GeometryDomain , ex:AnalyticGeometryDomain ,
+    ex:PolynomialAlgebraDomain , ex:EpistemologyDomain ,
+
+    ex:GeometryAlgebraGapProblem , ex:RootCountingProblem ,
+    ex:FoundationsOfKnowledgeProblem , ex:EuclidOnlyGeometryObservation ,
+    ex:SensoryDeceptionObstacle ,
+
+    ex:OldSyntheticGeometryRep , ex:NewAlgebraicCoordinateRep ,
+
+    ex:AnalyticGeometryRepShift , ex:RuleOfSignsInvariantDiscovery ,
+    ex:CogitoMetaLevelEscape ,
+
+    ex:CartesianCoordinatePlane , ex:AlgebraicCurve , ex:CartesianEquation ,
+    ex:RuleOfSigns , ex:SignChangeInvariant , ex:Polynomial , ex:PositiveRoot ,
+    ex:CogitoProposition , ex:MethodOfDoubt , ex:RationalFoundation ,
+    ex:AnalyticGeometry , ex:RationalistPhilosophy ,
+
+    ex:Pattern_DomainFusion , ex:Pattern_CoefficientToRoot ,
+    ex:Pattern_DoubtToGrounding ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:AnalyticGeometryBreakthrough ,
+    ex:RuleOfSignsBreakthrough ,
+    ex:CogitoBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Descartes a il:Person ;
+  il:name "René Descartes" ;
+  il:description "French mathematician and philosopher (1596–1650); founder of analytic geometry, inventor of the Cartesian coordinate system, and architect of rationalist epistemology." ;
+  il:year "1596"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "University of Leiden (Netherlands)" ;
+  schema:birthPlace "La Haye en Touraine, France" ;
+  schema:deathDate "1650"^^xsd:gYear ;
+  schema:knowsAbout "analytic geometry" ;
+  owl:sameAs nwt:Descartes .
+
+ex:Mersenne a il:Person ;
+  il:name "Marin Mersenne" ;
+  il:description "French theologian and mathematician; Descartes's primary intellectual contact and correspondence hub." ;
+  il:year "1588"^^xsd:gYear .
+
+ex:Beeckman a il:Person ;
+  il:name "Isaac Beeckman" ;
+  il:description "Dutch philosopher and mathematician who inspired Descartes's turn to a mathematical approach to nature in 1618." ;
+  il:year "1588"^^xsd:gYear .
+
+ex:Fermat a il:Person ;
+  il:name "Pierre de Fermat" ;
+  il:description "French mathematician who independently developed analytic methods and corresponded with Descartes on tangents and extrema." ;
+  il:year "1607"^^xsd:gYear ;
+  owl:sameAs fer:Fermat .
+
+ex:Desargues a il:Person ;
+  il:name "Girard Desargues" ;
+  il:description "French mathematician; projective geometer whom Descartes met in Paris ca. 1626." ;
+  il:year "1591"^^xsd:gYear ;
+  owl:sameAs pas:Desargues .
+
+ex:MathematicsCommunity a il:Community ;
+  il:name "17th-century European mathematical community" ;
+  il:description "The network of mathematicians corresponding through Mersenne and other channels." .
+
+ex:PhilosophyCommunity a il:Community ;
+  il:name "17th-century rationalist philosophy community" ;
+  il:description "The emerging community of rationalist philosophers influenced by Descartes's method." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+ex:GeometryDomain a il:Domain ; il:name "Geometry" .
+ex:AnalyticGeometryDomain a il:Domain ; il:name "Analytic geometry" .
+ex:PolynomialAlgebraDomain a il:Domain ; il:name "Polynomial algebra" .
+ex:EpistemologyDomain a il:Domain ; il:name "Epistemology" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:GeometryAlgebraGapProblem a il:Problem ;
+  il:name "The gap between geometry and algebra" ;
+  il:description "Geometric problems (loci, tangents, curves) could only be solved by synthetic constructions, while algebra lacked spatial meaning; the two disciplines were separate." ;
+  il:belongsToDomain ex:GeometryDomain ;
+  il:hasObstacle ex:EuclidOnlyGeometryObservation .
+
+ex:RootCountingProblem a il:Problem ;
+  il:name "Bounding the number of real roots of a polynomial" ;
+  il:description "Given a polynomial equation, how many positive (or negative) real roots can it have? No structural criterion existed before Descartes." ;
+  il:belongsToDomain ex:PolynomialAlgebraDomain .
+
+ex:FoundationsOfKnowledgeProblem a il:Problem ;
+  il:name "Secure foundations for scientific knowledge" ;
+  il:description "All inherited beliefs (sensory, authoritative, mathematical) could be doubted; a method was needed to reach indubitable certainty." ;
+  il:belongsToDomain ex:EpistemologyDomain ;
+  il:hasObstacle ex:SensoryDeceptionObstacle .
+
+ex:EuclidOnlyGeometryObservation a il:Observation ;
+  il:name "Euclidean geometry as the sole geometric framework" ;
+  il:description "Before Descartes, geometric problems were solved purely by synthetic Euclidean construction, with no algebraic translation mechanism." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:SensoryDeceptionObstacle a il:Obstacle ;
+  il:name "Senses can deceive" ;
+  il:description "Empirical observations and sensory data are fallible; they cannot provide the certain foundations Descartes sought for science." ;
+  il:belongsToDomain ex:EpistemologyDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for AnalyticGeometryRepShift)
+#################################################################
+
+ex:OldSyntheticGeometryRep a il:RepresentationState ;
+  il:name "Old representation: synthetic Euclidean geometry" ;
+  il:description "Geometric problems posed and solved via ruler-and-compass construction and Euclidean propositions; no coordinate system." ;
+  il:representationInput ex:GeometryAlgebraGapProblem ;
+  il:representationPrimitive ex:GeometryDomain ;
+  il:representationOutput ex:AlgebraDomain ;
+  il:representationGoal ex:GeometryAlgebraGapProblem .
+
+ex:NewAlgebraicCoordinateRep a il:RepresentationState ;
+  il:name "New representation: algebraic coordinate system" ;
+  il:description "Points on a plane identified by numerical coordinates (x, y); curves expressed as algebraic equations manipulated symbolically." ;
+  il:representationInput ex:GeometryAlgebraGapProblem ;
+  il:representationPrimitive ex:CartesianCoordinatePlane ;
+  il:representationOutput ex:AnalyticGeometry ;
+  il:representationGoal ex:AnalyticGeometryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:CartesianCoordinatePlane a il:MathematicalObject ;
+  il:name "Cartesian coordinate plane" ;
+  il:description "The plane in which each point is specified by an ordered pair (x, y) of real numbers relative to two perpendicular axes." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:AnalyticGeometryDomain .
+
+ex:AlgebraicCurve a il:MathematicalObject ;
+  il:name "Algebraic curve" ;
+  il:description "A curve defined as the locus of points satisfying a polynomial equation in x and y; the central object of analytic geometry." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:AnalyticGeometryDomain .
+
+ex:CartesianEquation a il:Equation ;
+  il:name "Cartesian equation of a curve" ;
+  il:description "An algebraic equation f(x,y)=0 encoding a geometric curve in coordinate form." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:AnalyticGeometryDomain ;
+  il:formula "f(x, y) = 0" .
+
+ex:RuleOfSigns a il:Principle ;
+  il:name "Descartes's rule of signs" ;
+  il:description "The number of positive real roots of a polynomial does not exceed the number of sign changes in the ordered list of its coefficients; for negative roots, apply the rule to the polynomial with x replaced by −x." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:PolynomialAlgebraDomain .
+
+ex:SignChangeInvariant a il:Invariant ;
+  il:name "Sign-change count of coefficients" ;
+  il:description "The number of sign alternations in the coefficient sequence of a polynomial; an upper bound on the count of positive real roots." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:PolynomialAlgebraDomain ;
+  il:symbol "v(a₀, a₁, …, aₙ)" .
+
+ex:Polynomial a il:MathematicalObject ;
+  il:name "Polynomial" ;
+  il:description "A finite sum of terms aₙxⁿ with real coefficients; the object governed by the rule of signs." ;
+  il:belongsToDomain ex:PolynomialAlgebraDomain .
+
+ex:PositiveRoot a il:MathematicalObject ;
+  il:name "Positive real root of a polynomial" ;
+  il:description "A positive real number x₀ such that p(x₀) = 0; bounded in count by the rule of signs." ;
+  il:belongsToDomain ex:PolynomialAlgebraDomain .
+
+ex:CogitoProposition a il:Principle ;
+  il:name "Cogito, ergo sum" ;
+  il:description "The proposition 'I think, therefore I am' — the single indubitable certainty surviving universal doubt; first published in Discourse on the Method (1637), elaborated in Meditations on First Philosophy (1641)." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:EpistemologyDomain .
+
+ex:MethodOfDoubt a il:Method ;
+  il:name "Method of radical (Cartesian) doubt" ;
+  il:description "Descartes's procedure of suspending assent to any belief that could conceivably be false, in order to discover an indubitable foundation." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:EpistemologyDomain .
+
+ex:RationalFoundation a il:Concept ;
+  il:name "Rational foundation of knowledge" ;
+  il:description "The programme of grounding all knowledge on reason alone, using the cogito as the primary self-evident certainty." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:EpistemologyDomain .
+
+ex:AnalyticGeometry a il:Theory ;
+  il:name "Analytic geometry (Cartesian geometry)" ;
+  il:description "The mathematical theory unifying algebra and geometry through a coordinate system; founded by Descartes in La Géométrie (1637)." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:AnalyticGeometryDomain ;
+  il:usesMathematics ex:CartesianCoordinatePlane ;
+  il:usesMathematics ex:AlgebraicCurve ;
+  il:usesMathematics ex:CartesianEquation ;
+  il:addressesProblem ex:GeometryAlgebraGapProblem .
+
+ex:RationalistPhilosophy a il:Theory ;
+  il:name "Rationalist philosophy" ;
+  il:description "The philosophical tradition, initiated by Descartes, that grounds knowledge in reason rather than sensation; extended by Spinoza and Leibniz." ;
+  il:createdBy ex:Descartes ;
+  il:belongsToDomain ex:EpistemologyDomain ;
+  il:usesMathematics ex:CogitoProposition ;
+  il:addressesProblem ex:FoundationsOfKnowledgeProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_DomainFusion a il:ObjectToTransformationPattern ;
+  il:name "Domain-fusion pattern" ;
+  il:description "Two previously separate mathematical domains (algebra and geometry) are fused by introducing a translation mechanism (coordinates) that maps objects of one domain onto the other." .
+
+ex:Pattern_CoefficientToRoot a il:InstanceToInvariantPattern ;
+  il:name "Coefficient-to-root invariant pattern" ;
+  il:description "A structural property of a polynomial's coefficient sequence (sign changes) bounds the count of its roots — an instance-level invariant constraining root behaviour." .
+
+ex:Pattern_DoubtToGrounding a il:SolutionToSolvabilityPattern ;
+  il:name "Doubt-to-grounding pattern" ;
+  il:description "Universal doubt is applied meta-level until the one performative proposition that cannot coherently be doubted is revealed as the grounding certainty." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:AnalyticGeometryRepShift a il:RepresentationShift ;
+  il:name "Analytic geometry representation shift" ;
+  il:description "The re-encoding of geometric problems (curves, loci, tangents) from synthetic Euclidean construction into algebraic equations on a coordinate plane." ;
+  il:performedBy ex:Descartes ;
+  il:triggeredBy ex:GeometryAlgebraGapProblem ;
+  il:hasInput ex:OldSyntheticGeometryRep ;
+  il:hasOutput ex:NewAlgebraicCoordinateRep ;
+  il:oldRepresentation ex:OldSyntheticGeometryRep ;
+  il:newRepresentation ex:NewAlgebraicCoordinateRep ;
+  il:replacesPrimitive ex:GeometryDomain ;
+  il:introducesPrimitive ex:CartesianCoordinatePlane ;
+  il:hasCognitivePattern ex:Pattern_DomainFusion ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:RuleOfSignsInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Rule-of-signs invariant discovery" ;
+  il:description "Descartes identifies that the count of sign changes in a polynomial's coefficient sequence is an upper bound on its number of positive real roots — a structural invariant of polynomial algebra." ;
+  il:performedBy ex:Descartes ;
+  il:hasInput ex:RootCountingProblem ;
+  il:hasOutput ex:RuleOfSigns ;
+  il:hasOutput ex:SignChangeInvariant ;
+  il:discoversInvariant ex:SignChangeInvariant ;
+  il:hasCognitivePattern ex:Pattern_CoefficientToRoot ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CogitoMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Cogito meta-level escape" ;
+  il:description "By turning doubt on itself, Descartes escapes the trap of universal scepticism: the act of doubting is itself a form of thinking, which entails existence. The problem 'how to secure knowledge' is dissolved at a meta-level by finding the one performative certainty that doubt cannot eliminate." ;
+  il:performedBy ex:Descartes ;
+  il:hasInput ex:FoundationsOfKnowledgeProblem ;
+  il:hasOutput ex:CogitoProposition ;
+  il:hasOutput ex:MethodOfDoubt ;
+  il:escapesMetaLevelOf ex:FoundationsOfKnowledgeProblem ;
+  il:hasCognitivePattern ex:Pattern_DoubtToGrounding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:AnalyticGeometryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Analytic geometry breakthrough" ;
+  il:description "Descartes's 1637 publication of La Géométrie, which re-encoded geometric problems as algebraic equations on a coordinate plane, founding analytic geometry." ;
+  il:performedBy ex:Descartes ;
+  il:hasInput ex:GeometryAlgebraGapProblem ;
+  il:hasOutput ex:AnalyticGeometry ;
+  il:hasOutput ex:CartesianCoordinatePlane ;
+  il:hasCognitivePattern ex:Pattern_DomainFusion ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "René Descartes" ;
+  bc:year 1637 ;
+  bc:workTitle "La Géométrie (appended to Discours de la méthode)" ;
+  bc:domain "Analytic geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Geometric objects (curves, loci) are
+  re-encoded into algebraic equations; the plane becomes a coordinate system.
+  The primitive shifts from Euclidean construction to algebraic manipulation.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the class of algebraic curves — lines, conics,
+    cubics — becomes a new mathematical object class characterised by polynomial
+    degree.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the existing algebraic notation for
+    equations (developed by Viète and others) is transferred onto geometric
+    space. A GBO is never primary (CL-6).
+
+  Cross-links: independently paralleled by Fermat's analytic approach
+  (fer:AdequacyMethod); Cartesian coordinates become Newton's prior tool for
+  fluxional calculus (nwt:Role_PriorTool_AnalyticGeometry).
+  """ .
+
+ex:RuleOfSignsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Descartes's rule of signs breakthrough" ;
+  il:description "Descartes's 1637 discovery that the number of positive real roots of a polynomial cannot exceed the number of sign changes in its coefficient sequence — a structural invariant." ;
+  il:performedBy ex:Descartes ;
+  il:hasInput ex:RootCountingProblem ;
+  il:hasOutput ex:RuleOfSigns ;
+  il:hasOutput ex:SignChangeInvariant ;
+  il:hasCognitivePattern ex:Pattern_CoefficientToRoot ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "René Descartes" ;
+  bc:year 1637 ;
+  bc:workTitle "La Géométrie, Book III (On the Construction of Solid and Supersolid Problems)" ;
+  bc:domain "Polynomial algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The sign-change count of the coefficient
+  sequence is an upper bound — a structural invariant — on the number of
+  positive real roots.
+
+  Secondary:
+    SBO-4 Representation Shift: the polynomial is re-represented through the
+    sign pattern of its coefficients rather than its explicit factored form.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a complex combinatorial fact (number of roots)
+    is compressed into an elegant single count (sign changes). A GBO is never
+    primary (CL-6).
+
+  Cross-link: the rule was later improved by Gauss; it sits within the Fermat
+  lineage's study of polynomial structure (fer:TangentProblem).
+  """ .
+
+ex:CogitoBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Cogito, ergo sum — method of radical doubt breakthrough" ;
+  il:description "Descartes's 1637–1641 deployment of universal doubt to reach the one indubitable certainty: the thinking self's existence, expressed as 'cogito, ergo sum'." ;
+  il:performedBy ex:Descartes ;
+  il:hasInput ex:FoundationsOfKnowledgeProblem ;
+  il:hasOutput ex:CogitoProposition ;
+  il:hasOutput ex:RationalistPhilosophy ;
+  il:hasCognitivePattern ex:Pattern_DoubtToGrounding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "René Descartes" ;
+  bc:year 1641 ;
+  bc:workTitle "Meditationes de Prima Philosophia (Meditations on First Philosophy)" ;
+  bc:domain "Epistemology" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of seeking certainty within the
+  existing epistemic framework (authority, senses, reason), Descartes steps
+  outside it: he asks what survives universal doubt, and finds that doubt itself
+  is a performative certainty about the doubter's existence.
+
+  Secondary:
+    SBO-1 Frame Inversion: the Scholastic assumption that knowledge begins with
+    sensory experience is inverted — reason and the thinking subject are prior.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the geometrical axiomatic method (build
+    from self-evident first principles) is transferred to epistemology. A GBO
+    is never primary (CL-6).
+
+  Cross-link: the rationalist programme Descartes founds is the epistemological
+  basis from which Pascal's own method of inquiry partly diverges
+  (pas:ProjectiveGeometry treats geometric intuition as independent).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_GeometryAlgebraGap a il:Trigger ;
+  il:roleEntity ex:GeometryAlgebraGapProblem ;
+  il:roleInBreakthrough ex:AnalyticGeometryBreakthrough ;
+  il:roleDescription "The separation of algebra and geometry is the problem the coordinate system dissolves." .
+
+ex:Role_NewPrimitive_CartesianPlane a il:NewPrimitiveRole ;
+  il:roleEntity ex:CartesianCoordinatePlane ;
+  il:roleInBreakthrough ex:AnalyticGeometryBreakthrough ;
+  il:roleDescription "The coordinate plane is the new representational primitive." .
+
+ex:Role_ResultingTheory_AnalyticGeometry a il:ResultingTheoryRole ;
+  il:roleEntity ex:AnalyticGeometry ;
+  il:roleInBreakthrough ex:AnalyticGeometryBreakthrough ;
+  il:roleDescription "Analytic (Cartesian) geometry is the resulting theory." .
+
+ex:Role_Invariant_SignChange a il:InvariantRole ;
+  il:roleEntity ex:SignChangeInvariant ;
+  il:roleInBreakthrough ex:RuleOfSignsBreakthrough ;
+  il:roleDescription "The sign-change count is the discovered invariant bounding positive root count." .
+
+ex:Role_Trigger_RootCounting a il:Trigger ;
+  il:roleEntity ex:RootCountingProblem ;
+  il:roleInBreakthrough ex:RuleOfSignsBreakthrough ;
+  il:roleDescription "The problem of bounding real roots triggers the invariant search." .
+
+ex:Role_Trigger_KnowledgeFoundations a il:Trigger ;
+  il:roleEntity ex:FoundationsOfKnowledgeProblem ;
+  il:roleInBreakthrough ex:CogitoBreakthrough ;
+  il:roleDescription "The quest for indubitable foundations triggers radical doubt." .
+
+ex:Role_NewPrimitive_Cogito a il:NewPrimitiveRole ;
+  il:roleEntity ex:CogitoProposition ;
+  il:roleInBreakthrough ex:CogitoBreakthrough ;
+  il:roleDescription "The cogito is the new epistemic primitive." .
+
+ex:Role_ResultingTheory_Rationalism a il:ResultingTheoryRole ;
+  il:roleEntity ex:RationalistPhilosophy ;
+  il:roleInBreakthrough ex:CogitoBreakthrough ;
+  il:roleDescription "Rationalist philosophy is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_LaGeometrie1637 a il:TextSource ;
+  il:name "Descartes, La Géométrie (1637)" ;
+  il:description "Appendix to Discours de la méthode; founds analytic geometry and contains the rule of signs." ;
+  il:year "1637"^^xsd:gYear .
+
+ex:Source_DiscoursMethod1637 a il:TextSource ;
+  il:name "Descartes, Discours de la méthode (1637)" ;
+  il:description "Contains the first statement of 'Je pense, donc je suis' (cogito, ergo sum) and Descartes's account of his method." ;
+  il:year "1637"^^xsd:gYear .
+
+ex:Source_Meditations1641 a il:TextSource ;
+  il:name "Descartes, Meditationes de Prima Philosophia (1641)" ;
+  il:description "Latin edition containing the elaborated method of radical doubt and the cogito as the primary certainty." ;
+  il:year "1641"^^xsd:gYear .
+
+ex:Evidence_Descartes_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Descartes's primary works" ;
+  il:description "Source evidence from La Géométrie, Discours de la méthode, and Meditationes de Prima Philosophia." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_LaGeometrie1637 ;
+  il:derivedFromSource ex:Source_DiscoursMethod1637 ;
+  il:derivedFromSource ex:Source_Meditations1641 .
+
+ex:Evidence_Descartes_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Descartes's mathematical contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Descartes_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Descartes breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Fermat / Pascal / Newton)
+#################################################################
+
+# — Fermat lineage —
+ex:x01 a il:Connection ;
+  il:source ex:AnalyticGeometry ;
+  il:target fer:AdequacyMethod ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Descartes's coordinate geometry and Fermat's adequality method (fer:AdequacyMethod) are contemporary, independently developed analytic approaches to curves and tangents." .
+
+ex:x02 a il:Connection ;
+  il:source ex:AlgebraicCurve ;
+  il:target fer:TangentProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Algebraic curves defined by Cartesian equations make Fermat's tangent problem (fer:TangentProblem) directly tractable by differentiation of the polynomial equation." .
+
+# — Pascal lineage —
+ex:x03 a il:Connection ;
+  il:source ex:Descartes ;
+  il:target pas:Desargues ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Descartes met Desargues (pas:Desargues) in Paris ca. 1626 and shared the projective-geometric milieu that influenced both thinkers." .
+
+ex:x04 a il:Connection ;
+  il:source ex:AnalyticGeometry ;
+  il:target pas:ProjectiveGeometry ;
+  il:connectionType il:unifies ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Descartes's analytic geometry and Pascal's projective geometry (pas:ProjectiveGeometry) both extend classical geometry; later, homogeneous coordinates unify them." .
+
+# — Newton lineage —
+ex:x05 a il:Connection ;
+  il:source ex:AnalyticGeometry ;
+  il:target nwt:Role_PriorTool_AnalyticGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Newton's fluxional calculus and gravitational mathematics depend directly on Cartesian analytic geometry as a prior tool (nwt:Role_PriorTool_AnalyticGeometry)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:CartesianCoordinatePlane ;
+  il:target nwt:Descartes ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Cartesian coordinate plane (ex:CartesianCoordinatePlane) is the object the Newton lineage names after Descartes (nwt:Descartes = this ex:Descartes via owl:sameAs)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:GeometryAlgebraGapProblem ;
+  il:target ex:AnalyticGeometryRepShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The gap between algebra and geometry motivates the representational shift to coordinates." .
+
+ex:c02 a il:Connection ;
+  il:source ex:AnalyticGeometryRepShift ;
+  il:target ex:AnalyticGeometry ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The representation shift produces analytic geometry." .
+
+ex:c03 a il:Connection ;
+  il:source ex:Beeckman ;
+  il:target ex:GeometryAlgebraGapProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Beeckman's mechanical philosophy and mathematical approach to nature helped orient Descartes toward using algebra for natural phenomena." .
+
+ex:c04 a il:Connection ;
+  il:source ex:EuclidOnlyGeometryObservation ;
+  il:target ex:GeometryAlgebraGapProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Observing that Euclidean construction alone cannot handle complex curve problems motivates the search for an algebraic approach." .
+
+ex:c05 a il:Connection ;
+  il:source ex:CartesianCoordinatePlane ;
+  il:target ex:AlgebraicCurve ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The coordinate plane provides the setting in which algebraic curves are defined and studied." .
+
+ex:c06 a il:Connection ;
+  il:source ex:AlgebraicCurve ;
+  il:target ex:CartesianEquation ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Each algebraic curve is formally encoded as a Cartesian equation f(x,y)=0." .
+
+ex:c07 a il:Connection ;
+  il:source ex:AnalyticGeometry ;
+  il:target ex:RuleOfSigns ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Analytic geometry's algebraic notation for polynomials makes the rule of signs a natural companion result (both appear in La Géométrie)." .
+
+ex:c08 a il:Connection ;
+  il:source ex:RootCountingProblem ;
+  il:target ex:RuleOfSignsInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need to bound the number of real roots drives the invariant discovery." .
+
+ex:c09 a il:Connection ;
+  il:source ex:RuleOfSignsInvariantDiscovery ;
+  il:target ex:RuleOfSigns ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant discovery establishes the rule of signs." .
+
+ex:c10 a il:Connection ;
+  il:source ex:Polynomial ;
+  il:target ex:SignChangeInvariant ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The coefficient sequence of a polynomial determines the sign-change count." .
+
+ex:c11 a il:Connection ;
+  il:source ex:SignChangeInvariant ;
+  il:target ex:PositiveRoot ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The sign-change count bounds the number of positive real roots." .
+
+ex:c12 a il:Connection ;
+  il:source ex:RuleOfSigns ;
+  il:target ex:Polynomial ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The rule of signs explains how many positive roots a given polynomial can have." .
+
+ex:c13 a il:Connection ;
+  il:source ex:FoundationsOfKnowledgeProblem ;
+  il:target ex:CogitoMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Seeking unshakeable foundations for knowledge motivates the meta-level escape." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SensoryDeceptionObstacle ;
+  il:target ex:MethodOfDoubt ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The fallibility of the senses motivates the radical suspension of sensory beliefs." .
+
+ex:c15 a il:Connection ;
+  il:source ex:MethodOfDoubt ;
+  il:target ex:CogitoProposition ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Applying radical doubt to all beliefs reveals the cogito as the one indubitable truth." .
+
+ex:c16 a il:Connection ;
+  il:source ex:CogitoMetaLevelEscape ;
+  il:target ex:CogitoProposition ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The meta-level escape produces the cogito proposition." .
+
+ex:c17 a il:Connection ;
+  il:source ex:CogitoProposition ;
+  il:target ex:RationalFoundation ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The cogito provides the rational foundation from which Descartes reconstructs all other knowledge." .
+
+ex:c18 a il:Connection ;
+  il:source ex:RationalFoundation ;
+  il:target ex:RationalistPhilosophy ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The rational foundation becomes the programmatic basis of the rationalist philosophical tradition." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Mersenne ;
+  il:target ex:FoundationsOfKnowledgeProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "Mersenne's circle provided the intellectual context in which sceptical challenges to knowledge were debated." .
+
+ex:c20 a il:Connection ;
+  il:source ex:AnalyticGeometry ;
+  il:target ex:RationalistPhilosophy ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Descartes explicitly modelled his epistemological method on the certainty of mathematical reasoning (deduction from self-evident axioms)." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Fermat ;
+  il:target ex:AnalyticGeometry ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Fermat independently reformulated analytic methods; the two approaches are historically parallel." .
+
+ex:c22 a il:Connection ;
+  il:source ex:AnalyticGeometry ;
+  il:target ex:RuleOfSigns ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Descartes_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "La Géométrie contains both breakthroughs; the algebraic framework of analytic geometry provides the context for the rule of signs." .

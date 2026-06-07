@@ -1,0 +1,894 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/archimedes-lineage#> .
+@prefix euc:  <https://example.org/euclid-lineage#> .
+@prefix nwt:  <https://example.org/newton-lineage#> .
+@prefix huy:  <https://example.org/huygens-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/archimedes-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/euclid-lineage> ,
+    <https://example.org/newton-lineage> ,
+    <https://example.org/huygens-lineage> ;
+  dct:title "Archimedes Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Archimedes of Syracuse's idea-lineage (c. 287–212 BCE),
+  the greatest mathematician of classical antiquity, founder of mathematical
+  physics and the proto-calculus. Three breakthroughs are modelled with
+  diverse BCP operators:
+
+    1. SPHERE AND CYLINDER (c. 225 BCE): the volume of a sphere is two-thirds
+       the volume of its circumscribing cylinder; analogously for surface area.
+       Archimedes considered this his greatest result and requested the figure
+       be placed on his tomb. (Primary SBO-5.)
+    2. METHOD OF EXHAUSTION APPLIED TO THE PARABOLA (c. 250 BCE): the area
+       under any parabolic segment equals four-thirds the inscribed triangle —
+       proved by an infinite geometric sum compressed into a rigorous limit
+       argument. (Primary SBO-3.)
+    3. ARCHIMEDES' PRINCIPLE / HYDROSTATICS (c. 250 BCE): a body immersed in
+       fluid loses weight equal to the weight of displaced fluid — the founding
+       invariant of hydrostatics and the bridge from geometry to physics.
+       (Primary SBO_1 / FrameInversion.)
+
+  Archimedes sits at the junction of three corpus clusters:
+    - Euclid (euc:): Archimedes builds directly on Euclid's Elements and
+      Eudoxus's method of exhaustion, and deploys Euclidean axiomatic proof.
+    - Newton (nwt:): Newton's calculus (nwt:FundamentalTheoremOfCalculus,
+      nwt:AreaQuadratureProblem) is the seventeenth-century successor to
+      Archimedes' area and volume methods.
+    - Huygens (huy:): Huygens' mechanics (huy:Mechanics, huy:CentrifugalForce)
+      inherits and extends Archimedean statics and lever theory.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and
+  aesthetic compression (GBO-2) appear as bc:hasGenerativeSource only.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the
+  breakthroughs, not Archimedes' private psychology. Dates are approximate;
+  all are based on scholarly consensus from ancient sources (Plutarch,
+  Polybius) and modern historians (Dijksterhuis, Heath). Classifications are an
+  interpretive candidate model and may be revised or refuted.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:ArchimedesIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Archimedes of Syracuse: Sphere-and-Cylinder, Quadrature of the Parabola, and Archimedes' Principle" ;
+  il:description """
+  A lineage map from Archimedes' proto-calculus discoveries — sphere-volume
+  invariant, parabolic-area dimensional lift, and the hydrostatic invariant —
+  that define the frontier of ancient mathematics and physics.
+  """ ;
+  il:hasNode
+    ex:Archimedes , ex:Eratosthenes , ex:Conon , ex:Dositheus ,
+    ex:HieronII , ex:AlexandriaCommunity , ex:SyracuseCommunity ,
+
+    ex:GeometryDomain , ex:MechanicsDomain , ex:HydrostaticsDomain ,
+    ex:ArithmeticDomain , ex:PhysicsDomain ,
+
+    ex:SphereVolumeProblem , ex:ParabolicAreaProblem , ex:BuoyancyProblem ,
+    ex:IncommensurabilityObstacle , ex:NegativeWeightObservation ,
+
+    ex:OldFluidsRep , ex:NewHydrostaticRep ,
+
+    ex:SphereInvariantDiscovery , ex:ParabolaDimensionalLift ,
+    ex:HydrostaticsFrameInversion ,
+
+    ex:Sphere , ex:Cylinder , ex:SphereVolume , ex:SurfaceAreaSphere ,
+    ex:SphereVolumeInvariant , ex:OnSphereCylinder ,
+    ex:ParabolicSegment , ex:InscribedTriangle , ex:GeometricSeries ,
+    ex:MethodOfExhaustion , ex:QuadratureParabola ,
+    ex:DisplacedFluid , ex:BuoyancyForce , ex:ArchimedeanPrinciple ,
+    ex:Hydrostatics , ex:OnFloatingBodies ,
+    ex:MechanicalMethod , ex:LeverPrinciple , ex:CenterOfGravity ,
+    ex:SandReckoner , ex:ArchimedeanProperty ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:SphereCylinderBreakthrough ,
+    ex:QuadratureParabolaBreakthrough ,
+    ex:ArchimedeanPrincipleBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Archimedes a il:Person ;
+  il:name "Archimedes of Syracuse" ;
+  il:description "Greatest mathematician of classical antiquity; founder of mathematical physics. Born c. 287 BCE in Syracuse, Sicily; died 212 BCE during the Roman siege of Syracuse." ;
+  il:year "-287"^^xsd:gYear ;
+  schema:nationality "Ancient Greek" ;
+  schema:birthPlace "Syracuse, Sicily" ;
+  schema:deathDate "-212"^^xsd:gYear ;
+  schema:knowsAbout "geometry, hydrostatics, mechanics, proto-calculus" .
+
+ex:Eratosthenes a il:Person ;
+  il:name "Eratosthenes of Cyrene" ;
+  il:description "Polymath, librarian of Alexandria, and correspondent of Archimedes; recipient of the Method." ;
+  il:year "-276"^^xsd:gYear .
+
+ex:Conon a il:Person ;
+  il:name "Conon of Samos" ;
+  il:description "Alexandrian mathematician and close friend of Archimedes; recipient of early results." ;
+  il:year "-280"^^xsd:gYear .
+
+ex:Dositheus a il:Person ;
+  il:name "Dositheus of Pelusium" ;
+  il:description "Student of Conon; primary recipient of Archimedes' formal treatises." .
+
+ex:HieronII a il:Person ;
+  il:name "Hieron II of Syracuse" ;
+  il:description "King of Syracuse and patron of Archimedes, to whom several works were dedicated." ;
+  il:year "-308"^^xsd:gYear .
+
+ex:AlexandriaCommunity a il:Community ;
+  il:name "Alexandrian mathematical community" ;
+  il:description "The community of geometers, astronomers, and natural philosophers at the Library of Alexandria." .
+
+ex:SyracuseCommunity a il:Community ;
+  il:name "Court of Syracuse" ;
+  il:description "The court of King Hieron II, where Archimedes applied mathematics to engineering and natural philosophy." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:GeometryDomain a il:Domain ;
+  il:name "Geometry" .
+
+ex:MechanicsDomain a il:Domain ;
+  il:name "Mechanics and statics" .
+
+ex:HydrostaticsDomain a il:Domain ;
+  il:name "Hydrostatics" .
+
+ex:ArithmeticDomain a il:Domain ;
+  il:name "Arithmetic and number theory" .
+
+ex:PhysicsDomain a il:Domain ;
+  il:name "Mathematical physics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:SphereVolumeProblem a il:Problem ;
+  il:name "Volume and surface area of the sphere" ;
+  il:description "What is the exact volume and surface area of a sphere, and how do they relate to those of the circumscribing cylinder?" ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:ParabolicAreaProblem a il:Problem ;
+  il:name "Area of a parabolic segment" ;
+  il:description "What is the exact area enclosed between a chord and a parabolic arc?" ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:BuoyancyProblem a il:Problem ;
+  il:name "Why do objects float or sink?" ;
+  il:description "What determines whether a body immersed in fluid rises, sinks, or floats, and by how much?" ;
+  il:belongsToDomain ex:HydrostaticsDomain ;
+  il:hasQuestion ex:NegativeWeightObservation .
+
+ex:IncommensurabilityObstacle a il:Obstacle ;
+  il:name "Incommensurability of curved and rectilinear figures" ;
+  il:description "Curved areas (circles, parabolas, spheres) could not be directly compared to rectilinear ones; the method of exhaustion was the only rigorous bridge." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:NegativeWeightObservation a il:Observation ;
+  il:name "Apparent weight-loss of submerged bodies" ;
+  il:description "Objects weighed less when submerged in water — an observed phenomenon without a systematic physical law before Archimedes." ;
+  il:belongsToDomain ex:HydrostaticsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for HydrostaticsFrameInversion)
+#################################################################
+
+ex:OldFluidsRep a il:RepresentationState ;
+  il:name "Old representation: fluids as passive background" ;
+  il:description "The pre-Archimedean view in which a fluid is merely the medium in which a body moves, exerting no systematic upward force." ;
+  il:representationInput ex:BuoyancyProblem ;
+  il:representationPrimitive ex:DisplacedFluid ;
+  il:representationGoal ex:BuoyancyForce .
+
+ex:NewHydrostaticRep a il:RepresentationState ;
+  il:name "New representation: upward thrust equals weight of displaced fluid" ;
+  il:description "The fluid actively exerts a measurable upward force equal to the weight of the volume it displaces — a quantified, invariant law." ;
+  il:representationInput ex:BuoyancyProblem ;
+  il:representationPrimitive ex:BuoyancyForce ;
+  il:representationOutput ex:ArchimedeanPrinciple ;
+  il:representationGoal ex:Hydrostatics .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Sphere a il:MathematicalObject ;
+  il:name "Sphere" ;
+  il:description "A round solid bounded by a surface equidistant from a centre." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:Cylinder a il:MathematicalObject ;
+  il:name "Cylinder" ;
+  il:description "The circumscribing cylinder whose height equals the sphere's diameter." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:SphereVolume a il:MathematicalObject ;
+  il:name "Volume of a sphere" ;
+  il:description "V = (4/3)πr³; two-thirds the volume of the circumscribing cylinder." ;
+  il:symbol "V = (4/3)πr³" ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:SurfaceAreaSphere a il:MathematicalObject ;
+  il:name "Surface area of a sphere" ;
+  il:description "S = 4πr²; four times the area of a great circle." ;
+  il:symbol "S = 4πr²" ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:SphereVolumeInvariant a il:Invariant ;
+  il:name "Sphere-to-cylinder volume ratio" ;
+  il:description "The volume and surface area of a sphere are each exactly two-thirds those of the circumscribing cylinder — an invariant ratio Archimedes considered his greatest discovery." ;
+  il:symbol "V_sphere / V_cylinder = 2/3" ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:OnSphereCylinder a il:TextSource ;
+  il:name "On the Sphere and Cylinder (c. 225 BCE)" ;
+  il:description "Two-volume treatise by Archimedes proving the sphere-volume and surface-area theorems using the method of exhaustion." ;
+  il:year "-225"^^xsd:gYear .
+
+ex:ParabolicSegment a il:MathematicalObject ;
+  il:name "Parabolic segment" ;
+  il:description "The region bounded by a chord and the arc of a parabola." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:InscribedTriangle a il:MathematicalObject ;
+  il:name "Inscribed triangle in a parabolic segment" ;
+  il:description "The triangle with the same base and vertex on the parabola, whose area is the base unit of the exhaustion sum." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:GeometricSeries a il:MathematicalObject ;
+  il:name "Geometric series (sum 1 + 1/4 + 1/16 + …)" ;
+  il:description "The infinite series with ratio 1/4 whose sum 4/3 gives the parabolic-area coefficient. Archimedes summed this rigorously." ;
+  il:symbol "∑ (1/4)^n = 4/3" ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:MethodOfExhaustion a il:Method ;
+  il:name "Method of exhaustion" ;
+  il:description "Rigorous proof technique using inscribed and circumscribed polygons to trap a curved area or volume between upper and lower bounds, eliminating error by double contradiction." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:QuadratureParabola a il:Principle ;
+  il:name "Quadrature of the Parabola" ;
+  il:description "The area of a parabolic segment is 4/3 times the area of the inscribed triangle — Archimedes' result using both mechanical heuristic and exhaustion proof." ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:DisplacedFluid a il:MathematicalObject ;
+  il:name "Displaced fluid volume" ;
+  il:description "The volume of fluid displaced by a submerged or floating body." ;
+  il:belongsToDomain ex:HydrostaticsDomain .
+
+ex:BuoyancyForce a il:MathematicalObject ;
+  il:name "Buoyancy force (upthrust)" ;
+  il:description "The upward force on a submerged body, equal in magnitude to the weight of the displaced fluid." ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:HydrostaticsDomain .
+
+ex:ArchimedeanPrinciple a il:Principle ;
+  il:name "Archimedes' Principle" ;
+  il:description "A body fully or partially submerged in fluid experiences an upward thrust equal to the weight of the fluid displaced." ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:HydrostaticsDomain .
+
+ex:Hydrostatics a il:Theory ;
+  il:name "Hydrostatics" ;
+  il:description "The mathematical theory of fluid equilibrium, founded by Archimedes in On Floating Bodies." ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:HydrostaticsDomain ;
+  il:usesMathematics ex:ArchimedeanPrinciple ;
+  il:addressesProblem ex:BuoyancyProblem .
+
+ex:OnFloatingBodies a il:TextSource ;
+  il:name "On Floating Bodies (c. 250 BCE)" ;
+  il:description "Two-volume treatise founding hydrostatics: Archimedes' Principle and stability of floating solids." ;
+  il:year "-250"^^xsd:gYear .
+
+ex:MechanicalMethod a il:Method ;
+  il:name "Method of Mechanical Theorems (heuristic balancing)" ;
+  il:description "Archimedes' private discovery technique: treating planar figures as physical laminas balanced on a lever to find areas and volumes before rigorously proving them by exhaustion." ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:LeverPrinciple a il:Principle ;
+  il:name "Law of the lever" ;
+  il:description "Magnitudes are in equilibrium when inversely proportional to their distances from the fulcrum — a key tool in Archimedes' mechanical method." ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:CenterOfGravity a il:MathematicalObject ;
+  il:name "Centre of gravity" ;
+  il:description "The point through which the resultant weight acts for any position of the body — a concept Archimedes systematised in On the Equilibrium of Planes." ;
+  il:createdBy ex:Archimedes ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:SandReckoner a il:TextSource ;
+  il:name "The Sand Reckoner (c. 250 BCE)" ;
+  il:description "Archimedes introduces a large-number notation to count grains of sand filling the universe, anticipating positional notation." ;
+  il:year "-250"^^xsd:gYear .
+
+ex:ArchimedeanProperty a il:Principle ;
+  il:name "Archimedean property of the real line" ;
+  il:description "For any positive magnitudes A and B, some multiple of A exceeds B — the key lemma enabling the method of exhaustion, codified by Eudoxus." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_InstanceToInvariantRatio a il:InstanceToInvariantPattern ;
+  il:name "Instance-to-invariant-ratio pattern" ;
+  il:description "Individual geometric calculations are compressed into a single exact ratio (2/3, 4/3) that holds universally." .
+
+ex:Pattern_CurvedToRectilinear a il:LocalToGlobalPattern ;
+  il:name "Curved-to-rectilinear approximation pattern" ;
+  il:description "A curved region is exhausted by inscribed/circumscribed rectilinear figures whose limit captures the exact value." .
+
+ex:Pattern_PhysicalToMathematical a il:RelationToObjectPattern ;
+  il:name "Physical-to-mathematical framing pattern" ;
+  il:description "A physical phenomenon (floating, buoyancy) is recast as a quantified mathematical law with universal scope." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:SphereInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Sphere-to-cylinder invariant discovery" ;
+  il:description "Archimedes discovers that the volume and surface area of a sphere each bear a fixed ratio (2/3) to those of the circumscribing cylinder — the first exact determination of the sphere's volume." ;
+  il:performedBy ex:Archimedes ;
+  il:hasInput ex:SphereVolumeProblem ;
+  il:hasOutput ex:SphereVolumeInvariant ;
+  il:hasOutput ex:SphereVolume ;
+  il:hasOutput ex:SurfaceAreaSphere ;
+  il:discoversInvariant ex:SphereVolumeInvariant ;
+  il:hasCognitivePattern ex:Pattern_InstanceToInvariantRatio ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ParabolaDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Parabolic-area dimensional lift via geometric series" ;
+  il:description "The area-under-a-parabola problem is lifted into the space of infinite geometric series (sum ∑(1/4)^n = 4/3), turning a purely geometric problem into an arithmetic summation that converges rigorously." ;
+  il:performedBy ex:Archimedes ;
+  il:hasInput ex:ParabolicAreaProblem ;
+  il:hasOutput ex:QuadratureParabola ;
+  il:hasOutput ex:GeometricSeries ;
+  il:liftsInto ex:GeometricSeries ;
+  il:hasCognitivePattern ex:Pattern_CurvedToRectilinear ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HydrostaticsFrameInversion a il:FrameInversionEvent ;
+  il:name "Hydrostatics frame inversion: fluid as active agent" ;
+  il:description "Archimedes inverts the assumption that a fluid is merely a passive background: the fluid actively exerts a measurable upward thrust equal to the weight of displaced fluid, turning buoyancy into a universal quantitative law." ;
+  il:performedBy ex:Archimedes ;
+  il:hasInput ex:BuoyancyProblem ;
+  il:hasInput ex:NegativeWeightObservation ;
+  il:hasOutput ex:ArchimedeanPrinciple ;
+  il:hasOutput ex:Hydrostatics ;
+  il:invertsAssumption ex:OldFluidsRep ;
+  il:hasCognitivePattern ex:Pattern_PhysicalToMathematical ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:SphereCylinderBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "On the Sphere and Cylinder breakthrough" ;
+  il:description "Archimedes proves that the volume and surface area of a sphere are each two-thirds those of its circumscribing cylinder — his self-declared greatest discovery (c. 225 BCE)." ;
+  il:performedBy ex:Archimedes ;
+  il:hasInput ex:SphereVolumeProblem ;
+  il:hasOutput ex:SphereVolumeInvariant ;
+  il:hasOutput ex:SphereVolume ;
+  il:hasOutput ex:SurfaceAreaSphere ;
+  il:hasCognitivePattern ex:Pattern_InstanceToInvariantRatio ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Archimedes of Syracuse" ;
+  bc:year -225 ;
+  bc:workTitle "On the Sphere and Cylinder" ;
+  bc:domain "Geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The exact 2/3 ratio linking sphere to
+  circumscribing cylinder — for both volume and surface area — is a universal
+  invariant Archimedes proved rigorously by the method of exhaustion and
+  discovered via his mechanical heuristic.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the proof lifts the sphere-volume problem into
+    the richer space of inscribed-polygon approximations converging under
+    double reductio, an embedding into sequences of rectilinear figures.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the elegant unity of the 2/3 ratio (and the
+    symmetry of its holding for both volume and surface) guided Archimedes'
+    search. (A GBO is never primary — CL-6.)
+
+  Cross-link: Newton's area-quadrature methods (nwt:AreaQuadratureProblem)
+  are the 17th-century calculus successor of this method; Euclid's
+  axiomatic geometry (euc:EuclideanGeometry) is the formal foundation.
+  """ .
+
+ex:QuadratureParabolaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Quadrature of the Parabola breakthrough" ;
+  il:description "Archimedes determines the area of a parabolic segment as 4/3 times the inscribed triangle, using both a mechanical heuristic and a rigorous exhaustion proof via geometric series (c. 250 BCE)." ;
+  il:performedBy ex:Archimedes ;
+  il:hasInput ex:ParabolicAreaProblem ;
+  il:hasOutput ex:QuadratureParabola ;
+  il:hasOutput ex:GeometricSeries ;
+  il:hasCognitivePattern ex:Pattern_CurvedToRectilinear ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Archimedes of Syracuse" ;
+  bc:year -250 ;
+  bc:workTitle "Quadrature of the Parabola" ;
+  bc:domain "Geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The curved parabolic area is embedded into
+  the space of an infinite converging geometric series (ratio 1/4), turning
+  a geometric problem into an arithmetic summation. This is the first known
+  rigorous summation of an infinite series in mathematics.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the ratio 4/3 is the discovered invariant
+    relating parabolic segment to inscribed triangle, universally for any
+    parabolic chord.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the physical lever-balance analogy
+    (treating laminas as physical weights on a balance) is the heuristic
+    that led Archimedes to the result before formalising it. (A GBO is
+    never primary — CL-6.)
+
+  Cross-link: Newton's FundamentalTheoremOfCalculus (nwt:FundamentalTheoremOfCalculus)
+  generalises Archimedes' area summations to arbitrary smooth functions.
+  """ .
+
+ex:ArchimedeanPrincipleBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Archimedes' Principle breakthrough" ;
+  il:description "Archimedes founds hydrostatics by establishing that the upward thrust on any submerged body equals the weight of the displaced fluid — inverting the assumption that fluids are passive (c. 250 BCE)." ;
+  il:performedBy ex:Archimedes ;
+  il:hasInput ex:BuoyancyProblem ;
+  il:hasOutput ex:ArchimedeanPrinciple ;
+  il:hasOutput ex:Hydrostatics ;
+  il:hasCognitivePattern ex:Pattern_PhysicalToMathematical ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Archimedes of Syracuse" ;
+  bc:year -250 ;
+  bc:workTitle "On Floating Bodies" ;
+  bc:domain "Hydrostatics" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption 'fluid is
+  passive background' is replaced by 'fluid exerts a measurable quantified
+  upward thrust', converting an informal observation (things weigh less
+  underwater) into a universal physical law. This is the birth of
+  mathematical physics.
+
+  Secondary:
+    SBO-2 Ontology Expansion: buoyancy force, displaced volume, and centre
+    of gravity enter mathematics as first-class quantified objects.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the lever analogy (balance of weights
+    at distances from a fulcrum) is extended to the balance of fluid columns,
+    motivating the displaced-weight law. (A GBO is never primary — CL-6.)
+
+  Cross-link: Huygens' mechanics (huy:Mechanics, huy:CentrifugalForce)
+  inherits Archimedean statics and extends it to dynamics.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SphereVolume a il:Trigger ;
+  il:roleEntity ex:SphereVolumeProblem ;
+  il:roleInBreakthrough ex:SphereCylinderBreakthrough ;
+  il:roleDescription "The longstanding open problem of determining sphere volume drives the result." .
+
+ex:Role_Invariant_SphereRatio a il:InvariantRole ;
+  il:roleEntity ex:SphereVolumeInvariant ;
+  il:roleInBreakthrough ex:SphereCylinderBreakthrough ;
+  il:roleDescription "The 2/3 ratio is the discovered invariant, Archimedes' proudest result." .
+
+ex:Role_PriorTool_Exhaustion a il:PriorToolRole ;
+  il:roleEntity ex:MethodOfExhaustion ;
+  il:roleInBreakthrough ex:SphereCylinderBreakthrough ;
+  il:roleDescription "The method of exhaustion (from Eudoxus) is the proof machinery." .
+
+ex:Role_Trigger_ParabolicArea a il:Trigger ;
+  il:roleEntity ex:ParabolicAreaProblem ;
+  il:roleInBreakthrough ex:QuadratureParabolaBreakthrough ;
+  il:roleDescription "Finding the parabolic segment area is the driving problem." .
+
+ex:Role_NewPrimitive_GeomSeries a il:NewPrimitiveRole ;
+  il:roleEntity ex:GeometricSeries ;
+  il:roleInBreakthrough ex:QuadratureParabolaBreakthrough ;
+  il:roleDescription "The infinite geometric series is the new mathematical object enabling the proof." .
+
+ex:Role_ObstacleBuoyancy a il:ObstacleRole ;
+  il:roleEntity ex:IncommensurabilityObstacle ;
+  il:roleInBreakthrough ex:QuadratureParabolaBreakthrough ;
+  il:roleDescription "The obstacle of curved vs rectilinear incommensurability is what the exhaustion method must overcome." .
+
+ex:Role_Trigger_Buoyancy a il:Trigger ;
+  il:roleEntity ex:BuoyancyProblem ;
+  il:roleInBreakthrough ex:ArchimedeanPrincipleBreakthrough ;
+  il:roleDescription "The practical question of why bodies float or sink triggers the hydrostatic law." .
+
+ex:Role_NewPrimitive_BuoyancyForce a il:NewPrimitiveRole ;
+  il:roleEntity ex:BuoyancyForce ;
+  il:roleInBreakthrough ex:ArchimedeanPrincipleBreakthrough ;
+  il:roleDescription "The upthrust / buoyancy force is the new physical-mathematical object." .
+
+ex:Role_ResultingTheory_Hydrostatics a il:ResultingTheoryRole ;
+  il:roleEntity ex:Hydrostatics ;
+  il:roleInBreakthrough ex:ArchimedeanPrincipleBreakthrough ;
+  il:roleDescription "Hydrostatics as a mathematical discipline is the resulting theory." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_OnSphereCylinder a il:TextSource ;
+  il:name "Archimedes, On the Sphere and Cylinder (c. 225 BCE)" ;
+  il:description "Two-volume treatise proving sphere and cylinder formulae by exhaustion." ;
+  il:year "-225"^^xsd:gYear .
+
+ex:Source_QuadratureParabola a il:TextSource ;
+  il:name "Archimedes, Quadrature of the Parabola (c. 250 BCE)" ;
+  il:description "Treatise in correspondence with Dositheus proving the 4/3 parabolic-area result." ;
+  il:year "-250"^^xsd:gYear .
+
+ex:Source_OnFloatingBodies a il:TextSource ;
+  il:name "Archimedes, On Floating Bodies (c. 250 BCE)" ;
+  il:description "Two-volume founding treatise of hydrostatics." ;
+  il:year "-250"^^xsd:gYear .
+
+ex:Source_TheMethod a il:TextSource ;
+  il:name "Archimedes, The Method of Mechanical Theorems (c. 250 BCE)" ;
+  il:description "Letter to Eratosthenes detailing the mechanical heuristic by which Archimedes discovered his results; preserved in the Archimedes Palimpsest (rediscovered 1906)." ;
+  il:year "-250"^^xsd:gYear .
+
+ex:Evidence_Archimedes_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Archimedes' surviving treatises" ;
+  il:description "Direct source evidence from surviving works: On the Sphere and Cylinder, Quadrature of the Parabola, On Floating Bodies, The Method." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_OnSphereCylinder ;
+  il:derivedFromSource ex:Source_QuadratureParabola ;
+  il:derivedFromSource ex:Source_OnFloatingBodies ;
+  il:derivedFromSource ex:Source_TheMethod .
+
+ex:Evidence_Archimedes_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies between Archimedes' contributions and the corpus cross-links (Euclid, Newton, Huygens)." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Archimedes_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Archimedean breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#         Euclid (euc:), Newton (nwt:), Huygens (huy:)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:MethodOfExhaustion ;
+  il:target euc:EuclideanGeometry ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Archimedes' method of exhaustion builds on Euclid's axiomatic geometry (euc:EuclideanGeometry); Eudoxus' lemma is transmitted through the Elements." .
+
+ex:x02 a il:Connection ;
+  il:source ex:MethodOfExhaustion ;
+  il:target euc:AxiomaticMethod ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The method of exhaustion requires the Archimedean-property lemma and the Euclidean axiomatic method (euc:AxiomaticMethod) for its double-reductio proofs." .
+
+ex:x03 a il:Connection ;
+  il:source ex:QuadratureParabola ;
+  il:target nwt:FundamentalTheoremOfCalculus ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Archimedes' area summations (Quadrature of the Parabola) conceptually anticipate and historically enable Newton's Fundamental Theorem of Calculus (nwt:FundamentalTheoremOfCalculus)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:SphereVolumeProblem ;
+  il:target nwt:AreaQuadratureProblem ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Archimedes' sphere-volume problem (ex:SphereVolumeProblem) is structurally analogous to Newton's general area-quadrature problem (nwt:AreaQuadratureProblem); both require integration of curved magnitudes." .
+
+ex:x05 a il:Connection ;
+  il:source ex:LeverPrinciple ;
+  il:target huy:Mechanics ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Archimedes' law of the lever and statics (ex:LeverPrinciple) directly informs the Mechanics corpus that Huygens (huy:Mechanics) inherits and extends." .
+
+ex:x06 a il:Connection ;
+  il:source ex:CenterOfGravity ;
+  il:target huy:CentrifugalForce ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Archimedes' systematic treatment of the centre of gravity (ex:CenterOfGravity) is the statics foundation on which Huygens builds his centrifugal-force dynamics (huy:CentrifugalForce)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:SphereVolumeProblem ;
+  il:target ex:SphereInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The open problem of the sphere's volume motivates Archimedes' invariant discovery." .
+
+ex:c02 a il:Connection ;
+  il:source ex:SphereInvariantDiscovery ;
+  il:target ex:SphereVolumeInvariant ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The discovery event reveals the 2/3 invariant ratio." .
+
+ex:c03 a il:Connection ;
+  il:source ex:MethodOfExhaustion ;
+  il:target ex:SphereInvariantDiscovery ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The method of exhaustion is the rigorous proof engine for the sphere theorem." .
+
+ex:c04 a il:Connection ;
+  il:source ex:MechanicalMethod ;
+  il:target ex:SphereInvariantDiscovery ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The mechanical heuristic method allows Archimedes to discover the sphere result before formally proving it." .
+
+ex:c05 a il:Connection ;
+  il:source ex:SphereVolumeInvariant ;
+  il:target ex:OnSphereCylinder ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant is formalized in the treatise On the Sphere and Cylinder." .
+
+ex:c06 a il:Connection ;
+  il:source ex:Sphere ;
+  il:target ex:Cylinder ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The sphere is constrained to fit within the circumscribing cylinder of the same height." .
+
+ex:c07 a il:Connection ;
+  il:source ex:ParabolicAreaProblem ;
+  il:target ex:ParabolaDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The parabolic area problem motivates the dimensional lift." .
+
+ex:c08 a il:Connection ;
+  il:source ex:ParabolaDimensionalLift ;
+  il:target ex:QuadratureParabola ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The dimensional lift to geometric series produces the 4/3 quadrature result." .
+
+ex:c09 a il:Connection ;
+  il:source ex:InscribedTriangle ;
+  il:target ex:GeometricSeries ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Successive inscribed triangles generate the geometric series with ratio 1/4." .
+
+ex:c10 a il:Connection ;
+  il:source ex:GeometricSeries ;
+  il:target ex:QuadratureParabola ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The converging geometric series enables the rigorous 4/3 proof." .
+
+ex:c11 a il:Connection ;
+  il:source ex:IncommensurabilityObstacle ;
+  il:target ex:ParabolicAreaProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The obstacle of curved-versus-rectilinear incommensurability is what the exhaustion method must overcome for the parabolic problem." .
+
+ex:c12 a il:Connection ;
+  il:source ex:LeverPrinciple ;
+  il:target ex:MechanicalMethod ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The lever principle underlies the mechanical method of balanced laminas." .
+
+ex:c13 a il:Connection ;
+  il:source ex:BuoyancyProblem ;
+  il:target ex:HydrostaticsFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The practical question of floating bodies motivates the frame inversion." .
+
+ex:c14 a il:Connection ;
+  il:source ex:HydrostaticsFrameInversion ;
+  il:target ex:ArchimedeanPrinciple ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The frame inversion produces Archimedes' Principle." .
+
+ex:c15 a il:Connection ;
+  il:source ex:NegativeWeightObservation ;
+  il:target ex:HydrostaticsFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The observation of apparent weight-loss underwater prompts the new framing." .
+
+ex:c16 a il:Connection ;
+  il:source ex:ArchimedeanPrinciple ;
+  il:target ex:Hydrostatics ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Archimedes' Principle is the founding axiom of the hydrostatics discipline." .
+
+ex:c17 a il:Connection ;
+  il:source ex:DisplacedFluid ;
+  il:target ex:BuoyancyForce ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The displaced fluid volume explains and quantifies the buoyancy force." .
+
+ex:c18 a il:Connection ;
+  il:source ex:ArchimedeanProperty ;
+  il:target ex:MethodOfExhaustion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Archimedean property (for any A, B > 0 some multiple of A exceeds B) is the key lemma enabling error elimination in exhaustion proofs." .
+
+ex:c19 a il:Connection ;
+  il:source ex:CenterOfGravity ;
+  il:target ex:LeverPrinciple ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The concept of centre of gravity is defined and measured via the lever principle." .
+
+ex:c20 a il:Connection ;
+  il:source ex:SandReckoner ;
+  il:target ex:ArithmeticDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Archimedes_CIT ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "The Sand Reckoner pioneers large-number notation, expanding the scope of arithmetic." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Conon ;
+  il:target ex:SphereVolumeProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Archimedes_DER ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "Archimedes corresponded with Conon and sent him early results; Conon's death prompted him to write them up formally." .
+
+ex:c22 a il:Connection ;
+  il:source ex:MechanicalMethod ;
+  il:target ex:QuadratureParabola ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Archimedes_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The mechanical balancing heuristic leads Archimedes to the 4/3 result before the exhaustion proof is written." .

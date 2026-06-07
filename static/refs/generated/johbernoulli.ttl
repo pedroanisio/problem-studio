@@ -1,0 +1,822 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/johbernoulli-lineage#> .
+@prefix lz:   <https://example.org/leibniz-lineage#> .
+@prefix eu:   <https://example.org/euler-lineage#> .
+@prefix hu:   <https://example.org/huygens-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/johbernoulli-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/leibniz-lineage> ,
+    <https://example.org/euler-lineage> ,
+    <https://example.org/huygens-lineage> ;
+  dct:title "Johann Bernoulli Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Johann Bernoulli's idea-lineage (1667–1748), Swiss mathematician,
+  chief propagator of Leibnizian calculus in continental Europe, formulator of the
+  brachistochrone problem, and mentor of Leonhard Euler. Three breakthroughs are modelled:
+
+    1. BRACHISTOCHRONE PROBLEM AND SOLUTION (1696/1697): posing and solving the curve of
+       fastest descent, founding the calculus of variations. (Primary SBO-1.)
+    2. L'HÔPITAL'S RULE (DISCOVERED BY BERNOULLI, ~1694): the limit of a 0/0-form fraction
+       computed by differentiating numerator and denominator; Bernoulli discovered this
+       result and communicated it to the Marquis de L'Hôpital. (Primary SBO_5.)
+    3. EXPONENTIAL CALCULUS AND INTEGRATION TECHNIQUES (1690s): Bernoulli developed methods
+       for integrating exponential functions and reducing differential equations to quadrature,
+       generalizing Leibniz's calculus into a practical problem-solving toolkit. (Primary SBO_2.)
+
+  Cross-links: the Leibniz lineage (Bernoulli propagated Leibniz notation and worked within
+  his calculus); the Euler lineage (Bernoulli mentored Euler, who appears in eu:JohannBernoulli);
+  the Huygens lineage (the brachistochrone answer is a cycloid, hu:Cycloid, and relates to
+  the tautochrone hu:Tautochrone studied by Huygens).
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of the breakthroughs, not
+  Bernoulli's private psychology. L'Hôpital's Rule is historically Bernoulli's discovery,
+  confirmed by Bernoulli's own letters and later by the discovery of his manuscript lectures;
+  however the rule has been known since the 17th century under L'Hôpital's name. The
+  brachistochrone was posed publicly and solved by multiple contributors; only Bernoulli's
+  insight (optical analogy leading to the cycloid) is modelled here. Classifications are an
+  interpretive candidate model, not established fact.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 (analogy transfer) and GBO-2 (aesthetic
+  compression) appear only as bc:hasGenerativeSource.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:JohannBernoulliIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Johann Bernoulli: Brachistochrone, L'Hôpital's Rule, and Exponential Calculus" ;
+  il:description """
+  A lineage map tracing: the brachistochrone challenge and its optical-analogy solution
+  (founding the calculus of variations); Bernoulli's discovery of the limit rule later
+  named after L'Hôpital; and his systematic development of exponential integration as a
+  new domain of Leibnizian calculus.
+  """ ;
+  il:hasNode
+    ex:JohannBernoulli , ex:JacobBernoulli , ex:LHopital , ex:Leibniz ,
+    ex:Euler , ex:Newton , ex:DanielBernoulli ,
+    ex:CalculusCommunity , ex:ParisAcademy ,
+
+    ex:CalculusDomain , ex:MechanicsDomain , ex:OptimizationDomain , ex:VariationalCalculusDomain ,
+
+    ex:CurveDescentProblem , ex:LimitRuleProblem , ex:ExponentialIntegrationProblem ,
+    ex:ZeroOverZeroObstacle , ex:NoUnifiedCurveProblem ,
+
+    ex:OldGeometricDescentRep , ex:NewOpticalAnalogueRep ,
+
+    ex:BrachistochroneFrameInversion ,
+    ex:LHopitalRuleInvariantDiscovery ,
+    ex:ExponentialCalculusOntologyExpansion ,
+
+    ex:Cycloid , ex:CalculusOfVariations , ex:OpticalAnalogyPrinciple ,
+    ex:LHopitalRule , ex:IndeterminateFormConcept , ex:LimitOperator ,
+    ex:ExponentialFunction , ex:ExponentialIntegral , ex:DifferentialEquationMethod ,
+    ex:IntegrationByParts , ex:AnalyticCalculus ,
+
+    ex:Pattern_OpticsToMechanics , ex:Pattern_DifferentiateToLimit ,
+    ex:Pattern_NewFunctionClass ,
+
+    ex:Role_Trigger_BrachistochroneChallenge , ex:Role_NewPrimitive_Cycloid ,
+    ex:Role_Invariant_LimitRule , ex:Role_NewPrimitive_ExponentialFunction ,
+    ex:Role_ResultingTheory_VariationalCalculus , ex:Role_ResultingTheory_AnalyticCalculus ,
+
+    ex:Source_BrachistochroneActa1696 , ex:Source_LHopitalLetters1694 ,
+    ex:Source_ExponentialPapers1697 ,
+    ex:Evidence_JohBernoulli_CIT , ex:Evidence_JohBernoulli_DER , ex:Evidence_JohBernoulli_HEU ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:BrachistochroneBreakthrough ,
+    ex:LHopitalRuleBreakthrough ,
+    ex:ExponentialCalculusBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:JohannBernoulli a il:Person ;
+  il:name "Johann Bernoulli" ;
+  il:description "Swiss mathematician; advocate of Leibnizian calculus, formulator of the brachistochrone problem, discoverer of L'Hôpital's rule, and mentor of Euler." ;
+  il:year "1667"^^xsd:gYear ;
+  schema:nationality "Swiss" ;
+  schema:affiliation "University of Basel" ;
+  schema:birthPlace "Basel, Switzerland" ;
+  schema:deathDate "1748"^^xsd:gYear ;
+  schema:knowsAbout "infinitesimal calculus" ;
+  owl:sameAs eu:JohannBernoulli .
+
+ex:JacobBernoulli a il:Person ;
+  il:name "Jacob Bernoulli" ;
+  il:description "Johann's older brother; introduced him to Leibniz's calculus; rival in brachistochrone and isoperimetric disputes." ;
+  il:year "1655"^^xsd:gYear .
+
+ex:LHopital a il:Person ;
+  il:name "Guillaume de L'Hôpital" ;
+  il:description "French marquis who paid Bernoulli to teach him calculus; published Bernoulli's results as his own in 1696 Analyse." ;
+  il:year "1661"^^xsd:gYear .
+
+ex:Leibniz a il:Person ;
+  il:name "Gottfried Wilhelm Leibniz" ;
+  il:description "Co-inventor of calculus; Bernoulli was his chief pupil and propagator on the Continent." ;
+  il:year "1646"^^xsd:gYear ;
+  owl:sameAs lz:Leibniz .
+
+ex:Euler a il:Person ;
+  il:name "Leonhard Euler" ;
+  il:description "Bernoulli's most famous pupil; inherited and transformed the Bernoulli-Leibniz calculus program." ;
+  il:year "1707"^^xsd:gYear ;
+  owl:sameAs eu:Euler .
+
+ex:Newton a il:Person ;
+  il:name "Isaac Newton" ;
+  il:description "Solved the brachistochrone overnight; rival of Leibniz and Bernoulli in calculus priority dispute." ;
+  il:year "1643"^^xsd:gYear .
+
+ex:DanielBernoulli a il:Person ;
+  il:name "Daniel Bernoulli" ;
+  il:description "Johann's son; fluid dynamicist; rival in Paris Academy prize competition." ;
+  il:year "1700"^^xsd:gYear .
+
+ex:CalculusCommunity a il:Community ;
+  il:name "Continental calculus community" ;
+  il:description "The Leibnizian mathematical circle including the Bernoullis, L'Hôpital, and Euler." .
+
+ex:ParisAcademy a il:Community ;
+  il:name "Académie royale des sciences de Paris" ;
+  il:description "The Paris Royal Academy, which hosted prize competitions where Bernoulli competed." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:CalculusDomain a il:Domain ; il:name "Infinitesimal calculus" .
+ex:MechanicsDomain a il:Domain ; il:name "Rational mechanics" .
+ex:OptimizationDomain a il:Domain ; il:name "Optimization of curves" .
+ex:VariationalCalculusDomain a il:Domain ; il:name "Calculus of variations" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:CurveDescentProblem a il:Problem ;
+  il:name "Brachistochrone: curve of fastest descent" ;
+  il:description "Given two points in a vertical plane, find the curve along which a particle slides under gravity in minimum time." ;
+  il:belongsToDomain ex:OptimizationDomain ;
+  il:hasObstacle ex:NoUnifiedCurveProblem .
+
+ex:NoUnifiedCurveProblem a il:Obstacle ;
+  il:name "No unified curve-optimization method" ;
+  il:description "Existing geometric methods could not optimise over an entire family of curves without trial and error." ;
+  il:belongsToDomain ex:OptimizationDomain .
+
+ex:LimitRuleProblem a il:Problem ;
+  il:name "Evaluating indeterminate 0/0 limits" ;
+  il:description "How to evaluate the limiting value of a fraction whose numerator and denominator both tend to zero?" ;
+  il:belongsToDomain ex:CalculusDomain ;
+  il:hasObstacle ex:ZeroOverZeroObstacle .
+
+ex:ZeroOverZeroObstacle a il:Obstacle ;
+  il:name "0/0 indeterminate form" ;
+  il:description "A fraction with numerator and denominator both approaching zero has no obvious limiting value." ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:ExponentialIntegrationProblem a il:Problem ;
+  il:name "Integrating exponential and transcendental functions" ;
+  il:description "The Leibnizian calculus of the 1680s lacked systematic methods for integrating functions of the form a^x and related transcendental curves." ;
+  il:belongsToDomain ex:CalculusDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldGeometricDescentRep a il:RepresentationState ;
+  il:name "Old representation: descent curves as geometric objects" ;
+  il:description "Descent curves treated as given geometric shapes; optimisation done by point-by-point trial without differential machinery." ;
+  il:representationInput ex:CurveDescentProblem ;
+  il:representationPrimitive ex:Cycloid ;
+  il:representationOutput ex:BrachistochroneBreakthrough ;
+  il:representationGoal ex:CurveDescentProblem .
+
+ex:NewOpticalAnalogueRep a il:RepresentationState ;
+  il:name "New representation: descent path as a light ray in layered medium" ;
+  il:description "The particle's path recast as a light ray obeying Snell's law in an infinitely layered medium; Fermat's principle then directly yields the cycloid." ;
+  il:representationInput ex:CurveDescentProblem ;
+  il:representationPrimitive ex:OpticalAnalogyPrinciple ;
+  il:representationOutput ex:CalculusOfVariations ;
+  il:representationGoal ex:VariationalCalculusDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:Cycloid a il:MathematicalObject ;
+  il:name "Cycloid" ;
+  il:description "The curve traced by a point on a rolling circle; the solution to the brachistochrone problem." ;
+  il:belongsToDomain ex:OptimizationDomain .
+
+ex:CalculusOfVariations a il:Theory ;
+  il:name "Calculus of variations" ;
+  il:description "The branch of calculus that seeks functions optimising a functional; born from the brachistochrone challenge." ;
+  il:createdBy ex:JohannBernoulli ;
+  il:belongsToDomain ex:VariationalCalculusDomain ;
+  il:addressesProblem ex:CurveDescentProblem .
+
+ex:OpticalAnalogyPrinciple a il:Principle ;
+  il:name "Optical analogy principle (Fermat + Snell)" ;
+  il:description "Bernoulli recast the particle path as a light ray in layers of varying density, applying Snell's law to find the curve of fastest descent." ;
+  il:createdBy ex:JohannBernoulli ;
+  il:belongsToDomain ex:OptimizationDomain .
+
+ex:LHopitalRule a il:Principle ;
+  il:name "L'Hôpital's rule (Bernoulli's discovery)" ;
+  il:description "For functions f,g with f(a)=g(a)=0 (or ∞), lim f/g = lim f'/g', reducing the indeterminate form to a simpler limit. Discovered by Bernoulli and communicated to L'Hôpital circa 1694." ;
+  il:createdBy ex:JohannBernoulli ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:IndeterminateFormConcept a il:Concept ;
+  il:name "Indeterminate form (0/0, ∞/∞)" ;
+  il:description "A limit expression whose value is not determined by elementary substitution." ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:LimitOperator a il:MathematicalObject ;
+  il:name "Limit operator" ;
+  il:description "The mathematical operation of passing to the limiting value; central to Bernoulli's resolution of indeterminate forms." ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:ExponentialFunction a il:MathematicalObject ;
+  il:name "Exponential function a^x" ;
+  il:description "Functions of the form a^x, whose differentiation and integration Bernoulli systematically worked out." ;
+  il:createdBy ex:JohannBernoulli ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:ExponentialIntegral a il:MathematicalObject ;
+  il:name "Exponential integral and logarithmic integration" ;
+  il:description "The antiderivative of a^x and allied transcendental integrals, systematically computed by Bernoulli in the 1690s." ;
+  il:createdBy ex:JohannBernoulli ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:DifferentialEquationMethod a il:Method ;
+  il:name "Differential equation reduction methods" ;
+  il:description "Bernoulli's systematic techniques—separation of variables, reduction to quadrature—for solving ordinary differential equations." ;
+  il:createdBy ex:JohannBernoulli ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:IntegrationByParts a il:Method ;
+  il:name "Integration by parts" ;
+  il:description "The rule ∫u dv = uv − ∫v du, attributed to Bernoulli as a key technique in his calculus programme." ;
+  il:createdBy ex:JohannBernoulli ;
+  il:belongsToDomain ex:CalculusDomain .
+
+ex:AnalyticCalculus a il:Theory ;
+  il:name "Analytic-algebraic calculus programme" ;
+  il:description "Bernoulli's broadening of Leibniz's calculus into a systematic algebraic tool for curves, series, exponentials, and differential equations." ;
+  il:createdBy ex:JohannBernoulli ;
+  il:belongsToDomain ex:CalculusDomain ;
+  il:usesMathematics ex:ExponentialFunction ;
+  il:usesMathematics ex:IntegrationByParts ;
+  il:addressesProblem ex:ExponentialIntegrationProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_OpticsToMechanics a il:AnalogyEvent ;
+  il:name "Optics-to-mechanics analogy pattern" ;
+  il:description "A principle from optics (Fermat's least-time) is transferred to a mechanical problem (fastest-descent path), reframing the search as a light-refraction calculation." .
+
+ex:Pattern_DifferentiateToLimit a il:InstanceToInvariantPattern ;
+  il:name "Differentiate-to-evaluate-limit pattern" ;
+  il:description "Replace evaluation of an indeterminate 0/0 ratio by the ratio of derivatives, uncovering the true limit as an invariant." .
+
+ex:Pattern_NewFunctionClass a il:RelationToObjectPattern ;
+  il:name "New-function-class pattern" ;
+  il:description "A class of functions previously treated as exotic curves is given algebraic–analytic standing, expanding the domain of calculus." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:BrachistochroneFrameInversion a il:FrameInversionEvent ;
+  il:name "Brachistochrone frame inversion" ;
+  il:description "Bernoulli replaced the assumption that the descent path is a geometric figure to be guessed by the assumption that it behaves like a light ray in a layered medium, inverting the foundational framing of the problem from geometry to optics and enabling Snell's-law differentiation." ;
+  il:performedBy ex:JohannBernoulli ;
+  il:hasInput ex:CurveDescentProblem ;
+  il:hasInput ex:OldGeometricDescentRep ;
+  il:hasOutput ex:NewOpticalAnalogueRep ;
+  il:hasOutput ex:Cycloid ;
+  il:invertsAssumption ex:OldGeometricDescentRep ;
+  il:hasCognitivePattern ex:Pattern_OpticsToMechanics ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LHopitalRuleInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "L'Hôpital-rule invariant discovery" ;
+  il:description "Bernoulli discovered that the ratio of derivatives f'/g' is an invariant that replaces the indeterminate form f/g at a limit point, giving a universal method for 0/0 and ∞/∞ forms." ;
+  il:performedBy ex:JohannBernoulli ;
+  il:hasInput ex:LimitRuleProblem ;
+  il:hasInput ex:ZeroOverZeroObstacle ;
+  il:hasOutput ex:LHopitalRule ;
+  il:hasOutput ex:LimitOperator ;
+  il:discoversInvariant ex:LimitOperator ;
+  il:hasCognitivePattern ex:Pattern_DifferentiateToLimit ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ExponentialCalculusOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Exponential-calculus ontology expansion" ;
+  il:description "Bernoulli admitted exponential and logarithmic functions as first-class objects of calculus, developing integration by parts and reduction of differential equations to quadrature, expanding the domain of Leibniz's calculus." ;
+  il:performedBy ex:JohannBernoulli ;
+  il:hasInput ex:ExponentialIntegrationProblem ;
+  il:hasOutput ex:ExponentialFunction ;
+  il:hasOutput ex:IntegrationByParts ;
+  il:hasOutput ex:AnalyticCalculus ;
+  il:expandsOntologyWith ex:ExponentialFunction ;
+  il:expandsOntologyWith ex:ExponentialIntegral ;
+  il:expandsOntologyWith ex:IntegrationByParts ;
+  il:hasCognitivePattern ex:Pattern_NewFunctionClass ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:BrachistochroneBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Brachistochrone breakthrough" ;
+  il:description "Bernoulli's 1696 posing and optical-analogy solution of the brachistochrone, founding the calculus of variations." ;
+  il:performedBy ex:JohannBernoulli ;
+  il:hasInput ex:CurveDescentProblem ;
+  il:hasOutput ex:Cycloid ;
+  il:hasOutput ex:CalculusOfVariations ;
+  il:hasCognitivePattern ex:Pattern_OpticsToMechanics ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Johann Bernoulli" ;
+  bc:year 1697 ;
+  bc:workTitle "Problema novum ad cujus solutionem Mathematici invitantur (Acta Eruditorum, 1697)" ;
+  bc:domain "Calculus of variations" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. Bernoulli replaced the governing assumption (the path is
+  a geometric figure found by trial) with a new axiom (the path behaves as a light ray in
+  a continuously varying medium), making Snell's law the operative equation. This was
+  explicitly stated in his letter to L'Hôpital of December 1696.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the mechanical descent problem is lifted into the optical domain
+      (a richer ambient space with additional structure -- Snell refraction), from which the
+      cycloid solution is projected back.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Bernoulli transferred Fermat's principle of least
+      time from optics to particle mechanics (a GBO is never primary -- CL-6).
+
+  Cross-link: the answer is a cycloid (hu:Cycloid); Huygens had already shown the cycloid
+  is the tautochrone (hu:Tautochrone); Bernoulli knew this result.
+  """ .
+
+ex:LHopitalRuleBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "L'Hôpital's rule (Bernoulli's discovery)" ;
+  il:description "Bernoulli's discovery circa 1694 that indeterminate 0/0 limits can be evaluated by differentiating numerator and denominator separately; communicated to L'Hôpital and published under his name in 1696." ;
+  il:performedBy ex:JohannBernoulli ;
+  il:hasInput ex:LimitRuleProblem ;
+  il:hasOutput ex:LHopitalRule ;
+  il:hasCognitivePattern ex:Pattern_DifferentiateToLimit ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Johann Bernoulli" ;
+  bc:year 1694 ;
+  bc:workTitle "Lecture notes communicated to L'Hôpital (1694); published in Analyse des infiniment petits, 1696" ;
+  bc:domain "Infinitesimal calculus" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The invariant is the ratio f'/g' -- a structural
+  quantity that remains well-defined and equal to the limit even when f and g individually
+  vanish. Discovering this invariant resolves the indeterminate form universally.
+
+  Secondary:
+    SBO-4 Representation Shift: the limit is re-represented not as a ratio of vanishing
+      quantities but as a ratio of derivatives -- a shift in the operative encoding.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: Bernoulli compressed an apparently case-by-case problem
+      (each indeterminate form seemed different) into a single elegant differentiation rule
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: builds on Leibniz's differential operator (lz:Differential) and his
+  calculus notation (lz:LeibnizNotation).
+  """ .
+
+ex:ExponentialCalculusBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Exponential calculus ontology expansion" ;
+  il:description "Bernoulli's 1690s systematic incorporation of exponential and logarithmic functions into calculus, including integration by parts and reduction of differential equations to quadrature." ;
+  il:performedBy ex:JohannBernoulli ;
+  il:hasInput ex:ExponentialIntegrationProblem ;
+  il:hasOutput ex:ExponentialFunction ;
+  il:hasOutput ex:IntegrationByParts ;
+  il:hasOutput ex:AnalyticCalculus ;
+  il:hasCognitivePattern ex:Pattern_NewFunctionClass ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Johann Bernoulli" ;
+  bc:year 1697 ;
+  bc:workTitle "De exponentialibus et seriebus (Acta Eruditorum, 1697); Opera Omnia Vol. I" ;
+  bc:domain "Infinitesimal calculus" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Bernoulli expanded the class of objects in calculus by
+  admitting exponential functions a^x, their integrals, and the technique of integration by
+  parts as standard tools, making the Leibnizian programme applicable to transcendental curves.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the integration-by-parts formula ∫u dv = uv − ∫v du is an
+      invariant structural identity preserved across all choices of u and v.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Bernoulli extended the polynomial integration
+      analogy to exponential functions, treating a^x as structurally parallel to x^n
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the expanded calculus toolkit was transmitted directly to Euler (eu:JohannBernoulli
+  is the teacher node in the Euler lineage) and to L'Hôpital via lecture notes (lz:CalculusTheory).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_BrachistochroneChallenge a il:Trigger ;
+  il:roleEntity ex:CurveDescentProblem ;
+  il:roleInBreakthrough ex:BrachistochroneBreakthrough ;
+  il:roleDescription "The publicly posed challenge in Acta Eruditorum (1696) initiated the breakthrough." .
+
+ex:Role_NewPrimitive_Cycloid a il:NewPrimitiveRole ;
+  il:roleEntity ex:Cycloid ;
+  il:roleInBreakthrough ex:BrachistochroneBreakthrough ;
+  il:roleDescription "The cycloid emerges as the solution object -- the first example of a variationally optimal curve." .
+
+ex:Role_ResultingTheory_VariationalCalculus a il:ResultingTheoryRole ;
+  il:roleEntity ex:CalculusOfVariations ;
+  il:roleInBreakthrough ex:BrachistochroneBreakthrough ;
+  il:roleDescription "The calculus of variations is the downstream theory founded by the brachistochrone competition." .
+
+ex:Role_Invariant_LimitRule a il:InvariantRole ;
+  il:roleEntity ex:LHopitalRule ;
+  il:roleInBreakthrough ex:LHopitalRuleBreakthrough ;
+  il:roleDescription "The rule is the invariant method: differentiate numerator and denominator to resolve any 0/0 form." .
+
+ex:Role_NewPrimitive_ExponentialFunction a il:NewPrimitiveRole ;
+  il:roleEntity ex:ExponentialFunction ;
+  il:roleInBreakthrough ex:ExponentialCalculusBreakthrough ;
+  il:roleDescription "The exponential function a^x becomes a first-class calculable object." .
+
+ex:Role_ResultingTheory_AnalyticCalculus a il:ResultingTheoryRole ;
+  il:roleEntity ex:AnalyticCalculus ;
+  il:roleInBreakthrough ex:ExponentialCalculusBreakthrough ;
+  il:roleDescription "Bernoulli's analytic-algebraic calculus programme is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_BrachistochroneActa1696 a il:TextSource ;
+  il:name "Bernoulli, Problema novum (Acta Eruditorum, June 1696 and May 1697)" ;
+  il:description "The original brachistochrone challenge and Bernoulli's published solution." ;
+  il:year "1697"^^xsd:gYear .
+
+ex:Source_LHopitalLetters1694 a il:TextSource ;
+  il:name "Bernoulli lecture notes / letters to L'Hôpital (1694–1695)" ;
+  il:description "Manuscript lectures containing what became L'Hôpital's rule; later confirmed by historians." ;
+  il:year "1694"^^xsd:gYear .
+
+ex:Source_ExponentialPapers1697 a il:TextSource ;
+  il:name "Bernoulli, De exponentialibus (Acta Eruditorum, 1697)" ;
+  il:description "Papers developing the calculus of exponential and logarithmic functions." ;
+  il:year "1697"^^xsd:gYear .
+
+ex:Evidence_JohBernoulli_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Bernoulli's published works" ;
+  il:description "Source evidence for the three breakthroughs drawn from Bernoulli's Acta Eruditorum papers and Opera Omnia." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_BrachistochroneActa1696 ;
+  il:derivedFromSource ex:Source_LHopitalLetters1694 ;
+  il:derivedFromSource ex:Source_ExponentialPapers1697 .
+
+ex:Evidence_JohBernoulli_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Bernoulli's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_JohBernoulli_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Bernoulli breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#    Leibniz lineage: lz:Leibniz, lz:Differential, lz:LeibnizNotation, lz:CalculusTheory
+#    Euler lineage:   eu:JohannBernoulli, eu:JacobBernoulli
+#    Huygens lineage: hu:Cycloid, hu:Tautochrone
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:JohannBernoulli ;
+  il:target lz:Leibniz ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Bernoulli was Leibniz's most important student and propagator; his entire programme presupposes Leibniz's calculus (lz:Leibniz)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:AnalyticCalculus ;
+  il:target lz:LeibnizNotation ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Bernoulli's entire analytic calculus was written in and propagated Leibniz's d-notation (lz:LeibnizNotation)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:ExponentialCalculusBreakthrough ;
+  il:target lz:CalculusTheory ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Bernoulli's exponential and integration-by-parts programme generalised Leibniz's foundational calculus (lz:CalculusTheory)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:JohannBernoulli ;
+  il:target eu:JohannBernoulli ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The Euler lineage records Johann Bernoulli as Euler's teacher (eu:JohannBernoulli); this edge deduplicates the person across lineages." .
+
+ex:x05 a il:Connection ;
+  il:source ex:Cycloid ;
+  il:target hu:Cycloid ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The brachistochrone solution is the cycloid (hu:Cycloid) that Huygens had already identified as the tautochrone; Bernoulli knew Huygens's work." .
+
+ex:x06 a il:Connection ;
+  il:source ex:CalculusOfVariations ;
+  il:target hu:Tautochrone ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Huygens's tautochrone (hu:Tautochrone) and Bernoulli's brachistochrone are twin extremal-curve problems sharing the cycloid as answer; the connection seeded the calculus of variations." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:CurveDescentProblem ;
+  il:target ex:BrachistochroneFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The descent problem drives the frame inversion." .
+
+ex:c02 a il:Connection ;
+  il:source ex:BrachistochroneFrameInversion ;
+  il:target ex:Cycloid ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The optical analogy reveals the cycloid as the answer." .
+
+ex:c03 a il:Connection ;
+  il:source ex:OpticalAnalogyPrinciple ;
+  il:target ex:BrachistochroneFrameInversion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Snell's law and Fermat's least-time principle enable the frame inversion." .
+
+ex:c04 a il:Connection ;
+  il:source ex:Cycloid ;
+  il:target ex:CalculusOfVariations ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The cycloid solution is the founding example of variational calculus." .
+
+ex:c05 a il:Connection ;
+  il:source ex:NoUnifiedCurveProblem ;
+  il:target ex:CurveDescentProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The lack of a unified optimisation method was the prior obstacle." .
+
+ex:c06 a il:Connection ;
+  il:source ex:JacobBernoulli ;
+  il:target ex:BrachistochroneBreakthrough ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Jacob independently solved the brachistochrone and reformulated the variational approach, generating the isoperimetric extension." .
+
+ex:c07 a il:Connection ;
+  il:source ex:LimitRuleProblem ;
+  il:target ex:LHopitalRuleInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The 0/0 limit problem motivates the invariant discovery." .
+
+ex:c08 a il:Connection ;
+  il:source ex:LHopitalRuleInvariantDiscovery ;
+  il:target ex:LHopitalRule ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The invariant discovery establishes L'Hôpital's rule." .
+
+ex:c09 a il:Connection ;
+  il:source ex:ZeroOverZeroObstacle ;
+  il:target ex:LimitRuleProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The indeterminate 0/0 form is the obstacle that the rule resolves." .
+
+ex:c10 a il:Connection ;
+  il:source ex:LHopitalRule ;
+  il:target ex:LimitOperator ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "L'Hôpital's rule formalises the limit operator for indeterminate forms." .
+
+ex:c11 a il:Connection ;
+  il:source ex:LHopital ;
+  il:target ex:LHopitalRule ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "L'Hôpital published the rule under his own name, though the discovery is Bernoulli's." .
+
+ex:c12 a il:Connection ;
+  il:source ex:ExponentialIntegrationProblem ;
+  il:target ex:ExponentialCalculusOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The gap in existing calculus for exponentials motivates the ontology expansion." .
+
+ex:c13 a il:Connection ;
+  il:source ex:ExponentialCalculusOntologyExpansion ;
+  il:target ex:ExponentialFunction ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The expansion introduces exponential functions as full calculus objects." .
+
+ex:c14 a il:Connection ;
+  il:source ex:ExponentialCalculusOntologyExpansion ;
+  il:target ex:IntegrationByParts ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Integration by parts is a key product of the expansion." .
+
+ex:c15 a il:Connection ;
+  il:source ex:IntegrationByParts ;
+  il:target ex:DifferentialEquationMethod ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Integration by parts underpins Bernoulli's differential-equation reduction methods." .
+
+ex:c16 a il:Connection ;
+  il:source ex:DifferentialEquationMethod ;
+  il:target ex:AnalyticCalculus ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The differential-equation methods are a pillar of Bernoulli's analytic calculus programme." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Euler ;
+  il:target ex:CalculusOfVariations ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Euler systematised and generalised Bernoulli's brachistochrone insight into the full calculus of variations." .
+
+ex:c18 a il:Connection ;
+  il:source ex:JohannBernoulli ;
+  il:target ex:Euler ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Bernoulli mentored Euler, transmitting his calculus programme and enabling Euler's subsequent work." .
+
+ex:c19 a il:Connection ;
+  il:source ex:AnalyticCalculus ;
+  il:target ex:CalculusOfVariations ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The analytic calculus toolkit is the technical foundation for the calculus of variations." .
+
+ex:c20 a il:Connection ;
+  il:source ex:IndeterminateFormConcept ;
+  il:target ex:LHopitalRuleInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The recognition of indeterminate forms as a class motivates the systematic search for an invariant method." .
+
+ex:c21 a il:Connection ;
+  il:source ex:BrachistochroneBreakthrough ;
+  il:target ex:ExponentialCalculusBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The brachistochrone programme required advanced integration of transcendental curves, spurring the exponential calculus work." .
+
+ex:c22 a il:Connection ;
+  il:source ex:LHopitalRule ;
+  il:target ex:AnalyticCalculus ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_JohBernoulli_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "L'Hôpital's rule is a core analytical tool within Bernoulli's analytic calculus programme." .

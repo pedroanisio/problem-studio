@@ -1,0 +1,830 @@
+@prefix il:     <https://w3id.org/idea-lineage#> .
+@prefix ex:     <https://example.org/euclid-lineage#> .
+@prefix gauss:  <https://example.org/gauss-lineage#> .
+@prefix euler:  <https://example.org/euler-lineage#> .
+@prefix peano:  <https://example.org/peano-lineage#> .
+@prefix kt:     <https://w3id.org/ktree#> .
+@prefix bc:     <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/euclid-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/euler-lineage> ,
+    <https://example.org/peano-lineage> ;
+  dct:title "Euclid Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Euclid of Alexandria's idea-lineage (fl. c. 300 BCE), the
+  Greek mathematician who authored the Elements — the foundational treatise of
+  Western mathematics — and taught at Alexandria under Ptolemy I. Three
+  breakthroughs are modelled with diversified primary BCP operators:
+
+    1. AXIOMATIC METHOD IN GEOMETRY (Elements Books I–VI, c. 300 BCE): Euclid
+       systematised plane geometry from five postulates and five common notions
+       into a logically ordered chain of 465 propositions. The primordial frame
+       inversion: instead of geometry as applied rule-of-thumb, it becomes a
+       deductive system grounded in explicit axioms. (Primary SBO-1.)
+
+    2. INFINITY OF PRIMES (Elements Book IX, Proposition 20, c. 300 BCE): Euclid
+       proved that for any finite list of primes a larger prime always exists —
+       the first proof by contradiction in number theory. (Primary SBO-5.)
+
+    3. EUCLIDEAN ALGORITHM AND THE THEORY OF DIVISIBILITY (Elements Books VII–IX,
+       c. 300 BCE): a recursive subtraction procedure for computing the greatest
+       common divisor (GCD) of two integers — the first recorded nontrivial
+       algorithm — together with the Fundamental Theorem of Arithmetic (unique
+       prime factorisation). (Primary SBO-2.)
+
+  Cross-links: Euclid's axiomatic method is the direct template for Peano's
+  axioms of arithmetic (peano:PeanoAxioms); Euclid's proof of infinitely many
+  primes seeds the Euler product / zeta-function programme (euler:ZetaFunction);
+  Euclid's algorithm and divisibility framework is the ancestor of Gauss's
+  modular arithmetic (gauss:ModularArithmetic).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and
+  aesthetic compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of Euclid's
+  contributions, not a psychological reconstruction of his private cognition.
+  Because Euclid's life is almost entirely undocumented, biographical claims are
+  confined to what is accepted by modern scholarship (principally from Proclus,
+  c. 450 CE). Dates are scholarly consensus ranges. Classifications are an
+  interpretive candidate model, not established fact.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:EuclidIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Euclid of Alexandria: Axiomatic Geometry, Infinity of Primes, and the Euclidean Algorithm" ;
+  il:description """
+  A lineage map from the axiomatic reorganisation of Greek geometry, through the
+  first proof that primes are infinite, to the foundational algorithm for
+  computing the greatest common divisor and the Fundamental Theorem of Arithmetic.
+  """ ;
+  il:hasNode
+    ex:Euclid , ex:PtolemyI , ex:Eudoxus , ex:Theaetetus , ex:Pythagoras ,
+    ex:MathematicsSchoolAlexandria ,
+
+    ex:GeometryDomain , ex:NumberTheoryDomain , ex:FoundationsDomain , ex:AlgorithmicsDomain ,
+
+    ex:GeometricRuleOfThumbProblem , ex:PrimeInfinityProblem , ex:GCDComputationProblem ,
+    ex:IncommensurabilityObservation , ex:PrimeCompositeObservation ,
+
+    ex:OldGeometryRep , ex:NewAxiomaticRep ,
+
+    ex:AxiomaticReorganisationFrameInversion ,
+    ex:InfinitePrimesInvariantDiscovery ,
+    ex:AlgorithmOntologyExpansion ,
+
+    ex:EuclideanPostulates , ex:EuclideanProposition , ex:EuclideanGeometry ,
+    ex:ParallelPostulate , ex:AxiomaticMethod ,
+    ex:PrimeNumber , ex:InfinitePrimesTheorem , ex:ProofByContradiction ,
+    ex:GCDAlgorithm , ex:FundamentalTheoremOfArithmetic , ex:PrimeDivisibility ,
+    ex:PlatonisSolids ,
+
+    ex:Pattern_RuleToAxiom , ex:Pattern_FiniteToInfinite , ex:Pattern_ProcessToAlgorithm ,
+
+    ex:Role_Trigger_GeometricRuleOfThumb , ex:Role_Invariant_ParallelPostulate ,
+    ex:Role_NewPrimitive_Axiom , ex:Role_Trigger_PrimeInfinity ,
+    ex:Role_Invariant_PrimeNumber , ex:Role_NewPrimitive_GCDAlgorithm ,
+    ex:Role_ResultingTheory_EuclideanGeometry , ex:Role_ResultingTheory_NumberTheory ,
+
+    ex:Source_Elements300BCE , ex:Source_Optics , ex:Source_Data ,
+    ex:Evidence_Euclid_CIT , ex:Evidence_Euclid_DER , ex:Evidence_Euclid_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 ,
+    ex:c07 , ex:c08 , ex:c09 , ex:c10 , ex:c11 , ex:c12 ,
+    ex:c13 , ex:c14 , ex:c15 , ex:c16 , ex:c17 , ex:c18 ,
+    ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:AxiomaticGeometryBreakthrough ,
+    ex:InfinitePrimesBreakthrough ,
+    ex:EuclideanAlgorithmBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Euclid a il:Person ;
+  il:name "Euclid of Alexandria" ;
+  il:description "Greek mathematician active in Alexandria c. 300 BCE; author of the Elements, Optics, Data, and Phaenomena; founder of the axiomatic method in mathematics." ;
+  schema:nationality "Greek" ;
+  schema:affiliation "Mathematical school at Alexandria (Mouseion)" ;
+  schema:birthPlace "Alexandria, Egypt (fl. c. 300 BCE; birthplace unknown)" ;
+  schema:knowsAbout "geometry, number theory, axiomatic method, optics" .
+
+ex:PtolemyI a il:Person ;
+  il:name "Ptolemy I Soter" ;
+  il:description "Ruler of Egypt (r. c. 305–285 BCE) under whose patronage Euclid taught at Alexandria." .
+
+ex:Eudoxus a il:Person ;
+  il:name "Eudoxus of Cnidus" ;
+  il:description "Greek mathematician (c. 408–355 BCE); his theory of proportions, adopted by Euclid in Elements Book V, resolved the incommensurability crisis." .
+
+ex:Theaetetus a il:Person ;
+  il:name "Theaetetus of Athens" ;
+  il:description "Greek mathematician (c. 417–369 BCE); his work on the five regular solids and irrational magnitudes was incorporated by Euclid into the Elements." .
+
+ex:Pythagoras a il:Person ;
+  il:name "Pythagoras of Samos" ;
+  il:description "Pre-Socratic Greek mathematician (c. 570–495 BCE); Pythagorean mathematics — including the theorem bearing his name — was synthesised and proved rigorously by Euclid." .
+
+ex:MathematicsSchoolAlexandria a il:Community ;
+  il:name "Mathematical school at Alexandria" ;
+  il:description "The scholarly community gathered by Euclid at the Mouseion of Alexandria, which included pupils who later worked with Apollonius of Perga." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:GeometryDomain a il:Domain ;
+  il:name "Geometry" ;
+  il:description "Plane and solid geometry, including the construction of regular figures." .
+
+ex:NumberTheoryDomain a il:Domain ;
+  il:name "Number theory" ;
+  il:description "The study of integers, primes, divisibility, and the GCD algorithm." .
+
+ex:FoundationsDomain a il:Domain ;
+  il:name "Foundations of mathematics" ;
+  il:description "The axiomatic and logical foundations of mathematical reasoning." .
+
+ex:AlgorithmicsDomain a il:Domain ;
+  il:name "Algorithmics" ;
+  il:description "The study of step-by-step procedures for mathematical computation." .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:GeometricRuleOfThumbProblem a il:Problem ;
+  il:name "Geometry as empirical rule-of-thumb" ;
+  il:description "Greek and Egyptian geometry prior to Euclid consisted of practically useful results lacking rigorous justification. The problem: how to organise geometry as a necessary, universally valid body of knowledge." ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:PrimeInfinityProblem a il:Problem ;
+  il:name "Is the supply of prime numbers finite or infinite?" ;
+  il:description "Given any finite list of primes, does there always exist a prime not on the list? This was an open question whose answer Euclid gave in Elements IX.20." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:GCDComputationProblem a il:Problem ;
+  il:name "Computing the greatest common divisor" ;
+  il:description "Given two positive integers, how can their GCD be found systematically? The need for a general, terminating procedure." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:IncommensurabilityObservation a il:Observation ;
+  il:name "Incommensurable magnitudes" ;
+  il:description "The diagonal of a square is not commensurable with its side — a discovery attributed to the Pythagoreans that shook the foundation of ratio-based geometry." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:PrimeCompositeObservation a il:Observation ;
+  il:name "Every integer > 1 is either prime or composite" ;
+  il:description "Observation that every positive integer greater than 1 can be expressed as a product of prime factors, motivating the search for a proof of unique factorisation." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the FrameInversionEvent / RepresentationShift)
+#################################################################
+
+ex:OldGeometryRep a il:RepresentationState ;
+  il:name "Old representation: geometry as empirical practice" ;
+  il:description "Geometric knowledge as a collection of practical rules and special-case results, justified by measurement and experience but not by deductive proof." ;
+  il:representationInput ex:GeometricRuleOfThumbProblem ;
+  il:representationPrimitive ex:EuclideanProposition ;
+  il:representationGoal ex:GeometryDomain .
+
+ex:NewAxiomaticRep a il:RepresentationState ;
+  il:name "New representation: geometry as an axiomatic deductive system" ;
+  il:description "Geometry reorganised from five postulates and five common notions into a logically ordered sequence of propositions, each proved from what precedes it." ;
+  il:representationInput ex:GeometricRuleOfThumbProblem ;
+  il:representationPrimitive ex:EuclideanPostulates ;
+  il:representationGoal ex:EuclideanGeometry .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:EuclideanPostulates a il:MathematicalObject ;
+  il:name "Euclid's five postulates" ;
+  il:description "The five foundational geometric assumptions of the Elements (including the parallel postulate), from which all plane geometry is derived." ;
+  il:createdBy ex:Euclid ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:EuclideanProposition a il:MathematicalObject ;
+  il:name "Euclidean proposition" ;
+  il:description "A theorem or construction in the Elements, proved from prior postulates and propositions by deductive reasoning." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+ex:EuclideanGeometry a il:Theory ;
+  il:name "Euclidean geometry" ;
+  il:description "The system of plane and solid geometry organised axiomatically by Euclid in the Elements; dominated mathematical thought until the 19th century." ;
+  il:createdBy ex:Euclid ;
+  il:belongsToDomain ex:GeometryDomain ;
+  il:usesMathematics ex:EuclideanPostulates ;
+  il:usesMathematics ex:EuclideanProposition ;
+  il:addressesProblem ex:GeometricRuleOfThumbProblem .
+
+ex:ParallelPostulate a il:Principle ;
+  il:name "Parallel postulate (fifth postulate)" ;
+  il:description "Through a point not on a given line, at most one line can be drawn parallel to it. The most contested of Euclid's postulates; its eventual rejection produced non-Euclidean geometries." ;
+  il:createdBy ex:Euclid ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:AxiomaticMethod a il:Method ;
+  il:name "Axiomatic method" ;
+  il:description "The practice of deriving theorems from a minimal set of explicitly stated, unproved assumptions (postulates/axioms) by logical deduction." ;
+  il:createdBy ex:Euclid ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:PrimeNumber a il:MathematicalObject ;
+  il:name "Prime number" ;
+  il:description "A positive integer greater than 1 whose only divisors are 1 and itself; defined and studied in Elements Books VII–IX." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:InfinitePrimesTheorem a il:Principle ;
+  il:name "Euclid's theorem on the infinitude of primes (Elements IX.20)" ;
+  il:description "There are infinitely many prime numbers. Euclid proved this by contradiction: assume a finite list; the product plus one yields a prime not on the list." ;
+  il:createdBy ex:Euclid ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:ProofByContradiction a il:Method ;
+  il:name "Proof by contradiction (reductio ad absurdum)" ;
+  il:description "A logical method that derives the falsity of an assumption by showing it leads to a contradiction; first used systematically by Euclid in Elements IX.20." ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:GCDAlgorithm a il:Method ;
+  il:name "Euclidean algorithm" ;
+  il:description "A recursive procedure for computing the greatest common divisor of two positive integers by successive subtraction (or division); the first recorded nontrivial algorithm." ;
+  il:createdBy ex:Euclid ;
+  il:belongsToDomain ex:AlgorithmicsDomain .
+
+ex:FundamentalTheoremOfArithmetic a il:Principle ;
+  il:name "Fundamental Theorem of Arithmetic (unique prime factorisation)" ;
+  il:description "Every integer greater than 1 factors uniquely (up to order) into primes. Established implicitly in Elements VII–IX and made explicit through Euclid's divisibility lemma." ;
+  il:createdBy ex:Euclid ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:PrimeDivisibility a il:Invariant ;
+  il:name "Prime divisibility lemma" ;
+  il:description "If a prime p divides a product ab then p divides a or p divides b (Euclid's lemma); the key invariant underlying unique factorisation." ;
+  il:createdBy ex:Euclid ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:PlatonisSolids a il:MathematicalObject ;
+  il:name "Five regular (Platonic) solids" ;
+  il:description "The five regular convex polyhedra — tetrahedron, cube, octahedron, dodecahedron, icosahedron — whose construction and exhaustive enumeration closes the Elements (Book XIII)." ;
+  il:belongsToDomain ex:GeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_RuleToAxiom a il:SolutionToSolvabilityPattern ;
+  il:name "Rule-to-axiom pattern" ;
+  il:description "Scattered empirical geometric rules are replaced by a minimal axiom set from which all else follows deductively — the founding move of mathematical rigour." .
+
+ex:Pattern_FiniteToInfinite a il:InstanceToInvariantPattern ;
+  il:name "Finite-list-to-infinite pattern" ;
+  il:description "A hypothetical finite supply of objects (primes) is shown to be impossible by constructing a new object outside the list — instantiating proof by contradiction." .
+
+ex:Pattern_ProcessToAlgorithm a il:RelationToObjectPattern ;
+  il:name "Process-to-algorithm pattern" ;
+  il:description "A repeated subtraction process for finding common measure is elevated into a defined, terminating algorithm whose correctness is proved." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:AxiomaticReorganisationFrameInversion a il:FrameInversionEvent ;
+  il:name "Axiomatic reorganisation: frame inversion" ;
+  il:description "Euclid replaced the foundational assumption that geometry is grounded in physical measurement and special-case rule with the assumption that geometry is grounded in five abstract postulates and five common notions from which all results follow by deduction. This is a FrameInversionEvent (SBO-1): the prior assumption — that geometric truth requires empirical verification — is inverted; deductive necessity from minimal axioms becomes the criterion." ;
+  il:performedBy ex:Euclid ;
+  il:hasInput ex:GeometricRuleOfThumbProblem ;
+  il:hasInput ex:OldGeometryRep ;
+  il:hasOutput ex:EuclideanPostulates ;
+  il:hasOutput ex:NewAxiomaticRep ;
+  il:hasOutput ex:AxiomaticMethod ;
+  il:invertsAssumption ex:GeometricRuleOfThumbProblem ;
+  il:oldRepresentation ex:OldGeometryRep ;
+  il:newRepresentation ex:NewAxiomaticRep ;
+  il:hasCognitivePattern ex:Pattern_RuleToAxiom ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed .
+
+ex:InfinitePrimesInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Infinitude of primes: invariant discovery" ;
+  il:description "Euclid discovered that primeness is an inexhaustible invariant: no finite collection can exhaust the primes. The proof constructs N = p1·p2·…·pk + 1, which must have a prime factor not in the original list." ;
+  il:performedBy ex:Euclid ;
+  il:hasInput ex:PrimeInfinityProblem ;
+  il:hasInput ex:PrimeCompositeObservation ;
+  il:hasOutput ex:InfinitePrimesTheorem ;
+  il:hasOutput ex:ProofByContradiction ;
+  il:discoversInvariant ex:PrimeDivisibility ;
+  il:hasCognitivePattern ex:Pattern_FiniteToInfinite ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AlgorithmOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Euclidean algorithm: ontology expansion" ;
+  il:description "The domain of arithmetic is expanded by introducing the algorithm as a first-class mathematical object — a finite, repeatable, provably terminating procedure — along with the Fundamental Theorem of Arithmetic." ;
+  il:performedBy ex:Euclid ;
+  il:hasInput ex:GCDComputationProblem ;
+  il:hasInput ex:PrimeCompositeObservation ;
+  il:hasOutput ex:GCDAlgorithm ;
+  il:hasOutput ex:FundamentalTheoremOfArithmetic ;
+  il:expandsOntologyWith ex:GCDAlgorithm ;
+  il:expandsOntologyWith ex:FundamentalTheoremOfArithmetic ;
+  il:hasCognitivePattern ex:Pattern_ProcessToAlgorithm ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS
+#################################################################
+
+ex:AxiomaticGeometryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Axiomatic geometry breakthrough (Elements, c. 300 BCE)" ;
+  il:description "Euclid's reorganisation of all known Greek plane and solid geometry into a deductive system from five postulates — the founding of the axiomatic method in mathematics and science." ;
+  il:performedBy ex:Euclid ;
+  il:hasInput ex:GeometricRuleOfThumbProblem ;
+  il:hasOutput ex:EuclideanGeometry ;
+  il:hasOutput ex:AxiomaticMethod ;
+  il:hasCognitivePattern ex:Pattern_RuleToAxiom ;
+  il:hasExplanatoryStatus il:MathematicallyReconstructed ;
+
+  bc:author "Euclid of Alexandria" ;
+  bc:year -300 ;
+  bc:workTitle "Stoicheion (Elements), Books I–XIII" ;
+  bc:domain "Geometry; Foundations of mathematics" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The assumption that geometric truth rests on
+  physical measurement is replaced by the assumption that it rests on five abstract
+  postulates; the entire prior body of geometric rules is thereby re-grounded.
+
+  Secondary:
+    SBO-4 Representation Shift: geometry moves from a scattered collection of results
+      (old representation) to a linear deductive chain from axioms (new representation).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the compression of all geometric knowledge into
+      a minimal axiomatic skeleton is a paradigm case of aesthetic unification
+      (a GBO is never primary — CL-6).
+
+  Cross-link: Euclid's axiomatic template is the direct model for Peano's
+  axiomatisation of arithmetic (peano:PeanoAxioms).
+  """ .
+
+ex:InfinitePrimesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Infinitude of primes breakthrough (Elements IX.20, c. 300 BCE)" ;
+  il:description "Euclid's proof that no finite list can exhaust the primes — the first proof by contradiction in number theory and the founding result of analytic number theory." ;
+  il:performedBy ex:Euclid ;
+  il:hasInput ex:PrimeInfinityProblem ;
+  il:hasOutput ex:InfinitePrimesTheorem ;
+  il:hasOutput ex:ProofByContradiction ;
+  il:hasCognitivePattern ex:Pattern_FiniteToInfinite ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Euclid of Alexandria" ;
+  bc:year -300 ;
+  bc:workTitle "Stoicheion (Elements), Book IX, Proposition 20" ;
+  bc:domain "Number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Primeness is shown to be an inexhaustible
+  invariant property of the integers: for any finite set of primes, the
+  product-plus-one construction produces a new prime outside the set.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of finding the next prime, Euclid escapes to
+      a meta-level argument about the impossibility of any finite complete list.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the product-plus-one construction transfers the
+      strategy of diagonal / exhaustion argument from geometry to number theory
+      (a GBO is never primary — CL-6).
+
+  Cross-link: Euclid's infinitude result seeds the Euler product expansion
+  (euler:ZetaFunction) and Gauss's prime counting conjecture
+  (gauss:PrimeNumberTheoremConjecture).
+  """ .
+
+ex:EuclideanAlgorithmBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Euclidean algorithm and Fundamental Theorem of Arithmetic (Elements VII–IX, c. 300 BCE)" ;
+  il:description "Euclid introduced the first recorded nontrivial algorithm (repeated subtraction for the GCD) and established unique prime factorisation, founding elementary number theory." ;
+  il:performedBy ex:Euclid ;
+  il:hasInput ex:GCDComputationProblem ;
+  il:hasOutput ex:GCDAlgorithm ;
+  il:hasOutput ex:FundamentalTheoremOfArithmetic ;
+  il:hasCognitivePattern ex:Pattern_ProcessToAlgorithm ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Euclid of Alexandria" ;
+  bc:year -300 ;
+  bc:workTitle "Stoicheion (Elements), Books VII–IX" ;
+  bc:domain "Number theory; Algorithmics" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The algorithm — a finite, provably terminating
+  procedure — is introduced as a new kind of mathematical object; alongside it the
+  Fundamental Theorem of Arithmetic (unique prime factorisation) expands the ontology
+  of number theory with primes as the irreducible building blocks of integers.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the GCD is shown to be the unique invariant measuring
+      the commensurability of two magnitudes; unique factorisation identifies primes
+      as canonical invariant building blocks.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the algorithm generalises the geometric method
+      of finding common measure between line segments to integers
+      (a GBO is never primary — CL-6).
+
+  Cross-link: Euclid's divisibility framework is the ancestor of Gauss's modular
+  arithmetic (gauss:ModularArithmetic).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_GeometricRuleOfThumb a il:Trigger ;
+  il:roleEntity ex:GeometricRuleOfThumbProblem ;
+  il:roleInBreakthrough ex:AxiomaticGeometryBreakthrough ;
+  il:roleDescription "The unrigorous state of Greek geometry before Euclid motivates the axiomatic reorganisation." .
+
+ex:Role_Invariant_ParallelPostulate a il:InvariantRole ;
+  il:roleEntity ex:ParallelPostulate ;
+  il:roleInBreakthrough ex:AxiomaticGeometryBreakthrough ;
+  il:roleDescription "The parallel postulate is the foundational invariant whose eventual rejection defines non-Euclidean geometry." .
+
+ex:Role_NewPrimitive_Axiom a il:NewPrimitiveRole ;
+  il:roleEntity ex:EuclideanPostulates ;
+  il:roleInBreakthrough ex:AxiomaticGeometryBreakthrough ;
+  il:roleDescription "The five postulates are the new primitives from which all geometry is derived." .
+
+ex:Role_ResultingTheory_EuclideanGeometry a il:ResultingTheoryRole ;
+  il:roleEntity ex:EuclideanGeometry ;
+  il:roleInBreakthrough ex:AxiomaticGeometryBreakthrough ;
+  il:roleDescription "Euclidean geometry is the resulting deductive theory." .
+
+ex:Role_Trigger_PrimeInfinity a il:Trigger ;
+  il:roleEntity ex:PrimeInfinityProblem ;
+  il:roleInBreakthrough ex:InfinitePrimesBreakthrough ;
+  il:roleDescription "The question of whether primes are finite triggers the proof by contradiction." .
+
+ex:Role_Invariant_PrimeNumber a il:InvariantRole ;
+  il:roleEntity ex:PrimeDivisibility ;
+  il:roleInBreakthrough ex:InfinitePrimesBreakthrough ;
+  il:roleDescription "The prime divisibility lemma is the invariant that drives the infinitude argument." .
+
+ex:Role_NewPrimitive_GCDAlgorithm a il:NewPrimitiveRole ;
+  il:roleEntity ex:GCDAlgorithm ;
+  il:roleInBreakthrough ex:EuclideanAlgorithmBreakthrough ;
+  il:roleDescription "The Euclidean algorithm is the new computational primitive introduced." .
+
+ex:Role_ResultingTheory_NumberTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:FundamentalTheoremOfArithmetic ;
+  il:roleInBreakthrough ex:EuclideanAlgorithmBreakthrough ;
+  il:roleDescription "The Fundamental Theorem of Arithmetic is the resulting structural result." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Elements300BCE a il:TextSource ;
+  il:name "Euclid, Stoicheion (Elements), Books I–XIII (c. 300 BCE)" ;
+  il:description "The thirteen-book mathematical treatise covering plane geometry, number theory, and solid geometry. The most published mathematical text in history after the Bible." ;
+  il:year "-300"^^xsd:gYear .
+
+ex:Source_Optics a il:TextSource ;
+  il:name "Euclid, Optics (c. 300 BCE)" ;
+  il:description "Euclid's treatise applying geometric principles to explain the behaviour of light; a further extant work." ;
+  il:year "-300"^^xsd:gYear .
+
+ex:Source_Data a il:TextSource ;
+  il:name "Euclid, Data (c. 300 BCE)" ;
+  il:description "Euclid's companion volume to the Elements treating geometric data and what can be derived from given conditions." ;
+  il:year "-300"^^xsd:gYear .
+
+ex:Evidence_Euclid_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: the Elements and its ancient commentators" ;
+  il:description "Source evidence from Euclid's Elements, Proclus's Commentary on the First Book of Euclid's Elements (c. 450 CE), and Pappus of Alexandria." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Elements300BCE ;
+  il:derivedFromSource ex:Source_Optics ;
+  il:derivedFromSource ex:Source_Data .
+
+ex:Evidence_Euclid_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the mathematical dependencies among Euclid's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Euclid_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Euclid breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss / Euler / Peano)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:AxiomaticMethod ;
+  il:target peano:PeanoAxioms ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Euclid's five-postulate axiomatic method is the acknowledged direct model for Peano's five axioms of arithmetic (peano:PeanoAxioms); Peano explicitly referenced the Elements." .
+
+ex:x02 a il:Connection ;
+  il:source ex:EuclideanGeometry ;
+  il:target peano:FormalArithmetic ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The formal structure of the Elements — definitions, axioms, propositions — is the template enabling Peano's formal arithmetic (peano:FormalArithmetic)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:InfinitePrimesTheorem ;
+  il:target euler:ZetaFunction ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Euclid's proof that primes are infinite is the foundation for Euler's product formula linking the zeta function to an infinite product over primes (euler:ZetaFunction)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:PrimeDivisibility ;
+  il:target euler:EulerProduct ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Euclid's unique factorisation (prime divisibility lemma) underpins Euler's rewriting of the zeta series as a product over primes (euler:EulerProduct)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:GCDAlgorithm ;
+  il:target gauss:ModularArithmetic ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Euclid's algorithm for the GCD is the computational basis of Gauss's modular arithmetic and the theory of congruences (gauss:ModularArithmetic)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:InfinitePrimesTheorem ;
+  il:target gauss:PrimeNumberTheoremConjecture ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Euclid's proof that primes are infinite motivates Gauss's conjecture on their asymptotic distribution — the Prime Number Theorem (gauss:PrimeNumberTheoremConjecture)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:GeometricRuleOfThumbProblem ;
+  il:target ex:AxiomaticReorganisationFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The unrigorous state of pre-Euclidean geometry motivates the axiomatic reorganisation." .
+
+ex:c02 a il:Connection ;
+  il:source ex:AxiomaticReorganisationFrameInversion ;
+  il:target ex:EuclideanPostulates ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The frame inversion produces the five postulates as the new foundations." .
+
+ex:c03 a il:Connection ;
+  il:source ex:AxiomaticReorganisationFrameInversion ;
+  il:target ex:AxiomaticMethod ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The reorganisation creates the axiomatic method as a reusable intellectual tool." .
+
+ex:c04 a il:Connection ;
+  il:source ex:EuclideanPostulates ;
+  il:target ex:EuclideanGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The postulates enable the derivation of all of Euclidean geometry." .
+
+ex:c05 a il:Connection ;
+  il:source ex:IncommensurabilityObservation ;
+  il:target ex:GeometricRuleOfThumbProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The crisis of incommensurable magnitudes (e.g., sqrt(2)) reinforces the need for rigorous foundations." .
+
+ex:c06 a il:Connection ;
+  il:source ex:Eudoxus ;
+  il:target ex:EuclideanGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Eudoxus's theory of proportions (Book V) resolved the incommensurability crisis and was adopted wholesale by Euclid." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Theaetetus ;
+  il:target ex:PlatonisSolids ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Theaetetus's work on the five regular solids was incorporated in Elements Book XIII." .
+
+ex:c08 a il:Connection ;
+  il:source ex:PlatonisSolids ;
+  il:target ex:EuclideanGeometry ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The construction of the Platonic solids is the culminating result of Euclidean solid geometry." .
+
+ex:c09 a il:Connection ;
+  il:source ex:PrimeInfinityProblem ;
+  il:target ex:InfinitePrimesInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The problem of prime supply motivates the invariant discovery." .
+
+ex:c10 a il:Connection ;
+  il:source ex:InfinitePrimesInvariantDiscovery ;
+  il:target ex:InfinitePrimesTheorem ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The discovery reveals the theorem (IX.20)." .
+
+ex:c11 a il:Connection ;
+  il:source ex:PrimeCompositeObservation ;
+  il:target ex:PrimeInfinityProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The observation that every integer factors raises the question of whether primes are inexhaustible." .
+
+ex:c12 a il:Connection ;
+  il:source ex:InfinitePrimesTheorem ;
+  il:target ex:ProofByContradiction ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The proof of IX.20 is the paradigmatic example of reductio ad absurdum." .
+
+ex:c13 a il:Connection ;
+  il:source ex:GCDComputationProblem ;
+  il:target ex:AlgorithmOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The need to compute GCD motivates the algorithmic expansion." .
+
+ex:c14 a il:Connection ;
+  il:source ex:AlgorithmOntologyExpansion ;
+  il:target ex:GCDAlgorithm ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The expansion introduces the Euclidean algorithm." .
+
+ex:c15 a il:Connection ;
+  il:source ex:AlgorithmOntologyExpansion ;
+  il:target ex:FundamentalTheoremOfArithmetic ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The expansion establishes unique prime factorisation as a foundational theorem." .
+
+ex:c16 a il:Connection ;
+  il:source ex:GCDAlgorithm ;
+  il:target ex:FundamentalTheoremOfArithmetic ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The algorithm's correctness implies the key divisibility lemma, enabling unique factorisation." .
+
+ex:c17 a il:Connection ;
+  il:source ex:PrimeDivisibility ;
+  il:target ex:FundamentalTheoremOfArithmetic ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The prime divisibility lemma is the key invariant enabling unique factorisation." .
+
+ex:c18 a il:Connection ;
+  il:source ex:EuclideanGeometry ;
+  il:target ex:ParallelPostulate ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Euclidean geometry requires the parallel postulate; its negation defines non-Euclidean geometry." .
+
+ex:c19 a il:Connection ;
+  il:source ex:AxiomaticMethod ;
+  il:target ex:ProofByContradiction ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The axiomatic framework makes proof by contradiction a legitimate and powerful technique." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Pythagoras ;
+  il:target ex:GeometricRuleOfThumbProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Pythagorean mathematics supplied much of the raw material that Euclid rigorously reorganised." .
+
+ex:c21 a il:Connection ;
+  il:source ex:InfinitePrimesTheorem ;
+  il:target ex:FundamentalTheoremOfArithmetic ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Euclid_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The infinitude of primes coheres with unique factorisation: together they establish primes as the irreducible basis of arithmetic." .
+
+ex:c22 a il:Connection ;
+  il:source ex:EuclideanGeometry ;
+  il:target ex:PlatonisSolids ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Euclid_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Euclidean three-dimensional geometry provides the framework for constructing and exhaustively enumerating the five Platonic solids (Book XIII)." .

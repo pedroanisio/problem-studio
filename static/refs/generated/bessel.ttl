@@ -1,0 +1,855 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/bessel-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix eul:  <https://example.org/euler-lineage#> .
+@prefix fou:  <https://example.org/fourier-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/bessel-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/euler-lineage> ,
+    <https://example.org/fourier-lineage> ;
+  dct:title "Friedrich Bessel Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Friedrich Wilhelm Bessel's idea-lineage (1784-1846), German
+  astronomer, mathematician, and geodesist. Three breakthroughs are modelled
+  with diverse primary operators:
+
+    1. BESSEL FUNCTIONS (1817/1824): the systematic study and classification of
+       solutions J_n(x) to the second-order ODE arising from planetary-motion
+       perturbation problems. These special functions were recognised as a new
+       mathematical class applicable far beyond their celestial origin.
+       (Primary SBO-2 Ontology Expansion.)
+
+    2. STELLAR PARALLAX OF 61 CYGNI (1838): the first reliable measurement of
+       stellar distance using the trigonometric parallax method and a Fraunhofer
+       heliometer. Bessel re-framed stellar position cataloguing as a metrological
+       campaign capable of yielding cosmic distance scales.
+       (Primary SBO-1 Frame Inversion.)
+
+    3. PERSONAL EQUATION AND ERROR THEORY (c. 1820): Bessel identified that
+       different observers systematically differ in their recorded times of stellar
+       transits, and introduced the 'personal equation' to quantify and correct
+       for observer-dependent systematic bias, founding modern error theory in
+       positional astronomy.
+       (Primary SBO-5 Invariant Discovery.)
+
+  Cross-links: Gauss lineage (least-squares and normal distribution underlie
+  Bessel's error corrections; gau:NormalDistribution); Euler lineage (Euler
+  introduced proto-Bessel functions in membrane vibration; eul:GammaFunction,
+  eul:FunctionConcept); Fourier lineage (Bessel functions are eigenfunctions of
+  the Laplacian in cylindrical coordinates, tightly coupled to Fourier's
+  heat-equation programme; fou:EigenfunctionExpansion, fou:SeparationOfVariables).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; GBO-1 analogy transfer
+  and GBO-2 aesthetic compression appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of Bessel's
+  breakthroughs, not his private psychology. Classifications are an interpretive
+  candidate model; years are the most-attested dates from primary literature.
+  Bessel functions were anticipated by Daniel Bernoulli (1732) and Euler (1764);
+  their systematic analysis is credited to Bessel's 1817 celestial-mechanics work
+  and 1824 comprehensive treatise.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:BesselIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Friedrich Bessel: Bessel Functions, Stellar Parallax, and the Personal Equation" ;
+  il:description """
+  A lineage map from the systematic invention of Bessel functions through the
+  first reliable measurement of stellar distance to the founding of observer-error
+  theory in positional astronomy.
+  """ ;
+  il:hasNode
+    ex:Bessel , ex:Olbers , ex:Gauss , ex:Fraunhofer ,
+    ex:AstronomyCommunity , ex:MathematicsCommunity ,
+
+    ex:CelestialMechanicsDomain , ex:AnalysisDomain , ex:AstrometryDomain ,
+    ex:GeodesyDomain , ex:SpecialFunctionsDomain ,
+
+    ex:KeplerEquationProblem , ex:StellarDistanceProblem ,
+    ex:ObserverBiasProblem , ex:PlanetaryPerturbationObservation ,
+    ex:ParallaxDetectionObstacle , ex:PersonalEquationObservation ,
+
+    ex:OldStarDistanceRep , ex:NewParallaxTriangulationRep ,
+
+    ex:BesselFunctionOntologyExpansion ,
+    ex:StellarParallaxFrameInversion ,
+    ex:PersonalEquationInvariantDiscovery ,
+
+    ex:BesselEquation , ex:BesselFunctionFirstKind , ex:BesselFunctionFamily ,
+    ex:CylindricalHarmonic , ex:GammaFunctionRelation ,
+    ex:StellarParallax , ex:Heliometer , ex:AnnualParallaxAngle ,
+    ex:ProperMotion , ex:StellarDistanceScale ,
+    ex:PersonalEquation , ex:SystematicObserverError , ex:ErrorCorrection ,
+    ex:PositionalAstronomy ,
+
+    ex:Pattern_ODESolutionFamily , ex:Pattern_ObserverAsVariable ,
+    ex:Pattern_TrigonometricDistance ,
+
+    ex:Role_Trigger_Kepler , ex:Role_NewPrimitive_BesselFunction ,
+    ex:Role_Obstacle_Parallax , ex:Role_Invariant_PersonalEquation ,
+    ex:Role_ResultingTheory_Astrometry , ex:Role_NewPrimitive_StellarDistance ,
+
+    ex:Source_Untersuchungen1817 , ex:Source_BesselTreatise1824 ,
+    ex:Source_Parallax1838 , ex:Source_Konigsberg1820 ,
+    ex:Evidence_Bessel_CIT , ex:Evidence_Bessel_DER , ex:Evidence_Bessel_HEU ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:BesselFunctionsBreakthrough ,
+    ex:StellarParallaxBreakthrough ,
+    ex:PersonalEquationBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Bessel a il:Person ;
+  il:name "Friedrich Wilhelm Bessel" ;
+  il:description "German mathematician, astronomer, and geodesist; director of the Königsberg Observatory; inventor of Bessel functions and first measurer of stellar parallax." ;
+  il:year "1784"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "Königsberg Observatory" ;
+  schema:birthPlace "Minden, Westphalia, Prussia" ;
+  schema:deathDate "1846"^^xsd:gYear ;
+  schema:knowsAbout "analysis and astronomy" .
+
+ex:Olbers a il:Person ;
+  il:name "Heinrich Wilhelm Olbers" ;
+  il:description "German astronomer who recognised Bessel's talent and encouraged him to pursue astronomy." ;
+  il:year "1758"^^xsd:gYear .
+
+ex:Gauss a il:Person ;
+  il:name "Carl Friedrich Gauss" ;
+  il:description "German mathematician; Bessel's contemporary and correspondent on least-squares, error theory, and geodesy." ;
+  il:year "1777"^^xsd:gYear ;
+  owl:sameAs gau:Gauss .
+
+ex:Fraunhofer a il:Person ;
+  il:name "Joseph von Fraunhofer" ;
+  il:description "German physicist and optician; designed and built the heliometer used by Bessel for the 61 Cygni parallax measurement." ;
+  il:year "1787"^^xsd:gYear .
+
+ex:AstronomyCommunity a il:Community ;
+  il:name "Positional astronomy community" ;
+  il:description "The community of astronomers working on precise star catalogues and celestial mechanics in the early 19th century." .
+
+ex:MathematicsCommunity a il:Community ;
+  il:name "Mathematical analysis community" ;
+  il:description "The community developing special functions and differential equations in the early 19th century." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:CelestialMechanicsDomain a il:Domain ;
+  il:name "Celestial mechanics" .
+
+ex:AnalysisDomain a il:Domain ;
+  il:name "Mathematical analysis / special functions" .
+
+ex:AstrometryDomain a il:Domain ;
+  il:name "Astrometry and positional astronomy" .
+
+ex:GeodesyDomain a il:Domain ;
+  il:name "Geodesy" .
+
+ex:SpecialFunctionsDomain a il:Domain ;
+  il:name "Special functions" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:KeplerEquationProblem a il:Problem ;
+  il:name "Solving Kepler's equation for perturbed planetary orbits" ;
+  il:description "Determining the position of a planet in an elliptical orbit requires expanding the solution in series; the n-body perturbation problem produces a class of integrals not expressible in elementary functions." ;
+  il:belongsToDomain ex:CelestialMechanicsDomain .
+
+ex:StellarDistanceProblem a il:Problem ;
+  il:name "Measuring the distance to a star" ;
+  il:description "No reliable value for the distance to any star other than the Sun existed before 1838. Stellar parallax had been sought for two centuries without success." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:ObserverBiasProblem a il:Problem ;
+  il:name "Systematic observer-dependent transit timing errors" ;
+  il:description "Different observers consistently record slightly different times for stellar transits, invalidating simple averaging of observations." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:PlanetaryPerturbationObservation a il:Observation ;
+  il:name "Perturbation integrals resist elementary solution" ;
+  il:description "The integral form of solutions to Kepler's equation for perturbed orbits yields transcendental functions not reducible to known elementary forms." ;
+  il:belongsToDomain ex:CelestialMechanicsDomain .
+
+ex:ParallaxDetectionObstacle a il:Obstacle ;
+  il:name "Instrumental and atmospheric limits on parallax detection" ;
+  il:description "Stellar parallax angles are smaller than one arcsecond; earlier instruments and methods could not disentangle true parallax from proper motion and atmospheric refraction." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:PersonalEquationObservation a il:Observation ;
+  il:name "Observer-to-observer transit timing discrepancy" ;
+  il:description "Comparing simultaneous transit timings by different observers revealed consistent, person-specific offsets — systematic, not random, errors." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the Stellar Parallax frame inversion)
+#################################################################
+
+ex:OldStarDistanceRep a il:RepresentationState ;
+  il:name "Old representation: stellar positions as angular catalogue data only" ;
+  il:description "Stars recorded as positions on the celestial sphere; no method existed to convert angular shifts into metric distances." ;
+  il:representationInput ex:StellarDistanceProblem ;
+  il:representationPrimitive ex:StellarParallax ;
+  il:representationGoal ex:StellarDistanceScale .
+
+ex:NewParallaxTriangulationRep a il:RepresentationState ;
+  il:name "New representation: parallax angle as baseline-triangle side" ;
+  il:description "The annual shift of a star's apparent position is treated as the apex angle of a triangle with the Earth's orbital diameter as base, yielding metric distance by trigonometry." ;
+  il:representationInput ex:StellarDistanceProblem ;
+  il:representationPrimitive ex:AnnualParallaxAngle ;
+  il:representationOutput ex:StellarDistanceScale ;
+  il:representationGoal ex:StellarDistanceScale .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:BesselEquation a il:Equation ;
+  il:name "Bessel's differential equation" ;
+  il:description "The second-order linear ODE x²y'' + xy' + (x²-n²)y = 0, whose solutions are Bessel functions of order n." ;
+  il:formula "x^2 y'' + x y' + (x^2 - n^2) y = 0" ;
+  il:createdBy ex:Bessel ;
+  il:belongsToDomain ex:AnalysisDomain .
+
+ex:BesselFunctionFirstKind a il:MathematicalObject ;
+  il:name "Bessel function of the first kind J_n(x)" ;
+  il:description "The solution of Bessel's equation finite at the origin, expressed as a power series and arising in cylindrical and spherical wave problems." ;
+  il:symbol "J_n(x)" ;
+  il:createdBy ex:Bessel ;
+  il:belongsToDomain ex:SpecialFunctionsDomain .
+
+ex:BesselFunctionFamily a il:MathematicalObject ;
+  il:name "Family of Bessel functions {J_n}" ;
+  il:description "The indexed family of cylindrical eigenfunctions forming a complete orthogonal system on bounded intervals." ;
+  il:createdBy ex:Bessel ;
+  il:belongsToDomain ex:SpecialFunctionsDomain .
+
+ex:CylindricalHarmonic a il:Concept ;
+  il:name "Cylindrical harmonic" ;
+  il:description "Bessel functions acting as the radial component of separable solutions to the Laplace or Helmholtz equation in cylindrical geometry." ;
+  il:belongsToDomain ex:AnalysisDomain .
+
+ex:GammaFunctionRelation a il:Concept ;
+  il:name "Gamma-function integral representation of J_n" ;
+  il:description "The connection between Bessel functions and the Gamma function in their series and integral representations." ;
+  il:belongsToDomain ex:SpecialFunctionsDomain .
+
+ex:StellarParallax a il:Concept ;
+  il:name "Stellar parallax" ;
+  il:description "The apparent angular displacement of a star against the background as the Earth orbits the Sun; the basis of trigonometric distance measurement." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:Heliometer a il:Method ;
+  il:name "Fraunhofer heliometer" ;
+  il:description "A split-lens refracting telescope allowing precise differential angle measurements; used by Bessel to measure the parallax of 61 Cygni in 1837-38." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:AnnualParallaxAngle a il:Invariant ;
+  il:name "Annual parallax angle" ;
+  il:description "The half-angle of the apparent ellipse traced by a nearby star over one year; directly related to the star's distance via the Earth's orbital radius." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:ProperMotion a il:Concept ;
+  il:name "Proper motion" ;
+  il:description "The secular motion of a star across the sky, which must be subtracted to isolate the periodic parallax signal." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:StellarDistanceScale a il:Theory ;
+  il:name "Trigonometric stellar distance scale" ;
+  il:description "The framework deriving metric distances to stars from measured parallax angles; opened by Bessel's 1838 measurement of 61 Cygni at ~10.3 light-years." ;
+  il:createdBy ex:Bessel ;
+  il:belongsToDomain ex:AstrometryDomain ;
+  il:addressesProblem ex:StellarDistanceProblem .
+
+ex:PersonalEquation a il:Invariant ;
+  il:name "Personal equation" ;
+  il:description "A quantified individual-specific timing offset between observers recording stellar transits; discovered by Bessel around 1820 from discrepancies in the Königsberg and Greenwich records." ;
+  il:createdBy ex:Bessel ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:SystematicObserverError a il:Concept ;
+  il:name "Systematic observer error" ;
+  il:description "A repeatable, person-dependent bias in measurement distinct from random observational scatter." ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:ErrorCorrection a il:Method ;
+  il:name "Observer-error correction" ;
+  il:description "The method of calibrating and subtracting systematic per-observer offsets from astronomical records." ;
+  il:createdBy ex:Bessel ;
+  il:belongsToDomain ex:AstrometryDomain .
+
+ex:PositionalAstronomy a il:Theory ;
+  il:name "Modern positional astronomy" ;
+  il:description "The rigorous science of measuring stellar positions and distances, founded by Bessel's combination of precise instruments, error theory, and systematic cataloguing." ;
+  il:createdBy ex:Bessel ;
+  il:belongsToDomain ex:AstrometryDomain ;
+  il:addressesProblem ex:ObserverBiasProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_ODESolutionFamily a il:InstanceToInvariantPattern ;
+  il:name "ODE-solution-family pattern" ;
+  il:description "A class of differential equations arising in physics is shown to share a common family of transcendental solutions, elevating those solutions to a mathematical object of independent study." .
+
+ex:Pattern_ObserverAsVariable a il:InstanceToInvariantPattern ;
+  il:name "Observer-as-variable pattern" ;
+  il:description "The observer is identified as a measurable variable in the experimental setup whose systematic contribution must be characterised and subtracted, not ignored." .
+
+ex:Pattern_TrigonometricDistance a il:ObjectToTransformationPattern ;
+  il:name "Trigonometric distance via baseline-triangle pattern" ;
+  il:description "An angular displacement measured from two baseline positions is transformed into a metric distance via trigonometry; applied here at cosmic scale." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:BesselFunctionOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Bessel function ontology expansion" ;
+  il:description "Bessel's systematic 1817/1824 analysis of solutions to his ODE introduces Bessel functions J_n(x) as a new class of mathematical objects, generalising earlier isolated uses by Bernoulli and Euler." ;
+  il:performedBy ex:Bessel ;
+  il:hasInput ex:KeplerEquationProblem ;
+  il:hasInput ex:PlanetaryPerturbationObservation ;
+  il:hasOutput ex:BesselFunctionFirstKind ;
+  il:hasOutput ex:BesselFunctionFamily ;
+  il:expandsOntologyWith ex:BesselFunctionFirstKind ;
+  il:expandsOntologyWith ex:BesselFunctionFamily ;
+  il:expandsOntologyWith ex:CylindricalHarmonic ;
+  il:hasCognitivePattern ex:Pattern_ODESolutionFamily ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:StellarParallaxFrameInversion a il:FrameInversionEvent ;
+  il:name "Stellar parallax frame inversion" ;
+  il:description "Bessel inverts the assumption that stellar cataloguing yields only angular positions. He reframes positional astronomy as a metrological programme capable of deriving cosmic distance scales: the assumption 'stars are at unknown and unknowable distances' is replaced by 'annual parallax angle encodes metric distance'." ;
+  il:performedBy ex:Bessel ;
+  il:hasInput ex:OldStarDistanceRep ;
+  il:hasInput ex:StellarDistanceProblem ;
+  il:hasInput ex:ParallaxDetectionObstacle ;
+  il:hasOutput ex:NewParallaxTriangulationRep ;
+  il:hasOutput ex:StellarDistanceScale ;
+  il:invertsAssumption ex:OldStarDistanceRep ;
+  il:hasCognitivePattern ex:Pattern_TrigonometricDistance ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:PersonalEquationInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Personal equation invariant discovery" ;
+  il:description "Bessel identifies that each observer carries a fixed individual timing offset — the personal equation — which is an invariant property of the observer-instrument system that can be measured and corrected." ;
+  il:performedBy ex:Bessel ;
+  il:hasInput ex:ObserverBiasProblem ;
+  il:hasInput ex:PersonalEquationObservation ;
+  il:hasOutput ex:PersonalEquation ;
+  il:hasOutput ex:ErrorCorrection ;
+  il:discoversInvariant ex:PersonalEquation ;
+  il:hasCognitivePattern ex:Pattern_ObserverAsVariable ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:BesselFunctionsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bessel functions breakthrough" ;
+  il:description "Bessel's 1817/1824 systematic derivation and classification of the functions J_n(x) as solutions to the ODE arising in planetary perturbation theory." ;
+  il:performedBy ex:Bessel ;
+  il:hasInput ex:KeplerEquationProblem ;
+  il:hasOutput ex:BesselFunctionFirstKind ;
+  il:hasOutput ex:BesselFunctionFamily ;
+  il:hasCognitivePattern ex:Pattern_ODESolutionFamily ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Friedrich Wilhelm Bessel" ;
+  bc:year 1824 ;
+  bc:workTitle "Untersuchung des Theils der planetarischen Störungen" ;
+  bc:domain "Mathematical analysis / special functions" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The indexed family of Bessel functions
+  J_n(x) is introduced as a new class of mathematical objects, generalising
+  isolated appearances in Bernoulli and Euler into a systematic theory with
+  orthogonality, integral representations, and recurrence relations.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the orthogonality and completeness relations of
+      {J_n} are discovered as the governing structural invariants.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: analogy with Fourier's trigonometric
+      eigenfunctions in rectangular geometry; Bessel functions are their
+      cylindrical counterparts (a GBO is never primary -- CL-6).
+
+  Cross-link: Euler lineage (eul:GammaFunction, eul:FunctionConcept) — Euler's
+  earlier encounters with proto-Bessel functions are the direct precursors.
+  Cross-link: Fourier lineage (fou:EigenfunctionExpansion) — Bessel functions
+  as cylindrical eigenfunctions complete Fourier's eigenfunction programme.
+  """ .
+
+ex:StellarParallaxBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Stellar parallax of 61 Cygni breakthrough" ;
+  il:description "Bessel's 1838 first reliable measurement of the parallax and distance of 61 Cygni using a Fraunhofer heliometer." ;
+  il:performedBy ex:Bessel ;
+  il:hasInput ex:StellarDistanceProblem ;
+  il:hasOutput ex:StellarDistanceScale ;
+  il:hasOutput ex:AnnualParallaxAngle ;
+  il:hasCognitivePattern ex:Pattern_TrigonometricDistance ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Friedrich Wilhelm Bessel" ;
+  bc:year 1838 ;
+  bc:workTitle "Bestimmung der Entfernung des 61sten Sterns des Schwanes" ;
+  bc:domain "Astrometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption of positional
+  astronomy — that stars can only be catalogued angularly — is replaced: annual
+  parallax shift is reframed as the apex of a cosmic triangle with the Earth's
+  orbital baseline, making metric stellar distances computable.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the 2-D angular catalogue is lifted into 3-D space
+      by adding a distance coordinate derived from the parallax measurement,
+      embedding stars in Euclidean 3-space.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the same trigonometric triangulation used in
+      terrestrial surveying is recognised as applying at cosmic scale, with
+      maximum elegance (a GBO is never primary -- CL-6).
+
+  Cross-link: Gauss lineage (gau:NormalDistribution) — Gauss's least-squares
+  and normal error distribution underlie Bessel's rigorous data reduction.
+  """ .
+
+ex:PersonalEquationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Personal equation breakthrough" ;
+  il:description "Bessel's discovery (c. 1820) that systematic observer-dependent transit timing offsets are measurable invariants that must be corrected, founding quantitative error theory in observational astronomy." ;
+  il:performedBy ex:Bessel ;
+  il:hasInput ex:ObserverBiasProblem ;
+  il:hasOutput ex:PersonalEquation ;
+  il:hasOutput ex:PositionalAstronomy ;
+  il:hasCognitivePattern ex:Pattern_ObserverAsVariable ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Friedrich Wilhelm Bessel" ;
+  bc:year 1823 ;
+  bc:workTitle "Astronomische Beobachtungen auf der Königsberger Sternwarte" ;
+  bc:domain "Observational astronomy / error theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The personal equation is identified as a
+  stable, person-specific invariant property of the observer-instrument system;
+  once measured it can be universally applied as a correction.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: Bessel escapes the first-level problem (measuring
+      star positions) to ask a meta-level question about the measurement
+      apparatus itself (the observer), formalising the observer as part of the
+      error model.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the analogy with instrument calibration
+      (correcting for systematic instrumental error) is applied to the human
+      observer as if the observer were an instrument (a GBO is never
+      primary -- CL-6).
+
+  Cross-link: Gauss lineage (gau:NormalDistribution) — Gauss's error-distribution
+  theory is the mathematical companion to Bessel's personal equation.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Kepler a il:Trigger ;
+  il:roleEntity ex:KeplerEquationProblem ;
+  il:roleInBreakthrough ex:BesselFunctionsBreakthrough ;
+  il:roleDescription "Kepler's equation for perturbed elliptical orbits is the problem that generates Bessel's ODE." .
+
+ex:Role_NewPrimitive_BesselFunction a il:NewPrimitiveRole ;
+  il:roleEntity ex:BesselFunctionFirstKind ;
+  il:roleInBreakthrough ex:BesselFunctionsBreakthrough ;
+  il:roleDescription "J_n(x) is the new mathematical object introduced by the ontology expansion." .
+
+ex:Role_Obstacle_Parallax a il:ObstacleRole ;
+  il:roleEntity ex:ParallaxDetectionObstacle ;
+  il:roleInBreakthrough ex:StellarParallaxBreakthrough ;
+  il:roleDescription "Instrumental limits had blocked all prior parallax attempts." .
+
+ex:Role_NewPrimitive_StellarDistance a il:NewPrimitiveRole ;
+  il:roleEntity ex:StellarDistanceScale ;
+  il:roleInBreakthrough ex:StellarParallaxBreakthrough ;
+  il:roleDescription "The trigonometric distance scale is the new conceptual primitive opened by the frame inversion." .
+
+ex:Role_Invariant_PersonalEquation a il:InvariantRole ;
+  il:roleEntity ex:PersonalEquation ;
+  il:roleInBreakthrough ex:PersonalEquationBreakthrough ;
+  il:roleDescription "The personal equation is the discovered invariant — the stable per-observer offset." .
+
+ex:Role_ResultingTheory_Astrometry a il:ResultingTheoryRole ;
+  il:roleEntity ex:PositionalAstronomy ;
+  il:roleInBreakthrough ex:PersonalEquationBreakthrough ;
+  il:roleDescription "Modern positional astronomy, with rigorous error characterisation, is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Untersuchungen1817 a il:TextSource ;
+  il:name "Bessel, Untersuchung des Theils der planetarischen Störungen (1817)" ;
+  il:description "First systematic treatment of the functions now called Bessel functions, arising from the three-body perturbation problem." ;
+  il:year "1817"^^xsd:gYear .
+
+ex:Source_BesselTreatise1824 a il:TextSource ;
+  il:name "Bessel, comprehensive Bessel-function treatise (1824)" ;
+  il:description "Bessel's 1824 comprehensive treatise extending and systematising his 1817 work on cylindrical functions." ;
+  il:year "1824"^^xsd:gYear .
+
+ex:Source_Parallax1838 a il:TextSource ;
+  il:name "Bessel, Bestimmung der Entfernung des 61sten Sterns des Schwanes (1838)" ;
+  il:description "Publication in Monthly Notices of the Royal Astronomical Society announcing the first reliable stellar parallax measurement." ;
+  il:year "1838"^^xsd:gYear .
+
+ex:Source_Konigsberg1820 a il:TextSource ;
+  il:name "Bessel, Astronomische Beobachtungen, Königsberg Observatory (c. 1820)" ;
+  il:description "The Königsberg observatory records in which Bessel first identified and quantified the personal equation." ;
+  il:year "1820"^^xsd:gYear .
+
+ex:Evidence_Bessel_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Bessel's primary works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Untersuchungen1817 ;
+  il:derivedFromSource ex:Source_BesselTreatise1824 ;
+  il:derivedFromSource ex:Source_Parallax1838 ;
+  il:derivedFromSource ex:Source_Konigsberg1820 .
+
+ex:Evidence_Bessel_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Bessel's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Bessel_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Bessel breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss / Euler / Fourier)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:PersonalEquation ;
+  il:target gau:NormalDistribution ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Bessel's personal-equation corrections are grounded in Gauss's normal error distribution and least-squares method (gau:NormalDistribution)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:ErrorCorrection ;
+  il:target gau:NormalDistribution ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Bessel's quantitative error-correction framework depends on the Gaussian error distribution for statistical weighting (gau:NormalDistribution)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:BesselFunctionFirstKind ;
+  il:target eul:GammaFunction ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The series expansion of J_n(x) uses the Gamma function in its coefficients; Euler's Gamma function (eul:GammaFunction) is an essential building block." .
+
+ex:x04 a il:Connection ;
+  il:source ex:BesselFunctionOntologyExpansion ;
+  il:target eul:FunctionConcept ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Bessel systematises and expands proto-Bessel functions that Euler had encountered earlier in membrane-vibration analysis (eul:FunctionConcept)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:BesselFunctionFamily ;
+  il:target fou:EigenfunctionExpansion ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Bessel functions are the cylindrical eigenfunctions completing Fourier's eigenfunction expansion programme; they appear in Fourier's heat equation in cylindrical geometry (fou:EigenfunctionExpansion)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:CylindricalHarmonic ;
+  il:target fou:SeparationOfVariables ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Cylindrical harmonics arise precisely through the separation-of-variables technique that Fourier pioneered for the heat equation (fou:SeparationOfVariables)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:KeplerEquationProblem ;
+  il:target ex:BesselFunctionOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The three-body Kepler perturbation problem drives Bessel to develop his ODE and its solutions." .
+
+ex:c02 a il:Connection ;
+  il:source ex:PlanetaryPerturbationObservation ;
+  il:target ex:KeplerEquationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The observed inability of elementary functions to solve perturbation integrals defines the problem." .
+
+ex:c03 a il:Connection ;
+  il:source ex:BesselFunctionOntologyExpansion ;
+  il:target ex:BesselFunctionFirstKind ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The expansion event directly creates J_n(x) as a named mathematical object." .
+
+ex:c04 a il:Connection ;
+  il:source ex:BesselFunctionFirstKind ;
+  il:target ex:BesselFunctionFamily ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Individual J_n generalise to the full orthogonal family." .
+
+ex:c05 a il:Connection ;
+  il:source ex:BesselFunctionFamily ;
+  il:target ex:CylindricalHarmonic ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The family reveals itself as the cylindrical eigenfunctions of the Laplacian." .
+
+ex:c06 a il:Connection ;
+  il:source ex:BesselEquation ;
+  il:target ex:BesselFunctionFirstKind ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "J_n(x) is defined as the solution of Bessel's equation." .
+
+ex:c07 a il:Connection ;
+  il:source ex:StellarDistanceProblem ;
+  il:target ex:StellarParallaxFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The unsolved problem of stellar distance motivates the frame inversion." .
+
+ex:c08 a il:Connection ;
+  il:source ex:ParallaxDetectionObstacle ;
+  il:target ex:StellarParallaxFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Prior instrumental failures make the need for a new instrument (heliometer) and method explicit." .
+
+ex:c09 a il:Connection ;
+  il:source ex:Heliometer ;
+  il:target ex:StellarParallaxFrameInversion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Fraunhofer's heliometer provides the precision enabling Bessel's parallax measurement." .
+
+ex:c10 a il:Connection ;
+  il:source ex:StellarParallaxFrameInversion ;
+  il:target ex:AnnualParallaxAngle ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The frame inversion identifies the annual parallax angle as the operative quantity." .
+
+ex:c11 a il:Connection ;
+  il:source ex:AnnualParallaxAngle ;
+  il:target ex:StellarDistanceScale ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The parallax angle, via simple trigonometry, yields the stellar distance." .
+
+ex:c12 a il:Connection ;
+  il:source ex:ProperMotion ;
+  il:target ex:StellarParallaxBreakthrough ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Bessel selected 61 Cygni for its large proper motion, which helps distinguish parallax from background drift." .
+
+ex:c13 a il:Connection ;
+  il:source ex:ObserverBiasProblem ;
+  il:target ex:PersonalEquationInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Systematic timing discrepancies between observers motivate the search for the invariant offset." .
+
+ex:c14 a il:Connection ;
+  il:source ex:PersonalEquationObservation ;
+  il:target ex:PersonalEquationInvariantDiscovery ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Observing consistent discrepancies between Bessel's own records and others' enables identification of the personal equation." .
+
+ex:c15 a il:Connection ;
+  il:source ex:PersonalEquationInvariantDiscovery ;
+  il:target ex:PersonalEquation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The discovery event creates the personal equation as a named concept." .
+
+ex:c16 a il:Connection ;
+  il:source ex:PersonalEquation ;
+  il:target ex:ErrorCorrection ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Once the personal equation is known it can be applied as a correction." .
+
+ex:c17 a il:Connection ;
+  il:source ex:ErrorCorrection ;
+  il:target ex:PositionalAstronomy ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Systematic error correction makes modern positional astronomy possible." .
+
+ex:c18 a il:Connection ;
+  il:source ex:SystematicObserverError ;
+  il:target ex:PersonalEquation ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The personal equation is the formal abstraction of the observed systematic error." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Olbers ;
+  il:target ex:BesselFunctionsBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Olbers introduced Bessel to professional astronomy, enabling his later mathematical work." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Gauss ;
+  il:target ex:PersonalEquationBreakthrough ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Gauss's least-squares theory provides the conceptual framework for systematic error reduction that Bessel extends to observer bias." .
+
+ex:c21 a il:Connection ;
+  il:source ex:StellarParallaxBreakthrough ;
+  il:target ex:StellarDistanceScale ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bessel_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The parallax measurement breakthrough directly establishes the trigonometric distance scale." .
+
+ex:c22 a il:Connection ;
+  il:source ex:BesselFunctionsBreakthrough ;
+  il:target ex:GammaFunctionRelation ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bessel_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Bessel's systematic treatment reveals the integral/series representations connecting J_n(x) to the Gamma function." .

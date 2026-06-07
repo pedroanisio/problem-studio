@@ -1,0 +1,803 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/pfaff-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix jac:  <https://example.org/jacobi-lineage#> .
+@prefix kas:  <https://example.org/kastner-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/pfaff-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/jacobi-lineage> ,
+    <https://example.org/kastner-lineage> ;
+  dct:title "Johann F. Pfaff Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Johann Friedrich Pfaff's idea-lineage (1765–1825), a German
+  analyst who pioneered the theory of Pfaffian systems and proposed the first general
+  method of integrating partial differential equations of the first order. Three
+  breakthroughs are modelled with diverse primary operators:
+
+    1. PFAFFIAN FORMS / METHODUS GENERALIS (1815): Pfaff transformed arbitrary first-order
+       PDEs into a system of total differentials and gave a general integration method,
+       founding what became the modern Cartan calculus of exterior differential forms.
+       (Primary SBO-3 Dimensional Lift.)
+
+    2. DISQUISITIONES ANALYTICAE – SERIES METHODS (1797): Pfaff systematically extended
+       and refined Euler's integral-calculus methods, applying combinatorial-school
+       techniques to series summation and integral transforms, enriching analytic tools.
+       (Primary SBO-2 Ontology Expansion.)
+
+    3. PFAFF–GAUSS HYPERGEOMETRIC TRANSFORMATION (1797): Pfaff discovered a
+       transformation of the Gauss hypergeometric series 2F1, showing symmetry relations
+       among the 24 Kummer solutions and linking Euler's integral representation to
+       contiguous relations. (Primary SBO-5 Invariant Discovery.)
+
+  Pfaff sits at the intersection of three corpus clusters: he was a student of Kästner
+  (kastner lineage), doctoral supervisor of Gauss (gauss lineage), and his 1815 Pfaffian
+  method was the direct seed for Jacobi's 1827 analysis (jacobi lineage).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) appears as
+  bc:hasGenerativeSource throughout.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of Pfaff's breakthroughs,
+  not his private psychology. Dates are historically documented; operator classifications
+  are an interpretive candidate model and may be revised. The Gauss–Pfaff relationship
+  (supervisor/student) is well attested; the precise cognitive pathway from Euler's series
+  to Pfaff's transformation is partly a mathematical reconstruction.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:PfaffIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Johann F. Pfaff: Pfaffian Forms, Series Methods, and Hypergeometric Transformation" ;
+  il:description """
+  A lineage map from Pfaff's systematic development of integral-calculus series methods,
+  through his landmark 1815 Methodus Generalis founding Pfaffian systems, to his
+  hypergeometric transformation relating symmetry in the 2F1 series.
+  """ ;
+  il:hasNode
+    ex:Pfaff , ex:Gauss , ex:Jacobi , ex:Kastner , ex:Euler ,
+    ex:GermanMathCommunity , ex:AnalysisCommunity ,
+
+    ex:AnalysisDomain , ex:DifferentialEquationsDomain , ex:SeriesTheoryDomain ,
+    ex:DifferentialFormsDomain ,
+
+    ex:PDEIntegrationProblem , ex:SeriesSummationProblem , ex:HypergeometricSymmetryProblem ,
+    ex:TotalDifferentialObstacle , ex:EulerMethodLimitObservation ,
+
+    ex:OldPDEVariableRep , ex:NewTotalDifferentialRep ,
+
+    ex:PfaffianSystemsLiftEvent , ex:SeriesMethodsOntologyExpansion ,
+    ex:HypergeometricInvariantDiscovery ,
+
+    ex:PfaffianForm , ex:TotalDifferential , ex:PfaffianSystem , ex:IntegratingFactor ,
+    ex:DifferentialFormsTheory , ex:HypergeometricSeries , ex:PfaffTransformation ,
+    ex:EulerIntegralMethod , ex:SeriesSummationMethod , ex:CombinatoricsTechnique ,
+    ex:PartialDifferentialEquation , ex:KummerSolutions ,
+
+    ex:Pattern_SystemEmbed , ex:Pattern_OperatorInventory , ex:Pattern_SymmetryInSeries ,
+
+    ex:Role_Trigger_PDEIntegration , ex:Role_Obstacle_TotalDifferential ,
+    ex:Role_NewPrimitive_PfaffianSystem , ex:Role_Invariant_HypergeometricSymmetry ,
+    ex:Role_ResultingTheory_DifferentialForms ,
+
+    ex:Source_MethodusGeneralis1815 , ex:Source_DisquisitionesAnalyticae1797 ,
+    ex:Source_ObservationesEuler1797 ,
+    ex:Evidence_Pfaff_CIT , ex:Evidence_Pfaff_DER , ex:Evidence_Pfaff_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:PfaffianFormsBreakthrough ,
+    ex:SeriesMethodsBreakthrough ,
+    ex:HypergeometricTransformationBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Pfaff a il:Person ;
+  il:name "Johann Friedrich Pfaff" ;
+  il:description "German mathematician; professor at Helmstedt and Halle; proposed the first general method of integrating first-order PDEs; doctoral supervisor of Gauss." ;
+  il:year "1765"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Halle" ;
+  schema:birthPlace "Stuttgart, Württemberg, Germany" ;
+  schema:deathDate "1825"^^xsd:gYear ;
+  schema:knowsAbout "Analysis" .
+
+ex:Gauss a il:Person ;
+  il:name "Carl Friedrich Gauss" ;
+  il:description "Pfaff's most famous doctoral student at Helmstedt; reviewed Pfaff's 1815 Methodus favourably." ;
+  il:year "1777"^^xsd:gYear ;
+  owl:sameAs gau:Gauss .
+
+ex:Jacobi a il:Person ;
+  il:name "Carl Gustav Jacob Jacobi" ;
+  il:description "In 1827 Jacobi published an analysis of Pfaff's method, bringing it to wide recognition and extending it." ;
+  il:year "1804"^^xsd:gYear ;
+  owl:sameAs jac:Jacobi .
+
+ex:Kastner a il:Person ;
+  il:name "Abraham Gotthelf Kästner" ;
+  il:description "Pfaff's mathematics teacher at Göttingen; a pioneer of critical scrutiny of the parallel postulate." ;
+  il:year "1719"^^xsd:gYear ;
+  owl:sameAs kas:Kastner .
+
+ex:Euler a il:Person ;
+  il:name "Leonhard Euler" ;
+  il:description "Euler's integral calculus and series techniques were the primary prior tools Pfaff extended." ;
+  il:year "1707"^^xsd:gYear .
+
+ex:GermanMathCommunity a il:Community ;
+  il:name "German mathematics community (late 18th century)" ;
+  il:description "The combinatorial school and Göttingen circle whose methods Pfaff adopted and transformed." .
+
+ex:AnalysisCommunity a il:Community ;
+  il:name "Analysis and differential equations community" ;
+  il:description "The European community working on integration of differential equations in the early 19th century." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AnalysisDomain a il:Domain ; il:name "Mathematical analysis" .
+ex:DifferentialEquationsDomain a il:Domain ; il:name "Differential equations" .
+ex:SeriesTheoryDomain a il:Domain ; il:name "Theory of series and integral calculus" .
+ex:DifferentialFormsDomain a il:Domain ; il:name "Differential forms and exterior calculus" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:PDEIntegrationProblem a il:Problem ;
+  il:name "General integration of first-order PDEs" ;
+  il:description "No general method existed for completely integrating a first-order PDE in arbitrarily many variables." ;
+  il:belongsToDomain ex:DifferentialEquationsDomain ;
+  il:hasObstacle ex:TotalDifferentialObstacle .
+
+ex:SeriesSummationProblem a il:Problem ;
+  il:name "Systematic extension of Euler's integral-calculus series methods" ;
+  il:description "Euler's Institutiones provided powerful techniques but lacked systematic completeness and analytic rigour." ;
+  il:belongsToDomain ex:SeriesTheoryDomain .
+
+ex:HypergeometricSymmetryProblem a il:Problem ;
+  il:name "Symmetry relations among hypergeometric series solutions" ;
+  il:description "The Gauss hypergeometric series 2F1 admits 24 Kummer solutions; their mutual transformation relations were not made explicit." ;
+  il:belongsToDomain ex:SeriesTheoryDomain .
+
+ex:TotalDifferentialObstacle a il:Obstacle ;
+  il:name "Obstacle: arbitrary PDE not in total-differential form" ;
+  il:description "A general first-order PDE in many variables is not immediately expressible as a total differential equation, blocking classical integration methods." .
+
+ex:EulerMethodLimitObservation a il:Observation ;
+  il:name "Euler's series methods reach their limit" ;
+  il:description "Pfaff observed that Euler's Institutiones calculi integralis, while powerful, did not provide a complete systematic treatment of integrating factors and series operations for all cases." ;
+  il:belongsToDomain ex:SeriesTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the Pfaffian lift event)
+#################################################################
+
+ex:OldPDEVariableRep a il:RepresentationState ;
+  il:name "Old representation: PDE in original variables" ;
+  il:description "A first-order PDE expressed in terms of the original dependent and independent variables; integration is approached case by case." ;
+  il:representationInput ex:PDEIntegrationProblem ;
+  il:representationPrimitive ex:PartialDifferentialEquation ;
+  il:representationGoal ex:PDEIntegrationProblem .
+
+ex:NewTotalDifferentialRep a il:RepresentationState ;
+  il:name "New representation: PDE embedded as a Pfaffian system of total differentials" ;
+  il:description "The PDE is transformed into a system of equations in total differentials (Pfaffian system) in a higher-dimensional variable space, making a general integration method available." ;
+  il:representationInput ex:PDEIntegrationProblem ;
+  il:representationPrimitive ex:TotalDifferential ;
+  il:representationPrimitive ex:PfaffianSystem ;
+  il:representationOutput ex:DifferentialFormsTheory ;
+  il:representationGoal ex:DifferentialEquationsDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:PfaffianForm a il:MathematicalObject ;
+  il:name "Pfaffian form" ;
+  il:description "A differential 1-form ω = Σ fᵢ dxᵢ whose vanishing defines a Pfaffian equation; the central object of Pfaff's theory." ;
+  il:createdBy ex:Pfaff ;
+  il:belongsToDomain ex:DifferentialFormsDomain .
+
+ex:TotalDifferential a il:MathematicalObject ;
+  il:name "Total differential / exact form" ;
+  il:description "A differential expression dF; Pfaff reduced the integration problem to finding conditions for a form to be exact." ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:PfaffianSystem a il:MathematicalObject ;
+  il:name "Pfaffian system" ;
+  il:description "A system of first-order PDEs expressed via Pfaffian forms; the system admits complete integration via Pfaff's transformation." ;
+  il:createdBy ex:Pfaff ;
+  il:belongsToDomain ex:DifferentialFormsDomain .
+
+ex:IntegratingFactor a il:MathematicalObject ;
+  il:name "Integrating factor (multiplier ρ)" ;
+  il:description "A factor ρ(x) that converts a Pfaffian form into an exact differential; the n=2 case is Euler's integrating factor." ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:DifferentialFormsTheory a il:Theory ;
+  il:name "Theory of differential forms (Cartan calculus)" ;
+  il:description "The modern theory of exterior differential forms, whose starting point Wussing identifies as Pfaff's 1815 Methodus Generalis." ;
+  il:belongsToDomain ex:DifferentialFormsDomain ;
+  il:usesMathematics ex:PfaffianForm ;
+  il:usesMathematics ex:PfaffianSystem ;
+  il:addressesProblem ex:PDEIntegrationProblem .
+
+ex:HypergeometricSeries a il:MathematicalObject ;
+  il:name "Gauss hypergeometric series 2F1" ;
+  il:description "The series 2F1(a,b;c;z) = Σ (a)ₙ(b)ₙ/(c)ₙ · zⁿ/n!; Pfaff discovered a key transformation relating it to 2F1 evaluated at z/(z−1)." ;
+  il:belongsToDomain ex:SeriesTheoryDomain .
+
+ex:PfaffTransformation a il:Transformation ;
+  il:name "Pfaff's hypergeometric transformation" ;
+  il:description "The identity 2F1(a,b;c;z) = (1−z)⁻ᵃ · 2F1(a,c−b;c;z/(z−1)), revealing symmetry in the 24 Kummer solutions." ;
+  il:createdBy ex:Pfaff ;
+  il:belongsToDomain ex:SeriesTheoryDomain .
+
+ex:EulerIntegralMethod a il:Method ;
+  il:name "Euler's integral-calculus methods" ;
+  il:description "The family of methods from Euler's Institutiones calculi integralis that Pfaff systematically extended and critiqued." ;
+  il:belongsToDomain ex:AnalysisDomain .
+
+ex:SeriesSummationMethod a il:Method ;
+  il:name "Series summation and combinatorial-school methods" ;
+  il:description "The combinatorial-school approach to summing series, which Pfaff applied systematically in the Disquisitiones Analyticae (1797)." ;
+  il:belongsToDomain ex:SeriesTheoryDomain .
+
+ex:CombinatoricsTechnique a il:Method ;
+  il:name "Combinatorial analysis technique" ;
+  il:description "Algebraic-combinatorial method for series manipulation used by the German combinatorial school and adopted by Pfaff." ;
+  il:belongsToDomain ex:SeriesTheoryDomain .
+
+ex:PartialDifferentialEquation a il:MathematicalObject ;
+  il:name "First-order partial differential equation" ;
+  il:description "A PDE relating partial derivatives of the first order; Pfaff gave the first general method of complete integration." ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:KummerSolutions a il:MathematicalObject ;
+  il:name "Kummer's 24 solutions of the hypergeometric equation" ;
+  il:description "The 24 solutions of the hypergeometric differential equation related by Möbius transformations of z; Pfaff's transformation links several." ;
+  il:belongsToDomain ex:SeriesTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SystemEmbed a il:LocalToGlobalPattern ;
+  il:name "Reduction-by-embedding pattern" ;
+  il:description "A hard problem in n variables is embedded into a system in a larger ambient space where a general structural method applies, then projected back." .
+
+ex:Pattern_OperatorInventory a il:ProcessToStructurePattern ;
+  il:name "Operator-inventory systematization pattern" ;
+  il:description "A family of analytic operators (series operations, integral transforms) is systematically catalogued and applied to produce a richer theory." .
+
+ex:Pattern_SymmetryInSeries a il:InstanceToInvariantPattern ;
+  il:name "Symmetry-in-series pattern" ;
+  il:description "A collection of individually known series identities is shown to be instances of a single transformation symmetry." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:PfaffianSystemsLiftEvent a il:DimensionalLiftEvent ;
+  il:name "Dimensional lift: PDE to Pfaffian system" ;
+  il:description "Pfaff embedded an arbitrary first-order PDE into a larger system of total differentials in a higher-dimensional variable space, making a general integration method available via the theory of Pfaffian forms." ;
+  il:performedBy ex:Pfaff ;
+  il:hasInput ex:PDEIntegrationProblem ;
+  il:hasInput ex:OldPDEVariableRep ;
+  il:hasOutput ex:PfaffianSystem ;
+  il:hasOutput ex:NewTotalDifferentialRep ;
+  il:liftsInto ex:NewTotalDifferentialRep ;
+  il:hasCognitivePattern ex:Pattern_SystemEmbed ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SeriesMethodsOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Ontology expansion: systematic series and integral methods" ;
+  il:description "Pfaff's Disquisitiones Analyticae (1797) introduced new systematic analytic operators—series summation, combinatorial methods, and integral calculus extensions—enlarging the toolkit available to analysts." ;
+  il:performedBy ex:Pfaff ;
+  il:hasInput ex:SeriesSummationProblem ;
+  il:hasInput ex:EulerMethodLimitObservation ;
+  il:hasOutput ex:SeriesSummationMethod ;
+  il:hasOutput ex:CombinatoricsTechnique ;
+  il:expandsOntologyWith ex:SeriesSummationMethod ;
+  il:expandsOntologyWith ex:CombinatoricsTechnique ;
+  il:hasCognitivePattern ex:Pattern_OperatorInventory ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HypergeometricInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Invariant discovery: Pfaff's hypergeometric transformation" ;
+  il:description "Pfaff discovered the transformation 2F1(a,b;c;z) = (1−z)⁻ᵃ · 2F1(a,c−b;c;z/(z−1)), revealing a fundamental symmetry among the Kummer solutions of the hypergeometric equation." ;
+  il:performedBy ex:Pfaff ;
+  il:hasInput ex:HypergeometricSymmetryProblem ;
+  il:hasOutput ex:PfaffTransformation ;
+  il:hasOutput ex:KummerSolutions ;
+  il:discoversInvariant ex:PfaffTransformation ;
+  il:hasCognitivePattern ex:Pattern_SymmetryInSeries ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:PfaffianFormsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Pfaffian forms and Methodus Generalis breakthrough" ;
+  il:description "Pfaff's 1815 general method of integrating first-order PDEs via Pfaffian systems, the starting point of the modern Cartan calculus." ;
+  il:performedBy ex:Pfaff ;
+  il:hasInput ex:PDEIntegrationProblem ;
+  il:hasOutput ex:PfaffianSystem ;
+  il:hasOutput ex:DifferentialFormsTheory ;
+  il:hasCognitivePattern ex:Pattern_SystemEmbed ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Johann Friedrich Pfaff" ;
+  bc:year 1815 ;
+  bc:workTitle "Methodus generalis, aequationes differentiarum partialium … complete integrandi" ;
+  bc:domain "Differential equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Pfaff lifted an arbitrary first-order PDE (hard in
+    original variables) into a higher-dimensional system of total differentials where a
+    general integration procedure becomes available.
+
+  Secondary:
+    SBO-4 Representation Shift: the PDE is re-represented as a Pfaffian system; the
+      old variable-based picture is replaced by the exterior-form picture.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Pfaff transferred Euler's integrating-factor idea
+      (valid for n=2) to the general n-variable setting via his transformation theorem
+      (a GBO is never primary — CL-6).
+
+  Cross-link: Gauss (gauss lineage) wrote a favourable review (gau:Gauss); Jacobi's
+    1827 analysis (jac:JacobianDeterminant) made the method widely known.
+  """ .
+
+ex:SeriesMethodsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Disquisitiones Analyticae – systematic series and integral methods" ;
+  il:description "Pfaff's 1797 Disquisitiones Analyticae introduced a systematic expansion of analytic operators for series and integral calculus, extending and critiquing Euler's methods." ;
+  il:performedBy ex:Pfaff ;
+  il:hasInput ex:SeriesSummationProblem ;
+  il:hasOutput ex:SeriesSummationMethod ;
+  il:hasOutput ex:CombinatoricsTechnique ;
+  il:hasCognitivePattern ex:Pattern_OperatorInventory ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Johann Friedrich Pfaff" ;
+  bc:year 1797 ;
+  bc:workTitle "Disquisitiones analyticae maxime ad calculum integralem et doctrinam serierum pertinentes" ;
+  bc:domain "Analysis and series theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Pfaff systematically introduced new analytic
+    operators and series techniques drawn from the combinatorial school, expanding the
+    recognised toolkit of mathematical analysis beyond Euler's catalogue.
+
+  Secondary:
+    SBO-5 Invariant Discovery: among the new series results, Pfaff identified stable
+      summation invariants (e.g. closed forms for particular series) that Euler's methods
+      had left open.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Pfaff transferred the combinatorial-school approach
+      to operator cataloguing (known from algebra) into the domain of series and integrals
+      (a GBO is never primary — CL-6).
+
+  Cross-link: directly continues Euler's analytic program (Euler lineage); formed the
+    foundation for Pfaff's later PDE work.
+  """ .
+
+ex:HypergeometricTransformationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Pfaff's hypergeometric transformation" ;
+  il:description "Pfaff discovered the transformation formula for the Gauss hypergeometric series 2F1, revealing a symmetry among its 24 Kummer solutions (published in Disquisitiones Analyticae, 1797)." ;
+  il:performedBy ex:Pfaff ;
+  il:hasInput ex:HypergeometricSymmetryProblem ;
+  il:hasOutput ex:PfaffTransformation ;
+  il:hasOutput ex:KummerSolutions ;
+  il:hasCognitivePattern ex:Pattern_SymmetryInSeries ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Johann Friedrich Pfaff" ;
+  bc:year 1797 ;
+  bc:workTitle "Disquisitiones analyticae (hypergeometric transformation)" ;
+  bc:domain "Series theory / special functions" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Pfaff identified the transformation
+    2F1(a,b;c;z) = (1−z)⁻ᵃ · 2F1(a,c−b;c;z/(z−1)) as a structural invariant symmetry
+    of the hypergeometric series, relating multiple Kummer solutions.
+
+  Secondary:
+    SBO-1 Frame Inversion: Pfaff inverted the assumption that the series is uniquely
+      characterised by its argument z; showing it is equally well characterised by
+      z/(z−1), a Möbius transformation of z.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Pfaff analogised from known rational-variable
+      symmetry (substitution of the argument) into the hypergeometric setting
+      (a GBO is never primary — CL-6).
+
+  Cross-link: the Jacobi lineage (jac:EllipticFunctionTheory) later exploited
+    hypergeometric representations in elliptic-function identities.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_PDEIntegration a il:Trigger ;
+  il:roleEntity ex:PDEIntegrationProblem ;
+  il:roleInBreakthrough ex:PfaffianFormsBreakthrough ;
+  il:roleDescription "The unsolved general PDE integration problem is the trigger for Pfaff's 1815 breakthrough." .
+
+ex:Role_Obstacle_TotalDifferential a il:ObstacleRole ;
+  il:roleEntity ex:TotalDifferentialObstacle ;
+  il:roleInBreakthrough ex:PfaffianFormsBreakthrough ;
+  il:roleDescription "The difficulty of expressing an arbitrary PDE as a total differential was the key technical obstacle overcome." .
+
+ex:Role_NewPrimitive_PfaffianSystem a il:NewPrimitiveRole ;
+  il:roleEntity ex:PfaffianSystem ;
+  il:roleInBreakthrough ex:PfaffianFormsBreakthrough ;
+  il:roleDescription "The Pfaffian system of total differentials is the new primitive introduced." .
+
+ex:Role_Invariant_HypergeometricSymmetry a il:InvariantRole ;
+  il:roleEntity ex:PfaffTransformation ;
+  il:roleInBreakthrough ex:HypergeometricTransformationBreakthrough ;
+  il:roleDescription "The Pfaff transformation formula is the discovered symmetry invariant." .
+
+ex:Role_ResultingTheory_DifferentialForms a il:ResultingTheoryRole ;
+  il:roleEntity ex:DifferentialFormsTheory ;
+  il:roleInBreakthrough ex:PfaffianFormsBreakthrough ;
+  il:roleDescription "The modern Cartan calculus of differential forms is the resulting theory whose starting point is Pfaff's Methodus." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_MethodusGeneralis1815 a il:TextSource ;
+  il:name "Pfaff, Methodus generalis … (1815)" ;
+  il:description "Pfaff's landmark paper on the general integration of first-order PDEs via Pfaffian systems, published in the Berlin Academy Abhandlungen 1814–1815." ;
+  il:year "1815"^^xsd:gYear .
+
+ex:Source_DisquisitionesAnalyticae1797 a il:TextSource ;
+  il:name "Pfaff, Disquisitiones analyticae maxime ad calculum integralem … (1797)" ;
+  il:description "Pfaff's 1797 treatise on integral calculus and series theory; also contains the hypergeometric transformation." ;
+  il:year "1797"^^xsd:gYear .
+
+ex:Source_ObservationesEuler1797 a il:TextSource ;
+  il:name "Pfaff, Observationes analyticae ad L. Euleri Institutiones calculi integralis (1797)" ;
+  il:description "Pfaff's critical observations and extensions of Euler's integral calculus." ;
+  il:year "1797"^^xsd:gYear .
+
+ex:Evidence_Pfaff_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Pfaff's published works" ;
+  il:description "Source evidence drawn from Pfaff's three principal publications." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_MethodusGeneralis1815 ;
+  il:derivedFromSource ex:Source_DisquisitionesAnalyticae1797 ;
+  il:derivedFromSource ex:Source_ObservationesEuler1797 .
+
+ex:Evidence_Pfaff_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Mathematical derivation of the dependencies among Pfaff's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Pfaff_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Pfaff breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Gauss / Jacobi / Kästner)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:PfaffianSystem ;
+  il:target gau:Gauss ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Gauss (gau:Gauss) wrote a strongly favourable review of Pfaff's Methodus Generalis shortly after its 1815 publication." .
+
+ex:x02 a il:Connection ;
+  il:source ex:DifferentialFormsTheory ;
+  il:target gau:TheoremaEgregium ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Pfaff's differential-forms framework informed Gauss's intrinsic geometry and the Theorema Egregium (gau:TheoremaEgregium)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:PfaffianSystem ;
+  il:target jac:JacobianDeterminant ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Jacobi's 1827 paper analysing Pfaff's method introduced the Jacobian determinant (jac:JacobianDeterminant) as a tool for variable changes in Pfaffian systems." .
+
+ex:x04 a il:Connection ;
+  il:source ex:PfaffTransformation ;
+  il:target jac:EllipticFunctionTheory ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Pfaff's hypergeometric transformation is the analytic prototype for the series identities used in Jacobi's elliptic-function theory (jac:EllipticFunctionTheory)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:Pfaff ;
+  il:target kas:Kastner ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Pfaff studied mathematics under Kästner at Göttingen (kas:Kastner), who shaped his foundational rigour." .
+
+ex:x06 a il:Connection ;
+  il:source ex:SeriesSummationMethod ;
+  il:target kas:NonEuclideanGeometryIdea ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_HEU ;
+  il:confidence "0.72"^^xsd:decimal ;
+  il:note "Pfaff shared with Kästner's circle (kas:NonEuclideanGeometryIdea) the willingness to scrutinise foundational assumptions — here applied to the completeness of Euler's analytic toolkit." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:PDEIntegrationProblem ;
+  il:target ex:PfaffianSystemsLiftEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The open PDE integration problem motivates Pfaff's dimensional-lift strategy." .
+
+ex:c02 a il:Connection ;
+  il:source ex:TotalDifferentialObstacle ;
+  il:target ex:PfaffianSystemsLiftEvent ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The obstacle of non-total-differential form blocks direct integration and forces the embedding approach." .
+
+ex:c03 a il:Connection ;
+  il:source ex:PfaffianSystemsLiftEvent ;
+  il:target ex:PfaffianSystem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The lift event produces the Pfaffian system as its primary output." .
+
+ex:c04 a il:Connection ;
+  il:source ex:PfaffianSystemsLiftEvent ;
+  il:target ex:PfaffianForm ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The event introduces the Pfaffian form as the key mathematical object." .
+
+ex:c05 a il:Connection ;
+  il:source ex:IntegratingFactor ;
+  il:target ex:PfaffianSystem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The integrating-factor concept (from Euler) is generalised inside Pfaff's system." .
+
+ex:c06 a il:Connection ;
+  il:source ex:PfaffianSystem ;
+  il:target ex:DifferentialFormsTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Pfaffian systems are the precursor from which Jacobi, Lie, and Cartan built the full differential-forms theory." .
+
+ex:c07 a il:Connection ;
+  il:source ex:EulerIntegralMethod ;
+  il:target ex:SeriesMethodsOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Euler's methods are the prior tools Pfaff extends." .
+
+ex:c08 a il:Connection ;
+  il:source ex:EulerMethodLimitObservation ;
+  il:target ex:SeriesMethodsOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Pfaff's observation that Euler's treatise is incomplete spurs systematic expansion." .
+
+ex:c09 a il:Connection ;
+  il:source ex:SeriesMethodsOntologyExpansion ;
+  il:target ex:SeriesSummationMethod ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The expansion event creates new systematic series methods." .
+
+ex:c10 a il:Connection ;
+  il:source ex:CombinatoricsTechnique ;
+  il:target ex:SeriesSummationMethod ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Combinatorial-school technique underpins Pfaff's series methods." .
+
+ex:c11 a il:Connection ;
+  il:source ex:HypergeometricSymmetryProblem ;
+  il:target ex:HypergeometricInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The open problem of symmetry among 2F1 solutions motivates the invariant discovery." .
+
+ex:c12 a il:Connection ;
+  il:source ex:HypergeometricInvariantDiscovery ;
+  il:target ex:PfaffTransformation ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The discovery event produces the Pfaff transformation formula." .
+
+ex:c13 a il:Connection ;
+  il:source ex:PfaffTransformation ;
+  il:target ex:KummerSolutions ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Pfaff transformation explains the mutual relations among Kummer's 24 solutions." .
+
+ex:c14 a il:Connection ;
+  il:source ex:HypergeometricSeries ;
+  il:target ex:HypergeometricSymmetryProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The richness of the 2F1 series raises the symmetry question." .
+
+ex:c15 a il:Connection ;
+  il:source ex:SeriesSummationMethod ;
+  il:target ex:HypergeometricInvariantDiscovery ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The series methods developed in Disquisitiones provided the tools for the hypergeometric discovery." .
+
+ex:c16 a il:Connection ;
+  il:source ex:Kastner ;
+  il:target ex:Pfaff ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Kästner's training at Göttingen gave Pfaff his mathematical foundations." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Gauss ;
+  il:target ex:PfaffianFormsBreakthrough ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_CIT ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Gauss's review praised and reformulated Pfaff's result for the Göttingen learned community." .
+
+ex:c18 a il:Connection ;
+  il:source ex:PfaffianForm ;
+  il:target ex:TotalDifferential ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "A Pfaffian form generalises the notion of total differential to the non-exact case." .
+
+ex:c19 a il:Connection ;
+  il:source ex:PartialDifferentialEquation ;
+  il:target ex:PDEIntegrationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The class of first-order PDEs defines the scope of the integration problem." .
+
+ex:c20 a il:Connection ;
+  il:source ex:PfaffianSystemsLiftEvent ;
+  il:target ex:PfaffianFormsBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional-lift cognitive event is the mechanism of the Pfaffian-forms breakthrough." .
+
+ex:c21 a il:Connection ;
+  il:source ex:SeriesMethodsOntologyExpansion ;
+  il:target ex:SeriesMethodsBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The ontology-expansion cognitive event constitutes the series-methods breakthrough." .
+
+ex:c22 a il:Connection ;
+  il:source ex:HypergeometricInvariantDiscovery ;
+  il:target ex:HypergeometricTransformationBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Pfaff_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant-discovery cognitive event IS the hypergeometric-transformation breakthrough." .

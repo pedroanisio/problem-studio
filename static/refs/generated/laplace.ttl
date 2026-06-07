@@ -1,0 +1,826 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/laplace-lineage#> .
+@prefix nwt:  <https://example.org/newton-lineage#> .
+@prefix jll:  <https://example.org/lagrange-lineage#> .
+@prefix kol:  <https://example.org/kolmogorov-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/laplace-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/newton-lineage> ,
+    <https://example.org/lagrange-lineage> ,
+    <https://example.org/kolmogorov-lineage> ;
+  dct:title "Pierre-Simon Laplace Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Pierre-Simon Laplace's idea-lineage (1749-1827), French
+  mathematician and astronomer, often called the 'Newton of France'. Three
+  breakthroughs are modelled, with diverse primary operators:
+
+    1. LAPLACE TRANSFORM / GENERATING-FUNCTION METHOD (1782-1785): the integral
+       transform lifting differential/difference equations into an algebraic domain
+       where they become tractable. Primary SBO-3 (Dimensional Lift).
+
+    2. THÉORIE ANALYTIQUE DES PROBABILITÉS & CENTRAL LIMIT THEOREM (1812):
+       the analytical synthesis of probability theory, including the first general
+       proof of the central limit theorem via characteristic functions. Primary SBO-5
+       (Invariant Discovery).
+
+    3. STABILITY OF THE SOLAR SYSTEM / MÉCANIQUE CÉLESTE (1799-1825): the proof
+       that planetary orbital perturbations are periodic and bounded -- establishing
+       the long-term stability of the solar system. Primary SBO-7 (Meta-Level Escape).
+
+  Cross-links:
+    - Newton lineage: Laplace's Mécanique Céleste extends Newton's gravitational
+      framework (nwt:UniversalGravitationLaw, nwt:PlanetaryMotionProblem).
+    - Lagrange lineage: Laplace builds on Lagrange's analytical mechanics and
+      perturbation methods (jll:LagrangianFunction, jll:AnalyticalMechanics).
+    - Kolmogorov lineage: Laplace's probability axiomatics and CLT are precursors
+      to Kolmogorov's measure-theoretic foundations (kol:ProbabilitySpace,
+      kol:ProbabilityTheory).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) appears
+  only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Laplace's private psychology. Classifications are an interpretive candidate
+  model; dates are simplifications. The Laplace transform has earlier antecedents
+  in Euler and Lagrange.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:LaplaceIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Pierre-Simon Laplace: Transform, Probability, and Celestial Stability" ;
+  il:description """
+  A lineage map from the integral transform founding analytic methods for differential
+  equations, through the analytical synthesis of probability theory, to the meta-level
+  proof of solar-system stability via perturbation theory.
+  """ ;
+  il:hasNode
+    ex:Laplace , ex:DAlembert , ex:Lagrange , ex:Newton , ex:Legendre ,
+    ex:ProbabilityCommunity , ex:CelestialMechanicsCommunity , ex:AnalysisCommunity ,
+
+    ex:DifferentialEquationsDomain , ex:ProbabilityDomain ,
+    ex:CelestialMechanicsDomain , ex:MathematicalAnalysisDomain ,
+
+    ex:DifferentialEquationsProblem , ex:PlanetaryStabilityProblem ,
+    ex:ProbabilityFoundationProblem , ex:PerturbationAccumulationObstacle ,
+
+    ex:OldTimeDomainRep , ex:NewFrequencyDomainRep ,
+
+    ex:LaplaceTransformDimensionalLift , ex:CLTInvariantDiscovery ,
+    ex:SolarSystemStabilityMetaLevelEscape ,
+
+    ex:LaplaceTransform , ex:GeneratingFunction , ex:CharacteristicFunction ,
+    ex:CentralLimitTheorem , ex:NormalDistribution , ex:BayesInverseProbability ,
+    ex:PlanetaryPerturbation , ex:OrbitalStabilityInvariant ,
+    ex:MecaniqueCeleste , ex:TheorieAnalytique ,
+    ex:ProbabilityTheory , ex:CelestialMechanicsTheory ,
+    ex:NebulaHypothesis ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:LaplaceTransformBreakthrough ,
+    ex:CLTBreakthrough ,
+    ex:SolarSystemStabilityBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Laplace a il:Person ;
+  il:name "Pierre-Simon Laplace" ;
+  il:description "French mathematician and astronomer; Laplace transform, central limit theorem, celestial mechanics, probability theory." ;
+  il:year "1749"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "École Militaire, Paris; Académie des sciences" ;
+  schema:birthPlace "Beaumont-en-Auge, Normandy, France" ;
+  schema:deathDate "1827"^^xsd:gYear ;
+  schema:knowsAbout "probability theory and celestial mechanics" .
+
+ex:DAlembert a il:Person ;
+  il:name "Jean le Rond d'Alembert" ;
+  il:description "French mathematician; Laplace's early mentor at the École Militaire." ;
+  il:year "1717"^^xsd:gYear .
+
+ex:Lagrange a il:Person ;
+  il:name "Joseph-Louis Lagrange" ;
+  il:description "French-Italian mathematician; analytical mechanics and variational calculus, foundational for Laplace's methods." ;
+  il:year "1736"^^xsd:gYear ;
+  owl:sameAs jll:Lagrange .
+
+ex:Newton a il:Person ;
+  il:name "Isaac Newton" ;
+  il:description "English mathematician and physicist; universal gravitation and calculus, which Laplace extended." ;
+  il:year "1643"^^xsd:gYear ;
+  owl:sameAs nwt:Newton .
+
+ex:Legendre a il:Person ;
+  il:name "Adrien-Marie Legendre" ;
+  il:description "French mathematician; collaborator and sometimes rival; least squares and elliptic integrals." ;
+  il:year "1752"^^xsd:gYear .
+
+ex:ProbabilityCommunity a il:Community ;
+  il:name "Probability and statistics community" ;
+  il:description "The 18th-19th century community working on chances, errors, and statistical inference." .
+
+ex:CelestialMechanicsCommunity a il:Community ;
+  il:name "Celestial mechanics community" ;
+  il:description "The community studying planetary motions and gravitational perturbations." .
+
+ex:AnalysisCommunity a il:Community ;
+  il:name "Mathematical analysis community" ;
+  il:description "The community developing integral calculus and differential equations." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:DifferentialEquationsDomain a il:Domain ;
+  il:name "Differential equations and integral transforms" .
+
+ex:ProbabilityDomain a il:Domain ;
+  il:name "Probability theory and statistics" .
+
+ex:CelestialMechanicsDomain a il:Domain ;
+  il:name "Celestial mechanics and gravitational astronomy" .
+
+ex:MathematicalAnalysisDomain a il:Domain ;
+  il:name "Mathematical analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:DifferentialEquationsProblem a il:Problem ;
+  il:name "Solving differential and difference equations analytically" ;
+  il:description "Linear differential equations arising in mechanics and probability resist closed-form solution in the time domain." ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:PlanetaryStabilityProblem a il:Problem ;
+  il:name "Long-term stability of the solar system" ;
+  il:description "Do accumulated gravitational perturbations between planets eventually destroy the solar system, or remain bounded?" ;
+  il:belongsToDomain ex:CelestialMechanicsDomain .
+
+ex:ProbabilityFoundationProblem a il:Problem ;
+  il:name "Analytical foundations of probability" ;
+  il:description "Probability lacked a rigorous analytical framework connecting combinatorial chances to limiting distributions." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:PerturbationAccumulationObstacle a il:Obstacle ;
+  il:name "Accumulation of gravitational perturbations" ;
+  il:description "Successive-approximation perturbation series could grow without bound, leaving the stability question open." ;
+  il:belongsToDomain ex:CelestialMechanicsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the Laplace Transform breakthrough)
+#################################################################
+
+ex:OldTimeDomainRep a il:RepresentationState ;
+  il:name "Old representation: equations in the time domain" ;
+  il:description "Differential and difference equations expressed directly as functions of time; sums and rates are hard to manipulate." ;
+  il:representationInput ex:DifferentialEquationsProblem ;
+  il:representationPrimitive ex:DifferentialEquationsProblem ;
+  il:representationGoal ex:LaplaceTransform .
+
+ex:NewFrequencyDomainRep a il:RepresentationState ;
+  il:name "New representation: transformed algebraic equations" ;
+  il:description "The integral transform maps a differential equation to an algebraic equation in a complex parameter s, solvable by algebra." ;
+  il:representationInput ex:DifferentialEquationsProblem ;
+  il:representationPrimitive ex:LaplaceTransform ;
+  il:representationOutput ex:GeneratingFunction ;
+  il:representationGoal ex:MathematicalAnalysisDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LaplaceTransform a il:Transformation ;
+  il:name "Laplace transform" ;
+  il:description "The integral transform F(s) = ∫ f(t) e^{-st} dt lifting a function from time to complex-frequency domain." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:GeneratingFunction a il:MathematicalObject ;
+  il:name "Generating function / z-transform" ;
+  il:description "Laplace's discrete precursor: a power series encoding a sequence, used to solve difference equations." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:CharacteristicFunction a il:MathematicalObject ;
+  il:name "Characteristic function (probability)" ;
+  il:description "The Fourier-type transform of a probability distribution; Laplace introduced it in 1785 to prove the CLT." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:CentralLimitTheorem a il:Principle ;
+  il:name "Central limit theorem" ;
+  il:description "Under suitable conditions the normalized sum of independent random variables converges in distribution to the normal distribution." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:NormalDistribution a il:MathematicalObject ;
+  il:name "Normal (Gaussian) distribution" ;
+  il:description "The bell-curve distribution; the universal limiting distribution identified by Laplace's CLT." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:BayesInverseProbability a il:Method ;
+  il:name "Bayesian / inverse probability method" ;
+  il:description "Laplace's method of inferring causes from effects, extending Bayes's theorem to continuous distributions." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:PlanetaryPerturbation a il:Concept ;
+  il:name "Planetary perturbation" ;
+  il:description "The gravitational deviation of a planet's orbit from a Keplerian ellipse due to other planets." ;
+  il:belongsToDomain ex:CelestialMechanicsDomain .
+
+ex:OrbitalStabilityInvariant a il:Invariant ;
+  il:name "Invariance of semi-major axes (Laplace-Lagrange stability)" ;
+  il:description "To first order in the masses, the semi-major axes of planetary orbits are invariant; perturbations are periodic, not secular." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:CelestialMechanicsDomain .
+
+ex:MecaniqueCeleste a il:Theory ;
+  il:name "Mécanique Céleste (1799-1825)" ;
+  il:description "Laplace's five-volume synthesis translating Newton's gravitation into analytical mechanics and solving the stability problem." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:CelestialMechanicsDomain ;
+  il:addressesProblem ex:PlanetaryStabilityProblem .
+
+ex:TheorieAnalytique a il:Theory ;
+  il:name "Théorie Analytique des Probabilités (1812)" ;
+  il:description "Laplace's comprehensive analytical treatment of probability, including the CLT and the method of generating functions." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:ProbabilityDomain ;
+  il:addressesProblem ex:ProbabilityFoundationProblem .
+
+ex:ProbabilityTheory a il:Theory ;
+  il:name "Analytical probability theory" ;
+  il:description "The analytical framework for probability founded by Laplace." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:CelestialMechanicsTheory a il:Theory ;
+  il:name "Mathematical celestial mechanics" ;
+  il:description "The mathematical theory of planetary motions and stability, founded by Laplace." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:CelestialMechanicsDomain .
+
+ex:NebulaHypothesis a il:Concept ;
+  il:name "Nebular hypothesis (1796)" ;
+  il:description "Laplace's proposal that the solar system formed from the contraction and cooling of a rotating gaseous nebula." ;
+  il:createdBy ex:Laplace ;
+  il:belongsToDomain ex:CelestialMechanicsDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_TimeToDomain a il:ObjectToTransformationPattern ;
+  il:name "Time-to-transform-domain pattern" ;
+  il:description "A problem in the time domain is lifted to a transformed algebraic domain, solved there, then inverted back." .
+
+ex:Pattern_UniversalLimit a il:InstanceToInvariantPattern ;
+  il:name "Universal-limit invariant pattern" ;
+  il:description "Many different probability distributions share the same limiting behavior under summation: the normal law." .
+
+ex:Pattern_MetaStability a il:ProblemToMetaProblemPattern ;
+  il:name "Meta-stability pattern" ;
+  il:description "Instead of predicting exact positions, determine whether the system's qualitative structure is preserved over infinite time." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:LaplaceTransformDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Laplace transform dimensional lift" ;
+  il:description "Laplace maps differential/difference equations from the time domain to a complex-parameter algebraic domain where they are solvable, then inverts the transform to recover solutions." ;
+  il:performedBy ex:Laplace ;
+  il:hasInput ex:DifferentialEquationsProblem ;
+  il:hasOutput ex:LaplaceTransform ;
+  il:hasOutput ex:GeneratingFunction ;
+  il:liftsInto ex:NewFrequencyDomainRep ;
+  il:hasCognitivePattern ex:Pattern_TimeToDomain ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CLTInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Central limit theorem invariant discovery" ;
+  il:description "Laplace discovers that the normal distribution is the universal invariant limit of sums of independent random variables, establishing the CLT via characteristic functions." ;
+  il:performedBy ex:Laplace ;
+  il:hasInput ex:ProbabilityFoundationProblem ;
+  il:hasOutput ex:CentralLimitTheorem ;
+  il:hasOutput ex:NormalDistribution ;
+  il:discoversInvariant ex:NormalDistribution ;
+  il:hasCognitivePattern ex:Pattern_UniversalLimit ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SolarSystemStabilityMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Solar-system stability meta-level escape" ;
+  il:description "Laplace escapes from the task of computing exact planetary positions to the meta-level question of whether the perturbation series is bounded, proving orbital stability to first order in the masses." ;
+  il:performedBy ex:Laplace ;
+  il:hasInput ex:PlanetaryStabilityProblem ;
+  il:hasOutput ex:OrbitalStabilityInvariant ;
+  il:hasOutput ex:MecaniqueCeleste ;
+  il:escapesMetaLevelOf ex:PlanetaryStabilityProblem ;
+  il:hasCognitivePattern ex:Pattern_MetaStability ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:LaplaceTransformBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Laplace transform breakthrough" ;
+  il:description "Laplace's 1782-1785 introduction of the integral transform lifting differential equations into an algebraic domain." ;
+  il:performedBy ex:Laplace ;
+  il:hasInput ex:DifferentialEquationsProblem ;
+  il:hasOutput ex:LaplaceTransform ;
+  il:hasOutput ex:GeneratingFunction ;
+  il:hasCognitivePattern ex:Pattern_TimeToDomain ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Pierre-Simon Laplace" ;
+  bc:year 1785 ;
+  bc:workTitle "Mémoire sur les approximations des formules qui sont fonctions de très grands nombres (1785)" ;
+  bc:domain "Differential equations and mathematical analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Differential/difference equations are embedded
+  into a richer algebraic domain via the integral transform F(s); the original
+  solutions are recovered by inversion. The problem becomes tractable through
+  the richer structure of the transform space.
+
+  Secondary:
+    SBO-4 Representation Shift: the time-domain formulation is replaced by an
+      algebraic s-domain formulation, changing the representational primitives.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Euler and Lagrange used integral forms as
+      solution ansätze; Laplace generalised this into a full transform method
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: extends the analytical toolkit of the Lagrange lineage
+  (jll:AnalyticalMechanics) and connects to Newton's calculus legacy
+  (nwt:MathematicalAnalysis).
+  """ .
+
+ex:CLTBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Central limit theorem breakthrough" ;
+  il:description "Laplace's 1812 analytical proof of the first general central limit theorem via characteristic functions." ;
+  il:performedBy ex:Laplace ;
+  il:hasInput ex:ProbabilityFoundationProblem ;
+  il:hasOutput ex:CentralLimitTheorem ;
+  il:hasOutput ex:TheorieAnalytique ;
+  il:hasCognitivePattern ex:Pattern_UniversalLimit ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Pierre-Simon Laplace" ;
+  bc:year 1812 ;
+  bc:workTitle "Théorie Analytique des Probabilités (1812)" ;
+  bc:domain "Probability theory and statistics" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The normal distribution is revealed as the
+  universal limit invariant of sums of independent random variables, regardless of
+  the particular distribution of the summands.
+
+  Secondary:
+    SBO-2 Ontology Expansion: characteristic functions and continuous probability
+      distributions become first-class objects of analytical study.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the transform technique developed for
+      differential equations is transferred to probability distributions
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: this CLT is the historical seed of Kolmogorov's measure-theoretic
+  probability (kol:ProbabilityTheory, kol:ProbabilitySpace).
+  """ .
+
+ex:SolarSystemStabilityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Solar-system stability breakthrough" ;
+  il:description "Laplace's proof in Mécanique Céleste that planetary perturbations are periodic and bounded, establishing long-term solar-system stability." ;
+  il:performedBy ex:Laplace ;
+  il:hasInput ex:PlanetaryStabilityProblem ;
+  il:hasOutput ex:OrbitalStabilityInvariant ;
+  il:hasOutput ex:MecaniqueCeleste ;
+  il:hasCognitivePattern ex:Pattern_MetaStability ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Pierre-Simon Laplace" ;
+  bc:year 1799 ;
+  bc:workTitle "Traité de Mécanique Céleste, vol. 1 (1799)" ;
+  bc:domain "Celestial mechanics" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Rather than continuing to compute increasingly
+  refined orbit positions, Laplace shifts to the meta-level question of whether
+  the perturbation series is bounded at all -- proving stability to first order
+  in the masses.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the invariance of the semi-major axes under first-order
+      perturbations is the decisive stability invariant.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Lagrange's variational perturbation methods
+      are analogically transferred to multi-planet gravitational systems
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: extends Newton's gravitational framework (nwt:UniversalGravitationLaw,
+  nwt:PlanetaryMotionProblem) and builds on Lagrange's analytical mechanics
+  (jll:AnalyticalMechanics, jll:LagrangianFunction).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_DiffEq a il:Trigger ;
+  il:roleEntity ex:DifferentialEquationsProblem ;
+  il:roleInBreakthrough ex:LaplaceTransformBreakthrough ;
+  il:roleDescription "The unsolved differential equations drive the search for a transform method." .
+
+ex:Role_NewPrimitive_Transform a il:NewPrimitiveRole ;
+  il:roleEntity ex:LaplaceTransform ;
+  il:roleInBreakthrough ex:LaplaceTransformBreakthrough ;
+  il:roleDescription "The Laplace transform is the new primitive analytic tool." .
+
+ex:Role_Invariant_Normal a il:InvariantRole ;
+  il:roleEntity ex:NormalDistribution ;
+  il:roleInBreakthrough ex:CLTBreakthrough ;
+  il:roleDescription "The normal distribution is the universal limit invariant." .
+
+ex:Role_ResultingTheory_Probability a il:ResultingTheoryRole ;
+  il:roleEntity ex:TheorieAnalytique ;
+  il:roleInBreakthrough ex:CLTBreakthrough ;
+  il:roleDescription "The Théorie Analytique des Probabilités is the resulting framework." .
+
+ex:Role_Trigger_Stability a il:Trigger ;
+  il:roleEntity ex:PlanetaryStabilityProblem ;
+  il:roleInBreakthrough ex:SolarSystemStabilityBreakthrough ;
+  il:roleDescription "The open question of solar-system stability is the problem trigger." .
+
+ex:Role_Obstacle_Perturbation a il:ObstacleRole ;
+  il:roleEntity ex:PerturbationAccumulationObstacle ;
+  il:roleInBreakthrough ex:SolarSystemStabilityBreakthrough ;
+  il:roleDescription "Potentially accumulating secular perturbations are the key obstacle." .
+
+ex:Role_Invariant_SemiMajorAxis a il:InvariantRole ;
+  il:roleEntity ex:OrbitalStabilityInvariant ;
+  il:roleInBreakthrough ex:SolarSystemStabilityBreakthrough ;
+  il:roleDescription "The constancy of the semi-major axes at first order is the stability invariant." .
+
+ex:Role_ResultingTheory_Celestial a il:ResultingTheoryRole ;
+  il:roleEntity ex:MecaniqueCeleste ;
+  il:roleInBreakthrough ex:SolarSystemStabilityBreakthrough ;
+  il:roleDescription "The Mécanique Céleste is the resulting theory." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Laplace1785 a il:TextSource ;
+  il:name "Laplace, Mémoire sur les approximations des formules qui sont fonctions de très grands nombres (1782/1785)" ;
+  il:description "Early Laplace transform and generating-function paper." ;
+  il:year "1785"^^xsd:gYear .
+
+ex:Source_TheorieAnalytique1812 a il:TextSource ;
+  il:name "Laplace, Théorie Analytique des Probabilités (1812)" ;
+  il:description "The analytical theory of probability: CLT, generating functions, inverse probability." ;
+  il:year "1812"^^xsd:gYear .
+
+ex:Source_MecaniqueCeleste1799 a il:TextSource ;
+  il:name "Laplace, Traité de Mécanique Céleste, vol. 1 (1799)" ;
+  il:description "The celestial mechanics treatise; stability proofs." ;
+  il:year "1799"^^xsd:gYear .
+
+ex:Evidence_Laplace_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Laplace's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Laplace1785 ;
+  il:derivedFromSource ex:Source_TheorieAnalytique1812 ;
+  il:derivedFromSource ex:Source_MecaniqueCeleste1799 .
+
+ex:Evidence_Laplace_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Laplace's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Laplace_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Laplace breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Newton / Lagrange / Kolmogorov)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:MecaniqueCeleste ;
+  il:target nwt:UniversalGravitationLaw ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Mécanique Céleste translates Newton's universal gravitation into a complete analytical framework (nwt:UniversalGravitationLaw)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:PlanetaryStabilityProblem ;
+  il:target nwt:PlanetaryMotionProblem ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Laplace's stability question extends Newton's planetary motion problem (nwt:PlanetaryMotionProblem) to long-term behaviour." .
+
+ex:x03 a il:Connection ;
+  il:source ex:LaplaceTransform ;
+  il:target jll:AnalyticalMechanics ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Laplace transform extends the analytical toolkit underpinning Lagrange's analytical mechanics (jll:AnalyticalMechanics)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:MecaniqueCeleste ;
+  il:target jll:LagrangianFunction ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Laplace's celestial mechanics builds directly on the Lagrangian variational framework (jll:LagrangianFunction)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:CentralLimitTheorem ;
+  il:target kol:ProbabilityTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Laplace's CLT is the historical precursor that Kolmogorov's measure-theoretic probability (kol:ProbabilityTheory) subsumes and generalises." .
+
+ex:x06 a il:Connection ;
+  il:source ex:ProbabilityFoundationProblem ;
+  il:target kol:ProbabilitySpace ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Laplace's foundational work motivates the fully rigorous measure-theoretic probability space of Kolmogorov (kol:ProbabilitySpace)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:DifferentialEquationsProblem ;
+  il:target ex:LaplaceTransformDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Intractable differential equations motivate the transform approach." .
+
+ex:c02 a il:Connection ;
+  il:source ex:LaplaceTransformDimensionalLift ;
+  il:target ex:LaplaceTransform ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional lift introduces the Laplace transform." .
+
+ex:c03 a il:Connection ;
+  il:source ex:LaplaceTransform ;
+  il:target ex:GeneratingFunction ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The integral transform generalises the discrete generating-function idea." .
+
+ex:c04 a il:Connection ;
+  il:source ex:GeneratingFunction ;
+  il:target ex:CharacteristicFunction ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Applying the transform to probability distributions yields characteristic functions." .
+
+ex:c05 a il:Connection ;
+  il:source ex:CharacteristicFunction ;
+  il:target ex:CentralLimitTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Characteristic functions are the key tool in Laplace's CLT proof." .
+
+ex:c06 a il:Connection ;
+  il:source ex:ProbabilityFoundationProblem ;
+  il:target ex:CLTInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need for analytical foundations motivates the CLT invariant discovery." .
+
+ex:c07 a il:Connection ;
+  il:source ex:CLTInvariantDiscovery ;
+  il:target ex:CentralLimitTheorem ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant-discovery event establishes the central limit theorem." .
+
+ex:c08 a il:Connection ;
+  il:source ex:CentralLimitTheorem ;
+  il:target ex:NormalDistribution ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The CLT reveals the normal distribution as the universal limit." .
+
+ex:c09 a il:Connection ;
+  il:source ex:NormalDistribution ;
+  il:target ex:TheorieAnalytique ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The normal distribution is central to the Théorie Analytique." .
+
+ex:c10 a il:Connection ;
+  il:source ex:BayesInverseProbability ;
+  il:target ex:TheorieAnalytique ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Laplace's Bayesian inverse probability method is developed in the Théorie Analytique." .
+
+ex:c11 a il:Connection ;
+  il:source ex:TheorieAnalytique ;
+  il:target ex:ProbabilityTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Laplace_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Théorie Analytique founds analytical probability theory." .
+
+ex:c12 a il:Connection ;
+  il:source ex:PlanetaryStabilityProblem ;
+  il:target ex:PerturbationAccumulationObstacle ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The stability problem is blocked by the risk of accumulating perturbations." .
+
+ex:c13 a il:Connection ;
+  il:source ex:PerturbationAccumulationObstacle ;
+  il:target ex:SolarSystemStabilityMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The obstacle of secular perturbations forces the meta-level stability question." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SolarSystemStabilityMetaLevelEscape ;
+  il:target ex:OrbitalStabilityInvariant ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The meta-level escape discovers the orbital stability invariant." .
+
+ex:c15 a il:Connection ;
+  il:source ex:OrbitalStabilityInvariant ;
+  il:target ex:MecaniqueCeleste ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The stability invariant is the keystone result of the Mécanique Céleste." .
+
+ex:c16 a il:Connection ;
+  il:source ex:MecaniqueCeleste ;
+  il:target ex:CelestialMechanicsTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Mécanique Céleste founds mathematical celestial mechanics." .
+
+ex:c17 a il:Connection ;
+  il:source ex:MecaniqueCeleste ;
+  il:target ex:NebulaHypothesis ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Laplace's deep study of the solar system in the Mécanique Céleste motivates the nebular hypothesis." .
+
+ex:c18 a il:Connection ;
+  il:source ex:PlanetaryPerturbation ;
+  il:target ex:OrbitalStabilityInvariant ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Showing perturbations are periodic constrains the stability invariant." .
+
+ex:c19 a il:Connection ;
+  il:source ex:LaplaceTransform ;
+  il:target ex:CelestialMechanicsTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Analytical transform methods enable the perturbation analysis in celestial mechanics." .
+
+ex:c20 a il:Connection ;
+  il:source ex:DAlembert ;
+  il:target ex:LaplaceTransformDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "D'Alembert's mentorship and analytic tradition motivates Laplace's approach." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Legendre ;
+  il:target ex:CelestialMechanicsTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Legendre polynomials (introduced by Legendre) appear in Laplace's gravitational potential work." .
+
+ex:c22 a il:Connection ;
+  il:source ex:ProbabilityTheory ;
+  il:target ex:BayesInverseProbability ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Laplace_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Analytical probability theory provides the framework for Bayesian inverse probability." .

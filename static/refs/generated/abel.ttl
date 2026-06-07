@@ -1,0 +1,842 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/abel-lineage#> .
+@prefix eg:   <https://example.org/galois-lineage#> .
+@prefix jac:  <https://example.org/jacobi-lineage#> .
+@prefix eul:  <https://example.org/euler-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/abel-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/galois-lineage> ,
+    <https://example.org/jacobi-lineage> ,
+    <https://example.org/euler-lineage> ;
+  dct:title "Niels Henrik Abel Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Niels Henrik Abel's idea-lineage (1802–1829), the Norwegian
+  mathematician who proved the impossibility of solving the general quintic by
+  radicals, founded the theory of elliptic functions, and stated Abel's theorem
+  on Abelian integrals.  Three breakthroughs are modelled:
+
+    1. ABEL–RUFFINI IMPOSSIBILITY THEOREM (1824/1826): the first accepted proof
+       that no general radical formula exists for polynomials of degree ≥ 5.
+       Primary operator: SBO-7 (MetaLevelEscape — from solving to showing
+       unsolvability).
+
+    2. ELLIPTIC FUNCTIONS AS FIRST-CLASS OBJECTS (1827): Abel inverted the
+       problem of elliptic integrals, treating the inverse functions as the
+       primary objects and discovering their double periodicity.
+       Primary operator: SBO-1 (FrameInversion — inverts the integral/function
+       relationship).
+
+    3. ABEL'S THEOREM ON ABELIAN INTEGRALS (1826 memoir, Paris): any sum of
+       integrals of a given algebraic function reduces to a fixed number p (the
+       genus), generalising Euler's addition theorem for elliptic integrals.
+       Primary operator: SBO-2 (OntologyExpansion — introduces genus as a new
+       invariant kind of object).
+
+  Cross-links: eg (Galois lineage — Abel's impossibility result is the direct
+  precursor of Galois theory); jac (Jacobi lineage — rival/complement in
+  elliptic function theory); eul (Euler lineage — Abel's theorem generalises
+  Euler's addition theorem for elliptic integrals).
+
+  The Galois node eg:Abel is declared owl:sameAs ex:Abel for deduplication.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; GBO-1 (analogy
+  transfer) and GBO-2 (aesthetic compression) appear only as
+  bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER.  This records the structural SHAPE of Abel's
+  breakthroughs, not his private psychology.  Classifications and dates are an
+  interpretive candidate model, not established fact.  The Abel–Ruffini theorem
+  has a partial precursor in Ruffini (1799/1813); the elliptic-function
+  inversion was independently developed by Jacobi.  All dates are
+  simplifications of a complex publication history.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:AbelIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Niels Henrik Abel: Quintic Impossibility, Elliptic Functions, and Abelian Integrals" ;
+  il:description """
+  A lineage map from the 250-year-old quintic problem through the inversion of
+  elliptic integrals to the genus invariant of algebraic curves, tracing the
+  idea-transitions that founded modern algebra and algebraic geometry.
+  """ ;
+  il:hasNode
+    ex:Abel , ex:Ruffini , ex:Holmboe , ex:Crelle , ex:Galois , ex:Legendre ,
+    ex:NorwegianMathCommunity , ex:EuropeanAlgebraCommunity ,
+
+    ex:AlgebraDomain , ex:AnalysisDomain , ex:NumberTheoryDomain ,
+    ex:EllipticFunctionDomain , ex:AlgebraicGeometryDomain ,
+
+    ex:QuinticProblem , ex:EllipticIntegralProblem , ex:AbelianIntegralProblem ,
+    ex:RadicalFormulaAssumption , ex:NorwegianIsolationObstacle ,
+
+    ex:OldIntegralPrimaryRep , ex:NewInverseFunctionRep ,
+
+    ex:QuinticMetaLevelEscape ,
+    ex:EllipticInversionFrameInversion ,
+    ex:AbelTheoremOntologyExpansion ,
+
+    ex:RadicalExpression , ex:PermutationGroup , ex:SolvabilityCondition ,
+    ex:EllipticIntegral , ex:EllipticFunction , ex:DoublePeriod ,
+    ex:AbelianIntegral , ex:Genus , ex:AdditionTheorem ,
+    ex:AbelRuffiniTheorem , ex:AbelEllipticTheory , ex:AbelTheoremStatement ,
+    ex:GroupSolvabilityBridge , ex:AbelianGroup ,
+
+    ex:Pattern_SolutionToSolvability , ex:Pattern_InversionOfProblem ,
+    ex:Pattern_GeneralizingByInvariant ,
+
+    ex:Source_Abel1824 , ex:Source_Abel1826Crelle , ex:Source_AbelParisMemo1826 ,
+    ex:Evidence_Abel_CIT , ex:Evidence_Abel_DER , ex:Evidence_Abel_HEU ,
+
+    ex:Role_Trigger_Quintic , ex:Role_Obstacle_RadicalAssumption ,
+    ex:Role_NewPrimitive_EllipticFunction , ex:Role_Invariant_DoublePeriod ,
+    ex:Role_NewPrimitive_Genus , ex:Role_ResultingTheory_AbelianIntegrals ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:AbelRuffiniBreakthrough ,
+    ex:EllipticFunctionsBreakthrough ,
+    ex:AbelTheoremBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Abel a il:Person ;
+  il:name "Niels Henrik Abel" ;
+  il:description "Norwegian mathematician; proved the quintic impossibility, founded elliptic function theory, and stated Abel's theorem on Abelian integrals." ;
+  il:year "1802"^^xsd:gYear ;
+  schema:nationality "Norwegian" ;
+  schema:affiliation "Royal Frederick University, Christiania" ;
+  schema:birthPlace "Finnøy, Norway" ;
+  schema:deathDate "1829"^^xsd:gYear ;
+  schema:knowsAbout "algebra and elliptic functions" ;
+  owl:sameAs eg:Abel .
+
+ex:Ruffini a il:Person ;
+  il:name "Paolo Ruffini" ;
+  il:description "Italian mathematician who made an incomplete proof of quintic insolvability in 1799; Abel's precursor." ;
+  il:year "1765"^^xsd:gYear .
+
+ex:Holmboe a il:Person ;
+  il:name "Bernt Michael Holmboe" ;
+  il:description "Abel's mathematics teacher at the cathedral school in Christiania who nurtured his talent and arranged financial support." ;
+  il:year "1795"^^xsd:gYear .
+
+ex:Crelle a il:Person ;
+  il:name "August Leopold Crelle" ;
+  il:description "Founder of Crelle's Journal (Journal für die reine und angewandte Mathematik), Abel's primary publication venue." ;
+  il:year "1780"^^xsd:gYear .
+
+ex:Galois a il:Person ;
+  il:name "Évariste Galois" ;
+  il:description "Galois independently resolved the solvability question using group theory; Abel's impossibility result was his direct precursor." ;
+  il:year "1811"^^xsd:gYear .
+
+ex:Legendre a il:Person ;
+  il:name "Adrien-Marie Legendre" ;
+  il:description "Appointed as referee for Abel's Paris memoir; pioneered elliptic integral theory that Abel transformed." ;
+  il:year "1752"^^xsd:gYear .
+
+ex:NorwegianMathCommunity a il:Community ;
+  il:name "Norwegian mathematical community" ;
+  il:description "The small academic community in early 19th-century Norway that supported Abel through scholarships." .
+
+ex:EuropeanAlgebraCommunity a il:Community ;
+  il:name "European algebra community" ;
+  il:description "The community of French, German, and Italian algebraists working on polynomial equations and analysis in Abel's time." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+ex:AnalysisDomain a il:Domain ; il:name "Analysis" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:EllipticFunctionDomain a il:Domain ; il:name "Elliptic function theory" .
+ex:AlgebraicGeometryDomain a il:Domain ; il:name "Algebraic geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:QuinticProblem a il:Problem ;
+  il:name "Quintic equation in radicals" ;
+  il:description "Can the general polynomial equation of degree 5 be solved by a formula involving only radicals (square roots, cube roots, etc.)? Unsolved for over 250 years." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:EllipticIntegralProblem a il:Problem ;
+  il:name "Elliptic integrals and their addition" ;
+  il:description "Legendre and others had systematically tabulated elliptic integrals but treated them as definite integrals, not as inverse functions with rich structure." ;
+  il:belongsToDomain ex:EllipticFunctionDomain .
+
+ex:AbelianIntegralProblem a il:Problem ;
+  il:name "Generalization of elliptic addition theorems" ;
+  il:description "How does the addition theorem for elliptic integrals generalize to integrals of arbitrary algebraic functions?" ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:RadicalFormulaAssumption a il:Obstacle ;
+  il:name "Assumption that a radical formula must exist" ;
+  il:description "The prevailing assumption that the quintic, like lower-degree equations, should be solvable by extracting roots — blocking a meta-level analysis of solvability." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:NorwegianIsolationObstacle a il:Obstacle ;
+  il:name "Geographic and financial isolation" ;
+  il:description "Abel worked in poverty in Norway, isolated from the main mathematical centres; his Paris memoir was lost for years." .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldIntegralPrimaryRep a il:RepresentationState ;
+  il:name "Old representation: elliptic integral as primary object" ;
+  il:description "Elliptic integrals F(x) = ∫ dt/√(P(t)) treated as the fundamental object; the variable x is the limit of integration." ;
+  il:representationInput ex:EllipticIntegralProblem ;
+  il:representationPrimitive ex:EllipticIntegral ;
+  il:representationGoal ex:AdditionTheorem .
+
+ex:NewInverseFunctionRep a il:RepresentationState ;
+  il:name "New representation: elliptic function as inverse of the integral" ;
+  il:description "Treat φ = F^{-1} as the primary object; φ is doubly periodic and meromorphic, admitting a rich theory." ;
+  il:representationInput ex:EllipticIntegralProblem ;
+  il:representationPrimitive ex:EllipticFunction ;
+  il:representationGoal ex:DoublePeriod .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:RadicalExpression a il:MathematicalObject ;
+  il:name "Radical expression" ;
+  il:description "An algebraic expression involving nested nth roots; the proposed form of a quintic solution." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:PermutationGroup a il:MathematicalObject ;
+  il:name "Permutation group of roots" ;
+  il:description "The group of permutations of the roots of a polynomial; Abel analyzed its structure to derive the impossibility." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:SolvabilityCondition a il:Invariant ;
+  il:name "Solvability condition" ;
+  il:description "The structural property (later identified as having an abelian/solvable Galois group) that determines whether an equation is solvable by radicals." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:EllipticIntegral a il:MathematicalObject ;
+  il:name "Elliptic integral" ;
+  il:description "An integral of the form ∫ R(t, √P(t)) dt where P is a polynomial of degree 3 or 4; studied by Euler and Legendre." ;
+  il:belongsToDomain ex:EllipticFunctionDomain .
+
+ex:EllipticFunction a il:MathematicalObject ;
+  il:name "Elliptic function (Abelian elliptic function)" ;
+  il:description "The inverse of an elliptic integral, treated as a complex function; doubly periodic and meromorphic." ;
+  il:createdBy ex:Abel ;
+  il:belongsToDomain ex:EllipticFunctionDomain .
+
+ex:DoublePeriod a il:Invariant ;
+  il:name "Double periodicity" ;
+  il:description "The two independent complex periods ω₁, ω₂ of an elliptic function, the fundamental structural invariant." ;
+  il:createdBy ex:Abel ;
+  il:belongsToDomain ex:EllipticFunctionDomain .
+
+ex:AbelianIntegral a il:MathematicalObject ;
+  il:name "Abelian integral" ;
+  il:description "An integral ∫ R(x, y) dx where y satisfies an algebraic equation f(x, y) = 0; generalization of elliptic integrals." ;
+  il:createdBy ex:Abel ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:Genus a il:Invariant ;
+  il:name "Genus of an algebraic curve" ;
+  il:description "The minimal number p of independent Abelian integrals needed to express any sum of such integrals; first introduced by Abel." ;
+  il:createdBy ex:Abel ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:AdditionTheorem a il:Principle ;
+  il:name "Addition theorem for elliptic integrals" ;
+  il:description "Euler's relation F(x) + F(y) = F(z) for elliptic integrals, which Abel vastly generalized." ;
+  il:belongsToDomain ex:EllipticFunctionDomain .
+
+ex:AbelRuffiniTheorem a il:Principle ;
+  il:name "Abel–Ruffini theorem" ;
+  il:description "There is no general solution in radicals for polynomial equations of degree 5 or higher." ;
+  il:createdBy ex:Abel ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:AbelEllipticTheory a il:Theory ;
+  il:name "Abel's theory of elliptic functions" ;
+  il:description "The systematic treatment of elliptic functions as inverses of elliptic integrals, revealing double periodicity and addition theorems." ;
+  il:createdBy ex:Abel ;
+  il:belongsToDomain ex:EllipticFunctionDomain ;
+  il:usesMathematics ex:EllipticFunction ;
+  il:usesMathematics ex:DoublePeriod ;
+  il:addressesProblem ex:EllipticIntegralProblem .
+
+ex:AbelTheoremStatement a il:Principle ;
+  il:name "Abel's theorem (on Abelian integrals)" ;
+  il:description "Any sum of integrals of a given algebraic function can be expressed as a fixed number p (the genus) of such integrals, with algebraic integration arguments." ;
+  il:createdBy ex:Abel ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:GroupSolvabilityBridge a il:Concept ;
+  il:name "Group-solvability connection" ;
+  il:description "Abel's insight that the structure of permutations of roots — not the roots themselves — determines radical solvability." ;
+  il:createdBy ex:Abel ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:AbelianGroup a il:MathematicalObject ;
+  il:name "Abelian group" ;
+  il:description "A commutative group; named after Abel because his work on elliptic functions and the quintic laid the groundwork for their importance." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SolutionToSolvability a il:SolutionToSolvabilityPattern ;
+  il:name "Solution-to-solvability meta-shift pattern" ;
+  il:description "Shift from seeking a formula for roots to asking whether such a formula can exist in principle." .
+
+ex:Pattern_InversionOfProblem a il:ObjectToTransformationPattern ;
+  il:name "Inversion-of-problem pattern" ;
+  il:description "Recast the direct problem (evaluate an integral) by studying the inverse function; the inverse carries far richer structure." .
+
+ex:Pattern_GeneralizingByInvariant a il:InstanceToInvariantPattern ;
+  il:name "Generalizing-by-invariant pattern" ;
+  il:description "Replace a family of cases (specific elliptic integrals) by a single invariant quantity (genus) that governs all cases." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:QuinticMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Quintic meta-level escape" ;
+  il:description "Abel shifted the question from 'find a radical formula for the quintic' to 'show that no such formula can exist', escaping the object-level problem entirely." ;
+  il:performedBy ex:Abel ;
+  il:hasInput ex:QuinticProblem ;
+  il:hasInput ex:RadicalFormulaAssumption ;
+  il:hasOutput ex:AbelRuffiniTheorem ;
+  il:hasOutput ex:GroupSolvabilityBridge ;
+  il:escapesMetaLevelOf ex:QuinticProblem ;
+  il:hasCognitivePattern ex:Pattern_SolutionToSolvability ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:EllipticInversionFrameInversion a il:FrameInversionEvent ;
+  il:name "Elliptic integral inversion frame inversion" ;
+  il:description "Abel replaced the foundational assumption that the integral F(x) is the primary object with the assumption that its inverse φ = F^{-1} is the primary object, revealing double periodicity." ;
+  il:performedBy ex:Abel ;
+  il:hasInput ex:OldIntegralPrimaryRep ;
+  il:hasOutput ex:NewInverseFunctionRep ;
+  il:hasOutput ex:EllipticFunction ;
+  il:hasOutput ex:DoublePeriod ;
+  il:invertsAssumption ex:OldIntegralPrimaryRep ;
+  il:hasCognitivePattern ex:Pattern_InversionOfProblem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:AbelTheoremOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Abel's theorem — genus as new ontological object" ;
+  il:description "Abel introduced 'genus' as an intrinsic invariant of an algebraic curve, a concept that did not previously exist, unifying all cases of the addition theorem under one number p." ;
+  il:performedBy ex:Abel ;
+  il:hasInput ex:AbelianIntegralProblem ;
+  il:hasInput ex:AdditionTheorem ;
+  il:hasOutput ex:AbelTheoremStatement ;
+  il:hasOutput ex:Genus ;
+  il:expandsOntologyWith ex:Genus ;
+  il:expandsOntologyWith ex:AbelianIntegral ;
+  il:hasCognitivePattern ex:Pattern_GeneralizingByInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:AbelRuffiniBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Abel–Ruffini impossibility theorem breakthrough" ;
+  il:description "Abel's 1824 proof that the general quintic equation has no solution by radicals — the first accepted impossibility proof in algebra." ;
+  il:performedBy ex:Abel ;
+  il:hasInput ex:QuinticProblem ;
+  il:hasInput ex:RadicalFormulaAssumption ;
+  il:hasOutput ex:AbelRuffiniTheorem ;
+  il:hasOutput ex:GroupSolvabilityBridge ;
+  il:hasCognitivePattern ex:Pattern_SolutionToSolvability ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Niels Henrik Abel" ;
+  bc:year 1824 ;
+  bc:workTitle "Mémoire sur les équations algébriques où on démontre l'impossibilité de la résolution de l'équation générale du cinquième degré" ;
+  bc:domain "Algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 MetaLevelEscape. Abel escaped the object-level problem
+  (find a root formula) to a meta-level impossibility result — showing that
+  no such formula can exist. This inaugurated impossibility proofs in algebra.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the key move is identifying that permutation
+      structure (not the roots) is the invariant governing solvability.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Abel drew on Lagrange's resolvent
+      analysis and Cauchy's permutation work, transferring structural ideas
+      from lower-degree cases (a GBO is never primary — CL-6).
+
+  Cross-link: eg:AbelImpossibilityResult is the direct trigger for
+  Galois's deeper SBO-7 escape to the full solvability criterion.
+  """ .
+
+ex:EllipticFunctionsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Elliptic functions as primary objects — frame inversion breakthrough" ;
+  il:description "Abel's 1827 inversion of the elliptic integral problem, treating the inverse function as the primary object and discovering double periodicity." ;
+  il:performedBy ex:Abel ;
+  il:hasInput ex:EllipticIntegralProblem ;
+  il:hasInput ex:OldIntegralPrimaryRep ;
+  il:hasOutput ex:EllipticFunction ;
+  il:hasOutput ex:DoublePeriod ;
+  il:hasOutput ex:AbelEllipticTheory ;
+  il:hasCognitivePattern ex:Pattern_InversionOfProblem ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Niels Henrik Abel" ;
+  bc:year 1827 ;
+  bc:workTitle "Recherches sur les fonctions elliptiques" ;
+  bc:domain "Elliptic function theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 FrameInversion. The foundational assumption — that the
+  elliptic integral F(x) is the primary object — is inverted: the inverse
+  function φ = F^{-1} becomes primary. This assumption-reversal revealed an
+  entirely new mathematical world.
+
+  Secondary:
+    SBO-4 RepresentationShift: the same mathematical facts are re-encoded
+      moving from an integral representation to an inverse-function
+      (doubly-periodic meromorphic function) representation.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the recognition that the inverse is far
+      simpler and more beautiful than the original integral (a GBO is never
+      primary — CL-6).
+
+  Cross-link: jac:EllipticFunctionTheory — Jacobi independently and
+  contemporaneously developed elliptic functions via theta functions;
+  Abel and Jacobi are rival-complements in this domain.
+  """ .
+
+ex:AbelTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Abel's theorem on Abelian integrals — genus breakthrough" ;
+  il:description "Abel's 1826 Paris memoir establishing that any sum of integrals of an algebraic function reduces to a fixed number p (the genus) of such integrals — the first appearance of genus." ;
+  il:performedBy ex:Abel ;
+  il:hasInput ex:AbelianIntegralProblem ;
+  il:hasInput ex:AdditionTheorem ;
+  il:hasOutput ex:AbelTheoremStatement ;
+  il:hasOutput ex:Genus ;
+  il:hasOutput ex:AbelianIntegral ;
+  il:hasCognitivePattern ex:Pattern_GeneralizingByInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Niels Henrik Abel" ;
+  bc:year 1826 ;
+  bc:workTitle "Mémoire sur une propriété générale d'une classe très étendue de fonctions transcendantes (Paris memoir)" ;
+  bc:domain "Algebraic geometry and analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 OntologyExpansion. Abel introduced 'genus' p as a new
+  kind of object — a topological invariant of an algebraic curve — that
+  did not previously exist in mathematics. Abelian integrals as a class
+  are likewise new objects.
+
+  Secondary:
+    SBO-3 DimensionalLift: the single addition theorem for elliptic integrals
+      is lifted into the ambient space of arbitrary algebraic functions,
+      where genus plays the role of the dimension parameter.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Abel transferred Euler's two-term
+      addition theorem for elliptic integrals to the vastly more general
+      algebraic setting (a GBO is never primary — CL-6).
+
+  Cross-link: eul:EulerProduct — Abel's theorem generalises Euler's
+  addition theorem for elliptic integrals (eul:AdditionTheorem context).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Quintic a il:Trigger ;
+  il:roleEntity ex:QuinticProblem ;
+  il:roleInBreakthrough ex:AbelRuffiniBreakthrough ;
+  il:roleDescription "The 250-year-old quintic problem is the trigger for Abel's impossibility proof." .
+
+ex:Role_Obstacle_RadicalAssumption a il:ObstacleRole ;
+  il:roleEntity ex:RadicalFormulaAssumption ;
+  il:roleInBreakthrough ex:AbelRuffiniBreakthrough ;
+  il:roleDescription "The assumption that a formula must exist had to be inverted to reach the impossibility result." .
+
+ex:Role_NewPrimitive_EllipticFunction a il:NewPrimitiveRole ;
+  il:roleEntity ex:EllipticFunction ;
+  il:roleInBreakthrough ex:EllipticFunctionsBreakthrough ;
+  il:roleDescription "The elliptic function, as inverse of the integral, is the new primitive object Abel introduced." .
+
+ex:Role_Invariant_DoublePeriod a il:InvariantRole ;
+  il:roleEntity ex:DoublePeriod ;
+  il:roleInBreakthrough ex:EllipticFunctionsBreakthrough ;
+  il:roleDescription "Double periodicity is the decisive invariant discovered by the frame inversion." .
+
+ex:Role_NewPrimitive_Genus a il:NewPrimitiveRole ;
+  il:roleEntity ex:Genus ;
+  il:roleInBreakthrough ex:AbelTheoremBreakthrough ;
+  il:roleDescription "Genus is the new ontological primitive Abel introduced: the minimal number of independent Abelian integrals." .
+
+ex:Role_ResultingTheory_AbelianIntegrals a il:ResultingTheoryRole ;
+  il:roleEntity ex:AbelTheoremStatement ;
+  il:roleInBreakthrough ex:AbelTheoremBreakthrough ;
+  il:roleDescription "Abel's theorem is the founding result of the theory of Abelian integrals and algebraic curves." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Abel1824 a il:TextSource ;
+  il:name "Abel, Mémoire sur les équations algébriques… (1824)" ;
+  il:description "The six-page pamphlet proving the quintic impossibility, printed at Abel's own expense." ;
+  il:year "1824"^^xsd:gYear .
+
+ex:Source_Abel1826Crelle a il:TextSource ;
+  il:name "Abel, Beweis der Unmöglichkeit… Crelle's Journal vol. 1 (1826)" ;
+  il:description "The expanded and more rigorous version of the quintic impossibility proof published in the first volume of Crelle's Journal." ;
+  il:year "1826"^^xsd:gYear .
+
+ex:Source_AbelParisMemo1826 a il:TextSource ;
+  il:name "Abel, Mémoire sur une propriété générale… (Paris memoir, 1826)" ;
+  il:description "The major memoir submitted to the Paris Academy introducing Abel's theorem and genus; lost for years, published posthumously." ;
+  il:year "1826"^^xsd:gYear .
+
+ex:Evidence_Abel_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Abel's primary works" ;
+  il:description "Source evidence for the three breakthroughs, drawn from Abel's published and posthumously published papers." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Abel1824 ;
+  il:derivedFromSource ex:Source_Abel1826Crelle ;
+  il:derivedFromSource ex:Source_AbelParisMemo1826 .
+
+ex:Evidence_Abel_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Abel's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Abel_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Abel breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Galois / Jacobi / Euler)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:AbelRuffiniTheorem ;
+  il:target eg:AbelImpossibilityResult ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Abel's impossibility result (ex:AbelRuffiniTheorem) IS the eg:AbelImpossibilityResult in the Galois lineage — the direct trigger for Galois's solvability theory." .
+
+ex:x02 a il:Connection ;
+  il:source ex:GroupSolvabilityBridge ;
+  il:target eg:GaloisGroup ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Abel's permutation-group solvability bridge is directly generalized by the Galois group (eg:GaloisGroup) in the Galois lineage." .
+
+ex:x03 a il:Connection ;
+  il:source ex:EllipticFunction ;
+  il:target jac:EllipticFunctionTheory ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Abel's elliptic functions and Jacobi's elliptic function theory (jac:EllipticFunctionTheory) are rival-contemporary developments of the same domain." .
+
+ex:x04 a il:Connection ;
+  il:source ex:DoublePeriod ;
+  il:target jac:DoublePeriodicity ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Abel and Jacobi both discovered double periodicity independently; ex:DoublePeriod corresponds to jac:DoublePeriodicity." .
+
+ex:x05 a il:Connection ;
+  il:source ex:AdditionTheorem ;
+  il:target eul:EulerIdentity ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Abel's theorem vastly generalises Euler's addition theorem for elliptic integrals; eul:EulerIdentity marks Euler's unification impulse that Abel extends." .
+
+ex:x06 a il:Connection ;
+  il:source ex:AbelTheoremStatement ;
+  il:target eul:AnalysisDomain ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Abel's theorem extends Euler's programme in analysis (eul:AnalysisDomain) from elliptic integrals to all algebraic-function integrals." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:QuinticProblem ;
+  il:target ex:QuinticMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The 250-year quintic problem directly motivates Abel's meta-level escape." .
+
+ex:c02 a il:Connection ;
+  il:source ex:RadicalFormulaAssumption ;
+  il:target ex:QuinticMetaLevelEscape ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The assumption that a radical formula must exist blocks the object-level approach; Abel inverts this." .
+
+ex:c03 a il:Connection ;
+  il:source ex:QuinticMetaLevelEscape ;
+  il:target ex:AbelRuffiniTheorem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The meta-level escape produces the Abel–Ruffini theorem." .
+
+ex:c04 a il:Connection ;
+  il:source ex:QuinticMetaLevelEscape ;
+  il:target ex:GroupSolvabilityBridge ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The escape reveals that permutation structure governs solvability." .
+
+ex:c05 a il:Connection ;
+  il:source ex:AbelRuffiniTheorem ;
+  il:target ex:PermutationGroup ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The proof depends on analyzing permutation groups of roots." .
+
+ex:c06 a il:Connection ;
+  il:source ex:PermutationGroup ;
+  il:target ex:SolvabilityCondition ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Analyzing permutation structure reveals the solvability condition." .
+
+ex:c07 a il:Connection ;
+  il:source ex:AbelRuffiniTheorem ;
+  il:target ex:AbelianGroup ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Abel's work on permutations and solvability paved the way for the concept of Abelian groups." .
+
+ex:c08 a il:Connection ;
+  il:source ex:EllipticIntegralProblem ;
+  il:target ex:EllipticInversionFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The elliptic integral problem motivates the frame inversion." .
+
+ex:c09 a il:Connection ;
+  il:source ex:EllipticInversionFrameInversion ;
+  il:target ex:EllipticFunction ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Inverting the integral creates the elliptic function as primary object." .
+
+ex:c10 a il:Connection ;
+  il:source ex:EllipticInversionFrameInversion ;
+  il:target ex:DoublePeriod ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The inversion reveals double periodicity as the key structural invariant." .
+
+ex:c11 a il:Connection ;
+  il:source ex:EllipticFunction ;
+  il:target ex:AbelEllipticTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The new primary object (elliptic function) enables the full theory." .
+
+ex:c12 a il:Connection ;
+  il:source ex:OldIntegralPrimaryRep ;
+  il:target ex:NewInverseFunctionRep ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The frame inversion transforms the old integral representation to the new inverse-function representation." .
+
+ex:c13 a il:Connection ;
+  il:source ex:AdditionTheorem ;
+  il:target ex:AbelianIntegralProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Euler's addition theorem for elliptic integrals motivates Abel's generalization question." .
+
+ex:c14 a il:Connection ;
+  il:source ex:AbelianIntegralProblem ;
+  il:target ex:AbelTheoremOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The generalization question motivates the ontology expansion event." .
+
+ex:c15 a il:Connection ;
+  il:source ex:AbelTheoremOntologyExpansion ;
+  il:target ex:Genus ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The expansion introduces genus as a new invariant kind of object." .
+
+ex:c16 a il:Connection ;
+  il:source ex:AbelTheoremOntologyExpansion ;
+  il:target ex:AbelTheoremStatement ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The expansion event produces Abel's theorem as the resulting principle." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Genus ;
+  il:target ex:AbelTheoremStatement ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The genus p constrains and defines the statement of Abel's theorem." .
+
+ex:c18 a il:Connection ;
+  il:source ex:Legendre ;
+  il:target ex:EllipticIntegralProblem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Legendre's systematic study of elliptic integrals provided the foundation Abel transformed." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Ruffini ;
+  il:target ex:AbelRuffiniTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Ruffini's incomplete 1799 proof was Abel's precursor; Abel completed and made rigorous the argument." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Holmboe ;
+  il:target ex:Abel ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Holmboe recognized Abel's talent, provided scholarships, and introduced him to the mathematical literature." .
+
+ex:c21 a il:Connection ;
+  il:source ex:AbelEllipticTheory ;
+  il:target ex:AbelianIntegral ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Abel's elliptic theory generalizes to Abelian integrals over arbitrary algebraic curves." .
+
+ex:c22 a il:Connection ;
+  il:source ex:AbelTheoremStatement ;
+  il:target ex:AlgebraicGeometryDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Abel_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Abel's theorem on genus founds the algebraic geometry of curves, anticipating Riemann surfaces." .
