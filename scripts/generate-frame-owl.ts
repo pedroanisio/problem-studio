@@ -4,7 +4,7 @@
 // runtime sources (ADR-0002) so it cannot silently drift from them —
 //   • controlled-vocabulary individuals  ← src/domain/frame-core.ts constants
 //   • entity classes                      ← src/application/crud/entities.ts ENTITIES
-// Run:    npx tsx scripts/generate-frame-owl.ts            (writes ./frame.owl)
+// Run:    npx tsx scripts/generate-frame-owl.ts            (writes static/refs/schemas/frame.owl)
 // Guard:  npx tsx scripts/generate-frame-owl.ts --check    (exits 1 if the
 //         committed frame.owl differs from a fresh regeneration). Exposed as
 //         `npm run gen:frame-owl` / `npm run check:frame-owl`.
@@ -408,7 +408,7 @@ P('  frame:Fact [ a owl:Restriction ; owl:onProperty frame:provisional ; owl:has
 P("");
 
 const rendered = out.join("\n") + "\n";
-const target = new URL("../frame.owl", import.meta.url);
+const target = new URL("../static/refs/schemas/frame.owl", import.meta.url);
 const summary = `${ENTITIES.length} entity classes, ${FAMILIES.length} vocab families, ${indiv.size} individuals`;
 
 if (process.argv.includes("--check")) {

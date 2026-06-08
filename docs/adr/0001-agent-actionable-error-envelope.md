@@ -27,7 +27,7 @@ disclaimer:
 | **Readiness** | Implementation-ready — Appendix A (§7) is the normative contract; Phase 1 can start with no open decisions |
 | **Date** | 2026-06-05 |
 | **Invariant** | C7 (FRAME vocabulary §10 *Roots & enforced invariants*) |
-| **Vocabulary** | [`static/refs/frame-vocabulary.md`](../../static/refs/frame-vocabulary.md) §12 (`ER:*`, currently *proposed*) |
+| **Vocabulary** | [`static/refs/human-readable/frame-vocabulary.md`](../../static/refs/human-readable/frame-vocabulary.md) §12 (`ER:*`, currently *proposed*) |
 | **Related** | [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md) (the `STRICT`/`ADVISORY` reference policy that raises `ER:REF`) |
 | **Scope** | Every rejected write on the FRAME CRUD/command API |
 
@@ -248,7 +248,7 @@ export const Errors = {
 - a compile-time check that `ErrorClass` ≡ `keyof ERROR_REGISTRY`;
 - a test asserting the OpenAPI error set equals the registry projection;
 - a **drift test** asserting the registry's `code` column equals the `ER:*` table
-  parsed from [`static/refs/frame-vocabulary.md`](../../static/refs/frame-vocabulary.md)
+  parsed from [`static/refs/human-readable/frame-vocabulary.md`](../../static/refs/human-readable/frame-vocabulary.md)
   §12 — so code and vocabulary cannot disagree silently;
 - a test asserting every `DomainError` thrown in `src/` uses a registry class.
 
@@ -447,11 +447,11 @@ after** the additions above land. Audited boundaries:
 - RFC 9457 — *Problem Details for HTTP APIs* (obsoletes RFC 7807).
   <https://www.rfc-editor.org/rfc/rfc9457> — base envelope this decision extends.
 - FRAME vocabulary §12 (`ER:*`, invariant C7) —
-  [`static/refs/frame-vocabulary.md`](../../static/refs/frame-vocabulary.md).
+  [`static/refs/human-readable/frame-vocabulary.md`](../../static/refs/human-readable/frame-vocabulary.md).
 - Referential-integrity phased plan (STRICT/ADVISORY policy, `ER:REF` source) —
   [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md).
 - EPCL — *Epistemic Problem Classification Language* —
-  [`static/refs/EPCL.md`](../../static/refs/EPCL.md) (the controlled-vocabulary
+  [`static/refs/human-readable/EPCL.md`](../../static/refs/human-readable/EPCL.md) (the controlled-vocabulary
   precedent: one term, one meaning; stable codes over prose).
 - PALS's Law — `CLAUDE.md`, *LLM Output Verification* (untrusted producer at the
   write boundary).
@@ -631,6 +631,6 @@ export function handleError(req, reply, err) {
 6. **Drift (compile-time)** — `ErrorClass` is assignable to/from `keyof typeof
    ERROR_REGISTRY`.
 7. **Drift (runtime)** — the set `{row.code}` equals the `ER:*` codes parsed from
-   `static/refs/frame-vocabulary.md` §12; the OpenAPI error responses equal the
+   `static/refs/human-readable/frame-vocabulary.md` §12; the OpenAPI error responses equal the
    registry projection; every `new DomainError(...)`/factory call in `src/` uses a
    registry class.

@@ -7,7 +7,7 @@ disclaimer: |
   or citation not backed by a verifiable reference or a real logical definition
   may be invalid, erroneous, or a hallucination. References are cited in good
   faith; verify them independently. The coverage figures here are grounded in a
-  grep-level read of static/refs/frame-schema.ts + frame-vocabulary.md against
+  grep-level read of static/refs/schemas/frame-schema.ts + frame-vocabulary.md against
   src/generated/db/schema.ts (2026-06-04); re-verify before relying on them.
 status: executed
 ---
@@ -55,7 +55,7 @@ Three facts reconcile the set:
 2. **"FRAME" is one system with two canonical artifacts.** The **product** (FRAME =
    Formulate · Research · Attack · Merge · Evaluate;
    [product-definition-frame.md](./product-definition-frame.md)) and its **data
-   model / ubiquitous language** (`static/refs/frame-schema.ts` +
+   model / ubiquitous language** (`static/refs/schemas/frame-schema.ts` +
    `frame-vocabulary.md`). `frame_core` is the *current implementation* of that
    model; the DM milestones converge it onto the canonical one. The backend doc
    describes `frame_core` as it stands; `frame-schema.ts` is what it is *measured
@@ -223,7 +223,7 @@ canonical mapping, and that quality/lifecycle are the only stored state.
 - Frontend review surfaces.
 
 ### References — verify independently
-- `static/refs/frame-schema.ts`, `frame-vocabulary.md`, `frame-derive.ts` (the FRAME data model, 2026-06-04).
+- `static/refs/schemas/frame-schema.ts`, `frame-vocabulary.md`, `frame-derive.ts` (the FRAME data model, 2026-06-04).
 - `src/generated/db/schema.ts` (the `frame_core` implementation).
 - [product-definition-frame-backend.md](./product-definition-frame-backend.md) §7 (capability roadmap); [phase2-reasoning-layer-spec.md](./phase2-reasoning-layer-spec.md) (reasoning layer).
 - ISO/IEC/IEEE 42010 (views/concerns); Nygard ADR format.

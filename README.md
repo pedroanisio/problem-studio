@@ -17,7 +17,7 @@ This work is subject to the methodological caveats and commitments described in 
 
 > This project is fully maintained by the operator. `src/generated/db/schema.ts`
 > is the source of truth for the domain model (the `frame_core` schema); its FRAME
-> convergence target is `static/refs/frame-schema.ts`. See
+> convergence target is `static/refs/schemas/frame-schema.ts`. See
 > [docs/frame-adoption-plan.md](./docs/frame-adoption-plan.md) for the model and
 > [docs/frame-core-reconciliation.md](./docs/frame-core-reconciliation.md) for history.
 > The `src/generated` path name is historical; ownership remains with the operator.
@@ -206,7 +206,7 @@ These persist against the unchanged spec tables (`studios`, `sessions`,
 ## Working with the source of truth
 
 - `src/generated/db/schema.ts` is the canonical `frame_core` schema (source of
-  truth); the FRAME data model it converges toward is `static/refs/frame-schema.ts`.
+  truth); the FRAME data model it converges toward is `static/refs/schemas/frame-schema.ts`.
   The surrounding `src/generated` namespace is historical and does not change
   the operator-owned status of the file.
 - Put durable custom code in the extension zones: domain rules in `src/domain`,

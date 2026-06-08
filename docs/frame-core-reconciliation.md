@@ -16,7 +16,7 @@ disclaimer:
 > data model: `frame_core` has since adopted DM-1…DM-7 (2-D claim state, clauses,
 > verdicts, constructions/obstructions, watch/observation). For the *current*
 > model see [frame-adoption-plan.md](./frame-adoption-plan.md),
-> `static/refs/frame-schema.ts`, and the live schema `src/generated/db/schema.ts`.
+> `static/refs/schemas/frame-schema.ts`, and the live schema `src/generated/db/schema.ts`.
 > Read this only for the reconciliation history.
 
 > **Disclaimer**

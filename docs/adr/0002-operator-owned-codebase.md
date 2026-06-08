@@ -28,7 +28,7 @@ The current maintained state is:
 - The whole codebase is maintained by the operator.
 - `src/generated/db/schema.ts` is the canonical, hand-reconciled Drizzle schema
   for the live `frame_core` implementation.
-- The FRAME convergence target remains `static/refs/frame-schema.ts`, but the
+- The FRAME convergence target remains `static/refs/schemas/frame-schema.ts`, but the
   runtime schema authority is the committed TypeScript schema.
 - Migrations under `drizzle/` are derived from the canonical schema, not the
   other way around.

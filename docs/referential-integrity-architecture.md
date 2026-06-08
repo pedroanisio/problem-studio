@@ -414,4 +414,4 @@ advisory references and force load orders the data does not satisfy. The taxonom
   STRICT/ADVISORY split).
 - PostgreSQL documentation, *Error Codes* — SQLSTATE `23503` `foreign_key_violation`.
 - Project `CLAUDE.md` (PALS's Law — LLM output must be verified) and
-  `static/refs/frame-vocabulary.md` (FRAME entity/reference semantics).
+  `static/refs/human-readable/frame-vocabulary.md` (FRAME entity/reference semantics).

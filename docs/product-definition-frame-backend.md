@@ -24,7 +24,7 @@ disclaimer:
 >
 > **Data model.** The schema described here is **`frame_core`** — the *current*
 > implementation. Its formal convergence target is the FRAME data model
-> (`static/refs/frame-schema.ts` + `frame-vocabulary.md`); the roadmap that grows
+> (`static/refs/schemas/frame-schema.ts` + `frame-vocabulary.md`); the roadmap that grows
 > `frame_core` onto it is [frame-adoption-plan.md](./frame-adoption-plan.md)
 > (milestones DM-1…DM-7). The **Phase 0–4** numbering in §7 below is the
 > *capability* axis (dedup → reasoning), which is orthogonal to those DM
@@ -293,7 +293,7 @@ limitations {
 
 > **Authoritative model.** `frame_core` has adopted the FRAME data model
 > (DM-1…DM-7; see [frame-adoption-plan.md](./frame-adoption-plan.md) and
-> `static/refs/frame-schema.ts`). In particular **a claim's state is now the 2-D
+> `static/refs/schemas/frame-schema.ts`). In particular **a claim's state is now the 2-D
 > pair `(quality_status, lifecycle_phase)`** — the single `lifecycleStatus` and
 > the `confidence` band shown in the §2 examples are *derived views*
 > (`frameLifecycleLabel()`), not stored truth. The live source of truth is
@@ -938,7 +938,7 @@ The frame is symmetric with how researchers work with papers: they **read** pape
 into structured knowledge and **write** structured knowledge back into papers. The
 backend makes both first-class as deterministic projections between the frame_core
 storage shape and the academic-paper document model
-([static/refs/academic-paper.ts](../static/refs/academic-paper.ts)) — which share
+([static/refs/schemas/academic-paper.ts](../static/refs/schemas/academic-paper.ts)) — which share
 their claim / work / citation / evidence vocabularies by design (the enum sets are
 identical except for two extra evidence kinds in frame_core). No LLM; pure data
 reshaping, verified against the schema.

@@ -4,9 +4,15 @@
 // Checks, over README.md + docs/**/*.md:
 //   1. Every referenced `drizzle/<name>.sql` migration file actually exists
 //      (this is exactly what drifted: a renamed migration left a dangling ref).
-//   2. Every relative markdown link to another doc (./x.md, ../x.md, optionally
-//      #anchor) resolves to a file on disk.
+//   2. Every relative link to a doc OR a source file (./x.md, ../x.ts,
+//      ../scripts/x.py, optionally #anchor) resolves to a file on disk.
 //   3. Public CRUD resource counts/lists match the live `ENTITIES` registry.
+//   4. Every `package.json` script targeting a scripts/|src/|test/ file points
+//      at a file that exists (dead scripts otherwise fail only on invocation).
+//
+// Checks 2 (source-file links) and 4 (script targets) close the two blind spots
+// that let a `static/refs/*` reorg and a GraphQL-feature deletion ship dangling
+// references past a `.md`-only guard.
 //
 // Cheap, deterministic, and it fails the build on a broken ref or stale public
 // CRUD inventory.
@@ -37,13 +43,42 @@ function projectDocs(root) {
 // resolve to a real file or directory. (Extensionless refs like `drizzle/frame_core`
 // previously slipped through a `.sql`-only pattern and shipped a dangling link.)
 const DRIZZLE_RE = /drizzle\/([A-Za-z0-9._-]+)/g;
-const LINK_RE = /\]\((\.{1,2}\/[^)\s#]+\.md)(#[^)\s]*)?\)/g;
+// Relative links to a doc OR a source file must resolve on disk. Restricting
+// this to `.md` once let a whole class of drift through: when `static/refs/*`
+// was reorganized and the GraphQL tooling was deleted, the dangling links to
+// `static/refs/schemas/*.ts` and `scripts/*.py` were invisible to the guard.
+// Source-file extensions are now first-class. (Linking to a generated /
+// gitignored artifact is intentionally a failure — reference it as plain text.)
+const LINK_RE = /\]\((\.{1,2}\/[^)\s#]+\.(?:md|mdx|ts|tsx|js|mjs|cjs|py|sh))(#[^)\s]*)?\)/g;
+// A `package.json` script that invokes a file under scripts/|src/|test/ must
+// point at a file that exists. Four dead scripts (serve:graphql, gen:dossier,
+// build:dossier-fonts, check:idea-lineage) shipped pointing at deleted files
+// and failed only on invocation. dist/ build artifacts and inline `node -e`
+// payloads are deliberately not matched (they reference not-yet-built output).
+const SCRIPT_TARGET_RE = /(?:scripts|src|test)\/[A-Za-z0-9_./-]+\.(?:ts|tsx|js|mjs|cjs|py|sh)/g;
 const ENTITY_RESOURCE_RE = /\bresource:\s*"([^"]+)"/g;
 const README_RESOURCE_BLOCK_RE = /Resources \((\d+)\):([\s\S]*?)\.\nEach operation/;
 const BACKTICKED_VALUE_RE = /`([^`]+)`/g;
 
 export function extractCrudResources(entitiesSource) {
   return [...entitiesSource.matchAll(ENTITY_RESOURCE_RE)].map((match) => match[1]);
+}
+
+/**
+ * Every `package.json` script that runs a file under scripts/|src/|test/ must
+ * point at a file that exists. Pure: takes the scripts map and an existence
+ * predicate so it is testable without touching the filesystem.
+ */
+export function checkScriptTargets(scripts, exists) {
+  const problems = [];
+  for (const [name, command] of Object.entries(scripts ?? {})) {
+    for (const match of command.matchAll(SCRIPT_TARGET_RE)) {
+      if (!exists(match[0])) {
+        problems.push(`package.json: script '${name}' references missing file '${match[0]}'`);
+      }
+    }
+  }
+  return problems;
 }
 
 function sameOrderedList(left, right) {
@@ -113,6 +148,9 @@ export function checkDocDrift(root = ROOT) {
     }),
   );
 
+  const { scripts } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  problems.push(...checkScriptTargets(scripts, (rel) => existsSync(path.join(root, rel))));
+
   return { docs, problems };
 }
 
@@ -124,5 +162,7 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
     for (const p of problems) console.error(`  • ${p}`);
     process.exit(1);
   }
-  console.log(`✓ doc-drift: ${docs.length} docs checked, all migration refs, doc links, and CRUD resource docs align.`);
+  console.log(
+    `✓ doc-drift: ${docs.length} docs checked, all migration refs, doc/source links, CRUD resource docs, and package.json script targets align.`,
+  );
 }
