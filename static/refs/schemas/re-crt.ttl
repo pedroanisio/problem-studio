@@ -5,6 +5,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
 
 #################################################################
 # Ontology header
@@ -13,23 +14,37 @@
 # this ontology imports nothing.
 #
 # SCOPE NOTE. RE-CRT is largely MATHEMATICS ABOUT graph/tensor/categorical
-# structures plus nine theorems. OWL models the ARTIFACTS the protocol
-# manipulates (the typed reason DAG, the obstruction DAG, the three-way
-# open-leaf classification, node-level annotations, the claims/theorem
-# registry), and the contradiction cases of a few structural constraints.
-# OWL does NOT and cannot model: acyclicity (§1.2, D4 -- not expressible in
-# OWL 2 DL, see documentation), connectivity/reachability, the tensor
+# structures plus nine theorems. PART 1 (OWL 2 DL) models the ARTIFACTS the
+# protocol manipulates (the typed reason DAG, the obstruction DAG, the
+# three-way open-leaf classification, node-level annotations, the
+# claims/theorem registry), and the contradiction cases of a few structural
+# constraints. PART 2 (SHACL) closes the constraints that OWL 2 DL provably
+# cannot express, namely: (a) acyclicity of the support relation (§1.2, D4 --
+# transitive+irreflexive is forbidden in OWL 2 DL), (b) closed-world
+# cardinality on proof nodes (exactly-one node type / DAG membership, mandatory
+# payload), and (c) the type<->beta invariant on obstruction nodes (barrier =>
+# beta 1, bypass => beta 0, conditional_barrier => beta in (0,1)) that the OWL
+# layer relies on but cannot enforce (see recrt:ActiveBarrier comment).
+#
+# OWL still does NOT and cannot model: connectivity/reachability, the tensor
 # encoding Theta and its operations, weighted-resolution arithmetic (sigma,
 # sigma*, beta propagation), REPLAY / E(v) procedures, the categorical
 # semantics (functoriality, monoidal structure), and the nine theorems --
 # these are recorded as data where useful but are metatheory/algorithms.
+# SHACL closes the structural/data-integrity gaps; the metatheory remains
+# outside both layers.
 #################################################################
 
 <https://w3id.org/re-crt> a owl:Ontology ;
-    owl:versionInfo "4.5-owl-draft" ;
-    dct:title "OWL 2 DL mapping of RE-CRT 4.5 (artifact layer)" ;
-    dct:source "RE-CRT 4.5 (supplied document)" ;
-    rdfs:comment "Models the reason-DAG / obstruction-DAG artifact schema, the three-way open-leaf classification (§4.9), node-level annotations, and the claims/theorem registry. The protocol's mathematics (theorems, tensors, category theory, propagation, REPLAY, acyclicity) is outside OWL; see documentation." .
+    owl:versionInfo "5.0-owl-shacl" ;
+    dct:title "OWL 2 DL + SHACL mapping of RE-CRT 5.0 (artifact + constraint layer)" ;
+    dct:source "RE-CRT (supplied document)" ;
+    dct:hasVersion "5.0" ;
+    rdfs:comment "Models the reason-DAG / obstruction-DAG artifact schema, the three-way open-leaf classification (§4.9), node-level annotations, and the claims/theorem registry (PART 1, OWL 2 DL), plus a SHACL constraint layer (PART 2) enforcing acyclicity, proof-node cardinality, and the type<->beta obstruction invariant that OWL 2 DL cannot express. The protocol's mathematics (theorems, tensors, category theory, propagation, REPLAY) is outside both layers; see documentation." .
+
+# ==============================================================================
+# PART 1: THE OWL 2 DL ONTOLOGY (Classes, Properties, Logical Reasoning)
+# ==============================================================================
 
 #################################################################
 # 1. NODE TYPE VOCABULARIES (§1.2, §1.7)
@@ -94,10 +109,11 @@ recrt:Theorem a owl:Class ; rdfs:label "A theorem (§6); recorded as data, NOT p
 #################################################################
 
 # Edges: support -> dependent (§1.2). ASYMMETRIC catches 2-cycles; full
-# acyclicity is NOT expressible in OWL 2 DL (transitive+irreflexive forbidden).
+# acyclicity is NOT expressible in OWL 2 DL (transitive+irreflexive forbidden)
+# and is therefore enforced by recrt:AcyclicityShape in PART 2.
 recrt:supports a owl:ObjectProperty, owl:AsymmetricProperty ;
     rdfs:domain recrt:AbstractNode ; rdfs:range recrt:AbstractNode ;
-    rdfs:comment "(u,v): u supports v. Asymmetric (catches direct back-edges); general acyclicity needs SHACL/SWRL." .
+    rdfs:comment "(u,v): u supports v. Asymmetric (catches direct back-edges); general acyclicity enforced by SHACL (recrt:AcyclicityShape)." .
 recrt:supportedBy a owl:ObjectProperty ; owl:inverseOf recrt:supports ;
     rdfs:domain recrt:AbstractNode ; rdfs:range recrt:AbstractNode .
 
@@ -196,7 +212,7 @@ recrt:DerivedNode rdfs:subClassOf
 #################################################################
 
 recrt:ActiveBarrier a owl:Class ; rdfs:label "A barrier that is not defeated (beta > 0): barrier or conditional_barrier" ;
-    rdfs:comment "Type-based, NOT beta-based: relies on the type<->beta invariant (bypass => beta 0, barrier => beta 1, conditional_barrier => beta in (0,1)) that OWL does not enforce. SHACL/code must guarantee it; a degenerate conditional_barrier with beta = 0 would be mis-counted as active." ;
+    rdfs:comment "Type-based, NOT beta-based: relies on the type<->beta invariant (bypass => beta 0, barrier => beta 1, conditional_barrier => beta in (0,1)). In RE-CRT 5.0 that invariant is ENFORCED by recrt:ObstructionInvariantShape in PART 2, so a degenerate conditional_barrier with beta = 0 is now a SHACL violation rather than a silent mis-count." ;
     owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:ObstructionNode
         [ a owl:Restriction ; owl:onProperty recrt:hasObstructionType ;
           owl:someValuesFrom [ a owl:Class ; owl:oneOf ( recrt:OT_barrier recrt:OT_conditional_barrier ) ] ] ) ] .
@@ -321,3 +337,117 @@ recrt:Thm8 a recrt:Theorem ; rdfs:label "Computability" ;
     recrt:thmStatement "All operations terminate in finite time at any bounded stage d (node bound B^d)." .
 recrt:Thm9 a recrt:Theorem ; rdfs:label "Functoriality of Theta" ;
     recrt:thmStatement "Theta preserves composition as graph-glue (pushout), NOT tensor contraction." .
+
+# ==============================================================================
+# PART 2: THE SHACL SHAPES (Data-Integrity & Structural Constraints)
+#   These close the constraints OWL 2 DL provably cannot express. SHACL runs
+#   under the closed-world / unique-name assumption a validator applies to the
+#   data graph, which is exactly what cardinality and cycle checks require.
+#   NB: SHACL VALIDATES asserted data; it does not perform OWL inference.
+#   Subclass-derived OWL restrictions (e.g. DerivedNode premise closure) are
+#   intentionally NOT duplicated here -- they belong to the inference layer.
+# ==============================================================================
+
+# --- Proof-node integrity: exactly one type, mandatory payload, exactly one DAG.
+recrt:ProofNodeShape a sh:NodeShape ;
+    sh:targetClass recrt:ProofNode ;
+    sh:property [
+        sh:path recrt:hasNodeType ; sh:class recrt:NodeType ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Data Error: A proof node must have exactly one node type (§1.2)." ;
+    ] ;
+    sh:property [
+        sh:path recrt:payload ; sh:datatype xsd:string ; sh:minCount 1 ;
+        sh:message "Data Error: Every proof node must carry a text payload (lambda) explaining it." ;
+    ] ;
+    sh:property [
+        sh:path recrt:inDAG ; sh:class recrt:ReasonDAG ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Structural Error: Every proof node must belong to exactly one Reason DAG." ;
+    ] .
+
+# --- Obstruction-node integrity: exactly one type, beta in [0,1].
+recrt:ObstructionNodeShape a sh:NodeShape ;
+    sh:targetClass recrt:ObstructionNode ;
+    sh:property [
+        sh:path recrt:hasObstructionType ; sh:class recrt:ObstructionNodeType ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Data Error: An obstruction node must have exactly one obstruction type (§1.7)." ;
+    ] ;
+    sh:property [
+        sh:path recrt:blockingStrength ; sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Data Error: Blocking strength (beta) must be a precise decimal in [0.0, 1.0]." ;
+    ] .
+
+# --- Type<->beta invariant (§1.7): the relation OWL relies on (see
+#     recrt:ActiveBarrier) but cannot enforce. barrier => beta = 1;
+#     bypass => beta = 0; conditional_barrier => beta in (0,1).
+#     open_bypass is unvalidated and left unconstrained on beta.
+recrt:ObstructionInvariantShape a sh:NodeShape ;
+    sh:targetClass recrt:ObstructionNode ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Logic Error: a 'barrier' must have blockingStrength beta = 1.0." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                $this recrt:hasObstructionType recrt:OT_barrier .
+                $this recrt:blockingStrength ?beta .
+                FILTER (?beta != 1.0)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Logic Error: a 'bypass' is a defeated barrier and must have blockingStrength beta = 0.0." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                $this recrt:hasObstructionType recrt:OT_bypass .
+                $this recrt:blockingStrength ?beta .
+                FILTER (?beta != 0.0)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Logic Error: a 'conditional_barrier' must have blockingStrength beta strictly in (0.0, 1.0)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                $this recrt:hasObstructionType recrt:OT_conditional_barrier .
+                $this recrt:blockingStrength ?beta .
+                FILTER (?beta <= 0.0 || ?beta >= 1.0)
+            }
+        """ ;
+    ] .
+
+# --- Bypass must target something (delta-perp): a validated bypass that
+#     exploits no proof node is vacuous.
+recrt:BypassTargetShape a sh:NodeShape ;
+    sh:targetClass recrt:ValidatedBypass ;
+    sh:property [
+        sh:path recrt:bypassTargets ; sh:class recrt:ProofNode ; sh:minCount 1 ;
+        sh:message "Logic Error: a Validated Bypass must target at least one Proof Node (§1.8 delta-perp)." ;
+    ] .
+
+# --- Acyclicity (§1.2, D4): NOT expressible in OWL 2 DL (transitive +
+#     irreflexive is forbidden). A node may never transitively support itself.
+recrt:AcyclicityShape a sh:NodeShape ;
+    sh:targetClass recrt:AbstractNode ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Fatal Logic Error: Cycle detected (§1.2, D4) -- a node cannot transitively support itself." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE { $this recrt:supports+ $this . }
+        """ ;
+    ] .
+
+# sh:prefixes anchor (lets the SPARQL constraints above resolve recrt:).
+<https://w3id.org/re-crt> sh:declare [
+    sh:prefix "recrt" ;
+    sh:namespace "https://w3id.org/re-crt#"^^xsd:anyURI ;
+] .
