@@ -57,6 +57,7 @@ import re
 import shlex
 import subprocess
 import sys
+import unicodedata
 import urllib.request as _urlreq
 from functools import lru_cache
 from pathlib import Path
@@ -444,15 +445,33 @@ until it passes run_verifier):
    schema:affiliation, schema:birthPlace, schema:deathDate "YYYY"^^xsd:gYear (only
    if deceased), schema:knowsAbout (primary field), schema:award (only if genuinely
    held). Omit any you cannot web-verify. Declare `@prefix schema: <https://schema.org/> .`.
-8. il: terms must exist in the idea-lineage ontology (read it). Connection types
-   must be the 22 il:ConnectionType individuals. No dangling ex: refs.
+8. il: terms must exist in the idea-lineage ontology. Connection types must be
+   the 22 il:ConnectionType individuals. No dangling ex: refs.
 
-WORKFLOW: (a) web_search the mathematician for facts; (b) read_corpus_file the
-ontology + the exemplar; (c) list_instances + list_corpus_nodes to pick real
-cross-link targets; (d) write_ttl the full instance; (e) run_verifier and FIX
-every reported issue, re-writing and re-verifying until it returns PASS. Do not
-stop until run_verifier says PASS.
+The idea-lineage ontology AND a gold exemplar (hahn.ttl) are provided verbatim in
+your context below — study them directly. Do NOT call read_corpus_file for
+`idea-lineage-v2.ttl` or `hahn.ttl`; you already have them.
+
+WORKFLOW: (a) web_search the mathematician for facts; (b) list_instances +
+list_corpus_nodes to pick real cross-link targets; (c) write_ttl the full
+instance; (d) run_verifier and FIX every reported issue, re-writing and
+re-verifying until it returns PASS. Do not stop until run_verifier says PASS.
 """
+
+
+@lru_cache(maxsize=1)
+def build_system():
+    """System prompt + the ontology + a gold exemplar, inlined ONCE as a stable,
+    cacheable prefix. Embedding them here (instead of per-instance read_corpus_file
+    calls) lets this ~22K-token block be prompt-cached across ALL instances at ~0.1x
+    AND removes two agent steps per instance (less output)."""
+    onto = ONTOLOGY.read_text(encoding="utf-8")
+    exemplar = EXEMPLAR.read_text(encoding="utf-8")
+    return (SYSTEM_PROMPT
+            + "\n\n================ ONTOLOGY (idea-lineage-v2.ttl) ================\n"
+            + onto
+            + "\n\n================ GOLD EXEMPLAR (hahn.ttl) ================\n"
+            + exemplar + "\n")
 
 
 def build_context_blurb():
@@ -461,15 +480,19 @@ def build_context_blurb():
     return f"Existing instances ({len(inst)}) — reuse these as cross-link lineages, do NOT duplicate:\n{listing}"
 
 
-def generate_user_prompt(name, out_file):
+def generate_user_prompt(name, out_file, facts=""):
+    facts_block = (f"AUTHORITATIVE FACTS from the curated genealogy fixture — use these EXACT "
+                   f"values for the protagonist (do not let web research override them):\n{facts}\n\n"
+                   if facts else "")
     return (
         f"Author a new idea-lineage instance for the mathematician: **{name}**.\n\n"
         f"Write it to filename: `{out_file}`.\n\n"
+        + facts_block +
         "Steps: research {name} with web_search (breakthroughs, dates, collaborators, "
-        "nationality, institution, birthplace, prizes); read `idea-lineage-v2.ttl` "
-        "(the ontology) and `hahn.ttl` (a clean exemplar to match); use list_instances "
-        "and list_corpus_nodes to choose 2-3 real sibling lineages to import and "
-        "cross-link (x01-x06) with verified target nodes; then write_ttl and "
+        "nationality, institution, birthplace, prizes); the ontology and a gold "
+        "exemplar (hahn.ttl) are already in your system context — match them; use "
+        "list_instances and list_corpus_nodes to choose 2-3 real sibling lineages to "
+        "import and cross-link (x01-x06) with verified target nodes; then write_ttl and "
         "run_verifier, fixing until PASS.\n\n"
         + build_context_blurb()
     )
@@ -478,8 +501,8 @@ def generate_user_prompt(name, out_file):
 def improve_user_prompt(filename, goal):
     return (
         f"Improve the existing instance `{filename}` with this goal:\n  {goal}\n\n"
-        "First read_corpus_file the instance, then read the ontology / exemplar as "
-        "needed. Make the smallest change that achieves the goal while keeping every "
+        "First read_corpus_file the instance (the ontology + exemplar are already in "
+        "your system context). Make the smallest change that achieves the goal while keeping every "
         "rule satisfied; verify facts with web_search; do NOT fabricate. Then write_ttl "
         "the full updated file and run_verifier until PASS.\n\n"
         + build_context_blurb()
@@ -530,16 +553,63 @@ class MCPBridge:
 # ---------------------------------------------------------------------------
 # Agent loop
 # ---------------------------------------------------------------------------
+RATES = {  # $ per 1M tokens (input, output); cache read = 0.1x in, write(5m) = 1.25x in
+    "claude-opus-4-8": (5.0, 25.0), "claude-opus-4-7": (5.0, 25.0), "claude-opus-4-6": (5.0, 25.0),
+    "claude-sonnet-4-6": (3.0, 15.0), "claude-haiku-4-5": (1.0, 5.0),
+}
+
+
+def _est_cost(model, u_in, u_out, u_cr, u_cw):
+    inp, outp = RATES.get(model, (3.0, 15.0))
+    return (u_in * inp + u_cw * inp * 1.25 + u_cr * inp * 0.10 + u_out * outp) / 1e6
+
+
+def _set_rolling_cache(messages):
+    """Prompt-cache breakpoint: strip prior message-level markers, then mark the
+    last content block of the last message so the whole conversation prefix
+    (incl. big ontology/exemplar tool results) is cached and re-read at ~0.1x."""
+    for m in messages:
+        c = m.get("content")
+        if isinstance(c, list):
+            for blk in c:
+                if isinstance(blk, dict):
+                    blk.pop("cache_control", None)
+    last = messages[-1].get("content") if messages else None
+    if isinstance(last, list) and last and isinstance(last[-1], dict):
+        last[-1]["cache_control"] = {"type": "ephemeral"}
+
+
 async def agent_loop(client, model, system, messages, tools, dispatch,
                      max_tokens=32000, thinking=None, max_steps=60, verbose=True):
+    # Prompt caching: one breakpoint on system (caches tools+system across every
+    # step AND every instance within the 5-min TTL) + a rolling breakpoint over
+    # the conversation (caches the ontology/exemplar tool results at ~0.1x).
+    system_param = ([{"type": "text", "text": system,
+                      "cache_control": {"type": "ephemeral"}}]
+                    if isinstance(system, str) else system)
+    tot = {"in": 0, "out": 0, "cr": 0, "cw": 0}
+
+    def _finish(resp):
+        if verbose:
+            print(f"  [usage] input={tot['in']} cache_write={tot['cw']} "
+                  f"cache_read={tot['cr']} output={tot['out']} "
+                  f"~${_est_cost(model, tot['in'], tot['out'], tot['cr'], tot['cw']):.3f}")
+        return resp
+
     for step in range(max_steps):
-        kwargs = dict(model=model, max_tokens=max_tokens, system=system,
+        _set_rolling_cache(messages)
+        kwargs = dict(model=model, max_tokens=max_tokens, system=system_param,
                       messages=messages, tools=tools)
         if thinking:
             kwargs["thinking"] = {"type": "enabled", "budget_tokens": thinking}
         # stream: required by the SDK for long (large max_tokens) requests
         async with client.messages.stream(**kwargs) as stream:
             resp = await stream.get_final_message()
+        u = resp.usage
+        tot["in"] += getattr(u, "input_tokens", 0) or 0
+        tot["out"] += getattr(u, "output_tokens", 0) or 0
+        tot["cr"] += getattr(u, "cache_read_input_tokens", 0) or 0
+        tot["cw"] += getattr(u, "cache_creation_input_tokens", 0) or 0
         messages.append({"role": "assistant", "content": resp.content})
 
         if verbose:
@@ -561,8 +631,8 @@ async def agent_loop(client, model, system, messages, tools, dispatch,
             continue
         if resp.stop_reason == "pause_turn":
             continue  # server tool (web_search) still running; resend to continue
-        return resp
-    return resp
+        return _finish(resp)
+    return _finish(resp)
 
 
 def _short(obj):
@@ -719,6 +789,97 @@ def resolve_provider(args):
 
 
 # ---------------------------------------------------------------------------
+# Genealogy-driven selection: consume the fixture in chunks (--next N)
+# ---------------------------------------------------------------------------
+GENEALOGY = REPO / "static" / "fixture" / "mathematicians-genealogy-r2.json"  # round 2: MSC2020-classified catalog
+EXTENDED = REPO / "static" / "fixture" / "extended.json"  # refined delta beyond the catalog (processed by --next)
+
+
+def _norm(s):
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def _surname(name):
+    toks = [t for t in re.split(r"\s+", (name or "").strip()) if t]
+    return _norm(toks[-1]) if toks else ""
+
+
+def load_genealogy():
+    """Candidate pool for --next: the base catalog PLUS the refined extended delta.
+    Extended nodes are appended (they are surname-disjoint from the catalog by
+    construction); a surname already in the pool is skipped to stay idempotent."""
+    try:
+        nodes = json.loads(GENEALOGY.read_text(encoding="utf-8")).get("nodes", [])
+    except Exception as exc:  # noqa: BLE001
+        sys.exit(f"cannot read genealogy fixture {GENEALOGY}: {exc}")
+    if EXTENDED.exists():
+        try:
+            seen = {_surname(n.get("name", "")) for n in nodes}
+            for n in json.loads(EXTENDED.read_text(encoding="utf-8")).get("nodes", []):
+                s = _surname(n.get("name", ""))
+                if s and s not in seen:
+                    nodes.append(n)
+                    seen.add(s)
+        except Exception:  # noqa: BLE001
+            pass
+    return nodes
+
+
+# Known alias files whose slug is not the surname (lean older instances, etc.)
+SLUG_ALIASES = {"eg": "galois", "jll": "lagrange", "dh": "hilbert", "pz": "scholze",
+                "tt": "tao", "fpr": "ramsey", "mt": "tegmark"}
+
+
+def present_keys():
+    """Normalized ids for instances already in the corpus: the file slug PLUS the
+    protagonist's surname (top Person referenced by il:performedBy/il:createdBy) PLUS a
+    curated alias map — so alias files (eg=Galois, jll=Lagrange, dh=Hilbert, pz=Scholze,
+    tt=Tao, fpr=Ramsey, mt=Tegmark) are correctly recognized as present."""
+    import rdflib
+    from rdflib import RDF
+    from collections import Counter
+    keys = set()
+    for fp in list(INSTANCES.glob("*.ttl")) + list(GENERATED.glob("*.ttl")):
+        keys.add(_norm(fp.stem))
+        if fp.stem in SLUG_ALIASES:
+            keys.add(SLUG_ALIASES[fp.stem])
+        try:
+            t = fp.read_text(encoding="utf-8")
+            m = EX_NS_RE.search(t)
+            ns = m.group(1) if m else None
+            g = rdflib.Graph(); g.parse(str(fp), format="turtle")
+            persons = set(g.subjects(RDF.type, rdflib.URIRef(IL + "Person")))
+            cnt = Counter()
+            for prop in ("performedBy", "createdBy"):
+                for o in g.objects(None, rdflib.URIRef(IL + prop)):
+                    if o in persons and (not ns or str(o).startswith(ns + "#")):
+                        cnt[str(o)] += 1
+            if cnt:
+                nm = g.value(rdflib.URIRef(cnt.most_common(1)[0][0]), rdflib.URIRef(IL + "name"))
+                if nm:
+                    keys.add(_surname(str(nm)))
+        except Exception:  # noqa: BLE001
+            pass
+    return keys
+
+
+def select_next(n):
+    """The next N genealogy nodes (file order) not yet present in the corpus.
+    Returns [(name, slug)] where slug = the stable genealogy node id."""
+    present = present_keys()
+    picks = []
+    for node in load_genealogy():
+        nid, name = node.get("id", ""), node.get("name", "")
+        if not nid or ({_norm(nid), _surname(name)} & present):
+            continue
+        picks.append((name, nid, node))
+        if len(picks) >= n:
+            break
+    return picks
+
+
+# ---------------------------------------------------------------------------
 # Orchestration
 # ---------------------------------------------------------------------------
 async def run_session(user_prompt, out_file, args):
@@ -730,14 +891,15 @@ async def run_session(user_prompt, out_file, args):
 
     from contextlib import AsyncExitStack
 
-    client = AsyncAnthropic()  # reads ANTHROPIC_API_KEY
     tools = local_tool_schemas()
     if not args.no_web:
         tools.append(WEB_SEARCH_TOOL)
 
-    # All MCP servers live inside ONE AsyncExitStack in this task (anyio-safe);
-    # a server that fails to start is skipped, the run continues on local tools.
+    # All MCP servers AND the Anthropic client live inside ONE AsyncExitStack in this
+    # task: the client's httpx pool is then closed within this event loop, avoiding the
+    # "Event loop is closed" leak when asyncio.run() is called once per name in a batch.
     async with AsyncExitStack() as stack:
+        client = await stack.enter_async_context(AsyncAnthropic())  # reads ANTHROPIC_API_KEY
         bridges = []
         for cmd, cmd_args, label in mcp_specs(args.mcp):
             try:
@@ -763,7 +925,7 @@ async def run_session(user_prompt, out_file, args):
         try:  # keep exceptions from propagating through the MCP exit stack (anyio-safe)
             for attempt in range(1, args.max_iters + 1):
                 print(f"\n=== agent pass {attempt}/{args.max_iters} ===")
-                await agent_loop(client, args.model, SYSTEM_PROMPT, messages, tools, dispatch,
+                await agent_loop(client, args.model, build_system(), messages, tools, dispatch,
                                  thinking=(args.think or None))
                 fp = _read_ref(out_file)
                 if not fp.exists():
@@ -783,40 +945,76 @@ async def run_session(user_prompt, out_file, args):
         return result
 
 
-def cmd_generate(args):
-    out_file = args.out or (re.sub(r'[^a-z0-9]', '', args.name.split()[-1].lower()) + ".ttl")
-    if _read_ref(out_file).exists() and not args.out:
-        print(f"[warn] {out_file} already exists ({_read_ref(out_file).parent.name}/); "
-              f"pass --out to choose another name or use `improve`.")
-    prompt = generate_user_prompt(args.name, out_file)
-    if args.dry_run:
-        _dry(prompt, out_file, args)
-        return
-    # cache gate: never re-spend on an instance we already have clean (unless --force-refine)
+def _generate_one(name, out_file, args, facts=""):
+    """Generate ONE instance. Returns (status, path), status in {SKIP, PASS, FAIL}.
+    Honors the cache (no re-spend) and the provider router. `facts` = authoritative
+    fixture data (born/died/field) injected so generated facts match the source."""
     if not args.force_refine:
         done, fp = already_done(out_file)
         if done:
-            print(f"[cache] {fp.name} already exists and verifies clean — skipping (no API spend). "
-                  f"Use --force-refine to regenerate.")
-            return
+            print(f"[cache] {fp.name} exists & verifies clean — skip (no API spend).")
+            return "SKIP", fp
         if fp.exists():
             print(f"[cache] {fp.name} exists but FAILS verification — regenerating.")
     prov = resolve_provider(args)
+    prompt = generate_user_prompt(name, out_file, facts)
     print(f"[router] provider = {prov}")
     if prov == "ollama":
-        ok, fp = run_ollama_session(args.name, out_file, args)
+        ok, fp = run_ollama_session(name, out_file, args)
     elif prov == "auto":
-        ok, fp = run_ollama_session(args.name, out_file, args)  # cheap local tier first
+        ok, fp = run_ollama_session(name, out_file, args)  # cheap local tier first
         if not ok:
-            print("[router] local model did not pass the gate — escalating to Anthropic "
-                  "(the 'real AI power' tier: web-grounded authoring + verify->fix).")
+            print("[router] local model did not pass the gate — escalating to Anthropic.")
             ok, fp = asyncio.run(run_session(prompt, out_file, args))
     else:  # anthropic
         ok, fp = asyncio.run(run_session(prompt, out_file, args))
-    cache_record(_name(out_file)[:-4], args.name, prov, args.model, ok)
-    print(f"\n{'✓ DONE' if ok else '✗ INCOMPLETE'}: {fp.name} "
-          f"({'verified clean' if ok else 'did NOT pass verification — review the report above'})")
-    sys.exit(0 if ok else 1)
+    cache_record(_name(out_file)[:-4], name, prov, args.model, ok)
+    return ("PASS" if ok else "FAIL"), fp
+
+
+def cmd_generate(args):
+    if args.next:
+        return cmd_next(args)
+    if not args.name:
+        sys.exit("provide a NAME, or use --next N to pull from the genealogy fixture")
+    out_file = args.out or (re.sub(r'[^a-z0-9]', '', args.name.split()[-1].lower()) + ".ttl")
+    if _read_ref(out_file).exists() and not args.out and not args.force_refine:
+        print(f"[warn] {out_file} already exists ({_read_ref(out_file).parent.name}/); "
+              f"--out for a new name, or --force-refine to overwrite.")
+    if args.dry_run:
+        _dry(generate_user_prompt(args.name, out_file), out_file, args)
+        return
+    status, fp = _generate_one(args.name, out_file, args)
+    print(f"\n{status}: {fp.name}")
+    sys.exit(0 if status in ("PASS", "SKIP") else 1)
+
+
+def cmd_next(args):
+    """Consume the genealogy fixture in chunks: generate the next N absent nodes."""
+    picks = select_next(args.next)
+    if not picks:
+        print("[next] nothing absent — the genealogy is fully covered by the corpus.")
+        return
+    print(f"[next] {len(picks)} absent genealogy node(s) to generate:")
+    for nm, slug, _node in picks:
+        print(f"    {slug:20s} {nm}")
+    if args.dry_run:
+        print("[next] dry-run — not generating (drop --dry-run to run).")
+        return
+    tally = {"PASS": 0, "SKIP": 0, "FAIL": 0}
+    fails = []
+    for i, (nm, slug, node) in enumerate(picks, 1):
+        facts = ", ".join(f"{k}: {node[k]}" for k in ("born", "died", "field")
+                          if node.get(k) not in (None, ""))
+        print(f"\n[next {i}/{len(picks)}] {nm} -> {slug}.ttl")
+        st, _fp = _generate_one(nm, slug, args, facts=facts)
+        tally[st] = tally.get(st, 0) + 1
+        if st == "FAIL":
+            fails.append(nm)
+    print(f"\n[next] PASS={tally['PASS']} SKIP={tally['SKIP']} FAIL={tally['FAIL']}")
+    if fails:
+        print("  failed:", ", ".join(fails))
+    sys.exit(1 if fails else 0)
 
 
 def cmd_improve(args):
@@ -860,9 +1058,11 @@ def main():
     # shared flags usable either before OR after the subcommand
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--model", default=DEFAULT_MODEL, help="Anthropic model (the high-power tier)")
-    common.add_argument("--provider", choices=["auto", "anthropic", "ollama"], default="auto",
-                        help="auto=local Ollama first, escalate to Anthropic only if it fails the gate; "
-                             "anthropic=high-power only; ollama=local only (structural, NOT web-grounded)")
+    common.add_argument("--provider", choices=["auto", "anthropic", "ollama"], default="anthropic",
+                        help="anthropic=Sonnet (default; the local 7-8B models time out on this task); "
+                             "auto=local Ollama draft first, escalate to Anthropic on gate failure "
+                             "(opt-in; only worthwhile with a capable local model + slimmed prompt); "
+                             "ollama=local only (structural, NOT web-grounded)")
     common.add_argument("--ollama-model", default="qwen2.5-coder:7b",
                         help="local model for the cheap tier (must be pulled in ollama)")
     common.add_argument("--max-iters", type=int, default=4, help="verify->fix rounds")
@@ -880,8 +1080,10 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     g = sub.add_parser("generate", parents=[common], help="author a new instance for a mathematician")
-    g.add_argument("name")
+    g.add_argument("name", nargs="?", help="mathematician name (omit when using --next)")
     g.add_argument("--out", help="output filename (default: surname.ttl)")
+    g.add_argument("--next", type=int, metavar="N",
+                   help="generate the next N genealogy nodes (from the fixture) not yet in the corpus")
     g.add_argument("--force-refine", action="store_true",
                    help="regenerate even if the instance already exists and verifies clean")
     g.set_defaults(func=cmd_generate)

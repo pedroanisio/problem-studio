@@ -106,6 +106,19 @@ def humanize(camel: str) -> str:
     return spaced.lower()
 
 
+def space_camel(camel: str) -> str:
+    """`QuadraticReciprocity` -> `Quadratic Reciprocity` (spaces interior caps, keeps
+    capitalisation). Used for cross-instance concept names whose only label is the
+    local name, since their il:name lives in another (unloaded) instance file."""
+    return re.sub(r"(?<!^)(?<![A-Z])(?=[A-Z])", " ", camel)
+
+
+def lineage_slug(iri: str) -> str:
+    """`https://example.org/tate-lineage#Artin` -> `tate` (the instance file stem)."""
+    tail = iri.rsplit("#", 1)[0].rstrip("/").rsplit("/", 1)[-1]
+    return re.sub(r"-lineage$", "", tail)
+
+
 def first_int(value) -> int | None:
     if value is None:
         return None
@@ -122,6 +135,17 @@ def clean_ws(text: str | None) -> str:
 def truncate(text: str, n: int) -> str:
     text = clean_ws(text)
     return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def clean_block(text: str | None) -> str:
+    """Collapse intra-paragraph whitespace but PRESERVE blank-line paragraph breaks.
+    Used for multi-paragraph prose (e.g. bc:classificationNote) whose Primary /
+    Secondary / Generative / Cross-link structure should survive rendering. Consumers
+    split the result on '\\n\\n' to recover paragraphs."""
+    if not text:
+        return ""
+    paras = re.split(r"\n\s*\n", str(text).strip())
+    return "\n\n".join(re.sub(r"\s+", " ", p).strip() for p in paras if p.strip())
 
 
 # --------------------------------------------------------------------------- #
@@ -141,6 +165,21 @@ class Breakthrough:
     reduces_complexity: bool | None
     reorganizes_downstream: bool | None
     incremental_only: bool | None
+    classification_note: str = ""          # bc:classificationNote — the interpretive essay
+    explanatory_status: str | None = None  # il:hasExplanatoryStatus local name
+    pattern: str | None = None             # il:hasCognitivePattern (name)
+    input_names: list[str] = field(default_factory=list)   # il:hasInput (display names)
+    output_names: list[str] = field(default_factory=list)  # il:hasOutput (display names)
+
+    @property
+    def is_genuine(self) -> bool | None:
+        """BCP genuine-breakthrough test (§ breakthrough-cognition): reduces complexity
+        AND reorganizes downstream AND not merely incremental. None if any flag unknown."""
+        flags = (self.reduces_complexity, self.reorganizes_downstream, self.incremental_only)
+        if any(f is None for f in flags):
+            return None
+        return bool(self.reduces_complexity and self.reorganizes_downstream
+                    and not self.incremental_only)
 
 
 @dataclass
@@ -151,12 +190,79 @@ class Connection:
     quality: str | None  # quality local name (VRF, DRV, ...)
     confidence: float | None
     cross_instance: bool
+    note: str = ""                  # il:note — prose describing the edge
+    evidence: str | None = None     # il:hasEvidence (local name of the evidence node)
+    target_base: str | None = None  # base IRI of the target instance, if cross-instance
+    source_name: str = ""           # display name of the source node
+    target_name: str = ""           # display name of the target node
+
+
+@dataclass
+class MathObject:
+    """An il:MathematicalObject / Principle / Invariant / Theory / Concept / Question."""
+    local: str
+    name: str
+    symbol: str
+    type_local: str   # most specific il type (MathematicalObject, Principle, Invariant, ...)
+    description: str
+    domain: str       # il:belongsToDomain name (best-effort)
+    created_by: list[str] = field(default_factory=list)
+
+
+@dataclass
+class RepShift:
+    """A representation shift: an il:RepresentationShift event with its old/new states."""
+    name: str
+    description: str
+    old_name: str
+    old_desc: str
+    new_name: str
+    new_desc: str
+    primitives: list[str] = field(default_factory=list)  # il:introducesPrimitive names
+
+
+@dataclass
+class CogEvent:
+    """A non-breakthrough il:CognitiveEvent (InvariantDiscovery, OntologyExpansion, …)."""
+    name: str
+    type_local: str
+    description: str
+    explanatory_status: str | None
+    pattern: str | None
+    phase: str | None
+
+
+@dataclass
+class Role:
+    """An il:BreakthroughRole binding (Trigger, NewPrimitiveRole, ObstacleRole, …)."""
+    type_local: str
+    entity_name: str
+    breakthrough_name: str
+    description: str
+
+
+@dataclass
+class Source:
+    """An il:TextSource — a citable reference."""
+    name: str
+    description: str
+    year: int | None
+
+
+@dataclass
+class EvidenceItem:
+    """An il:Evidence node carrying a kt evidence type and its derived sources."""
+    name: str
+    type_local: str | None     # kt evidence local name (CIT, DER, HEU, …)
+    description: str
+    source_names: list[str] = field(default_factory=list)
 
 
 @dataclass
 class Mathematician:
     slug: str              # file stem
     file: str
+    source_bucket: str     # "core" (hand-authored instances/) | "extended" (generated/)
     base_iri: str          # https://example.org/<x>-lineage
     title: str             # dct:title
     display_name: str
@@ -179,6 +285,20 @@ class Mathematician:
     # graph (local lineage): nodes + edges by local name
     graph_nodes: dict[str, dict]   # local -> {kind, name}
     graph_edges: list[tuple[str, str]]
+    # --- enriched content (idea-lineage v2 §§ 2,5,6,8,10,11) --------------- #
+    birth_place: str = ""          # schema:birthPlace of the primary person
+    death_year: int | None = None  # schema:deathDate of the primary person
+    same_as: list[str] = field(default_factory=list)        # owl:sameAs targets
+    communities: list[tuple[str, str]] = field(default_factory=list)  # (name, desc)
+    math_objects: list[MathObject] = field(default_factory=list)
+    rep_shifts: list[RepShift] = field(default_factory=list)
+    cog_events: list[CogEvent] = field(default_factory=list)
+    roles: list[Role] = field(default_factory=list)
+    sources: list[Source] = field(default_factory=list)
+    evidence_items: list[EvidenceItem] = field(default_factory=list)
+    explanatory_counts: Counter = field(default_factory=Counter)  # status local -> count
+    phase_counts: Counter = field(default_factory=Counter)        # phase local -> count
+    pattern_names: list[str] = field(default_factory=list)        # cognitive pattern names
     anomalies: list[str] = field(default_factory=list)
 
     @property
@@ -193,6 +313,38 @@ class Mathematician:
     def era(self) -> str:
         return str(self.birth_year) if self.birth_year is not None else "year unknown"
 
+    @property
+    def lifespan(self) -> str:
+        """`1898–1962`, `b. 1898`, or `` when no dates are known."""
+        if self.birth_year is None and self.death_year is None:
+            return ""
+        b = str(self.birth_year) if self.birth_year is not None else "?"
+        return f"{b}–{self.death_year}" if self.death_year is not None else f"b. {b}"
+
+    @property
+    def notations(self) -> list[MathObject]:
+        """Math objects that carry an il:symbol (the notation index for this profile)."""
+        return [o for o in self.math_objects if o.symbol]
+
+    @property
+    def cross_connections(self) -> list[Connection]:
+        return [c for c in self.connections if c.cross_instance]
+
+    @property
+    def evidence_coverage(self) -> float | None:
+        """Fraction of connections that cite il:hasEvidence (None if no connections)."""
+        if not self.connections:
+            return None
+        return sum(1 for c in self.connections if c.evidence) / len(self.connections)
+
+    @property
+    def attested_ratio(self) -> float | None:
+        """Fraction of explanatory-status assertions that are HistoricallyAttested."""
+        total = sum(self.explanatory_counts.values())
+        if not total:
+            return None
+        return self.explanatory_counts.get("HistoricallyAttested", 0) / total
+
 
 @dataclass
 class Vocab:
@@ -200,6 +352,10 @@ class Vocab:
     quality: dict[str, tuple[str, int]]     # VRF -> ("Verified", 6)
     evidence: dict[str, str]                # CIT -> "Citation"
     conn_types: dict[str, str]              # enables -> "enables"
+    explanatory: dict[str, tuple[str, int]] = field(default_factory=dict)
+    # HistoricallyAttested -> ("Historically attested", rank) — rank: higher = more grounded
+    phases: dict[str, tuple[str, int]] = field(default_factory=dict)
+    # Phase3_SBOApplication -> ("SBO application", 3)
 
 
 # --------------------------------------------------------------------------- #
@@ -237,7 +393,30 @@ def load_vocab(refs: Path) -> Vocab:
         label = clean_ws(g.value(s, RDFS.label))
         conn_types[localname(s)] = label or humanize(localname(s))
 
-    return Vocab(operators=operators, quality=quality, evidence=evidence, conn_types=conn_types)
+    # Explanatory status (il:ExplanatoryStatus individuals). The label comes from the
+    # ontology; the groundedness RANK is a presentation ordering applied here so the
+    # epistemic dashboard can sort from attested (most grounded) to speculative.
+    _EXPL_RANK = {
+        "HistoricallyAttested": 4, "MathematicallyReconstructed": 3,
+        "InterpretiveReconstruction": 2, "SpeculativeReconstruction": 1,
+        "UnknownExplanation": 0,
+    }
+    explanatory: dict[str, tuple[str, int]] = {}
+    for s in set(g.subjects(RDF.type, IL.ExplanatoryStatus)):
+        ln = localname(s)
+        label = clean_ws(g.value(s, RDFS.label)) or humanize(ln)
+        explanatory[ln] = (label, _EXPL_RANK.get(ln, 0))
+
+    # Breakthrough phases (bc:BreakthroughPhase individuals) carry an explicit order.
+    phases: dict[str, tuple[str, int]] = {}
+    for s in set(g.subjects(RDF.type, BC.BreakthroughPhase)):
+        ln = localname(s)
+        label = clean_ws(g.value(s, RDFS.label)) or humanize(ln)
+        order = first_int(g.value(s, BC.phaseOrder)) or 0
+        phases[ln] = (label, order)
+
+    return Vocab(operators=operators, quality=quality, evidence=evidence,
+                 conn_types=conn_types, explanatory=explanatory, phases=phases)
 
 
 # --------------------------------------------------------------------------- #
@@ -324,6 +503,8 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
         secondary = localname(g.value(s, BC.hasSecondaryOperator)) if g.value(s, BC.hasSecondaryOperator) else None
         generative = localname(g.value(s, BC.hasGenerativeSource)) if g.value(s, BC.hasGenerativeSource) else None
         name = clean_ws(g.value(s, IL.name)) or localname(s)
+        expl = g.value(s, IL.hasExplanatoryStatus)
+        patt = g.value(s, IL.hasCognitivePattern)
         bt = Breakthrough(
             name=name,
             year=year,
@@ -337,6 +518,11 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
             reduces_complexity=_as_bool(g.value(s, BC.reducesComplexity)),
             reorganizes_downstream=_as_bool(g.value(s, BC.reorganizesDownstream)),
             incremental_only=_as_bool(g.value(s, BC.incrementalOnly)),
+            classification_note=clean_block(g.value(s, BC.classificationNote)),
+            explanatory_status=localname(expl) if expl else None,
+            pattern=name_of.get(patt, localname(patt)) if patt else None,
+            input_names=[name_of.get(o, localname(o)) for o in g.objects(s, IL.hasInput)],
+            output_names=[name_of.get(o, localname(o)) for o in g.objects(s, IL.hasOutput)],
         )
         breakthroughs.append(bt)
         for p in g.objects(s, IL.performedBy):
@@ -389,6 +575,18 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
     nationality = clean_ws(g.value(primary_person, SCHEMA.nationality)) if primary_person else ""
     affiliation = clean_ws(g.value(primary_person, SCHEMA.affiliation)) if primary_person else ""
     awards = sorted(clean_ws(o) for o in g.objects(primary_person, SCHEMA.award)) if primary_person else []
+    birth_place = clean_ws(g.value(primary_person, SCHEMA.birthPlace)) if primary_person else ""
+    death_year = first_int(g.value(primary_person, SCHEMA.deathDate)) if primary_person else None
+    same_as = sorted({
+        lineage_slug(str(o)) for o in g.objects(primary_person, OWL.sameAs)
+        if str(o).startswith(EXAMPLE_PREFIX)
+    }) if primary_person else []
+
+    # ----- communities / schools (il:Community agents) -------------------- #
+    communities = sorted(
+        (clean_ws(g.value(s, IL.name)) or localname(s), clean_ws(g.value(s, IL.description)))
+        for s in g.subjects(RDF.type, IL.Community)
+    )
 
     # ----- graph map ------------------------------------------------------ #
     gmap = next(iter(g.subjects(RDF.type, IL.GraphMap)), None)
@@ -428,6 +626,10 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
             isinstance(src, URIRef) and isinstance(tgt, URIRef)
             and str(src).startswith(base_ns) and str(tgt).startswith(base_ns)
         )
+        ev = g.value(s, IL.hasEvidence)
+        target_base = None
+        if not local_edge and isinstance(tgt, URIRef) and str(tgt).startswith(EXAMPLE_PREFIX):
+            target_base = str(tgt).rsplit("#", 1)[0]
         connections.append(
             Connection(
                 source=src_local,
@@ -436,11 +638,24 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
                 quality=localname(quality) if quality else None,
                 confidence=conf_f,
                 cross_instance=not local_edge,
+                note=clean_ws(g.value(s, IL.note)),
+                evidence=localname(ev) if ev else None,
+                target_base=target_base,
+                source_name=name_of.get(src, src_local) if src else src_local,
+                target_name=name_of.get(tgt, space_camel(tgt_local)) if tgt else tgt_local,
             )
         )
         if conf_f is None:
             anomalies.append(f"connection {localname(s)} ({src_local}->{tgt_local}) has no il:confidence")
+        if ev is None:
+            anomalies.append(f"connection {localname(s)} ({src_local}->{tgt_local}) cites no il:hasEvidence")
         if local_edge:
+            # PALS's LAW: a local edge endpoint that is never typed/named is a dangling ref
+            for role, uri, ln in (("source", src, src_local), ("target", tgt, tgt_local)):
+                if uri not in types_of and uri not in name_of:
+                    anomalies.append(
+                        f"connection {localname(s)} {role} '{ln}' is referenced but never "
+                        f"declared (dangling/untyped node)")
             a = ensure_node(src)
             b = ensure_node(tgt)
             graph_edges.append((a, b))
@@ -453,14 +668,120 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
     for _, _, o in g.triples((None, IL.hasEvidenceType, None)):
         evidence_types[localname(o)] += 1
 
+    # ----- mathematical objects / notation (§6) --------------------------- #
+    OBJECT_TYPES = ("MathematicalObject", "Concept", "Structure", "Invariant",
+                    "Principle", "Method", "Theory", "Question")
+    math_objects: list[MathObject] = []
+    for s, kinds in types_of.items():
+        otype = next((k for k in kinds if k in OBJECT_TYPES), None)
+        if not otype:
+            continue
+        dom = g.value(s, IL.belongsToDomain)
+        math_objects.append(MathObject(
+            local=localname(s),
+            name=name_of.get(s, localname(s)),
+            symbol=clean_ws(g.value(s, IL.symbol)),
+            type_local=otype,
+            description=clean_ws(g.value(s, IL.description)),
+            domain=name_of.get(dom, localname(dom)) if dom else "",
+            created_by=[name_of.get(o, localname(o)) for o in g.objects(s, IL.createdBy)],
+        ))
+    math_objects.sort(key=lambda o: o.name.lower())
+
+    # ----- representation shifts (§5/§8) ---------------------------------- #
+    rep_states = {
+        s: (name_of.get(s, localname(s)), clean_ws(g.value(s, IL.description)))
+        for s in g.subjects(RDF.type, IL.RepresentationState)
+    }
+    rep_shifts: list[RepShift] = []
+    for s in g.subjects(RDF.type, IL.RepresentationShift):
+        old = g.value(s, IL.oldRepresentation)
+        new = g.value(s, IL.newRepresentation)
+        on, od = rep_states.get(old, (name_of.get(old, localname(old)) if old else "", ""))
+        nn, nd = rep_states.get(new, (name_of.get(new, localname(new)) if new else "", ""))
+        rep_shifts.append(RepShift(
+            name=name_of.get(s, localname(s)),
+            description=clean_ws(g.value(s, IL.description)),
+            old_name=on, old_desc=od, new_name=nn, new_desc=nd,
+            primitives=[name_of.get(o, localname(o)) for o in g.objects(s, IL.introducesPrimitive)],
+        ))
+
+    # ----- cognitive events (§8, non-breakthrough) ------------------------ #
+    bt_uris = set(g.subjects(RDF.type, BC.BreakthroughEvent))
+    cog_events: list[CogEvent] = []
+    for s in set(g.subjects(IL.hasExplanatoryStatus, None)):
+        if s in bt_uris:
+            continue
+        etypes = [k for k in types_of.get(s, []) if k.endswith("Event") or k == "RepresentationShift"]
+        ph = g.value(s, IL.typicallyInPhase)
+        pt = g.value(s, IL.hasCognitivePattern)
+        cog_events.append(CogEvent(
+            name=name_of.get(s, localname(s)),
+            type_local=etypes[0] if etypes else (types_of.get(s, ["CognitiveEvent"]) or ["CognitiveEvent"])[0],
+            description=clean_ws(g.value(s, IL.description)),
+            explanatory_status=localname(g.value(s, IL.hasExplanatoryStatus)) if g.value(s, IL.hasExplanatoryStatus) else None,
+            pattern=name_of.get(pt, localname(pt)) if pt else None,
+            phase=localname(ph) if ph else None,
+        ))
+    cog_events.sort(key=lambda e: e.name.lower())
+
+    # ----- breakthrough roles (§10) --------------------------------------- #
+    roles: list[Role] = []
+    for s in set(g.subjects(IL.roleInBreakthrough, None)):
+        rtypes = types_of.get(s, [])
+        entity = g.value(s, IL.roleEntity)
+        bt = g.value(s, IL.roleInBreakthrough)
+        roles.append(Role(
+            type_local=rtypes[0] if rtypes else "Role",
+            entity_name=name_of.get(entity, localname(entity)) if entity else "",
+            breakthrough_name=name_of.get(bt, localname(bt)) if bt else "",
+            description=clean_ws(g.value(s, IL.roleDescription)),
+        ))
+    roles.sort(key=lambda r: r.breakthrough_name.lower())
+
+    # ----- text sources + evidence chains (§11) --------------------------- #
+    sources: list[Source] = []
+    for s in g.subjects(RDF.type, IL.TextSource):
+        sources.append(Source(
+            name=name_of.get(s, localname(s)),
+            description=clean_ws(g.value(s, IL.description)),
+            year=first_int(g.value(s, IL.year)),
+        ))
+    sources.sort(key=lambda x: (x.year if x.year is not None else 9999, x.name.lower()))
+
+    evidence_items: list[EvidenceItem] = []
+    for s in set(g.subjects(IL.hasEvidenceType, None)):
+        et = g.value(s, IL.hasEvidenceType)
+        evidence_items.append(EvidenceItem(
+            name=name_of.get(s, localname(s)),
+            type_local=localname(et) if et else None,
+            description=clean_ws(g.value(s, IL.description)),
+            source_names=[name_of.get(o, localname(o)) for o in g.objects(s, IL.derivedFromSource)],
+        ))
+    evidence_items.sort(key=lambda e: e.name.lower())
+
+    # ----- explanatory-status / phase / pattern aggregates ---------------- #
+    explanatory_counts: Counter = Counter(
+        localname(o) for _, _, o in g.triples((None, IL.hasExplanatoryStatus, None))
+    )
+    phase_counts: Counter = Counter(
+        localname(o) for _, _, o in g.triples((None, IL.typicallyInPhase, None))
+    )
+    pattern_names = sorted({
+        name_of.get(s, localname(s)) for s, kinds in types_of.items()
+        if any(k.endswith("Pattern") for k in kinds)
+    })
+
     if not breakthroughs:
         anomalies.append("instance declares no bc:BreakthroughEvent")
     if not connections:
         anomalies.append("instance declares no il:Connection")
 
+    bucket = "extended" if "generated" in path.parts else "core"
     return Mathematician(
         slug=path.stem,
         file=path.name,
+        source_bucket=bucket,
         base_iri=base_iri,
         title=title,
         display_name=display_name,
@@ -482,6 +803,19 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
         imports=imports,
         graph_nodes=graph_nodes,
         graph_edges=graph_edges,
+        birth_place=birth_place,
+        death_year=death_year,
+        same_as=same_as,
+        communities=communities,
+        math_objects=math_objects,
+        rep_shifts=rep_shifts,
+        cog_events=cog_events,
+        roles=roles,
+        sources=sources,
+        evidence_items=evidence_items,
+        explanatory_counts=explanatory_counts,
+        phase_counts=phase_counts,
+        pattern_names=pattern_names,
         anomalies=anomalies,
     )
 
@@ -490,10 +824,25 @@ def parse_instance(path: Path, vocab: Vocab) -> Mathematician:
 # Corpus                                                                       #
 # --------------------------------------------------------------------------- #
 @dataclass
+class SemanticEdge:
+    """A resolved cross-instance idea edge: A's concept --connectionType--> B's concept,
+    reconstructed from an il:Connection whose target lives in another instance."""
+    src_slug: str
+    tgt_slug: str
+    ctype: str | None
+    confidence: float | None
+    quality: str | None
+    note: str
+    src_name: str
+    tgt_name: str
+
+
+@dataclass
 class Corpus:
     vocab: Vocab
     people: list[Mathematician]
-    cross_edges: list[tuple[str, str]]   # (slug, slug) directed: importer -> imported
+    cross_edges: list[tuple[str, str]]   # (slug, slug) directed: importer -> imported (owl:imports)
+    semantic_edges: list[SemanticEdge] = field(default_factory=list)  # typed idea edges
 
     def by_slug(self) -> dict[str, Mathematician]:
         return {m.slug: m for m in self.people}
@@ -530,5 +879,30 @@ def build_corpus(refs: Path, limit: int | None = None, quiet: bool = False) -> C
             tgt = iri_to_slug.get(imp)
             if tgt and tgt in present and tgt != m.slug:
                 cross_edges.append((m.slug, tgt))
+            elif tgt is None:
+                # PALS's LAW: an owl:imports that resolves to no loaded instance
+                m.anomalies.append(
+                    f"owl:imports <{imp}> but no such instance is in the corpus")
 
-    return Corpus(vocab=vocab, people=people, cross_edges=cross_edges)
+    # Rebuild the SEMANTIC genealogy: typed cross-instance idea edges (il:Connection
+    # whose target is another instance's concept), resolved importer-concept -> target
+    # instance. This is the real intellectual graph, distinct from owl:imports topology.
+    semantic_edges: list[SemanticEdge] = []
+    for m in people:
+        for c in m.cross_connections:
+            if not c.target_base:
+                continue
+            tgt = iri_to_slug.get(c.target_base)
+            if tgt and tgt in present and tgt != m.slug:
+                semantic_edges.append(SemanticEdge(
+                    src_slug=m.slug, tgt_slug=tgt, ctype=c.ctype,
+                    confidence=c.confidence, quality=c.quality, note=c.note,
+                    src_name=c.source_name, tgt_name=c.target_name))
+            elif tgt is None:
+                tail = c.target_base.rsplit("/", 1)[-1]
+                m.anomalies.append(
+                    f"cross-instance edge {c.source}->{c.target} targets '{tail}', "
+                    f"which is not a loaded instance (unresolved reference)")
+
+    return Corpus(vocab=vocab, people=people, cross_edges=cross_edges,
+                  semantic_edges=semantic_edges)

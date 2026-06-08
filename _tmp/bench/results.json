@@ -1,0 +1,59 @@
+[
+  {
+    "model": "qwen2.5-coder:7b",
+    "status": "ERROR",
+    "audit_issues": 1,
+    "triples": 0,
+    "bytes": 0,
+    "sec": 700.2,
+    "sample_issues": [
+      "timed out"
+    ]
+  },
+  {
+    "model": "qwen2.5:7b",
+    "status": "ERROR",
+    "audit_issues": 1,
+    "triples": 0,
+    "bytes": 0,
+    "sec": 700.1,
+    "sample_issues": [
+      "timed out"
+    ]
+  },
+  {
+    "model": "llama3.1:8b",
+    "status": "ERROR",
+    "audit_issues": 1,
+    "triples": 0,
+    "bytes": 0,
+    "sec": 700.1,
+    "sample_issues": [
+      "timed out"
+    ]
+  },
+  {
+    "model": "codegemma:7b",
+    "status": "ERROR",
+    "audit_issues": 1,
+    "triples": 0,
+    "bytes": 0,
+    "sec": 700.1,
+    "sample_issues": [
+      "timed out"
+    ]
+  },
+  {
+    "model": "qwen2.5-coder:1.5b",
+    "status": "parses",
+    "audit_issues": 3,
+    "triples": 619,
+    "bytes": 32770,
+    "sec": 140.8,
+    "sample_issues": [
+      "DANGLING-LOCAL ex:FunctionalAnalysisCommunity (referenced, never declared)",
+      "DANGLING-LOCAL ex:TopologyCommunity (referenced, never declared)",
+      "DANGLING-LOCAL ex:ViennaCircle (referenced, never declared)"
+    ]
+  }
+]

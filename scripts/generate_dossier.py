@@ -108,8 +108,51 @@ HEAT_CMAP = LinearSegmentedColormap.from_list("iande_heat", [OFF_WHITE, TEAL, GR
 # --------------------------------------------------------------------------- #
 # Presentation-only helpers (data-layer helpers live in scripts/corpus.py)      #
 # --------------------------------------------------------------------------- #
+# --------------------------------------------------------------------------- #
+# Glyph-coverage fallback. The corpus is full of Unicode maths — Greek, double-  #
+# struck ℤ ℚ ℝ 𝔽, sub/superscripts (ₙ ⁿ ᵢ), operators (↦ ⊗ ∧) — and IBM Plex     #
+# only PARTIALLY covers it (Plex Mono has no Greek at all). A missing glyph is a  #
+# silent mis-render — a defect under PALS, not a cosmetic nit — so any code point #
+# the body font lacks is routed to a high-coverage fallback (DejaVu Sans, shipped #
+# with matplotlib) instead of printing a tofu box. Populated by register_fonts(). #
+# --------------------------------------------------------------------------- #
+_GLYPH: dict = {"fallback": None, "primary_cov": None, "fb_cov": None}
+# sub/superscript code points are routed to the fallback uniformly (even ones Plex
+# has, e.g. ² ³) so a mixed expression like aₙ + b² renders in one consistent font.
+_SUBSUP = (set(range(0x2070, 0x2080))    # superscripts ⁰ … ⁿ
+           | set(range(0x2080, 0x209D))   # subscripts   ₀ … ₜ
+           | set(range(0x1D62, 0x1D6B))   # ᵢ ᵣ ᵤ ᵥ …
+           | set(range(0x02E0, 0x02E5))   # ˠ ˡ ˢ …
+           | {0x00B2, 0x00B3, 0x00B9})     # ² ³ ¹
+
+
 def esc(text) -> str:
-    return _xml_escape("" if text is None else str(text))
+    """XML-escape for ReportLab markup. When a Unicode-fallback font is registered,
+    code points the primary (body) font lacks — plus all sub/superscripts — are wrapped
+    in a <font face='…'> run so they render instead of tofu. ASCII text fast-paths."""
+    s = "" if text is None else str(text)
+    if s.isascii() or _GLYPH["fb_cov"] is None:
+        return _xml_escape(s)
+    prim, fb, fbname = _GLYPH["primary_cov"], _GLYPH["fb_cov"], _GLYPH["fallback"]
+    out: list[str] = []
+    run: list[str] = []
+    run_fb = False
+
+    def flush():
+        if run:
+            inner = _xml_escape("".join(run))
+            out.append(f"<font face='{fbname}'>{inner}</font>" if run_fb else inner)
+            run.clear()
+
+    for ch in s:
+        o = ord(ch)
+        use_fb = o >= 0x80 and (o in _SUBSUP or o not in prim) and o in fb
+        if use_fb != run_fb:
+            flush()
+            run_fb = use_fb
+        run.append(ch)
+    flush()
+    return "".join(out)
 
 
 def slug_for(text: str) -> str:
@@ -146,9 +189,9 @@ class Charts:
         """IBM Plex Mono FontProperties for data labels (tabular figures)."""
         return typo.fp("mono_reg", size)
 
-    def _save(self, fig, name: str, transparent: bool = False) -> str:
+    def _save(self, fig, name: str, transparent: bool = False, dpi: float | None = None) -> str:
         path = self.assets / f"{name}.png"
-        fig.savefig(path, bbox_inches="tight", pad_inches=0.12,
+        fig.savefig(path, bbox_inches="tight", pad_inches=0.12, dpi=dpi,
                     facecolor="none" if transparent else "white", transparent=transparent)
         plt.close(fig)
         return str(path)
@@ -429,6 +472,93 @@ class Charts:
         ax.set_axisbelow(True)
         return self._save(fig, "corpus_leaders")
 
+    def explanatory(self, corpus: Corpus) -> str | None:
+        """Epistemic-honesty composition: how grounded the corpus's cognitive events are."""
+        voc = corpus.vocab.explanatory
+        cnt = Counter()
+        for m in corpus.people:
+            cnt.update(m.explanatory_counts)
+        if not cnt:
+            return None
+        order = sorted(cnt, key=lambda k: voc.get(k, (k, 0))[1], reverse=True)
+        labels = [voc.get(k, (k, 0))[0] for k in order]
+        vals = [cnt[k] for k in order]
+        # teal flags every status weaker than Historically Attested — the honesty caveat
+        colors = [GREY if voc.get(k, (k, 9))[1] >= 4 else TEAL for k in order]
+        fig, ax = plt.subplots(figsize=(8.6, 0.5 * len(order) + 1.1))
+        ax.barh(labels[::-1], vals[::-1], color=colors[::-1], edgecolor=OFF_WHITE)
+        total = sum(vals)
+        for i, v in enumerate(vals[::-1]):
+            ax.text(v + max(vals) * 0.01, i, f"{v}  ({100*v/total:.0f}%)", va="center",
+                    fontproperties=self._mono(8), color=GREY_DK)
+        ax.set_title("Explanatory status of cognitive events (epistemic grounding)")
+        ax.set_xlabel("cognitive events")
+        self._despine(ax)
+        ax.grid(axis="x", color=GRID, linewidth=0.7)
+        ax.set_axisbelow(True)
+        return self._save(fig, "corpus_explanatory")
+
+    def phases(self, corpus: Corpus) -> str | None:
+        """Breakthrough cognitive-phase profile (BCP §5 five-phase model)."""
+        voc = corpus.vocab.phases
+        cnt = Counter()
+        for m in corpus.people:
+            cnt.update(m.phase_counts)
+        if not cnt or not voc:
+            return None
+        order = sorted(voc, key=lambda k: voc[k][1])
+        labels = [f"{voc[k][1]}. {voc[k][0]}" for k in order]
+        vals = [cnt.get(k, 0) for k in order]
+        peak = max(vals) if vals else 0
+        colors = [TEAL if v == peak else GREY for v in vals]
+        fig, ax = plt.subplots(figsize=(8.6, 3.0))
+        ax.bar(labels, vals, color=colors, edgecolor=OFF_WHITE, linewidth=0.5)
+        for i, v in enumerate(vals):
+            ax.text(i, v + max(vals) * 0.01, str(v), ha="center",
+                    fontproperties=self._mono(8), color=GREY_DK)
+        ax.set_title("Cognitive-phase profile (events tagged il:typicallyInPhase)")
+        ax.set_ylabel("events")
+        plt.setp(ax.get_xticklabels(), rotation=15, ha="right")
+        self._despine(ax)
+        ax.grid(axis="y", color=GRID, linewidth=0.7)
+        ax.set_axisbelow(True)
+        return self._save(fig, "corpus_phases")
+
+    def semantic_network(self, corpus: Corpus) -> str | None:
+        """The TYPED idea genealogy: cross-instance il:Connection edges (generalizes,
+        enables, analogizes-with, …) resolved between instances — the real intellectual
+        graph, distinct from the owl:imports topology in network()."""
+        edges_raw = corpus.semantic_edges
+        if not edges_raw:
+            return None
+        people = corpus.people
+        idx = {m.slug: i for i, m in enumerate(people)}
+        edges = [(idx[e.src_slug], idx[e.tgt_slug]) for e in edges_raw
+                 if e.src_slug in idx and e.tgt_slug in idx]
+        if not edges:
+            return None
+        # edge opacity tracks confidence (uncertain links recede)
+        confs = [e.confidence if e.confidence is not None else 0.6 for e in edges_raw
+                 if e.src_slug in idx and e.tgt_slug in idx]
+        edge_cols = [pal.ramp(c, lo=0.25, hi=0.85) for c in confs]
+        indeg = Counter(j for _, j in edges)
+        years = [m.birth_year if m.birth_year is not None else 1850 for m in people]
+        norm = plt.Normalize(min(years), max(years))
+        node_colors = [GT_CMAP(norm(y)) for y in years]
+        sizes = [40 + 80 * indeg[i] for i in range(len(people))]
+        names = [m.display_name for m in people]
+        fig, ax = plt.subplots(figsize=(9.0, 9.6))
+        self._circular(ax, names, node_colors, sizes, edges, directed=True,
+                       edge_colors=edge_cols, label_size=5.6, max_label=24)
+        ax.set_title("Semantic genealogy  (A → B: an idea in A generalizes / enables / "
+                     "analogizes B's)", fontsize=11, pad=6)
+        sm = plt.cm.ScalarMappable(cmap=GT_CMAP, norm=norm)
+        sm.set_array([])
+        cb = fig.colorbar(sm, ax=ax, fraction=0.030, pad=0.0, shrink=0.6)
+        cb.set_label("primary author year", fontsize=8)
+        cb.ax.tick_params(labelsize=7)
+        return self._save(fig, "corpus_semantic_network")
+
     def network(self, corpus: Corpus) -> str:
         # order chronologically so the ring reads as a timeline
         people = corpus.people
@@ -506,7 +636,9 @@ class Charts:
         fig, ax = plt.subplots(figsize=(8.6, 8.4))
         self._circular(ax, names, colors, sizes, edges, directed=True,
                        label_size=5.8, max_label=28)
-        return self._save(fig, f"lineage_{m.slug}")
+        # the 160+ per-profile graphs dominate file size; 110 dpi stays crisp for a
+        # line-art circular graph while roughly halving the bytes vs the 150 dpi default
+        return self._save(fig, f"lineage_{m.slug}", dpi=110)
 
 
 # --------------------------------------------------------------------------- #
@@ -560,6 +692,27 @@ def register_fonts() -> Fonts:
     else:
         print("  ! IBM Plex fonts not found in scripts/fonts/ — run "
               "scripts/build_iande_fonts.py; falling back to base-14.", file=sys.stderr)
+
+    # Unicode-maths fallback: DejaVu Sans (bundled with matplotlib, already a dependency)
+    # covers the Greek / double-struck / sub-superscript / operator glyphs Plex lacks.
+    try:
+        import matplotlib
+        dj = Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSans.ttf"
+        if dj.exists():
+            pdfmetrics.registerFont(TTFont("Fallback", str(dj)))
+
+            def _cov(name: str) -> set:
+                try:
+                    return set(pdfmetrics.getFont(name).face.charToGlyph.keys())
+                except Exception:  # noqa: BLE001 — base-14 fonts have no TTF cmap
+                    return set()
+
+            _GLYPH.update(fallback="Fallback",
+                          primary_cov=_cov(fonts.regular),  # body font (Plex Sans)
+                          fb_cov=_cov("Fallback"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ! Unicode fallback font unavailable ({exc}); exotic glyphs may not "
+              f"render.", file=sys.stderr)
     return fonts
 
 
@@ -584,7 +737,10 @@ def pretty(text: str | None) -> str:
 # PDF assembly                                                                 #
 # --------------------------------------------------------------------------- #
 def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date: str,
-              include_profiles: bool = True) -> None:
+              include_profiles: bool = True, tier: str = "full", top_n: int = 14) -> None:
+    """Render the dossier. ``tier='full'`` profiles every instance; ``tier='essential'``
+    keeps all corpus-wide analytics + the full index but deep-dives only the top_n most
+    idea-depended-upon lineages — a shorter narrative dossier over the same data."""
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4
@@ -876,6 +1032,63 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             f"<font face='{mono_font}' size=7.6 color='{col}'>{esc(note)}</font> {esc(label)}",
             cell)
 
+    # ---- explanatory-status chip (epistemic grounding) ------------------- #
+    def expl_label(local):
+        if not local:
+            return "—"
+        return corpus.vocab.explanatory.get(local, (humanize(local), 0))[0]
+
+    def expl_chip_text(local):
+        """Inline status pill: teal dot for anything weaker than historically attested."""
+        if not local:
+            return ""
+        label, rank = corpus.vocab.explanatory.get(local, (humanize(local), 0))
+        col = GREY_DK if rank >= 4 else TEAL
+        return (f"<font color='{col}'>•</font> "
+                f"<font size=7.4 color='{col}'>{esc(label)}</font>")
+
+    # ---- genuine-breakthrough badge (BCP three-condition test) ----------- #
+    def genuine_badge_text(b):
+        def mark(flag, yes, no):
+            if flag is None:
+                return f"<font color='{GREY}' size=7.2>{esc(no)}?</font>"
+            col = TEAL if flag else GREY
+            sym = "✓" if flag else "✗"
+            return f"<font color='{col}' size=7.2>{sym} {esc(yes)}</font>"
+        verdict = b.is_genuine
+        head = ("<font color='%s' size=7.6><b>genuine breakthrough</b></font>" % TEAL
+                if verdict else
+                "<font color='%s' size=7.6>incremental / partial</font>" % GREY_DK
+                if verdict is False else
+                "<font color='%s' size=7.6>genuineness unknown</font>" % GREY)
+        parts = [
+            mark(b.reduces_complexity, "reduces complexity", "complexity"),
+            mark(b.reorganizes_downstream, "reorganizes downstream", "downstream"),
+            mark(None if b.incremental_only is None else (not b.incremental_only),
+                 "non-incremental", "incremental"),
+        ]
+        return head + "  &nbsp; " + "  ·  ".join(parts)
+
+    def prose_block(text, base_style):
+        """Render multi-paragraph prose (clean_block output) as separate Paragraphs."""
+        out = []
+        for para in (text or "").split("\n\n"):
+            para = para.strip()
+            if para:
+                out.append(Paragraph(esc(pretty(para)), base_style))
+        return out
+
+    # profile / link sub-styles (used by the networks section and per-profile blocks)
+    subhead = style("subhead", fontName=med_font, fontSize=10, leading=13, textColor=c_ink,
+                    spaceBefore=7, spaceAfter=2, keepWithNext=True, leftIndent=PROSE_INDENT)
+    badge_s = style("badge_s", fontName=base_font, fontSize=7.8, leading=11,
+                    textColor=c_muted, spaceAfter=3, leftIndent=PROSE_INDENT)
+    note_s = style("note_s", fontName=base_font, fontSize=9, leading=13.6,
+                   textColor=colors.HexColor(GREY_DK), spaceAfter=6,
+                   leftIndent=PROSE_INDENT + 12, rightIndent=PROSE_INDENT)
+    link_s = style("link_s", fontName=base_font, fontSize=8.8, leading=12.6, textColor=c_ink,
+                   spaceAfter=5, leftIndent=PROSE_INDENT, rightIndent=PROSE_INDENT)
+
     story: list = []
 
     # ===================== COVER ========================================= #
@@ -988,11 +1201,27 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             f"(min {min(confs):.2f}, max {max(confs):.2f}); <b>{verified}</b> connections carry a "
             f"<i>Verified</i> quality status. Per PALS's Law, these are the corpus's own asserted "
             f"figures — the verification appendix reports any incompleteness it found.", body))
+    # epistemic posture up front (the document's signature figure)
+    expl_summary = Counter()
+    for m in people:
+        expl_summary.update(m.explanatory_counts)
+    n_expl = sum(expl_summary.values())
+    n_core = sum(1 for m in people if m.source_bucket == "core")
+    if n_expl:
+        att = expl_summary.get("HistoricallyAttested", 0)
+        story.append(Paragraph(
+            f"The corpus splits into <b>{n_core}</b> core (hand-authored) and "
+            f"<b>{n - n_core}</b> extended (tool-authored) lineages. Of <b>{n_expl:,}</b> cognitive "
+            f"events carrying an explanatory status, <b>{100*att/n_expl:.0f}%</b> are flagged "
+            f"<i>historically attested</i> and the rest are declared reconstruction — a figure the "
+            f"Epistemic-Grounding analytics and the Provenance appendix break down in full.", body))
     story.append(Paragraph(
-        f"The cross-instance import network records <b>{len(corpus.cross_edges)}</b> directed "
-        f"“builds-on” edges between instances. The remainder of this dossier presents "
-        f"corpus-wide analytics, that network, and a full per-mathematician profile with its "
-        f"internal lineage graph.", body))
+        f"The corpus records <b>{len(corpus.cross_edges)}</b> directed "
+        f"<font face='{mono_font}' size=9>owl:imports</font> “builds-on” edges and "
+        f"<b>{len(corpus.semantic_edges)}</b> typed cross-lineage <i>idea</i> edges (generalizes, "
+        f"enables, analogizes, …) between instances. The remainder of this dossier presents "
+        f"corpus-wide analytics, the import and semantic-genealogy networks, a full index, and "
+        f"per-mathematician profiles with breakthrough analysis and lineage graphs.", body))
     story.append(PageBreak())
 
     # ===================== CORPUS ANALYTICS ============================== #
@@ -1058,6 +1287,35 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     story.extend(figure(charts.confidence(corpus),
                         "Histogram of numeric edge confidence across all connections."))
 
+    # epistemic grounding — the document's signature honesty metric
+    expl_chart = charts.explanatory(corpus)
+    if expl_chart:
+        corpus_expl = Counter()
+        for m in people:
+            corpus_expl.update(m.explanatory_counts)
+        tot_expl = sum(corpus_expl.values())
+        att = corpus_expl.get("HistoricallyAttested", 0)
+        non_att = tot_expl - att
+        story.append(Paragraph("Epistemic grounding", h2))
+        story.extend(figure(expl_chart,
+                            "How grounded the corpus's cognitive events are (il:hasExplanatoryStatus). "
+                            "Teal marks every status weaker than “historically attested” — the share "
+                            "the reader should treat as reconstruction, not record."))
+        story.append(Paragraph(
+            f"Of <b>{tot_expl:,}</b> cognitive events carrying an explanatory status, "
+            f"<b>{att:,}</b> ({100*att/tot_expl:.0f}%) are marked <i>historically attested</i> and "
+            f"<b>{non_att:,}</b> ({100*non_att/tot_expl:.0f}%) are an explicit reconstruction "
+            f"(mathematical, interpretive, or speculative). This ratio is the corpus's own admission "
+            f"of where it interprets rather than reports — exactly the kind of figure PALS's Law "
+            f"requires a generator to surface rather than smooth over." if tot_expl else "", body))
+
+    phases_chart = charts.phases(corpus)
+    if phases_chart:
+        story.append(Paragraph("Cognitive phases", h2))
+        story.extend(figure(phases_chart,
+                            "Where the corpus's cognitive events sit in the BCP five-phase breakthrough "
+                            "model (il:typicallyInPhase). Only events that assert a phase are counted."))
+
     story.append(Paragraph("Domains and the largest maps", h2))
     story.extend(figure(charts.domains(corpus),
                         "Most common mathematical domains, counted by the number of instances that "
@@ -1066,8 +1324,9 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
                         "The largest lineage maps, ranked by nodes plus connections."))
     story.append(PageBreak())
 
-    # ===================== NETWORK ======================================= #
-    story.append(Heading("Cross-Instance Import Network", 0))
+    # ===================== NETWORKS ====================================== #
+    story.append(Heading("Cross-Instance Networks", 0))
+    story.append(Paragraph("Import topology", h2))
     story.append(Paragraph(
         "Each instance may <font face='%s' size=9>owl:imports</font> other instances when its "
         "lineage explicitly builds on theirs. The graph below renders those directed edges (A → B "
@@ -1086,22 +1345,124 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             f"hubs — lineages that recur as foundations for others.", body))
     story.append(PageBreak())
 
+    # ---- the SEMANTIC genealogy (typed idea edges, not file imports) ----- #
+    sem_chart = charts.semantic_network(corpus)
+    if sem_chart:
+        story.append(Paragraph("Semantic genealogy", h2))
+        story.append(Paragraph(
+            "The import graph is file topology; the <i>semantic</i> genealogy is the actual idea "
+            "graph. It is rebuilt from every cross-instance "
+            "<font face='%s' size=9>il:Connection</font> — a concept in one lineage that "
+            "<i>generalizes</i>, <i>enables</i>, <i>analogizes</i>, or <i>motivates</i> a concept in "
+            "another — resolved back to the target instance. Edge opacity tracks the connection's "
+            "confidence; uncertain links recede." % mono_font, body))
+        story.extend(figure(sem_chart,
+                            "Semantic genealogy: typed idea edges resolved between instances "
+                            f"({len(corpus.semantic_edges)} edges). A → B means an idea in A "
+                            "generalizes / enables / analogizes B's.", max_h_frac=0.92))
+        # in-degree by SEMANTIC edges (the most influential ideas, not just imported files)
+        sem_indeg = Counter(e.tgt_slug for e in corpus.semantic_edges)
+        by_slug = corpus.by_slug()
+        top = sem_indeg.most_common(6)
+        items = ", ".join(f"{by_slug[s].display_name} ({d})" for s, d in top if s in by_slug)
+        # strongest individual links, by confidence
+        strong = sorted(corpus.semantic_edges,
+                        key=lambda e: (e.confidence if e.confidence is not None else 0),
+                        reverse=True)[:12]
+        story.append(Paragraph(
+            f"Most depended-upon lineages by idea in-degree: {items}. The strongest individual "
+            f"cross-lineage links (by confidence):", body))
+        for e in strong:
+            conf = f"{e.confidence:.2f}" if e.confidence is not None else "—"
+            rel = humanize(e.ctype) if e.ctype else "relates to"
+            src = corpus.by_slug().get(e.src_slug)
+            tgt = corpus.by_slug().get(e.tgt_slug)
+            srcn = src.display_name if src else e.src_slug
+            tgtn = tgt.display_name if tgt else e.tgt_slug
+            line = (f"<font face='{mono_font}' size=7.2 color='{TEAL}'>{conf}</font>  "
+                    f"<b>{esc(pretty(e.src_name))}</b> "
+                    f"<font color='{TEAL}'>{esc(rel)}</font> "
+                    f"<b>{esc(pretty(e.tgt_name))}</b> "
+                    f"<font size=7.4 color='#6b7280'>({esc(srcn)} → {esc(tgtn)})</font>")
+            if e.note:
+                line += f"<br/><font size=8 color='#6b7280'>{esc(pretty(e.note))}</font>"
+            story.append(Paragraph(line, link_s))
+        story.append(PageBreak())
+
+    # ===================== MATHEMATICIAN INDEX =========================== #
+    sem_indeg_all = Counter(e.tgt_slug for e in corpus.semantic_edges)
+    if include_profiles:
+        story.append(Heading("Index of Lineages", 0))
+        core = [m for m in people if m.source_bucket == "core"]
+        ext = [m for m in people if m.source_bucket == "extended"]
+        story.append(Paragraph(
+            f"The corpus has <b>{len(core)}</b> core (hand-authored) and <b>{len(ext)}</b> extended "
+            f"(tool-authored, held to the same corpus guard) lineages. Both are listed below with "
+            f"their key figures; “idea in-deg” counts how many cross-lineage idea edges point at each "
+            f"(its influence in the semantic genealogy).", body))
+
+        def index_table(group):
+            rows = []
+            for m in sorted(group, key=lambda x: (x.birth_year if x.birth_year is not None else 99999,
+                                                   x.display_name)):
+                ar = m.attested_ratio
+                rows.append([
+                    Paragraph(esc(m.display_name), cell),
+                    m.lifespan or m.era,
+                    str(len(m.breakthroughs)), str(m.n_nodes), str(m.n_connections),
+                    f"{100*ar:.0f}%" if ar is not None else "—",
+                    str(sem_indeg_all.get(m.slug, 0)),
+                ])
+            return make_table(
+                ["Lineage", "Years", "Brk", "Nodes", "Conns", "Att.", "Idea in-deg"], rows,
+                [content_w - (3.0 + 1.2 + 1.5 + 1.7 + 1.5 + 2.3) * cm,
+                 3.0 * cm, 1.2 * cm, 1.5 * cm, 1.7 * cm, 1.5 * cm, 2.3 * cm],
+                aligns={2: "CENTER", 3: "CENTER", 4: "CENTER", 5: "CENTER", 6: "CENTER"})
+
+        if core:
+            story.append(Paragraph("Core corpus (hand-authored)", h2))
+            story.append(index_table(core))
+        if ext:
+            story.append(Paragraph("Extended corpus (tool-authored)", h2))
+            story.append(index_table(ext))
+        story.append(PageBreak())
+
     # ===================== PER-MATHEMATICIAN PROFILES ==================== #
+    if not include_profiles:
+        profile_people = []
+    elif tier == "essential":
+        # deep-dive only the most idea-depended-upon lineages (+ ties broken by size)
+        profile_people = sorted(
+            people,
+            key=lambda m: (sem_indeg_all.get(m.slug, 0) + 0.01 * (m.n_nodes + m.n_connections)),
+            reverse=True)[:top_n]
+        profile_people.sort(key=lambda m: (m.birth_year if m.birth_year is not None else 99999,
+                                           m.display_name))
+    else:
+        profile_people = people
+
     if include_profiles:
         story.append(Heading("Mathematician Profiles", 0))
-        story.append(Paragraph(
-            f"The following {n} profiles are ordered by the primary author's year. Each profile gives "
-            f"the agent's description and lineage-map summary (quoted from the source), a table of "
-            f"classified breakthroughs, and the instance's internal idea-lineage graph (nodes shaded "
-            f"by degree along the graphite→teal ramp).", lead))
+        intro = (
+            f"The following {len(profile_people)} profiles are ordered by the primary author's year. "
+            f"Each profile gives the agent's vitae and lineage-map summary (quoted from the source), "
+            f"a table of classified breakthroughs with a per-breakthrough operator analysis "
+            f"(the corpus's own classification note, its genuineness test, and explanatory status), "
+            f"any representation shifts, the strongest cross-lineage idea links, the notation it "
+            f"introduces, its sources and evidence, and the internal idea-lineage graph.")
+        if tier == "essential":
+            intro += (f" This is the <b>essential</b> edition: it deep-dives the {len(profile_people)} "
+                      f"most idea-depended-upon lineages; the full index above covers all "
+                      f"{len(people)}. Run without --tier essential for every profile.")
+        story.append(Paragraph(intro, lead))
         story.append(Spacer(1, 6))
 
-    for m in (people if include_profiles else []):
+    for m in profile_people:
+        bucket_tag = ("<font color='%s' size=8>core</font>" % TEAL if m.source_bucket == "core"
+                      else "<font color='%s' size=8>extended</font>" % GREY)
         flow: list = [Heading(f"{esc(m.display_name)}  <font size=9 color='#6b7280'>"
-                              f"({esc(m.era)})</font>", 1)]
+                              f"({esc(m.lifespan or m.era)})</font>", 1)]
         meta_bits = []
-        if m.birth_year is not None:
-            meta_bits.append(f"primary author year {m.birth_year}")
         meta_bits.append(f"{len(m.breakthroughs)} breakthroughs")
         meta_bits.append(f"{m.n_nodes} nodes")
         meta_bits.append(f"{m.n_connections} connections")
@@ -1110,24 +1471,34 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         mc = [c.confidence for c in m.connections if c.confidence is not None]
         if mc:
             meta_bits.append(f"mean confidence {np.mean(mc):.2f}")
-        flow.append(Paragraph(" · ".join(esc(x) for x in meta_bits), metaline))
-        # biographical vitae line (schema.org enrichment): nationality · affiliation · awards
+        ar = m.attested_ratio
+        if ar is not None:
+            meta_bits.append(f"{100*ar:.0f}% attested")
+        flow.append(Paragraph(" · ".join(esc(x) for x in meta_bits)
+                              + "  ·  " + bucket_tag, metaline))
+        # biographical vitae: lifespan · birthplace · nationality · affiliation · schools · awards
         vitae_bits = []
+        if m.birth_place:
+            vitae_bits.append(esc(m.birth_place))
         if m.nationality:
             vitae_bits.append(esc(m.nationality))
         if m.affiliation:
             vitae_bits.append(esc(m.affiliation))
+        if m.communities:
+            vitae_bits.append(esc(", ".join(name for name, _ in m.communities)))
         if m.awards:
-            vitae_bits.append(f"<font color='{TEAL}'>"
-                              + esc("; ".join(m.awards)) + "</font>")
+            vitae_bits.append(f"<font color='{TEAL}'>" + esc("; ".join(m.awards)) + "</font>")
         if vitae_bits:
             flow.append(Paragraph("  ·  ".join(vitae_bits), vitae))
+        if m.same_as:
+            flow.append(Paragraph(
+                "<font size=7.5 color='#6b7280'>also modelled in the "
+                + esc(", ".join(m.same_as)) + " lineage(s) — owl:sameAs reconciled</font>",
+                vitae))
         flow.append(Spacer(1, 4))
         if m.bio:
             flow.append(Paragraph(esc(truncate(pretty(m.bio), 600)), body))
         if m.map_description:
-            # Rendered verbatim (it self-identifies as "A lineage map …"); a separate
-            # "Lineage map." label would only restate that opening — so it is omitted.
             flow.append(Paragraph(esc(truncate(pretty(m.map_description), 700)), quote))
         story.append(KeepTogether(flow))
 
@@ -1155,6 +1526,111 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             )
             story.append(KeepTogether([Paragraph("Classified breakthroughs", h2), tbl]))
 
+        # ---- per-breakthrough operator analysis (the corpus's own note) ---- #
+        notable = [b for b in m.breakthroughs if b.classification_note or b.is_genuine is not None]
+        if notable:
+            story.append(Paragraph("Breakthrough analysis", h2))
+            for b in notable:
+                head = (f"{esc(truncate(pretty(b.name), 76))}"
+                        + (f"  <font size=7.6 color='#6b7280'>· {b.year}</font>"
+                           if b.year is not None else ""))
+                story.append(Paragraph(head, subhead))
+                badges = genuine_badge_text(b)
+                if b.explanatory_status:
+                    badges += "  &nbsp;|&nbsp;  " + expl_chip_text(b.explanatory_status)
+                story.append(Paragraph(badges, badge_s))
+                if b.input_names or b.output_names:
+                    io = (f"<font size=7.4 color='#6b7280'>inputs:</font> "
+                          f"{esc(', '.join(b.input_names) or '—')}  "
+                          f"<font color='{TEAL}'>→</font>  "
+                          f"<font size=7.4 color='#6b7280'>outputs:</font> "
+                          f"{esc(', '.join(b.output_names) or '—')}")
+                    story.append(Paragraph(io, badge_s))
+                story.extend(prose_block(b.classification_note, note_s))
+
+        # ---- representation shifts (before / after) ------------------------ #
+        if m.rep_shifts:
+            story.append(Paragraph("Representation shifts", h2))
+            for r in m.rep_shifts:
+                if r.description:
+                    story.append(Paragraph(esc(pretty(r.description)), link_s))
+                old_cell = Paragraph(
+                    f"<font size=7.2 color='{TEAL}'>BEFORE</font><br/><b>{esc(pretty(r.old_name))}</b>"
+                    + (f"<br/><font size=7.8 color='#6b7280'>{esc(pretty(r.old_desc))}</font>"
+                       if r.old_desc else ""), cell)
+                new_cell = Paragraph(
+                    f"<font size=7.2 color='{TEAL}'>AFTER</font><br/><b>{esc(pretty(r.new_name))}</b>"
+                    + (f"<br/><font size=7.8 color='#6b7280'>{esc(pretty(r.new_desc))}</font>"
+                       if r.new_desc else ""), cell)
+                rt = Table([[old_cell, new_cell]], colWidths=[content_w / 2 - 4, content_w / 2 - 4])
+                rt.setStyle(TableStyle([
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("BOX", (0, 0), (-1, -1), 0.5, c_hair),
+                    ("INNERGRID", (0, 0), (-1, -1), 0.5, c_hair),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(OFF_WHITE)),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]))
+                story.append(rt)
+                if r.primitives:
+                    story.append(Paragraph(
+                        f"<font size=7.6 color='#6b7280'>introduces primitive(s):</font> "
+                        + esc(", ".join(r.primitives)), badge_s))
+                story.append(Spacer(1, 6))
+
+        # ---- strongest cross-lineage idea links (with the corpus's note) --- #
+        xc = sorted(m.cross_connections,
+                    key=lambda c: (c.confidence if c.confidence is not None else 0), reverse=True)[:6]
+        if xc:
+            story.append(Paragraph("Cross-lineage idea links", h2))
+            for c in xc:
+                rel = humanize(c.ctype) if c.ctype else "relates to"
+                conf = f"{c.confidence:.2f}" if c.confidence is not None else "—"
+                qual = f", {c.quality}" if c.quality else ""
+                line = (f"<b>{esc(pretty(c.source_name))}</b> "
+                        f"<font color='{TEAL}'>{esc(rel)}</font> "
+                        f"<b>{esc(pretty(c.target_name))}</b> "
+                        f"<font face='{mono_font}' size=7.2 color='#6b7280'>[{conf}{qual}]</font>")
+                if c.note:
+                    line += f"<br/><font size=8 color='#6b7280'>{esc(pretty(c.note))}</font>"
+                story.append(Paragraph(line, link_s))
+
+        # ---- notation introduced ------------------------------------------ #
+        if m.notations:
+            # symbol set in Sans (Plex Mono has no Greek); esc() routes the glyphs Plex
+            # lacks (double-struck, sub/superscripts, operators) to the fallback font
+            n_rows = [[Paragraph(esc(o.symbol), cell),
+                       o.name, Paragraph(esc(truncate(pretty(o.description), 110)), cell_dense)]
+                      for o in m.notations]
+            story.append(KeepTogether([
+                Paragraph("Notation introduced", h2),
+                make_table(["Symbol", "Name", "Meaning"], n_rows,
+                           [2.6 * cm, 4.4 * cm, content_w - 2.6 * cm - 4.4 * cm])]))
+
+        # ---- sources & evidence ------------------------------------------- #
+        if m.sources or m.evidence_items:
+            ev_lines = []
+            for s in m.sources:
+                yr = f"{s.year}. " if s.year is not None else ""
+                desc = f" — {esc(truncate(pretty(s.description), 90))}" if s.description else ""
+                ev_lines.append(Paragraph(f"<font size=7.4 color='#6b7280'>{esc(yr)}</font>"
+                                          f"{esc(pretty(s.name))}{desc}", badge_s))
+            for e in m.evidence_items:
+                et = corpus.vocab.evidence.get(e.type_local, e.type_local) if e.type_local else "—"
+                chain = f" ← {esc('; '.join(e.source_names))}" if e.source_names else ""
+                ev_lines.append(Paragraph(
+                    f"<font face='{mono_font}' size=7.2 color='{TEAL}'>{esc(e.type_local or '—')}</font> "
+                    f"<font size=7.6 color='#6b7280'>({esc(et)})</font> "
+                    f"{esc(pretty(e.name))}{chain}", badge_s))
+            cov = m.evidence_coverage
+            cov_txt = (f"  Evidence coverage: {100*cov:.0f}% of the {m.n_connections} connections "
+                       f"cite an evidence node." if cov is not None else "")
+            story.append(Paragraph("Sources &amp; evidence", h2))
+            story.append(Paragraph(
+                f"{len(m.sources)} text source(s); {len(m.evidence_items)} evidence node(s)."
+                + cov_txt, small))
+            story.extend(ev_lines)
+
         # lineage graph
         lin = charts.lineage(m)
         if lin:
@@ -1170,6 +1646,56 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
             story.append(Paragraph("<i>Internal lineage graph omitted (insufficient local edges).</i>",
                                    small))
         story.append(PageBreak())
+
+    # ===================== REFERENCE APPENDIX ============================ #
+    # Notation index + recurring cognitive patterns: two corpus-wide indexes that
+    # exist nowhere in the per-profile flow.
+    story.append(Heading("Reference Appendix", 0))
+
+    # --- notation index (every il:symbol in the corpus) ------------------ #
+    notation = []  # (symbol, name, owner, meaning)
+    seen_sym = set()
+    for m in people:
+        for o in m.notations:
+            key = (o.symbol, o.name)
+            if key in seen_sym:
+                continue
+            seen_sym.add(key)
+            notation.append((o.symbol, o.name, m.display_name, o.description))
+    if notation:
+        notation.sort(key=lambda t: t[1].lower())
+        story.append(Paragraph("Notation index", h2))
+        story.append(Paragraph(
+            f"Every distinct symbol declared with <font face='{mono_font}' size=9>il:symbol</font> "
+            f"across the corpus ({len(notation)} entries), with the object it denotes and the "
+            f"lineage that introduces it.", small))
+        nrows = [[Paragraph(esc(sym), cell),
+                  name, owner,
+                  Paragraph(esc(truncate(pretty(desc), 90)), cell_dense)]
+                 for sym, name, owner, desc in notation]
+        story.append(make_table(["Symbol", "Object", "Introduced in", "Meaning"], nrows,
+                                [2.8 * cm, 4.2 * cm, 3.4 * cm,
+                                 content_w - 2.8 * cm - 4.2 * cm - 3.4 * cm], cstyle=cell_dense))
+        story.append(Spacer(1, 8))
+
+    # --- recurring cognitive patterns ------------------------------------ #
+    pat_cnt = Counter()
+    for m in people:
+        pat_cnt.update(m.pattern_names)
+    recurring = [(p, c) for p, c in pat_cnt.most_common() if c >= 2]
+    if recurring:
+        story.append(Paragraph("Recurring cognitive patterns", h2))
+        story.append(Paragraph(
+            "Named cognitive patterns (<font face='%s' size=9>il:*Pattern</font> individuals) that "
+            "recur across two or more lineages — the corpus's candidate “meta-moves.” A high count "
+            "is a hypothesis to test, not a proven universal." % mono_font, small))
+        prows = [[p, str(c)] for p, c in recurring[:40]]
+        story.append(make_table(["Pattern", "Lineages"], prows,
+                                [content_w - 3.0 * cm, 3.0 * cm], aligns={1: "CENTER"}))
+        story.append(Paragraph(
+            f"{len(pat_cnt)} distinct named patterns occur in total; "
+            f"{sum(1 for _, c in pat_cnt.items() if c == 1)} appear in a single lineage.", small))
+    story.append(PageBreak())
 
     # ===================== GLOSSARY ====================================== #
     story.append(Heading("Glossary of Codes", 0))
@@ -1208,6 +1734,37 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
     e_rows = [[k, voc.evidence[k]] for k in sorted(voc.evidence)]
     story.append(make_table(["Code", "Evidence type"], e_rows,
                             [2.6 * cm, content_w - 2.6 * cm]))
+    story.append(Spacer(1, 8))
+
+    if voc.explanatory:
+        story.append(Paragraph("Explanatory status (idea-lineage)", h2))
+        story.append(Paragraph(
+            "The epistemic grounding of each cognitive event, complementing k-tree quality "
+            "(which scores claim strength). Ordered from most grounded to least.", small))
+        ec = Counter()
+        for m in people:
+            ec.update(m.explanatory_counts)
+        es_rows = []
+        for k in sorted(voc.explanatory, key=lambda x: voc.explanatory[x][1], reverse=True):
+            label, rank = voc.explanatory[k]
+            es_rows.append([label, str(rank), str(ec.get(k, 0))])
+        story.append(make_table(["Status", "Grounding rank", "Events in corpus"], es_rows,
+                                [content_w - 3.6 * cm - 3.6 * cm, 3.6 * cm, 3.6 * cm],
+                                aligns={1: "CENTER", 2: "CENTER"}))
+        story.append(Spacer(1, 8))
+
+    if voc.phases:
+        story.append(Paragraph("Breakthrough phases (BCP §5)", h2))
+        pc = Counter()
+        for m in people:
+            pc.update(m.phase_counts)
+        ph_rows = []
+        for k in sorted(voc.phases, key=lambda x: voc.phases[x][1]):
+            label, order = voc.phases[k]
+            ph_rows.append([str(order), label, str(pc.get(k, 0))])
+        story.append(make_table(["Phase", "Name", "Events tagged"], ph_rows,
+                                [2.2 * cm, content_w - 2.2 * cm - 3.6 * cm, 3.6 * cm],
+                                aligns={0: "CENTER", 2: "CENTER"}))
     story.append(PageBreak())
 
     # ===================== PROVENANCE / VERIFICATION ===================== #
@@ -1226,24 +1783,55 @@ def build_pdf(corpus: Corpus, charts: Charts, out: Path, generated_by: str, date
         kinds = Counter()
         for m in people:
             for a in m.anomalies:
-                key = ("missing confidence" if "confidence" in a else
+                key = ("missing confidence" if "no il:confidence" in a else
+                       "missing evidence citation" if "no il:hasEvidence" in a else
                        "missing year" if "bc:year" in a else
                        "missing primary operator" if "PrimaryOperator" in a else
                        "CL-6 operator violation" if "CL-6" in a else
-                       "dangling reference" if "referenced" in a else "other")
+                       "unresolved cross-reference" if "unresolved reference" in a else
+                       "dangling import" if "owl:imports" in a else
+                       "dangling node reference" if "dangling" in a or "referenced" in a else
+                       "empty section" if "declares no" in a else "other")
                 kinds[key] += 1
-        common = ", ".join(f"{k} ({v})" for k, v in kinds.most_common(3))
+        common = ", ".join(f"{k} ({v})" for k, v in kinds.most_common(4))
         finding = (f"Across <b>{n}</b> parsed instances the generator recorded "
                    f"<b>{total_anom}</b> structural anomalies in <b>{files_with}</b> "
                    f"file(s); the most common are {common}.")
     else:
-        finding = (f"Across <b>{n}</b> parsed instances the generator recorded "
-                   f"<b>no</b> structural anomalies: every file matched the expected "
-                   f"idea-lineage shape.")
+        finding = (f"Across <b>{n}</b> parsed instances the generator ran nine structural "
+                   f"checks (clean parse, breakthrough year / primary-operator presence, CL-6 "
+                   f"GBO-never-primary, edge confidence, edge evidence citation, dangling local "
+                   f"node references, unresolved cross-instance references, and dangling imports) "
+                   f"and recorded <b>no</b> anomalies: every file matched the expected shape.")
     story.append(Paragraph(
         finding + " A clean parse (rdflib, Turtle) is itself the first verification gate: "
         "any file that failed to parse is absent from the corpus and was reported to stderr "
         "at generation time.", body))
+
+    # epistemic-grounding + evidence-coverage summary — the corpus's own honesty figures
+    expl_total = Counter()
+    for m in people:
+        expl_total.update(m.explanatory_counts)
+    n_expl = sum(expl_total.values())
+    cov_vals = [m.evidence_coverage for m in people if m.evidence_coverage is not None]
+    if n_expl or cov_vals:
+        att = expl_total.get("HistoricallyAttested", 0)
+        cov_mean = (sum(cov_vals) / len(cov_vals)) if cov_vals else None
+        parts = []
+        if n_expl:
+            parts.append(
+                f"<b>{100*att/n_expl:.0f}%</b> of the {n_expl:,} explanatory-status assertions are "
+                f"<i>historically attested</i>; the remaining <b>{100*(n_expl-att)/n_expl:.0f}%</b> "
+                f"are declared reconstruction (mathematical, interpretive, or speculative)")
+        if cov_mean is not None:
+            full = sum(1 for c in cov_vals if c >= 0.999)
+            parts.append(
+                f"edge evidence coverage averages <b>{100*cov_mean:.0f}%</b> "
+                f"({full} of {len(cov_vals)} instances cite evidence on every connection)")
+        story.append(Paragraph(
+            "Beyond structural anomalies, the corpus carries two self-reported integrity figures: "
+            + "; ".join(parts) + ". These are the data's own admissions, not an external audit.",
+            body))
 
     prov_rows = []
     for m in people:
@@ -1311,6 +1899,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=None, help="process only the first N instances")
     parser.add_argument("--no-profiles", action="store_true",
                         help="corpus-only: omit the per-mathematician profile sections")
+    parser.add_argument("--tier", choices=("full", "essential"), default="full",
+                        help="full: profile every instance (default). essential: keep all "
+                             "corpus analytics + the full index, but deep-dive only the top "
+                             "--top most idea-depended-upon lineages.")
+    parser.add_argument("--top", type=int, default=14,
+                        help="number of lineages to deep-dive in --tier essential (default 14)")
     parser.add_argument("--stats-json", action="store_true",
                         help="also write a corpus_summary.json next to the PDF")
     args = parser.parse_args(argv)
@@ -1338,27 +1932,49 @@ def main(argv: list[str] | None = None) -> int:
     from datetime import date as _date
     today = _date.today().isoformat()
 
-    print(f"[dossier] rendering charts + PDF -> {out} ...", file=sys.stderr)
+    print(f"[dossier] rendering charts + PDF ({args.tier}) -> {out} ...", file=sys.stderr)
     build_pdf(corpus, charts, out, generated_by=generated_by, date=today,
-              include_profiles=not args.no_profiles)
+              include_profiles=not args.no_profiles, tier=args.tier, top_n=args.top)
 
     if args.stats_json:
+        from collections import Counter as _C
+        expl_total = _C()
+        for m in corpus.people:
+            expl_total.update(m.explanatory_counts)
+        sem_indeg = _C(e.tgt_slug for e in corpus.semantic_edges)
+        sem_outdeg = _C(e.src_slug for e in corpus.semantic_edges)
         summary = {
             "generated_by": generated_by,
             "date": today,
             "instances": len(corpus.people),
+            "core_instances": sum(1 for m in corpus.people if m.source_bucket == "core"),
+            "extended_instances": sum(1 for m in corpus.people if m.source_bucket == "extended"),
             "breakthroughs": sum(len(m.breakthroughs) for m in corpus.people),
             "nodes": sum(m.n_nodes for m in corpus.people),
             "connections": sum(m.n_connections for m in corpus.people),
             "cross_edges": len(corpus.cross_edges),
+            "semantic_edges": len(corpus.semantic_edges),
+            "math_objects": sum(len(m.math_objects) for m in corpus.people),
+            "notations": sum(len(m.notations) for m in corpus.people),
+            "sources": sum(len(m.sources) for m in corpus.people),
+            "explanatory_status": dict(expl_total),
             "anomalies_total": sum(len(m.anomalies) for m in corpus.people),
             "people": [
                 {
                     "slug": m.slug, "name": m.display_name, "year": m.birth_year,
+                    "death_year": m.death_year, "bucket": m.source_bucket,
                     "nationality": m.nationality, "affiliation": m.affiliation,
-                    "awards": m.awards,
+                    "birth_place": m.birth_place, "awards": m.awards,
+                    "same_as": m.same_as,
                     "breakthroughs": len(m.breakthroughs), "nodes": m.n_nodes,
-                    "connections": m.n_connections, "anomalies": len(m.anomalies),
+                    "connections": m.n_connections,
+                    "math_objects": len(m.math_objects), "notations": len(m.notations),
+                    "rep_shifts": len(m.rep_shifts), "sources": len(m.sources),
+                    "attested_ratio": round(m.attested_ratio, 3) if m.attested_ratio is not None else None,
+                    "evidence_coverage": round(m.evidence_coverage, 3) if m.evidence_coverage is not None else None,
+                    "semantic_in_degree": sem_indeg.get(m.slug, 0),
+                    "semantic_out_degree": sem_outdeg.get(m.slug, 0),
+                    "anomalies": len(m.anomalies),
                 }
                 for m in corpus.people
             ],
