@@ -1,0 +1,748 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/minkowski-lineage#> .
+@prefix vor:  <https://example.org/voronoi-lineage#> .
+@prefix dh:   <https://example.org/hilbert-space-lineage#> .
+@prefix gauss: <https://example.org/gauss-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/minkowski-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/voronoi-lineage> ,
+    <https://example.org/hilbert-space-lineage> ,
+    <https://example.org/gauss-lineage> ;
+  dct:title "Hermann Minkowski Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Hermann Minkowski's idea-lineage (1864-1909), a German
+  mathematician who founded the geometry of numbers, advanced the theory of
+  convex bodies, and recast Einstein's special relativity as four-dimensional
+  spacetime geometry. Three breakthroughs are modelled with diverse operators:
+
+    1. GEOMETRY OF NUMBERS (1896): Minkowski's theorem on lattice points in
+       convex symmetric bodies, founding a geometric approach to number theory
+       via his Geometrie der Zahlen. (Primary SBO-3: Dimensional Lift.)
+
+    2. MINKOWSKI'S THEOREM ON CONVEX BODIES / SUCCESSIVE MINIMA (1896-1910):
+       The successive minima of a convex body give sharp bounds on lattice
+       points; the Minkowski-Hlawka theorem and the theory of the geometry of
+       numbers are systematized. (Primary SBO-5: Invariant Discovery.)
+
+    3. MINKOWSKI SPACETIME (1907-1908): Space and time are unified into a
+       four-dimensional pseudo-Riemannian spacetime with invariant interval,
+       providing the geometric foundation for special relativity.
+       (Primary SBO-1: Frame Inversion.)
+
+  Cross-links: the Voronoi lineage shares the geometry-of-numbers milieu
+  (vor:GeometryOfNumbers, vor:Lattice, vor:Minkowski owl:sameAs ex:Minkowski);
+  the Hilbert-Space lineage inherits the abstract-space framing Minkowski
+  seeded (dh:Hilbert, dh:FunctionalAnalysisDomain); the Gauss lineage
+  provides the quadratic-forms substrate (gauss:QuadraticReciprocity,
+  gauss:ModularArithmetic).
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the
+  breakthroughs, not Minkowski's private psychology. Classifications are an
+  interpretive candidate model, not established fact. Per BCP-VOCAB CL-6 a GBO
+  is never primary; analogy transfer (GBO-1) and aesthetic compression (GBO-2)
+  appear only as bc:hasGenerativeSource.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:MinkowskiIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Hermann Minkowski: Geometry of Numbers, Successive Minima, and Minkowski Spacetime" ;
+  il:description """
+  A lineage map from the geometric embedding of number theory through the
+  invariant theory of convex bodies to the four-dimensional spacetime
+  reformulation of special relativity.
+  """ ;
+  il:hasNode
+    ex:Minkowski , ex:Hilbert , ex:Einstein , ex:Lindemann , ex:Voronoi ,
+    ex:MathematicsCommunity , ex:NumberTheoryCommunity , ex:PhysicsCommunity ,
+
+    ex:GeometryOfNumbersDomain , ex:NumberTheoryDomain , ex:ConvexGeometryDomain ,
+    ex:RelativityDomain , ex:AlgebraicNumberTheoryDomain ,
+
+    ex:LatticePointProblem , ex:ConvexBodyBoundProblem , ex:SpacetimeGeometryProblem ,
+    ex:AbsoluteTimeObstacle , ex:DiophantineApproxObservation ,
+
+    ex:OldArithmeticRep , ex:NewGeometricLatticeRep ,
+
+    ex:GeometryOfNumbersDimensionalLift , ex:SuccessiveMinimalInvariantDiscovery ,
+    ex:SpacetimeFrameInversion ,
+
+    ex:ConvexBody , ex:Lattice , ex:LatticePoint , ex:MinkowskiBound ,
+    ex:MinkowskiTheorem , ex:SuccessiveMinima , ex:ConvexGeometry ,
+    ex:MinkowskiSpacetime , ex:LorentzInvariantInterval , ex:FourDimensionalSpace ,
+    ex:SpecialRelativity , ex:QuadraticForm , ex:DiophantineApproximation ,
+    ex:GeometryOfNumbers ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:GeometryOfNumbersBreakthrough ,
+    ex:SuccessivaeMinimaBreakthrough ,
+    ex:MinkowskiSpacetimeBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Minkowski a il:Person ;
+  il:name "Hermann Minkowski" ;
+  il:description "German mathematician; founder of the geometry of numbers and creator of Minkowski spacetime." ;
+  il:year "1864"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Göttingen" ;
+  schema:birthPlace "Aleksotas, Russian Empire (now Kaunas, Lithuania)" ;
+  schema:deathDate "1909"^^xsd:gYear ;
+  schema:knowsAbout "geometry of numbers" ;
+  owl:sameAs vor:Minkowski .
+
+ex:Hilbert a il:Person ;
+  il:name "David Hilbert" ;
+  il:description "Close colleague of Minkowski at Göttingen; foundations and mathematical physics." ;
+  il:year "1862"^^xsd:gYear .
+
+ex:Einstein a il:Person ;
+  il:name "Albert Einstein" ;
+  il:description "Minkowski's former student; originator of special relativity whose 1905 paper Minkowski recast geometrically." ;
+  il:year "1879"^^xsd:gYear .
+
+ex:Lindemann a il:Person ;
+  il:name "Ferdinand von Lindemann" ;
+  il:description "Minkowski's doctoral supervisor at Königsberg; proved transcendence of π." ;
+  il:year "1852"^^xsd:gYear .
+
+ex:Voronoi a il:Person ;
+  il:name "Georgy Voronoi" ;
+  il:description "Contemporary working in the geometry of numbers; Voronoi diagram and perfect-form theory." ;
+  il:year "1868"^^xsd:gYear .
+
+ex:MathematicsCommunity a il:Community ;
+  il:name "German mathematics community at Göttingen" ;
+  il:description "The leading mathematical centre of the early twentieth century, led by Hilbert and Minkowski." .
+
+ex:NumberTheoryCommunity a il:Community ;
+  il:name "Number theory community" ;
+  il:description "Researchers working on quadratic forms, Diophantine approximation, and algebraic number theory." .
+
+ex:PhysicsCommunity a il:Community ;
+  il:name "Mathematical physics community" ;
+  il:description "The community that absorbed Minkowski's spacetime geometry into physical theory." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:GeometryOfNumbersDomain a il:Domain ; il:name "Geometry of numbers" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:ConvexGeometryDomain a il:Domain ; il:name "Convex geometry" .
+ex:RelativityDomain a il:Domain ; il:name "Special relativity" .
+ex:AlgebraicNumberTheoryDomain a il:Domain ; il:name "Algebraic number theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:LatticePointProblem a il:Problem ;
+  il:name "Lattice points in convex regions" ;
+  il:description "How many integer lattice points does a convex body centred at the origin contain? Can geometric shape guarantee a non-trivial lattice point?" ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain .
+
+ex:ConvexBodyBoundProblem a il:Problem ;
+  il:name "Sharp bounds via successive minima" ;
+  il:description "What are the tightest bounds on a lattice relating successive minima of a convex body to its volume?" ;
+  il:belongsToDomain ex:ConvexGeometryDomain .
+
+ex:SpacetimeGeometryProblem a il:Problem ;
+  il:name "Geometric foundation of special relativity" ;
+  il:description "Can Lorentz-invariant electrodynamics be understood as geometry of a four-dimensional space unifying space and time?" ;
+  il:belongsToDomain ex:RelativityDomain .
+
+ex:AbsoluteTimeObstacle a il:Obstacle ;
+  il:name "Assumption of absolute time" ;
+  il:description "Classical mechanics assumes space and time are independent, precluding a unified geometric treatment of Lorentz invariance." ;
+  il:belongsToDomain ex:RelativityDomain .
+
+ex:DiophantineApproxObservation a il:Observation ;
+  il:name "Geometric reading of Diophantine approximation" ;
+  il:description "Problems of rational approximation to real numbers correspond to lattice-point problems in convex regions." ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for GeometryOfNumbers RepShift)
+#################################################################
+
+ex:OldArithmeticRep a il:RepresentationState ;
+  il:name "Old representation: arithmetic inequalities" ;
+  il:description "Diophantine problems stated as arithmetic inequalities over integers, without geometric embedding." ;
+  il:representationInput ex:LatticePointProblem ;
+  il:representationPrimitive ex:QuadraticForm ;
+  il:representationOutput ex:DiophantineApproximation ;
+  il:representationGoal ex:LatticePointProblem .
+
+ex:NewGeometricLatticeRep a il:RepresentationState ;
+  il:name "New representation: lattice points in convex bodies" ;
+  il:description "Number-theoretic problems embedded in Euclidean n-space as lattice-point problems inside convex symmetric bodies." ;
+  il:representationInput ex:LatticePointProblem ;
+  il:representationPrimitive ex:ConvexBody ;
+  il:representationPrimitive ex:Lattice ;
+  il:representationOutput ex:MinkowskiTheorem ;
+  il:representationGoal ex:GeometryOfNumbersDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ConvexBody a il:MathematicalObject ;
+  il:name "Convex body" ;
+  il:description "A compact convex set with non-empty interior in Euclidean n-space; the central object of the geometry of numbers." ;
+  il:belongsToDomain ex:ConvexGeometryDomain .
+
+ex:Lattice a il:MathematicalObject ;
+  il:name "Integer lattice" ;
+  il:description "The set Z^n of integer points in Euclidean n-space; the arithmetic substrate of the geometry of numbers." ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain .
+
+ex:LatticePoint a il:MathematicalObject ;
+  il:name "Lattice point" ;
+  il:description "A point with integer coordinates; the arithmetic object revealed by geometric embedding." ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain .
+
+ex:MinkowskiBound a il:Invariant ;
+  il:name "Minkowski's lattice-point bound" ;
+  il:description "A symmetric convex body of volume greater than 2^n contains a non-zero lattice point (Minkowski's theorem)." ;
+  il:createdBy ex:Minkowski ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain .
+
+ex:MinkowskiTheorem a il:Principle ;
+  il:name "Minkowski's theorem (geometry of numbers)" ;
+  il:description "Every symmetric convex body in R^n of volume > 2^n contains a non-zero integer lattice point." ;
+  il:createdBy ex:Minkowski ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain .
+
+ex:SuccessiveMinima a il:Invariant ;
+  il:name "Successive minima of a convex body" ;
+  il:description "The successive minima λ₁, …, λₙ of a convex body K with respect to lattice Λ measure the smallest dilates of K containing k independent lattice points." ;
+  il:createdBy ex:Minkowski ;
+  il:belongsToDomain ex:ConvexGeometryDomain .
+
+ex:ConvexGeometry a il:Theory ;
+  il:name "Theory of convex bodies" ;
+  il:description "The systematic study of convex sets, their volumes, and lattice interactions, founded by Minkowski." ;
+  il:createdBy ex:Minkowski ;
+  il:belongsToDomain ex:ConvexGeometryDomain ;
+  il:usesMathematics ex:MinkowskiTheorem ;
+  il:usesMathematics ex:SuccessiveMinima ;
+  il:addressesProblem ex:ConvexBodyBoundProblem .
+
+ex:MinkowskiSpacetime a il:MathematicalObject ;
+  il:name "Minkowski spacetime" ;
+  il:description "The four-dimensional pseudo-Euclidean space R^(3,1) with metric signature (-,+,+,+) unifying space and time, invariant under Lorentz transformations." ;
+  il:createdBy ex:Minkowski ;
+  il:belongsToDomain ex:RelativityDomain .
+
+ex:LorentzInvariantInterval a il:Invariant ;
+  il:name "Lorentz-invariant spacetime interval" ;
+  il:description "The quantity s² = c²t² - x² - y² - z², preserved under all Lorentz transformations; the geometric invariant of Minkowski spacetime." ;
+  il:createdBy ex:Minkowski ;
+  il:belongsToDomain ex:RelativityDomain .
+
+ex:FourDimensionalSpace a il:MathematicalObject ;
+  il:name "Four-dimensional space-time continuum" ;
+  il:description "The geometric arena introduced by Minkowski in Raum und Zeit (1908) unifying the three spatial dimensions with time." ;
+  il:createdBy ex:Minkowski ;
+  il:belongsToDomain ex:RelativityDomain .
+
+ex:SpecialRelativity a il:Theory ;
+  il:name "Geometric special relativity" ;
+  il:description "Einstein's 1905 special relativity recast by Minkowski as the geometry of four-dimensional Minkowski spacetime." ;
+  il:belongsToDomain ex:RelativityDomain ;
+  il:usesMathematics ex:MinkowskiSpacetime ;
+  il:usesMathematics ex:LorentzInvariantInterval ;
+  il:addressesProblem ex:SpacetimeGeometryProblem .
+
+ex:QuadraticForm a il:MathematicalObject ;
+  il:name "Quadratic form in n variables" ;
+  il:description "A homogeneous degree-2 polynomial; the algebraic precursor from which Minkowski's geometric approach emerged." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:DiophantineApproximation a il:Theory ;
+  il:name "Diophantine approximation" ;
+  il:description "The theory of approximating real numbers by rationals; Minkowski's geometry of numbers yields sharp bounds." ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:addressesProblem ex:LatticePointProblem .
+
+ex:GeometryOfNumbers a il:Theory ;
+  il:name "Geometry of numbers" ;
+  il:description "Minkowski's 1896 discipline using convex bodies and lattices to solve problems in number theory and Diophantine approximation." ;
+  il:createdBy ex:Minkowski ;
+  il:belongsToDomain ex:GeometryOfNumbersDomain ;
+  il:usesMathematics ex:MinkowskiTheorem ;
+  il:usesMathematics ex:Lattice ;
+  il:addressesProblem ex:LatticePointProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_GeometricEmbedding a il:ObjectToTransformationPattern ;
+  il:name "Geometric-embedding pattern" ;
+  il:description "Arithmetic problems are embedded in Euclidean space so that geometric volume controls arithmetic existence." .
+
+ex:Pattern_InvariantBoundFromShape a il:InstanceToInvariantPattern ;
+  il:name "Invariant-bound-from-shape pattern" ;
+  il:description "The shape and volume of a convex body determine an invariant lattice-point guarantee." .
+
+ex:Pattern_SpacetimeUnification a il:SolutionToSolvabilityPattern ;
+  il:name "Spacetime-unification pattern" ;
+  il:description "A foundational assumption (independent time) is replaced so that a symmetry group becomes a geometric isometry group." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:GeometryOfNumbersDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Geometry-of-numbers dimensional lift" ;
+  il:description "Diophantine and quadratic-form problems are lifted from arithmetic inequalities into Euclidean n-space, where convex-body volume controls lattice-point existence." ;
+  il:performedBy ex:Minkowski ;
+  il:hasInput ex:LatticePointProblem ;
+  il:hasOutput ex:MinkowskiTheorem ;
+  il:hasOutput ex:GeometryOfNumbers ;
+  il:liftsInto ex:ConvexBody ;
+  il:hasCognitivePattern ex:Pattern_GeometricEmbedding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SuccessiveMinimalInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Successive-minima invariant discovery" ;
+  il:description "Minkowski discovers that the successive minima λ₁, …, λₙ of a convex body govern the lattice-point structure of the body, yielding sharp product bounds." ;
+  il:performedBy ex:Minkowski ;
+  il:hasInput ex:ConvexBodyBoundProblem ;
+  il:hasOutput ex:SuccessiveMinima ;
+  il:hasOutput ex:ConvexGeometry ;
+  il:discoversInvariant ex:SuccessiveMinima ;
+  il:hasCognitivePattern ex:Pattern_InvariantBoundFromShape ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SpacetimeFrameInversion a il:FrameInversionEvent ;
+  il:name "Spacetime frame inversion" ;
+  il:description "Minkowski replaces the Newtonian axiom of absolute, independent time with a unified four-dimensional pseudo-Euclidean spacetime, making Lorentz invariance a geometric isometry." ;
+  il:performedBy ex:Minkowski ;
+  il:hasInput ex:SpacetimeGeometryProblem ;
+  il:hasInput ex:AbsoluteTimeObstacle ;
+  il:hasOutput ex:MinkowskiSpacetime ;
+  il:hasOutput ex:SpecialRelativity ;
+  il:invertsAssumption ex:AbsoluteTimeObstacle ;
+  il:hasCognitivePattern ex:Pattern_SpacetimeUnification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:GeometryOfNumbersBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Geometry of numbers breakthrough" ;
+  il:description "Minkowski's 1896 founding of the geometry of numbers: every symmetric convex body of volume > 2^n contains a non-zero integer lattice point." ;
+  il:performedBy ex:Minkowski ;
+  il:hasInput ex:LatticePointProblem ;
+  il:hasOutput ex:MinkowskiTheorem ;
+  il:hasOutput ex:GeometryOfNumbers ;
+  il:hasCognitivePattern ex:Pattern_GeometricEmbedding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Hermann Minkowski" ;
+  bc:year 1896 ;
+  bc:workTitle "Geometrie der Zahlen" ;
+  bc:domain "Geometry of numbers" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Arithmetic/Diophantine problems are embedded
+  into Euclidean n-space; convex-body volume in the lifted space controls lattice-
+  point existence. The original arithmetic problem is recoverable by projection.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the convex body and the lattice become first-class
+      objects of number theory.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Gauss's geometric reading of quadratic forms
+      is generalised to all convex bodies in arbitrary dimension (a GBO is never
+      primary — CL-6).
+
+  Cross-link: the Voronoi lineage (vor:GeometryOfNumbers, vor:Lattice) belongs to
+  the same geometry-of-numbers milieu.
+  """ .
+
+ex:SuccessivaeMinimaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Successive minima breakthrough" ;
+  il:description "Minkowski's discovery of successive minima λ₁, …, λₙ as the key invariants governing lattice-point bounds for convex bodies, systematising the geometry of numbers." ;
+  il:performedBy ex:Minkowski ;
+  il:hasInput ex:ConvexBodyBoundProblem ;
+  il:hasOutput ex:SuccessiveMinima ;
+  il:hasOutput ex:ConvexGeometry ;
+  il:hasCognitivePattern ex:Pattern_InvariantBoundFromShape ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Hermann Minkowski" ;
+  bc:year 1910 ;
+  bc:workTitle "Geometrie der Zahlen (second part, posthumous)" ;
+  bc:domain "Convex geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The successive minima λ₁ ≤ … ≤ λₙ are
+  identified as the fundamental invariants connecting the shape of a convex body
+  to the lattice-point structure, yielding Minkowski's second theorem.
+
+  Secondary:
+    SBO-4 Representation Shift: the many individual lattice-point estimates are
+      re-represented compactly through the successive-minima product bound.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the successive-minima concept compresses a
+      family of geometric-arithmetic bounds into a single elegant invariant system
+      (a GBO is never primary — CL-6).
+
+  Cross-link: the Hilbert-Space lineage inherits the abstract invariant-structure
+  framing (dh:FunctionalAnalysisDomain) that Minkowski's geometric thinking seeded.
+  """ .
+
+ex:MinkowskiSpacetimeBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Minkowski spacetime breakthrough" ;
+  il:description "Minkowski's 1907-1908 unification of space and time into a four-dimensional pseudo-Euclidean geometry with invariant interval, providing the geometric foundation for special relativity." ;
+  il:performedBy ex:Minkowski ;
+  il:hasInput ex:SpacetimeGeometryProblem ;
+  il:hasOutput ex:MinkowskiSpacetime ;
+  il:hasOutput ex:SpecialRelativity ;
+  il:hasCognitivePattern ex:Pattern_SpacetimeUnification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Hermann Minkowski" ;
+  bc:year 1908 ;
+  bc:workTitle "Raum und Zeit" ;
+  bc:domain "Mathematical physics" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The Newtonian axiom of absolute independent time
+  is replaced; space and time become components of a single four-dimensional
+  geometric object. Lorentz invariance, previously an algebraic trick, becomes a
+  geometric isometry of the new space.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the Lorentz-invariant spacetime interval s² is
+      identified as the single geometric invariant of the new spacetime.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Minkowski imports his geometry-of-numbers
+      intuition — that the right ambient space makes a problem geometric — into
+      the physics of electrodynamics (a GBO is never primary — CL-6).
+
+  Cross-link: the Gauss lineage's quadratic-form theory
+  (gauss:QuadraticReciprocity) is the deep precursor to the quadratic-form
+  structure of the Minkowski metric.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_LatticePoint a il:Trigger ;
+  il:roleEntity ex:LatticePointProblem ;
+  il:roleInBreakthrough ex:GeometryOfNumbersBreakthrough ;
+  il:roleDescription "The lattice-point existence question triggers the geometric embedding." .
+
+ex:Role_NewPrimitive_ConvexBody a il:NewPrimitiveRole ;
+  il:roleEntity ex:ConvexBody ;
+  il:roleInBreakthrough ex:GeometryOfNumbersBreakthrough ;
+  il:roleDescription "The convex body is the new geometric primitive." .
+
+ex:Role_Invariant_MinkowskiBound a il:InvariantRole ;
+  il:roleEntity ex:MinkowskiBound ;
+  il:roleInBreakthrough ex:GeometryOfNumbersBreakthrough ;
+  il:roleDescription "The volume threshold 2^n is the invariant lattice-point guarantee." .
+
+ex:Role_Invariant_SuccessiveMinima a il:InvariantRole ;
+  il:roleEntity ex:SuccessiveMinima ;
+  il:roleInBreakthrough ex:SuccessivaeMinimaBreakthrough ;
+  il:roleDescription "Successive minima are the decisive invariants of convex-body lattice theory." .
+
+ex:Role_ResultingTheory_ConvexGeometry a il:ResultingTheoryRole ;
+  il:roleEntity ex:ConvexGeometry ;
+  il:roleInBreakthrough ex:SuccessivaeMinimaBreakthrough ;
+  il:roleDescription "The systematic theory of convex bodies is the resulting framework." .
+
+ex:Role_Obstacle_AbsoluteTime a il:ObstacleRole ;
+  il:roleEntity ex:AbsoluteTimeObstacle ;
+  il:roleInBreakthrough ex:MinkowskiSpacetimeBreakthrough ;
+  il:roleDescription "The assumption of absolute time is the obstacle inverted." .
+
+ex:Role_NewPrimitive_Spacetime a il:NewPrimitiveRole ;
+  il:roleEntity ex:MinkowskiSpacetime ;
+  il:roleInBreakthrough ex:MinkowskiSpacetimeBreakthrough ;
+  il:roleDescription "Minkowski spacetime is the new four-dimensional primitive." .
+
+ex:Role_Invariant_LorentzInterval a il:InvariantRole ;
+  il:roleEntity ex:LorentzInvariantInterval ;
+  il:roleInBreakthrough ex:MinkowskiSpacetimeBreakthrough ;
+  il:roleDescription "The Lorentz-invariant interval is the structural invariant of the new spacetime." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_GeometrieZahlen1896 a il:TextSource ;
+  il:name "Minkowski, Geometrie der Zahlen (1896)" ;
+  il:description "Founding monograph of the geometry of numbers; Minkowski's theorem on lattice points." ;
+  il:year "1896"^^xsd:gYear .
+
+ex:Source_RaumUndZeit1908 a il:TextSource ;
+  il:name "Minkowski, Raum und Zeit (1908)" ;
+  il:description "The Cologne lecture presenting four-dimensional spacetime geometry for special relativity." ;
+  il:year "1908"^^xsd:gYear .
+
+ex:Source_DiophantischeApproximationen1907 a il:TextSource ;
+  il:name "Minkowski, Diophantische Approximationen (1907)" ;
+  il:description "Systematic account of the geometry of numbers and Diophantine approximation." ;
+  il:year "1907"^^xsd:gYear .
+
+ex:Evidence_Mink_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Minkowski's works" ;
+  il:description "Primary source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_GeometrieZahlen1896 ;
+  il:derivedFromSource ex:Source_RaumUndZeit1908 ;
+  il:derivedFromSource ex:Source_DiophantischeApproximationen1907 .
+
+ex:Evidence_Mink_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Minkowski's contributions and cross-corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Mink_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Minkowski breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Voronoi / Hilbert-Space / Gauss)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:GeometryOfNumbers ; il:target vor:GeometryOfNumbers ;
+  il:connectionType il:unifies ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Minkowski's geometry of numbers (ex:GeometryOfNumbers) is the same discipline as the Voronoi lineage's vor:GeometryOfNumbers — Voronoi extended and systematised Minkowski's approach." .
+
+ex:x02 a il:Connection ;
+  il:source ex:Lattice ; il:target vor:Lattice ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "ex:Lattice and vor:Lattice are the same integer-lattice object studied by both Minkowski and Voronoi." .
+
+ex:x03 a il:Connection ;
+  il:source ex:MinkowskiSpacetime ; il:target dh:FunctionalAnalysisDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Minkowski's abstract-space geometric thinking directly fed the Göttingen environment from which the Hilbert-Space lineage's dh:FunctionalAnalysisDomain emerged." .
+
+ex:x04 a il:Connection ;
+  il:source ex:Hilbert ; il:target dh:Hilbert ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "ex:Hilbert (Minkowski's closest colleague) and dh:Hilbert are the same person in the Hilbert-Space lineage." .
+
+ex:x05 a il:Connection ;
+  il:source ex:QuadraticForm ; il:target gauss:QuadraticReciprocity ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Minkowski's quadratic-form studies (ex:QuadraticForm) depend directly on Gauss's quadratic-form theory (gauss:QuadraticReciprocity) developed in the Disquisitiones." .
+
+ex:x06 a il:Connection ;
+  il:source ex:LatticePoint ; il:target gauss:ModularArithmetic ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Lattice-point arithmetic (ex:LatticePoint) inherits Gauss's modular arithmetic framework (gauss:ModularArithmetic) for integer congruences." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:LatticePointProblem ; il:target ex:GeometryOfNumbersDimensionalLift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The lattice-point existence question drives the geometric embedding." .
+
+ex:c02 a il:Connection ;
+  il:source ex:GeometryOfNumbersDimensionalLift ; il:target ex:MinkowskiTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional lift reveals Minkowski's fundamental theorem." .
+
+ex:c03 a il:Connection ;
+  il:source ex:QuadraticForm ; il:target ex:LatticePointProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Quadratic-form arithmetic raised the lattice-point questions Minkowski solved geometrically." .
+
+ex:c04 a il:Connection ;
+  il:source ex:DiophantineApproxObservation ; il:target ex:LatticePointProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The geometric reading of Diophantine approximation motivates the lattice-point problem." .
+
+ex:c05 a il:Connection ;
+  il:source ex:MinkowskiTheorem ; il:target ex:GeometryOfNumbers ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The fundamental theorem founds the discipline of geometry of numbers." .
+
+ex:c06 a il:Connection ;
+  il:source ex:ConvexBody ; il:target ex:MinkowskiTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The convex body is the geometric container in which the theorem operates." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Lattice ; il:target ex:MinkowskiBound ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The integer lattice constrains which volumes guarantee a non-zero lattice point." .
+
+ex:c08 a il:Connection ;
+  il:source ex:ConvexBodyBoundProblem ; il:target ex:SuccessiveMinimalInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The quest for sharp bounds motivates the successive-minima discovery." .
+
+ex:c09 a il:Connection ;
+  il:source ex:SuccessiveMinimalInvariantDiscovery ; il:target ex:SuccessiveMinima ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The discovery event reveals successive minima as key invariants." .
+
+ex:c10 a il:Connection ;
+  il:source ex:MinkowskiTheorem ; il:target ex:SuccessiveMinima ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Minkowski's fundamental theorem is the stepping stone to the successive-minima theory." .
+
+ex:c11 a il:Connection ;
+  il:source ex:SuccessiveMinima ; il:target ex:ConvexGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Successive minima systematise the theory of convex bodies." .
+
+ex:c12 a il:Connection ;
+  il:source ex:Hilbert ; il:target ex:MinkowskiSpacetime ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Hilbert's collaboration at Göttingen on electron theory informed Minkowski's spacetime work." .
+
+ex:c13 a il:Connection ;
+  il:source ex:SpacetimeGeometryProblem ; il:target ex:SpacetimeFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The problem of geometrising Lorentz invariance motivates the frame inversion." .
+
+ex:c14 a il:Connection ;
+  il:source ex:AbsoluteTimeObstacle ; il:target ex:SpacetimeFrameInversion ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The assumption of absolute time blocks any geometric reading of Lorentz invariance." .
+
+ex:c15 a il:Connection ;
+  il:source ex:SpacetimeFrameInversion ; il:target ex:MinkowskiSpacetime ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Inverting the absolute-time axiom produces Minkowski spacetime." .
+
+ex:c16 a il:Connection ;
+  il:source ex:MinkowskiSpacetime ; il:target ex:LorentzInvariantInterval ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The spacetime geometry immediately reveals the Lorentz-invariant interval as the key invariant." .
+
+ex:c17 a il:Connection ;
+  il:source ex:MinkowskiSpacetime ; il:target ex:SpecialRelativity ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Minkowski spacetime gives special relativity its geometric foundation." .
+
+ex:c18 a il:Connection ;
+  il:source ex:Einstein ; il:target ex:SpacetimeGeometryProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Einstein's 1905 special relativity paper poses the geometrisation problem Minkowski solved." .
+
+ex:c19 a il:Connection ;
+  il:source ex:GeometryOfNumbers ; il:target ex:DiophantineApproximation ;
+  il:connectionType il:solves ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The geometry of numbers solves Diophantine approximation problems by volume arguments." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Lindemann ; il:target ex:QuadraticForm ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Minkowski's doctoral work under Lindemann on quadratic forms provided the arithmetic substrate." .
+
+ex:c21 a il:Connection ;
+  il:source ex:MinkowskiBound ; il:target ex:GeometryOfNumbers ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The volume bound 2^n is the fundamental constraint organising the geometry of numbers." .
+
+ex:c22 a il:Connection ;
+  il:source ex:FourDimensionalSpace ; il:target ex:MinkowskiSpacetime ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Mink_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The four-dimensional geometric arena formalises the abstract spacetime structure." .

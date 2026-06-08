@@ -1,0 +1,808 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/sommerfeld-lineage#> .
+@prefix kln:  <https://example.org/klein-lineage#> .
+@prefix mink: <https://example.org/minkowski-lineage#> .
+@prefix bsl:  <https://example.org/bessel-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/sommerfeld-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/klein-lineage> ,
+    <https://example.org/minkowski-lineage> ,
+    <https://example.org/bessel-lineage> ;
+  dct:title "Arnold Sommerfeld Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Arnold Sommerfeld's idea-lineage (1868–1951), a German
+  mathematical physicist who pioneered quantum atomic theory and electrodynamics.
+  Three breakthroughs are modelled with diverse primary operators:
+
+    1. SOMMERFELD ATOMIC MODEL / AZIMUTHAL QUANTUM NUMBER (1915–1916):
+       Extension of the Bohr circular-orbit model to relativistic elliptical orbits,
+       introducing the azimuthal quantum number (l) and the magnetic quantum number
+       (m). (Primary SBO-3 Dimensional Lift — the problem is lifted from 1D circular
+       quantization into 2D elliptical phase space.)
+
+    2. SOMMERFELD FINE-STRUCTURE CONSTANT (1916):
+       Introduction of the dimensionless constant α ≈ 1/137 combining e, c, and ℏ,
+       quantifying the electromagnetic coupling strength and explaining spectral
+       fine-structure splitting. (Primary SBO-5 Invariant Discovery.)
+
+    3. SOMMERFELD DIFFRACTION THEORY (1895–1896):
+       First rigorous exact solution of the diffraction of an electromagnetic wave
+       by a perfectly conducting half-plane (Sommerfeld diffraction), founding
+       mathematical diffraction theory via boundary-value methods. (Primary SBO-1
+       Frame Inversion — inversion of the assumption that diffraction is inherently
+       approximate and geometrical.)
+
+  Sommerfeld sits at the intersection of three corpus lineages: his atomic model
+  extends the group-theoretic/transformation programme of the Klein lineage; his
+  relativistic corrections build directly on the Minkowski spacetime of the
+  Minkowski lineage; and his diffraction theory uses the cylindrical-harmonic
+  (Bessel-function) expansions of the Bessel lineage.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 (structural analogy transfer)
+  and GBO-2 (aesthetic compression) appear as bc:hasGenerativeSource only.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Sommerfeld's private psychology. The Sommerfeld–Wilson quantization rules
+  (1915) were independently proposed by William Wilson. The fine-structure constant
+  emerged jointly from relativistic corrections and elliptical-orbit quantization.
+  Classifications are an interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:SommerfeldIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Arnold Sommerfeld: Atomic Model, Fine-Structure Constant, and Diffraction Theory" ;
+  il:description """
+  A lineage map from exact electromagnetic diffraction theory through the relativistic
+  elliptical-orbit extension of the Bohr atom to the introduction of the fine-structure
+  constant α.
+  """ ;
+  il:hasNode
+    ex:Sommerfeld , ex:Bohr , ex:Heisenberg , ex:Pauli , ex:Debye , ex:Wilson ,
+    ex:Klein ,
+    ex:TheoreticalPhysicsCommunity , ex:QuantumPhysicsCommunity , ex:ElectrodynamicsCommunity ,
+
+    ex:QuantumPhysicsDomain , ex:ElectrodynamicsDomain , ex:AtomicPhysicsDomain ,
+    ex:MathematicalPhysicsDomain , ex:SpectroscopyDomain ,
+
+    ex:BohrModelLimitationProblem , ex:FineStructureProblem , ex:DiffractionProblem ,
+    ex:SpectralSplittingObservation , ex:GeometricDiffractionObstacle ,
+
+    ex:OldCircularOrbitRep , ex:NewEllipticalOrbitRep ,
+
+    ex:EllipticalOrbitDimensionalLift , ex:FineStructureInvariantDiscovery ,
+    ex:DiffractionFrameInversion ,
+
+    ex:EllipticalOrbit , ex:AzimuthalQuantumNumber , ex:MagneticQuantumNumber ,
+    ex:SommerfeldAtomicModel , ex:QuantizationRule , ex:RelativistCorrection ,
+    ex:FineStructureConstant , ex:SpectralFineStructure , ex:ElectromagneticCoupling ,
+    ex:HalfPlaneDiffraction , ex:CylindricalWaveExpansion , ex:BoundaryCondition ,
+    ex:SommerfeldDiffractionTheory , ex:WaveEquation , ex:PartialDiffEqMethod ,
+    ex:AtomicSpectroscopy , ex:QuantumMechanics ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:SommerfeldAtomicBreakthrough ,
+    ex:FineStructureConstantBreakthrough ,
+    ex:SommerfeldDiffractionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Sommerfeld a il:Person ;
+  il:name "Arnold Sommerfeld" ;
+  il:description "German mathematical physicist; pioneer of quantum atomic theory, introducer of the fine-structure constant, and founder of mathematical diffraction theory." ;
+  il:year "1868"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Munich" ;
+  schema:birthPlace "Königsberg, Prussia" ;
+  schema:deathDate "1951"^^xsd:gYear ;
+  schema:knowsAbout "Mathematical physics" ;
+  schema:award "Max Planck Medal" ;
+  schema:award "Lorentz Medal" ;
+  schema:award "Oersted Medal" .
+
+ex:Bohr a il:Person ;
+  il:name "Niels Bohr" ;
+  il:description "Danish physicist; originator of the Bohr atomic model (1913) that Sommerfeld extended." ;
+  il:year "1885"^^xsd:gYear .
+
+ex:Heisenberg a il:Person ;
+  il:name "Werner Heisenberg" ;
+  il:description "Sommerfeld's doctoral student; founder of matrix mechanics and quantum mechanics." ;
+  il:year "1901"^^xsd:gYear .
+
+ex:Pauli a il:Person ;
+  il:name "Wolfgang Pauli" ;
+  il:description "Sommerfeld's doctoral student; discoverer of the exclusion principle." ;
+  il:year "1900"^^xsd:gYear .
+
+ex:Debye a il:Person ;
+  il:name "Peter Debye" ;
+  il:description "Sommerfeld's doctoral student; contributed to quantum theory of specific heats." ;
+  il:year "1884"^^xsd:gYear .
+
+ex:Wilson a il:Person ;
+  il:name "William Wilson" ;
+  il:description "British physicist who independently proposed the same quantization rules in 1915 (Sommerfeld–Wilson rules)." ;
+  il:year "1875"^^xsd:gYear .
+
+ex:Klein a il:Person ;
+  il:name "Felix Klein" ;
+  il:description "German mathematician; Sommerfeld's mentor at Göttingen; architect of the Erlangen Programme." ;
+  il:year "1849"^^xsd:gYear ;
+  owl:sameAs kln:Klein .
+
+ex:TheoreticalPhysicsCommunity a il:Community ;
+  il:name "Theoretical physics community" ;
+  il:description "The Munich school of theoretical physics built by Sommerfeld from 1906." .
+
+ex:QuantumPhysicsCommunity a il:Community ;
+  il:name "Quantum physics community" ;
+  il:description "The early-twentieth-century community developing quantum theory." .
+
+ex:ElectrodynamicsCommunity a il:Community ;
+  il:name "Mathematical electrodynamics community" ;
+  il:description "The community working on rigorous electromagnetic wave theory." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:QuantumPhysicsDomain a il:Domain ; il:name "Quantum physics" .
+ex:ElectrodynamicsDomain a il:Domain ; il:name "Electrodynamics" .
+ex:AtomicPhysicsDomain a il:Domain ; il:name "Atomic physics" .
+ex:MathematicalPhysicsDomain a il:Domain ; il:name "Mathematical physics" .
+ex:SpectroscopyDomain a il:Domain ; il:name "Spectroscopy" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:BohrModelLimitationProblem a il:Problem ;
+  il:name "Bohr model limited to circular orbits" ;
+  il:description "Bohr's 1913 model restricted electrons to circular orbits and a single quantum number; it could not explain the fine splitting of hydrogen spectral lines." ;
+  il:belongsToDomain ex:AtomicPhysicsDomain .
+
+ex:FineStructureProblem a il:Problem ;
+  il:name "Unexplained fine structure of spectral lines" ;
+  il:description "Spectral lines of hydrogen and other atoms split into closely spaced components whose spacing could not be derived from the Bohr model." ;
+  il:belongsToDomain ex:SpectroscopyDomain ;
+  il:hasQuestion ex:SpectralSplittingObservation .
+
+ex:DiffractionProblem a il:Problem ;
+  il:name "Lack of exact mathematical theory of diffraction" ;
+  il:description "Kirchhoff's and Huygens' diffraction theories were approximate and geometrical; no rigorous boundary-value solution existed for wave diffraction at an edge." ;
+  il:belongsToDomain ex:ElectrodynamicsDomain ;
+  il:hasObstacle ex:GeometricDiffractionObstacle .
+
+ex:SpectralSplittingObservation a il:Observation ;
+  il:name "Observed fine splitting of hydrogen spectral lines" ;
+  il:description "Experimental spectroscopy revealed that each Bohr line is actually a multiplet; the splitting was unexplained by the original quantum theory." ;
+  il:belongsToDomain ex:SpectroscopyDomain .
+
+ex:GeometricDiffractionObstacle a il:Obstacle ;
+  il:name "Approximate geometrical diffraction theories" ;
+  il:description "Existing diffraction theories (Huygens–Fresnel, Kirchhoff) were inherently approximate and could not satisfy exact boundary conditions at a sharp edge." ;
+  il:belongsToDomain ex:ElectrodynamicsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldCircularOrbitRep a il:RepresentationState ;
+  il:name "Old representation: circular Bohr orbits" ;
+  il:description "Electrons move in circular orbits characterised by a single principal quantum number n; no elliptical orbits or relativistic corrections." ;
+  il:representationInput ex:BohrModelLimitationProblem ;
+  il:representationPrimitive ex:QuantizationRule ;
+  il:representationOutput ex:SommerfeldAtomicModel ;
+  il:representationGoal ex:BohrModelLimitationProblem .
+
+ex:NewEllipticalOrbitRep a il:RepresentationState ;
+  il:name "New representation: relativistic elliptical orbits in phase space" ;
+  il:description "Electrons move in elliptical orbits in a 2D (r, θ) phase space; quantized by both radial and azimuthal quantum numbers n, l; relativistic corrections account for fine-structure splitting." ;
+  il:representationInput ex:BohrModelLimitationProblem ;
+  il:representationPrimitive ex:EllipticalOrbit ;
+  il:representationPrimitive ex:AzimuthalQuantumNumber ;
+  il:representationOutput ex:SommerfeldAtomicModel ;
+  il:representationGoal ex:FineStructureProblem .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:EllipticalOrbit a il:MathematicalObject ;
+  il:name "Elliptical electron orbit" ;
+  il:description "The orbital path of an electron in a Coulomb field, allowed by the Sommerfeld–Wilson quantization rules; a generalisation of Bohr's circular orbit." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:AtomicPhysicsDomain .
+
+ex:AzimuthalQuantumNumber a il:Invariant ;
+  il:name "Azimuthal quantum number (l)" ;
+  il:description "The second quantum number, introduced by Sommerfeld, specifying the shape (eccentricity) of the electron orbit and the orbital angular momentum." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:QuantumPhysicsDomain .
+
+ex:MagneticQuantumNumber a il:Invariant ;
+  il:name "Magnetic quantum number (m)" ;
+  il:description "The third quantum number, introduced by Sommerfeld, specifying the spatial orientation of the orbit in a magnetic field; explains the Zeeman effect." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:QuantumPhysicsDomain .
+
+ex:SommerfeldAtomicModel a il:Theory ;
+  il:name "Sommerfeld atomic model" ;
+  il:description "Extension of the Bohr model incorporating elliptical orbits, relativistic corrections, and three quantum numbers (n, l, m); explained spectral fine structure." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:AtomicPhysicsDomain ;
+  il:usesMathematics ex:AzimuthalQuantumNumber ;
+  il:usesMathematics ex:MagneticQuantumNumber ;
+  il:addressesProblem ex:BohrModelLimitationProblem .
+
+ex:QuantizationRule a il:Principle ;
+  il:name "Sommerfeld–Wilson quantization rule" ;
+  il:description "The rule ∮ p dq = nℏ for each cyclic coordinate, generalising Bohr's quantization from circular to arbitrary periodic orbits." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:QuantumPhysicsDomain .
+
+ex:RelativistCorrection a il:MathematicalObject ;
+  il:name "Relativistic mass-velocity correction" ;
+  il:description "The first-order special-relativistic correction to electron orbital energy, coupling n and l and producing energy-level splitting." ;
+  il:belongsToDomain ex:QuantumPhysicsDomain .
+
+ex:FineStructureConstant a il:Invariant ;
+  il:name "Fine-structure constant (α)" ;
+  il:description "The dimensionless constant α = e²/(ℏc) ≈ 1/137, introduced by Sommerfeld in 1916; quantifies the electromagnetic coupling strength between charged particles." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:QuantumPhysicsDomain ;
+  il:symbol "α" .
+
+ex:SpectralFineStructure a il:MathematicalObject ;
+  il:name "Spectral fine structure" ;
+  il:description "The closely spaced splitting of spectral lines arising from relativistic corrections and azimuthal quantum number; first systematically explained by Sommerfeld." ;
+  il:belongsToDomain ex:SpectroscopyDomain .
+
+ex:ElectromagneticCoupling a il:Concept ;
+  il:name "Electromagnetic coupling strength" ;
+  il:description "The fundamental measure of how strongly charged particles interact electromagnetically, given by the fine-structure constant α." ;
+  il:belongsToDomain ex:ElectrodynamicsDomain .
+
+ex:HalfPlaneDiffraction a il:MathematicalObject ;
+  il:name "Half-plane diffraction problem" ;
+  il:description "The canonical problem of a plane wave incident on a perfectly conducting half-plane; solved exactly by Sommerfeld using complex-variable integral methods." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:ElectrodynamicsDomain .
+
+ex:CylindricalWaveExpansion a il:MathematicalObject ;
+  il:name "Cylindrical wave (Sommerfeld integral) expansion" ;
+  il:description "Representation of the diffracted field as an integral over cylindrical waves; involves Bessel functions as the radial eigenfunctions." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:ElectrodynamicsDomain .
+
+ex:BoundaryCondition a il:Principle ;
+  il:name "Exact electromagnetic boundary condition" ;
+  il:description "The requirement that tangential electric and magnetic fields match exactly at the conducting surface; the key constraint satisfied by Sommerfeld's exact diffraction solution." ;
+  il:belongsToDomain ex:ElectrodynamicsDomain .
+
+ex:SommerfeldDiffractionTheory a il:Theory ;
+  il:name "Sommerfeld diffraction theory" ;
+  il:description "The first rigorous boundary-value solution to electromagnetic diffraction at a half-plane edge (1896); founded mathematical diffraction theory." ;
+  il:createdBy ex:Sommerfeld ;
+  il:belongsToDomain ex:ElectrodynamicsDomain ;
+  il:usesMathematics ex:HalfPlaneDiffraction ;
+  il:usesMathematics ex:CylindricalWaveExpansion ;
+  il:addressesProblem ex:DiffractionProblem .
+
+ex:WaveEquation a il:Equation ;
+  il:name "Electromagnetic wave equation" ;
+  il:description "The second-order PDE governing electromagnetic wave propagation; the starting point for Sommerfeld's diffraction analysis." ;
+  il:belongsToDomain ex:ElectrodynamicsDomain ;
+  il:formula "∇²E = (1/c²)∂²E/∂t²" .
+
+ex:PartialDiffEqMethod a il:Method ;
+  il:name "Complex-variable boundary-value method for PDEs" ;
+  il:description "Sommerfeld's method of solving diffraction PDEs via contour integration and Riemann surface constructions; learned in part from Klein's Göttingen school." ;
+  il:belongsToDomain ex:MathematicalPhysicsDomain .
+
+ex:AtomicSpectroscopy a il:Theory ;
+  il:name "Atomic spectroscopy (quantum)" ;
+  il:description "The systematic theory of spectral line positions and multiplicities derived from quantum numbers; advanced decisively by Sommerfeld's atomic model." ;
+  il:belongsToDomain ex:SpectroscopyDomain ;
+  il:usesMathematics ex:AzimuthalQuantumNumber ;
+  il:addressesProblem ex:FineStructureProblem .
+
+ex:QuantumMechanics a il:Theory ;
+  il:name "Quantum mechanics" ;
+  il:description "The mature quantum theory developed by Heisenberg, Pauli, Dirac and others — all trained in Sommerfeld's Munich school." ;
+  il:belongsToDomain ex:QuantumPhysicsDomain ;
+  il:usesMathematics ex:FineStructureConstant .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_PhaseSpaceLift a il:LocalToGlobalPattern ;
+  il:name "Phase-space lift pattern" ;
+  il:description "A 1D quantization problem is lifted into a higher-dimensional phase space where additional quantum numbers parametrize the new degrees of freedom." .
+
+ex:Pattern_DimensionlessInvariant a il:InstanceToInvariantPattern ;
+  il:name "Dimensionless invariant pattern" ;
+  il:description "Multiple physical constants with differing dimensions are combined into a single dimensionless invariant that characterises the fundamental coupling of a theory." .
+
+ex:Pattern_ExactBoundaryValue a il:ObjectToTransformationPattern ;
+  il:name "Exact boundary-value pattern" ;
+  il:description "An approximate geometrical theory is replaced by an exact boundary-value formulation whose solution satisfies the governing PDE and all boundary conditions rigorously." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:EllipticalOrbitDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Elliptical orbit dimensional lift" ;
+  il:description "The Bohr circular-orbit quantization (one degree of freedom, one quantum number n) is lifted into a 2D (r, θ) phase space admitting elliptical orbits, yielding two independent quantum numbers n and l, plus relativistic mass corrections." ;
+  il:performedBy ex:Sommerfeld ;
+  il:hasInput ex:BohrModelLimitationProblem ;
+  il:hasOutput ex:SommerfeldAtomicModel ;
+  il:hasOutput ex:AzimuthalQuantumNumber ;
+  il:liftsInto ex:NewEllipticalOrbitRep ;
+  il:hasCognitivePattern ex:Pattern_PhaseSpaceLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:FineStructureInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Fine-structure constant invariant discovery" ;
+  il:description "The ratio e²/(ℏc) is identified as a dimensionless electromagnetic coupling constant α ≈ 1/137 that governs the magnitude of spectral fine-structure splitting." ;
+  il:performedBy ex:Sommerfeld ;
+  il:hasInput ex:FineStructureProblem ;
+  il:hasOutput ex:FineStructureConstant ;
+  il:hasOutput ex:SpectralFineStructure ;
+  il:discoversInvariant ex:FineStructureConstant ;
+  il:hasCognitivePattern ex:Pattern_DimensionlessInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:DiffractionFrameInversion a il:FrameInversionEvent ;
+  il:name "Diffraction frame inversion" ;
+  il:description "The assumption that diffraction can only be treated approximately (via Huygens–Fresnel integrals) is inverted: an exact analytic boundary-value solution to Maxwell's equations at a conducting edge is shown to exist and is derived." ;
+  il:performedBy ex:Sommerfeld ;
+  il:hasInput ex:DiffractionProblem ;
+  il:hasOutput ex:SommerfeldDiffractionTheory ;
+  il:hasOutput ex:CylindricalWaveExpansion ;
+  il:invertsAssumption ex:GeometricDiffractionObstacle ;
+  il:hasCognitivePattern ex:Pattern_ExactBoundaryValue ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS VIA BCP
+#################################################################
+
+ex:SommerfeldAtomicBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Sommerfeld atomic model breakthrough" ;
+  il:description "Sommerfeld's 1915–1916 extension of Bohr's model to relativistic elliptical orbits with azimuthal and magnetic quantum numbers, explaining spectral fine structure." ;
+  il:performedBy ex:Sommerfeld ;
+  il:hasInput ex:BohrModelLimitationProblem ;
+  il:hasOutput ex:SommerfeldAtomicModel ;
+  il:hasOutput ex:AzimuthalQuantumNumber ;
+  il:hasCognitivePattern ex:Pattern_PhaseSpaceLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Arnold Sommerfeld" ;
+  bc:year 1916 ;
+  bc:workTitle "Zur Quantentheorie der Spektrallinien" ;
+  bc:domain "Atomic physics" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The Bohr circular-orbit quantization (one
+  degree of freedom) is embedded into a 2D (r, θ) phase space admitting
+  elliptical orbits and two independent quantum numbers; relativistic corrections
+  are handled in this richer space.
+
+  Secondary:
+    SBO-4 Representation Shift: the representation of atomic structure shifts
+      from circular orbits parametrized by n alone to elliptical orbits
+      parametrized by (n, l, m).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Kepler's elliptical planetary orbits
+      serve as the structural analogy transferred to the quantum atom (a GBO
+      is never primary — CL-6).
+
+  Cross-link: the Erlangen programme of Klein (kln:ErlangenProgram) and its
+  transformation-group framework informed the quantum-number classification;
+  the relativistic corrections rely on Minkowski spacetime (mink:SpecialRelativity).
+  """ .
+
+ex:FineStructureConstantBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Fine-structure constant breakthrough" ;
+  il:description "Sommerfeld's 1916 identification of α = e²/(ℏc) ≈ 1/137 as the fundamental dimensionless electromagnetic coupling constant, explaining spectral fine-structure splitting." ;
+  il:performedBy ex:Sommerfeld ;
+  il:hasInput ex:FineStructureProblem ;
+  il:hasOutput ex:FineStructureConstant ;
+  il:hasOutput ex:AtomicSpectroscopy ;
+  il:hasCognitivePattern ex:Pattern_DimensionlessInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Arnold Sommerfeld" ;
+  bc:year 1916 ;
+  bc:workTitle "Zur Quantentheorie der Spektrallinien (Annalen der Physik, 1916)" ;
+  bc:domain "Quantum physics" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The dimensionless combination α = e²/(ℏc)
+  is identified as a fundamental electromagnetic coupling invariant; its value
+  ≈ 1/137 determines the magnitude of all fine-structure splittings.
+
+  Secondary:
+    SBO-2 Ontology Expansion: α becomes a new fundamental constant of nature —
+      a new kind of object (dimensionless coupling) that did not exist in
+      classical physics.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: three physical constants (e, ℏ, c) from three
+      different theories (electromagnetism, quantum theory, relativity) are
+      compressed into a single dimensionless number (a GBO is never primary
+      — CL-6).
+
+  Cross-link: depends on the Minkowski spacetime framework (mink:SpecialRelativity)
+  for the relativistic correction; α later connects to QED via Feynman diagrams.
+  """ .
+
+ex:SommerfeldDiffractionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Sommerfeld diffraction theory breakthrough" ;
+  il:description "Sommerfeld's 1896 exact boundary-value solution to electromagnetic wave diffraction at a perfectly conducting half-plane, founding rigorous mathematical diffraction theory." ;
+  il:performedBy ex:Sommerfeld ;
+  il:hasInput ex:DiffractionProblem ;
+  il:hasOutput ex:SommerfeldDiffractionTheory ;
+  il:hasOutput ex:CylindricalWaveExpansion ;
+  il:hasCognitivePattern ex:Pattern_ExactBoundaryValue ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Arnold Sommerfeld" ;
+  bc:year 1896 ;
+  bc:workTitle "Mathematische Theorie der Diffraction" ;
+  bc:domain "Mathematical physics / Electrodynamics" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption that diffraction
+  must be treated approximately (Huygens–Fresnel principle) is replaced by the
+  assumption that exact boundary-value solutions to Maxwell's equations are
+  achievable; the problem is re-axiomatised as a PDE + exact boundary conditions.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the Sommerfeld integral (cylindrical-wave
+      expansion) is the structural invariant form in which all half-plane
+      diffraction solutions are expressed.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Klein's complex-variable methods for
+      Riemann surfaces, learned at Göttingen, are transferred to the half-plane
+      boundary problem (a GBO is never primary — CL-6).
+
+  Cross-link: the cylindrical-wave expansion involves Bessel functions
+  (bsl:BesselFunctionFamily) as radial eigenfunctions.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_BohrModel a il:Trigger ;
+  il:roleEntity ex:BohrModelLimitationProblem ;
+  il:roleInBreakthrough ex:SommerfeldAtomicBreakthrough ;
+  il:roleDescription "The limitation of Bohr's circular-orbit model drives the dimensional lift." .
+
+ex:Role_NewPrimitive_AzimuthalQN a il:NewPrimitiveRole ;
+  il:roleEntity ex:AzimuthalQuantumNumber ;
+  il:roleInBreakthrough ex:SommerfeldAtomicBreakthrough ;
+  il:roleDescription "The azimuthal quantum number l is the decisive new primitive." .
+
+ex:Role_Invariant_FineStructure a il:InvariantRole ;
+  il:roleEntity ex:FineStructureConstant ;
+  il:roleInBreakthrough ex:FineStructureConstantBreakthrough ;
+  il:roleDescription "α ≈ 1/137 is the discovered electromagnetic coupling invariant." .
+
+ex:Role_ResultingTheory_Spectroscopy a il:ResultingTheoryRole ;
+  il:roleEntity ex:AtomicSpectroscopy ;
+  il:roleInBreakthrough ex:FineStructureConstantBreakthrough ;
+  il:roleDescription "Systematic quantum atomic spectroscopy is the resulting theoretical framework." .
+
+ex:Role_Obstacle_ApproxDiffraction a il:ObstacleRole ;
+  il:roleEntity ex:GeometricDiffractionObstacle ;
+  il:roleInBreakthrough ex:SommerfeldDiffractionBreakthrough ;
+  il:roleDescription "The limitation to approximate geometrical theories is the obstacle overcome." .
+
+ex:Role_NewPrimitive_CylindricalExpansion a il:NewPrimitiveRole ;
+  il:roleEntity ex:CylindricalWaveExpansion ;
+  il:roleInBreakthrough ex:SommerfeldDiffractionBreakthrough ;
+  il:roleDescription "The Sommerfeld integral (cylindrical-wave expansion) is the new structural primitive." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Sommerfeld1896 a il:TextSource ;
+  il:name "Sommerfeld, Mathematische Theorie der Diffraction (1896)" ;
+  il:description "The exact diffraction solution; published in Mathematische Annalen." ;
+  il:year "1896"^^xsd:gYear .
+
+ex:Source_Sommerfeld1916 a il:TextSource ;
+  il:name "Sommerfeld, Zur Quantentheorie der Spektrallinien (1916)" ;
+  il:description "Introduction of elliptical orbits, azimuthal quantum number, and the fine-structure constant." ;
+  il:year "1916"^^xsd:gYear .
+
+ex:Source_Atombau1919 a il:TextSource ;
+  il:name "Sommerfeld, Atombau und Spektrallinien (1919)" ;
+  il:description "The canonical textbook systematising quantum atomic theory; trained a generation of physicists." ;
+  il:year "1919"^^xsd:gYear .
+
+ex:Evidence_Sommerfeld_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Sommerfeld's primary works" ;
+  il:description "Source evidence for all three breakthroughs drawn from Sommerfeld's publications." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Sommerfeld1896 ;
+  il:derivedFromSource ex:Source_Sommerfeld1916 ;
+  il:derivedFromSource ex:Source_Atombau1919 .
+
+ex:Evidence_Sommerfeld_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Sommerfeld's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Sommerfeld_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Sommerfeld breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Klein / Minkowski / Bessel)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:SommerfeldAtomicModel ; il:target kln:ErlangenProgram ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Sommerfeld's quantum-number classification of atomic states echoes Klein's Erlangen principle of classifying geometry by transformation-group invariants (kln:ErlangenProgram)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:PartialDiffEqMethod ; il:target kln:TransformationGroup ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Sommerfeld's complex-variable PDE methods were shaped by Klein's transformation-group approach (kln:TransformationGroup) during his Göttingen years under Klein." .
+
+ex:x03 a il:Connection ;
+  il:source ex:RelativistCorrection ; il:target mink:SpecialRelativity ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The relativistic mass-velocity correction in Sommerfeld's atomic model relies directly on special relativity as formalised by Minkowski (mink:SpecialRelativity)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:FineStructureConstant ; il:target mink:MinkowskiSpacetime ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "α encodes the ratio of electron velocity to c; this relativistic ratio is defined within the Minkowski spacetime geometry (mink:MinkowskiSpacetime)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:CylindricalWaveExpansion ; il:target bsl:BesselFunctionFamily ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Sommerfeld integral representation of diffracted fields expands in cylindrical waves whose radial part is the Bessel-function family (bsl:BesselFunctionFamily)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:WaveEquation ; il:target bsl:BesselEquation ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Separation of the cylindrical wave equation in Sommerfeld's diffraction problem yields the Bessel equation (bsl:BesselEquation) as the radial ODE." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:BohrModelLimitationProblem ; il:target ex:EllipticalOrbitDimensionalLift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The failure of Bohr's model to explain fine structure drives the dimensional lift." .
+
+ex:c02 a il:Connection ;
+  il:source ex:EllipticalOrbitDimensionalLift ; il:target ex:SommerfeldAtomicModel ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The dimensional lift event produces the Sommerfeld atomic model." .
+
+ex:c03 a il:Connection ;
+  il:source ex:EllipticalOrbitDimensionalLift ; il:target ex:AzimuthalQuantumNumber ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The 2D phase-space quantization reveals the azimuthal quantum number l." .
+
+ex:c04 a il:Connection ;
+  il:source ex:RelativistCorrection ; il:target ex:SommerfeldAtomicModel ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Relativistic mass-velocity corrections are essential to deriving the fine-structure energy splitting." .
+
+ex:c05 a il:Connection ;
+  il:source ex:SommerfeldAtomicModel ; il:target ex:FineStructureProblem ;
+  il:connectionType il:solves ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The atomic model with relativistic elliptical orbits quantitatively explains spectral fine structure." .
+
+ex:c06 a il:Connection ;
+  il:source ex:SpectralSplittingObservation ; il:target ex:FineStructureProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Observed spectral multiplicity drives the search for a deeper theoretical explanation." .
+
+ex:c07 a il:Connection ;
+  il:source ex:FineStructureProblem ; il:target ex:FineStructureInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need to quantify the splitting magnitude motivates the discovery of α." .
+
+ex:c08 a il:Connection ;
+  il:source ex:FineStructureInvariantDiscovery ; il:target ex:FineStructureConstant ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant-discovery event produces α." .
+
+ex:c09 a il:Connection ;
+  il:source ex:FineStructureConstant ; il:target ex:ElectromagneticCoupling ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "α quantifies the electromagnetic coupling strength between elementary charged particles." .
+
+ex:c10 a il:Connection ;
+  il:source ex:FineStructureConstant ; il:target ex:QuantumMechanics ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "α becomes a cornerstone of QED and the coupling constant of the full quantum theory of electromagnetism." .
+
+ex:c11 a il:Connection ;
+  il:source ex:DiffractionProblem ; il:target ex:DiffractionFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The absence of a rigorous diffraction theory motivates the frame inversion." .
+
+ex:c12 a il:Connection ;
+  il:source ex:DiffractionFrameInversion ; il:target ex:SommerfeldDiffractionTheory ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The frame-inversion event produces Sommerfeld's exact diffraction theory." .
+
+ex:c13 a il:Connection ;
+  il:source ex:GeometricDiffractionObstacle ; il:target ex:DiffractionProblem ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The approximate Huygens–Fresnel approach blocks progress toward an exact solution." .
+
+ex:c14 a il:Connection ;
+  il:source ex:WaveEquation ; il:target ex:SommerfeldDiffractionTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The exact wave equation is the PDE whose boundary-value problem Sommerfeld solves." .
+
+ex:c15 a il:Connection ;
+  il:source ex:PartialDiffEqMethod ; il:target ex:SommerfeldDiffractionTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Klein's complex-variable PDE methods are the tools Sommerfeld applies to diffraction." .
+
+ex:c16 a il:Connection ;
+  il:source ex:BoundaryCondition ; il:target ex:SommerfeldDiffractionTheory ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Exact boundary conditions at the conducting edge are the defining constraint of Sommerfeld's solution." .
+
+ex:c17 a il:Connection ;
+  il:source ex:CylindricalWaveExpansion ; il:target ex:SommerfeldDiffractionTheory ;
+  il:connectionType il:formalizes ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The Sommerfeld integral (cylindrical-wave expansion) is the formal solution representation." .
+
+ex:c18 a il:Connection ;
+  il:source ex:SommerfeldAtomicModel ; il:target ex:AtomicSpectroscopy ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The atomic model with quantum numbers n, l, m founds systematic quantum spectroscopy." .
+
+ex:c19 a il:Connection ;
+  il:source ex:QuantizationRule ; il:target ex:SommerfeldAtomicModel ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Sommerfeld_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The Sommerfeld–Wilson quantization rule ∮ p dq = nℏ is the formal foundation of the atomic model." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Wilson ; il:target ex:QuantizationRule ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "William Wilson independently proposed the same quantization rule in 1915." .
+
+ex:c21 a il:Connection ;
+  il:source ex:SommerfeldAtomicModel ; il:target ex:QuantumMechanics ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The Sommerfeld model provided the framework and tradition (Munich school) within which Heisenberg and Pauli built quantum mechanics." .
+
+ex:c22 a il:Connection ;
+  il:source ex:Heisenberg ; il:target ex:QuantumMechanics ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Sommerfeld_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Heisenberg (Sommerfeld's doctoral student) created matrix mechanics, the first formulation of quantum mechanics." .

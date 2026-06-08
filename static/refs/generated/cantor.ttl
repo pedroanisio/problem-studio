@@ -1,0 +1,796 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/cantor-lineage#> .
+@prefix ded:  <https://example.org/dedekind-lineage#> .
+@prefix lz:   <https://example.org/luzin-lineage#> .
+@prefix dir:  <https://example.org/dirichlet-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/cantor-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/dedekind-lineage> ,
+    <https://example.org/luzin-lineage> ,
+    <https://example.org/dirichlet-lineage> ;
+  dct:title "Georg Cantor Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Georg Cantor's idea-lineage (1845–1918), the German
+  mathematician who founded set theory and introduced transfinite numbers.
+  Three breakthroughs are modelled with diverse operators:
+
+    1. UNCOUNTABILITY OF THE REALS (1874): the real numbers cannot be placed
+       in one-to-one correspondence with the natural numbers — the first proof
+       that there are different sizes of infinity. (Primary SBO-5.)
+    2. TRANSFINITE ORDINALS / GRUNDLAGEN (1883): ordinal numbers introduced
+       as a new autonomous extension of the natural numbers, founding the
+       theory of well-ordered sets. (Primary SBO-2.)
+    3. DIAGONAL ARGUMENT AND POWER SET THEOREM (1891): no set can be mapped
+       onto its power set — a meta-level escape from the assumption that
+       infinity is a single undifferentiated concept. (Primary SBO-7.)
+
+  Cantor's early work on trigonometric series (1872) connects directly to the
+  Dirichlet lineage (Fourier convergence) and feeds forward into the Luzin
+  lineage (descriptive set theory). His real-number construction interacts
+  deeply with Dedekind's cut construction (Dedekind lineage).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) appears
+  only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of the
+  breakthroughs, not Cantor's private psychology. Classifications are an
+  interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:CantorIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Georg Cantor: Uncountability, Transfinite Ordinals, and the Diagonal Argument" ;
+  il:description """
+  A lineage map from Cantor's 1874 uncountability proof, through the 1883
+  Grundlagen founding transfinite ordinal arithmetic, to the 1891 diagonal
+  argument yielding the power set theorem.
+  """ ;
+  il:hasNode
+    ex:Cantor , ex:Dedekind , ex:Kronecker , ex:Hilbert , ex:Weierstrass ,
+    ex:SetTheoryCommunity , ex:AnalysisCommunity , ex:FoundationsCommunity ,
+
+    ex:SetTheoryDomain , ex:RealAnalysisDomain , ex:NumberTheoryDomain ,
+    ex:FoundationsDomain ,
+
+    ex:TrigSeriesProblem , ex:CountabilityProblem , ex:WellOrderingProblem ,
+    ex:ParadoxObstacle ,
+
+    ex:OldSingleInfinityRep , ex:NewCardinalHierarchyRep ,
+
+    ex:UncountabilityInvariantDiscovery ,
+    ex:TransfiniteOrdinalsOntologyExpansion ,
+    ex:DiagonalMetaLevelEscape ,
+
+    ex:RealLine , ex:CardinalNumber , ex:AlephNull , ex:CountableSet ,
+    ex:UncountableSet , ex:TransfiniteOrdinal , ex:OmegaOrdinal ,
+    ex:PowerSet , ex:CantorsTheorem , ex:WellOrder ,
+    ex:SetTheory , ex:ContinuumHypothesis , ex:DiagonalMethod ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:UncountabilityBreakthrough ,
+    ex:GrundlagenBreakthrough ,
+    ex:DiagonalBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Cantor a il:Person ;
+  il:name "Georg Cantor" ;
+  il:description "German mathematician; founder of set theory and inventor of transfinite numbers." ;
+  il:year "1845"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Halle" ;
+  schema:birthPlace "Saint Petersburg, Russia" ;
+  schema:deathDate "1918"^^xsd:gYear ;
+  schema:knowsAbout "set theory" .
+
+ex:Dedekind a il:Person ;
+  il:name "Richard Dedekind" ;
+  il:description "Cantor's principal correspondent; independently constructed the real numbers via cuts." ;
+  il:year "1831"^^xsd:gYear ;
+  owl:sameAs ded:Dedekind .
+
+ex:Kronecker a il:Person ;
+  il:name "Leopold Kronecker" ;
+  il:description "Cantor's main critic; finitist opponent of transfinite numbers." ;
+  il:year "1823"^^xsd:gYear .
+
+ex:Hilbert a il:Person ;
+  il:name "David Hilbert" ;
+  il:description "Supported Cantor's program; called set theory 'a paradise from which no one shall expel us'." ;
+  il:year "1862"^^xsd:gYear .
+
+ex:Weierstrass a il:Person ;
+  il:name "Karl Weierstrass" ;
+  il:description "Cantor's doctoral advisor at Berlin; rigorous analyst." ;
+  il:year "1815"^^xsd:gYear .
+
+ex:SetTheoryCommunity a il:Community ;
+  il:name "Set theory community" ;
+  il:description "Mathematicians working on the foundations of set theory following Cantor." .
+
+ex:AnalysisCommunity a il:Community ;
+  il:name "Analysis community" ;
+  il:description "The community of analysts working on trigonometric series and real functions." .
+
+ex:FoundationsCommunity a il:Community ;
+  il:name "Foundations of mathematics community" ;
+  il:description "Logicians and mathematicians concerned with the foundations of mathematics." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:SetTheoryDomain a il:Domain ; il:name "Set theory" .
+ex:RealAnalysisDomain a il:Domain ; il:name "Real analysis" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:FoundationsDomain a il:Domain ; il:name "Foundations of mathematics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:TrigSeriesProblem a il:Problem ;
+  il:name "Uniqueness of trigonometric series representations" ;
+  il:description "Is the representation of a function by a trigonometric series unique? Cantor's work on this led directly to the definition of real numbers and derived sets." ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:CountabilityProblem a il:Problem ;
+  il:name "Are all infinite sets the same size?" ;
+  il:description "Do the natural numbers and the real numbers have the same cardinality? Cantor showed they do not." ;
+  il:belongsToDomain ex:SetTheoryDomain ;
+  il:hasQuestion ex:TrigSeriesProblem .
+
+ex:WellOrderingProblem a il:Problem ;
+  il:name "Can infinite sets be ordered like the natural numbers?" ;
+  il:description "Is there a coherent arithmetic of infinite ordinal and cardinal numbers extending the finite case?" ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:ParadoxObstacle a il:Obstacle ;
+  il:name "Set-theoretic paradoxes" ;
+  il:description "Russell's paradox and Burali-Forti's paradox threatened the naive set-theoretic foundations Cantor built." ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldSingleInfinityRep a il:RepresentationState ;
+  il:name "Old representation: infinity as an undifferentiated whole" ;
+  il:description "All infinite collections were treated as equally infinite; no hierarchy of sizes was conceivable." ;
+  il:representationInput ex:CountabilityProblem ;
+  il:representationPrimitive ex:CountableSet ;
+  il:representationGoal ex:SetTheoryDomain .
+
+ex:NewCardinalHierarchyRep a il:RepresentationState ;
+  il:name "New representation: a stratified hierarchy of infinite cardinals" ;
+  il:description "Different infinite sets have distinct cardinalities; the alephs form an ascending hierarchy." ;
+  il:representationInput ex:CountabilityProblem ;
+  il:representationPrimitive ex:CardinalNumber ;
+  il:representationOutput ex:CantorsTheorem ;
+  il:representationGoal ex:SetTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:RealLine a il:MathematicalObject ;
+  il:name "Real number line" ;
+  il:description "The continuum of real numbers; shown by Cantor to be uncountable." ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:CardinalNumber a il:MathematicalObject ;
+  il:name "Cardinal number" ;
+  il:description "A measure of the size (cardinality) of a set, generalizing finite counting to infinite sets." ;
+  il:createdBy ex:Cantor ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:AlephNull a il:MathematicalObject ;
+  il:name "Aleph-null (ℵ₀)" ;
+  il:description "The smallest infinite cardinal, the cardinality of the natural numbers." ;
+  il:createdBy ex:Cantor ;
+  il:symbol "ℵ₀" ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:CountableSet a il:MathematicalObject ;
+  il:name "Countable set" ;
+  il:description "A set in bijection with the natural numbers or a subset thereof." ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:UncountableSet a il:MathematicalObject ;
+  il:name "Uncountable set" ;
+  il:description "A set that cannot be placed in bijection with the natural numbers; e.g., ℝ." ;
+  il:createdBy ex:Cantor ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:TransfiniteOrdinal a il:MathematicalObject ;
+  il:name "Transfinite ordinal number" ;
+  il:description "An ordinal number extending beyond all finite ordinals; e.g., ω, ω+1, ω·2, …" ;
+  il:createdBy ex:Cantor ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:OmegaOrdinal a il:Invariant ;
+  il:name "Omega (ω) — the first transfinite ordinal" ;
+  il:description "The order-type of the well-ordered set of natural numbers; the foundation of transfinite arithmetic." ;
+  il:createdBy ex:Cantor ;
+  il:symbol "ω" ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:PowerSet a il:MathematicalObject ;
+  il:name "Power set" ;
+  il:description "The set of all subsets of a given set; Cantor proved |P(X)| > |X| for any set X." ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:CantorsTheorem a il:Principle ;
+  il:name "Cantor's theorem" ;
+  il:description "For any set X, the power set P(X) has strictly greater cardinality than X." ;
+  il:createdBy ex:Cantor ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:WellOrder a il:MathematicalObject ;
+  il:name "Well-ordering" ;
+  il:description "A total order in which every non-empty subset has a least element; the basis for transfinite induction." ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:SetTheory a il:Theory ;
+  il:name "Cantorian set theory" ;
+  il:description "The mathematical theory of sets and transfinite numbers, founded by Cantor." ;
+  il:createdBy ex:Cantor ;
+  il:belongsToDomain ex:SetTheoryDomain ;
+  il:usesMathematics ex:CardinalNumber ;
+  il:usesMathematics ex:TransfiniteOrdinal ;
+  il:addressesProblem ex:CountabilityProblem .
+
+ex:ContinuumHypothesis a il:Principle ;
+  il:name "Continuum hypothesis" ;
+  il:description "Cantor's conjecture that 2^(ℵ₀) = ℵ₁; there is no cardinal strictly between ℵ₀ and the cardinality of the reals." ;
+  il:createdBy ex:Cantor ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+ex:DiagonalMethod a il:Method ;
+  il:name "Diagonal argument" ;
+  il:description "A proof technique that constructs an object differing from every member of a listed set by its n-th component." ;
+  il:createdBy ex:Cantor ;
+  il:belongsToDomain ex:SetTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_CardinalityInvariant a il:InstanceToInvariantPattern ;
+  il:name "Cardinality-as-invariant pattern" ;
+  il:description "Bijection is used to define an invariant (cardinality) that distinguishes infinite sets from one another." .
+
+ex:Pattern_OrdinalAsNewObject a il:RelationToObjectPattern ;
+  il:name "Order-type-as-object pattern" ;
+  il:description "An ordering relation is reified as a first-class mathematical object (ordinal number)." .
+
+ex:Pattern_MetaEscapeInfinity a il:SolutionToSolvabilityPattern ;
+  il:name "Meta-escape from uniform infinity pattern" ;
+  il:description "Instead of asking what a given infinite set contains, ask whether all infinities can even be compared — yielding the power set theorem and the aleph hierarchy." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:UncountabilityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Uncountability of the reals — cardinality as invariant" ;
+  il:description "Cantor's 1874 proof that no bijection exists between ℕ and ℝ; cardinality becomes the invariant distinguishing infinite sets." ;
+  il:performedBy ex:Cantor ;
+  il:hasInput ex:CountabilityProblem ;
+  il:hasOutput ex:UncountableSet ;
+  il:hasOutput ex:CardinalNumber ;
+  il:discoversInvariant ex:OmegaOrdinal ;
+  il:hasCognitivePattern ex:Pattern_CardinalityInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:TransfiniteOrdinalsOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Transfinite ordinals ontology expansion — Grundlagen 1883" ;
+  il:description "Ordinal numbers are introduced as autonomous mathematical objects extending the natural numbers, with a full arithmetic of transfinite ordinals." ;
+  il:performedBy ex:Cantor ;
+  il:hasInput ex:WellOrderingProblem ;
+  il:hasOutput ex:TransfiniteOrdinal ;
+  il:hasOutput ex:SetTheory ;
+  il:expandsOntologyWith ex:TransfiniteOrdinal ;
+  il:expandsOntologyWith ex:WellOrder ;
+  il:hasCognitivePattern ex:Pattern_OrdinalAsNewObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:DiagonalMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Diagonal argument — meta-level escape from uniform infinity" ;
+  il:description "The 1891 diagonal method shows that no set surjects onto its power set, escaping the assumption that all infinities are comparable by any fixed enumeration." ;
+  il:performedBy ex:Cantor ;
+  il:hasInput ex:CountabilityProblem ;
+  il:hasOutput ex:CantorsTheorem ;
+  il:hasOutput ex:DiagonalMethod ;
+  il:escapesMetaLevelOf ex:CountabilityProblem ;
+  il:hasCognitivePattern ex:Pattern_MetaEscapeInfinity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:UncountabilityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Uncountability of the reals breakthrough" ;
+  il:description "Cantor's 1874 proof that the real numbers are strictly more numerous than the natural numbers." ;
+  il:performedBy ex:Cantor ;
+  il:hasInput ex:CountabilityProblem ;
+  il:hasOutput ex:UncountableSet ;
+  il:hasOutput ex:CardinalNumber ;
+  il:hasCognitivePattern ex:Pattern_CardinalityInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Georg Cantor" ;
+  bc:year 1874 ;
+  bc:workTitle "Ueber eine Eigenschaft des Inbegriffes aller reellen algebraischen Zahlen" ;
+  bc:domain "Set theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Cardinality (the invariant of one-to-one
+  correspondence) is discovered to distinguish infinite sets: |ℕ| < |ℝ|.
+
+  Secondary:
+    SBO-4 Representation Shift: infinity shifts from a single undifferentiated
+      concept to a stratified hierarchy of cardinals.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the bijection technique (already used for
+      finite counting) is transferred to infinite sets (a GBO is never primary
+      — CL-6).
+
+  Cross-link: Dedekind's cut construction of ℝ (ded:DedekindCut) provides the
+  rigorous real-number substrate on which Cantor's cardinality argument operates.
+  """ .
+
+ex:GrundlagenBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Grundlagen — transfinite ordinals breakthrough" ;
+  il:description "Cantor's 1883 Grundlagen einer allgemeinen Mannigfaltigkeitslehre, founding transfinite ordinal arithmetic." ;
+  il:performedBy ex:Cantor ;
+  il:hasInput ex:WellOrderingProblem ;
+  il:hasOutput ex:TransfiniteOrdinal ;
+  il:hasOutput ex:SetTheory ;
+  il:hasCognitivePattern ex:Pattern_OrdinalAsNewObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Georg Cantor" ;
+  bc:year 1883 ;
+  bc:workTitle "Grundlagen einer allgemeinen Mannigfaltigkeitslehre" ;
+  bc:domain "Set theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Transfinite ordinal numbers (ω, ω+1, …,
+  ω², …) are introduced as autonomous first-class mathematical objects,
+  extending the natural numbers.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the order-type (ordinal) is the invariant
+      distinguishing well-ordered sets up to isomorphism.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the successor and limit constructions
+      from finite arithmetic are transferred into the transfinite (a GBO is
+      never primary — CL-6).
+
+  Cross-link: Cantor's transfinite ordinals feed directly into Luzin's
+  descriptive set theory (lz:SetTheoryDomain) and the projective hierarchy.
+  """ .
+
+ex:DiagonalBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Diagonal argument and power set theorem breakthrough" ;
+  il:description "Cantor's 1891 diagonal method proving that P(X) is strictly larger than X for any set X." ;
+  il:performedBy ex:Cantor ;
+  il:hasInput ex:CountabilityProblem ;
+  il:hasOutput ex:CantorsTheorem ;
+  il:hasOutput ex:DiagonalMethod ;
+  il:hasCognitivePattern ex:Pattern_MetaEscapeInfinity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Georg Cantor" ;
+  bc:year 1891 ;
+  bc:workTitle "Ueber eine elementare Frage der Mannigfaltigkeitslehre" ;
+  bc:domain "Set theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 MetaLevelEscape. Instead of trying to enumerate the real
+  numbers, Cantor escapes to a meta-argument: any proposed enumeration of a
+  set X fails to reach P(X), so |P(X)| > |X| for every set.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the power set and the aleph hierarchy become
+      canonical objects; the method seeds Gödel's incompleteness proof and
+      Turing's halting problem argument.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the diagonal construction pattern is
+      transferred across mathematics (a GBO is never primary — CL-6).
+
+  Cross-link: Dirichlet's Fourier convergence work (dir:FourierSeries) is the
+  direct ancestor of Cantor's trigonometric series research that led him to
+  set theory.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Countability a il:Trigger ;
+  il:roleEntity ex:CountabilityProblem ;
+  il:roleInBreakthrough ex:UncountabilityBreakthrough ;
+  il:roleDescription "The question of whether all infinite sets are equinumerous is the trigger." .
+
+ex:Role_Invariant_Cardinality a il:InvariantRole ;
+  il:roleEntity ex:CardinalNumber ;
+  il:roleInBreakthrough ex:UncountabilityBreakthrough ;
+  il:roleDescription "Cardinality is the invariant that classifies infinite sets." .
+
+ex:Role_NewPrimitive_Ordinal a il:NewPrimitiveRole ;
+  il:roleEntity ex:TransfiniteOrdinal ;
+  il:roleInBreakthrough ex:GrundlagenBreakthrough ;
+  il:roleDescription "Transfinite ordinal numbers are the new objects introduced." .
+
+ex:Role_Invariant_OrderType a il:InvariantRole ;
+  il:roleEntity ex:OmegaOrdinal ;
+  il:roleInBreakthrough ex:GrundlagenBreakthrough ;
+  il:roleDescription "The order-type ω is the invariant of well-ordered sets." .
+
+ex:Role_NewPrimitive_PowerSet a il:NewPrimitiveRole ;
+  il:roleEntity ex:PowerSet ;
+  il:roleInBreakthrough ex:DiagonalBreakthrough ;
+  il:roleDescription "The power set becomes the key object showing strictly larger cardinality." .
+
+ex:Role_ResultingTheory_SetTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:SetTheory ;
+  il:roleInBreakthrough ex:DiagonalBreakthrough ;
+  il:roleDescription "Cantorian set theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Cantor1874 a il:TextSource ;
+  il:name "Cantor, Ueber eine Eigenschaft des Inbegriffes aller reellen algebraischen Zahlen (1874)" ;
+  il:description "First proof of the uncountability of the real numbers." ;
+  il:year "1874"^^xsd:gYear .
+
+ex:Source_Grundlagen1883 a il:TextSource ;
+  il:name "Cantor, Grundlagen einer allgemeinen Mannigfaltigkeitslehre (1883)" ;
+  il:description "The Grundlagen, introducing transfinite ordinals and the theory of sets." ;
+  il:year "1883"^^xsd:gYear .
+
+ex:Source_Diagonal1891 a il:TextSource ;
+  il:name "Cantor, Ueber eine elementare Frage der Mannigfaltigkeitslehre (1891)" ;
+  il:description "The diagonal argument proving |P(X)| > |X|." ;
+  il:year "1891"^^xsd:gYear .
+
+ex:Evidence_Cantor_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Cantor's works" ;
+  il:description "Primary source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Cantor1874 ;
+  il:derivedFromSource ex:Source_Grundlagen1883 ;
+  il:derivedFromSource ex:Source_Diagonal1891 .
+
+ex:Evidence_Cantor_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Cantor's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Cantor_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Cantor breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Dedekind / Luzin / Dirichlet)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:UncountableSet ;
+  il:target ded:DedekindCut ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Cantor's uncountability proof operates on the real line, whose rigorous construction (ded:DedekindCut) Dedekind supplied in the same year 1872." .
+
+ex:x02 a il:Connection ;
+  il:source ex:Cantor ;
+  il:target ded:Cantor ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "ex:Cantor is the same person recorded in the Dedekind lineage (ded:Cantor); their 1873-74 correspondence is historically attested." .
+
+ex:x03 a il:Connection ;
+  il:source ex:SetTheory ;
+  il:target lz:SetTheoryDomain ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Cantor's set theory is the direct foundation of the descriptive set theory (lz:SetTheoryDomain) in the Luzin lineage." .
+
+ex:x04 a il:Connection ;
+  il:source ex:TransfiniteOrdinal ;
+  il:target lz:ProjectiveHierarchy ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Cantor's transfinite ordinals underpin Luzin's projective hierarchy (lz:ProjectiveHierarchy) of definable sets." .
+
+ex:x05 a il:Connection ;
+  il:source ex:TrigSeriesProblem ;
+  il:target dir:FourierSeries ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Cantor's foundational trigonometric-series question (uniqueness of representations) grew directly out of Dirichlet's Fourier series work (dir:FourierSeries)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:DiagonalMethod ;
+  il:target lz:DescriptiveSetTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Cantor's diagonal method is a key tool in descriptive set theory (lz:DescriptiveSetTheory), used by Luzin and his school." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:TrigSeriesProblem ;
+  il:target ex:CountabilityProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The uniqueness question for trigonometric series led Cantor to think about sets of points, then to the countability question." .
+
+ex:c02 a il:Connection ;
+  il:source ex:CountabilityProblem ;
+  il:target ex:UncountabilityInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The cardinality question drives the 1874 discovery." .
+
+ex:c03 a il:Connection ;
+  il:source ex:UncountabilityInvariantDiscovery ;
+  il:target ex:UncountableSet ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The discovery establishes the existence of uncountable sets." .
+
+ex:c04 a il:Connection ;
+  il:source ex:RealLine ;
+  il:target ex:UncountableSet ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The real line is the canonical example of an uncountable set." .
+
+ex:c05 a il:Connection ;
+  il:source ex:UncountableSet ;
+  il:target ex:CardinalNumber ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Establishing different sizes of infinity requires the concept of cardinal number." .
+
+ex:c06 a il:Connection ;
+  il:source ex:CardinalNumber ;
+  il:target ex:AlephNull ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The cardinal number concept directly yields the aleph sequence." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Dedekind ;
+  il:target ex:CountabilityProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Cantor's correspondence with Dedekind in 1873-74 catalysed the discovery." .
+
+ex:c08 a il:Connection ;
+  il:source ex:WellOrderingProblem ;
+  il:target ex:TransfiniteOrdinalsOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need to order and compare infinite sets motivates transfinite ordinals." .
+
+ex:c09 a il:Connection ;
+  il:source ex:TransfiniteOrdinalsOntologyExpansion ;
+  il:target ex:TransfiniteOrdinal ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The Grundlagen introduces transfinite ordinals as first-class objects." .
+
+ex:c10 a il:Connection ;
+  il:source ex:OmegaOrdinal ;
+  il:target ex:TransfiniteOrdinal ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "ω is the base case of the transfinite ordinal hierarchy." .
+
+ex:c11 a il:Connection ;
+  il:source ex:TransfiniteOrdinal ;
+  il:target ex:SetTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Transfinite ordinals form the backbone of Cantorian set theory." .
+
+ex:c12 a il:Connection ;
+  il:source ex:CountabilityProblem ;
+  il:target ex:DiagonalMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The question of comparing infinite sets' sizes motivates the diagonal argument." .
+
+ex:c13 a il:Connection ;
+  il:source ex:DiagonalMetaLevelEscape ;
+  il:target ex:CantorsTheorem ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The diagonal method establishes Cantor's theorem." .
+
+ex:c14 a il:Connection ;
+  il:source ex:PowerSet ;
+  il:target ex:CantorsTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The power set is the key object in the proof of Cantor's theorem." .
+
+ex:c15 a il:Connection ;
+  il:source ex:CantorsTheorem ;
+  il:target ex:ContinuumHypothesis ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Cantor's theorem yields 2^ℵ₀ > ℵ₀, raising the question of whether 2^ℵ₀ = ℵ₁." .
+
+ex:c16 a il:Connection ;
+  il:source ex:DiagonalMethod ;
+  il:target ex:SetTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The diagonal method is a foundational tool of set theory and mathematical logic." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Kronecker ;
+  il:target ex:CountabilityProblem ;
+  il:connectionType il:contradicts ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Kronecker rejected Cantor's actual infinities, opposing the entire programme." .
+
+ex:c18 a il:Connection ;
+  il:source ex:ParadoxObstacle ;
+  il:target ex:SetTheory ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Set-theoretic paradoxes constrained naive set theory, eventually requiring axiomatic foundations." .
+
+ex:c19 a il:Connection ;
+  il:source ex:SetTheory ;
+  il:target ex:ContinuumHypothesis ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Set theory generates the continuum hypothesis as its foremost open problem." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Hilbert ;
+  il:target ex:SetTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Hilbert championed Cantor's set theory and placed the continuum hypothesis first on his 1900 problem list." .
+
+ex:c21 a il:Connection ;
+  il:source ex:OldSingleInfinityRep ;
+  il:target ex:NewCardinalHierarchyRep ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Cantor's work transforms the monolithic concept of infinity into a stratified hierarchy." .
+
+ex:c22 a il:Connection ;
+  il:source ex:UncountabilityBreakthrough ;
+  il:target ex:GrundlagenBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Cantor_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Establishing that ℝ is uncountable motivates the need for a systematic ordinal arithmetic." .

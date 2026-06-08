@@ -1,0 +1,779 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/vonneumann-lineage#> .
+@prefix dh:   <https://example.org/hilbert-space-lineage#> .
+@prefix kol:  <https://example.org/kolmogorov-lineage#> .
+@prefix weyl: <https://example.org/weyl-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/vonneumann-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/hilbert-space-lineage> ,
+    <https://example.org/kolmogorov-lineage> ,
+    <https://example.org/weyl-lineage> ;
+  dct:title "John von Neumann Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing John von Neumann's idea-lineage (1903-1957), a Hungarian-American
+  mathematician who made foundational contributions to functional analysis, quantum mechanics,
+  game theory, ergodic theory, and computer science. Three breakthroughs are modelled,
+  with diverse primary operators:
+
+    1. VON NEUMANN ALGEBRAS (1929-1949): the systematic study of rings of bounded operators
+       on a Hilbert space, giving a new class of mathematical objects (W*-algebras / factors).
+       (Primary SBO-2 Ontology Expansion.)
+
+    2. MINIMAX THEOREM / GAME THEORY (1928): von Neumann proved that every finite two-person
+       zero-sum game has a saddle-point solution in mixed strategies — the founding theorem
+       of mathematical game theory. (Primary SBO-7 Meta-Level Escape.)
+
+    3. MEAN ERGODIC THEOREM (1931): time-averages of a unitary operator on a Hilbert space
+       converge in norm to the projection onto the invariant subspace — the first ergodic
+       theorem in infinite-dimensional analysis. (Primary SBO-5 Invariant Discovery.)
+
+  Cross-links: von Neumann algebras rest on Hilbert-space operator theory (dh lineage);
+  the mean ergodic theorem relates to the spectral decomposition of unitary operators
+  (dh:SpectralDecomposition) and to measure-preserving dynamics (kol:ProbabilityMeasure);
+  unitary groups central to both quantum mechanics and ergodic theory link to Weyl's
+  harmonic analysis of compact groups (weyl:UnitaryGroup).
+
+  Per BCP-VOCAB CL-6, GBO operators are never primary; GBO-1 and GBO-2 appear only as
+  bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of the breakthroughs, not
+  von Neumann's private cognition. Operator-algebra dates span a decade of joint work
+  with F.J. Murray; the minimax theorem (1928) is prior to the 1944 book with Morgenstern.
+  Classifications are an interpretive candidate model; dates are primary-publication
+  simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:VonNeumannIdeaLineageMap
+  a il:GraphMap ;
+  il:name "John von Neumann: von Neumann Algebras, Minimax Theorem, Mean Ergodic Theorem" ;
+  il:description """
+  A lineage map from the operator-algebraic foundation of quantum mechanics, through
+  the minimax theorem founding mathematical game theory, to the mean ergodic theorem
+  unifying time averages with spectral theory.
+  """ ;
+  il:hasNode
+    ex:VonNeumann , ex:Murray , ex:Morgenstern , ex:Birkhoff , ex:Wigner ,
+    ex:FunctionalAnalysisCommunity , ex:GameTheoryCommunity , ex:ErgodicTheoryCommunity ,
+
+    ex:OperatorAlgebraDomain , ex:GameTheoryDomain , ex:ErgodicTheoryDomain ,
+    ex:QuantumMechanicsDomain , ex:FunctionalAnalysisDomain ,
+
+    ex:OperatorAlgebraProblem , ex:MinimaxProblem , ex:ErgodicAverageProblem ,
+    ex:QuantumObservablesObservation ,
+
+    ex:OldOperatorRep , ex:NewAlgebraRep ,
+
+    ex:VonNeumannAlgebrasOntologyExpansion ,
+    ex:MinimaxMetaLevelEscape ,
+    ex:MeanErgodicInvariantDiscovery ,
+
+    ex:BoundedOperator , ex:WeakTopology , ex:OperatorAlgebra , ex:Factor ,
+    ex:VonNeumannAlgebraTheory , ex:VonNeumannAlgebraRepresentationShift ,
+    ex:StrategySpace , ex:MixedStrategy , ex:SaddlePoint , ex:MinimaxTheorem ,
+    ex:GameTheory , ex:UnitaryOperator , ex:InvariantSubspace ,
+    ex:MeanErgodicTheorem , ex:SpectralProjection , ex:ErgodicTheory ,
+    ex:HilbertSpaceObject ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:VonNeumannAlgebrasBreakthrough ,
+    ex:MinimaxBreakthrough ,
+    ex:MeanErgodicBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:VonNeumann a il:Person ;
+  il:name "John von Neumann" ;
+  il:description "Hungarian-American mathematician; pioneer of operator algebras, game theory, ergodic theory, and computer science." ;
+  il:year "1903"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "Institute for Advanced Study, Princeton" ;
+  schema:birthPlace "Budapest, Hungary" ;
+  schema:deathDate "1957"^^xsd:gYear ;
+  schema:knowsAbout "functional analysis" ;
+  schema:award "Bôcher Memorial Prize" ;
+  schema:award "Medal of Freedom" ;
+  schema:award "Enrico Fermi Award" .
+
+ex:Murray a il:Person ;
+  il:name "F.J. Murray" ;
+  il:description "Collaborator on von Neumann's rings of operators (von Neumann algebras)." ;
+  il:year "1911"^^xsd:gYear .
+
+ex:Morgenstern a il:Person ;
+  il:name "Oskar Morgenstern" ;
+  il:description "Economist; co-author with von Neumann of Theory of Games and Economic Behavior (1944)." ;
+  il:year "1902"^^xsd:gYear .
+
+ex:Birkhoff a il:Person ;
+  il:name "George David Birkhoff" ;
+  il:description "Proved the pointwise ergodic theorem (1931) nearly simultaneously with von Neumann's mean ergodic theorem." ;
+  il:year "1884"^^xsd:gYear .
+
+ex:Wigner a il:Person ;
+  il:name "Eugene Wigner" ;
+  il:description "Hungarian-American physicist; colleague of von Neumann at Princeton; Nobel Prize 1963." ;
+  il:year "1902"^^xsd:gYear .
+
+ex:FunctionalAnalysisCommunity a il:Community ;
+  il:name "Functional analysis community" ;
+  il:description "The community studying operators, Hilbert spaces, and spectral theory." .
+
+ex:GameTheoryCommunity a il:Community ;
+  il:name "Game theory community" ;
+  il:description "The community studying mathematical models of strategic interaction." .
+
+ex:ErgodicTheoryCommunity a il:Community ;
+  il:name "Ergodic theory community" ;
+  il:description "The community studying time averages and measure-preserving dynamical systems." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:OperatorAlgebraDomain a il:Domain ; il:name "Operator algebras" .
+ex:GameTheoryDomain a il:Domain ; il:name "Game theory" .
+ex:ErgodicTheoryDomain a il:Domain ; il:name "Ergodic theory" .
+ex:QuantumMechanicsDomain a il:Domain ; il:name "Quantum mechanics" .
+ex:FunctionalAnalysisDomain a il:Domain ; il:name "Functional analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:OperatorAlgebraProblem a il:Problem ;
+  il:name "Algebraic structure of quantum observables" ;
+  il:description "What algebraic and topological structure do the bounded operators representing quantum observables form? Is there a classification?" ;
+  il:belongsToDomain ex:QuantumMechanicsDomain ;
+  il:hasQuestion ex:QuantumObservablesObservation .
+
+ex:QuantumObservablesObservation a il:Observation ;
+  il:name "Observables are bounded operators sharing algebraic closure" ;
+  il:description "Physical observables in quantum mechanics are self-adjoint bounded operators on a Hilbert space; their sums and products are again bounded operators." ;
+  il:belongsToDomain ex:QuantumMechanicsDomain .
+
+ex:MinimaxProblem a il:Problem ;
+  il:name "Optimal strategy in zero-sum conflict" ;
+  il:description "Does every two-person zero-sum game have an optimal strategy, and if so, what is its mathematical form?" ;
+  il:belongsToDomain ex:GameTheoryDomain .
+
+ex:ErgodicAverageProblem a il:Problem ;
+  il:name "Convergence of time averages for measure-preserving maps" ;
+  il:description "Do time averages of a function under a measure-preserving transformation converge, and in what sense?" ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the operator-algebra shift)
+#################################################################
+
+ex:OldOperatorRep a il:RepresentationState ;
+  il:name "Old representation: operators as individual matrices or mappings" ;
+  il:description "Bounded operators on Hilbert space treated case-by-case, without a global algebraic structure." ;
+  il:representationInput ex:OperatorAlgebraProblem ;
+  il:representationPrimitive ex:BoundedOperator ;
+  il:representationGoal ex:OperatorAlgebraDomain .
+
+ex:NewAlgebraRep a il:RepresentationState ;
+  il:name "New representation: operators as elements of a W*-algebra" ;
+  il:description "Bounded operators organised into weakly closed *-algebras (von Neumann algebras / factors), classified by type I/II/III." ;
+  il:representationInput ex:OperatorAlgebraProblem ;
+  il:representationPrimitive ex:OperatorAlgebra ;
+  il:representationPrimitive ex:Factor ;
+  il:representationOutput ex:VonNeumannAlgebraTheory ;
+  il:representationGoal ex:OperatorAlgebraDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:BoundedOperator a il:MathematicalObject ;
+  il:name "Bounded operator on Hilbert space" ;
+  il:description "A continuous linear map on a Hilbert space; the basic object of quantum mechanics and spectral theory." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:WeakTopology a il:MathematicalObject ;
+  il:name "Weak operator topology" ;
+  il:description "The coarsest topology on B(H) making all maps T -> <Tx,y> continuous; defines the closure used in von Neumann algebras." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:OperatorAlgebraDomain .
+
+ex:OperatorAlgebra a il:MathematicalObject ;
+  il:name "Von Neumann algebra (ring of operators)" ;
+  il:description "A *-subalgebra of B(H) closed in the weak operator topology; characterized by the double commutant theorem." ;
+  il:createdBy ex:VonNeumann ;
+  il:createdBy ex:Murray ;
+  il:belongsToDomain ex:OperatorAlgebraDomain .
+
+ex:Factor a il:MathematicalObject ;
+  il:name "Factor (von Neumann algebra with trivial center)" ;
+  il:description "A von Neumann algebra whose center consists only of scalar multiples of the identity; classified into types I, II, III." ;
+  il:createdBy ex:VonNeumann ;
+  il:createdBy ex:Murray ;
+  il:belongsToDomain ex:OperatorAlgebraDomain .
+
+ex:VonNeumannAlgebraTheory a il:Theory ;
+  il:name "Theory of von Neumann algebras" ;
+  il:description "The classification and structure theory of W*-algebras, founded in the Murray-von Neumann papers (1936-1943) and the direct integral (1949)." ;
+  il:createdBy ex:VonNeumann ;
+  il:createdBy ex:Murray ;
+  il:belongsToDomain ex:OperatorAlgebraDomain ;
+  il:usesMathematics ex:OperatorAlgebra ;
+  il:usesMathematics ex:Factor ;
+  il:addressesProblem ex:OperatorAlgebraProblem .
+
+ex:HilbertSpaceObject a il:MathematicalObject ;
+  il:name "Hilbert space" ;
+  il:description "A complete inner product space; the ambient setting for all three von Neumann breakthroughs." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:StrategySpace a il:MathematicalObject ;
+  il:name "Strategy space (finite game)" ;
+  il:description "The finite set of pure strategies for each player in a zero-sum game." ;
+  il:belongsToDomain ex:GameTheoryDomain .
+
+ex:MixedStrategy a il:MathematicalObject ;
+  il:name "Mixed strategy (probability distribution over pure strategies)" ;
+  il:description "A probability distribution over a player's pure strategies; the extension that guarantees a minimax equilibrium." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:GameTheoryDomain .
+
+ex:SaddlePoint a il:Invariant ;
+  il:name "Saddle point (minimax equilibrium)" ;
+  il:description "The pair of mixed strategies at which neither player can improve unilaterally; the value guaranteed by the minimax theorem." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:GameTheoryDomain .
+
+ex:MinimaxTheorem a il:Principle ;
+  il:name "Minimax theorem" ;
+  il:description "For every finite two-person zero-sum game, max_x min_y f(x,y) = min_y max_x f(x,y) when mixed strategies are allowed." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:GameTheoryDomain .
+
+ex:GameTheory a il:Theory ;
+  il:name "Mathematical game theory" ;
+  il:description "The mathematical framework for analysing strategic decisions among rational agents, founded by the minimax theorem." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:GameTheoryDomain ;
+  il:usesMathematics ex:MinimaxTheorem ;
+  il:usesMathematics ex:MixedStrategy ;
+  il:addressesProblem ex:MinimaxProblem .
+
+ex:UnitaryOperator a il:MathematicalObject ;
+  il:name "Unitary operator" ;
+  il:description "A norm-preserving invertible linear operator on a Hilbert space; the dynamical object in the mean ergodic theorem." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:InvariantSubspace a il:Invariant ;
+  il:name "Invariant subspace (U-fixed elements)" ;
+  il:description "The closed subspace of H fixed by a unitary U; the limit of Cesàro averages projects onto this space." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:SpectralProjection a il:MathematicalObject ;
+  il:name "Spectral projection onto invariant subspace" ;
+  il:description "The orthogonal projection P: H -> ker(I-U); the limit of (1/n) sum U^k in the von Neumann mean ergodic theorem." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:MeanErgodicTheorem a il:Principle ;
+  il:name "Von Neumann mean ergodic theorem" ;
+  il:description "For any unitary U on a Hilbert space H, the Cesaro average (1/n) sum_{k=0}^{n-1} U^k h converges in norm to the projection of h onto the U-invariant subspace." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:ErgodicTheoryDomain .
+
+ex:ErgodicTheory a il:Theory ;
+  il:name "Ergodic theory (Hilbert space formulation)" ;
+  il:description "The theory of time averages and invariant measures, grounded by von Neumann's mean ergodic theorem in abstract Hilbert space." ;
+  il:createdBy ex:VonNeumann ;
+  il:belongsToDomain ex:ErgodicTheoryDomain ;
+  il:usesMathematics ex:MeanErgodicTheorem ;
+  il:usesMathematics ex:InvariantSubspace ;
+  il:addressesProblem ex:ErgodicAverageProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_OperatorToAlgebra a il:RelationToObjectPattern ;
+  il:name "Operator-to-algebra pattern" ;
+  il:description "A collection of operators is organised into a closed algebra, making the algebra the primary object of study." .
+
+ex:Pattern_SolvabilityViaExtension a il:SolutionToSolvabilityPattern ;
+  il:name "Solvability via mixed-strategy extension pattern" ;
+  il:description "A problem lacking a pure-strategy solution is shown to have a guaranteed solution once the strategy space is extended to probability distributions." .
+
+ex:Pattern_TimeAverageAsProjection a il:InstanceToInvariantPattern ;
+  il:name "Time-average-as-projection pattern" ;
+  il:description "The Cesaro average of iterated operators is shown to converge to a fixed projection, identifying the time average with an invariant subspace." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:VonNeumannAlgebrasOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Von Neumann algebras ontology expansion" ;
+  il:description "The domain of operator theory gains a new class of objects — weakly closed *-algebras (factors) classified by type — providing a mathematical framework for quantum observables beyond individual operators." ;
+  il:performedBy ex:VonNeumann ;
+  il:performedBy ex:Murray ;
+  il:hasInput ex:OperatorAlgebraProblem ;
+  il:hasOutput ex:VonNeumannAlgebraTheory ;
+  il:hasOutput ex:OperatorAlgebra ;
+  il:expandsOntologyWith ex:OperatorAlgebra ;
+  il:expandsOntologyWith ex:Factor ;
+  il:hasCognitivePattern ex:Pattern_OperatorToAlgebra ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:VonNeumannAlgebraRepresentationShift a il:RepresentationShift ;
+  il:name "Operator-to-algebra representation shift" ;
+  il:description "Individual bounded operators are re-represented as elements of weakly closed *-algebras, shifting the unit of analysis from single operators to algebraic systems." ;
+  il:performedBy ex:VonNeumann ;
+  il:hasInput ex:OldOperatorRep ;
+  il:hasOutput ex:NewAlgebraRep ;
+  il:oldRepresentation ex:OldOperatorRep ;
+  il:newRepresentation ex:NewAlgebraRep ;
+  il:introducesPrimitive ex:OperatorAlgebra ;
+  il:introducesPrimitive ex:Factor ;
+  il:hasCognitivePattern ex:Pattern_OperatorToAlgebra ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:MinimaxMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Minimax meta-level escape" ;
+  il:description "Instead of seeking a winning pure strategy for a specific game, von Neumann escapes to the meta-level: proving that every finite zero-sum game has an equilibrium value in mixed strategies." ;
+  il:performedBy ex:VonNeumann ;
+  il:hasInput ex:MinimaxProblem ;
+  il:hasOutput ex:MinimaxTheorem ;
+  il:hasOutput ex:GameTheory ;
+  il:escapesMetaLevelOf ex:MinimaxProblem ;
+  il:hasCognitivePattern ex:Pattern_SolvabilityViaExtension ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MeanErgodicInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Mean ergodic invariant discovery" ;
+  il:description "The Cesaro time average of a unitary orbit converges in norm to the projection onto the U-invariant subspace -- identifying the invariant as a spectral projection." ;
+  il:performedBy ex:VonNeumann ;
+  il:hasInput ex:ErgodicAverageProblem ;
+  il:hasOutput ex:MeanErgodicTheorem ;
+  il:hasOutput ex:InvariantSubspace ;
+  il:discoversInvariant ex:InvariantSubspace ;
+  il:hasCognitivePattern ex:Pattern_TimeAverageAsProjection ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:VonNeumannAlgebrasBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Von Neumann algebras breakthrough" ;
+  il:description "The Murray-von Neumann classification of rings of operators (factors of type I, II, III) founding the theory of operator algebras." ;
+  il:performedBy ex:VonNeumann ;
+  il:performedBy ex:Murray ;
+  il:hasInput ex:OperatorAlgebraProblem ;
+  il:hasOutput ex:VonNeumannAlgebraTheory ;
+  il:hasOutput ex:OperatorAlgebra ;
+  il:hasCognitivePattern ex:Pattern_OperatorToAlgebra ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "John von Neumann and F.J. Murray" ;
+  bc:year 1936 ;
+  bc:workTitle "On Rings of Operators" ;
+  bc:domain "Operator algebras" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The domain of operator theory gains a radically new
+  class of object: weakly closed *-algebras (von Neumann algebras) classified by type I,
+  II, III. Single operators are replaced by algebraic systems as the primary objects.
+
+  Secondary:
+    SBO-4 Representation Shift: operators are re-represented as elements of W*-algebras,
+    reframing quantum mechanics in algebraic rather than matrix terms.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the double-commutant theorem (A'' = A) provides a single
+    beautiful algebraic characterization of all weakly closed *-algebras, compressing the
+    classification into one criterion (a GBO is never primary -- CL-6).
+
+  Cross-link: the Hilbert space framework is the ambient setting (dh:HilbertSpace);
+  Weyl's unitary group representations are the harmonic-analysis counterpart
+  (weyl:UnitaryGroup).
+  """ .
+
+ex:MinimaxBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Minimax theorem breakthrough" ;
+  il:description "Von Neumann's 1928 proof that every finite two-person zero-sum game has a minimax equilibrium in mixed strategies, founding mathematical game theory." ;
+  il:performedBy ex:VonNeumann ;
+  il:hasInput ex:MinimaxProblem ;
+  il:hasOutput ex:MinimaxTheorem ;
+  il:hasOutput ex:GameTheory ;
+  il:hasCognitivePattern ex:Pattern_SolvabilityViaExtension ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "John von Neumann" ;
+  bc:year 1928 ;
+  bc:workTitle "Zur Theorie der Gesellschaftsspiele" ;
+  bc:domain "Game theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of solving for an optimal strategy in a
+  specific game, von Neumann escapes to the meta-level: proving that an equilibrium
+  VALUE always exists for the class of all finite zero-sum games.
+
+  Secondary:
+    SBO-3 Dimensional Lift: extending the discrete strategy space into the higher-
+    dimensional convex hull of mixed strategies (probability simplices), where the
+    minimax equality becomes provable via the separating hyperplane / fixed point theorem.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: transferring fixed-point intuitions from convex
+    analysis into the strategy-space setting (a GBO is never primary -- CL-6).
+
+  Cross-link: the mixed-strategy probability simplex relates to Kolmogorov's
+  probability-measure framework (kol:ProbabilityMeasure); the convex-geometry
+  lift shares structure with Hilbert-space projection (dh:SpectralDecomposition).
+  """ .
+
+ex:MeanErgodicBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mean ergodic theorem breakthrough" ;
+  il:description "Von Neumann's 1931 proof that time averages of a unitary operator on a Hilbert space converge in norm to the orthogonal projection onto the invariant subspace." ;
+  il:performedBy ex:VonNeumann ;
+  il:hasInput ex:ErgodicAverageProblem ;
+  il:hasOutput ex:MeanErgodicTheorem ;
+  il:hasOutput ex:ErgodicTheory ;
+  il:hasCognitivePattern ex:Pattern_TimeAverageAsProjection ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "John von Neumann" ;
+  bc:year 1932 ;
+  bc:workTitle "Proof of the quasi-ergodic hypothesis" ;
+  bc:domain "Ergodic theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The invariant object is the U-fixed subspace and
+  its orthogonal projection: the Cesaro average converges in norm to this projection,
+  identifying time averages with a spectral invariant.
+
+  Secondary:
+    SBO-2 Ontology Expansion: ergodic theory gains a new category of object — the
+    spectral projection P onto the invariant subspace — as the canonical limit of dynamics.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: transferring spectral-decomposition intuitions
+    from finite matrices into the infinite-dimensional unitary operator setting
+    (a GBO is never primary -- CL-6).
+
+  Cross-link: the proof is based on spectral theory of unitary operators
+  (dh:SpectralDecomposition); measure-preserving dynamics link to
+  Kolmogorov's probability-measure framework (kol:ProbabilityMeasure).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_OperatorAlgebra a il:Trigger ;
+  il:roleEntity ex:OperatorAlgebraProblem ;
+  il:roleInBreakthrough ex:VonNeumannAlgebrasBreakthrough ;
+  il:roleDescription "The search for algebraic structure among quantum observables drives the operator-algebra programme." .
+
+ex:Role_NewPrimitive_Factor a il:NewPrimitiveRole ;
+  il:roleEntity ex:Factor ;
+  il:roleInBreakthrough ex:VonNeumannAlgebrasBreakthrough ;
+  il:roleDescription "The factor (type I/II/III) is the new classified object introduced." .
+
+ex:Role_ResultingTheory_OperatorAlg a il:ResultingTheoryRole ;
+  il:roleEntity ex:VonNeumannAlgebraTheory ;
+  il:roleInBreakthrough ex:VonNeumannAlgebrasBreakthrough ;
+  il:roleDescription "The theory of von Neumann algebras is the resulting framework." .
+
+ex:Role_Trigger_Minimax a il:Trigger ;
+  il:roleEntity ex:MinimaxProblem ;
+  il:roleInBreakthrough ex:MinimaxBreakthrough ;
+  il:roleDescription "The zero-sum conflict problem is the trigger for the minimax theorem." .
+
+ex:Role_Invariant_SaddlePoint a il:InvariantRole ;
+  il:roleEntity ex:SaddlePoint ;
+  il:roleInBreakthrough ex:MinimaxBreakthrough ;
+  il:roleDescription "The saddle-point equilibrium value is the invariant guaranteed by the theorem." .
+
+ex:Role_NewPrimitive_MixedStrategy a il:NewPrimitiveRole ;
+  il:roleEntity ex:MixedStrategy ;
+  il:roleInBreakthrough ex:MinimaxBreakthrough ;
+  il:roleDescription "Mixed strategies (probability distributions) are the new primitive that unlocks the equilibrium." .
+
+ex:Role_Trigger_ErgodicAverage a il:Trigger ;
+  il:roleEntity ex:ErgodicAverageProblem ;
+  il:roleInBreakthrough ex:MeanErgodicBreakthrough ;
+  il:roleDescription "Convergence of time averages is the problem the theorem settles." .
+
+ex:Role_Invariant_InvariantSubspace a il:InvariantRole ;
+  il:roleEntity ex:InvariantSubspace ;
+  il:roleInBreakthrough ex:MeanErgodicBreakthrough ;
+  il:roleDescription "The U-invariant subspace is the discovered invariant; averages converge to its projection." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_RingsOfOperators1936 a il:TextSource ;
+  il:name "Murray and von Neumann, On Rings of Operators (1936)" ;
+  il:description "First paper in the Murray-von Neumann operator-algebras series." ;
+  il:year "1936"^^xsd:gYear .
+
+ex:Source_Gesellschaftsspiele1928 a il:TextSource ;
+  il:name "Von Neumann, Zur Theorie der Gesellschaftsspiele (1928)" ;
+  il:description "The paper proving the minimax theorem for finite two-person zero-sum games." ;
+  il:year "1928"^^xsd:gYear .
+
+ex:Source_QuasiErgodicHypothesis1932 a il:TextSource ;
+  il:name "Von Neumann, Proof of the quasi-ergodic hypothesis (1932)" ;
+  il:description "PNAS paper proving the mean ergodic theorem via spectral theory." ;
+  il:year "1932"^^xsd:gYear .
+
+ex:Evidence_VN_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: von Neumann's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_RingsOfOperators1936 ;
+  il:derivedFromSource ex:Source_Gesellschaftsspiele1928 ;
+  il:derivedFromSource ex:Source_QuasiErgodicHypothesis1932 .
+
+ex:Evidence_VN_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among von Neumann's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_VN_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each von Neumann breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:OperatorAlgebra ; il:target dh:HilbertSpace ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Von Neumann algebras are defined as weakly closed *-subalgebras of B(H); the Hilbert space of the dh lineage is the ambient setting." .
+
+ex:x02 a il:Connection ;
+  il:source ex:MeanErgodicTheorem ; il:target dh:SpectralDecomposition ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Von Neumann's proof of the mean ergodic theorem rests on the spectral decomposition of unitary operators (dh:SpectralDecomposition)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:MeanErgodicTheorem ; il:target kol:ProbabilityMeasure ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The mean ergodic theorem applies to measure-preserving maps, linking to Kolmogorov's probability-measure framework (kol:ProbabilityMeasure)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:MixedStrategy ; il:target kol:ProbabilitySpace ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Mixed strategies are probability distributions; they live in a probability space of the kind axiomatized by Kolmogorov (kol:ProbabilitySpace)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:UnitaryOperator ; il:target weyl:UnitaryGroup ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The unitary operators central to von Neumann's ergodic theorem are elements of the unitary groups studied in Weyl's harmonic analysis (weyl:UnitaryGroup)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:VonNeumannAlgebraTheory ; il:target weyl:PeterWeylTheorem ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Both the Peter-Weyl theorem (weyl:PeterWeylTheorem) and von Neumann algebras decompose representations of groups/operators into irreducible components." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:OperatorAlgebraProblem ; il:target ex:VonNeumannAlgebrasOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The problem of classifying quantum observables motivates the operator-algebra programme." .
+
+ex:c02 a il:Connection ;
+  il:source ex:VonNeumannAlgebrasOntologyExpansion ; il:target ex:OperatorAlgebra ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The expansion introduces von Neumann algebras as new mathematical objects." .
+
+ex:c03 a il:Connection ;
+  il:source ex:BoundedOperator ; il:target ex:WeakTopology ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The weak operator topology is defined on bounded operators and governs closure." .
+
+ex:c04 a il:Connection ;
+  il:source ex:WeakTopology ; il:target ex:OperatorAlgebra ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Weak closure defines the von Neumann algebra from any *-subalgebra." .
+
+ex:c05 a il:Connection ;
+  il:source ex:OperatorAlgebra ; il:target ex:Factor ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Factors are the irreducible building blocks of von Neumann algebras." .
+
+ex:c06 a il:Connection ;
+  il:source ex:VonNeumannAlgebraTheory ; il:target ex:HilbertSpaceObject ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The theory is built entirely within a Hilbert space." .
+
+ex:c07 a il:Connection ;
+  il:source ex:QuantumObservablesObservation ; il:target ex:OperatorAlgebraProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The observation that quantum observables form a closed system of operators raises the structural classification problem." .
+
+ex:c08 a il:Connection ;
+  il:source ex:MinimaxProblem ; il:target ex:MinimaxMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The zero-sum conflict problem motivates the meta-level escape to guaranteed equilibrium." .
+
+ex:c09 a il:Connection ;
+  il:source ex:MinimaxMetaLevelEscape ; il:target ex:MinimaxTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The meta-level escape produces the minimax theorem." .
+
+ex:c10 a il:Connection ;
+  il:source ex:StrategySpace ; il:target ex:MixedStrategy ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Mixed strategies generalize pure strategies via probability distributions." .
+
+ex:c11 a il:Connection ;
+  il:source ex:MixedStrategy ; il:target ex:MinimaxTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The mixed-strategy extension is what guarantees the minimax equilibrium exists." .
+
+ex:c12 a il:Connection ;
+  il:source ex:MinimaxTheorem ; il:target ex:GameTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_VN_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The minimax theorem founds the mathematical theory of games." .
+
+ex:c13 a il:Connection ;
+  il:source ex:Morgenstern ; il:target ex:GameTheory ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Morgenstern collaborated with von Neumann to apply game theory to economics (Theory of Games, 1944)." .
+
+ex:c14 a il:Connection ;
+  il:source ex:ErgodicAverageProblem ; il:target ex:MeanErgodicInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The convergence problem for time averages motivates the ergodic invariant discovery." .
+
+ex:c15 a il:Connection ;
+  il:source ex:MeanErgodicInvariantDiscovery ; il:target ex:MeanErgodicTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The discovery of the invariant subspace reveals the mean ergodic theorem." .
+
+ex:c16 a il:Connection ;
+  il:source ex:UnitaryOperator ; il:target ex:InvariantSubspace ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The invariant subspace is defined by the fixed points of a unitary operator." .
+
+ex:c17 a il:Connection ;
+  il:source ex:InvariantSubspace ; il:target ex:SpectralProjection ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The projection onto the invariant subspace is the spectral projection P." .
+
+ex:c18 a il:Connection ;
+  il:source ex:SpectralProjection ; il:target ex:MeanErgodicTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The spectral projection is the limit identified in the mean ergodic theorem." .
+
+ex:c19 a il:Connection ;
+  il:source ex:MeanErgodicTheorem ; il:target ex:ErgodicTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The mean ergodic theorem grounds the abstract Hilbert-space formulation of ergodic theory." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Birkhoff ; il:target ex:MeanErgodicTheorem ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Birkhoff proved the pointwise ergodic theorem nearly simultaneously, providing a complementary result." .
+
+ex:c21 a il:Connection ;
+  il:source ex:HilbertSpaceObject ; il:target ex:UnitaryOperator ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Unitary operators are defined on Hilbert spaces." .
+
+ex:c22 a il:Connection ;
+  il:source ex:VonNeumannAlgebraRepresentationShift ; il:target ex:VonNeumannAlgebraTheory ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_VN_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The representation shift from individual operators to W*-algebras produces the theory of von Neumann algebras." .

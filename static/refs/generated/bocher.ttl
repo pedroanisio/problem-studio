@@ -1,0 +1,809 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/bocher-lineage#> .
+@prefix fou:  <https://example.org/fourier-lineage#> .
+@prefix lap:  <https://example.org/laplace-lineage#> .
+@prefix sch:  <https://example.org/schwarz-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/bocher-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/fourier-lineage> ,
+    <https://example.org/laplace-lineage> ,
+    <https://example.org/schwarz-lineage> ;
+  dct:title "Maxime Bôcher Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Maxime Bôcher's idea-lineage (1867-1918), an American
+  mathematician and Harvard professor who worked on differential equations,
+  series, and algebra. Three breakthroughs are modelled, with diverse operators:
+
+    1. POTENTIAL-THEORY SERIES (1891): Bôcher's Göttingen dissertation expanded
+       the potential function into series in curvilinear coordinate systems,
+       generalizing separation of variables in Laplace's equation to new
+       geometries. (Primary SBO-2.)
+    2. BÔCHER'S THEOREM ON HARMONIC SINGULARITIES: Characterizes the isolated
+       singularities of positive harmonic functions -- a positive harmonic function
+       on a punctured domain decomposes into a Green's function multiple plus a
+       globally harmonic part. (Primary SBO-5.)
+    3. STURM OSCILLATION SYNTHESIS (1897-1917): Bôcher unified, extended, and
+       modernized Sturm's comparison and oscillation theorems for second-order
+       linear ODEs, establishing the meta-level framework for boundary-value
+       eigenproblems. (Primary SBO-7.)
+
+  Bôcher studied under Felix Klein at Göttingen (the Klein lineage). His potential
+  series work extends the Laplace equation of the Laplace lineage; his eigenfunction
+  series connects to the orthogonal expansions of the Fourier lineage; his harmonic
+  singularity theorem links to the Dirichlet problem of the Schwarz lineage.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This is an interpretive candidate model of structural
+  breakthrough patterns, not a claim about Bôcher's private cognition. Classifications
+  of operator types are approximate correspondences, not established fact. Dates
+  are simplified.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:BocherIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Maxime Bôcher: Potential Series, Harmonic Singularities, and Sturm Oscillation" ;
+  il:description """
+  A lineage map from Bôcher's 1891 series expansion of potential functions in
+  curvilinear coordinates, through his theorem on isolated singularities of
+  harmonic functions, to his synthesis and modernization of Sturm's oscillation
+  theory for linear differential equations.
+  """ ;
+  il:hasNode
+    ex:Bocher , ex:Klein , ex:Birkhoff ,
+    ex:HarvardMathCommunity , ex:GermanAnalysisCommunity ,
+
+    ex:DifferentialEquationsDomain , ex:PotentialTheoryDomain ,
+    ex:HarmonicAnalysisDomain , ex:RealAnalysisDomain ,
+
+    ex:PotentialSeriesProblem , ex:HarmonicSingularityProblem ,
+    ex:SturmOscillationProblem , ex:CoordinateSystemsObstacle ,
+
+    ex:OldCartesianPotentialRep , ex:NewCurvilinearSeriesRep ,
+
+    ex:PotentialOntologyExpansion , ex:HarmonicSingularityInvariantDiscovery ,
+    ex:SturmOscillationMetaLevelEscape ,
+
+    ex:LaplaceEquation , ex:PotentialFunction , ex:CurvilinearCoordinates ,
+    ex:SeparationOfVariables , ex:EigenfunctionExpansion ,
+    ex:HarmonicFunction , ex:GreenFunction , ex:IsolatedSingularity ,
+    ex:BocherTheoremHarmonic , ex:BochersPotentialSeries ,
+    ex:SturmComparisonTheorem , ex:OscillationTheorem ,
+    ex:BoundaryValueProblem , ex:LinearODETheory ,
+    ex:OrthogonalFunctions ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:PotentialSeriesBreakthrough ,
+    ex:HarmonicSingularityBreakthrough ,
+    ex:SturmOscillationBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Bocher a il:Person ;
+  il:name "Maxime Bôcher" ;
+  il:description "American mathematician; Harvard professor; pioneer of potential theory series, harmonic singularities, and Sturm oscillation theory for linear ODEs." ;
+  il:year "1867"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "Harvard University" ;
+  schema:birthPlace "Boston, Massachusetts, USA" ;
+  schema:deathDate "1918"^^xsd:gYear ;
+  schema:knowsAbout "differential equations" .
+
+ex:Klein a il:Person ;
+  il:name "Felix Klein" ;
+  il:description "German mathematician at Göttingen; Bôcher's doctoral supervisor; Erlangen Program." ;
+  il:year "1849"^^xsd:gYear .
+
+ex:Birkhoff a il:Person ;
+  il:name "George D. Birkhoff" ;
+  il:description "American mathematician; Bôcher Memorial Prize winner (1923); advanced oscillation theory following Bôcher." ;
+  il:year "1884"^^xsd:gYear .
+
+ex:HarvardMathCommunity a il:Community ;
+  il:name "Harvard mathematics community" ;
+  il:description "The mathematical faculty and students at Harvard, where Bôcher spent his entire career." .
+
+ex:GermanAnalysisCommunity a il:Community ;
+  il:name "Göttingen analysis community" ;
+  il:description "The community around Klein, Schwarz, and Schoenflies at Göttingen in the 1890s." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:DifferentialEquationsDomain a il:Domain ;
+  il:name "Differential equations" .
+
+ex:PotentialTheoryDomain a il:Domain ;
+  il:name "Potential theory" .
+
+ex:HarmonicAnalysisDomain a il:Domain ;
+  il:name "Harmonic analysis" .
+
+ex:RealAnalysisDomain a il:Domain ;
+  il:name "Real analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:PotentialSeriesProblem a il:Problem ;
+  il:name "Expanding the potential function into series in curvilinear coordinates" ;
+  il:description "How can the potential function satisfying Laplace's equation be expanded in convergent series when coordinates other than Cartesian (e.g., ellipsoidal, cyclidic) are used for separation of variables?" ;
+  il:belongsToDomain ex:PotentialTheoryDomain ;
+  il:hasObstacle ex:CoordinateSystemsObstacle .
+
+ex:HarmonicSingularityProblem a il:Problem ;
+  il:name "Classifying isolated singularities of positive harmonic functions" ;
+  il:description "What is the precise structure of a positive harmonic function near an isolated singular point of its domain?" ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:SturmOscillationProblem a il:Problem ;
+  il:name "Generalizing Sturm's comparison and oscillation theorems" ;
+  il:description "Can the classical Sturm oscillation and comparison results for second-order linear ODEs be unified and extended into a systematic meta-theory for boundary-value eigenproblems?" ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:CoordinateSystemsObstacle a il:Obstacle ;
+  il:name "Obstacle: classical series restricted to Cartesian coordinates" ;
+  il:description "Standard Fourier/Legendre expansion methods failed to handle the richer class of curvilinear coordinates arising from Laplace's equation in non-spherical geometry." ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldCartesianPotentialRep a il:RepresentationState ;
+  il:name "Old representation: potential function in Cartesian coordinates" ;
+  il:description "The potential function expressed as a series in Cartesian or spherical harmonics only." ;
+  il:representationInput ex:PotentialSeriesProblem ;
+  il:representationPrimitive ex:LaplaceEquation ;
+  il:representationOutput ex:BochersPotentialSeries ;
+  il:representationGoal ex:PotentialSeriesProblem .
+
+ex:NewCurvilinearSeriesRep a il:RepresentationState ;
+  il:name "New representation: potential series in general curvilinear coordinates" ;
+  il:description "The potential function expanded in series adapted to general curvilinear coordinate systems via separation of variables, yielding new eigenfunction families." ;
+  il:representationInput ex:PotentialSeriesProblem ;
+  il:representationPrimitive ex:CurvilinearCoordinates ;
+  il:representationOutput ex:EigenfunctionExpansion ;
+  il:representationGoal ex:PotentialTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LaplaceEquation a il:Equation ;
+  il:name "Laplace's equation" ;
+  il:description "The second-order PDE ∇²u = 0 whose solutions are harmonic functions." ;
+  il:formula "∇²u = 0" ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:PotentialFunction a il:MathematicalObject ;
+  il:name "Potential function" ;
+  il:description "A function satisfying Laplace's equation, governing gravitational and electrostatic fields." ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:CurvilinearCoordinates a il:MathematicalObject ;
+  il:name "Curvilinear coordinate systems" ;
+  il:description "Non-Cartesian coordinate systems (ellipsoidal, cyclidic, etc.) in which Laplace's equation separates into ODEs." ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:SeparationOfVariables a il:Method ;
+  il:name "Separation of variables" ;
+  il:description "The technique of reducing a PDE to a system of ODEs by assuming a product-form solution." ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:EigenfunctionExpansion a il:MathematicalObject ;
+  il:name "Eigenfunction expansion" ;
+  il:description "Expansion of functions into series of orthogonal eigenfunctions of a Sturm-Liouville operator." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+ex:BochersPotentialSeries a il:Principle ;
+  il:name "Bôcher's potential series expansions" ;
+  il:description "Systematic series developments of the potential function in general curvilinear coordinate systems, classifying all separable cases." ;
+  il:createdBy ex:Bocher ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:HarmonicFunction a il:MathematicalObject ;
+  il:name "Harmonic function" ;
+  il:description "A twice-continuously-differentiable function satisfying Laplace's equation." ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:GreenFunction a il:MathematicalObject ;
+  il:name "Green's function" ;
+  il:description "The fundamental solution of Laplace's equation with a point source; a pole at one point." ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:IsolatedSingularity a il:MathematicalObject ;
+  il:name "Isolated singularity of a harmonic function" ;
+  il:description "A point removed from the domain of a positive harmonic function, around which the function may blow up." ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:BocherTheoremHarmonic a il:Principle ;
+  il:name "Bôcher's theorem on harmonic singularities" ;
+  il:description "A positive harmonic function on a punctured domain decomposes into a constant multiple of the Green's function at the puncture plus a harmonic function on the whole domain." ;
+  il:createdBy ex:Bocher ;
+  il:belongsToDomain ex:PotentialTheoryDomain .
+
+ex:SturmComparisonTheorem a il:Principle ;
+  il:name "Sturm comparison theorem" ;
+  il:description "If q₁ ≥ q₂ then the zeros of solutions of y'' + q₁y = 0 separate those of y'' + q₂y = 0; governs oscillation count." ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:OscillationTheorem a il:Principle ;
+  il:name "Sturm-Bôcher oscillation theorem" ;
+  il:description "The n-th eigenfunction of a Sturm-Liouville boundary-value problem has exactly n-1 zeros in the interior; systematized and extended by Bôcher." ;
+  il:createdBy ex:Bocher ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:BoundaryValueProblem a il:Problem ;
+  il:name "Boundary-value problem" ;
+  il:description "A differential equation with auxiliary conditions prescribed on the boundary of the domain, yielding discrete eigenvalues and eigenfunctions." ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:LinearODETheory a il:Theory ;
+  il:name "Theory of linear ordinary differential equations" ;
+  il:description "The systematic theory of second-order linear ODEs, including existence, oscillation, and boundary-value results, consolidated by Bôcher." ;
+  il:createdBy ex:Bocher ;
+  il:belongsToDomain ex:DifferentialEquationsDomain ;
+  il:usesMathematics ex:SturmComparisonTheorem ;
+  il:usesMathematics ex:OscillationTheorem ;
+  il:addressesProblem ex:SturmOscillationProblem .
+
+ex:OrthogonalFunctions a il:MathematicalObject ;
+  il:name "Orthogonal function systems" ;
+  il:description "Families of functions mutually orthogonal with respect to an inner product; the general setting for Fourier-type series." ;
+  il:belongsToDomain ex:HarmonicAnalysisDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_CoordinateGeneralization a il:ObjectToTransformationPattern ;
+  il:name "Coordinate-generalization pattern" ;
+  il:description "A solution method valid in one coordinate system is extended to a general class of coordinate systems by systematically classifying the separable cases." .
+
+ex:Pattern_SingularityDecomposition a il:InstanceToInvariantPattern ;
+  il:name "Singularity-decomposition pattern" ;
+  il:description "An apparently complex local singularity is shown to have invariant structure: it decomposes universally into a canonical singular part plus a regular part." .
+
+ex:Pattern_OscillationMetaTheory a il:SolutionToSolvabilityPattern ;
+  il:name "Oscillation meta-theory pattern" ;
+  il:description "Instead of solving specific boundary-value problems, one establishes general criteria governing the oscillation count and ordering of eigenfunctions across a whole class of problems." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:PotentialOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Potential-series ontology expansion" ;
+  il:description "The domain of series expansions of the potential function is generalized from spherical/Cartesian to all curvilinear coordinate systems in which Laplace's equation separates, introducing a new family of eigenfunction series." ;
+  il:performedBy ex:Bocher ;
+  il:hasInput ex:PotentialSeriesProblem ;
+  il:hasOutput ex:BochersPotentialSeries ;
+  il:hasOutput ex:EigenfunctionExpansion ;
+  il:expandsOntologyWith ex:CurvilinearCoordinates ;
+  il:expandsOntologyWith ex:EigenfunctionExpansion ;
+  il:hasCognitivePattern ex:Pattern_CoordinateGeneralization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HarmonicSingularityInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Harmonic-singularity invariant discovery" ;
+  il:description "The invariant structure of isolated singularities of positive harmonic functions is discovered: every such singularity is necessarily a Green's function pole, up to a harmonic remainder." ;
+  il:performedBy ex:Bocher ;
+  il:hasInput ex:HarmonicSingularityProblem ;
+  il:hasOutput ex:BocherTheoremHarmonic ;
+  il:discoversInvariant ex:GreenFunction ;
+  il:hasCognitivePattern ex:Pattern_SingularityDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SturmOscillationMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Sturm-oscillation meta-level escape" ;
+  il:description "Instead of solving individual boundary-value ODEs, Bôcher shifts to explaining the general conditions governing the oscillation and eigenvalue structure of all second-order linear boundary-value problems." ;
+  il:performedBy ex:Bocher ;
+  il:hasInput ex:SturmOscillationProblem ;
+  il:hasOutput ex:OscillationTheorem ;
+  il:hasOutput ex:LinearODETheory ;
+  il:escapesMetaLevelOf ex:BoundaryValueProblem ;
+  il:hasCognitivePattern ex:Pattern_OscillationMetaTheory ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:PotentialSeriesBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Potential-theory series breakthrough" ;
+  il:description "Bôcher's 1891 dissertation expanding the potential function into series in general curvilinear coordinates, extending Laplace equation separation of variables." ;
+  il:performedBy ex:Bocher ;
+  il:hasInput ex:PotentialSeriesProblem ;
+  il:hasOutput ex:BochersPotentialSeries ;
+  il:hasOutput ex:EigenfunctionExpansion ;
+  il:hasCognitivePattern ex:Pattern_CoordinateGeneralization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Maxime Bôcher" ;
+  bc:year 1891 ;
+  bc:workTitle "Über die Reihenentwicklungen der Potentialtheorie" ;
+  bc:domain "Potential theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The class of series expansions of potential
+  functions is enlarged from Cartesian/spherical to all curvilinear coordinate systems
+  in which Laplace's equation admits separation of variables, introducing new eigenfunction
+  families as first-class objects.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the problem is embedded in the richer ambient space of
+      curvilinear geometry, making previously intractable separation problems tractable.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the classical spherical-harmonic expansion is
+      analogized to a general class of coordinate geometries (a GBO is never primary -- CL-6).
+
+  Cross-link: extends the Laplace equation of the Laplace lineage (lap:LaplaceTransform);
+  the resulting eigenfunction expansions are a generalization of the Fourier lineage
+  (fou:EigenfunctionExpansion).
+  """ .
+
+ex:HarmonicSingularityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Bôcher's theorem on harmonic singularities breakthrough" ;
+  il:description "Bôcher's theorem characterizing the isolated singularities of positive harmonic functions as sums of Green's function poles and globally harmonic parts." ;
+  il:performedBy ex:Bocher ;
+  il:hasInput ex:HarmonicSingularityProblem ;
+  il:hasOutput ex:BocherTheoremHarmonic ;
+  il:hasOutput ex:HarmonicFunction ;
+  il:hasCognitivePattern ex:Pattern_SingularityDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Maxime Bôcher" ;
+  bc:year 1903 ;
+  bc:workTitle "Singular points of functions which satisfy partial differential equations of the elliptic type" ;
+  bc:domain "Potential theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The invariant structure of isolated singularities
+  of positive harmonic functions is revealed: every such singularity decomposes universally
+  as a Green's function multiple plus a globally harmonic part -- a structural existence
+  guarantee valid for all positive harmonic functions.
+
+  Secondary:
+    SBO-4 Representation Shift: the local behavior of a harmonic function near a singular
+      point is re-encoded in terms of the Green's function decomposition, replacing a
+      case-by-case analysis with a universal canonical form.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the multiplicity of singular behaviors is compressed into
+      a single, elegant structural law (a GBO is never primary -- CL-6).
+
+  Cross-link: connects to the Dirichlet problem and potential-theory domain of the
+  Schwarz lineage (sch:DirichletProblem).
+  """ .
+
+ex:SturmOscillationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Sturm oscillation theory synthesis breakthrough" ;
+  il:description "Bôcher's 1897-1917 unification and extension of Sturm's comparison and oscillation theorems into a systematic meta-theory for linear ODE boundary-value eigenproblems." ;
+  il:performedBy ex:Bocher ;
+  il:hasInput ex:SturmOscillationProblem ;
+  il:hasOutput ex:OscillationTheorem ;
+  il:hasOutput ex:LinearODETheory ;
+  il:hasCognitivePattern ex:Pattern_OscillationMetaTheory ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Maxime Bôcher" ;
+  bc:year 1897 ;
+  bc:workTitle "The theorems of oscillation of Sturm and Klein" ;
+  bc:domain "Differential equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of attacking specific boundary-value ODEs,
+  Bôcher shifts to explaining the general oscillation and eigenvalue structure governing
+  all second-order linear boundary-value problems -- moving from solving to systematizing
+  solvability conditions.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the zero-count of the n-th eigenfunction (n-1 zeros) is
+      discovered as a structural invariant of Sturm-Liouville eigenproblems.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Sturm's original two-function comparison theorem
+      is generalized by analogy to a full oscillation meta-theory (a GBO is never
+      primary -- CL-6).
+
+  Cross-link: the orthogonal eigenfunction series it organizes are direct ancestors of
+  the Fourier series of the Fourier lineage (fou:FourierSeries); the differential equation
+  boundary problems connect to the Laplace lineage (lap:DifferentialEquationsProblem).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_PotentialSeries a il:Trigger ;
+  il:roleEntity ex:PotentialSeriesProblem ;
+  il:roleInBreakthrough ex:PotentialSeriesBreakthrough ;
+  il:roleDescription "The question of series expansions in curvilinear coordinates drives Bôcher's dissertation." .
+
+ex:Role_NewPrimitive_CurvilinearExpansion a il:NewPrimitiveRole ;
+  il:roleEntity ex:CurvilinearCoordinates ;
+  il:roleInBreakthrough ex:PotentialSeriesBreakthrough ;
+  il:roleDescription "Curvilinear coordinates become the new organizing primitive for potential-series expansions." .
+
+ex:Role_Invariant_GreenSingularity a il:InvariantRole ;
+  il:roleEntity ex:GreenFunction ;
+  il:roleInBreakthrough ex:HarmonicSingularityBreakthrough ;
+  il:roleDescription "The Green's function pole is the universal invariant part at an isolated harmonic singularity." .
+
+ex:Role_NewPrimitive_BocherTheorem a il:NewPrimitiveRole ;
+  il:roleEntity ex:BocherTheoremHarmonic ;
+  il:roleInBreakthrough ex:HarmonicSingularityBreakthrough ;
+  il:roleDescription "The decomposition theorem becomes a new standard tool in potential theory." .
+
+ex:Role_MetaEscape_Oscillation a il:ObstacleRole ;
+  il:roleEntity ex:SturmOscillationProblem ;
+  il:roleInBreakthrough ex:SturmOscillationBreakthrough ;
+  il:roleDescription "The lack of a unified oscillation theory was the obstacle Bôcher's synthesis overcame." .
+
+ex:Role_ResultingTheory_LinearODE a il:ResultingTheoryRole ;
+  il:roleEntity ex:LinearODETheory ;
+  il:roleInBreakthrough ex:SturmOscillationBreakthrough ;
+  il:roleDescription "The systematic theory of linear ODE oscillation and boundary values is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Bocher1891 a il:TextSource ;
+  il:name "Bôcher, Über die Reihenentwicklungen der Potentialtheorie (1891/1894)" ;
+  il:description "Bôcher's Göttingen doctoral dissertation on potential-function series expansions." ;
+  il:year "1891"^^xsd:gYear .
+
+ex:Source_Bocher1903 a il:TextSource ;
+  il:name "Bôcher, Singular points of functions satisfying elliptic PDEs (1903)" ;
+  il:description "Bôcher's theorem on isolated singularities of positive harmonic functions." ;
+  il:year "1903"^^xsd:gYear .
+
+ex:Source_Bocher1897 a il:TextSource ;
+  il:name "Bôcher, The theorems of oscillation of Sturm and Klein (1897-1898)" ;
+  il:description "Bôcher's systematic extension of Sturm's comparison and oscillation results." ;
+  il:year "1897"^^xsd:gYear .
+
+ex:Source_Bocher1917 a il:TextSource ;
+  il:name "Bôcher, Leçons sur les méthodes de Sturm (1917)" ;
+  il:description "Bôcher's Sorbonne lectures modernizing Sturm's oscillation methods." ;
+  il:year "1917"^^xsd:gYear .
+
+ex:Evidence_Bocher_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Bôcher's published works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Bocher1891 ;
+  il:derivedFromSource ex:Source_Bocher1903 ;
+  il:derivedFromSource ex:Source_Bocher1897 ;
+  il:derivedFromSource ex:Source_Bocher1917 .
+
+ex:Evidence_Bocher_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Bôcher's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Bocher_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Bôcher breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Fourier / Laplace / Schwarz)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:EigenfunctionExpansion ;
+  il:target fou:EigenfunctionExpansion ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Bôcher's curvilinear eigenfunction expansions generalize the Fourier eigenfunction expansions of the Fourier lineage (fou:EigenfunctionExpansion)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:BochersPotentialSeries ;
+  il:target fou:FourierSeries ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Bôcher's potential series are a structural generalization of the trigonometric Fourier series (fou:FourierSeries) to curvilinear geometries." .
+
+ex:x03 a il:Connection ;
+  il:source ex:LaplaceEquation ;
+  il:target lap:DifferentialEquationsProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Bôcher's potential series directly address the differential equations problem in the Laplace lineage (lap:DifferentialEquationsProblem)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:SturmOscillationBreakthrough ;
+  il:target lap:LaplaceTransform ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The Sturm-oscillation spectral theory for boundary-value problems underlies the integral-transform approach of the Laplace lineage (lap:LaplaceTransform)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:BocherTheoremHarmonic ;
+  il:target sch:DirichletProblem ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Bôcher's theorem on harmonic singularities clarifies the boundary behavior of solutions to the Dirichlet problem in the Schwarz lineage (sch:DirichletProblem)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:HarmonicFunction ;
+  il:target sch:PotentialTheoryDomain ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Harmonic functions and their singularity theory are central to the potential theory domain of the Schwarz lineage (sch:PotentialTheoryDomain)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:PotentialSeriesProblem ;
+  il:target ex:PotentialOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The problem of series expansions in curvilinear coordinates directly motivates Bôcher's dissertation work." .
+
+ex:c02 a il:Connection ;
+  il:source ex:CoordinateSystemsObstacle ;
+  il:target ex:PotentialOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The obstacle of classical methods restricted to Cartesian coordinates motivates Bôcher's expansion." .
+
+ex:c03 a il:Connection ;
+  il:source ex:PotentialOntologyExpansion ;
+  il:target ex:BochersPotentialSeries ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The ontology expansion creates the new class of potential series expansions in curvilinear coordinates." .
+
+ex:c04 a il:Connection ;
+  il:source ex:LaplaceEquation ;
+  il:target ex:PotentialSeriesProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Laplace's equation is the governing equation whose separation motivates the series problem." .
+
+ex:c05 a il:Connection ;
+  il:source ex:SeparationOfVariables ;
+  il:target ex:BochersPotentialSeries ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Separation of variables in curvilinear coordinates is the method enabling Bôcher's series." .
+
+ex:c06 a il:Connection ;
+  il:source ex:BochersPotentialSeries ;
+  il:target ex:EigenfunctionExpansion ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The potential series expansions generalize to a theory of eigenfunction expansions for boundary-value problems." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Klein ;
+  il:target ex:BochersPotentialSeries ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Felix Klein encouraged Bôcher to study potential-theory series as his dissertation topic." .
+
+ex:c08 a il:Connection ;
+  il:source ex:HarmonicSingularityProblem ;
+  il:target ex:HarmonicSingularityInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The question of how positive harmonic functions behave near isolated singularities motivates Bôcher's theorem." .
+
+ex:c09 a il:Connection ;
+  il:source ex:HarmonicSingularityInvariantDiscovery ;
+  il:target ex:BocherTheoremHarmonic ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant-discovery event reveals Bôcher's theorem characterizing harmonic singularities." .
+
+ex:c10 a il:Connection ;
+  il:source ex:GreenFunction ;
+  il:target ex:BocherTheoremHarmonic ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Green's function is the canonical singular part whose multiple characterizes every isolated harmonic singularity." .
+
+ex:c11 a il:Connection ;
+  il:source ex:HarmonicFunction ;
+  il:target ex:IsolatedSingularity ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The study of harmonic functions exposes the possibility of isolated singularities as a key phenomenon." .
+
+ex:c12 a il:Connection ;
+  il:source ex:BocherTheoremHarmonic ;
+  il:target ex:HarmonicFunction ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The theorem explains the complete local structure of positive harmonic functions near isolated singular points." .
+
+ex:c13 a il:Connection ;
+  il:source ex:SturmOscillationProblem ;
+  il:target ex:SturmOscillationMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need to unify and generalize Sturm's results motivates Bôcher's meta-level synthesis." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SturmOscillationMetaLevelEscape ;
+  il:target ex:OscillationTheorem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The meta-level escape produces the unified Sturm-Bôcher oscillation theorem." .
+
+ex:c15 a il:Connection ;
+  il:source ex:SturmComparisonTheorem ;
+  il:target ex:OscillationTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Sturm's comparison theorem is the foundational tool extended in Bôcher's unified oscillation result." .
+
+ex:c16 a il:Connection ;
+  il:source ex:OscillationTheorem ;
+  il:target ex:LinearODETheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Bocher_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The oscillation theorem anchors the systematic theory of linear ODEs Bôcher developed." .
+
+ex:c17 a il:Connection ;
+  il:source ex:BoundaryValueProblem ;
+  il:target ex:SturmOscillationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The study of boundary-value problems raises the question of oscillation and eigenvalue order." .
+
+ex:c18 a il:Connection ;
+  il:source ex:OrthogonalFunctions ;
+  il:target ex:EigenfunctionExpansion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Orthogonal function systems are the basis for eigenfunction expansion series." .
+
+ex:c19 a il:Connection ;
+  il:source ex:EigenfunctionExpansion ;
+  il:target ex:LinearODETheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Eigenfunction expansion theory is a central component of the systematic linear ODE theory." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Birkhoff ;
+  il:target ex:OscillationTheorem ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Birkhoff extended Bôcher's oscillation results to more general boundary-value settings." .
+
+ex:c21 a il:Connection ;
+  il:source ex:BochersPotentialSeries ;
+  il:target ex:OrthogonalFunctions ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Bôcher's curvilinear series yield orthogonal function families as eigenfunctions." .
+
+ex:c22 a il:Connection ;
+  il:source ex:PotentialFunction ;
+  il:target ex:HarmonicFunction ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Bocher_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Harmonic functions are the abstract class of which potential functions are the physical instance." .

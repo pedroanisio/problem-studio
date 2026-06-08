@@ -1,0 +1,823 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/schur-lineage#> .
+@prefix frob: <https://example.org/frobenius-lineage#> .
+@prefix weyl: <https://example.org/weyl-lineage#> .
+@prefix noether: <https://example.org/noether-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/schur-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/frobenius-lineage> ,
+    <https://example.org/weyl-lineage> ,
+    <https://example.org/noether-lineage> ;
+  dct:title "Issai Schur Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Issai Schur's idea-lineage (1875-1941), a German-based
+  mathematician of Russian-Imperial birth, founder of key pillars of
+  representation theory. Three breakthroughs are modelled with diverse operators:
+
+    1. SCHUR'S LEMMA (1905): the endomorphism ring of an irreducible representation
+       is a division algebra; any intertwiner between non-isomorphic irreducibles is
+       zero. (Primary SBO-5.)
+    2. SCHUR MULTIPLIER AND PROJECTIVE REPRESENTATIONS (1904/1907): every projective
+       representation of a finite group lifts to an ordinary representation of a
+       covering group; the obstruction is classified by the Schur multiplier H2(G,Z).
+       (Primary SBO-2.)
+    3. SCHUR ORTHOGONALITY RELATIONS AND CHARACTER THEORY (1905): the characters of
+       distinct irreducible representations are orthogonal; the number of irreducibles
+       equals the number of conjugacy classes. (Primary SBO-4.)
+
+  Schur sits across three corpus clusters: Schur's Lemma crowns the representation
+  theory founded by the Frobenius lineage; his character orthogonality extends and
+  systematises the Weyl character formula; his introduction of the Schur multiplier
+  anticipates the cohomological structures central to the Noether lineage.
+  ex:Schur owl:sameAs frob:Schur (Frobenius's student appears in both lineages).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Schur's private psychology. Classifications are an interpretive candidate model;
+  dates are simplifications. The Schur multiplier papers span 1904 and 1907.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:SchurIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Issai Schur: Schur's Lemma, Schur Multiplier, and Orthogonality Relations" ;
+  il:description """
+  A lineage map from the irreducibility criterion (Schur's Lemma) through the
+  projective-representation lifting theory (Schur multiplier) to the orthogonality
+  relations and character theory (Schur orthogonality).
+  """ ;
+  il:hasNode
+    ex:Schur , ex:Frobenius , ex:Brauer , ex:Weyl , ex:Noether ,
+    ex:BerlinSchool , ex:RepresentationTheoryCommunity ,
+
+    ex:RepresentationTheoryDomain , ex:GroupTheoryDomain ,
+    ex:NumberTheoryDomain , ex:AlgebraDomain ,
+
+    ex:IrreducibilityProblem , ex:ProjectiveRepProblem , ex:CharacterOrthogonalityProblem ,
+    ex:EndomorphismRingObservation ,
+
+    ex:OldIrreducibilityRep , ex:NewSchurLemmaRep ,
+
+    ex:SchurLemmaInvariantDiscovery , ex:SchurMultiplierOntologyExpansion ,
+    ex:OrthogonalityRepresentationShift ,
+
+    ex:IrreducibleRepresentation , ex:EndomorphismRing , ex:DivisionAlgebra ,
+    ex:SchurLemma , ex:Intertwiner ,
+    ex:ProjectiveRepresentation , ex:SchurMultiplier , ex:CoveringGroup ,
+    ex:CohomologyClass , ex:SchurMultiplierTheorem ,
+    ex:GroupCharacter , ex:CharacterTable , ex:ConjugacyClass ,
+    ex:OrthogonalityRelations , ex:CharacterTheory ,
+    ex:RepresentationTheory , ex:SymmetricGroupRepTheory ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:SchurLemmaBreakthrough ,
+    ex:SchurMultiplierBreakthrough ,
+    ex:OrthogonalityBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Schur a il:Person ;
+  il:name "Issai Schur" ;
+  il:description "German-based mathematician born in Mogilev; founder of key pillars of representation theory including Schur's Lemma, the Schur multiplier, and the orthogonality relations for group characters." ;
+  il:year "1875"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Berlin" ;
+  schema:birthPlace "Mogilev, Russian Empire (now Belarus)" ;
+  schema:deathDate "1941"^^xsd:gYear ;
+  schema:knowsAbout "representation theory" ;
+  owl:sameAs frob:Schur .
+
+ex:Frobenius a il:Person ;
+  il:name "Ferdinand Georg Frobenius" ;
+  il:description "Schur's doctoral supervisor; founder of the character theory of finite groups." ;
+  il:year "1849"^^xsd:gYear .
+
+ex:Brauer a il:Person ;
+  il:name "Richard Brauer" ;
+  il:description "Schur's most prominent student; extended representation theory to modular representations." ;
+  il:year "1901"^^xsd:gYear .
+
+ex:Weyl a il:Person ;
+  il:name "Hermann Weyl" ;
+  il:description "Developed the representation theory of compact Lie groups building on Schur's foundations." ;
+  il:year "1885"^^xsd:gYear .
+
+ex:Noether a il:Person ;
+  il:name "Emmy Noether" ;
+  il:description "Developed the abstract algebraic framework into which Schur's multiplier work fits via group cohomology." ;
+  il:year "1882"^^xsd:gYear .
+
+ex:BerlinSchool a il:Community ;
+  il:name "Berlin school of mathematics" ;
+  il:description "The research community at the University of Berlin centred on Frobenius, Schur, and their students." .
+
+ex:RepresentationTheoryCommunity a il:Community ;
+  il:name "Representation theory community" ;
+  il:description "The community studying groups via their linear actions, founded principally by Frobenius and Schur." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:RepresentationTheoryDomain a il:Domain ; il:name "Representation theory" .
+ex:GroupTheoryDomain a il:Domain ; il:name "Group theory" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:IrreducibilityProblem a il:Problem ;
+  il:name "Characterising irreducible representations" ;
+  il:description "What structural property distinguishes irreducible representations and constrains the maps between them?" ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:ProjectiveRepProblem a il:Problem ;
+  il:name "Lifting projective representations" ;
+  il:description "A projective representation is a homomorphism into PGL rather than GL; when can it be lifted to an ordinary representation, and what is the obstruction?" ;
+  il:belongsToDomain ex:RepresentationTheoryDomain ;
+  il:hasQuestion ex:EndomorphismRingObservation .
+
+ex:CharacterOrthogonalityProblem a il:Problem ;
+  il:name "Relations among characters of distinct irreducibles" ;
+  il:description "How do the characters of distinct irreducible representations of a finite group relate to each other, and how many irreducibles are there?" ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:EndomorphismRingObservation a il:Observation ;
+  il:name "Endomorphisms of irreducible representations are scalars" ;
+  il:description "Empirical observation: every linear map commuting with an irreducible complex representation must be a scalar multiple of the identity." ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldIrreducibilityRep a il:RepresentationState ;
+  il:name "Old representation: irreducibility as absence of invariant subspaces" ;
+  il:description "Irreducibility characterised by the non-existence of invariant subspaces; no structural constraint on intertwiners." ;
+  il:representationInput ex:IrreducibilityProblem ;
+  il:representationPrimitive ex:IrreducibleRepresentation ;
+  il:representationGoal ex:GroupCharacter .
+
+ex:NewSchurLemmaRep a il:RepresentationState ;
+  il:name "New representation: irreducibility characterised by the endomorphism ring" ;
+  il:description "An irreducible representation is characterised by its endomorphism ring being a division algebra; intertwiners are either zero or isomorphisms." ;
+  il:representationInput ex:IrreducibilityProblem ;
+  il:representationPrimitive ex:EndomorphismRing ;
+  il:representationOutput ex:SchurLemma ;
+  il:representationGoal ex:CharacterTheory .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:IrreducibleRepresentation a il:MathematicalObject ;
+  il:name "Irreducible representation" ;
+  il:description "A group representation admitting no proper invariant subspace; the building block of representation theory." ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:EndomorphismRing a il:MathematicalObject ;
+  il:name "Endomorphism ring of a representation" ;
+  il:description "The algebra of linear maps commuting with a group representation; Schur's Lemma determines its structure." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:DivisionAlgebra a il:MathematicalObject ;
+  il:name "Division algebra" ;
+  il:description "An algebra in which every nonzero element is invertible; the endomorphism ring of an irreducible representation over an algebraically closed field is the scalar field." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:SchurLemma a il:Principle ;
+  il:name "Schur's Lemma" ;
+  il:description "Any intertwiner between non-isomorphic irreducible representations is zero; the endomorphism ring of an irreducible representation is a division algebra." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:Intertwiner a il:MathematicalObject ;
+  il:name "Intertwiner (equivariant map)" ;
+  il:description "A linear map that commutes with the group action, relating two representations." ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:ProjectiveRepresentation a il:MathematicalObject ;
+  il:name "Projective representation" ;
+  il:description "A homomorphism from a group into PGL(n,C); generalises ordinary representations by allowing scalar ambiguity." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:SchurMultiplier a il:Invariant ;
+  il:name "Schur multiplier" ;
+  il:description "The second homology group H2(G,Z) of a group G; classifies the central extensions and measures the obstruction to lifting projective representations." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:CoveringGroup a il:MathematicalObject ;
+  il:name "Covering group (Schur cover)" ;
+  il:description "A central extension of G by the Schur multiplier such that every projective representation of G lifts to an ordinary representation of the cover." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:CohomologyClass a il:MathematicalObject ;
+  il:name "Cohomology class H2(G, C×)" ;
+  il:description "The modern formulation of the Schur multiplier; classifies projective representations up to equivalence." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:SchurMultiplierTheorem a il:Principle ;
+  il:name "Schur covering-group theorem" ;
+  il:description "Every finite group G has a Schur cover; every projective representation lifts to an ordinary representation of the cover." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:GroupCharacter a il:MathematicalObject ;
+  il:name "Group character" ;
+  il:description "The trace function of a representation; a class function that encodes all information about a semisimple representation." ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:CharacterTable a il:MathematicalObject ;
+  il:name "Character table" ;
+  il:description "A square matrix whose rows are the irreducible characters and whose columns are indexed by conjugacy classes." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:ConjugacyClass a il:MathematicalObject ;
+  il:name "Conjugacy class" ;
+  il:description "An equivalence class of group elements under conjugation; the number of conjugacy classes equals the number of irreducible representations." ;
+  il:belongsToDomain ex:GroupTheoryDomain .
+
+ex:OrthogonalityRelations a il:Principle ;
+  il:name "Schur orthogonality relations" ;
+  il:description "The characters of distinct irreducible representations are orthogonal with respect to the inner product on class functions; the norm of each character is 1." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+ex:CharacterTheory a il:Theory ;
+  il:name "Character theory of finite groups" ;
+  il:description "The systematic study of finite groups via their characters, founded by Frobenius and completed in its classical form by Schur." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain ;
+  il:usesMathematics ex:OrthogonalityRelations ;
+  il:usesMathematics ex:GroupCharacter ;
+  il:addressesProblem ex:CharacterOrthogonalityProblem .
+
+ex:RepresentationTheory a il:Theory ;
+  il:name "Representation theory of finite groups" ;
+  il:description "The study of finite groups via their linear actions, developed by Frobenius and systematised by Schur." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain ;
+  il:usesMathematics ex:SchurLemma ;
+  il:usesMathematics ex:IrreducibleRepresentation .
+
+ex:SymmetricGroupRepTheory a il:Theory ;
+  il:name "Representation theory of symmetric groups (S-functions)" ;
+  il:description "Schur's 1901 doctoral work: rational representations of GL(n) via Schur polynomials (S-functions); a further major contribution." ;
+  il:createdBy ex:Schur ;
+  il:belongsToDomain ex:RepresentationTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_IrreducibilityViaEndomorphism a il:InstanceToInvariantPattern ;
+  il:name "Irreducibility-via-endomorphism pattern" ;
+  il:description "An irreducible object is characterised by the trivial structure of its self-maps (endomorphism ring = scalars), turning a local absence-of-subspaces property into a global algebraic invariant." .
+
+ex:Pattern_ObstructionViaMultiplier a il:RelationToObjectPattern ;
+  il:name "Obstruction-via-multiplier pattern" ;
+  il:description "An obstruction to lifting a projective structure to a linear one is encoded as a new algebraic object (the multiplier), which becomes the controlling invariant." .
+
+ex:Pattern_OrthogonalDecomposition a il:ObjectToTransformationPattern ;
+  il:name "Orthogonal-decomposition pattern" ;
+  il:description "A function space (class functions on a group) is decomposed into orthogonal irreducible constituents indexed by a combinatorial parameter (conjugacy classes)." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:SchurLemmaInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Schur's Lemma invariant discovery" ;
+  il:description "The endomorphism ring of an irreducible representation is identified as a structural invariant (a division algebra), yielding the decisive criterion for irreducibility and for maps between representations." ;
+  il:performedBy ex:Schur ;
+  il:hasInput ex:IrreducibilityProblem ;
+  il:hasOutput ex:SchurLemma ;
+  il:hasOutput ex:DivisionAlgebra ;
+  il:discoversInvariant ex:EndomorphismRing ;
+  il:hasCognitivePattern ex:Pattern_IrreducibilityViaEndomorphism ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SchurMultiplierOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Schur multiplier ontology expansion" ;
+  il:description "The domain of group theory is expanded by introducing projective representations and their covering groups, with the Schur multiplier H2(G,Z) as the new controlling object." ;
+  il:performedBy ex:Schur ;
+  il:hasInput ex:ProjectiveRepProblem ;
+  il:hasOutput ex:SchurMultiplierTheorem ;
+  il:hasOutput ex:CoveringGroup ;
+  il:expandsOntologyWith ex:ProjectiveRepresentation ;
+  il:expandsOntologyWith ex:SchurMultiplier ;
+  il:expandsOntologyWith ex:CoveringGroup ;
+  il:hasCognitivePattern ex:Pattern_ObstructionViaMultiplier ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:OrthogonalityRepresentationShift a il:RepresentationShift ;
+  il:name "Orthogonality representation shift" ;
+  il:description "Characters are re-represented as elements of an inner-product space on class functions; their mutual orthogonality becomes the organizing principle of the character table." ;
+  il:performedBy ex:Schur ;
+  il:triggeredBy ex:CharacterOrthogonalityProblem ;
+  il:hasInput ex:OldIrreducibilityRep ;
+  il:hasOutput ex:NewSchurLemmaRep ;
+  il:oldRepresentation ex:OldIrreducibilityRep ;
+  il:newRepresentation ex:NewSchurLemmaRep ;
+  il:introducesPrimitive ex:CharacterTable ;
+  il:introducesPrimitive ex:ConjugacyClass ;
+  il:hasCognitivePattern ex:Pattern_OrthogonalDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:SchurLemmaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Schur's Lemma breakthrough" ;
+  il:description "Schur's 1905 result that the endomorphism ring of an irreducible representation is a division algebra, providing the cornerstone of representation theory." ;
+  il:performedBy ex:Schur ;
+  il:hasInput ex:IrreducibilityProblem ;
+  il:hasOutput ex:SchurLemma ;
+  il:hasOutput ex:RepresentationTheory ;
+  il:hasCognitivePattern ex:Pattern_IrreducibilityViaEndomorphism ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Issai Schur" ;
+  bc:year 1905 ;
+  bc:workTitle "Neue Begründung der Theorie der Gruppencharaktere" ;
+  bc:domain "Representation theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The endomorphism ring of an irreducible
+  representation is discovered to be the invariant controlling irreducibility and
+  intertwiners; over algebraically closed fields it collapses to scalar multiples
+  of the identity.
+
+  Secondary:
+    SBO-4 Representation Shift: irreducibility is re-encoded from an absence-of-
+      subspaces criterion to an algebraic endomorphism-ring criterion.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Frobenius's character theory provides the
+      structural analogy that a good invariant characterises the representation
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: crowns the Frobenius representation-theory lineage (frob:RepresentationTheory).
+  """ .
+
+ex:SchurMultiplierBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Schur multiplier and projective representations breakthrough" ;
+  il:description "Schur's 1904/1907 introduction of the Schur multiplier H2(G,Z) and covering groups, enabling every projective representation of a finite group to be lifted to an ordinary one." ;
+  il:performedBy ex:Schur ;
+  il:hasInput ex:ProjectiveRepProblem ;
+  il:hasOutput ex:SchurMultiplierTheorem ;
+  il:hasOutput ex:CoveringGroup ;
+  il:hasCognitivePattern ex:Pattern_ObstructionViaMultiplier ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Issai Schur" ;
+  bc:year 1904 ;
+  bc:workTitle "Über die Darstellung der endlichen Gruppen durch gebrochene lineare Substitutionen" ;
+  bc:domain "Representation theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Projective representations, covering groups,
+  and the Schur multiplier H2(G,Z) are new objects introduced into group theory.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of merely computing projective representations
+      case by case, Schur escapes to the meta-level -- characterising when and how
+      projective representations exist via a universal covering construction.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the entire obstruction theory for projective
+      representations is compressed into a single abelian group (a GBO is never
+      primary -- CL-6).
+
+  Cross-link: the Schur multiplier anticipates the group cohomology central to the
+  Noether lineage (noether:AbstractRingOntologyExpansion).
+  """ .
+
+ex:OrthogonalityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Schur orthogonality relations breakthrough" ;
+  il:description "Schur's orthogonality relations for group characters: characters of distinct irreducible representations are orthogonal; the number of irreducibles equals the number of conjugacy classes." ;
+  il:performedBy ex:Schur ;
+  il:hasInput ex:CharacterOrthogonalityProblem ;
+  il:hasOutput ex:OrthogonalityRelations ;
+  il:hasOutput ex:CharacterTheory ;
+  il:hasCognitivePattern ex:Pattern_OrthogonalDecomposition ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Issai Schur" ;
+  bc:year 1905 ;
+  bc:workTitle "Neue Begründung der Theorie der Gruppencharaktere" ;
+  bc:domain "Representation theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Characters are re-represented as orthonormal
+  vectors in the Hilbert space of class functions; the character table becomes the
+  canonical matrix encoding all semisimple representation data.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the inner product on class functions is the invariant
+      whose structure (orthonormality) governs the complete decomposition theory.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Fourier-series analogy -- functions
+      decompose into orthogonal components -- transferred to class functions on a
+      group (a GBO is never primary -- CL-6).
+
+  Cross-link: the character-formula approach is extended by Weyl
+  (weyl:WeylCharacterFormula) to compact Lie groups.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Irreducibility a il:Trigger ;
+  il:roleEntity ex:IrreducibilityProblem ;
+  il:roleInBreakthrough ex:SchurLemmaBreakthrough ;
+  il:roleDescription "Characterising irreducibility is the problem Schur's Lemma settles." .
+
+ex:Role_Invariant_EndomorphismRing a il:InvariantRole ;
+  il:roleEntity ex:EndomorphismRing ;
+  il:roleInBreakthrough ex:SchurLemmaBreakthrough ;
+  il:roleDescription "The endomorphism ring (a division algebra) is the discovered invariant." .
+
+ex:Role_NewPrimitive_SchurMultiplier a il:NewPrimitiveRole ;
+  il:roleEntity ex:SchurMultiplier ;
+  il:roleInBreakthrough ex:SchurMultiplierBreakthrough ;
+  il:roleDescription "The Schur multiplier H2(G,Z) is the new controlling object." .
+
+ex:Role_Obstacle_Lifting a il:ObstacleRole ;
+  il:roleEntity ex:ProjectiveRepProblem ;
+  il:roleInBreakthrough ex:SchurMultiplierBreakthrough ;
+  il:roleDescription "The obstruction to lifting projective representations motivates the multiplier." .
+
+ex:Role_Invariant_InnerProduct a il:InvariantRole ;
+  il:roleEntity ex:OrthogonalityRelations ;
+  il:roleInBreakthrough ex:OrthogonalityBreakthrough ;
+  il:roleDescription "The inner-product orthogonality is the invariant governing character tables." .
+
+ex:Role_ResultingTheory_CharacterTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:CharacterTheory ;
+  il:roleInBreakthrough ex:OrthogonalityBreakthrough ;
+  il:roleDescription "Character theory of finite groups is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Schur1904 a il:TextSource ;
+  il:name "Schur, Über die Darstellung der endlichen Gruppen durch gebrochene lineare Substitutionen (1904)" ;
+  il:description "Introduces projective representations and the Schur multiplier." ;
+  il:year "1904"^^xsd:gYear .
+
+ex:Source_Schur1905 a il:TextSource ;
+  il:name "Schur, Neue Begründung der Theorie der Gruppencharaktere (1905)" ;
+  il:description "Schur's Lemma and the orthogonality relations for characters." ;
+  il:year "1905"^^xsd:gYear .
+
+ex:Source_Schur1907 a il:TextSource ;
+  il:name "Schur, Untersuchungen über die Darstellung der endlichen Gruppen (1907)" ;
+  il:description "Completes the projective-representation and covering-group theory." ;
+  il:year "1907"^^xsd:gYear .
+
+ex:Evidence_Schur_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Schur's primary works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Schur1904 ;
+  il:derivedFromSource ex:Source_Schur1905 ;
+  il:derivedFromSource ex:Source_Schur1907 .
+
+ex:Evidence_Schur_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Schur's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Schur_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Schur breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Frobenius / Weyl / Noether)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:SchurLemma ;
+  il:target frob:RepresentationTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Schur's Lemma is the cornerstone result that completes the representation theory founded by Frobenius (frob:RepresentationTheory)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:IrreducibleRepresentation ;
+  il:target frob:IrreducibleRepresentation ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Schur reformulates Frobenius's notion of irreducibility (frob:IrreducibleRepresentation) via the endomorphism-ring criterion." .
+
+ex:x03 a il:Connection ;
+  il:source ex:OrthogonalityRelations ;
+  il:target weyl:WeylCharacterFormula ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Schur's orthogonality relations are the foundation on which Weyl builds the character formula for compact Lie groups (weyl:WeylCharacterFormula)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:GroupCharacter ;
+  il:target weyl:CompleteReducibility ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Schur's character theory underpins the complete reducibility of representations of compact groups proved by Weyl (weyl:CompleteReducibility)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:SchurMultiplier ;
+  il:target noether:AbstractRingOntologyExpansion ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The Schur multiplier H2(G,Z) anticipates the cohomological ring-extension theory that Noether's abstract algebra program (noether:AbstractRingOntologyExpansion) would systematise." .
+
+ex:x06 a il:Connection ;
+  il:source ex:CohomologyClass ;
+  il:target noether:CentralSimpleAlgebra ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "The cohomology class H2(G,C×) classifying projective representations connects to the Brauer group of central simple algebras in the Noether lineage (noether:CentralSimpleAlgebra)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:IrreducibilityProblem ;
+  il:target ex:SchurLemmaInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need to characterise irreducibility drives the discovery." .
+
+ex:c02 a il:Connection ;
+  il:source ex:SchurLemmaInvariantDiscovery ;
+  il:target ex:SchurLemma ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The discovery produces Schur's Lemma." .
+
+ex:c03 a il:Connection ;
+  il:source ex:EndomorphismRing ;
+  il:target ex:DivisionAlgebra ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "For an irreducible representation the endomorphism ring is a division algebra." .
+
+ex:c04 a il:Connection ;
+  il:source ex:SchurLemma ;
+  il:target ex:OrthogonalityRelations ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Schur's Lemma is the key tool in proving the orthogonality relations." .
+
+ex:c05 a il:Connection ;
+  il:source ex:SchurLemma ;
+  il:target ex:RepresentationTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Schur's Lemma underpins the entire decomposition theory of representations." .
+
+ex:c06 a il:Connection ;
+  il:source ex:Frobenius ;
+  il:target ex:GroupCharacter ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Frobenius introduced group characters, which Schur systematised." .
+
+ex:c07 a il:Connection ;
+  il:source ex:GroupCharacter ;
+  il:target ex:CharacterOrthogonalityProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The existence of characters raises the question of their mutual relations." .
+
+ex:c08 a il:Connection ;
+  il:source ex:CharacterOrthogonalityProblem ;
+  il:target ex:OrthogonalityRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The orthogonality question motivates the inner-product reframing." .
+
+ex:c09 a il:Connection ;
+  il:source ex:OrthogonalityRepresentationShift ;
+  il:target ex:OrthogonalityRelations ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The shift produces the orthogonality relations." .
+
+ex:c10 a il:Connection ;
+  il:source ex:OrthogonalityRelations ;
+  il:target ex:CharacterTable ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Orthogonality guarantees the character table is a well-defined square matrix." .
+
+ex:c11 a il:Connection ;
+  il:source ex:ConjugacyClass ;
+  il:target ex:CharacterTable ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Conjugacy classes index the columns of the character table." .
+
+ex:c12 a il:Connection ;
+  il:source ex:OrthogonalityRelations ;
+  il:target ex:CharacterTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The orthogonality relations found classical character theory." .
+
+ex:c13 a il:Connection ;
+  il:source ex:ProjectiveRepProblem ;
+  il:target ex:SchurMultiplierOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The lifting problem motivates the multiplier expansion." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SchurMultiplierOntologyExpansion ;
+  il:target ex:CoveringGroup ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The expansion introduces covering groups." .
+
+ex:c15 a il:Connection ;
+  il:source ex:SchurMultiplier ;
+  il:target ex:CoveringGroup ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The multiplier determines the covering group." .
+
+ex:c16 a il:Connection ;
+  il:source ex:CoveringGroup ;
+  il:target ex:ProjectiveRepresentation ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The covering group explains how projective representations lift." .
+
+ex:c17 a il:Connection ;
+  il:source ex:SchurMultiplier ;
+  il:target ex:CohomologyClass ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The Schur multiplier is later re-expressed as the cohomology class H2(G,C×)." .
+
+ex:c18 a il:Connection ;
+  il:source ex:Brauer ;
+  il:target ex:RepresentationTheory ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Brauer (Schur's student) extended representation theory to modular characteristics." .
+
+ex:c19 a il:Connection ;
+  il:source ex:IrreducibleRepresentation ;
+  il:target ex:GroupCharacter ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Each irreducible representation gives a character (its trace)." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Intertwiner ;
+  il:target ex:SchurLemma ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Schur's Lemma constrains what intertwiners can exist between irreducibles." .
+
+ex:c21 a il:Connection ;
+  il:source ex:SymmetricGroupRepTheory ;
+  il:target ex:RepresentationTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Schur's 1901 thesis on S-functions (symmetric group representations) is a further pillar of representation theory." .
+
+ex:c22 a il:Connection ;
+  il:source ex:EndomorphismRingObservation ;
+  il:target ex:IrreducibilityProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schur_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The observation that endomorphisms of irreducibles are scalars crystallises the problem." .

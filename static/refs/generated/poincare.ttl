@@ -1,0 +1,776 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/poincare-lineage#> .
+@prefix rie:  <https://example.org/riemann-lineage#> .
+@prefix kln:  <https://example.org/klein-lineage#> .
+@prefix sml:  <https://example.org/smale-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/poincare-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/riemann-lineage> ,
+    <https://example.org/klein-lineage> ,
+    <https://example.org/smale-lineage> ;
+  dct:title "Henri Poincaré Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Henri Poincaré's idea-lineage (1854–1912), a French mathematician
+  and the last universalist, who made foundational contributions to topology, dynamical
+  systems, and automorphic functions. Three breakthroughs are modelled:
+
+    1. ANALYSIS SITUS / ALGEBRAIC TOPOLOGY (1895): introduction of the fundamental group
+       and simplicial homology, founding algebraic topology. (Primary SBO-2.)
+    2. QUALITATIVE THEORY OF DIFFERENTIAL EQUATIONS / CHAOS (1890): discovery that the
+       three-body problem resists closed-form solution and exhibits sensitive dependence
+       on initial conditions — the first mathematical description of chaos. (Primary SBO-7.)
+    3. POINCARÉ–UNIFORMIZATION / AUTOMORPHIC FUNCTIONS (1882): discovery that Fuchsian
+       functions uniformize algebraic curves, connecting non-Euclidean geometry, complex
+       analysis, and group theory. (Primary SBO-4.)
+
+  Cross-links: the Riemann lineage (Riemann surfaces underpinning uniformization),
+  the Klein lineage (automorphic functions named jointly; non-Euclidean geometry),
+  and the Smale lineage (Smale's horseshoe and generalized Poincaré conjecture descend
+  directly from Poincaré's dynamics and topology).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; analogy transfer (GBO-1)
+  appears as bc:hasGenerativeSource only.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of Poincaré's breakthroughs,
+  not his private cognitive process. Dates are publication dates. Classifications are an
+  interpretive candidate model, not established fact.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:PoincareIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Henri Poincaré: Algebraic Topology, Chaos, and Uniformization" ;
+  il:description """
+  A lineage map from the founding of algebraic topology (Analysis Situs, 1895),
+  through the qualitative theory of dynamical systems and chaos (n-body problem, 1890),
+  to the uniformization theorem via Fuchsian/automorphic functions (1882).
+  """ ;
+  il:hasNode
+    ex:Poincare , ex:Klein , ex:Fuchs , ex:Birkhoff , ex:Brouwer ,
+    ex:TopologyCommunity , ex:DynamicsCommunity , ex:ComplexAnalysisCommunity ,
+
+    ex:AlgebraicTopologyDomain , ex:DynamicalSystemsDomain ,
+    ex:ComplexAnalysisDomain , ex:NumberTheoryDomain , ex:DifferentialEquationsDomain ,
+
+    ex:ManifoldClassificationProblem , ex:NBodyProblem , ex:UniformizationProblem ,
+    ex:HomotopyEquivalenceObstacle , ex:SensitiveDependenceObservation ,
+
+    ex:OldCurveSolveRep , ex:NewUniformizingRep ,
+
+    ex:FundamentalGroupOntologyExpansion , ex:ChaosMetaLevelEscape ,
+    ex:UniformizationRepresentationShift ,
+
+    ex:FundamentalGroup , ex:HomologyGroup , ex:PoincareConjecture , ex:BettiNumber ,
+    ex:EulerPoincareCharacteristic , ex:AlgebraicTopology ,
+    ex:HomoclinicOrbit , ex:PhasePortrait , ex:SensitiveDependence ,
+    ex:PoincareSectionMap , ex:QualitativeDynamics ,
+    ex:FuchsianGroup , ex:AutomorphicFunction , ex:UniformizationTheorem ,
+    ex:NonEuclideanPlane , ex:AlgebraicCurve ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:AlgebraicTopologyBreakthrough ,
+    ex:ChaosBreakthrough ,
+    ex:UniformizationBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Poincare a il:Person ;
+  il:name "Henri Poincaré" ;
+  il:description "French mathematician; founder of algebraic topology, qualitative dynamics, and the uniformization theorem." ;
+  il:year "1854"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "University of Paris" ;
+  schema:birthPlace "Nancy, France" ;
+  schema:deathDate "1912"^^xsd:gYear ;
+  schema:knowsAbout "topology and dynamical systems" .
+
+ex:Klein a il:Person ;
+  il:name "Felix Klein" ;
+  il:description "German mathematician; collaborated and competed with Poincaré on automorphic functions and non-Euclidean geometry." ;
+  il:year "1849"^^xsd:gYear ;
+  owl:sameAs kln:Klein .
+
+ex:Fuchs a il:Person ;
+  il:name "Lazarus Fuchs" ;
+  il:description "German mathematician whose work on linear differential equations inspired Poincaré's Fuchsian functions." ;
+  il:year "1833"^^xsd:gYear .
+
+ex:Birkhoff a il:Person ;
+  il:name "George David Birkhoff" ;
+  il:description "American mathematician who extended Poincaré's qualitative dynamics and proved Poincaré's last geometric theorem." ;
+  il:year "1884"^^xsd:gYear .
+
+ex:Brouwer a il:Person ;
+  il:name "L. E. J. Brouwer" ;
+  il:description "Dutch mathematician who rigorized Poincaré's homology and fixed-point theory." ;
+  il:year "1881"^^xsd:gYear .
+
+ex:TopologyCommunity a il:Community ;
+  il:name "Algebraic topology community" ;
+  il:description "The community developing algebraic invariants of topological spaces following Poincaré." .
+
+ex:DynamicsCommunity a il:Community ;
+  il:name "Dynamical systems community" ;
+  il:description "The community studying qualitative behavior of differential equations and chaos." .
+
+ex:ComplexAnalysisCommunity a il:Community ;
+  il:name "Complex analysis community" ;
+  il:description "The community studying analytic functions, Riemann surfaces, and uniformization." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraicTopologyDomain a il:Domain ; il:name "Algebraic topology" .
+ex:DynamicalSystemsDomain a il:Domain ; il:name "Dynamical systems" .
+ex:ComplexAnalysisDomain a il:Domain ; il:name "Complex analysis" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:DifferentialEquationsDomain a il:Domain ; il:name "Differential equations" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ManifoldClassificationProblem a il:Problem ;
+  il:name "Classification of manifolds by topological type" ;
+  il:description "How can one tell whether two manifolds are topologically equivalent? What invariants distinguish them?" ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain ;
+  il:hasObstacle ex:HomotopyEquivalenceObstacle .
+
+ex:HomotopyEquivalenceObstacle a il:Obstacle ;
+  il:name "Absence of algebraic invariants for topology" ;
+  il:description "Before Poincaré there was no systematic algebraic tool to distinguish non-homeomorphic spaces." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:NBodyProblem a il:Problem ;
+  il:name "Stability of the solar system / n-body problem" ;
+  il:description "Is the solar system stable? Can the n-body problem be solved in closed form? Poincaré showed it cannot, and discovered chaos." ;
+  il:belongsToDomain ex:DynamicalSystemsDomain ;
+  il:hasQuestion ex:SensitiveDependenceObservation .
+
+ex:SensitiveDependenceObservation a il:Observation ;
+  il:name "Sensitive dependence on initial conditions" ;
+  il:description "In the three-body problem, arbitrarily small perturbations of initial conditions can lead to wildly different trajectories." ;
+  il:belongsToDomain ex:DynamicalSystemsDomain .
+
+ex:UniformizationProblem a il:Problem ;
+  il:name "Uniformization of algebraic curves" ;
+  il:description "Can every algebraic curve be parameterized by a single-valued (uniformizing) function? If so, by what?" ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldCurveSolveRep a il:RepresentationState ;
+  il:name "Old representation: algebraic curve via polynomial equations" ;
+  il:description "An algebraic curve represented as the zero set of a polynomial, with multi-valued analytic functions as coordinates." ;
+  il:representationInput ex:UniformizationProblem ;
+  il:representationPrimitive ex:AlgebraicCurve ;
+  il:representationOutput ex:AutomorphicFunction ;
+  il:representationGoal ex:UniformizationProblem .
+
+ex:NewUniformizingRep a il:RepresentationState ;
+  il:name "New representation: curve uniformized via Fuchsian group quotient" ;
+  il:description "An algebraic curve re-represented as a quotient of the non-Euclidean disk by a Fuchsian group, uniformized by an automorphic function." ;
+  il:representationInput ex:UniformizationProblem ;
+  il:representationPrimitive ex:FuchsianGroup ;
+  il:representationOutput ex:UniformizationTheorem ;
+  il:representationGoal ex:ComplexAnalysisDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:FundamentalGroup a il:MathematicalObject ;
+  il:name "Fundamental group" ;
+  il:description "The group of homotopy classes of loops based at a point; Poincaré's key algebraic invariant of a topological space." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:HomologyGroup a il:MathematicalObject ;
+  il:name "Simplicial homology group" ;
+  il:description "Algebraic groups measuring k-dimensional holes in a simplicial complex, introduced by Poincaré." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:BettiNumber a il:Invariant ;
+  il:name "Betti number" ;
+  il:description "The ranks of homology groups; a numerical topological invariant used by Poincaré to classify manifolds." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:EulerPoincareCharacteristic a il:Invariant ;
+  il:name "Euler–Poincaré characteristic" ;
+  il:description "The alternating sum of Betti numbers; a topological invariant generalizing Euler's formula to higher dimensions." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:PoincareConjecture a il:Problem ;
+  il:name "Poincaré conjecture" ;
+  il:description "A simply connected compact 3-manifold is homeomorphic to the 3-sphere. Posed 1904, proved by Perelman 2003." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:AlgebraicTopology a il:Theory ;
+  il:name "Algebraic topology" ;
+  il:description "The field founded by Poincaré's Analysis Situs, using algebraic structures to classify topological spaces." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:AlgebraicTopologyDomain ;
+  il:usesMathematics ex:FundamentalGroup ; il:usesMathematics ex:HomologyGroup ;
+  il:addressesProblem ex:ManifoldClassificationProblem .
+
+ex:HomoclinicOrbit a il:MathematicalObject ;
+  il:name "Homoclinic orbit" ;
+  il:description "A trajectory doubly asymptotic to a saddle fixed point; Poincaré's discovery of which implied chaotic behavior." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:DynamicalSystemsDomain .
+
+ex:PhasePortrait a il:Method ;
+  il:name "Phase portrait / qualitative analysis" ;
+  il:description "Poincaré's geometric method of studying all solution curves of a differential equation without solving it explicitly." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:DynamicalSystemsDomain .
+
+ex:SensitiveDependence a il:Concept ;
+  il:name "Sensitive dependence on initial conditions (chaos)" ;
+  il:description "The property that tiny differences in initial conditions grow exponentially, making long-term prediction impossible." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:DynamicalSystemsDomain .
+
+ex:PoincareSectionMap a il:Method ;
+  il:name "Poincaré section / return map" ;
+  il:description "A transversal cross-section reducing continuous flow to a discrete map; a key tool in dynamical systems." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:DynamicalSystemsDomain .
+
+ex:QualitativeDynamics a il:Theory ;
+  il:name "Qualitative theory of differential equations" ;
+  il:description "Poincaré's program to study the global, geometric behavior of solution trajectories rather than explicit formulas." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:DynamicalSystemsDomain ;
+  il:usesMathematics ex:PhasePortrait ; il:usesMathematics ex:HomoclinicOrbit ;
+  il:addressesProblem ex:NBodyProblem .
+
+ex:FuchsianGroup a il:MathematicalObject ;
+  il:name "Fuchsian group" ;
+  il:description "A discrete group of isometries of the hyperbolic plane; Poincaré used these to uniformize algebraic curves." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:AutomorphicFunction a il:MathematicalObject ;
+  il:name "Automorphic (Fuchsian) function" ;
+  il:description "A meromorphic function invariant under a Fuchsian group; Poincaré showed these uniformize algebraic curves." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:UniformizationTheorem a il:Principle ;
+  il:name "Uniformization theorem" ;
+  il:description "Every simply connected Riemann surface is conformally equivalent to the sphere, the plane, or the hyperbolic disk." ;
+  il:createdBy ex:Poincare ; il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:NonEuclideanPlane a il:MathematicalObject ;
+  il:name "Non-Euclidean (hyperbolic) plane" ;
+  il:description "The Poincaré disk/half-plane model of hyperbolic geometry; the universal cover underpinning uniformization." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:AlgebraicCurve a il:MathematicalObject ;
+  il:name "Algebraic curve" ;
+  il:description "The zero set of a polynomial equation; the central object uniformized by Fuchsian functions." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AlgebraicInvariantForTopology a il:RelationToObjectPattern ;
+  il:name "Algebraic-invariant-for-topology pattern" ;
+  il:description "Topological spaces are classified by attaching algebraic objects (groups) that are invariant under homeomorphism." .
+
+ex:Pattern_MetaLevelDynamics a il:SolutionToSolvabilityPattern ;
+  il:name "Solution-to-solvability / qualitative-to-global pattern" ;
+  il:description "Instead of solving differential equations, Poincaré asks about the global qualitative structure of the solution space." .
+
+ex:Pattern_GeometricUniformization a il:ObjectToTransformationPattern ;
+  il:name "Geometric-uniformization pattern" ;
+  il:description "An algebraic curve is re-represented via its symmetry group acting on a geometric model, yielding a single-valued parametrization." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:FundamentalGroupOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Fundamental group ontology expansion" ;
+  il:description "Poincaré introduces the fundamental group and homology groups as algebraic invariants of topological spaces, founding algebraic topology." ;
+  il:performedBy ex:Poincare ;
+  il:hasInput ex:ManifoldClassificationProblem ;
+  il:hasOutput ex:FundamentalGroup ;
+  il:hasOutput ex:HomologyGroup ;
+  il:expandsOntologyWith ex:FundamentalGroup ;
+  il:expandsOntologyWith ex:HomologyGroup ;
+  il:hasCognitivePattern ex:Pattern_AlgebraicInvariantForTopology ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ChaosMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Chaos meta-level escape" ;
+  il:description "Poincaré abandons the goal of solving the n-body problem in closed form and instead analyzes the qualitative, global structure of trajectories, discovering chaotic behavior." ;
+  il:performedBy ex:Poincare ;
+  il:hasInput ex:NBodyProblem ;
+  il:hasOutput ex:QualitativeDynamics ;
+  il:hasOutput ex:HomoclinicOrbit ;
+  il:escapesMetaLevelOf ex:NBodyProblem ;
+  il:hasCognitivePattern ex:Pattern_MetaLevelDynamics ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:UniformizationRepresentationShift a il:RepresentationShift ;
+  il:name "Uniformization representation shift" ;
+  il:description "An algebraic curve, previously represented as a polynomial zero-set with multi-valued coordinates, is re-represented as a quotient of the hyperbolic disk by a Fuchsian group, parametrized by a single-valued automorphic function." ;
+  il:performedBy ex:Poincare ;
+  il:triggeredBy ex:UniformizationProblem ;
+  il:hasInput ex:OldCurveSolveRep ;
+  il:hasOutput ex:NewUniformizingRep ;
+  il:oldRepresentation ex:OldCurveSolveRep ;
+  il:newRepresentation ex:NewUniformizingRep ;
+  il:replacesPrimitive ex:AlgebraicCurve ;
+  il:introducesPrimitive ex:FuchsianGroup ;
+  il:hasCognitivePattern ex:Pattern_GeometricUniformization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:AlgebraicTopologyBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Analysis Situs / algebraic topology breakthrough" ;
+  il:description "Poincaré's 1895 founding of algebraic topology via the fundamental group and homology groups." ;
+  il:performedBy ex:Poincare ;
+  il:hasInput ex:ManifoldClassificationProblem ;
+  il:hasOutput ex:FundamentalGroup ;
+  il:hasOutput ex:AlgebraicTopology ;
+  il:hasCognitivePattern ex:Pattern_AlgebraicInvariantForTopology ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Henri Poincaré" ;
+  bc:year 1895 ;
+  bc:workTitle "Analysis Situs" ;
+  bc:domain "Algebraic topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The fundamental group and homology groups are
+  introduced as new mathematical objects — algebraic invariants of topological spaces —
+  founding the entire field of algebraic topology.
+
+  Secondary:
+    SBO-5 Invariant Discovery: Betti numbers and the Euler–Poincaré characteristic
+      are discovered as invariants distinguishing non-homeomorphic manifolds.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the algebraic approach to distinguishing
+      curves (genus) is transferred to higher-dimensional manifolds (a GBO is
+      never primary — CL-6).
+
+  Cross-links: Riemann's surfaces provided the motivating examples (rie:RiemannSurface);
+  Smale's generalized Poincaré conjecture directly extends this work (sml:GeneralizedPoincare).
+  """ .
+
+ex:ChaosBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Qualitative dynamics / chaos breakthrough" ;
+  il:description "Poincaré's 1890 discovery of chaotic dynamics in the three-body problem: the first mathematical description of sensitive dependence on initial conditions." ;
+  il:performedBy ex:Poincare ;
+  il:hasInput ex:NBodyProblem ;
+  il:hasOutput ex:QualitativeDynamics ;
+  il:hasOutput ex:HomoclinicOrbit ;
+  il:hasCognitivePattern ex:Pattern_MetaLevelDynamics ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Henri Poincaré" ;
+  bc:year 1890 ;
+  bc:workTitle "Sur le problème des trois corps et les équations de la dynamique" ;
+  bc:domain "Dynamical systems" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of attempting to solve the n-body
+  equations in closed form, Poincaré shifts to a qualitative meta-level: what is
+  the global structure of the solution space? This escape reveals chaotic behavior.
+
+  Secondary:
+    SBO-4 Representation Shift: trajectories are re-represented geometrically
+      as phase-portrait curves rather than explicit formulas; the Poincaré section
+      reduces a flow to a discrete return map.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the geometric intuition from the qualitative
+      study of planar ODEs is lifted to higher-dimensional systems (a GBO is
+      never primary — CL-6).
+
+  Cross-links: Smale's horseshoe map (sml:HorseshoeMap) is a direct descendant of
+  Poincaré's homoclinic tangles.
+  """ .
+
+ex:UniformizationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Uniformization / automorphic functions breakthrough" ;
+  il:description "Poincaré's 1882 discovery that Fuchsian functions uniformize algebraic curves via hyperbolic geometry." ;
+  il:performedBy ex:Poincare ;
+  il:hasInput ex:UniformizationProblem ;
+  il:hasOutput ex:UniformizationTheorem ;
+  il:hasOutput ex:AutomorphicFunction ;
+  il:hasCognitivePattern ex:Pattern_GeometricUniformization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Henri Poincaré" ;
+  bc:year 1882 ;
+  bc:workTitle "Théorie des groupes fuchsiens" ;
+  bc:domain "Complex analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. An algebraic curve previously handled via
+  multi-valued algebraic functions is re-represented as a quotient of the hyperbolic
+  disk by a discrete group, parametrized by a single-valued automorphic function.
+
+  Secondary:
+    SBO-2 Ontology Expansion: Fuchsian groups and automorphic functions are
+      introduced as new mathematical objects bridging complex analysis, group
+      theory, and non-Euclidean geometry.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the stunning unification of three fields —
+      non-Euclidean geometry, complex analysis, and group theory — into one
+      uniformization framework (a GBO is never primary — CL-6).
+
+  Cross-links: Riemann surfaces (rie:RiemannSurface) are the geometric objects
+  uniformized; Klein's automorphic functions (kln:AutomorphicFunction) are the
+  competing / complementary programme.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ManifoldClassification a il:Trigger ;
+  il:roleEntity ex:ManifoldClassificationProblem ;
+  il:roleInBreakthrough ex:AlgebraicTopologyBreakthrough ;
+  il:roleDescription "The problem of distinguishing manifolds drives the introduction of algebraic invariants." .
+
+ex:Role_NewPrimitive_FundamentalGroup a il:NewPrimitiveRole ;
+  il:roleEntity ex:FundamentalGroup ;
+  il:roleInBreakthrough ex:AlgebraicTopologyBreakthrough ;
+  il:roleDescription "The fundamental group is the new algebraic primitive for topology." .
+
+ex:Role_Invariant_BettiNumber a il:InvariantRole ;
+  il:roleEntity ex:BettiNumber ;
+  il:roleInBreakthrough ex:AlgebraicTopologyBreakthrough ;
+  il:roleDescription "Betti numbers are the numerical invariants distinguishing manifold types." .
+
+ex:Role_Trigger_NBodyStability a il:Trigger ;
+  il:roleEntity ex:NBodyProblem ;
+  il:roleInBreakthrough ex:ChaosBreakthrough ;
+  il:roleDescription "The n-body stability question is the trigger for Poincaré's qualitative analysis." .
+
+ex:Role_NewPrimitive_HomoclinicOrbit a il:NewPrimitiveRole ;
+  il:roleEntity ex:HomoclinicOrbit ;
+  il:roleInBreakthrough ex:ChaosBreakthrough ;
+  il:roleDescription "The homoclinic orbit is the new geometric primitive revealing chaotic behavior." .
+
+ex:Role_ResultingTheory_QualDynamics a il:ResultingTheoryRole ;
+  il:roleEntity ex:QualitativeDynamics ;
+  il:roleInBreakthrough ex:ChaosBreakthrough ;
+  il:roleDescription "The qualitative theory of differential equations is the resulting framework." .
+
+ex:Role_Trigger_UniformizationQ a il:Trigger ;
+  il:roleEntity ex:UniformizationProblem ;
+  il:roleInBreakthrough ex:UniformizationBreakthrough ;
+  il:roleDescription "The uniformization question drives the search for Fuchsian functions." .
+
+ex:Role_NewPrimitive_FuchsianGroup a il:NewPrimitiveRole ;
+  il:roleEntity ex:FuchsianGroup ;
+  il:roleInBreakthrough ex:UniformizationBreakthrough ;
+  il:roleDescription "Fuchsian groups are the new algebraic primitive underpinning uniformization." .
+
+ex:Role_ResultingTheory_Uniformization a il:ResultingTheoryRole ;
+  il:roleEntity ex:UniformizationTheorem ;
+  il:roleInBreakthrough ex:UniformizationBreakthrough ;
+  il:roleDescription "The uniformization theorem is the resulting landmark result." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_AnalysisSitus1895 a il:TextSource ;
+  il:name "Poincaré, Analysis Situs (1895)" ;
+  il:description "The founding paper of algebraic topology; introduces fundamental group, homology, Poincaré duality." ;
+  il:year "1895"^^xsd:gYear .
+
+ex:Source_TroisCorps1890 a il:TextSource ;
+  il:name "Poincaré, Sur le problème des trois corps et les équations de la dynamique (1890)" ;
+  il:description "The prize memoir on the three-body problem discovering chaos / homoclinic orbits." ;
+  il:year "1890"^^xsd:gYear .
+
+ex:Source_GroupesFuchsiens1882 a il:TextSource ;
+  il:name "Poincaré, Théorie des groupes fuchsiens (1882)" ;
+  il:description "Introduces Fuchsian groups and automorphic functions, founding uniformization theory." ;
+  il:year "1882"^^xsd:gYear .
+
+ex:Evidence_Poincare_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Poincaré's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_AnalysisSitus1895 ;
+  il:derivedFromSource ex:Source_TroisCorps1890 ;
+  il:derivedFromSource ex:Source_GroupesFuchsiens1882 .
+
+ex:Evidence_Poincare_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Poincaré's contributions and corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Poincare_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Poincaré breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Riemann / Klein / Smale)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:UniformizationTheorem ; il:target rie:RiemannSurface ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The uniformization theorem classifies all Riemann surfaces (rie:RiemannSurface) up to conformal equivalence." .
+
+ex:x02 a il:Connection ;
+  il:source ex:FundamentalGroup ; il:target rie:RiemannSurface ;
+  il:connectionType il:abstractsFrom ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Poincaré's fundamental group abstracted from the covering-space theory of Riemann surfaces (rie:RiemannSurface)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:AutomorphicFunction ; il:target kln:AutomorphicFunction ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Poincaré's Fuchsian/automorphic functions (ex:AutomorphicFunction) and Klein's automorphic functions (kln:AutomorphicFunction) were developed in parallel correspondence 1881–1882." .
+
+ex:x04 a il:Connection ;
+  il:source ex:NonEuclideanPlane ; il:target kln:NonEuclideanGeometry ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Poincaré's disk model of hyperbolic geometry (ex:NonEuclideanPlane) is the same non-Euclidean geometry studied by Klein (kln:NonEuclideanGeometry)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:HomoclinicOrbit ; il:target sml:HorseshoeMap ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Smale's horseshoe map (sml:HorseshoeMap) is a direct formalization of the chaotic homoclinic tangle Poincaré discovered." .
+
+ex:x06 a il:Connection ;
+  il:source ex:PoincareConjecture ; il:target sml:GeneralizedPoincare ;
+  il:connectionType il:motivates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Smale's generalized Poincaré conjecture (sml:GeneralizedPoincare) directly extends Poincaré's original 3-sphere conjecture to higher dimensions." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:ManifoldClassificationProblem ; il:target ex:FundamentalGroupOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The manifold classification question drives Poincaré to introduce algebraic invariants." .
+
+ex:c02 a il:Connection ;
+  il:source ex:FundamentalGroupOntologyExpansion ; il:target ex:FundamentalGroup ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The ontology expansion event produces the fundamental group." .
+
+ex:c03 a il:Connection ;
+  il:source ex:FundamentalGroup ; il:target ex:HomologyGroup ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The fundamental group framework enables the construction of homology groups." .
+
+ex:c04 a il:Connection ;
+  il:source ex:HomologyGroup ; il:target ex:BettiNumber ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Homology groups reveal Betti numbers as rank invariants." .
+
+ex:c05 a il:Connection ;
+  il:source ex:BettiNumber ; il:target ex:EulerPoincareCharacteristic ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Betti numbers enter the Euler–Poincaré characteristic as alternating sum." .
+
+ex:c06 a il:Connection ;
+  il:source ex:AlgebraicTopology ; il:target ex:PoincareConjecture ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The algebraic topology programme poses the Poincaré conjecture as its central open problem." .
+
+ex:c07 a il:Connection ;
+  il:source ex:HomotopyEquivalenceObstacle ; il:target ex:ManifoldClassificationProblem ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The absence of algebraic invariants blocks manifold classification before Analysis Situs." .
+
+ex:c08 a il:Connection ;
+  il:source ex:NBodyProblem ; il:target ex:ChaosMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The n-body stability problem motivates Poincaré's qualitative analysis." .
+
+ex:c09 a il:Connection ;
+  il:source ex:ChaosMetaLevelEscape ; il:target ex:QualitativeDynamics ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The meta-level escape creates the qualitative theory of differential equations." .
+
+ex:c10 a il:Connection ;
+  il:source ex:ChaosMetaLevelEscape ; il:target ex:HomoclinicOrbit ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The qualitative analysis reveals homoclinic orbits as the source of chaotic behavior." .
+
+ex:c11 a il:Connection ;
+  il:source ex:PhasePortrait ; il:target ex:QualitativeDynamics ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Phase portraits are the key method of qualitative dynamics." .
+
+ex:c12 a il:Connection ;
+  il:source ex:PoincareSectionMap ; il:target ex:HomoclinicOrbit ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The Poincaré section makes homoclinic intersections visible as a discrete map." .
+
+ex:c13 a il:Connection ;
+  il:source ex:SensitiveDependenceObservation ; il:target ex:NBodyProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The observation of sensitive dependence is the empirical trigger within the n-body problem." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SensitiveDependence ; il:target ex:QualitativeDynamics ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Sensitive dependence is the central concept of qualitative dynamics." .
+
+ex:c15 a il:Connection ;
+  il:source ex:UniformizationProblem ; il:target ex:UniformizationRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The uniformization problem motivates the shift to Fuchsian groups." .
+
+ex:c16 a il:Connection ;
+  il:source ex:UniformizationRepresentationShift ; il:target ex:UniformizationTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The representation shift produces the uniformization theorem." .
+
+ex:c17 a il:Connection ;
+  il:source ex:FuchsianGroup ; il:target ex:AutomorphicFunction ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Fuchsian groups are the symmetry groups of automorphic functions." .
+
+ex:c18 a il:Connection ;
+  il:source ex:AutomorphicFunction ; il:target ex:UniformizationTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Automorphic functions are the uniformizing maps used to prove the theorem." .
+
+ex:c19 a il:Connection ;
+  il:source ex:NonEuclideanPlane ; il:target ex:FuchsianGroup ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The non-Euclidean (hyperbolic) plane is the geometric space on which Fuchsian groups act." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Fuchs ; il:target ex:FuchsianGroup ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Fuchs's work on linear ODEs with regular singular points inspired Poincaré's Fuchsian groups (the name honors Fuchs)." .
+
+ex:c21 a il:Connection ;
+  il:source ex:AlgebraicCurve ; il:target ex:UniformizationProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The desire to parametrize algebraic curves by single-valued functions is the core of the uniformization problem." .
+
+ex:c22 a il:Connection ;
+  il:source ex:Birkhoff ; il:target ex:QualitativeDynamics ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Poincare_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Birkhoff extended Poincaré's qualitative methods and proved Poincaré's last geometric theorem." .

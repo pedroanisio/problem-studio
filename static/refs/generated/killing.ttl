@@ -1,0 +1,830 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/killing-lineage#> .
+@prefix car:  <https://example.org/cartan-lineage#> .
+@prefix gal:  <https://example.org/galois-lineage#> .
+@prefix wei:  <https://example.org/weierstrass-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/killing-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/cartan-lineage> ,
+    <https://example.org/galois-lineage> ,
+    <https://example.org/weierstrass-lineage> ;
+  dct:title "Wilhelm Killing Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Wilhelm Killing's idea-lineage (1847-1923), a German mathematician
+  who independently invented Lie algebras and achieved the classification of all
+  complex simple Lie algebras, one of the greatest achievements in 19th-century
+  mathematics. Three breakthroughs are modelled with diverse primary operators:
+
+    1. LIE ALGEBRA CLASSIFICATION (1888-1890): the exhaustive classification of
+       complex finite-dimensional simple Lie algebras into four classical series
+       (An, Bn, Cn, Dn) and five exceptional cases (G2, F4, E6, E7, E8), introducing
+       the notions of Cartan subalgebra, root system, and the characteristic
+       equation. (Primary SBO-7.)
+    2. ROOT SYSTEM INTRODUCTION (1888): the systematic encoding of a semisimple
+       Lie algebra's structure via its root system — a finite set of vectors in a
+       Euclidean space satisfying reflective symmetry — and the construction of the
+       Cartan matrix from root inner products. (Primary SBO-5.)
+    3. NON-EUCLIDEAN SPACE FORMS (1878-1885): the classification and analytical
+       treatment of space forms of constant curvature (Clifford-Klein forms),
+       including the hyperboloid model of hyperbolic space and transformations
+       anticipating Lorentz transformations. (Primary SBO-2.)
+
+  Cross-links:
+    - Cartan lineage: Cartan's 1894 dissertation rigourised and extended Killing's
+      classification (car:LieClassificationBreakthrough, car:CartanSubalgebra,
+      car:RootSystem, car:SimpleLieAlgebra).
+    - Galois lineage: Killing's classification of simple groups parallels and
+      stimulated the classification of finite simple groups started by Galois
+      (gal:GroupStructure, gal:GaloisGroup).
+    - Weierstrass lineage: Killing wrote his dissertation under Weierstrass at Berlin
+      and the Berlin school directly shaped his geometric thinking
+      (wei:Weierstrass, wei:BerlinMathCommunity).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 analogy transfer and GBO-2
+  aesthetic compression appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Killing's private psychology. The work was done in isolation at Braunsberg
+  and contained some gaps in rigour later repaired by Cartan. Classifications are
+  an interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:KillingIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Wilhelm Killing: Lie Algebra Classification, Root Systems, and Non-Euclidean Space Forms" ;
+  il:description """
+  A lineage map from Killing's analytic study of non-Euclidean space forms
+  through his independent invention of Lie algebras, culminating in the
+  exhaustive classification of complex simple Lie algebras and root systems.
+  """ ;
+  il:hasNode
+    ex:Killing , ex:Engel , ex:Cartan , ex:Weierstrass , ex:Lie ,
+    ex:BerlinSchool , ex:LieTheoryCommunity ,
+
+    ex:LieTheoryDomain , ex:DifferentialGeometryDomain ,
+    ex:GroupTheoryDomain , ex:AlgebraDomain ,
+
+    ex:ClassificationProblem , ex:SpaceFormProblem ,
+    ex:SemisimplicityObstacle , ex:RootSystemObservation ,
+
+    ex:OldLieGroupRep , ex:NewRootSystemRep ,
+
+    ex:ClassificationMetaLevelEscape ,
+    ex:RootSystemInvariantDiscovery ,
+    ex:SpaceFormOntologyExpansion ,
+
+    ex:LieAlgebra , ex:CartanSubalgebra , ex:RootSystem , ex:CarnotMatrix ,
+    ex:ExceptionalLieAlgebraG2 , ex:SimpleLieAlgebra ,
+    ex:ClassificationTheorem , ex:CharacteristicEquation ,
+    ex:SpaceForm , ex:HyperboloidModel , ex:SpaceFormTransformation ,
+    ex:SemisimpleLieAlgebra , ex:LieGroup ,
+
+    ex:Pattern_MetaClassification , ex:Pattern_RootEncoding ,
+    ex:Pattern_SpaceFormGeometry ,
+
+    ex:Role_Trigger_SpaceForm , ex:Role_Obstacle_Semisimplicity ,
+    ex:Role_Invariant_RootSystem , ex:Role_NewPrimitive_CartanSubalgebra ,
+    ex:Role_ResultingTheory_Classification ,
+
+    ex:Source_Programmschrift1884 , ex:Source_MathAnnalen1888 ,
+    ex:Source_CrelleSpaceForms1878 ,
+    ex:Evidence_Killing_CIT , ex:Evidence_Killing_DER , ex:Evidence_Killing_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:LieAlgebraClassificationBreakthrough ,
+    ex:RootSystemBreakthrough ,
+    ex:SpaceFormBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Killing a il:Person ;
+  il:name "Wilhelm Killing" ;
+  il:description "German mathematician; independently invented Lie algebras and classified all complex simple Lie algebras (1888-1890)." ;
+  il:year "1847"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Münster" ;
+  schema:birthPlace "Burbach, Westphalia, Germany" ;
+  schema:deathDate "1923"^^xsd:gYear ;
+  schema:knowsAbout "Lie theory" ;
+  schema:award "Lobachevsky Prize (1900)" .
+
+ex:Engel a il:Person ;
+  il:name "Friedrich Engel" ;
+  il:description "Collaborator of Sophus Lie; corresponded with Killing and encouraged publication of his classification work." ;
+  il:year "1861"^^xsd:gYear .
+
+ex:Cartan a il:Person ;
+  il:name "Élie Cartan" ;
+  il:description "Wrote his 1894 dissertation as a rigorous rewriting of Killing's classification, completing and extending it." ;
+  il:year "1869"^^xsd:gYear .
+
+ex:Weierstrass a il:Person ;
+  il:name "Karl Weierstrass" ;
+  il:description "Killing's doctoral supervisor at the University of Berlin; influenced Killing's analytical approach." ;
+  il:year "1815"^^xsd:gYear ;
+  owl:sameAs wei:Weierstrass .
+
+ex:Lie a il:Person ;
+  il:name "Sophus Lie" ;
+  il:description "Norwegian mathematician who developed the theory of continuous transformation groups; Killing worked independently." ;
+  il:year "1842"^^xsd:gYear .
+
+ex:BerlinSchool a il:Community ;
+  il:name "Berlin mathematical school" ;
+  il:description "The Berlin mathematical tradition under Weierstrass and Kummer where Killing trained." ;
+  owl:sameAs wei:BerlinMathCommunity .
+
+ex:LieTheoryCommunity a il:Community ;
+  il:name "Lie theory community" ;
+  il:description "The community studying continuous transformation groups and Lie algebras, centred on Lie and Engel in Leipzig." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:LieTheoryDomain a il:Domain ;
+  il:name "Lie theory" .
+
+ex:DifferentialGeometryDomain a il:Domain ;
+  il:name "Differential geometry" .
+
+ex:GroupTheoryDomain a il:Domain ;
+  il:name "Group theory" .
+
+ex:AlgebraDomain a il:Domain ;
+  il:name "Algebra" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ClassificationProblem a il:Problem ;
+  il:name "Classification of continuous transformation groups" ;
+  il:description "What are all possible types of Lie algebra (continuous transformation group) over the complex numbers? Can they be listed exhaustively?" ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:SpaceFormProblem a il:Problem ;
+  il:name "Classification of non-Euclidean space forms" ;
+  il:description "What are all possible space forms — manifolds of constant curvature — in arbitrary dimension? How do they relate to transformation groups?" ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:SemisimplicityObstacle a il:Obstacle ;
+  il:name "Distinguishing simple from semisimple algebras" ;
+  il:description "Without a structural criterion, it was unclear which Lie algebras are genuinely simple versus solvable or reducible." ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:RootSystemObservation a il:Observation ;
+  il:name "Invariance of the characteristic equation coefficients" ;
+  il:description "Killing observed that the coefficients of the characteristic polynomial of ad(X) are invariant under the adjoint group — the germ of root system theory." ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the root-system shift)
+#################################################################
+
+ex:OldLieGroupRep a il:RepresentationState ;
+  il:name "Old representation: Lie algebra as infinitesimal transformation operators" ;
+  il:description "A Lie algebra viewed concretely as infinitesimal operators of a continuous transformation group, without a canonical discrete structure." ;
+  il:representationInput ex:ClassificationProblem ;
+  il:representationPrimitive ex:LieAlgebra ;
+  il:representationGoal ex:ClassificationTheorem .
+
+ex:NewRootSystemRep a il:RepresentationState ;
+  il:name "New representation: Lie algebra encoded by its root system" ;
+  il:description "The algebra is re-encoded via eigenvalues of the adjoint action of a maximal abelian subalgebra — the root system — from which all structure constants are recoverable." ;
+  il:representationInput ex:ClassificationProblem ;
+  il:representationPrimitive ex:RootSystem ;
+  il:representationOutput ex:ClassificationTheorem ;
+  il:representationGoal ex:SimpleLieAlgebra .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LieAlgebra a il:MathematicalObject ;
+  il:name "Lie algebra" ;
+  il:description "A vector space with a bilinear antisymmetric bracket satisfying the Jacobi identity; Killing invented this independently of Lie." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:CartanSubalgebra a il:MathematicalObject ;
+  il:name "Cartan subalgebra" ;
+  il:description "A maximal abelian subalgebra of a Lie algebra consisting of semisimple elements; first introduced by Killing." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:RootSystem a il:Invariant ;
+  il:name "Root system" ;
+  il:description "The finite set of eigenvalue vectors (roots) of the adjoint action of a Cartan subalgebra; introduced by Killing to classify simple Lie algebras." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:CarnotMatrix a il:MathematicalObject ;
+  il:name "Cartan matrix" ;
+  il:description "The matrix of inner products of simple roots encoding the full root system structure; first constructed by Killing (later named for Cartan)." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:CharacteristicEquation a il:Equation ;
+  il:name "Characteristic equation of ad(X)" ;
+  il:description "The characteristic polynomial of the adjoint operator ad(X); Killing introduced this term and noted its coefficients are adjoint-invariant." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:ExceptionalLieAlgebraG2 a il:MathematicalObject ;
+  il:name "Exceptional Lie algebra g2" ;
+  il:description "The smallest exceptional simple Lie algebra; discovered by Killing in 1887 as a case outside the four classical series." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:SimpleLieAlgebra a il:Structure ;
+  il:name "Simple Lie algebra" ;
+  il:description "A non-abelian Lie algebra with no proper ideals; Killing's classification lists all complex ones: An, Bn, Cn, Dn, and G2, F4, E6, E7, E8." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:SemisimpleLieAlgebra a il:Structure ;
+  il:name "Semisimple Lie algebra" ;
+  il:description "A direct sum of simple Lie algebras; Killing gave the first definition (no abelian ideals), equivalent to non-degeneracy of the Killing form." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:ClassificationTheorem a il:Principle ;
+  il:name "Killing-Cartan classification of simple Lie algebras" ;
+  il:description "The complete classification of complex finite-dimensional simple Lie algebras: four infinite classical series (An, Bn, Cn, Dn) and five exceptional algebras (G2, F4, E6, E7, E8)." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:LieGroup a il:MathematicalObject ;
+  il:name "Lie group" ;
+  il:description "A smooth group — the global object whose infinitesimal structure is a Lie algebra; Killing studied the algebraic structure of their infinitesimal generators." ;
+  il:belongsToDomain ex:LieTheoryDomain .
+
+ex:SpaceForm a il:MathematicalObject ;
+  il:name "Space form (Clifford-Klein form)" ;
+  il:description "A complete Riemannian manifold of constant curvature; Killing initiated their classification in 1878." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:HyperboloidModel a il:MathematicalObject ;
+  il:name "Hyperboloid model of hyperbolic geometry" ;
+  il:description "The model embedding hyperbolic n-space as the upper sheet of a hyperboloid in Minkowski space; introduced by Killing (developing Weierstrass coordinates)." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:SpaceFormTransformation a il:Transformation ;
+  il:name "Isometry of space forms" ;
+  il:description "The transformations preserving a space form, equivalent in 1+n dimensions to Lorentz transformations; Killing formulated them in 1885." ;
+  il:createdBy ex:Killing ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_MetaClassification a il:SolutionToSolvabilityPattern ;
+  il:name "Meta-classification pattern" ;
+  il:description "Instead of solving individual problems in a Lie algebra, Killing asked which Lie algebras exist — a shift to classifying the space of possible structures." .
+
+ex:Pattern_RootEncoding a il:InstanceToInvariantPattern ;
+  il:name "Root-encoding pattern" ;
+  il:description "A rich algebraic object (Lie algebra) is encoded by a finite combinatorial invariant (root system) that determines it up to isomorphism." .
+
+ex:Pattern_SpaceFormGeometry a il:RelationToObjectPattern ;
+  il:name "Space-form geometry pattern" ;
+  il:description "Space forms of constant curvature are classified by their associated transformation groups, turning a geometric problem into an algebraic one." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:ClassificationMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Classification meta-level escape" ;
+  il:description "Killing shifted from studying particular continuous transformation groups to asking what ALL possible types of simple Lie algebra are — escaping the object level to classify the space of structures." ;
+  il:performedBy ex:Killing ;
+  il:hasInput ex:ClassificationProblem ;
+  il:hasOutput ex:ClassificationTheorem ;
+  il:hasOutput ex:SimpleLieAlgebra ;
+  il:escapesMetaLevelOf ex:ClassificationProblem ;
+  il:hasCognitivePattern ex:Pattern_MetaClassification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:RootSystemInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Root system invariant discovery" ;
+  il:description "Killing discovered that the eigenvalues of ad(X) — the roots — form a finite discrete invariant encoding all structure of a semisimple Lie algebra, and that the Cartan matrix of inner products between simple roots determines the algebra up to isomorphism." ;
+  il:performedBy ex:Killing ;
+  il:hasInput ex:RootSystemObservation ;
+  il:hasInput ex:SemisimplicityObstacle ;
+  il:hasOutput ex:RootSystem ;
+  il:hasOutput ex:CarnotMatrix ;
+  il:hasOutput ex:CharacteristicEquation ;
+  il:discoversInvariant ex:RootSystem ;
+  il:hasCognitivePattern ex:Pattern_RootEncoding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SpaceFormOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Space form ontology expansion" ;
+  il:description "Killing introduced space forms of constant curvature as a new class of geometric objects, and the hyperboloid model as a concrete analytical realisation of hyperbolic geometry." ;
+  il:performedBy ex:Killing ;
+  il:hasInput ex:SpaceFormProblem ;
+  il:hasOutput ex:SpaceForm ;
+  il:hasOutput ex:HyperboloidModel ;
+  il:expandsOntologyWith ex:SpaceForm ;
+  il:expandsOntologyWith ex:HyperboloidModel ;
+  il:hasCognitivePattern ex:Pattern_SpaceFormGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:LieAlgebraClassificationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Killing-Cartan classification of simple Lie algebras" ;
+  il:description "Killing's 1888-1890 exhaustive classification of all complex finite-dimensional simple Lie algebras into four classical series and five exceptional cases." ;
+  il:performedBy ex:Killing ;
+  il:hasInput ex:ClassificationProblem ;
+  il:hasOutput ex:ClassificationTheorem ;
+  il:hasOutput ex:SimpleLieAlgebra ;
+  il:hasOutput ex:ExceptionalLieAlgebraG2 ;
+  il:hasCognitivePattern ex:Pattern_MetaClassification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Wilhelm Killing" ;
+  bc:year 1888 ;
+  bc:workTitle "Die Zusammensetzung der stetigen endlichen Transformationsgruppen (Mathematische Annalen, 1888-1890)" ;
+  bc:domain "Lie theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of computing in particular Lie algebras,
+  Killing escaped to the meta-level — asking what all possible types of simple Lie
+  algebra are and proving a complete exhaustive list.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the root system and Cartan matrix are the invariants
+      that label each isomorphism class and prove completeness of the list.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the infinite variety of continuous transformation
+      groups is compressed into a finite, surveyable classification — four classical
+      series plus five exceptional cases (a GBO is never primary, CL-6).
+
+  Cross-link: Cartan's 1894 dissertation (car:LieClassificationBreakthrough) was
+  essentially a rigorous rewriting and extension of this classification.
+  """ .
+
+ex:RootSystemBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Root system and Cartan subalgebra invention" ;
+  il:description "Killing's introduction of the Cartan subalgebra, the root system, and the characteristic equation of the adjoint operator as the combinatorial invariant encoding a semisimple Lie algebra's structure." ;
+  il:performedBy ex:Killing ;
+  il:hasInput ex:RootSystemObservation ;
+  il:hasInput ex:SemisimplicityObstacle ;
+  il:hasOutput ex:RootSystem ;
+  il:hasOutput ex:CartanSubalgebra ;
+  il:hasOutput ex:CarnotMatrix ;
+  il:hasCognitivePattern ex:Pattern_RootEncoding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Wilhelm Killing" ;
+  bc:year 1888 ;
+  bc:workTitle "Die Zusammensetzung der stetigen endlichen Transformationsgruppen, Part I (1888)" ;
+  bc:domain "Lie theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The root system — the discrete set of
+  eigenvalues of the adjoint action of a Cartan subalgebra — is the invariant
+  that determines a semisimple Lie algebra up to isomorphism.
+
+  Secondary:
+    SBO-4 Representation Shift: the Lie algebra, previously viewed as an operator
+      system, is re-encoded by the combinatorial data of its root system (a finite
+      geometric object in Euclidean space).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: by analogy with the characteristic equation
+      of a matrix, Killing applied the characteristic polynomial of ad(X) to extract
+      eigenvalue invariants (a GBO is never primary, CL-6).
+
+  Cross-link: car:CartanSubalgebra and car:RootSystem in the Cartan lineage are
+  directly the objects Killing first introduced here.
+  """ .
+
+ex:SpaceFormBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Non-Euclidean space forms breakthrough" ;
+  il:description "Killing's 1878-1885 classification of space forms of constant curvature, introduction of the hyperboloid model of hyperbolic geometry, and formulation of isometry transformations anticipating Lorentz transformations." ;
+  il:performedBy ex:Killing ;
+  il:hasInput ex:SpaceFormProblem ;
+  il:hasOutput ex:SpaceForm ;
+  il:hasOutput ex:HyperboloidModel ;
+  il:hasOutput ex:SpaceFormTransformation ;
+  il:hasCognitivePattern ex:Pattern_SpaceFormGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Wilhelm Killing" ;
+  bc:year 1878 ;
+  bc:workTitle "Ueber zwei Raumformen mit constanter positiver Krümmung (Crelle's Journal, 1878)" ;
+  bc:domain "Differential geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Killing introduced space forms — complete
+  Riemannian manifolds of constant curvature — as a new class of geometric objects
+  requiring systematic classification, and the hyperboloid model as the concrete
+  analytical form of hyperbolic space.
+
+  Secondary:
+    SBO-1 Frame Inversion: the Euclidean parallel postulate is replaced by the
+      framework of curvature-parameterized geometries, treating non-Euclidean
+      structures on the same footing as Euclidean space.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: by analogy with Riemann's curvature
+      framework, Killing developed an analytical classification of all constant-
+      curvature spaces (a GBO is never primary, CL-6).
+
+  Cross-link: Killing's work on space forms led directly into his study of
+  infinitesimal motions, which is where he independently arrived at Lie algebras.
+  Cross-links to wei:BerlinMathCommunity (Weierstrass supervised Killing's
+  doctoral work).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SpaceForm a il:Trigger ;
+  il:roleEntity ex:SpaceFormProblem ;
+  il:roleInBreakthrough ex:SpaceFormBreakthrough ;
+  il:roleDescription "The question of classifying all n-dimensional space forms drove Killing to study infinitesimal motions — leading to Lie algebras." .
+
+ex:Role_Obstacle_Semisimplicity a il:ObstacleRole ;
+  il:roleEntity ex:SemisimplicityObstacle ;
+  il:roleInBreakthrough ex:RootSystemBreakthrough ;
+  il:roleDescription "Without a structural criterion for simplicity vs. solvability, Killing needed the root system as a diagnostic tool." .
+
+ex:Role_Invariant_RootSystem a il:InvariantRole ;
+  il:roleEntity ex:RootSystem ;
+  il:roleInBreakthrough ex:RootSystemBreakthrough ;
+  il:roleDescription "The root system is the decisive invariant classifying simple Lie algebras up to isomorphism." .
+
+ex:Role_NewPrimitive_CartanSubalgebra a il:NewPrimitiveRole ;
+  il:roleEntity ex:CartanSubalgebra ;
+  il:roleInBreakthrough ex:RootSystemBreakthrough ;
+  il:roleDescription "The Cartan subalgebra — maximal abelian semisimple subalgebra — is the new structural primitive from which roots are extracted." .
+
+ex:Role_ResultingTheory_Classification a il:ResultingTheoryRole ;
+  il:roleEntity ex:ClassificationTheorem ;
+  il:roleInBreakthrough ex:LieAlgebraClassificationBreakthrough ;
+  il:roleDescription "The Killing-Cartan classification is the resulting theory: a complete, finite list of all simple Lie algebras." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Programmschrift1884 a il:TextSource ;
+  il:name "Killing, Programmschrift Lyceum Hosianum (1884)" ;
+  il:description "Killing's first systematic presentation of Lie algebras, written independently of Lie." ;
+  il:year "1884"^^xsd:gYear .
+
+ex:Source_MathAnnalen1888 a il:TextSource ;
+  il:name "Killing, Die Zusammensetzung der stetigen endlichen Transformationsgruppen, Mathematische Annalen (1888-1890)" ;
+  il:description "The four-part series classifying simple Lie algebras, introducing root systems and the Cartan matrix." ;
+  il:year "1888"^^xsd:gYear .
+
+ex:Source_CrelleSpaceForms1878 a il:TextSource ;
+  il:name "Killing, Ueber zwei Raumformen mit constanter positiver Krümmung, Crelle's Journal (1878)" ;
+  il:description "Killing's foundational paper on space forms of constant curvature in non-Euclidean geometry." ;
+  il:year "1878"^^xsd:gYear .
+
+ex:Evidence_Killing_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Killing's primary publications" ;
+  il:description "Source evidence from Killing's Programmschrift (1884), Mathematische Annalen series (1888-1890), and Crelle papers (1878-1880)." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Programmschrift1884 ;
+  il:derivedFromSource ex:Source_MathAnnalen1888 ;
+  il:derivedFromSource ex:Source_CrelleSpaceForms1878 .
+
+ex:Evidence_Killing_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the conceptual dependencies among Killing's breakthroughs and their relationships to Cartan, Galois, and Weierstrass lineages." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Killing_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Killing breakthrough (SBO-7, SBO-5, SBO-2)." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Cartan / Galois / Weierstrass)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ClassificationTheorem ;
+  il:target car:LieClassificationBreakthrough ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Cartan's 1894 breakthrough (car:LieClassificationBreakthrough) was essentially a rigorous rewriting and completion of Killing's classification." .
+
+ex:x02 a il:Connection ;
+  il:source ex:CartanSubalgebra ;
+  il:target car:CartanSubalgebra ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Killing first introduced the Cartan subalgebra concept (car:CartanSubalgebra in the Cartan lineage)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:RootSystem ;
+  il:target car:RootSystem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Killing introduced root systems (car:RootSystem), the key invariant tool adopted by Cartan and later Weyl." .
+
+ex:x04 a il:Connection ;
+  il:source ex:SimpleLieAlgebra ;
+  il:target gal:GroupStructure ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Killing's classification of simple Lie algebras parallels and stimulated the programme of classifying finite simple groups (gal:GroupStructure)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:ClassificationTheorem ;
+  il:target gal:GaloisGroup ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Killing's classification of continuous simple groups generalises the finite discrete group theory seeded by Galois (gal:GaloisGroup)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:Killing ;
+  il:target wei:BerlinMathCommunity ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Killing trained under Weierstrass in Berlin (wei:BerlinMathCommunity), and the analytical rigour of that school shaped his geometric research." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:SpaceFormProblem ;
+  il:target ex:SpaceFormOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The problem of classifying space forms drove Killing's geometric ontology expansion." .
+
+ex:c02 a il:Connection ;
+  il:source ex:SpaceFormOntologyExpansion ;
+  il:target ex:SpaceForm ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The expansion introduces space forms as a new geometric object class." .
+
+ex:c03 a il:Connection ;
+  il:source ex:SpaceFormOntologyExpansion ;
+  il:target ex:HyperboloidModel ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The hyperboloid model is introduced as the concrete analytic form of hyperbolic space." .
+
+ex:c04 a il:Connection ;
+  il:source ex:SpaceFormProblem ;
+  il:target ex:ClassificationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Killing's study of infinitesimal motions of space forms led directly to the problem of classifying all continuous transformation groups." .
+
+ex:c05 a il:Connection ;
+  il:source ex:ClassificationProblem ;
+  il:target ex:ClassificationMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The classification problem prompted Killing's meta-level escape to listing all possible simple Lie algebras." .
+
+ex:c06 a il:Connection ;
+  il:source ex:ClassificationMetaLevelEscape ;
+  il:target ex:ClassificationTheorem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The meta-level shift produces the classification theorem." .
+
+ex:c07 a il:Connection ;
+  il:source ex:RootSystemObservation ;
+  il:target ex:RootSystemInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The observation of adjoint-invariant coefficients drives the root system invariant discovery." .
+
+ex:c08 a il:Connection ;
+  il:source ex:SemisimplicityObstacle ;
+  il:target ex:RootSystemInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The obstacle of distinguishing simple from solvable algebras demands the root criterion." .
+
+ex:c09 a il:Connection ;
+  il:source ex:RootSystemInvariantDiscovery ;
+  il:target ex:RootSystem ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The discovery event reveals the root system as the key invariant." .
+
+ex:c10 a il:Connection ;
+  il:source ex:RootSystemInvariantDiscovery ;
+  il:target ex:CartanSubalgebra ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The invariant discovery introduces the Cartan subalgebra as the domain of root eigenvalues." .
+
+ex:c11 a il:Connection ;
+  il:source ex:CartanSubalgebra ;
+  il:target ex:RootSystem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The Cartan subalgebra is the object from which roots are extracted." .
+
+ex:c12 a il:Connection ;
+  il:source ex:RootSystem ;
+  il:target ex:CarnotMatrix ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Inner products of simple roots produce the Cartan matrix." .
+
+ex:c13 a il:Connection ;
+  il:source ex:RootSystem ;
+  il:target ex:ClassificationTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The root system classification yields the complete list of simple Lie algebras." .
+
+ex:c14 a il:Connection ;
+  il:source ex:ClassificationTheorem ;
+  il:target ex:ExceptionalLieAlgebraG2 ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The classification uncovers the exceptional algebras including G2, first found by Killing in 1887." .
+
+ex:c15 a il:Connection ;
+  il:source ex:LieAlgebra ;
+  il:target ex:SemisimpleLieAlgebra ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Killing's definition of semisimple (no abelian ideals) abstracts from the general Lie algebra notion." .
+
+ex:c16 a il:Connection ;
+  il:source ex:SemisimpleLieAlgebra ;
+  il:target ex:SimpleLieAlgebra ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Simple Lie algebras are the irreducible building blocks of semisimple ones." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Engel ;
+  il:target ex:LieAlgebra ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Engel's correspondence encouraged Killing to formalise and publish his independently invented Lie algebra theory." .
+
+ex:c18 a il:Connection ;
+  il:source ex:CharacteristicEquation ;
+  il:target ex:RootSystem ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The characteristic equation of ad(X) has roots that are precisely the roots of the Lie algebra." .
+
+ex:c19 a il:Connection ;
+  il:source ex:LieGroup ;
+  il:target ex:LieAlgebra ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "A Lie algebra is the infinitesimal (tangent space at identity) abstraction of a Lie group." .
+
+ex:c20 a il:Connection ;
+  il:source ex:SpaceFormTransformation ;
+  il:target ex:LieAlgebra ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Studying infinitesimal motions of space forms was Killing's route to independently discovering Lie algebras." .
+
+ex:c21 a il:Connection ;
+  il:source ex:HyperboloidModel ;
+  il:target ex:SpaceFormTransformation ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The hyperboloid model gives concrete form to the isometries that Killing studied." .
+
+ex:c22 a il:Connection ;
+  il:source ex:ClassificationTheorem ;
+  il:target ex:LieGroup ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Killing_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Classifying simple Lie algebras is a prerequisite step for classifying simple Lie groups." .

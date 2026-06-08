@@ -1,0 +1,686 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/lefschetz-lineage#> .
+@prefix poi:  <https://example.org/poincare-lineage#> .
+@prefix gro:  <https://example.org/grothendieck-lineage#> .
+@prefix pic:  <https://example.org/picard-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/lefschetz-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/poincare-lineage> ,
+    <https://example.org/grothendieck-lineage> ,
+    <https://example.org/picard-lineage> ;
+  dct:title "Solomon Lefschetz Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Solomon Lefschetz's idea-lineage (1884-1972), a Russian-born
+  American mathematician who made fundamental contributions to algebraic topology,
+  algebraic geometry, and the theory of nonlinear ordinary differential equations.
+  Three breakthroughs are modelled, with diverse primary operators:
+
+    1. LEFSCHETZ FIXED-POINT THEOREM (1923–1927): a continuous map f: X -> X has
+       a fixed point whenever its Lefschetz number L(f) is non-zero; the Lefschetz
+       number is computed from the induced maps on homology. (Primary SBO-5.)
+    2. LEFSCHETZ HYPERPLANE SECTION THEOREM (1924): the homology of a smooth
+       projective variety X is controlled by that of a generic hyperplane section Y;
+       an inductive dimensional descent. (Primary SBO-3.)
+    3. INTERSECTION THEORY AND COHOMOLOGY RING (1942): Betti numbers and Poincaré
+       duality are re-encoded as a graded ring under the cup product, giving a finer
+       algebraic invariant of manifolds. (Primary SBO-4.)
+
+  Lefschetz cross-links to the Poincaré lineage (the source of analysis situs, Betti
+  numbers, and the fundamental group he refined); to the Grothendieck lineage (whose
+  Weil cohomology and étale cohomology realise the Lefschetz programme in
+  characteristic p); and to the Picard lineage (whose algebraic-geometry methods and
+  Picard variety Lefschetz absorbed and extended).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) appears only
+  as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Lefschetz's private psychology. Classifications are an interpretive candidate
+  model; dates are simplifications. The hyperplane theorem is due solely to Lefschetz;
+  the fixed-point theorem builds on earlier work by Brouwer and Hopf.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:LefschetzIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Solomon Lefschetz: Fixed-Point Theorem, Hyperplane Section Theorem, Cohomology Ring" ;
+  il:description """
+  A lineage map from the fixed-point invariant founding algebraic topology, through
+  the hyperplane-section induction tool linking varieties to their sections, to the
+  intersection/cup-product ring that replaces bare Betti numbers.
+  """ ;
+  il:hasNode
+    ex:Lefschetz , ex:Hopf , ex:Picard , ex:Veblen , ex:Brouwer ,
+    ex:AlgebraicTopologyCommunity , ex:AlgebraicGeometryCommunity , ex:PrincetonSchool ,
+
+    ex:AlgebraicTopologyDomain , ex:AlgebraicGeometryDomain , ex:TopologyDomain ,
+    ex:CohomologyDomain , ex:DifferentialGeometryDomain ,
+
+    ex:FixedPointProblem , ex:HyperplaneSectionProblem , ex:CohomologyRingProblem ,
+    ex:BettiNumbersObstacle ,
+
+    ex:OldBettiNumberRep , ex:NewCupProductRep ,
+
+    ex:FixedPointInvariantDiscovery , ex:HyperplaneLiftEvent , ex:CohomologyRingRepresentationShift ,
+
+    ex:LefschetzNumber , ex:HomologyGroup , ex:ContinuousMap , ex:ManifoldIntersection ,
+    ex:AlgebraicVariety , ex:HyperplaneSection , ex:VanishingCycle , ex:LefschetzPencil ,
+    ex:CupProduct , ex:PoincareDuality , ex:BettiNumber , ex:IntersectionRing ,
+    ex:AlgebraicTopology , ex:AlgebraicGeometry ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:FixedPointBreakthrough ,
+    ex:HyperplaneSectionBreakthrough ,
+    ex:CohomologyRingBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Lefschetz a il:Person ;
+  il:name "Solomon Lefschetz" ;
+  il:description "Russian-born American mathematician; the Lefschetz fixed-point theorem, the Lefschetz hyperplane section theorem, and intersection/cohomology ring theory." ;
+  il:year "1884"^^xsd:gYear ;
+  schema:nationality "American" ;
+  schema:affiliation "Princeton University" ;
+  schema:birthPlace "Moscow, Russia" ;
+  schema:deathDate "1972"^^xsd:gYear ;
+  schema:knowsAbout "algebraic topology" ;
+  schema:award "National Medal of Science" .
+
+ex:Hopf a il:Person ;
+  il:name "Heinz Hopf" ;
+  il:description "Generalized the Lefschetz fixed-point theorem to the Lefschetz-Hopf theorem." ;
+  il:year "1894"^^xsd:gYear .
+
+ex:Picard a il:Person ;
+  il:name "Charles Émile Picard" ;
+  il:description "Algebraic geometer whose work on algebraic varieties Lefschetz extended topologically." ;
+  il:year "1856"^^xsd:gYear .
+
+ex:Veblen a il:Person ;
+  il:name "Oswald Veblen" ;
+  il:description "Princeton colleague who supported Lefschetz's topological programme." ;
+  il:year "1880"^^xsd:gYear .
+
+ex:Brouwer a il:Person ;
+  il:name "Luitzen Egbertus Jan Brouwer" ;
+  il:description "Proved the first fixed-point theorem for n-balls; Lefschetz's work generalised his approach." ;
+  il:year "1881"^^xsd:gYear .
+
+ex:AlgebraicTopologyCommunity a il:Community ;
+  il:name "Algebraic topology community" ;
+  il:description "The community studying homology, cohomology, and fixed-point theory." .
+
+ex:AlgebraicGeometryCommunity a il:Community ;
+  il:name "Algebraic geometry community" ;
+  il:description "The community studying algebraic varieties using analytic and topological methods." .
+
+ex:PrincetonSchool a il:Community ;
+  il:name "Princeton mathematics school" ;
+  il:description "The Princeton group (Lefschetz, Veblen, Alexander, Whitney) that made Fine Hall a world centre." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AlgebraicTopologyDomain a il:Domain ; il:name "Algebraic topology" .
+ex:AlgebraicGeometryDomain a il:Domain ; il:name "Algebraic geometry" .
+ex:TopologyDomain a il:Domain ; il:name "Topology" .
+ex:CohomologyDomain a il:Domain ; il:name "Cohomology theory" .
+ex:DifferentialGeometryDomain a il:Domain ; il:name "Differential geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:FixedPointProblem a il:Problem ;
+  il:name "Counting fixed points of continuous maps" ;
+  il:description "When does a continuous self-map of a topological space have a fixed point, and how many?" ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:HyperplaneSectionProblem a il:Problem ;
+  il:name "Topology of algebraic varieties via hyperplane sections" ;
+  il:description "How does the topology of a projective algebraic variety relate to the topology of its hyperplane sections?" ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:CohomologyRingProblem a il:Problem ;
+  il:name "Algebraic structure beyond Betti numbers" ;
+  il:description "Betti numbers classify manifolds coarsely; what finer algebraic structure carries more topological information?" ;
+  il:belongsToDomain ex:CohomologyDomain .
+
+ex:BettiNumbersObstacle a il:Obstacle ;
+  il:name "Betti numbers are too coarse" ;
+  il:description "Betti numbers do not capture the multiplicative structure of cohomology; spaces can share Betti numbers but differ in their cup-product ring." ;
+  il:belongsToDomain ex:CohomologyDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldBettiNumberRep a il:RepresentationState ;
+  il:name "Old representation: manifolds by Betti numbers" ;
+  il:description "Topology of a manifold encoded by a sequence of integers (Betti numbers / ranks of homology groups)." ;
+  il:representationInput ex:CohomologyRingProblem ;
+  il:representationPrimitive ex:BettiNumber ;
+  il:representationOutput ex:IntersectionRing ;
+  il:representationGoal ex:AlgebraicTopologyDomain .
+
+ex:NewCupProductRep a il:RepresentationState ;
+  il:name "New representation: cohomology ring with cup product" ;
+  il:description "Topology encoded by a graded ring H*(X) with cup product and Poincaré duality, a strictly finer invariant." ;
+  il:representationInput ex:CohomologyRingProblem ;
+  il:representationPrimitive ex:CupProduct ;
+  il:representationOutput ex:IntersectionRing ;
+  il:representationGoal ex:CohomologyDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LefschetzNumber a il:Invariant ;
+  il:name "Lefschetz number" ;
+  il:description "The alternating sum of traces of the induced maps on homology groups: L(f) = Σ(-1)^k tr(f*_k). Non-vanishing guarantees a fixed point." ;
+  il:createdBy ex:Lefschetz ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:HomologyGroup a il:MathematicalObject ;
+  il:name "Homology group" ;
+  il:description "The abelian groups H_k(X) measuring k-dimensional holes in a topological space." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:ContinuousMap a il:MathematicalObject ;
+  il:name "Continuous self-map" ;
+  il:description "A continuous map f: X -> X whose fixed points are the subject of study." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:ManifoldIntersection a il:MathematicalObject ;
+  il:name "Intersection of cycles" ;
+  il:description "The geometric intersection of two cycles in a manifold, the classical precursor of the cup product." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:AlgebraicVariety a il:MathematicalObject ;
+  il:name "Algebraic variety" ;
+  il:description "A geometric object defined by polynomial equations in projective space, the arena of Lefschetz's geometry." ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:HyperplaneSection a il:MathematicalObject ;
+  il:name "Hyperplane section" ;
+  il:description "The intersection of an algebraic variety with a hyperplane in projective space; inductively carries the topology of the variety." ;
+  il:createdBy ex:Lefschetz ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:VanishingCycle a il:MathematicalObject ;
+  il:name "Vanishing cycle" ;
+  il:description "A cycle on a smooth fibre that collapses to a point as a singular fibre is approached in a Lefschetz pencil." ;
+  il:createdBy ex:Lefschetz ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:LefschetzPencil a il:MathematicalObject ;
+  il:name "Lefschetz pencil" ;
+  il:description "A one-parameter family of hyperplane sections of a projective variety with only ordinary double-point singularities." ;
+  il:createdBy ex:Lefschetz ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:CupProduct a il:MathematicalObject ;
+  il:name "Cup product" ;
+  il:description "The ring multiplication in cohomology: ⌣: H^p(X) ⊗ H^q(X) → H^{p+q}(X), encoding intersection of dual cycles." ;
+  il:createdBy ex:Lefschetz ;
+  il:belongsToDomain ex:CohomologyDomain .
+
+ex:PoincareDuality a il:Principle ;
+  il:name "Poincaré duality" ;
+  il:description "The isomorphism H^k(M) ≅ H_{n-k}(M) for a closed oriented n-manifold, linking cup and cap products." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:BettiNumber a il:MathematicalObject ;
+  il:name "Betti number" ;
+  il:description "The rank of the k-th homology group; a topological invariant of spaces introduced by Betti and used by Poincaré." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:IntersectionRing a il:Structure ;
+  il:name "Intersection ring (cohomology ring)" ;
+  il:description "The graded ring H*(X; Z) with cup product encoding the full multiplicative structure of cohomology." ;
+  il:createdBy ex:Lefschetz ;
+  il:belongsToDomain ex:CohomologyDomain .
+
+ex:AlgebraicTopology a il:Theory ;
+  il:name "Algebraic topology" ;
+  il:description "The field using algebraic invariants (homology, cohomology, fixed-point indices) to study topology, shaped decisively by Lefschetz." ;
+  il:createdBy ex:Lefschetz ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain ;
+  il:usesMathematics ex:LefschetzNumber ;
+  il:usesMathematics ex:IntersectionRing ;
+  il:addressesProblem ex:FixedPointProblem .
+
+ex:AlgebraicGeometry a il:Theory ;
+  il:name "Topological algebraic geometry" ;
+  il:description "The application of homology and cohomology to algebraic varieties, pioneered by Lefschetz following Picard." ;
+  il:createdBy ex:Lefschetz ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain ;
+  il:usesMathematics ex:LefschetzPencil ;
+  il:usesMathematics ex:VanishingCycle ;
+  il:addressesProblem ex:HyperplaneSectionProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_FixedPointIndex a il:InstanceToInvariantPattern ;
+  il:name "Fixed-point index pattern" ;
+  il:description "An algebraic trace invariant computed from induced maps on homology detects whether fixed points must exist." .
+
+ex:Pattern_InductiveDimensionalDescent a il:LocalToGlobalPattern ;
+  il:name "Inductive dimensional descent pattern" ;
+  il:description "Global topology of a variety is recovered inductively from the topology of lower-dimensional hyperplane sections." .
+
+ex:Pattern_NumberToRing a il:ObjectToTransformationPattern ;
+  il:name "Number-to-ring pattern" ;
+  il:description "A collection of numerical invariants (Betti numbers) is replaced by a ring structure encoding their multiplicative relations." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:FixedPointInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Lefschetz number invariant discovery" ;
+  il:description "The Lefschetz number L(f) — the alternating trace of f on homology — is shown to be a computable invariant whose non-vanishing forces a fixed point." ;
+  il:performedBy ex:Lefschetz ;
+  il:hasInput ex:FixedPointProblem ;
+  il:hasOutput ex:LefschetzNumber ;
+  il:hasOutput ex:AlgebraicTopology ;
+  il:discoversInvariant ex:LefschetzNumber ;
+  il:hasCognitivePattern ex:Pattern_FixedPointIndex ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HyperplaneLiftEvent a il:DimensionalLiftEvent ;
+  il:name "Hyperplane section dimensional lift" ;
+  il:description "The topology of an n-dimensional projective algebraic variety is embedded inductively in that of its (n-1)-dimensional hyperplane sections, each slicing the variety to expose lower-dimensional homology." ;
+  il:performedBy ex:Lefschetz ;
+  il:hasInput ex:HyperplaneSectionProblem ;
+  il:hasOutput ex:HyperplaneSection ;
+  il:hasOutput ex:LefschetzPencil ;
+  il:hasOutput ex:VanishingCycle ;
+  il:liftsInto ex:AlgebraicVariety ;
+  il:hasCognitivePattern ex:Pattern_InductiveDimensionalDescent ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CohomologyRingRepresentationShift a il:RepresentationShift ;
+  il:name "Cohomology ring representation shift" ;
+  il:description "The topology of a manifold, previously represented by Betti numbers alone, is re-encoded in the graded ring H*(X) with cup product, capturing intersection structure and satisfying Poincaré duality." ;
+  il:performedBy ex:Lefschetz ;
+  il:triggeredBy ex:BettiNumbersObstacle ;
+  il:hasInput ex:OldBettiNumberRep ;
+  il:hasOutput ex:NewCupProductRep ;
+  il:oldRepresentation ex:OldBettiNumberRep ;
+  il:newRepresentation ex:NewCupProductRep ;
+  il:replacesPrimitive ex:BettiNumber ;
+  il:introducesPrimitive ex:CupProduct ;
+  il:hasCognitivePattern ex:Pattern_NumberToRing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:FixedPointBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Lefschetz fixed-point theorem breakthrough" ;
+  il:description "Lefschetz's 1923–1927 theorem: a continuous self-map of a compact manifold has a fixed point whenever its Lefschetz number is non-zero." ;
+  il:performedBy ex:Lefschetz ;
+  il:hasInput ex:FixedPointProblem ;
+  il:hasOutput ex:LefschetzNumber ;
+  il:hasOutput ex:AlgebraicTopology ;
+  il:hasCognitivePattern ex:Pattern_FixedPointIndex ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Solomon Lefschetz" ;
+  bc:year 1926 ;
+  bc:workTitle "Intersections and transformations of complexes and manifolds" ;
+  bc:domain "Algebraic topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The Lefschetz number L(f) is introduced as a
+  computable topological invariant whose non-vanishing guarantees a fixed point.
+
+  Secondary:
+    SBO-2 Ontology Expansion: homology groups become the computational substrate for
+      detecting fixed points — a new class of object (fixed-point indices) enters topology.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Brouwer's fixed-point theorem for balls
+      generalised to the algebraic trace invariant on homology (a GBO is never
+      primary — CL-6).
+
+  Cross-link: builds on Poincaré's homology groups (poi:HomologyGroup) and Betti
+  numbers (poi:BettiNumber).
+  """ .
+
+ex:HyperplaneSectionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Lefschetz hyperplane section theorem breakthrough" ;
+  il:description "Lefschetz's 1924 theorem: the homology of a smooth projective variety of complex dimension n is determined by that of a generic hyperplane section in dimensions below n." ;
+  il:performedBy ex:Lefschetz ;
+  il:hasInput ex:HyperplaneSectionProblem ;
+  il:hasOutput ex:HyperplaneSection ;
+  il:hasOutput ex:LefschetzPencil ;
+  il:hasOutput ex:VanishingCycle ;
+  il:hasOutput ex:AlgebraicGeometry ;
+  il:hasCognitivePattern ex:Pattern_InductiveDimensionalDescent ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Solomon Lefschetz" ;
+  bc:year 1924 ;
+  bc:workTitle "L'analysis situs et la géométrie algébrique" ;
+  bc:domain "Algebraic geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The topology of an n-dimensional projective variety
+  is accessed by embedding the problem into the sequence of hyperplane sections; each
+  section lives in one dimension lower and the variety's topology is inductively
+  recoverable.
+
+  Secondary:
+    SBO-5 Invariant Discovery: vanishing cycles are the invariants that record what
+      topology is 'lost' when a smooth fibre degenerates to a singular hyperplane
+      section.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Picard's study of algebraic surfaces via
+      pencils of curves generalised to arbitrary dimension (a GBO is never primary
+      — CL-6).
+
+  Cross-link: Grothendieck's étale cohomology (gro:EtaleCohomology) realises the
+  Lefschetz hyperplane theorem in characteristic p; Picard's pencil method
+  (pic:PicardVariety) is the direct predecessor.
+  """ .
+
+ex:CohomologyRingBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Intersection theory and cohomology ring breakthrough" ;
+  il:description "Lefschetz's 1942 re-encoding of the topology of manifolds via the graded cup-product ring H*(X) and Poincaré duality, replacing bare Betti numbers." ;
+  il:performedBy ex:Lefschetz ;
+  il:hasInput ex:CohomologyRingProblem ;
+  il:hasInput ex:BettiNumbersObstacle ;
+  il:hasOutput ex:CupProduct ;
+  il:hasOutput ex:IntersectionRing ;
+  il:hasCognitivePattern ex:Pattern_NumberToRing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Solomon Lefschetz" ;
+  bc:year 1942 ;
+  bc:workTitle "Algebraic Topology" ;
+  bc:domain "Cohomology theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Topology is re-represented: Betti numbers are
+  replaced by the graded ring H*(X) with cup product and Poincaré duality, a strictly
+  finer invariant encoding multiplicative intersection data.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the cup product and the cohomology ring become new
+      first-class objects; intersection numbers are formalised.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the analogy between intersection of geometric
+      cycles and ring multiplication transfers to the algebraic cohomology setting
+      (a GBO is never primary — CL-6).
+
+  Cross-link: Grothendieck's Weil cohomology (gro:WeilCohomology) extends this ring
+  to arithmetic geometry; Poincaré's original Betti numbers (poi:BettiNumber) are
+  the old representation being replaced.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_FixedPoint a il:Trigger ;
+  il:roleEntity ex:FixedPointProblem ;
+  il:roleInBreakthrough ex:FixedPointBreakthrough ;
+  il:roleDescription "The question of when continuous maps have fixed points drives the theorem." .
+
+ex:Role_Invariant_LefschetzNumber a il:InvariantRole ;
+  il:roleEntity ex:LefschetzNumber ;
+  il:roleInBreakthrough ex:FixedPointBreakthrough ;
+  il:roleDescription "The Lefschetz number is the decisive topological invariant that detects fixed points." .
+
+ex:Role_NewPrimitive_HyperplaneSection a il:NewPrimitiveRole ;
+  il:roleEntity ex:HyperplaneSection ;
+  il:roleInBreakthrough ex:HyperplaneSectionBreakthrough ;
+  il:roleDescription "The hyperplane section and Lefschetz pencil are the new inductive primitives." .
+
+ex:Role_Invariant_VanishingCycle a il:InvariantRole ;
+  il:roleEntity ex:VanishingCycle ;
+  il:roleInBreakthrough ex:HyperplaneSectionBreakthrough ;
+  il:roleDescription "Vanishing cycles record the topology lost at singular hyperplane sections." .
+
+ex:Role_NewPrimitive_CupProduct a il:NewPrimitiveRole ;
+  il:roleEntity ex:CupProduct ;
+  il:roleInBreakthrough ex:CohomologyRingBreakthrough ;
+  il:roleDescription "The cup product is the new multiplicative primitive replacing bare Betti numbers." .
+
+ex:Role_ResultingTheory_IntersectionRing a il:ResultingTheoryRole ;
+  il:roleEntity ex:IntersectionRing ;
+  il:roleInBreakthrough ex:CohomologyRingBreakthrough ;
+  il:roleDescription "The graded cohomology ring is the resulting algebraic framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Lefschetz1924 a il:TextSource ;
+  il:name "Lefschetz, L'analysis situs et la géométrie algébrique (1924)" ;
+  il:description "The monograph establishing the hyperplane section theorem and the application of topology to algebraic geometry." ;
+  il:year "1924"^^xsd:gYear .
+
+ex:Source_Lefschetz1926 a il:TextSource ;
+  il:name "Lefschetz, Intersections and transformations of complexes and manifolds (1926)" ;
+  il:description "The paper containing the Lefschetz fixed-point theorem for manifolds." ;
+  il:year "1926"^^xsd:gYear .
+
+ex:Source_Lefschetz1942 a il:TextSource ;
+  il:name "Lefschetz, Algebraic Topology (1942)" ;
+  il:description "The monograph summing up Lefschetz's work on homology, cohomology, and the cup-product ring." ;
+  il:year "1942"^^xsd:gYear .
+
+ex:Evidence_Lefschetz_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Lefschetz's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Lefschetz1924 ;
+  il:derivedFromSource ex:Source_Lefschetz1926 ;
+  il:derivedFromSource ex:Source_Lefschetz1942 .
+
+ex:Evidence_Lefschetz_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Lefschetz's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Lefschetz_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Lefschetz breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Poincaré / Grothendieck / Picard)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:LefschetzNumber ; il:target poi:HomologyGroup ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The Lefschetz number is computed from the induced maps on Poincaré's homology groups (poi:HomologyGroup)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:BettiNumber ; il:target poi:BettiNumber ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Lefschetz's cohomology ring reformulates Poincaré's Betti numbers (poi:BettiNumber) into a richer algebraic structure." .
+
+ex:x03 a il:Connection ;
+  il:source ex:IntersectionRing ; il:target gro:WeilCohomology ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Lefschetz's intersection ring is the prototype that Grothendieck's Weil cohomology (gro:WeilCohomology) generalises to characteristic p." .
+
+ex:x04 a il:Connection ;
+  il:source ex:VanishingCycle ; il:target gro:EtaleCohomology ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Vanishing cycles introduced by Lefschetz are foundational to the SGA 7 programme in Grothendieck's étale cohomology (gro:EtaleCohomology)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:AlgebraicGeometry ; il:target pic:PicardVariety ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Lefschetz extended Picard's algebraic-geometry methods; the Picard variety (pic:PicardVariety) is a key object in his framework." .
+
+ex:x06 a il:Connection ;
+  il:source ex:HyperplaneSection ; il:target pic:AlgebraicGeometryDomain ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Lefschetz's hyperplane section programme follows directly in the algebraic-geometry tradition (pic:AlgebraicGeometryDomain) established by Picard." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:FixedPointProblem ; il:target ex:FixedPointInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The fixed-point problem drives the invariant discovery." .
+
+ex:c02 a il:Connection ; il:source ex:FixedPointInvariantDiscovery ; il:target ex:LefschetzNumber ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The event establishes the Lefschetz number." .
+
+ex:c03 a il:Connection ; il:source ex:HomologyGroup ; il:target ex:LefschetzNumber ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "Homology groups are the substrate from which the Lefschetz number is computed." .
+
+ex:c04 a il:Connection ; il:source ex:Brouwer ; il:target ex:FixedPointProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Brouwer's fixed-point theorem for balls raises the general fixed-point question." .
+
+ex:c05 a il:Connection ; il:source ex:LefschetzNumber ; il:target ex:AlgebraicTopology ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The Lefschetz number is a pillar of algebraic topology." .
+
+ex:c06 a il:Connection ; il:source ex:Hopf ; il:target ex:LefschetzNumber ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Hopf extended the theorem (Lefschetz-Hopf theorem) to arbitrary continuous maps." .
+
+ex:c07 a il:Connection ; il:source ex:HyperplaneSectionProblem ; il:target ex:HyperplaneLiftEvent ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The topology-of-varieties question motivates the dimensional lift." .
+
+ex:c08 a il:Connection ; il:source ex:HyperplaneLiftEvent ; il:target ex:HyperplaneSection ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_CIT ;
+  il:confidence "0.94"^^xsd:decimal ; il:note "The event introduces the hyperplane section as a tool." .
+
+ex:c09 a il:Connection ; il:source ex:HyperplaneLiftEvent ; il:target ex:LefschetzPencil ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The event also introduces the Lefschetz pencil construction." .
+
+ex:c10 a il:Connection ; il:source ex:HyperplaneLiftEvent ; il:target ex:VanishingCycle ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_CIT ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "Vanishing cycles are exposed by the pencil construction." .
+
+ex:c11 a il:Connection ; il:source ex:Picard ; il:target ex:HyperplaneSectionProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Picard's study of algebraic surfaces inspired Lefschetz's higher-dimensional programme." .
+
+ex:c12 a il:Connection ; il:source ex:HyperplaneSection ; il:target ex:AlgebraicGeometry ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The hyperplane section tool founds topological algebraic geometry." .
+
+ex:c13 a il:Connection ; il:source ex:AlgebraicVariety ; il:target ex:HyperplaneSection ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The variety determines the topology of its hyperplane sections." .
+
+ex:c14 a il:Connection ; il:source ex:CohomologyRingProblem ; il:target ex:CohomologyRingRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The insufficiency of Betti numbers motivates the ring shift." .
+
+ex:c15 a il:Connection ; il:source ex:BettiNumbersObstacle ; il:target ex:CohomologyRingRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The coarseness obstacle drives the shift to the ring structure." .
+
+ex:c16 a il:Connection ; il:source ex:CohomologyRingRepresentationShift ; il:target ex:CupProduct ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The shift produces the cup product." .
+
+ex:c17 a il:Connection ; il:source ex:CohomologyRingRepresentationShift ; il:target ex:IntersectionRing ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The shift yields the intersection ring." .
+
+ex:c18 a il:Connection ; il:source ex:ManifoldIntersection ; il:target ex:CupProduct ;
+  il:connectionType il:abstractsFrom ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The cup product abstracts the classical geometric intersection of cycles." .
+
+ex:c19 a il:Connection ; il:source ex:PoincareDuality ; il:target ex:IntersectionRing ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Poincaré duality constrains the ring structure and links cup and cap products." .
+
+ex:c20 a il:Connection ; il:source ex:IntersectionRing ; il:target ex:AlgebraicTopology ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The intersection ring is a founding structure of algebraic topology." .
+
+ex:c21 a il:Connection ; il:source ex:BettiNumber ; il:target ex:IntersectionRing ;
+  il:connectionType il:transforms ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Betti numbers are subsumed into the richer ring structure." .
+
+ex:c22 a il:Connection ; il:source ex:LefschetzNumber ; il:target ex:ManifoldIntersection ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lefschetz_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "The Lefschetz number is classically interpretable via intersection of the graph with the diagonal." .

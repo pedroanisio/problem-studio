@@ -1,0 +1,818 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/titchmarsh-lineage#> .
+@prefix hdy:  <https://example.org/hardy-lineage#> .
+@prefix rie:  <https://example.org/riemann-lineage#> .
+@prefix fou:  <https://example.org/fourier-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/titchmarsh-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/hardy-lineage> ,
+    <https://example.org/riemann-lineage> ,
+    <https://example.org/fourier-lineage> ;
+  dct:title "Edward Titchmarsh Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Edward Charles Titchmarsh's idea-lineage (1899-1963), a leading
+  English analyst and Savilian Professor of Geometry at Oxford (1932-1963), whose
+  research covered three major areas of analysis. Three breakthroughs are modelled:
+
+    1. TITCHMARSH CONVOLUTION THEOREM (1926): if the convolution of two functions on
+       [0,1] vanishes, then the support of each function is pushed to a complementary
+       interval — a foundational result in Fourier analysis revealing the support
+       invariant of convolution. (Primary SBO-5.)
+    2. ZEROS OF THE RIEMANN ZETA FUNCTION (1935–1936): Titchmarsh carried out the
+       first extensive large-scale numerical verification, using the Riemann-Siegel
+       formula, that zeros of ζ(s) on the critical line σ=1/2 are correctly counted
+       — providing computational evidence for the Riemann Hypothesis and establishing
+       methods for counting zeros. (Primary SBO-3.)
+    3. EIGENFUNCTION EXPANSIONS FOR SECOND-ORDER DIFFERENTIAL EQUATIONS (1946): the
+       theory of eigenfunction expansions for singular Sturm-Liouville problems on a
+       half-line, placing quantum mechanical spectral theory on rigorous analytic
+       foundations. (Primary SBO-2.)
+
+  Titchmarsh sits at the intersection of three corpus clusters: his Convolution
+  Theorem is a pillar of the Fourier analysis lineage; his zeta-function work extends
+  the Riemann and Hardy traditions; his eigenfunction theory extends Fourier's
+  eigenfunction ideas to singular operators. It owl:imports the Hardy, Riemann, and
+  Fourier lineages. ex:Titchmarsh owl:sameAs hdy:Titchmarsh (he appears there as a
+  collaborator in Hardy's lineage).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource only.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Titchmarsh's private psychology. The Convolution Theorem proof is historically
+  attested; the zeta-function computation was novel in scale; the eigenfunction
+  expansion theory is historically attested. Classifications are an interpretive
+  candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:TitchmarshIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Edward Titchmarsh: Convolution Theorem, Zeta-Function Zeros, Eigenfunction Expansions" ;
+  il:description """
+  A lineage map from the support-invariant discovery in Fourier convolution theory,
+  through the large-scale numerical-analytic verification of zeta zeros on the
+  critical line, to the singular Sturm-Liouville eigenfunction expansion theory
+  bridging analysis and quantum mechanics.
+  """ ;
+  il:hasNode
+    ex:Titchmarsh , ex:Hardy , ex:Cartwright , ex:Levitan ,
+    ex:BritishAnalysisCommunity , ex:AnalyticNumberTheoryCommunity ,
+    ex:SpectralTheoryCommunity ,
+
+    ex:FourierAnalysisDomain , ex:AnalyticNumberTheoryDomain ,
+    ex:SpectralTheoryDomain , ex:ComplexAnalysisDomain ,
+    ex:MathematicalPhysicsDomain ,
+
+    ex:ConvolutionSupportProblem , ex:ZetaZerosProblem ,
+    ex:SingularEigenfunctionProblem , ex:DiscontinuousFunctionObstacle ,
+    ex:SpectralGapObservation ,
+
+    ex:OldConvolutionRep , ex:NewSupportDecomposedRep ,
+
+    ex:ConvolutionSupportInvariantDiscovery ,
+    ex:ZetaZerosDimensionalLift ,
+    ex:EigenfunctionOntologyExpansion ,
+
+    ex:ConvolutionSupport , ex:SupportInvariant , ex:FourierTransform ,
+    ex:ConvolutionTheorem , ex:RiemannZetaFunction , ex:CriticalLine ,
+    ex:RiemannSiegelFormula , ex:ZetaZeroCount , ex:SturmLiouvilleOperator ,
+    ex:EigenfunctionExpansion , ex:SpectralMeasure , ex:SingularBoundaryTheory ,
+    ex:SpectralTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:ConvolutionTheoremBreakthrough ,
+    ex:ZetaZerosBreakthrough ,
+    ex:EigenfunctionExpansionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Titchmarsh a il:Person ;
+  il:name "Edward Charles Titchmarsh" ;
+  il:description "English analyst; Savilian Professor of Geometry at Oxford 1932-1963; major works on Fourier integrals, the Riemann zeta-function, and eigenfunction expansions." ;
+  il:year "1899"^^xsd:gYear ;
+  schema:nationality "British" ;
+  schema:affiliation "University of Oxford" ;
+  schema:birthPlace "Newbury, Berkshire, England" ;
+  schema:deathDate "1963"^^xsd:gYear ;
+  schema:knowsAbout "mathematical analysis" ;
+  schema:award "Sylvester Medal (1953)" ;
+  owl:sameAs hdy:Titchmarsh .
+
+ex:Hardy a il:Person ;
+  il:name "G. H. Hardy" ;
+  il:description "Titchmarsh's doctoral supervisor at Oxford; major figure in analytic number theory and analysis." ;
+  il:year "1877"^^xsd:gYear .
+
+ex:Cartwright a il:Person ;
+  il:name "Mary Cartwright" ;
+  il:description "One of Hardy's doctoral students supervised by Titchmarsh 1928-29; obituarist of Titchmarsh." ;
+  il:year "1900"^^xsd:gYear .
+
+ex:Levitan a il:Person ;
+  il:name "Boris Levitan" ;
+  il:description "Soviet mathematician who worked on eigenfunction expansions in parallel with Titchmarsh; wrote obituary in Russian." ;
+  il:year "1914"^^xsd:gYear .
+
+ex:BritishAnalysisCommunity a il:Community ;
+  il:name "British analysis community" ;
+  il:description "The community centred at Oxford and Cambridge studying Fourier analysis and analytic number theory." .
+
+ex:AnalyticNumberTheoryCommunity a il:Community ;
+  il:name "Analytic number theory community" ;
+  il:description "The community studying the distribution of primes and zeros of the Riemann zeta function." .
+
+ex:SpectralTheoryCommunity a il:Community ;
+  il:name "Spectral theory community" ;
+  il:description "The community studying eigenfunctions and spectral decompositions of differential operators." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:FourierAnalysisDomain a il:Domain ; il:name "Fourier analysis" .
+ex:AnalyticNumberTheoryDomain a il:Domain ; il:name "Analytic number theory" .
+ex:SpectralTheoryDomain a il:Domain ; il:name "Spectral theory" .
+ex:ComplexAnalysisDomain a il:Domain ; il:name "Complex analysis" .
+ex:MathematicalPhysicsDomain a il:Domain ; il:name "Mathematical physics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ConvolutionSupportProblem a il:Problem ;
+  il:name "Support of a vanishing convolution" ;
+  il:description "If the convolution of two integrable functions on [0,1] is identically zero, what can be deduced about the supports of each function?" ;
+  il:belongsToDomain ex:FourierAnalysisDomain .
+
+ex:ZetaZerosProblem a il:Problem ;
+  il:name "Locating zeros of the Riemann zeta function on the critical line" ;
+  il:description "Are all non-trivial zeros of ζ(s) actually on the line σ = 1/2? Can the count of zeros up to a given height be verified numerically?" ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain ;
+  il:hasQuestion ex:SpectralGapObservation .
+
+ex:SingularEigenfunctionProblem a il:Problem ;
+  il:name "Eigenfunction expansions for singular Sturm-Liouville problems" ;
+  il:description "How to expand an arbitrary L² function in eigenfunctions of a second-order differential operator with a singular endpoint, as required by quantum mechanics?" ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+ex:DiscontinuousFunctionObstacle a il:Obstacle ;
+  il:name "Lack of classical eigenfunction theory for singular operators" ;
+  il:description "Classical Sturm-Liouville theory required regular (non-singular) boundary conditions; quantum mechanics required singular half-line operators, for which no rigorous expansion theory existed." ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+ex:SpectralGapObservation a il:Observation ;
+  il:name "Zeta zeros verified only in small ranges before Titchmarsh" ;
+  il:description "Before Titchmarsh's 1935-1936 computations, only a small number of zeta zeros had been verified to lie on the critical line; the Riemann-Siegel formula gave a practical tool for large-scale verification." ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for ConvolutionTheoremBreakthrough SBO-5 / SBO-4)
+#################################################################
+
+ex:OldConvolutionRep a il:RepresentationState ;
+  il:name "Old representation: convolution as a single composite object" ;
+  il:description "The convolution f*g treated as a single function; its vanishing gives no direct information about the individual supports of f and g." ;
+  il:representationInput ex:ConvolutionSupportProblem ;
+  il:representationPrimitive ex:FourierTransform ;
+  il:representationOutput ex:ConvolutionTheorem ;
+  il:representationGoal ex:ConvolutionSupportProblem .
+
+ex:NewSupportDecomposedRep a il:RepresentationState ;
+  il:name "New representation: convolution vanishing encodes support partition" ;
+  il:description "If f*g = 0 and f,g ≥ 0 are not identically zero, their supports are pushed to complementary sub-intervals; the support becomes the controlling invariant." ;
+  il:representationInput ex:ConvolutionSupportProblem ;
+  il:representationPrimitive ex:SupportInvariant ;
+  il:representationOutput ex:ConvolutionSupport ;
+  il:representationGoal ex:FourierAnalysisDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:ConvolutionSupport a il:MathematicalObject ;
+  il:name "Support of a convolution" ;
+  il:description "The support of the convolution f*g; Titchmarsh proved that the infimum of its support equals the sum of the infima of the supports of f and g." ;
+  il:createdBy ex:Titchmarsh ;
+  il:belongsToDomain ex:FourierAnalysisDomain .
+
+ex:SupportInvariant a il:Invariant ;
+  il:name "Support infimum invariant under convolution" ;
+  il:description "inf supp(f*g) = inf supp(f) + inf supp(g) — the fundamental invariant discovered by Titchmarsh's convolution theorem." ;
+  il:createdBy ex:Titchmarsh ;
+  il:belongsToDomain ex:FourierAnalysisDomain .
+
+ex:FourierTransform a il:MathematicalObject ;
+  il:name "Fourier transform" ;
+  il:description "The integral transform converting a function of time/space into a function of frequency; a central tool in Titchmarsh's work on Fourier integrals." ;
+  il:belongsToDomain ex:FourierAnalysisDomain .
+
+ex:ConvolutionTheorem a il:Principle ;
+  il:name "Titchmarsh convolution theorem" ;
+  il:description "If f,g are integrable on [0,1] and f*g = 0, then inf supp(f) + inf supp(g) ≥ 1; equivalently the supports of two non-zero functions whose convolution vanishes are pushed to complementary ends." ;
+  il:createdBy ex:Titchmarsh ;
+  il:belongsToDomain ex:FourierAnalysisDomain .
+
+ex:RiemannZetaFunction a il:MathematicalObject ;
+  il:name "Riemann zeta function" ;
+  il:description "The complex analytic function ζ(s); Titchmarsh made fundamental contributions to the study of its zeros and wrote the standard monograph." ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+
+ex:CriticalLine a il:MathematicalObject ;
+  il:name "Critical line σ = 1/2" ;
+  il:description "The line in the complex plane where the Riemann Hypothesis asserts all non-trivial zeros of ζ(s) lie." ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+
+ex:RiemannSiegelFormula a il:Method ;
+  il:name "Riemann-Siegel formula" ;
+  il:description "An asymptotic formula (recovered from Riemann's unpublished manuscripts by Siegel) giving an efficient method to compute ζ(1/2+it); Titchmarsh used it for large-scale zero verification." ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+
+ex:ZetaZeroCount a il:Invariant ;
+  il:name "Zero count N(T) for ζ(s)" ;
+  il:description "The number N(T) of zeros of ζ(s) in the critical strip up to height T; Titchmarsh verified this count matches the zeros actually found on the critical line up to T=1468." ;
+  il:createdBy ex:Titchmarsh ;
+  il:belongsToDomain ex:AnalyticNumberTheoryDomain .
+
+ex:SturmLiouvilleOperator a il:MathematicalObject ;
+  il:name "Singular Sturm-Liouville operator" ;
+  il:description "A second-order differential operator L = -d²/dx² + q(x) on the half-line [0,∞) with a singular or limit-point endpoint; the operators appearing in quantum mechanics." ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+ex:EigenfunctionExpansion a il:Theory ;
+  il:name "Eigenfunction expansion for singular problems" ;
+  il:description "Titchmarsh's theory (1946, 1958) expanding an arbitrary L² function in eigenfunctions of a singular Sturm-Liouville operator using a spectral measure, generalizing Fourier's series to unbounded operators." ;
+  il:createdBy ex:Titchmarsh ;
+  il:belongsToDomain ex:SpectralTheoryDomain ;
+  il:addressesProblem ex:SingularEigenfunctionProblem .
+
+ex:SpectralMeasure a il:MathematicalObject ;
+  il:name "Spectral measure (Weyl-Titchmarsh)" ;
+  il:description "The measure appearing in the Weyl-Titchmarsh spectral theory; it replaces a discrete sum of eigenvalues with a Stieltjes integral in the singular (continuous spectrum) case." ;
+  il:createdBy ex:Titchmarsh ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+ex:SingularBoundaryTheory a il:Theory ;
+  il:name "Weyl-Titchmarsh theory of singular boundary problems" ;
+  il:description "The extension of Sturm-Liouville theory to singular (limit-point, limit-circle) endpoints, using the m-function and spectral measure." ;
+  il:createdBy ex:Titchmarsh ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+ex:SpectralTheory a il:Theory ;
+  il:name "Spectral theory of differential operators" ;
+  il:description "The general theory of spectral decompositions, placed on rigorous foundations for singular second-order operators by Titchmarsh's eigenfunction expansion work." ;
+  il:createdBy ex:Titchmarsh ;
+  il:belongsToDomain ex:SpectralTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SupportInvariant a il:InstanceToInvariantPattern ;
+  il:name "Support-invariant-of-convolution pattern" ;
+  il:description "The support infima of two functions are additive under convolution — a hidden invariant revealed by Titchmarsh's theorem." .
+
+ex:Pattern_ComputationalZeroVerification a il:ObjectToTransformationPattern ;
+  il:name "Computational-zero-verification pattern" ;
+  il:description "Lift the zero-counting problem into an efficient asymptotic formula (Riemann-Siegel) and verify by computation that all zeros found lie on the critical line." .
+
+ex:Pattern_SingularOperatorExpansion a il:RelationToObjectPattern ;
+  il:name "Singular-operator-eigenfunction-expansion pattern" ;
+  il:description "A differential operator with singular boundary is recast as a self-adjoint operator on L², and an arbitrary function is expanded in its eigenfunctions via a spectral measure." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:ConvolutionSupportInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Convolution support invariant discovery" ;
+  il:description "Titchmarsh discovers that the infimum of the support of a convolution equals the sum of the infima of the supports — a structural invariant of the convolution operation." ;
+  il:performedBy ex:Titchmarsh ;
+  il:hasInput ex:ConvolutionSupportProblem ;
+  il:hasOutput ex:ConvolutionTheorem ;
+  il:hasOutput ex:SupportInvariant ;
+  il:discoversInvariant ex:SupportInvariant ;
+  il:hasCognitivePattern ex:Pattern_SupportInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ZetaZerosDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Zeta zeros computational dimensional lift" ;
+  il:description "Titchmarsh lifts the discrete question of whether zeros lie on σ=1/2 into the richer computational space defined by the Riemann-Siegel formula, where the count N(T) can be calculated and verified." ;
+  il:performedBy ex:Titchmarsh ;
+  il:hasInput ex:ZetaZerosProblem ;
+  il:hasOutput ex:ZetaZeroCount ;
+  il:hasOutput ex:RiemannSiegelFormula ;
+  il:liftsInto ex:CriticalLine ;
+  il:hasCognitivePattern ex:Pattern_ComputationalZeroVerification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:EigenfunctionOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Eigenfunction expansion ontology expansion" ;
+  il:description "Titchmarsh introduces the spectral measure and the singular Sturm-Liouville theory as objects, expanding the ontology of analysis to cover L²-expansions for operators with continuous spectrum." ;
+  il:performedBy ex:Titchmarsh ;
+  il:hasInput ex:SingularEigenfunctionProblem ;
+  il:hasOutput ex:EigenfunctionExpansion ;
+  il:hasOutput ex:SpectralMeasure ;
+  il:expandsOntologyWith ex:SpectralMeasure ;
+  il:expandsOntologyWith ex:SingularBoundaryTheory ;
+  il:hasCognitivePattern ex:Pattern_SingularOperatorExpansion ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:ConvolutionTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Titchmarsh convolution theorem breakthrough" ;
+  il:description "Titchmarsh's 1926 discovery that the support infimum of a convolution is additive — a foundational invariant result in Fourier analysis." ;
+  il:performedBy ex:Titchmarsh ;
+  il:hasInput ex:ConvolutionSupportProblem ;
+  il:hasOutput ex:ConvolutionTheorem ;
+  il:hasOutput ex:SupportInvariant ;
+  il:hasCognitivePattern ex:Pattern_SupportInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Edward Charles Titchmarsh" ;
+  bc:year 1926 ;
+  bc:workTitle "The zeros of certain integral functions" ;
+  bc:domain "Fourier analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Titchmarsh reveals that inf supp(f*g) =
+  inf supp(f) + inf supp(g) — a structural invariant controlling when a
+  convolution can vanish.
+
+  Secondary:
+    SBO-4 Representation Shift: the convolution is re-represented not as a
+      composite function but as a vehicle encoding the support structure of
+      its factors.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: analogy with the Hadamard factorisation
+      theorem (zeros of entire functions encode support) applied to the convolution
+      setting (a GBO is never primary — CL-6).
+
+  Cross-link: refines the Fourier transform theory of the Fourier lineage
+  (fou:FourierTransform) and connects to Hardy's analytic number theory work
+  (hdy:RiemannZetaFunction).
+  """ .
+
+ex:ZetaZerosBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Titchmarsh zeta zeros verification breakthrough" ;
+  il:description "Titchmarsh's 1935 large-scale computational verification that the first 1041 zeros of ζ(s) all lie on the critical line σ=1/2, using the Riemann-Siegel formula." ;
+  il:performedBy ex:Titchmarsh ;
+  il:hasInput ex:ZetaZerosProblem ;
+  il:hasOutput ex:ZetaZeroCount ;
+  il:hasOutput ex:RiemannSiegelFormula ;
+  il:hasCognitivePattern ex:Pattern_ComputationalZeroVerification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Edward Charles Titchmarsh" ;
+  bc:year 1935 ;
+  bc:workTitle "The zeros of the Riemann zeta-function (Proc. Royal Society, 1935)" ;
+  bc:domain "Analytic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Titchmarsh embeds the abstract zero-location
+  problem into the computational space defined by the Riemann-Siegel formula,
+  where each zero can be tracked and the count N(T) verified numerically to large T.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the zero count N(T) is the controlling invariant
+      that provides evidence for (or against) the Riemann Hypothesis.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the Riemann-Siegel formula compresses the
+      asymptotic behaviour of ζ(1/2+it) into an efficient, computable form
+      (a GBO is never primary — CL-6).
+
+  Cross-link: extends Riemann's original zeta function (rie:ZetaFunction) and
+  the critical line work in Hardy's lineage (hdy:CriticalLine).
+  """ .
+
+ex:EigenfunctionExpansionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Eigenfunction expansions for singular operators breakthrough" ;
+  il:description "Titchmarsh's 1946-1958 theory of eigenfunction expansions for singular second-order differential equations, placing quantum-mechanical spectral theory on rigorous analytic foundations." ;
+  il:performedBy ex:Titchmarsh ;
+  il:hasInput ex:SingularEigenfunctionProblem ;
+  il:hasOutput ex:EigenfunctionExpansion ;
+  il:hasOutput ex:SpectralTheory ;
+  il:hasCognitivePattern ex:Pattern_SingularOperatorExpansion ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Edward Charles Titchmarsh" ;
+  bc:year 1946 ;
+  bc:workTitle "Eigenfunction Expansions Associated with Second-Order Differential Equations (Part 1)" ;
+  bc:domain "Spectral theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Titchmarsh introduces the spectral measure
+  and the Weyl-Titchmarsh m-function as new first-class objects, expanding the
+  ontology of spectral analysis to handle singular (limit-point) operators
+  with continuous spectrum.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of solving particular eigenvalue problems,
+      Titchmarsh explains the general conditions (limit-point/limit-circle
+      classification) under which an arbitrary L² function admits an eigenfunction
+      expansion.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: classical Sturm-Liouville theory (finite
+      interval, regular boundary) is transferred by analogy to the singular
+      half-line case (a GBO is never primary — CL-6).
+
+  Cross-link: generalises Fourier's eigenfunction ideas (fou:EigenfunctionExpansion)
+  to singular operators; motivated by physics via the Hardy tradition (hdy:Titchmarsh).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_ConvolutionSupport a il:Trigger ;
+  il:roleEntity ex:ConvolutionSupportProblem ;
+  il:roleInBreakthrough ex:ConvolutionTheoremBreakthrough ;
+  il:roleDescription "The question of what vanishing of a convolution implies about the supports of its factors." .
+
+ex:Role_Invariant_SupportInfimum a il:InvariantRole ;
+  il:roleEntity ex:SupportInvariant ;
+  il:roleInBreakthrough ex:ConvolutionTheoremBreakthrough ;
+  il:roleDescription "The additive support infimum is the newly discovered structural invariant." .
+
+ex:Role_PriorTool_RiemannSiegel a il:PriorToolRole ;
+  il:roleEntity ex:RiemannSiegelFormula ;
+  il:roleInBreakthrough ex:ZetaZerosBreakthrough ;
+  il:roleDescription "The Riemann-Siegel formula provides the efficient computational tool enabling large-scale zero verification." .
+
+ex:Role_Invariant_ZeroCount a il:InvariantRole ;
+  il:roleEntity ex:ZetaZeroCount ;
+  il:roleInBreakthrough ex:ZetaZerosBreakthrough ;
+  il:roleDescription "The count N(T) of zeros on the critical line up to height T is the key invariant verified." .
+
+ex:Role_NewPrimitive_SpectralMeasure a il:NewPrimitiveRole ;
+  il:roleEntity ex:SpectralMeasure ;
+  il:roleInBreakthrough ex:EigenfunctionExpansionBreakthrough ;
+  il:roleDescription "The spectral measure is the new primitive replacing a discrete sum of eigenvalues for singular operators." .
+
+ex:Role_ResultingTheory_SpectralTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:SpectralTheory ;
+  il:roleInBreakthrough ex:EigenfunctionExpansionBreakthrough ;
+  il:roleDescription "Spectral theory of singular differential operators is the resulting framework bridging analysis and quantum mechanics." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Convolution1926 a il:TextSource ;
+  il:name "Titchmarsh, The zeros of certain integral functions (1926)" ;
+  il:description "Paper containing the Titchmarsh convolution theorem." ;
+  il:year "1926"^^xsd:gYear .
+
+ex:Source_ZetaZeros1935 a il:TextSource ;
+  il:name "Titchmarsh, The zeros of the Riemann zeta-function (Proc. Royal Society, 1935)" ;
+  il:description "Large-scale computation of zeros of ζ(s) on the critical line using the Riemann-Siegel formula." ;
+  il:year "1935"^^xsd:gYear .
+
+ex:Source_Eigenfunction1946 a il:TextSource ;
+  il:name "Titchmarsh, Eigenfunction Expansions Associated with Second-Order Differential Equations, Part 1 (1946)" ;
+  il:description "The foundational monograph on eigenfunction expansions for singular Sturm-Liouville operators." ;
+  il:year "1946"^^xsd:gYear .
+
+ex:Source_ZetaMonograph1930 a il:TextSource ;
+  il:name "Titchmarsh, The Zeta-Function of Riemann (1930)" ;
+  il:description "Cambridge tract giving the first systematic account of the Riemann zeta function." ;
+  il:year "1930"^^xsd:gYear .
+
+ex:Evidence_Titchmarsh_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Titchmarsh's primary works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Convolution1926 ;
+  il:derivedFromSource ex:Source_ZetaZeros1935 ;
+  il:derivedFromSource ex:Source_Eigenfunction1946 ;
+  il:derivedFromSource ex:Source_ZetaMonograph1930 .
+
+ex:Evidence_Titchmarsh_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Titchmarsh's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Titchmarsh_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Titchmarsh breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Hardy / Riemann / Fourier)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:ConvolutionTheorem ;
+  il:target fou:FourierTransform ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Titchmarsh's convolution theorem generalizes the convolution property of the Fourier transform (fou:FourierTransform) to give a structural support invariant." .
+
+ex:x02 a il:Connection ;
+  il:source ex:EigenfunctionExpansion ;
+  il:target fou:EigenfunctionExpansion ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Titchmarsh's singular eigenfunction theory generalizes Fourier's classical eigenfunction expansion (fou:EigenfunctionExpansion) to operators with singular endpoints and continuous spectrum." .
+
+ex:x03 a il:Connection ;
+  il:source ex:RiemannZetaFunction ;
+  il:target rie:ZetaFunction ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Titchmarsh's zeta-function work builds directly on Riemann's definition and analytic continuation of ζ(s) (rie:ZetaFunction)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:ZetaZeroCount ;
+  il:target rie:RiemannHypothesis ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Titchmarsh's numerical zero count addresses the Riemann Hypothesis (rie:RiemannHypothesis) by verifying that all zeros found lie on the critical line." .
+
+ex:x05 a il:Connection ;
+  il:source ex:CriticalLine ;
+  il:target hdy:CriticalLine ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Titchmarsh's critical-line zero verification extends Hardy's work on zeros of ζ(s) on the critical line (hdy:CriticalLine)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:RiemannZetaFunction ;
+  il:target hdy:RiemannZetaFunction ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Titchmarsh's monograph synthesises and extends the theory of the Riemann zeta function built up by Hardy and collaborators (hdy:RiemannZetaFunction)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:ConvolutionSupportProblem ;
+  il:target ex:ConvolutionSupportInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The support-vanishing question motivates the invariant discovery." .
+
+ex:c02 a il:Connection ;
+  il:source ex:ConvolutionSupportInvariantDiscovery ;
+  il:target ex:ConvolutionTheorem ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The discovery event establishes the convolution theorem." .
+
+ex:c03 a il:Connection ;
+  il:source ex:FourierTransform ;
+  il:target ex:ConvolutionSupportProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The Fourier transform framework raises the question of what vanishing convolution implies about support." .
+
+ex:c04 a il:Connection ;
+  il:source ex:ConvolutionTheorem ;
+  il:target ex:SupportInvariant ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The theorem reveals the support-infimum as a structural invariant of convolution." .
+
+ex:c05 a il:Connection ;
+  il:source ex:ConvolutionTheorem ;
+  il:target ex:FourierTransform ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The convolution theorem enables deeper analysis of Fourier transform support properties." .
+
+ex:c06 a il:Connection ;
+  il:source ex:Hardy ;
+  il:target ex:Titchmarsh ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Hardy supervised Titchmarsh's research and shaped his analytic style." .
+
+ex:c07 a il:Connection ;
+  il:source ex:ZetaZerosProblem ;
+  il:target ex:ZetaZerosDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The problem of locating zeta zeros motivates the computational lift via the Riemann-Siegel formula." .
+
+ex:c08 a il:Connection ;
+  il:source ex:RiemannSiegelFormula ;
+  il:target ex:ZetaZerosDimensionalLift ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Riemann-Siegel formula enables the large-scale computational verification." .
+
+ex:c09 a il:Connection ;
+  il:source ex:ZetaZerosDimensionalLift ;
+  il:target ex:ZetaZeroCount ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The lift event produces the verified count N(T) of zeta zeros on the critical line." .
+
+ex:c10 a il:Connection ;
+  il:source ex:RiemannZetaFunction ;
+  il:target ex:CriticalLine ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The Riemann Hypothesis conjectures that all non-trivial zeros of ζ(s) lie on the critical line." .
+
+ex:c11 a il:Connection ;
+  il:source ex:ZetaZeroCount ;
+  il:target ex:RiemannZetaFunction ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The verified zero count provides empirical-analytic evidence about the zero distribution of ζ(s)." .
+
+ex:c12 a il:Connection ;
+  il:source ex:SpectralGapObservation ;
+  il:target ex:SingularEigenfunctionProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The observation that existing eigenfunction theory cannot handle singular operators motivates the problem." .
+
+ex:c13 a il:Connection ;
+  il:source ex:DiscontinuousFunctionObstacle ;
+  il:target ex:SingularEigenfunctionProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The lack of classical eigenfunction theory for singular operators blocks the application of analysis to quantum mechanics." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SingularEigenfunctionProblem ;
+  il:target ex:EigenfunctionOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The singular eigenfunction problem motivates the ontology expansion." .
+
+ex:c15 a il:Connection ;
+  il:source ex:EigenfunctionOntologyExpansion ;
+  il:target ex:EigenfunctionExpansion ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The ontology expansion event creates the new theory of eigenfunction expansions for singular operators." .
+
+ex:c16 a il:Connection ;
+  il:source ex:EigenfunctionOntologyExpansion ;
+  il:target ex:SpectralMeasure ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The ontology expansion introduces the spectral measure as a new mathematical object." .
+
+ex:c17 a il:Connection ;
+  il:source ex:SturmLiouvilleOperator ;
+  il:target ex:SingularEigenfunctionProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The Sturm-Liouville operator is the mathematical object whose spectral theory Titchmarsh develops." .
+
+ex:c18 a il:Connection ;
+  il:source ex:EigenfunctionExpansion ;
+  il:target ex:SpectralTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Titchmarsh's eigenfunction expansion theory founds rigorous spectral theory for singular differential operators." .
+
+ex:c19 a il:Connection ;
+  il:source ex:SpectralMeasure ;
+  il:target ex:EigenfunctionExpansion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The spectral measure replaces a discrete eigenvalue sum and enables the general expansion theorem." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Levitan ;
+  il:target ex:EigenfunctionExpansion ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Levitan worked in parallel on eigenfunction expansions and acknowledged Titchmarsh's priority." .
+
+ex:c21 a il:Connection ;
+  il:source ex:SingularBoundaryTheory ;
+  il:target ex:EigenfunctionExpansion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Titchmarsh_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The Weyl-Titchmarsh singular boundary theory provides the foundation for the eigenfunction expansion." .
+
+ex:c22 a il:Connection ;
+  il:source ex:ConvolutionTheorem ;
+  il:target ex:RiemannZetaFunction ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Titchmarsh_HEU ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Both the convolution theorem and the zeta-function zero work exploit Fourier-analytic methods to extract structural information from L² objects." .

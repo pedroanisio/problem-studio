@@ -1,0 +1,729 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/egorov-lineage#> .
+@prefix lz:   <https://example.org/luzin-lineage#> .
+@prefix dar:  <https://example.org/darboux-lineage#> .
+@prefix kol:  <https://example.org/kolmogorov-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/egorov-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/luzin-lineage> ,
+    <https://example.org/darboux-lineage> ,
+    <https://example.org/kolmogorov-lineage> ;
+  dct:title "Dmitri Egorov Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Dmitri Fyodorovich Egorov's idea-lineage (1869-1931), a Russian
+  mathematician who worked in differential geometry and mathematical analysis, and who
+  co-founded (with Nikolai Luzin) the influential Moscow School of Pure Mathematics.
+
+  Three breakthroughs are modelled, with diverse primary operators:
+
+    1. EGOROV'S THEOREM (1911): pointwise almost-everywhere convergence of measurable
+       functions on a finite-measure space implies uniform convergence outside a set of
+       arbitrarily small measure. (Primary SBO-5 Invariant Discovery.)
+    2. EGOROV SYSTEMS / TRIPLY ORTHOGONAL SYSTEMS (1901): classification of orthogonal
+       coordinate systems whose metric coefficients derive from a single potential function
+       -- the Egorov (potential) systems of differential geometry. (Primary SBO-2
+       Ontology Expansion.)
+    3. MOSCOW SCHOOL META-LEVEL ESCAPE (~1911-1920): the shift from solving individual
+       real-analysis problems to founding a systematic, self-sustaining research school
+       focused on functions of a real variable. (Primary SBO-7 MetaLevelEscape.)
+
+  Cross-links:
+    - Luzin lineage: Luzin was Egorov's first student; Egorov's theorem directly
+      precedes and enables Luzin's theorem on near-continuity.
+    - Darboux lineage: Egorov's results on triply orthogonal systems were cited and used
+      by Darboux in his Leçons; the two lineages share differential geometry foundations.
+    - Kolmogorov lineage: the Moscow School Egorov founded is the intellectual community
+      from which Kolmogorov emerged.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 (analogy transfer) and GBO-2
+  (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of Egorov's breakthroughs,
+  not his private psychology. Egorov's theorem was independently proved by Severini (1910);
+  Egorov's 1911 publication in Comptes Rendus gained wider recognition. Classifications
+  are an interpretive candidate model; dates are simplifications. Egorov also made
+  contributions to calculus of variations and integral equations not modelled here.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:EgorovIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Dmitri Egorov: Egorov's Theorem, Egorov Systems, and the Moscow School" ;
+  il:description """
+  A lineage map spanning three clusters: Egorov's theorem linking pointwise and uniform
+  convergence, his classification of triply orthogonal potential systems in differential
+  geometry, and his co-founding of the Moscow School of real-variable mathematics.
+  """ ;
+  il:hasNode
+    ex:Egorov , ex:Luzin , ex:Severini , ex:Bugaev , ex:Stepanov ,
+    ex:MoscowMathCommunity , ex:MoscowSchool , ex:FrenchMathCommunity ,
+
+    ex:RealAnalysisDomain , ex:MeasureTheoryDomain , ex:DifferentialGeometryDomain ,
+    ex:FunctionTheoryDomain ,
+
+    ex:PointwiseConvergenceProblem , ex:OrthogonalSystemProblem ,
+    ex:FunctionTheorySchoolProblem ,
+    ex:DiscontinuousFunctionObstacle , ex:CurvilinearCoordinateObstacle ,
+
+    ex:OldPointwiseConvergenceRep , ex:NewNearlyUniformConvergenceRep ,
+
+    ex:EgorovTheoremInvariantDiscovery ,
+    ex:EgorovSystemOntologyExpansion ,
+    ex:MoscowSchoolMetaLevelEscape ,
+
+    ex:MeasurableFunction , ex:AlmostEverywhereConvergence , ex:NearUniformConvergence ,
+    ex:FiniteMeasureSpace , ex:EgorovsTheorem ,
+    ex:OrthogonalCoordinateSystem , ex:PotentialMetric , ex:EgorovSystem ,
+    ex:TriplyOrthogonalSystem , ex:RotationCoefficient ,
+    ex:FunctionsOfRealVariable , ex:MoscowSchoolTheory , ex:RealVariableResearchProgram ,
+    ex:LebesgueIntegral ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:EgorovTheoremBreakthrough ,
+    ex:EgorovSystemBreakthrough ,
+    ex:MoscowSchoolBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Egorov a il:Person ;
+  il:name "Dmitri Fyodorovich Egorov" ;
+  il:description "Russian mathematician; Egorov's theorem, Egorov systems (triply orthogonal potential metrics), co-founder of the Moscow School of Pure Mathematics." ;
+  il:year "1869"^^xsd:gYear ;
+  schema:nationality "Russian" ;
+  schema:affiliation "Moscow State University" ;
+  schema:birthPlace "Moscow, Russian Empire" ;
+  schema:deathDate "1931"^^xsd:gYear ;
+  schema:knowsAbout "real analysis" ;
+  owl:sameAs lz:Egorov .
+
+ex:Luzin a il:Person ;
+  il:name "Nikolai Nikolaevich Luzin" ;
+  il:description "Egorov's first doctoral student; co-founder of the Moscow School; Luzin's theorem on near-continuity." ;
+  il:year "1883"^^xsd:gYear .
+
+ex:Severini a il:Person ;
+  il:name "Carlo Severini" ;
+  il:description "Italian mathematician who proved the same convergence theorem independently in 1910, slightly before Egorov." ;
+  il:year "1872"^^xsd:gYear .
+
+ex:Bugaev a il:Person ;
+  il:name "Nikolai Vasilievich Bugaev" ;
+  il:description "Egorov's teacher at Moscow University; algebraist and analyst who shaped Egorov's mathematical formation." ;
+  il:year "1837"^^xsd:gYear .
+
+ex:Stepanov a il:Person ;
+  il:name "Vyacheslav Vassilyevich Stepanov" ;
+  il:description "One of Egorov's pupils; regarded Egorov's 1911 paper as marking the birth of the new Moscow School." ;
+  il:year "1889"^^xsd:gYear .
+
+ex:MoscowMathCommunity a il:Community ;
+  il:name "Moscow Mathematical Society" ;
+  il:description "The society Egorov served as president (1923-1930) and whose journal Matematicheskii Sbornik he edited." .
+
+ex:MoscowSchool a il:Community ;
+  il:name "Moscow School of Pure Mathematics" ;
+  il:description "The research school co-founded by Egorov and Luzin, focused on functions of a real variable and descriptive set theory." .
+
+ex:FrenchMathCommunity a il:Community ;
+  il:name "French mathematical community" ;
+  il:description "The community in which Egorov studied (Paris, 1902-1903), attending lectures by Darboux, Hadamard, Lebesgue, and Poincaré." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:RealAnalysisDomain a il:Domain ; il:name "Real analysis" .
+ex:MeasureTheoryDomain a il:Domain ; il:name "Measure theory" .
+ex:DifferentialGeometryDomain a il:Domain ; il:name "Differential geometry" .
+ex:FunctionTheoryDomain a il:Domain ; il:name "Theory of functions of a real variable" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:PointwiseConvergenceProblem a il:Problem ;
+  il:name "Upgrading pointwise convergence to uniform convergence" ;
+  il:description "Given a sequence of measurable functions converging pointwise almost everywhere on a finite-measure space, can uniform convergence be recovered on a large subset?" ;
+  il:belongsToDomain ex:MeasureTheoryDomain ;
+  il:hasObstacle ex:DiscontinuousFunctionObstacle .
+
+ex:OrthogonalSystemProblem a il:Problem ;
+  il:name "Classifying orthogonal coordinate systems with potential metrics" ;
+  il:description "Which triply orthogonal systems carry a metric that derives from a single potential function? Classify the Egorov (potential) systems among all orthogonal systems." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain ;
+  il:hasObstacle ex:CurvilinearCoordinateObstacle .
+
+ex:FunctionTheorySchoolProblem a il:Problem ;
+  il:name "Building a systematic Russian school of real-variable analysis" ;
+  il:description "How to establish a self-sustaining research community in Russia focused on the emerging theory of functions of a real variable, descriptive set theory, and Lebesgue integration?" ;
+  il:belongsToDomain ex:FunctionTheoryDomain .
+
+ex:DiscontinuousFunctionObstacle a il:Obstacle ;
+  il:name "Discontinuous measurable functions resist uniform treatment" ;
+  il:description "Measurable functions may be highly discontinuous; pointwise convergence alone does not guarantee uniform control on the whole domain." ;
+  il:belongsToDomain ex:MeasureTheoryDomain .
+
+ex:CurvilinearCoordinateObstacle a il:Obstacle ;
+  il:name "Complexity of general curvilinear coordinate systems" ;
+  il:description "After Lamé (1850) and Darboux, the classification of orthogonal coordinate systems posed hard integrability conditions; isolating the potential subclass required new structural insight." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldPointwiseConvergenceRep a il:RepresentationState ;
+  il:name "Old representation: pointwise convergence as the convergence mode" ;
+  il:description "A sequence of measurable functions understood purely via pointwise (almost-everywhere) limits, with no claim about uniform behaviour." ;
+  il:representationInput ex:PointwiseConvergenceProblem ;
+  il:representationPrimitive ex:AlmostEverywhereConvergence ;
+  il:representationGoal ex:MeasurableFunction .
+
+ex:NewNearlyUniformConvergenceRep a il:RepresentationState ;
+  il:name "New representation: near-uniform convergence on a large subset" ;
+  il:description "The domain is partitioned: on its dominant part (complement of a set of measure less than ε) convergence is uniform; the exceptional set has arbitrarily small measure." ;
+  il:representationInput ex:PointwiseConvergenceProblem ;
+  il:representationPrimitive ex:NearUniformConvergence ;
+  il:representationOutput ex:EgorovsTheorem ;
+  il:representationGoal ex:MeasureTheoryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:MeasurableFunction a il:MathematicalObject ;
+  il:name "Measurable function" ;
+  il:description "A function between measure spaces whose preimages of measurable sets are measurable; the basic object of real analysis after Lebesgue." ;
+  il:belongsToDomain ex:MeasureTheoryDomain .
+
+ex:AlmostEverywhereConvergence a il:MathematicalObject ;
+  il:name "Pointwise almost-everywhere convergence" ;
+  il:description "A sequence converges a.e. if the set of points where it fails has measure zero." ;
+  il:belongsToDomain ex:MeasureTheoryDomain .
+
+ex:NearUniformConvergence a il:Invariant ;
+  il:name "Near-uniform convergence" ;
+  il:description "Uniform convergence on the complement of a measurable set of arbitrarily small measure." ;
+  il:belongsToDomain ex:MeasureTheoryDomain .
+
+ex:FiniteMeasureSpace a il:MathematicalObject ;
+  il:name "Finite measure space" ;
+  il:description "A measure space with total measure finite; the finiteness condition is essential in Egorov's theorem." ;
+  il:belongsToDomain ex:MeasureTheoryDomain .
+
+ex:EgorovsTheorem a il:Principle ;
+  il:name "Egorov's theorem" ;
+  il:description "On a finite measure space, pointwise a.e. convergence of measurable functions implies near-uniform convergence (convergence is uniform outside a set of measure less than any prescribed ε > 0)." ;
+  il:createdBy ex:Egorov ;
+  il:belongsToDomain ex:MeasureTheoryDomain .
+
+ex:OrthogonalCoordinateSystem a il:MathematicalObject ;
+  il:name "Orthogonal coordinate system" ;
+  il:description "A curvilinear coordinate system in which coordinate surfaces meet at right angles." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:PotentialMetric a il:Invariant ;
+  il:name "Potential metric" ;
+  il:description "A diagonal metric g_{ii} = ∂_i a(r) derivable from a single scalar potential function a(r); the defining invariant of an Egorov system." ;
+  il:createdBy ex:Egorov ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:RotationCoefficient a il:MathematicalObject ;
+  il:name "Rotation coefficient" ;
+  il:description "The coefficients β_{ik} governing the integrability of an orthogonal system; in an Egorov system they satisfy the symmetry β_{ik} = β_{ki}." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:EgorovSystem a il:Structure ;
+  il:name "Egorov (potential) system" ;
+  il:description "A triply orthogonal coordinate system whose metric coefficients derive from a single potential function; characterised by symmetric rotation coefficients β_{ik} = β_{ki}." ;
+  il:createdBy ex:Egorov ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:TriplyOrthogonalSystem a il:MathematicalObject ;
+  il:name "Triply orthogonal system of surfaces" ;
+  il:description "A family of three families of surfaces in 3-space that mutually intersect at right angles; the classical setting of Lamé and Darboux, refined by Egorov." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:FunctionsOfRealVariable a il:Theory ;
+  il:name "Theory of functions of a real variable" ;
+  il:description "The systematic theory of measurable functions, sets, and their properties, developed as a research programme by the Moscow School." ;
+  il:createdBy ex:Egorov ;
+  il:createdBy ex:Luzin ;
+  il:belongsToDomain ex:FunctionTheoryDomain ;
+  il:usesMathematics ex:EgorovsTheorem ;
+  il:addressesProblem ex:PointwiseConvergenceProblem .
+
+ex:MoscowSchoolTheory a il:Theory ;
+  il:name "Moscow School research programme" ;
+  il:description "The self-sustaining school of pure mathematics at Moscow University co-founded by Egorov and Luzin, which produced Kolmogorov, Alexandrov, Urysohn, Stepanov, and others." ;
+  il:createdBy ex:Egorov ;
+  il:belongsToDomain ex:FunctionTheoryDomain .
+
+ex:RealVariableResearchProgram a il:Concept ;
+  il:name "Systematic real-variable research programme" ;
+  il:description "The meta-level shift from solving individual problems to building a school, curriculum, journal, and community around the theory of real functions." ;
+  il:createdBy ex:Egorov ;
+  il:belongsToDomain ex:FunctionTheoryDomain .
+
+ex:LebesgueIntegral a il:MathematicalObject ;
+  il:name "Lebesgue integral" ;
+  il:description "The integral of Lebesgue (1902) whose theory of measurable functions is the direct context for Egorov's theorem." ;
+  il:belongsToDomain ex:MeasureTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_PointwiseToNearUniform a il:InstanceToInvariantPattern ;
+  il:name "Pointwise-to-near-uniform pattern" ;
+  il:description "A weaker global property (pointwise a.e. convergence) is shown to imply a stronger structural invariant (near-uniform convergence) on a dominant subset." .
+
+ex:Pattern_PotentialSymmetry a il:InstanceToInvariantPattern ;
+  il:name "Potential-symmetry classification pattern" ;
+  il:description "A structural symmetry condition (β_{ik} = β_{ki}) is isolated as the invariant that characterises an important sub-class of orthogonal systems." .
+
+ex:Pattern_SchoolFoundation a il:ProblemToMetaProblemPattern ;
+  il:name "School-foundation meta-problem pattern" ;
+  il:description "The transition from solving mathematical problems individually to establishing the institutional and intellectual infrastructure for a lasting research school." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:EgorovTheoremInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Egorov's theorem invariant discovery" ;
+  il:description "On any finite measure space, near-uniform convergence is discovered as the invariant upgrading pointwise a.e. convergence: the exceptional set can always be made to have measure less than ε." ;
+  il:performedBy ex:Egorov ;
+  il:hasInput ex:PointwiseConvergenceProblem ;
+  il:hasInput ex:OldPointwiseConvergenceRep ;
+  il:hasOutput ex:EgorovsTheorem ;
+  il:hasOutput ex:NewNearlyUniformConvergenceRep ;
+  il:discoversInvariant ex:NearUniformConvergence ;
+  il:hasCognitivePattern ex:Pattern_PointwiseToNearUniform ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:EgorovSystemOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Egorov systems ontology expansion" ;
+  il:description "The class of potential (Egorov) orthogonal systems is introduced as a new structural object in differential geometry: orthogonal coordinate systems whose metric derives from a single potential, characterised by the symmetry β_{ik} = β_{ki}." ;
+  il:performedBy ex:Egorov ;
+  il:hasInput ex:OrthogonalSystemProblem ;
+  il:hasOutput ex:EgorovSystem ;
+  il:hasOutput ex:PotentialMetric ;
+  il:expandsOntologyWith ex:EgorovSystem ;
+  il:expandsOntologyWith ex:PotentialMetric ;
+  il:hasCognitivePattern ex:Pattern_PotentialSymmetry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MoscowSchoolMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Moscow School meta-level escape" ;
+  il:description "Egorov shifts from addressing individual real-analysis problems to founding a systematic research school -- escaping the object level to create the conditions for a new mathematical tradition." ;
+  il:performedBy ex:Egorov ;
+  il:hasInput ex:FunctionTheorySchoolProblem ;
+  il:hasOutput ex:MoscowSchoolTheory ;
+  il:hasOutput ex:RealVariableResearchProgram ;
+  il:escapesMetaLevelOf ex:FunctionTheorySchoolProblem ;
+  il:hasCognitivePattern ex:Pattern_SchoolFoundation ;
+  il:hasExplanatoryStatus il:InterpretiveReconstruction .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:EgorovTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Egorov's theorem breakthrough" ;
+  il:description "Egorov's 1911 proof that pointwise a.e. convergence implies near-uniform convergence on finite measure spaces." ;
+  il:performedBy ex:Egorov ;
+  il:hasInput ex:PointwiseConvergenceProblem ;
+  il:hasOutput ex:EgorovsTheorem ;
+  il:hasOutput ex:FunctionsOfRealVariable ;
+  il:hasCognitivePattern ex:Pattern_PointwiseToNearUniform ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Dmitri Fyodorovich Egorov" ;
+  bc:year 1911 ;
+  bc:workTitle "Sur les suites des fonctions mesurables" ;
+  bc:domain "Real analysis / Measure theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Near-uniform convergence is revealed as the
+  decisive structural invariant: pointwise a.e. convergence always carries near-uniform
+  convergence on a dominant subset of a finite measure space.
+
+  Secondary:
+    SBO-4 Representation Shift: the representation of convergence shifts from the whole
+    domain (with possible failures everywhere) to a dominant subset plus an exceptional
+    set of arbitrarily small measure -- a new encoding of the convergence phenomenon.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the move recalls the classical analysis strategy
+    of 'almost everywhere is nearly everywhere' applied to the Lebesgue-measure setting
+    (a GBO is never primary -- CL-6).
+
+  Cross-link: Egorov's theorem directly enables Luzin's theorem (lz:LuzinTheorem) in the
+  Luzin lineage; the two results together form the analytical backbone of the Moscow School.
+  """ .
+
+ex:EgorovSystemBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Egorov systems breakthrough" ;
+  il:description "Egorov's 1901 doctoral classification of triply orthogonal systems with potential metrics -- the Egorov (potential) systems of differential geometry." ;
+  il:performedBy ex:Egorov ;
+  il:hasInput ex:OrthogonalSystemProblem ;
+  il:hasOutput ex:EgorovSystem ;
+  il:hasOutput ex:PotentialMetric ;
+  il:hasCognitivePattern ex:Pattern_PotentialSymmetry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Dmitri Fyodorovich Egorov" ;
+  bc:year 1901 ;
+  bc:workTitle "Ob odnom klasse ortogonalnykh sistem (On a class of orthogonal systems)" ;
+  bc:domain "Differential geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The class of Egorov (potential) systems is
+  introduced as a new mathematical object: triply orthogonal coordinate systems whose
+  metric derives from a single potential function, characterised by the symmetry
+  β_{ik} = β_{ki}. This sub-class becomes a named object in differential geometry.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the symmetry condition β_{ik} = β_{ki} is identified as
+    the precise structural invariant that picks out the potential sub-class from all
+    orthogonal systems.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the potential condition unifies many geometric
+    properties under a single scalar function -- the compression of a complex
+    integrability landscape into one potential (a GBO is never primary -- CL-6).
+
+  Cross-link: Darboux presented some of Egorov's results in his Leçons (dar:LeconsSurfaces);
+  the two lineages share the orthogonal-systems framework (dar:OrthogonalSystem).
+  """ .
+
+ex:MoscowSchoolBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Moscow School co-founding breakthrough" ;
+  il:description "Egorov's creation (with Luzin) of the Moscow School of Pure Mathematics as a systematic real-variable research programme -- a meta-level escape from problem-solving to school-building." ;
+  il:performedBy ex:Egorov ;
+  il:hasInput ex:FunctionTheorySchoolProblem ;
+  il:hasOutput ex:MoscowSchoolTheory ;
+  il:hasOutput ex:RealVariableResearchProgram ;
+  il:hasCognitivePattern ex:Pattern_SchoolFoundation ;
+  il:hasExplanatoryStatus il:InterpretiveReconstruction ;
+
+  bc:author "Dmitri Fyodorovich Egorov" ;
+  bc:year 1911 ;
+  bc:workTitle "Moscow School of Pure Mathematics (institutional founding)" ;
+  bc:domain "Theory of functions of a real variable" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 MetaLevelEscape. Egorov escapes from the object level (solving
+  individual real-analysis theorems) to the meta level: founding a research school,
+  editing a journal, training students (Luzin, Stepanov, later Kolmogorov's generation),
+  and establishing the institutional conditions for a new mathematical tradition.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Moscow School introduces 'descriptive set theory' and
+    'functions of a real variable' as an autonomous research programme -- new objects
+    and questions for the community.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Egorov and Luzin drew on the model of the Paris
+    school (Borel, Lebesgue, Baire) experienced during Egorov's 1902-03 Paris stay,
+    transposing that model to Moscow (a GBO is never primary -- CL-6).
+
+  Cross-link: the Moscow School is the intellectual community from which Kolmogorov
+  (kol:MoscowSchool) emerged; Egorov's student Luzin is the protagonist of the Luzin
+  lineage.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_PointwiseConvergence a il:Trigger ;
+  il:roleEntity ex:PointwiseConvergenceProblem ;
+  il:roleInBreakthrough ex:EgorovTheoremBreakthrough ;
+  il:roleDescription "The question of upgrading pointwise convergence drives the theorem." .
+
+ex:Role_Invariant_NearUniform a il:InvariantRole ;
+  il:roleEntity ex:NearUniformConvergence ;
+  il:roleInBreakthrough ex:EgorovTheoremBreakthrough ;
+  il:roleDescription "Near-uniform convergence is the decisive structural invariant." .
+
+ex:Role_Obstacle_Discontinuous a il:ObstacleRole ;
+  il:roleEntity ex:DiscontinuousFunctionObstacle ;
+  il:roleInBreakthrough ex:EgorovTheoremBreakthrough ;
+  il:roleDescription "Highly discontinuous measurable functions resist uniform treatment globally." .
+
+ex:Role_NewPrimitive_EgorovSystem a il:NewPrimitiveRole ;
+  il:roleEntity ex:EgorovSystem ;
+  il:roleInBreakthrough ex:EgorovSystemBreakthrough ;
+  il:roleDescription "The Egorov (potential) system is the new geometric object introduced." .
+
+ex:Role_Invariant_PotentialMetric a il:InvariantRole ;
+  il:roleEntity ex:PotentialMetric ;
+  il:roleInBreakthrough ex:EgorovSystemBreakthrough ;
+  il:roleDescription "The potential metric is the structural invariant characterising Egorov systems." .
+
+ex:Role_ResultingTheory_MoscowSchool a il:ResultingTheoryRole ;
+  il:roleEntity ex:MoscowSchoolTheory ;
+  il:roleInBreakthrough ex:MoscowSchoolBreakthrough ;
+  il:roleDescription "The Moscow School is the resulting intellectual framework." .
+
+ex:Role_NewPrimitive_ResearchProgram a il:NewPrimitiveRole ;
+  il:roleEntity ex:RealVariableResearchProgram ;
+  il:roleInBreakthrough ex:MoscowSchoolBreakthrough ;
+  il:roleDescription "The systematic real-variable research programme is the new meta-object." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_EgorovThm1911 a il:TextSource ;
+  il:name "Egorov, Sur les suites des fonctions mesurables (1911)" ;
+  il:description "Egorov's proof of the theorem on near-uniform convergence, Comptes Rendus de l'Académie des Sciences." ;
+  il:year "1911"^^xsd:gYear .
+
+ex:Source_EgorovDissertation1901 a il:TextSource ;
+  il:name "Egorov, Ob odnom klasse ortogonalnykh sistem (1901)" ;
+  il:description "Egorov's doctoral dissertation on the class of orthogonal systems with potential metrics." ;
+  il:year "1901"^^xsd:gYear .
+
+ex:Source_DarbouxLecons1910 a il:TextSource ;
+  il:name "Darboux, Leçons sur la théorie générale des surfaces (1910, vol. IV)" ;
+  il:description "Darboux's four-volume treatise in which some of Egorov's results on triply orthogonal systems were presented." ;
+  il:year "1910"^^xsd:gYear .
+
+ex:Evidence_Egorov_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Egorov's works" ;
+  il:description "Source evidence for the two primary mathematical breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_EgorovThm1911 ;
+  il:derivedFromSource ex:Source_EgorovDissertation1901 ;
+  il:derivedFromSource ex:Source_DarbouxLecons1910 .
+
+ex:Evidence_Egorov_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Egorov's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Egorov_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Egorov breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Luzin / Darboux / Kolmogorov)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:EgorovsTheorem ; il:target lz:LuzinTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Egorov's theorem is used in the standard proof of Luzin's theorem (lz:LuzinTheorem): near-uniform convergence on a dominant set is the bridge to near-continuity." .
+
+ex:x02 a il:Connection ;
+  il:source ex:AlmostEverywhereConvergence ; il:target lz:AlmostEverywhereConvergence ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Egorov's analysis of almost-everywhere convergence (lz:AlmostEverywhereConvergence) is the shared invariant anchoring both the Egorov and Luzin theorems." .
+
+ex:x03 a il:Connection ;
+  il:source ex:EgorovSystem ; il:target dar:OrthogonalSystem ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Egorov systems refine and sub-classify the orthogonal systems of the Darboux lineage (dar:OrthogonalSystem) by imposing the potential condition." .
+
+ex:x04 a il:Connection ;
+  il:source ex:TriplyOrthogonalSystem ; il:target dar:SurfaceTheory ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Egorov's orthogonal-system theory is embedded in the surface theory (dar:SurfaceTheory) tradition; Darboux's Leçons cited Egorov's doctoral results." .
+
+ex:x05 a il:Connection ;
+  il:source ex:MoscowSchoolTheory ; il:target kol:MoscowSchool ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Moscow School Egorov co-founded (kol:MoscowSchool) is the intellectual community from which Kolmogorov and his generation emerged." .
+
+ex:x06 a il:Connection ;
+  il:source ex:LebesgueIntegral ; il:target lz:LebesgueMeasure ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Egorov's theorem operates over the Lebesgue measure (lz:LebesgueMeasure) of the Luzin lineage; the two lineages share this foundational object." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:PointwiseConvergenceProblem ; il:target ex:EgorovTheoremInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The question of upgrading pointwise convergence drives the invariant discovery." .
+
+ex:c02 a il:Connection ;
+  il:source ex:EgorovTheoremInvariantDiscovery ; il:target ex:EgorovsTheorem ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The discovery event produces Egorov's theorem." .
+
+ex:c03 a il:Connection ;
+  il:source ex:LebesgueIntegral ; il:target ex:MeasurableFunction ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Lebesgue's integral provides the measure-theoretic setting for measurable functions." .
+
+ex:c04 a il:Connection ;
+  il:source ex:MeasurableFunction ; il:target ex:PointwiseConvergenceProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The study of sequences of measurable functions raises the convergence question." .
+
+ex:c05 a il:Connection ;
+  il:source ex:DiscontinuousFunctionObstacle ; il:target ex:PointwiseConvergenceProblem ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Discontinuous measurable functions block uniform treatment on the whole domain." .
+
+ex:c06 a il:Connection ;
+  il:source ex:FiniteMeasureSpace ; il:target ex:EgorovsTheorem ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Finiteness of the measure is a necessary hypothesis for Egorov's theorem." .
+
+ex:c07 a il:Connection ;
+  il:source ex:EgorovsTheorem ; il:target ex:FunctionsOfRealVariable ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Egorov's theorem is a cornerstone of the theory of functions of a real variable." .
+
+ex:c08 a il:Connection ;
+  il:source ex:Severini ; il:target ex:EgorovsTheorem ;
+  il:connectionType il:reformulates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Severini proved the same result independently in 1910; Egorov's 1911 publication gained wider recognition." .
+
+ex:c09 a il:Connection ;
+  il:source ex:OrthogonalSystemProblem ; il:target ex:EgorovSystemOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The classification problem for orthogonal systems motivates the expansion to Egorov systems." .
+
+ex:c10 a il:Connection ;
+  il:source ex:EgorovSystemOntologyExpansion ; il:target ex:EgorovSystem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The ontology expansion event introduces the Egorov system as a new mathematical object." .
+
+ex:c11 a il:Connection ;
+  il:source ex:TriplyOrthogonalSystem ; il:target ex:EgorovSystem ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Egorov systems form a sub-class (potential sub-class) of all triply orthogonal systems." .
+
+ex:c12 a il:Connection ;
+  il:source ex:RotationCoefficient ; il:target ex:PotentialMetric ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The symmetry β_{ik} = β_{ki} of rotation coefficients constrains and characterises the potential metric." .
+
+ex:c13 a il:Connection ;
+  il:source ex:PotentialMetric ; il:target ex:EgorovSystem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The potential metric is the defining property of the Egorov system." .
+
+ex:c14 a il:Connection ;
+  il:source ex:CurvilinearCoordinateObstacle ; il:target ex:OrthogonalSystemProblem ;
+  il:connectionType il:blocks ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The complexity of general curvilinear coordinates made classification hard." .
+
+ex:c15 a il:Connection ;
+  il:source ex:FunctionTheorySchoolProblem ; il:target ex:MoscowSchoolMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The need for a systematic Russian research school motivates the meta-level escape." .
+
+ex:c16 a il:Connection ;
+  il:source ex:MoscowSchoolMetaLevelEscape ; il:target ex:MoscowSchoolTheory ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The meta-level shift produces the Moscow School as an institutional research framework." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Luzin ; il:target ex:MoscowSchoolTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Luzin, as Egorov's first student, co-built the Moscow School research programme." .
+
+ex:c18 a il:Connection ;
+  il:source ex:EgorovsTheorem ; il:target ex:MoscowSchoolTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Egorov's theorem is one of the founding results of the Moscow School's research agenda." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Bugaev ; il:target ex:Egorov ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Bugaev was Egorov's most influential teacher at Moscow University." .
+
+ex:c20 a il:Connection ;
+  il:source ex:MoscowSchoolTheory ; il:target ex:FunctionsOfRealVariable ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Egorov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Moscow School institutionalised the theory of functions of a real variable as a discipline." .

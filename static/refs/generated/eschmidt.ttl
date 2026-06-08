@@ -1,0 +1,795 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/eschmidt-lineage#> .
+@prefix dh:   <https://example.org/hilbert-space-lineage#> .
+@prefix hahn: <https://example.org/hahn-lineage#> .
+@prefix sob:  <https://example.org/sobolev-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/eschmidt-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/hilbert-space-lineage> ,
+    <https://example.org/hahn-lineage> ,
+    <https://example.org/sobolev-lineage> ;
+  dct:title "Erhard Schmidt Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Erhard Schmidt's idea-lineage (1876-1959), a Baltic German
+  mathematician who was a founder of modern functional analysis and Hilbert space theory.
+  Three breakthroughs are modelled, with diverse operators:
+
+    1. GRAM-SCHMIDT ORTHONORMALIZATION (1907): the systematic orthonormalization process
+       for constructing orthonormal function systems from linearly independent sets,
+       introduced in Schmidt's 1907 paper on integral equations. (Primary SBO-4.)
+    2. HILBERT SPACE GEOMETRY (1908): Schmidt's 1908 paper on infinitely many equations
+       in infinitely many unknowns formalized the concept of a Hilbert space as a
+       complete inner-product space with infinite-dimensional geometry. (Primary SBO_2.)
+    3. SINGULAR VALUE DECOMPOSITION / HILBERT-SCHMIDT OPERATORS (1907): Schmidt
+       generalized the spectral decomposition to integral operators with arbitrary
+       (non-symmetric) kernels via Schmidt's singular value expansion, introducing what
+       are now called Hilbert-Schmidt operators and Schmidt numbers. (Primary SBO_5.)
+
+  Cross-links: Schmidt is identified as dh:Schmidt in the Hilbert Space lineage;
+  his Hilbert space concept feeds into the functional analysis of Hahn's lineage;
+  the L2 structure he founded underlies Sobolev spaces in the Sobolev lineage.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) appears
+  as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of Schmidt's breakthroughs,
+  not his private psychology. The Gram-Schmidt process has antecedents in Gram (1883) and
+  Laplace (1820); Hilbert space theory was developed jointly by Schmidt, Hilbert, and
+  Riesz. Classifications are an interpretive candidate model; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:SchmidtIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Erhard Schmidt: Gram-Schmidt, Hilbert Space, and Singular Value Decomposition" ;
+  il:description """
+  A lineage map from Schmidt's orthonormalization process for integral equations,
+  through the founding of infinite-dimensional Hilbert space geometry, to the
+  singular value expansion for compact integral operators.
+  """ ;
+  il:hasNode
+    ex:Schmidt , ex:Hilbert , ex:Riesz , ex:vonNeumann , ex:Hopf ,
+    ex:FunctionalAnalysisCommunity , ex:GoettingenCommunity ,
+
+    ex:FunctionalAnalysisDomain , ex:IntegralEquationsDomain ,
+    ex:LinearAlgebraDomain , ex:OperatorTheoryDomain ,
+
+    ex:IntegralEquationProblem , ex:InfiniteDimProblem ,
+    ex:NonSymmetricKernelProblem , ex:NonOrthogonalBasisObservation ,
+
+    ex:OldFiniteBasisRep , ex:NewOrthonormalBasisRep ,
+
+    ex:GramSchmidtProcess , ex:OrthonormalSystem , ex:InnerProductSpace ,
+    ex:HilbertSpaceConcept , ex:Completeness , ex:InnerProduct ,
+    ex:HilbertSchmidtOperator , ex:SingularValueExpansion , ex:SingularValue ,
+    ex:CompactOperator , ex:SpectralDecomposition , ex:L2Space ,
+
+    ex:OrthonormalizationRepShift ,
+    ex:HilbertSpaceOntologyExpansion ,
+    ex:SVDInvariantDiscovery ,
+
+    ex:Pattern_FunctionToGeometry ,
+    ex:Pattern_BasisConstruction ,
+    ex:Pattern_SpectralInvariant ,
+
+    ex:Role_Trigger_IntegralEq , ex:Role_NewPrimitive_HilbertSpace ,
+    ex:Role_Invariant_SingularValue , ex:Role_ResultingTheory_FunctionalAnalysis ,
+    ex:Role_NewPrimitive_OrthonormalBasis , ex:Role_Obstacle_NonOrthogonal ,
+
+    ex:Source_Schmidt1907 , ex:Source_Schmidt1908 ,
+    ex:Evidence_Schmidt_CIT , ex:Evidence_Schmidt_DER , ex:Evidence_Schmidt_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:SchmidtOrthogonalizationBreakthrough ,
+    ex:HilbertSpaceFoundingBreakthrough ,
+    ex:SingularValueBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Schmidt a il:Person ;
+  il:name "Erhard Schmidt" ;
+  il:description "Baltic German mathematician; founder of Hilbert space geometry, Gram-Schmidt orthonormalization, and singular value decomposition for integral operators." ;
+  il:year "1876"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Berlin" ;
+  schema:birthPlace "Tartu (Dorpat), Estonia" ;
+  schema:deathDate "1959"^^xsd:gYear ;
+  schema:knowsAbout "functional analysis" ;
+  owl:sameAs dh:Schmidt .
+
+ex:Hilbert a il:Person ;
+  il:name "David Hilbert" ;
+  il:description "Schmidt's doctoral advisor at Göttingen; pioneer of integral equation theory and Hilbert spaces." ;
+  il:year "1862"^^xsd:gYear .
+
+ex:Riesz a il:Person ;
+  il:name "Frigyes Riesz" ;
+  il:description "Co-founder of Hilbert space theory; Riesz-Fischer theorem relating L2 to Hilbert space." ;
+  il:year "1880"^^xsd:gYear .
+
+ex:vonNeumann a il:Person ;
+  il:name "John von Neumann" ;
+  il:description "Formalized and named Hilbert spaces; applied them to quantum mechanics." ;
+  il:year "1903"^^xsd:gYear .
+
+ex:Hopf a il:Person ;
+  il:name "Heinz Hopf" ;
+  il:description "Schmidt's student at Berlin; topology and homotopy theory." ;
+  il:year "1894"^^xsd:gYear .
+
+ex:FunctionalAnalysisCommunity a il:Community ;
+  il:name "Functional analysis community" ;
+  il:description "The community studying normed and inner-product spaces, operators, and spectral theory." .
+
+ex:GoettingenCommunity a il:Community ;
+  il:name "Göttingen mathematics community" ;
+  il:description "The Göttingen school under Hilbert where Schmidt completed his doctorate." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:FunctionalAnalysisDomain a il:Domain ; il:name "Functional analysis" .
+ex:IntegralEquationsDomain a il:Domain ; il:name "Integral equations" .
+ex:LinearAlgebraDomain a il:Domain ; il:name "Linear algebra and operator theory" .
+ex:OperatorTheoryDomain a il:Domain ; il:name "Operator theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:IntegralEquationProblem a il:Problem ;
+  il:name "Solving and expanding integral equations" ;
+  il:description "Hilbert's theory of integral equations required extending finite-dimensional matrix techniques to continuous, infinite-dimensional settings with square-integrable kernels." ;
+  il:belongsToDomain ex:IntegralEquationsDomain .
+
+ex:InfiniteDimProblem a il:Problem ;
+  il:name "Geometry of infinite-dimensional function spaces" ;
+  il:description "What geometric structure governs the space of square-summable sequences and functions? Can Euclidean intuition be extended to infinite dimensions?" ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:NonSymmetricKernelProblem a il:Problem ;
+  il:name "Spectral theory for non-symmetric kernels" ;
+  il:description "Hilbert's spectral theory handled symmetric kernels. How to decompose operators whose kernels are not symmetric?" ;
+  il:belongsToDomain ex:IntegralEquationsDomain .
+
+ex:NonOrthogonalBasisObservation a il:Observation ;
+  il:name "Linearly independent function sets are generally non-orthogonal" ;
+  il:description "A linearly independent set of functions is not automatically orthonormal; computation of expansions requires orthonormalization." ;
+  il:belongsToDomain ex:LinearAlgebraDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldFiniteBasisRep a il:RepresentationState ;
+  il:name "Old representation: finite-dimensional basis and coordinate geometry" ;
+  il:description "Functions treated via finite coordinate systems and matrix algebra; no systematic orthonormal expansion in infinite dimensions." ;
+  il:representationInput ex:IntegralEquationProblem ;
+  il:representationPrimitive ex:L2Space ;
+  il:representationOutput ex:GramSchmidtProcess ;
+  il:representationGoal ex:OrthonormalSystem .
+
+ex:NewOrthonormalBasisRep a il:RepresentationState ;
+  il:name "New representation: infinite orthonormal expansion" ;
+  il:description "Functions decomposed into orthonormal bases via the Gram-Schmidt process; expansions converge in L2 norm." ;
+  il:representationInput ex:IntegralEquationProblem ;
+  il:representationPrimitive ex:OrthonormalSystem ;
+  il:representationOutput ex:SingularValueExpansion ;
+  il:representationGoal ex:HilbertSpaceConcept .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:GramSchmidtProcess a il:Method ;
+  il:name "Gram-Schmidt orthonormalization process" ;
+  il:description "An iterative algorithm converting a linearly independent set into an orthonormal set by successive projection and normalization." ;
+  il:createdBy ex:Schmidt ;
+  il:belongsToDomain ex:LinearAlgebraDomain .
+
+ex:OrthonormalSystem a il:MathematicalObject ;
+  il:name "Orthonormal system of functions" ;
+  il:description "A set of mutually orthogonal unit functions spanning a subspace; the basis for Schmidt's integral-equation expansions." ;
+  il:createdBy ex:Schmidt ;
+  il:belongsToDomain ex:IntegralEquationsDomain .
+
+ex:InnerProductSpace a il:Structure ;
+  il:name "Inner product space" ;
+  il:description "A vector space equipped with an inner product generalizing the Euclidean dot product to arbitrary dimensions." ;
+  il:createdBy ex:Schmidt ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:HilbertSpaceConcept a il:MathematicalObject ;
+  il:name "Hilbert space (Schmidt's formalization)" ;
+  il:description "A complete inner product space whose elements are square-summable sequences; formalized by Schmidt in his 1908 paper." ;
+  il:createdBy ex:Schmidt ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:Completeness a il:Invariant ;
+  il:name "Completeness (Cauchy sequences converge)" ;
+  il:description "The property ensuring every Cauchy sequence in the space converges to a limit within the space; a key axiom Schmidt verified for l2." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:InnerProduct a il:MathematicalObject ;
+  il:name "Inner product" ;
+  il:description "A bilinear form generalizing the dot product, used by Schmidt to define angles and orthogonality in infinite-dimensional spaces." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:HilbertSchmidtOperator a il:MathematicalObject ;
+  il:name "Hilbert-Schmidt operator" ;
+  il:description "A compact integral operator whose kernel is square-integrable; introduced by Schmidt in 1908." ;
+  il:createdBy ex:Schmidt ;
+  il:belongsToDomain ex:OperatorTheoryDomain .
+
+ex:SingularValueExpansion a il:MathematicalObject ;
+  il:name "Schmidt (singular value) expansion" ;
+  il:description "The biorthogonal decomposition of a compact operator T as a sum of singular values times rank-one operators; Schmidt's generalization of spectral theory to non-symmetric kernels." ;
+  il:createdBy ex:Schmidt ;
+  il:belongsToDomain ex:OperatorTheoryDomain .
+
+ex:SingularValue a il:Invariant ;
+  il:name "Singular value" ;
+  il:description "The square root of an eigenvalue of T*T; the invariant characterizing the size of a compact operator." ;
+  il:createdBy ex:Schmidt ;
+  il:belongsToDomain ex:OperatorTheoryDomain .
+
+ex:CompactOperator a il:MathematicalObject ;
+  il:name "Compact operator" ;
+  il:description "An operator mapping bounded sets to precompact sets; Schmidt showed these admit finite-rank approximations with controlled error." ;
+  il:belongsToDomain ex:OperatorTheoryDomain .
+
+ex:SpectralDecomposition a il:Principle ;
+  il:name "Spectral decomposition for compact operators" ;
+  il:description "Decomposition of a compact symmetric integral operator into a series of eigenfunctions weighted by eigenvalues." ;
+  il:belongsToDomain ex:OperatorTheoryDomain .
+
+ex:L2Space a il:Structure ;
+  il:name "L2 space of square-integrable functions" ;
+  il:description "The function space whose elements have finite L2 norm; the natural setting for Schmidt's integral-equation theory." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_FunctionToGeometry a il:ObjectToTransformationPattern ;
+  il:name "Function-to-geometry pattern" ;
+  il:description "A space of functions is treated as a geometric space with notions of angle, distance, and projection, enabling Euclidean intuition in infinite dimensions." .
+
+ex:Pattern_BasisConstruction a il:ProcessToStructurePattern ;
+  il:name "Basis-construction-from-independence pattern" ;
+  il:description "A linearly independent set is algorithmically transformed into an orthonormal basis by iterative projection and normalization." .
+
+ex:Pattern_SpectralInvariant a il:InstanceToInvariantPattern ;
+  il:name "Spectral-invariant pattern" ;
+  il:description "The singular values (spectral invariants) of a compact operator are extracted as the organizing quantities of its decomposition." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:OrthonormalizationRepShift a il:RepresentationShift ;
+  il:name "Orthonormalization representation shift" ;
+  il:description "The representation of an arbitrary linearly independent function system is shifted to an orthonormal one via iterative projections; enabling convergent expansions in integral equations." ;
+  il:performedBy ex:Schmidt ;
+  il:triggeredBy ex:IntegralEquationProblem ;
+  il:hasInput ex:OldFiniteBasisRep ;
+  il:hasOutput ex:NewOrthonormalBasisRep ;
+  il:oldRepresentation ex:OldFiniteBasisRep ;
+  il:newRepresentation ex:NewOrthonormalBasisRep ;
+  il:introducesPrimitive ex:GramSchmidtProcess ;
+  il:introducesPrimitive ex:OrthonormalSystem ;
+  il:hasCognitivePattern ex:Pattern_BasisConstruction ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:HilbertSpaceOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Hilbert space ontology expansion" ;
+  il:description "Schmidt formalizes the concept of a complete inner product space (Hilbert space), introducing geometric vocabulary -- angle, projection, orthogonality -- into infinite-dimensional analysis." ;
+  il:performedBy ex:Schmidt ;
+  il:hasInput ex:InfiniteDimProblem ;
+  il:hasOutput ex:HilbertSpaceConcept ;
+  il:expandsOntologyWith ex:HilbertSpaceConcept ;
+  il:expandsOntologyWith ex:InnerProductSpace ;
+  il:expandsOntologyWith ex:Completeness ;
+  il:hasCognitivePattern ex:Pattern_FunctionToGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SVDInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Singular value invariant discovery" ;
+  il:description "Schmidt identifies singular values as the invariants governing the spectral expansion of compact integral operators with arbitrary kernels, generalizing the symmetric case." ;
+  il:performedBy ex:Schmidt ;
+  il:hasInput ex:NonSymmetricKernelProblem ;
+  il:hasOutput ex:SingularValueExpansion ;
+  il:hasOutput ex:HilbertSchmidtOperator ;
+  il:discoversInvariant ex:SingularValue ;
+  il:hasCognitivePattern ex:Pattern_SpectralInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:SchmidtOrthogonalizationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Gram-Schmidt orthonormalization breakthrough" ;
+  il:description "Schmidt's 1907 introduction of the orthonormalization process for function systems, enabling systematic expansions in integral equations." ;
+  il:performedBy ex:Schmidt ;
+  il:hasInput ex:IntegralEquationProblem ;
+  il:hasInput ex:NonOrthogonalBasisObservation ;
+  il:hasOutput ex:GramSchmidtProcess ;
+  il:hasOutput ex:OrthonormalSystem ;
+  il:hasCognitivePattern ex:Pattern_BasisConstruction ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Erhard Schmidt" ;
+  bc:year 1907 ;
+  bc:workTitle "Zur Theorie der linearen und nichtlinearen Integralgleichungen (Part I, 1907)" ;
+  bc:domain "Integral equations and functional analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The representation of a function system
+  is shifted from an arbitrary linearly independent set to an orthonormal basis
+  via iterative projection -- enabling convergent series expansions.
+
+  Secondary:
+    SBO-2 Ontology Expansion: orthonormal systems become a new category of object
+      central to all subsequent infinite-dimensional analysis.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Schmidt extends the finite-dimensional
+      Gram-Schmidt orthogonalization (Gram 1883) to infinite function spaces
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the orthonormal basis structure directly feeds dh:Orthogonality
+  in the Hilbert Space lineage.
+  """ .
+
+ex:HilbertSpaceFoundingBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hilbert space founding breakthrough" ;
+  il:description "Schmidt's 1908 paper on infinitely many equations in infinitely many unknowns, which explicitly formalized the concept of a complete inner product space with infinite-dimensional geometry." ;
+  il:performedBy ex:Schmidt ;
+  il:hasInput ex:InfiniteDimProblem ;
+  il:hasOutput ex:HilbertSpaceConcept ;
+  il:hasOutput ex:InnerProductSpace ;
+  il:hasCognitivePattern ex:Pattern_FunctionToGeometry ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Erhard Schmidt" ;
+  bc:year 1908 ;
+  bc:workTitle "Über die Auflösung linearer Gleichungen mit unendlich vielen Unbekannten (1908)" ;
+  bc:domain "Functional analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Schmidt introduces the Hilbert space as a new
+  mathematical object: a complete inner product space with infinite-dimensional geometry,
+  introducing the terms angle, projection, orthogonality into function analysis.
+
+  Secondary:
+    SBO-3 Dimensional Lift: finite Euclidean geometry is lifted into an infinite-
+      dimensional ambient space in which classical geometric intuitions become valid.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Euclidean geometry of finite-dimensional
+      spaces is transferred by analogy to the infinite-dimensional setting
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: the Hilbert space concept is dh:HilbertSpace in the Hilbert Space lineage;
+  Schmidt's formalization precedes von Neumann's axiomatization.
+  """ .
+
+ex:SingularValueBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Singular value decomposition breakthrough" ;
+  il:description "Schmidt's 1907 singular value expansion for compact integral operators with non-symmetric kernels, introducing singular values as the invariants of compact operators." ;
+  il:performedBy ex:Schmidt ;
+  il:hasInput ex:NonSymmetricKernelProblem ;
+  il:hasOutput ex:SingularValueExpansion ;
+  il:hasOutput ex:HilbertSchmidtOperator ;
+  il:hasCognitivePattern ex:Pattern_SpectralInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Erhard Schmidt" ;
+  bc:year 1907 ;
+  bc:workTitle "Zur Theorie der linearen und nichtlinearen Integralgleichungen (Part II, 1907)" ;
+  bc:domain "Operator theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Schmidt identifies singular values as
+  the structural invariants of a compact integral operator -- the controlling
+  quantities governing its finite-rank approximations.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of solving specific non-symmetric integral
+      equations, Schmidt asks what invariants characterize the class of compact
+      operators -- a shift from particular solutions to the operator's eigenstructure.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the symmetric spectral decomposition is
+      extended by analogy to non-symmetric kernels via left/right singular vectors
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: Hilbert-Schmidt operators and singular values feed dh:SpectralDecomposition
+  in the Hilbert Space lineage; they underpin the operator theory of Sobolev spaces.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_IntegralEq a il:Trigger ;
+  il:roleEntity ex:IntegralEquationProblem ;
+  il:roleInBreakthrough ex:SchmidtOrthogonalizationBreakthrough ;
+  il:roleDescription "Integral equations require orthonormal function expansions." .
+
+ex:Role_Obstacle_NonOrthogonal a il:ObstacleRole ;
+  il:roleEntity ex:NonOrthogonalBasisObservation ;
+  il:roleInBreakthrough ex:SchmidtOrthogonalizationBreakthrough ;
+  il:roleDescription "Arbitrary independent sets are not orthogonal; orthonormalization is needed." .
+
+ex:Role_NewPrimitive_OrthonormalBasis a il:NewPrimitiveRole ;
+  il:roleEntity ex:OrthonormalSystem ;
+  il:roleInBreakthrough ex:SchmidtOrthogonalizationBreakthrough ;
+  il:roleDescription "The orthonormal system becomes the canonical basis for infinite-dimensional analysis." .
+
+ex:Role_NewPrimitive_HilbertSpace a il:NewPrimitiveRole ;
+  il:roleEntity ex:HilbertSpaceConcept ;
+  il:roleInBreakthrough ex:HilbertSpaceFoundingBreakthrough ;
+  il:roleDescription "The Hilbert space is the new geometric object for infinite-dimensional analysis." .
+
+ex:Role_ResultingTheory_FunctionalAnalysis a il:ResultingTheoryRole ;
+  il:roleEntity ex:FunctionalAnalysisDomain ;
+  il:roleInBreakthrough ex:HilbertSpaceFoundingBreakthrough ;
+  il:roleDescription "Modern functional analysis descends from Schmidt's Hilbert space formalization." .
+
+ex:Role_Invariant_SingularValue a il:InvariantRole ;
+  il:roleEntity ex:SingularValue ;
+  il:roleInBreakthrough ex:SingularValueBreakthrough ;
+  il:roleDescription "Singular values are the invariants that classify compact operators." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Schmidt1907 a il:TextSource ;
+  il:name "Schmidt, Zur Theorie der linearen und nichtlinearen Integralgleichungen (1907)" ;
+  il:description "Two-part 1907 paper introducing Gram-Schmidt orthonormalization and singular value decomposition for integral operators." ;
+  il:year "1907"^^xsd:gYear .
+
+ex:Source_Schmidt1908 a il:TextSource ;
+  il:name "Schmidt, Ueber die Aufloesung linearer Gleichungen mit unendlich vielen Unbekannten (1908)" ;
+  il:description "1908 paper formalizing Hilbert space geometry and introducing Hilbert-Schmidt operators." ;
+  il:year "1908"^^xsd:gYear .
+
+ex:Evidence_Schmidt_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Schmidt's 1907 and 1908 papers" ;
+  il:description "Source evidence for the three breakthroughs from Schmidt's own publications." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Schmidt1907 ;
+  il:derivedFromSource ex:Source_Schmidt1908 .
+
+ex:Evidence_Schmidt_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of Schmidt's dependencies on Hilbert's integral equation theory and his influence on Riesz, von Neumann, and the Sobolev lineage." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Schmidt_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Schmidt breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#    (Hilbert Space lineage / Hahn lineage / Sobolev lineage)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:HilbertSpaceConcept ;
+  il:target dh:HilbertSpace ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Schmidt's 1908 formalization of the complete inner product space is the dh:HilbertSpace of the Hilbert Space lineage." .
+
+ex:x02 a il:Connection ;
+  il:source ex:OrthonormalSystem ;
+  il:target dh:Orthogonality ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Schmidt's orthonormal systems ground the orthogonality concept dh:Orthogonality in the Hilbert Space lineage." .
+
+ex:x03 a il:Connection ;
+  il:source ex:SpectralDecomposition ;
+  il:target dh:SpectralDecomposition ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Schmidt's spectral decomposition for symmetric kernels directly corresponds to dh:SpectralDecomposition in the Hilbert Space lineage." .
+
+ex:x04 a il:Connection ;
+  il:source ex:HilbertSpaceConcept ;
+  il:target hahn:FunctionalAnalysis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Schmidt's Hilbert space formalization is the foundational infrastructure for the functional analysis hahn:FunctionalAnalysis that Hahn and Banach developed." .
+
+ex:x05 a il:Connection ;
+  il:source ex:L2Space ;
+  il:target sob:SobolevSpace ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The L2 function space Schmidt founded is the ambient space in which Sobolev spaces sob:SobolevSpace are defined." .
+
+ex:x06 a il:Connection ;
+  il:source ex:CompactOperator ;
+  il:target sob:FunctionalAnalysis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Schmidt's theory of compact operators on Hilbert spaces underpins the functional-analytic framework sob:FunctionalAnalysis of the Sobolev lineage." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:IntegralEquationProblem ;
+  il:target ex:OrthonormalizationRepShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need to expand solutions of integral equations in orthonormal function systems motivates the Gram-Schmidt process." .
+
+ex:c02 a il:Connection ;
+  il:source ex:OrthonormalizationRepShift ;
+  il:target ex:GramSchmidtProcess ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The representation shift produces the Gram-Schmidt orthonormalization algorithm." .
+
+ex:c03 a il:Connection ;
+  il:source ex:GramSchmidtProcess ;
+  il:target ex:OrthonormalSystem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Applying Gram-Schmidt produces an orthonormal system from any linearly independent set." .
+
+ex:c04 a il:Connection ;
+  il:source ex:NonOrthogonalBasisObservation ;
+  il:target ex:IntegralEquationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The observation that arbitrary function sets are not orthogonal sharpens the integral equation problem." .
+
+ex:c05 a il:Connection ;
+  il:source ex:Hilbert ;
+  il:target ex:IntegralEquationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Hilbert's integral equation theory at Göttingen is the direct context for Schmidt's work." .
+
+ex:c06 a il:Connection ;
+  il:source ex:OrthonormalSystem ;
+  il:target ex:InnerProductSpace ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Orthonormal systems presuppose and concretize the inner product structure." .
+
+ex:c07 a il:Connection ;
+  il:source ex:InfiniteDimProblem ;
+  il:target ex:HilbertSpaceOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The problem of describing the geometry of infinite-dimensional function spaces motivates Schmidt's 1908 ontology expansion." .
+
+ex:c08 a il:Connection ;
+  il:source ex:HilbertSpaceOntologyExpansion ;
+  il:target ex:HilbertSpaceConcept ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The ontology expansion event produces the Hilbert space as a formalized mathematical object." .
+
+ex:c09 a il:Connection ;
+  il:source ex:InnerProduct ;
+  il:target ex:HilbertSpaceConcept ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The inner product is the defining structure of the Hilbert space." .
+
+ex:c10 a il:Connection ;
+  il:source ex:Completeness ;
+  il:target ex:HilbertSpaceConcept ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Completeness is the other essential axiom Schmidt verified for his l2 space." .
+
+ex:c11 a il:Connection ;
+  il:source ex:HilbertSpaceConcept ;
+  il:target ex:HilbertSchmidtOperator ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Hilbert-Schmidt operators are defined on Hilbert spaces." .
+
+ex:c12 a il:Connection ;
+  il:source ex:NonSymmetricKernelProblem ;
+  il:target ex:SVDInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The gap in Hilbert's theory -- symmetric kernels only -- motivates Schmidt's singular value extension." .
+
+ex:c13 a il:Connection ;
+  il:source ex:SVDInvariantDiscovery ;
+  il:target ex:SingularValueExpansion ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The invariant discovery event reveals the singular value expansion." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SpectralDecomposition ;
+  il:target ex:NonSymmetricKernelProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Schmidt extends the spectral decomposition to address the non-symmetric kernel problem." .
+
+ex:c15 a il:Connection ;
+  il:source ex:SingularValueExpansion ;
+  il:target ex:CompactOperator ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The singular value expansion explains the approximation structure of compact operators." .
+
+ex:c16 a il:Connection ;
+  il:source ex:SingularValue ;
+  il:target ex:HilbertSchmidtOperator ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "A Hilbert-Schmidt operator is characterized by having square-summable singular values." .
+
+ex:c17 a il:Connection ;
+  il:source ex:HilbertSpaceConcept ;
+  il:target ex:L2Space ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The Hilbert space concept abstracts and generalizes the concrete L2 function space." .
+
+ex:c18 a il:Connection ;
+  il:source ex:L2Space ;
+  il:target ex:OrthonormalSystem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The L2 inner product enables orthonormality and convergence of Schmidt's function expansions." .
+
+ex:c19 a il:Connection ;
+  il:source ex:vonNeumann ;
+  il:target ex:HilbertSpaceConcept ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Von Neumann later axiomatized and named Hilbert spaces, building on Schmidt's 1908 construction." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Riesz ;
+  il:target ex:HilbertSpaceConcept ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Riesz's representation theorems extended Schmidt's Hilbert space framework." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Hopf ;
+  il:target ex:HilbertSpaceConcept ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Hopf, Schmidt's student at Berlin, worked in topology partially inspired by Schmidt's geometric methods." .
+
+ex:c22 a il:Connection ;
+  il:source ex:GramSchmidtProcess ;
+  il:target ex:SingularValueExpansion ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Schmidt_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The Gram-Schmidt orthonormalization is the constructive tool used in building singular value expansions." .

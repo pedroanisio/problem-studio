@@ -1,0 +1,810 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/paleksandrov-lineage#> .
+@prefix lz:   <https://example.org/luzin-lineage#> .
+@prefix fr:   <https://example.org/frechet-lineage#> .
+@prefix poc:  <https://example.org/poincare-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/paleksandrov-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/luzin-lineage> ,
+    <https://example.org/frechet-lineage> ,
+    <https://example.org/poincare-lineage> ;
+  dct:title "Pavel Alexandrov Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Pavel Sergeyevich Alexandrov's idea-lineage (1896–1982), a
+  Soviet mathematician and co-founder of the Moscow School of Topology.  Three
+  breakthroughs are modelled with diverse BCP primary operators:
+
+    1. ALEXANDROFF ONE-POINT COMPACTIFICATION (1924): any locally compact
+       Hausdorff space embeds into a compact Hausdorff space by adjoining a
+       single point at infinity. (Primary SBO-5 Invariant Discovery.)
+    2. NERVE OF A COVERING / ALEXANDROV-ČECH COHOMOLOGY (1928–1930): the nerve
+       construction bridges combinatorial simplicial complexes and continuous
+       topology, yielding a cohomology theory for arbitrary spaces. (Primary
+       SBO-2 Ontology Expansion.)
+    3. HOMOLOGICAL DIMENSION THEORY (1932): topological dimension is re-encoded
+       via the vanishing of Čech homology groups, unifying dimension and
+       homology. (Primary SBO-4 Representation Shift.)
+
+  Alexandrov studied under Luzin (luzin lineage); his metric-space compactness
+  work extends Fréchet's abstract spaces (frechet lineage); his algebraic topology
+  elaborates Poincaré's homology groups (poincare lineage).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and
+  aesthetic compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of the breakthroughs,
+  not Alexandrov's private psychology. Classifications are an interpretive candidate
+  model; dates are representative. The compactification theorem was developed jointly
+  with Urysohn; the nerve construction was developed independently from Čech.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:AlexandrovIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Pavel Alexandrov: Compactification, Nerve/Cohomology, and Homological Dimension" ;
+  il:description """
+  A lineage map from the one-point compactification theorem founding compact Hausdorff
+  space theory, through the nerve-of-a-covering construction bridging combinatorial
+  and continuous topology, to the homological reformulation of dimension theory.
+  """ ;
+  il:hasNode
+    ex:Alexandrov , ex:Urysohn , ex:Kolmogorov , ex:Luzin , ex:Pontryagin , ex:Tikhonov ,
+    ex:MoscowTopologySchool , ex:AlgebraicTopologyCommunity , ex:SetTheoryCommunity ,
+
+    ex:TopologyDomain , ex:AlgebraicTopologyDomain , ex:SetTheoryDomain ,
+    ex:MeasureTheoryDomain , ex:DimensionTheoryDomain ,
+
+    ex:CompactificationProblem , ex:NerveConstructionProblem , ex:DimensionProblem ,
+    ex:NonCompactSpaceObservation , ex:SimplexComplexObstacle ,
+
+    ex:OldDimensionRep , ex:NewHomologicalDimensionRep ,
+
+    ex:CompactnessInvariantDiscovery , ex:NerveCohomologyOntologyExpansion ,
+    ex:HomologicalDimensionRepresentationShift ,
+
+    ex:LocallyCompactSpace , ex:PointAtInfinity , ex:CompactHausdorffSpace ,
+    ex:AlexandroffCompactification , ex:Compactness ,
+    ex:SimplicialComplex , ex:NerveOfCovering , ex:CechCohomology , ex:OpenCovering ,
+    ex:HomologyGroup , ex:DimensionInvariant , ex:HomologicalDimension ,
+    ex:MoscowTopologyTheory , ex:AlgebraicTopologyTheory ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:AlexandroffCompactificationBreakthrough ,
+    ex:NerveCohomologyBreakthrough ,
+    ex:HomologicalDimensionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Alexandrov a il:Person ;
+  il:name "Pavel Sergeyevich Alexandrov" ;
+  il:description "Soviet mathematician; co-founder of the Moscow School of Topology; made fundamental contributions to compactness, cohomology, and dimension theory." ;
+  il:year "1896"^^xsd:gYear ;
+  schema:nationality "Soviet" ;
+  schema:affiliation "Moscow State University" ;
+  schema:birthPlace "Bogorodsk, Moscow Oblast, Russia" ;
+  schema:deathDate "1982"^^xsd:gYear ;
+  schema:knowsAbout "topology" .
+
+ex:Urysohn a il:Person ;
+  il:name "Pavel Urysohn" ;
+  il:description "Co-founder of the Moscow topology school; collaborated with Alexandrov on compactness and metrization." ;
+  il:year "1898"^^xsd:gYear .
+
+ex:Kolmogorov a il:Person ;
+  il:name "Andrey Kolmogorov" ;
+  il:description "Alexandrov's lifelong collaborator and close friend; contributions to probability theory, ergodic theory, and topology." ;
+  il:year "1903"^^xsd:gYear .
+
+ex:Luzin a il:Person ;
+  il:name "Nikolai Luzin" ;
+  il:description "Alexandrov's doctoral advisor at Moscow State University; founder of the Luzin school of descriptive set theory." ;
+  il:year "1883"^^xsd:gYear .
+
+ex:Pontryagin a il:Person ;
+  il:name "Lev Pontryagin" ;
+  il:description "Alexandrov's doctoral student; developed Pontryagin duality and made advances in algebraic topology and differential topology." ;
+  il:year "1908"^^xsd:gYear .
+
+ex:Tikhonov a il:Person ;
+  il:name "Andrey Tikhonov" ;
+  il:description "Alexandrov's student; proved the Tikhonov product theorem for compact spaces." ;
+  il:year "1906"^^xsd:gYear .
+
+ex:MoscowTopologySchool a il:Community ;
+  il:name "Moscow School of Topology" ;
+  il:description "The research community founded by Alexandrov and Urysohn at Moscow State University in the 1920s." .
+
+ex:AlgebraicTopologyCommunity a il:Community ;
+  il:name "Algebraic topology community" ;
+  il:description "The international community developing homology, cohomology, and homotopy theory in the 1920s–1940s." .
+
+ex:SetTheoryCommunity a il:Community ;
+  il:name "Set theory and general topology community" ;
+  il:description "The community studying point-set topology and descriptive set theory, including Luzin's school." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:TopologyDomain a il:Domain ;
+  il:name "General topology" .
+
+ex:AlgebraicTopologyDomain a il:Domain ;
+  il:name "Algebraic topology" .
+
+ex:SetTheoryDomain a il:Domain ;
+  il:name "Set theory" .
+
+ex:MeasureTheoryDomain a il:Domain ;
+  il:name "Measure theory" .
+
+ex:DimensionTheoryDomain a il:Domain ;
+  il:name "Dimension theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:CompactificationProblem a il:Problem ;
+  il:name "Compactifying non-compact spaces" ;
+  il:description "How to embed a locally compact Hausdorff space into a compact one, and what is the minimal such extension?" ;
+  il:belongsToDomain ex:TopologyDomain ;
+  il:hasQuestion ex:NonCompactSpaceObservation .
+
+ex:NonCompactSpaceObservation a il:Observation ;
+  il:name "Locally compact spaces lack global compactness" ;
+  il:description "Many natural spaces (real line, open disks) are locally compact but not compact, requiring a canonical extension." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:NerveConstructionProblem a il:Problem ;
+  il:name "Bridging combinatorial and continuous topology" ;
+  il:description "How to apply finite combinatorial (simplicial) methods to arbitrary topological spaces to compute topological invariants?" ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain ;
+  il:hasObstacle ex:SimplexComplexObstacle .
+
+ex:SimplexComplexObstacle a il:Obstacle ;
+  il:name "Simplicial methods limited to triangulable spaces" ;
+  il:description "Classical simplicial homology required the space to admit a triangulation, excluding many important topological spaces." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:DimensionProblem a il:Problem ;
+  il:name "Topological dimension: intrinsic characterization" ;
+  il:description "Can topological dimension be characterized and computed algebraically via homology groups, unifying dimension theory with algebraic topology?" ;
+  il:belongsToDomain ex:DimensionTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDimensionRep a il:RepresentationState ;
+  il:name "Old representation: dimension as geometric inductive rank" ;
+  il:description "Topological dimension defined inductively (small inductive dimension) as the minimum dimension of boundary separators — a purely set-theoretic recursive notion." ;
+  il:representationInput ex:DimensionProblem ;
+  il:representationPrimitive ex:DimensionInvariant ;
+  il:representationOutput ex:HomologicalDimension ;
+  il:representationGoal ex:DimensionProblem .
+
+ex:NewHomologicalDimensionRep a il:RepresentationState ;
+  il:name "New representation: dimension as vanishing of homology groups" ;
+  il:description "Topological dimension reformulated as the homological dimension: the smallest n such that all Čech homology groups in dimensions above n vanish." ;
+  il:representationInput ex:DimensionProblem ;
+  il:representationPrimitive ex:HomologyGroup ;
+  il:representationOutput ex:HomologicalDimension ;
+  il:representationGoal ex:AlgebraicTopologyDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LocallyCompactSpace a il:MathematicalObject ;
+  il:name "Locally compact Hausdorff space" ;
+  il:description "A topological space in which every point has a compact neighbourhood; the natural setting for the compactification theorem." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:PointAtInfinity a il:MathematicalObject ;
+  il:name "Point at infinity (omega point)" ;
+  il:description "The single added point in the Alexandroff one-point compactification, whose neighbourhoods are complements of compact sets." ;
+  il:createdBy ex:Alexandrov ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:CompactHausdorffSpace a il:MathematicalObject ;
+  il:name "Compact Hausdorff space" ;
+  il:description "A topological space that is both compact and Hausdorff; the target of the one-point compactification." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:AlexandroffCompactification a il:Principle ;
+  il:name "Alexandroff one-point compactification" ;
+  il:description "Every locally compact Hausdorff space X embeds as an open dense subspace of a compact Hausdorff space X* = X ∪ {ω}." ;
+  il:createdBy ex:Alexandrov ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:Compactness a il:Invariant ;
+  il:name "Compactness" ;
+  il:description "The topological invariant (every open cover has a finite subcover) that is preserved and extended by the one-point compactification construction." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:OpenCovering a il:MathematicalObject ;
+  il:name "Open covering" ;
+  il:description "A collection of open sets whose union contains the space; the input for the nerve construction." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:SimplicialComplex a il:MathematicalObject ;
+  il:name "Simplicial complex" ;
+  il:description "A combinatorial structure built from vertices, edges, triangles, and higher simplices; the output of the nerve construction." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:NerveOfCovering a il:MathematicalObject ;
+  il:name "Nerve of a covering" ;
+  il:description "The simplicial complex whose vertices are the sets of a covering and whose simplices record non-empty intersections; introduced by Alexandrov." ;
+  il:createdBy ex:Alexandrov ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:CechCohomology a il:MathematicalObject ;
+  il:name "Alexandrov-Čech cohomology" ;
+  il:description "A cohomology theory for arbitrary topological spaces derived from nerve constructions over open coverings; introduced independently by Alexandrov and Čech." ;
+  il:createdBy ex:Alexandrov ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:HomologyGroup a il:MathematicalObject ;
+  il:name "Čech homology group" ;
+  il:description "The algebraic invariant computed from the nerve of a covering; central to both Alexandrov-Čech cohomology and homological dimension theory." ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain .
+
+ex:DimensionInvariant a il:Invariant ;
+  il:name "Topological dimension" ;
+  il:description "The invariant measuring the size of a topological space; shown by Alexandrov to coincide with homological dimension." ;
+  il:belongsToDomain ex:DimensionTheoryDomain .
+
+ex:HomologicalDimension a il:MathematicalObject ;
+  il:name "Homological dimension" ;
+  il:description "The dimension of a space as measured by the highest non-vanishing Čech homology group; introduced by Alexandrov in 1932." ;
+  il:createdBy ex:Alexandrov ;
+  il:belongsToDomain ex:DimensionTheoryDomain .
+
+ex:MoscowTopologyTheory a il:Theory ;
+  il:name "Moscow School topology theory" ;
+  il:description "The body of results in general and algebraic topology produced by the Moscow School of Topology founded by Alexandrov and Urysohn." ;
+  il:createdBy ex:Alexandrov ;
+  il:belongsToDomain ex:TopologyDomain ;
+  il:usesMathematics ex:AlexandroffCompactification ;
+  il:usesMathematics ex:NerveOfCovering ;
+  il:addressesProblem ex:CompactificationProblem .
+
+ex:AlgebraicTopologyTheory a il:Theory ;
+  il:name "Algebraic topology (Alexandrov's contributions)" ;
+  il:description "The synthesis of combinatorial (simplicial) and set-theoretic topology via nerves, Čech cohomology, and homological dimension theory." ;
+  il:createdBy ex:Alexandrov ;
+  il:belongsToDomain ex:AlgebraicTopologyDomain ;
+  il:usesMathematics ex:CechCohomology ;
+  il:usesMathematics ex:HomologicalDimension ;
+  il:addressesProblem ex:DimensionProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_CompactnessAtInfinity a il:InstanceToInvariantPattern ;
+  il:name "Compactness-at-infinity pattern" ;
+  il:description "A non-compact space is extended minimally by a single ideal point whose topology encodes the behaviour at infinity, making compactness an invariant of the extended space." .
+
+ex:Pattern_NerveAsAlgebraicBridge a il:RelationToObjectPattern ;
+  il:name "Nerve-as-algebraic-bridge pattern" ;
+  il:description "A covering relation is replaced by a simplicial complex (nerve) which serves as a combinatorial proxy for continuous topology, enabling algebraic computation." .
+
+ex:Pattern_HomologicalDimensionEncoding a il:ObjectToTransformationPattern ;
+  il:name "Homological-dimension-encoding pattern" ;
+  il:description "The geometric notion of dimension is re-encoded as an algebraic property (vanishing of homology groups), linking two previously separate theories." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:CompactnessInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Compactness invariant discovery via one-point extension" ;
+  il:description "The compactness of a locally compact Hausdorff space is identified as the controlling invariant; adding a single point at infinity is shown to be the canonical minimal compactification, making compactness explicit and universal." ;
+  il:performedBy ex:Alexandrov ;
+  il:performedBy ex:Urysohn ;
+  il:hasInput ex:CompactificationProblem ;
+  il:hasOutput ex:AlexandroffCompactification ;
+  il:hasOutput ex:PointAtInfinity ;
+  il:discoversInvariant ex:Compactness ;
+  il:hasCognitivePattern ex:Pattern_CompactnessAtInfinity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:NerveCohomologyOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Nerve of a covering: ontology expansion into combinatorial topology" ;
+  il:description "The nerve construction is introduced as a new class of mathematical object — a simplicial complex systematically associated to any open covering — expanding the ontology of topology to include Čech cohomology applicable to all spaces." ;
+  il:performedBy ex:Alexandrov ;
+  il:hasInput ex:NerveConstructionProblem ;
+  il:hasOutput ex:NerveOfCovering ;
+  il:hasOutput ex:CechCohomology ;
+  il:expandsOntologyWith ex:NerveOfCovering ;
+  il:expandsOntologyWith ex:CechCohomology ;
+  il:hasCognitivePattern ex:Pattern_NerveAsAlgebraicBridge ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HomologicalDimensionRepresentationShift a il:RepresentationShift ;
+  il:name "Homological dimension representation shift" ;
+  il:description "Topological dimension is re-represented from an inductive set-theoretic definition to an algebraic one based on the vanishing of Čech homology groups, unifying dimension theory and algebraic topology." ;
+  il:performedBy ex:Alexandrov ;
+  il:triggeredBy ex:DimensionProblem ;
+  il:hasInput ex:OldDimensionRep ;
+  il:hasOutput ex:NewHomologicalDimensionRep ;
+  il:oldRepresentation ex:OldDimensionRep ;
+  il:newRepresentation ex:NewHomologicalDimensionRep ;
+  il:introducesPrimitive ex:HomologicalDimension ;
+  il:introducesPrimitive ex:HomologyGroup ;
+  il:hasCognitivePattern ex:Pattern_HomologicalDimensionEncoding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:AlexandroffCompactificationBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Alexandroff one-point compactification breakthrough" ;
+  il:description "Alexandrov's 1924 proof that any locally compact Hausdorff space embeds into a compact Hausdorff space by adjoining a single point, founding modern compactness theory." ;
+  il:performedBy ex:Alexandrov ;
+  il:hasInput ex:CompactificationProblem ;
+  il:hasOutput ex:AlexandroffCompactification ;
+  il:hasOutput ex:MoscowTopologyTheory ;
+  il:hasCognitivePattern ex:Pattern_CompactnessAtInfinity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Pavel Alexandrov" ;
+  bc:year 1924 ;
+  bc:workTitle "Über die Metrisation der im Kleinen kompakten topologischen Räume" ;
+  bc:domain "General topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Compactness is identified as the decisive
+  invariant; the one-point extension makes it explicit that every locally compact
+  Hausdorff space has a unique minimal compactification.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the point at infinity and the compact Hausdorff
+      extension become canonical objects in the topologist's toolkit.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the projective plane's point at infinity
+      generalized to an abstract topological construction (a GBO is never
+      primary — CL-6).
+
+  Cross-link: extends Fréchet's abstract metric-space compactness (fr:Compactness)
+  to the Hausdorff-space setting; Tikhonov (student) later extends to products.
+  """ .
+
+ex:NerveCohomologyBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Nerve of a covering and Alexandrov-Čech cohomology breakthrough" ;
+  il:description "Alexandrov's 1928–1930 introduction of the nerve of a covering, producing a cohomology theory for arbitrary topological spaces and bridging combinatorial and continuous topology." ;
+  il:performedBy ex:Alexandrov ;
+  il:hasInput ex:NerveConstructionProblem ;
+  il:hasOutput ex:NerveOfCovering ;
+  il:hasOutput ex:CechCohomology ;
+  il:hasCognitivePattern ex:Pattern_NerveAsAlgebraicBridge ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Pavel Alexandrov" ;
+  bc:year 1928 ;
+  bc:workTitle "Untersuchungen über Gestalt und Lage abgeschlossener Mengen beliebiger Dimension" ;
+  bc:domain "Algebraic topology" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The nerve of a covering is introduced as a
+  new class of mathematical object, and Alexandrov-Čech cohomology expands the
+  ontology of algebraic topology to include all topological spaces, not just
+  triangulable ones.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of computing homology inside a fixed
+      triangulation, Alexandrov escapes to a system of all coverings, making
+      the theory independent of any particular decomposition.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: simplicial nerve construction from
+      combinatorics transplanted to arbitrary open coverings (a GBO is never
+      primary — CL-6).
+
+  Cross-link: the nerve construction generalizes Poincaré's simplicial homology
+  (poc:HomologyGroup) to non-triangulable spaces; independently paralleled by Čech.
+  """ .
+
+ex:HomologicalDimensionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Homological dimension theory breakthrough" ;
+  il:description "Alexandrov's 1932 reformulation of topological dimension via the vanishing of Čech homology groups, founding the homological theory of dimension." ;
+  il:performedBy ex:Alexandrov ;
+  il:hasInput ex:DimensionProblem ;
+  il:hasOutput ex:HomologicalDimension ;
+  il:hasOutput ex:AlgebraicTopologyTheory ;
+  il:hasCognitivePattern ex:Pattern_HomologicalDimensionEncoding ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Pavel Alexandrov" ;
+  bc:year 1932 ;
+  bc:workTitle "Dimensionstheorie (homological dimension theory, 1932)" ;
+  bc:domain "Dimension theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. Topological dimension is re-encoded from
+  an inductive set-theoretic definition into an algebraic one — the least integer n
+  such that all Čech homology groups in dimensions above n vanish — unifying two
+  previously separate theories.
+
+  Secondary:
+    SBO-5 Invariant Discovery: topological dimension is confirmed as a genuine
+      topological invariant that can be read off from algebraic data.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the unification of dimension theory and homology
+      into a single algebraic framework achieves maximal structural economy
+      (a GBO is never primary — CL-6).
+
+  Cross-link: the homological reformulation builds directly on Čech cohomology
+  introduced in the nerve breakthrough, and refines Poincaré's Betti numbers
+  (poc:BettiNumber) to the dimension setting; Luzin's descriptive set theory
+  (lz:DescriptiveSetTheory) provided the set-theoretic background.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Compactification a il:Trigger ;
+  il:roleEntity ex:CompactificationProblem ;
+  il:roleInBreakthrough ex:AlexandroffCompactificationBreakthrough ;
+  il:roleDescription "The need to compactify locally compact spaces drives the discovery." .
+
+ex:Role_Invariant_Compactness a il:InvariantRole ;
+  il:roleEntity ex:Compactness ;
+  il:roleInBreakthrough ex:AlexandroffCompactificationBreakthrough ;
+  il:roleDescription "Compactness is the invariant made explicit by the one-point extension." .
+
+ex:Role_NewPrimitive_NerveOfCovering a il:NewPrimitiveRole ;
+  il:roleEntity ex:NerveOfCovering ;
+  il:roleInBreakthrough ex:NerveCohomologyBreakthrough ;
+  il:roleDescription "The nerve of a covering is the new combinatorial object introduced." .
+
+ex:Role_NewPrimitive_CechCohomology a il:NewPrimitiveRole ;
+  il:roleEntity ex:CechCohomology ;
+  il:roleInBreakthrough ex:NerveCohomologyBreakthrough ;
+  il:roleDescription "Alexandrov-Čech cohomology is the new algebraic invariant produced." .
+
+ex:Role_Obstacle_Triangulation a il:ObstacleRole ;
+  il:roleEntity ex:SimplexComplexObstacle ;
+  il:roleInBreakthrough ex:NerveCohomologyBreakthrough ;
+  il:roleDescription "The requirement of triangulability blocked earlier simplicial methods." .
+
+ex:Role_NewPrimitive_HomologicalDim a il:NewPrimitiveRole ;
+  il:roleEntity ex:HomologicalDimension ;
+  il:roleInBreakthrough ex:HomologicalDimensionBreakthrough ;
+  il:roleDescription "Homological dimension is the new algebraic encoding of topological dimension." .
+
+ex:Role_ResultingTheory_AlgTop a il:ResultingTheoryRole ;
+  il:roleEntity ex:AlgebraicTopologyTheory ;
+  il:roleInBreakthrough ex:HomologicalDimensionBreakthrough ;
+  il:roleDescription "The unified algebraic topology with dimension theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Alexandrov1924 a il:TextSource ;
+  il:name "Alexandrov, Über die Metrisation... (1924)" ;
+  il:description "Paper reporting the one-point compactification theorem and metrization results." ;
+  il:year "1924"^^xsd:gYear .
+
+ex:Source_Alexandrov1928 a il:TextSource ;
+  il:name "Alexandrov, Untersuchungen über Gestalt und Lage... (1928)" ;
+  il:description "Paper introducing the nerve of a covering and the Čech cohomology construction." ;
+  il:year "1928"^^xsd:gYear .
+
+ex:Source_Alexandrov1932 a il:TextSource ;
+  il:name "Alexandrov, Dimensionstheorie (1932)" ;
+  il:description "Paper founding the homological theory of dimension." ;
+  il:year "1932"^^xsd:gYear .
+
+ex:Evidence_Alexandrov_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Alexandrov's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Alexandrov1924 ;
+  il:derivedFromSource ex:Source_Alexandrov1928 ;
+  il:derivedFromSource ex:Source_Alexandrov1932 .
+
+ex:Evidence_Alexandrov_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies among Alexandrov's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Alexandrov_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Alexandrov breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:Compactness ; il:target fr:Compactness ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Alexandrov's compactness theorem generalizes Fréchet's compactness in metric spaces (fr:Compactness) to all locally compact Hausdorff spaces." .
+
+ex:x02 a il:Connection ;
+  il:source ex:AlexandroffCompactification ; il:target fr:MetricSpace ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The one-point compactification abstracts beyond metric spaces (fr:MetricSpace) to general Hausdorff spaces, following Fréchet's abstract-space programme." .
+
+ex:x03 a il:Connection ;
+  il:source ex:CechCohomology ; il:target poc:HomologyGroup ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Alexandrov-Čech cohomology generalizes Poincaré's simplicial homology groups (poc:HomologyGroup) to arbitrary topological spaces via nerve constructions." .
+
+ex:x04 a il:Connection ;
+  il:source ex:HomologicalDimension ; il:target poc:BettiNumber ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Alexandrov's homological dimension refines Poincaré's Betti numbers (poc:BettiNumber) into a complete algebraic characterization of topological dimension." .
+
+ex:x05 a il:Connection ;
+  il:source ex:Alexandrov ; il:target lz:Luzin ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Alexandrov was a doctoral student of Luzin (lz:Luzin) at Moscow State University; the set-theoretic foundations came from Luzin's school." .
+
+ex:x06 a il:Connection ;
+  il:source ex:NerveOfCovering ; il:target lz:DescriptiveSetTheory ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The nerve construction's applicability to analytic and Borel sets reflects the set-theoretic toolkit of Luzin's descriptive set theory (lz:DescriptiveSetTheory)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:CompactificationProblem ; il:target ex:CompactnessInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need to compactify locally compact spaces drives the invariant discovery." .
+
+ex:c02 a il:Connection ;
+  il:source ex:CompactnessInvariantDiscovery ; il:target ex:AlexandroffCompactification ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The invariant discovery produces the one-point compactification theorem." .
+
+ex:c03 a il:Connection ;
+  il:source ex:LocallyCompactSpace ; il:target ex:CompactificationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Locally compact spaces are the domain for which compactification is sought." .
+
+ex:c04 a il:Connection ;
+  il:source ex:PointAtInfinity ; il:target ex:AlexandroffCompactification ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The single added point is the key constructive element of the theorem." .
+
+ex:c05 a il:Connection ;
+  il:source ex:AlexandroffCompactification ; il:target ex:CompactHausdorffSpace ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The construction produces a compact Hausdorff space from a locally compact one." .
+
+ex:c06 a il:Connection ;
+  il:source ex:AlexandroffCompactification ; il:target ex:MoscowTopologyTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Alexandrov_CIT ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The compactification theorem anchors the Moscow School's programme in compactness." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Urysohn ; il:target ex:AlexandroffCompactification ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Urysohn collaborated with Alexandrov in developing the foundational compactness results." .
+
+ex:c08 a il:Connection ;
+  il:source ex:NerveConstructionProblem ; il:target ex:NerveCohomologyOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The problem of bridging combinatorial and continuous topology motivates the nerve construction." .
+
+ex:c09 a il:Connection ;
+  il:source ex:SimplexComplexObstacle ; il:target ex:NerveConstructionProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The triangulability requirement blocked the extension of simplicial methods." .
+
+ex:c10 a il:Connection ;
+  il:source ex:NerveCohomologyOntologyExpansion ; il:target ex:NerveOfCovering ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The expansion introduces the nerve of a covering as a new mathematical object." .
+
+ex:c11 a il:Connection ;
+  il:source ex:NerveOfCovering ; il:target ex:CechCohomology ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The nerve construction enables the definition of Čech cohomology for all spaces." .
+
+ex:c12 a il:Connection ;
+  il:source ex:OpenCovering ; il:target ex:NerveOfCovering ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "Each open covering is transformed into its associated simplicial nerve." .
+
+ex:c13 a il:Connection ;
+  il:source ex:CechCohomology ; il:target ex:HomologicalDimension ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Čech cohomology provides the algebraic machinery for the homological dimension definition." .
+
+ex:c14 a il:Connection ;
+  il:source ex:DimensionProblem ; il:target ex:HomologicalDimensionRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The search for an intrinsic algebraic characterization of dimension drives the shift." .
+
+ex:c15 a il:Connection ;
+  il:source ex:HomologicalDimensionRepresentationShift ; il:target ex:HomologicalDimension ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The representation shift produces the homological dimension concept." .
+
+ex:c16 a il:Connection ;
+  il:source ex:HomologyGroup ; il:target ex:HomologicalDimension ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Čech homology groups are the formal apparatus for the new dimension notion." .
+
+ex:c17 a il:Connection ;
+  il:source ex:HomologicalDimension ; il:target ex:AlgebraicTopologyTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Homological dimension is a pillar of Alexandrov's unified algebraic topology." .
+
+ex:c18 a il:Connection ;
+  il:source ex:Luzin ; il:target ex:Alexandrov ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Luzin trained Alexandrov and provided the set-theoretic foundations for his topology." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Pontryagin ; il:target ex:AlgebraicTopologyTheory ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Pontryagin (Alexandrov's student) extended algebraic topology to topological groups." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Tikhonov ; il:target ex:MoscowTopologyTheory ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Tikhonov (Alexandrov's student) proved the product theorem for compact spaces." .
+
+ex:c21 a il:Connection ;
+  il:source ex:SimplicialComplex ; il:target ex:NerveOfCovering ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The nerve abstracts the simplicial complex construction to arbitrary open coverings." .
+
+ex:c22 a il:Connection ;
+  il:source ex:MoscowTopologyTheory ; il:target ex:AlgebraicTopologyTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Alexandrov_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The Moscow School's general topology programme provided the grounding for Alexandrov's algebraic topology." .

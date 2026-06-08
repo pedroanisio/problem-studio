@@ -1,0 +1,700 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/kovalevskaya-lineage#> .
+@prefix wei:  <https://example.org/weierstrass-lineage#> .
+@prefix jac:  <https://example.org/jacobi-lineage#> .
+@prefix cau:  <https://example.org/cauchy-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/kovalevskaya-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/weierstrass-lineage> ,
+    <https://example.org/jacobi-lineage> ,
+    <https://example.org/cauchy-lineage> ;
+  dct:title "Sofia Kovalevskaya Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Sofia Kovalevskaya's idea-lineage (1850-1891), a Russian mathematician
+  who made foundational contributions to the theory of partial differential equations,
+  the mechanics of rigid body rotation, and Abelian integrals.
+
+  Three breakthroughs are modelled, with diverse primary operators:
+
+    1. CAUCHY-KOVALEVSKAYA THEOREM (1874): the Cauchy-Kovalevskaya theorem gives conditions
+       (analyticity of data) guaranteeing local existence and uniqueness of analytic solutions
+       to a wide class of PDE initial-value problems. Kovalevskaya extended Cauchy's 1842
+       special case to a fully general system. (Primary SBO-2 Ontology Expansion.)
+
+    2. KOVALEVSKAYA TOP (1888): Kovalevskaya discovered a new integrable case of the
+       Euler-Poisson equations governing a heavy rigid body rotating about a fixed point.
+       She identified the unique mass-distribution ratio (I1=I2=2I3) that admits a
+       fourth conserved quantity, then solved the equations via hyperelliptic functions.
+       This is the only non-symmetric integrable top beyond Euler and Lagrange.
+       (Primary SBO_5 Invariant Discovery.)
+
+    3. KOVALEVSKAYA INTEGRABILITY CRITERION (1888): Kovalevskaya pioneered the
+       singularity-structure method — demanding that the general solution of a system of
+       ODEs have only poles (no branch points) in the complex-time plane — as a necessary
+       condition for integrability. This reframes the problem from "find a solution" to
+       "classify admissible singularity types". (Primary SBO_7 Meta-Level Escape.)
+
+  Cross-links: the Weierstrass lineage (Kovalevskaya was Weierstrass's student;
+  WeierstrassEllipticFunction connects to her hyperelliptic method); the Jacobi lineage
+  (JacobiEllipticFunction / EllipticFunctionTheory underlie the Kovalevskaya top); the
+  Cauchy lineage (CauchyIntegralFormula / CauchyCriterion are precursors of the
+  Cauchy-Kovalevskaya theorem). ex:Weierstrass owl:sameAs wei:Weierstrass.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs, not
+  Kovalevskaya's private psychology. The Cauchy-Kovalevskaya theorem extends Cauchy's
+  1842 result; the Kovalevskaya top year refers to the 1888 Prix Bordin paper. Classifications
+  are an interpretive candidate model, not established fact; dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:KovalevskayaIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Sofia Kovalevskaya: Cauchy-Kovalevskaya Theorem, Kovalevskaya Top, and the Integrability Criterion" ;
+  il:description """
+  A lineage map from the general PDE existence theorem founding rigorous analysis, through
+  the integrable rigid-body rotation, to the singularity-structure criterion for integrability.
+  """ ;
+  il:hasNode
+    ex:Kovalevskaya , ex:Weierstrass , ex:MittagLeffler , ex:Cauchy , ex:Euler ,
+    ex:AnalysisCommunity , ex:MechanicsCommunity , ex:StockholmMathCommunity ,
+
+    ex:PDEDomain , ex:MechanicsDomain , ex:ComplexAnalysisDomain ,
+    ex:RealAnalysisDomain , ex:IntegrabilityDomain ,
+
+    ex:PDEExistenceProblem , ex:RigidBodyIntegrationProblem , ex:IntegrabilityClassificationProblem ,
+    ex:NonMeromorphicObservation ,
+
+    ex:OldPDELocalRep , ex:NewAnalyticDataRep ,
+
+    ex:CauchyKovalevskayaOntologyExpansion ,
+    ex:KovalevskayaTopInvariantDiscovery ,
+    ex:IntegrabilityCriterionMetaLevelEscape ,
+
+    ex:CauchyKovalevskayaTheorem , ex:AnalyticData , ex:KowalewskiExponent ,
+    ex:PDESystem , ex:HyperellipticFunction , ex:EulerPoissonEquation ,
+    ex:KovalevskayaIntegral , ex:KovalevskayaTop , ex:SingularityStructure ,
+    ex:MeromorphicSolution , ex:PoleCondition , ex:IntegralOfMotion ,
+    ex:AbelianIntegral , ex:RigidBodyMechanics , ex:AnalyticSolutionTheory ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:CauchyKovalevskayaBreakthrough ,
+    ex:KovalevskayaTopBreakthrough ,
+    ex:IntegrabilityCriterionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Kovalevskaya a il:Person ;
+  il:name "Sofia Kovalevskaya" ;
+  il:description "Russian mathematician; first woman to earn a modern doctorate in mathematics; contributions to PDE theory, rigid body mechanics, and integrability." ;
+  il:year "1850"^^xsd:gYear ;
+  schema:nationality "Russian" ;
+  schema:affiliation "Stockholm University" ;
+  schema:birthPlace "Moscow, Russia" ;
+  schema:deathDate "1891"^^xsd:gYear ;
+  schema:knowsAbout "analysis and mechanics" ;
+  schema:award "Prix Bordin of the French Academy of Sciences (1888)" .
+
+ex:Weierstrass a il:Person ;
+  il:name "Karl Weierstrass" ;
+  il:description "German analyst; Kovalevskaya's mentor in Berlin; founded rigorous real and complex analysis." ;
+  il:year "1815"^^xsd:gYear ;
+  owl:sameAs wei:Weierstrass .
+
+ex:MittagLeffler a il:Person ;
+  il:name "Gösta Mittag-Leffler" ;
+  il:description "Swedish mathematician; arranged Kovalevskaya's professorship at Stockholm; founder of Acta Mathematica." ;
+  il:year "1846"^^xsd:gYear .
+
+ex:Cauchy a il:Person ;
+  il:name "Augustin-Louis Cauchy" ;
+  il:description "French analyst; proved the special 1842 case of the PDE existence theorem later generalized by Kovalevskaya." ;
+  il:year "1789"^^xsd:gYear .
+
+ex:Euler a il:Person ;
+  il:name "Leonhard Euler" ;
+  il:description "Swiss mathematician; the Euler top and Euler-Poisson equations that Kovalevskaya generalized." ;
+  il:year "1707"^^xsd:gYear .
+
+ex:AnalysisCommunity a il:Community ;
+  il:name "European analysis community" ;
+  il:description "The 19th-century community studying rigorous analysis and PDEs." .
+
+ex:MechanicsCommunity a il:Community ;
+  il:name "Classical mechanics community" ;
+  il:description "The community studying rigid body dynamics and integrability." .
+
+ex:StockholmMathCommunity a il:Community ;
+  il:name "Stockholm mathematics community" ;
+  il:description "The community around Stockholm University and Acta Mathematica where Kovalevskaya worked." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:PDEDomain a il:Domain ; il:name "Partial differential equations" .
+ex:MechanicsDomain a il:Domain ; il:name "Classical mechanics" .
+ex:ComplexAnalysisDomain a il:Domain ; il:name "Complex analysis" .
+ex:RealAnalysisDomain a il:Domain ; il:name "Real analysis" .
+ex:IntegrabilityDomain a il:Domain ; il:name "Integrability theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:PDEExistenceProblem a il:Problem ;
+  il:name "Existence and uniqueness for PDE initial-value problems" ;
+  il:description "For a system of PDEs with prescribed initial data, when does a local analytic solution exist uniquely?" ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:RigidBodyIntegrationProblem a il:Problem ;
+  il:name "Integrating the Euler-Poisson equations for a heavy top" ;
+  il:description "For which configurations of a heavy rigid body rotating about a fixed point are the Euler-Poisson equations integrable in closed form?" ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:IntegrabilityClassificationProblem a il:Problem ;
+  il:name "Classifying integrable dynamical systems" ;
+  il:description "What structural condition on a system of ODEs guarantees integrability? Can integrability be detected without finding the solution?" ;
+  il:belongsToDomain ex:IntegrabilityDomain ;
+  il:hasQuestion ex:NonMeromorphicObservation .
+
+ex:NonMeromorphicObservation a il:Observation ;
+  il:name "Non-meromorphic solutions signal non-integrability" ;
+  il:description "When solutions of a dynamical system have branch-point singularities in complex time, the system typically lacks a full set of first integrals." ;
+  il:belongsToDomain ex:IntegrabilityDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldPDELocalRep a il:RepresentationState ;
+  il:name "Old representation: local Cauchy problem for a single PDE" ;
+  il:description "Cauchy's 1842 special case addressed a single first-order PDE with analytic coefficients and data." ;
+  il:representationInput ex:PDEExistenceProblem ;
+  il:representationPrimitive ex:PDESystem ;
+  il:representationOutput ex:CauchyKovalevskayaTheorem ;
+  il:representationGoal ex:CauchyKovalevskayaTheorem .
+
+ex:NewAnalyticDataRep a il:RepresentationState ;
+  il:name "New representation: general analytic PDE system" ;
+  il:description "Kovalevskaya's 1874 formulation: a fully general system of PDEs in normal form with analytic initial data admits a unique analytic local solution." ;
+  il:representationInput ex:PDEExistenceProblem ;
+  il:representationPrimitive ex:AnalyticData ;
+  il:representationOutput ex:AnalyticSolutionTheory ;
+  il:representationGoal ex:PDEDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:CauchyKovalevskayaTheorem a il:Principle ;
+  il:name "Cauchy-Kovalevskaya theorem" ;
+  il:description "If the initial data and coefficients of a PDE system in Kovalevskaya (normal) form are analytic, the system has a unique local analytic solution." ;
+  il:createdBy ex:Kovalevskaya ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:AnalyticData a il:MathematicalObject ;
+  il:name "Analytic initial data" ;
+  il:description "Initial data given by convergent power series — the minimal hypothesis ensuring a local analytic solution in the Cauchy-Kovalevskaya theorem." ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:KowalewskiExponent a il:MathematicalObject ;
+  il:name "Kovalevskaya exponent" ;
+  il:description "The exponent in the Laurent expansion of a solution near a movable pole, used in the singularity-structure integrability test." ;
+  il:createdBy ex:Kovalevskaya ;
+  il:belongsToDomain ex:IntegrabilityDomain .
+
+ex:PDESystem a il:MathematicalObject ;
+  il:name "System of PDEs in normal (Kovalevskaya) form" ;
+  il:description "A PDE system written so that the highest time derivative of each unknown is expressed in terms of lower-order derivatives and space derivatives." ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:HyperellipticFunction a il:MathematicalObject ;
+  il:name "Hyperelliptic function" ;
+  il:description "A higher-genus generalization of elliptic functions; used by Kovalevskaya to write down the explicit solution of the Kovalevskaya top." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:EulerPoissonEquation a il:Equation ;
+  il:name "Euler-Poisson equations" ;
+  il:description "The system of ODEs governing the rotation of a heavy rigid body about a fixed point." ;
+  il:belongsToDomain ex:MechanicsDomain ;
+  il:formula "dL/dt = L × ω + Mge × γ" .
+
+ex:KovalevskayaIntegral a il:Invariant ;
+  il:name "Kovalevskaya integral (fourth first integral)" ;
+  il:description "The additional conserved quantity discovered by Kovalevskaya for the asymmetric top with moments I1=I2=2I3 and center of mass in the equatorial plane." ;
+  il:createdBy ex:Kovalevskaya ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:KovalevskayaTop a il:MathematicalObject ;
+  il:name "Kovalevskaya top" ;
+  il:description "The unique integrable case of a heavy rigid body with moments of inertia I1=I2=2I3 and center of mass in the equatorial plane, solvable via hyperelliptic functions." ;
+  il:createdBy ex:Kovalevskaya ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:SingularityStructure a il:Concept ;
+  il:name "Singularity structure in complex time" ;
+  il:description "The type of singularity (pole vs. branch point) that the general solution of an ODE system exhibits in the complex time plane." ;
+  il:belongsToDomain ex:IntegrabilityDomain .
+
+ex:MeromorphicSolution a il:MathematicalObject ;
+  il:name "Meromorphic solution" ;
+  il:description "A solution with only isolated poles (no branch points) in the complex time plane — the necessary condition for integrability in Kovalevskaya's criterion." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:PoleCondition a il:Invariant ;
+  il:name "Pole-only condition (Kovalevskaya criterion)" ;
+  il:description "The requirement that the general solution be meromorphic (poles only) in complex time, used as a necessary condition for integrability." ;
+  il:createdBy ex:Kovalevskaya ;
+  il:belongsToDomain ex:IntegrabilityDomain .
+
+ex:IntegralOfMotion a il:Invariant ;
+  il:name "First integral / integral of motion" ;
+  il:description "A conserved quantity along trajectories of a dynamical system; a full set of independent first integrals implies integrability." ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:AbelianIntegral a il:MathematicalObject ;
+  il:name "Abelian integral" ;
+  il:description "An integral of an algebraic function on a Riemann surface; Kovalevskaya reduced abelian integrals to simpler elliptic integrals in her 1874 dissertation." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:RigidBodyMechanics a il:Theory ;
+  il:name "Rigid body mechanics (Kovalevskaya's contribution)" ;
+  il:description "The theory of integrable rigid body rotation; Kovalevskaya discovered the third and final integrable case beyond Euler and Lagrange." ;
+  il:createdBy ex:Kovalevskaya ;
+  il:belongsToDomain ex:MechanicsDomain ;
+  il:usesMathematics ex:KovalevskayaTop ;
+  il:usesMathematics ex:HyperellipticFunction ;
+  il:addressesProblem ex:RigidBodyIntegrationProblem .
+
+ex:AnalyticSolutionTheory a il:Theory ;
+  il:name "Theory of analytic PDE solutions" ;
+  il:description "The framework, established by the Cauchy-Kovalevskaya theorem, guaranteeing local analytic solutions to PDE initial-value problems with analytic data." ;
+  il:createdBy ex:Kovalevskaya ;
+  il:belongsToDomain ex:PDEDomain ;
+  il:usesMathematics ex:CauchyKovalevskayaTheorem ;
+  il:addressesProblem ex:PDEExistenceProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_AnalyticDataToExistence a il:InstanceToInvariantPattern ;
+  il:name "Analytic-data-to-existence pattern" ;
+  il:description "Analyticity of the data is the invariant hypothesis that guarantees existence and uniqueness of local analytic solutions." .
+
+ex:Pattern_FourthIntegralDiscovery a il:InstanceToInvariantPattern ;
+  il:name "Fourth-integral discovery pattern" ;
+  il:description "A new conserved quantity is identified by demanding that general solutions be meromorphic in complex time, then checking consistency." .
+
+ex:Pattern_SolvabilityFromSingularity a il:ProblemToMetaProblemPattern ;
+  il:name "Solvability-from-singularity pattern" ;
+  il:description "Instead of solving equations, classify systems by the type of singularity their general solutions exhibit — trading solution for classification." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:CauchyKovalevskayaOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Cauchy-Kovalevskaya ontology expansion" ;
+  il:description "Kovalevskaya introduces the general class of PDE systems in normal (Kovalevskaya) form with analytic data as the natural domain for existence-uniqueness theory, expanding beyond Cauchy's single-PDE special case." ;
+  il:performedBy ex:Kovalevskaya ;
+  il:hasInput ex:PDEExistenceProblem ;
+  il:hasOutput ex:CauchyKovalevskayaTheorem ;
+  il:expandsOntologyWith ex:PDESystem ;
+  il:expandsOntologyWith ex:AnalyticData ;
+  il:hasCognitivePattern ex:Pattern_AnalyticDataToExistence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:KovalevskayaTopInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Kovalevskaya top invariant discovery" ;
+  il:description "Kovalevskaya discovers the fourth first integral of the Euler-Poisson equations for the asymmetric top with I1=I2=2I3, yielding the only new integrable rigid-body case beyond Euler and Lagrange." ;
+  il:performedBy ex:Kovalevskaya ;
+  il:hasInput ex:RigidBodyIntegrationProblem ;
+  il:hasOutput ex:KovalevskayaIntegral ;
+  il:hasOutput ex:KovalevskayaTop ;
+  il:discoversInvariant ex:KovalevskayaIntegral ;
+  il:hasCognitivePattern ex:Pattern_FourthIntegralDiscovery ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:IntegrabilityCriterionMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Integrability criterion meta-level escape" ;
+  il:description "Instead of solving the Euler-Poisson equations directly, Kovalevskaya shifts to the meta-level: classify systems by whether their general solutions are meromorphic (poles only) in complex time, providing a necessary condition for integrability." ;
+  il:performedBy ex:Kovalevskaya ;
+  il:hasInput ex:IntegrabilityClassificationProblem ;
+  il:hasOutput ex:PoleCondition ;
+  il:hasOutput ex:KowalewskiExponent ;
+  il:escapesMetaLevelOf ex:IntegrabilityClassificationProblem ;
+  il:hasCognitivePattern ex:Pattern_SolvabilityFromSingularity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:CauchyKovalevskayaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Cauchy-Kovalevskaya theorem breakthrough" ;
+  il:description "Kovalevskaya's 1874 general existence-uniqueness theorem for analytic PDE initial-value problems, extending Cauchy's 1842 special case." ;
+  il:performedBy ex:Kovalevskaya ;
+  il:hasInput ex:PDEExistenceProblem ;
+  il:hasOutput ex:CauchyKovalevskayaTheorem ;
+  il:hasOutput ex:AnalyticSolutionTheory ;
+  il:hasCognitivePattern ex:Pattern_AnalyticDataToExistence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sofia Kovalevskaya" ;
+  bc:year 1875 ;
+  bc:workTitle "Zur Theorie der partiellen Differentialgleichungen" ;
+  bc:domain "Partial differential equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Kovalevskaya introduces the class of PDE systems
+  in normal form with analytic data as the general domain of existence-uniqueness theory,
+  vastly expanding beyond Cauchy's single-equation 1842 special case.
+
+  Secondary:
+    SBO-5 Invariant Discovery: analyticity of the initial data is identified as the
+      decisive invariant condition guaranteeing local existence.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the proof strategy transfers Cauchy's majorant
+      method from the special case to the fully general system (a GBO is never primary
+      -- CL-6).
+
+  Cross-link: the Cauchy lineage (cau:CauchyIntegralFormula) precedes the theorem;
+  the Weierstrass lineage's rigorous analytic function theory (wei:AnalyticFunction)
+  provides the technical framework.
+  """ .
+
+ex:KovalevskayaTopBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Kovalevskaya top breakthrough" ;
+  il:description "Kovalevskaya's 1888 discovery of the unique integrable asymmetric top (I1=I2=2I3), solved via hyperelliptic functions, winning the Prix Bordin." ;
+  il:performedBy ex:Kovalevskaya ;
+  il:hasInput ex:RigidBodyIntegrationProblem ;
+  il:hasOutput ex:KovalevskayaTop ;
+  il:hasOutput ex:RigidBodyMechanics ;
+  il:hasCognitivePattern ex:Pattern_FourthIntegralDiscovery ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sofia Kovalevskaya" ;
+  bc:year 1888 ;
+  bc:workTitle "Sur le problème de la rotation d'un corps solide autour d'un point fixe" ;
+  bc:domain "Classical mechanics" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Kovalevskaya discovers the fourth conserved
+  quantity (Kovalevskaya integral) for the asymmetric top, the decisive invariant
+  that unlocks integrability.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the integration is lifted into the space of hyperelliptic
+      functions — a richer algebraic structure in which the nonlinear ODE system becomes
+      tractable, with the physical solution recovered by restriction.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: Kovalevskaya's guiding principle was that integrable
+      cases must have solutions that are single-valued (meromorphic) — an aesthetic
+      simplicity criterion that compressed the search space (a GBO is never primary
+      -- CL-6).
+
+  Cross-link: the Jacobi lineage (jac:EllipticFunctionTheory / jac:JacobiEllipticFunction)
+  is the algebraic precursor; the Weierstrass lineage (wei:AbelianFunctionTheory) supplies
+  the hyperelliptic theory.
+  """ .
+
+ex:IntegrabilityCriterionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Kovalevskaya integrability criterion breakthrough" ;
+  il:description "Kovalevskaya's singularity-structure criterion: demand that the general solution be meromorphic in complex time as a necessary condition for integrability, pioneering the Painlevé-Kovalevskaya test." ;
+  il:performedBy ex:Kovalevskaya ;
+  il:hasInput ex:IntegrabilityClassificationProblem ;
+  il:hasOutput ex:PoleCondition ;
+  il:hasOutput ex:KowalewskiExponent ;
+  il:hasCognitivePattern ex:Pattern_SolvabilityFromSingularity ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Sofia Kovalevskaya" ;
+  bc:year 1889 ;
+  bc:workTitle "Sur une propriété du système d'équations différentielles qui définit la rotation d'un corps solide autour d'un point fixe" ;
+  bc:domain "Integrability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_1 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Instead of solving the Euler-Poisson equations,
+  Kovalevskaya escapes to the meta-level: classify systems by the singularity type
+  of their general solution in complex time. The question changes from 'find a solution'
+  to 'determine when solutions are meromorphic'.
+
+  Secondary:
+    SBO-1 Frame Inversion: the foundational assumption that a solution must be found
+      explicitly is replaced by the assumption that the absence of branch-point
+      singularities is the controlling structural fact.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the strategy transfers Weierstrass's complex-
+      analytic viewpoint from elliptic functions to the dynamical setting (a GBO is
+      never primary -- CL-6).
+
+  Cross-link: the Weierstrass lineage (wei:WeierstrassEllipticFunction) supplies the
+  complex-analytic framework; the Cauchy lineage (cau:CauchySequence) is a precursor
+  for rigorous analytic continuation.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_PDEExistence a il:Trigger ;
+  il:roleEntity ex:PDEExistenceProblem ;
+  il:roleInBreakthrough ex:CauchyKovalevskayaBreakthrough ;
+  il:roleDescription "The PDE existence problem drives the theorem." .
+
+ex:Role_Invariant_AnalyticData a il:InvariantRole ;
+  il:roleEntity ex:AnalyticData ;
+  il:roleInBreakthrough ex:CauchyKovalevskayaBreakthrough ;
+  il:roleDescription "Analyticity of data is the invariant condition guaranteeing local existence." .
+
+ex:Role_NewPrimitive_KovalevskayaTop a il:NewPrimitiveRole ;
+  il:roleEntity ex:KovalevskayaTop ;
+  il:roleInBreakthrough ex:KovalevskayaTopBreakthrough ;
+  il:roleDescription "The Kovalevskaya top is the new characterized integrable object." .
+
+ex:Role_Invariant_KovalevskayaIntegral a il:InvariantRole ;
+  il:roleEntity ex:KovalevskayaIntegral ;
+  il:roleInBreakthrough ex:KovalevskayaTopBreakthrough ;
+  il:roleDescription "The fourth first integral is the decisive invariant unlocking integrability." .
+
+ex:Role_NewPrimitive_PoleCondition a il:NewPrimitiveRole ;
+  il:roleEntity ex:PoleCondition ;
+  il:roleInBreakthrough ex:IntegrabilityCriterionBreakthrough ;
+  il:roleDescription "The pole-only condition is the new integrability primitive." .
+
+ex:Role_ResultingTheory_Integrability a il:ResultingTheoryRole ;
+  il:roleEntity ex:RigidBodyMechanics ;
+  il:roleInBreakthrough ex:IntegrabilityCriterionBreakthrough ;
+  il:roleDescription "Rigid body integrability theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_CauchyKovalevskaya1875 a il:TextSource ;
+  il:name "Kovalevskaya, Zur Theorie der partiellen Differentialgleichungen (1875)" ;
+  il:description "The Cauchy-Kovalevskaya theorem; published in Crelle's Journal." ;
+  il:year "1875"^^xsd:gYear .
+
+ex:Source_KovalevskayaTop1888 a il:TextSource ;
+  il:name "Kovalevskaya, Sur le problème de la rotation d'un corps solide autour d'un point fixe (1888)" ;
+  il:description "The Kovalevskaya top; Prix Bordin winner." ;
+  il:year "1888"^^xsd:gYear .
+
+ex:Source_IntegrabilityCriterion1889 a il:TextSource ;
+  il:name "Kovalevskaya, Sur une propriété du système d'équations différentielles (1889)" ;
+  il:description "The singularity-structure integrability criterion." ;
+  il:year "1889"^^xsd:gYear .
+
+ex:Evidence_Kov_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Kovalevskaya's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_CauchyKovalevskaya1875 ;
+  il:derivedFromSource ex:Source_KovalevskayaTop1888 ;
+  il:derivedFromSource ex:Source_IntegrabilityCriterion1889 .
+
+ex:Evidence_Kov_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Kovalevskaya's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Kov_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Kovalevskaya breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Weierstrass / Jacobi / Cauchy)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:CauchyKovalevskayaTheorem ; il:target wei:AnalyticFunction ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Cauchy-Kovalevskaya theorem is formulated in terms of Weierstrass's rigorous analytic function theory (wei:AnalyticFunction)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:Kovalevskaya ; il:target wei:Kovalevskaya ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.98"^^xsd:decimal ;
+  il:note "Kovalevskaya studied privately under Weierstrass in Berlin; the Weierstrass lineage records her as a key student node (wei:Kovalevskaya)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:HyperellipticFunction ; il:target jac:EllipticFunctionTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Hyperelliptic functions generalize the elliptic function theory of the Jacobi lineage (jac:EllipticFunctionTheory) to higher genus." .
+
+ex:x04 a il:Connection ;
+  il:source ex:KovalevskayaTop ; il:target jac:JacobiEllipticFunction ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The Kovalevskaya top solution employs hyperelliptic generalizations of Jacobi elliptic functions (jac:JacobiEllipticFunction) as its computational foundation." .
+
+ex:x05 a il:Connection ;
+  il:source ex:CauchyKovalevskayaTheorem ; il:target cau:CauchyIntegralFormula ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The Cauchy-Kovalevskaya theorem generalizes Cauchy's 1842 analytic existence result; the Cauchy lineage records the predecessor complex-analytic framework (cau:CauchyIntegralFormula)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:MeromorphicSolution ; il:target cau:CauchyCriterion ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The Kovalevskaya pole-only condition is analogous in spirit to Cauchy's convergence criterion (cau:CauchyCriterion) — both identify a structural property of the solution rather than the solution itself." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ; il:source ex:PDEExistenceProblem ; il:target ex:CauchyKovalevskayaOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.92"^^xsd:decimal ; il:note "The PDE existence problem drives the expansion." .
+
+ex:c02 a il:Connection ; il:source ex:CauchyKovalevskayaOntologyExpansion ; il:target ex:CauchyKovalevskayaTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The expansion event creates the theorem." .
+
+ex:c03 a il:Connection ; il:source ex:AnalyticData ; il:target ex:CauchyKovalevskayaTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Analytic data is the hypothesis enabling the theorem." .
+
+ex:c04 a il:Connection ; il:source ex:CauchyKovalevskayaTheorem ; il:target ex:AnalyticSolutionTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "The theorem founds analytic PDE solution theory." .
+
+ex:c05 a il:Connection ; il:source ex:Cauchy ; il:target ex:CauchyKovalevskayaTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "Cauchy's 1842 special case is the direct precursor Kovalevskaya generalized." .
+
+ex:c06 a il:Connection ; il:source ex:Weierstrass ; il:target ex:CauchyKovalevskayaOntologyExpansion ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.86"^^xsd:decimal ; il:note "Weierstrass's tutelage and analytic function theory enabled Kovalevskaya's PDE work." .
+
+ex:c07 a il:Connection ; il:source ex:RigidBodyIntegrationProblem ; il:target ex:KovalevskayaTopInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.91"^^xsd:decimal ; il:note "The open problem of integrating the Euler-Poisson equations motivates the discovery." .
+
+ex:c08 a il:Connection ; il:source ex:KovalevskayaTopInvariantDiscovery ; il:target ex:KovalevskayaIntegral ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_CIT ;
+  il:confidence "0.95"^^xsd:decimal ; il:note "The invariant discovery event reveals the fourth first integral." .
+
+ex:c09 a il:Connection ; il:source ex:KovalevskayaIntegral ; il:target ex:KovalevskayaTop ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The fourth integral enables the full integration of the Kovalevskaya top." .
+
+ex:c10 a il:Connection ; il:source ex:HyperellipticFunction ; il:target ex:KovalevskayaTop ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Hyperelliptic functions are the tool expressing the explicit solution." .
+
+ex:c11 a il:Connection ; il:source ex:EulerPoissonEquation ; il:target ex:RigidBodyIntegrationProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The Euler-Poisson equations formulate the rigid-body integration problem." .
+
+ex:c12 a il:Connection ; il:source ex:KovalevskayaTop ; il:target ex:RigidBodyMechanics ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The top discovery anchors the integrable rigid-body mechanics theory." .
+
+ex:c13 a il:Connection ; il:source ex:IntegrabilityClassificationProblem ; il:target ex:IntegrabilityCriterionMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "The classification problem motivates the meta-level escape." .
+
+ex:c14 a il:Connection ; il:source ex:IntegrabilityCriterionMetaLevelEscape ; il:target ex:PoleCondition ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_CIT ;
+  il:confidence "0.93"^^xsd:decimal ; il:note "The meta-level escape produces the pole-only integrability criterion." .
+
+ex:c15 a il:Connection ; il:source ex:SingularityStructure ; il:target ex:PoleCondition ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.89"^^xsd:decimal ; il:note "Analysis of singularity structure reveals and constrains the pole condition." .
+
+ex:c16 a il:Connection ; il:source ex:MeromorphicSolution ; il:target ex:IntegralOfMotion ;
+  il:connectionType il:reveals ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.85"^^xsd:decimal ; il:note "Meromorphic solutions in complex time signal the existence of first integrals." .
+
+ex:c17 a il:Connection ; il:source ex:PoleCondition ; il:target ex:KowalewskiExponent ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.88"^^xsd:decimal ; il:note "The pole condition introduces Kovalevskaya exponents as its diagnostic tool." .
+
+ex:c18 a il:Connection ; il:source ex:AbelianIntegral ; il:target ex:HyperellipticFunction ;
+  il:connectionType il:abstractsFrom ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Abelian integrals on higher-genus curves give rise to hyperelliptic functions." .
+
+ex:c19 a il:Connection ; il:source ex:Euler ; il:target ex:EulerPoissonEquation ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.90"^^xsd:decimal ; il:note "Euler derived the equations governing rigid body rotation." .
+
+ex:c20 a il:Connection ; il:source ex:MittagLeffler ; il:target ex:StockholmMathCommunity ;
+  il:connectionType il:creates ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.84"^^xsd:decimal ; il:note "Mittag-Leffler created the Stockholm community that supported Kovalevskaya." .
+
+ex:c21 a il:Connection ; il:source ex:KovalevskayaTop ; il:target ex:IntegrabilityCriterionMetaLevelEscape ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.87"^^xsd:decimal ; il:note "The top discovery motivated Kovalevskaya to formulate the general integrability criterion." .
+
+ex:c22 a il:Connection ; il:source ex:AnalyticSolutionTheory ; il:target ex:IntegrabilityCriterionMetaLevelEscape ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Kov_DER ;
+  il:confidence "0.82"^^xsd:decimal ; il:note "The analytic solution theory provides the complex-function background for the singularity-structure criterion." .

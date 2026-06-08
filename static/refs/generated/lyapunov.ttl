@@ -1,0 +1,746 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/lyapunov-lineage#> .
+@prefix poi:  <https://example.org/poincare-lineage#> .
+@prefix cheb: <https://example.org/chebyshev-lineage#> .
+@prefix kol:  <https://example.org/kolmogorov-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/lyapunov-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/poincare-lineage> ,
+    <https://example.org/chebyshev-lineage> ,
+    <https://example.org/kolmogorov-lineage> ;
+  dct:title "Aleksandr Lyapunov Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Aleksandr Mikhailovich Lyapunov's idea-lineage (1857-1918),
+  Russian mathematician, mechanician, and physicist. Three breakthroughs are modelled
+  with diversified primary BCP operators:
+
+    1. LYAPUNOV STABILITY THEORY (1892): The General Problem of the Stability of Motion
+       introduces Lyapunov functions and the direct (second) method, reframing the
+       question of stability from solving differential equations to finding an energy-like
+       function that certificates stability without explicit solution. (Primary SBO-7
+       MetaLevelEscape.)
+
+    2. LYAPUNOV CENTRAL LIMIT THEOREM (1901): Proof of the CLT for non-identically
+       distributed independent random variables using the method of characteristic
+       functions, introducing a new analytical instrument. (Primary SBO-3
+       DimensionalLift — lifting the probability problem into Fourier/characteristic-
+       function space.)
+
+    3. LYAPUNOV EXPONENTS (1892): Introduction of characteristic exponents (Lyapunov
+       exponents) as the asymptotic growth rates of perturbations, providing the
+       invariant measure of sensitivity to initial conditions in dynamical systems.
+       (Primary SBO-5 InvariantDiscovery.)
+
+  Cross-links:
+    - Poincaré lineage: Lyapunov and Poincaré worked contemporaneously on stability and
+      the N-body problem; Lyapunov's functions complement Poincaré's qualitative dynamics.
+    - Chebyshev lineage: Chebyshev was Lyapunov's principal mentor at St. Petersburg;
+      Lyapunov appears as cheb:Lyapunov in that lineage.
+    - Kolmogorov lineage: Lyapunov's stability theory and exponents are the direct
+      precursors of KAM theory and modern chaotic dynamics studied by Kolmogorov.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear as bc:hasGenerativeSource only.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of Lyapunov's breakthroughs,
+  not his private psychology. Classifications are an interpretive candidate model.
+  The Lyapunov exponent term was not universally used in Lyapunov's own writings;
+  the modern terminology was established by later authors. Dates are simplifications.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:LyapunovIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Aleksandr Lyapunov: Stability Theory, CLT, and Lyapunov Exponents" ;
+  il:description """
+  A lineage map from Lyapunov's reframing of stability as an energy certificate problem,
+  through his characteristic-function proof of the CLT, to his introduction of
+  characteristic exponents as invariants of dynamical sensitivity.
+  """ ;
+  il:hasNode
+    ex:Lyapunov , ex:Chebyshev , ex:Markov , ex:Steklov , ex:Poincare ,
+    ex:StPetersburgSchool , ex:KharkovSchool , ex:MechanicsCommunity ,
+
+    ex:StabilityTheoryDomain , ex:DynamicalSystemsDomain , ex:ProbabilityDomain ,
+    ex:MathematicalPhysicsDomain , ex:OrdinaryDEDomain ,
+
+    ex:StabilityMotionProblem , ex:CLTProblem , ex:SensitivityProblem ,
+    ex:ExplicitSolutionObstacle ,
+
+    ex:OldStabilityRep , ex:NewLyapunovFunctionRep ,
+
+    ex:StabilityMetaLevelEscape , ex:CLTDimensionalLift , ex:ExponentInvariantDiscovery ,
+
+    ex:LyapunovFunction , ex:LyapunovStabilityCondition , ex:LyapunovExponent ,
+    ex:DirectMethod , ex:CharacteristicFunctionMethod , ex:AsymptoticStability ,
+    ex:LyapunovCondition , ex:CentralLimitTheorem , ex:LyapunovStabilityTheory ,
+    ex:ProbabilityTheory , ex:DynamicalSystemsTheory ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:LyapunovStabilityBreakthrough ,
+    ex:LyapunovCLTBreakthrough ,
+    ex:LyapunovExponentBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Lyapunov a il:Person ;
+  il:name "Aleksandr Mikhailovich Lyapunov" ;
+  il:description "Russian mathematician, mechanician, and physicist; creator of the modern theory of stability of dynamical systems, proof of the CLT via characteristic functions, and introducer of Lyapunov exponents." ;
+  il:year "1857"^^xsd:gYear ;
+  schema:nationality "Russian" ;
+  schema:affiliation "Kharkov University" ;
+  schema:birthPlace "Yaroslavl, Russian Empire" ;
+  schema:deathDate "1918"^^xsd:gYear ;
+  schema:knowsAbout "stability theory" ;
+  owl:sameAs cheb:Lyapunov .
+
+ex:Chebyshev a il:Person ;
+  il:name "Pafnuty Lvovich Chebyshev" ;
+  il:description "Lyapunov's principal mentor at St. Petersburg; proposed the stability of rotating fluid masses as Lyapunov's thesis topic." ;
+  il:year "1821"^^xsd:gYear .
+
+ex:Markov a il:Person ;
+  il:name "Andrey Andreyevich Markov (Sr.)" ;
+  il:description "Fellow student and lifetime colleague of Lyapunov; worked on the CLT and the method of moments in the St. Petersburg School." ;
+  il:year "1856"^^xsd:gYear .
+
+ex:Steklov a il:Person ;
+  il:name "Vladimir Andreevich Steklov" ;
+  il:description "Lyapunov's doctoral student; later founder of the Steklov Mathematical Institute." ;
+  il:year "1864"^^xsd:gYear .
+
+ex:Poincare a il:Person ;
+  il:name "Henri Poincaré" ;
+  il:description "French mathematician who worked contemporaneously with Lyapunov on celestial mechanics and the N-body stability problem." ;
+  il:year "1854"^^xsd:gYear .
+
+ex:StPetersburgSchool a il:Community ;
+  il:name "St. Petersburg Mathematical School" ;
+  il:description "The Russian school founded by Chebyshev; Lyapunov, Markov, and Steklov were its prominent members." .
+
+ex:KharkovSchool a il:Community ;
+  il:name "Kharkov University mathematical community" ;
+  il:description "The institution where Lyapunov held his professorship 1885-1902 and developed his stability theory." .
+
+ex:MechanicsCommunity a il:Community ;
+  il:name "Mathematical mechanics and celestial mechanics community" ;
+  il:description "Community working on rotating fluid masses, planetary stability, and dynamical systems." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:StabilityTheoryDomain a il:Domain ; il:name "Stability theory" .
+ex:DynamicalSystemsDomain a il:Domain ; il:name "Dynamical systems" .
+ex:ProbabilityDomain a il:Domain ; il:name "Probability theory" .
+ex:MathematicalPhysicsDomain a il:Domain ; il:name "Mathematical physics" .
+ex:OrdinaryDEDomain a il:Domain ; il:name "Ordinary differential equations" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:StabilityMotionProblem a il:Problem ;
+  il:name "Stability of motion: when does a perturbed trajectory stay near equilibrium?" ;
+  il:description "Given a system of ordinary differential equations, determine whether small perturbations of an equilibrium remain small (Lyapunov stability) or grow (instability), without explicitly solving the equations." ;
+  il:belongsToDomain ex:StabilityTheoryDomain ;
+  il:hasObstacle ex:ExplicitSolutionObstacle .
+
+ex:CLTProblem a il:Problem ;
+  il:name "Proving the central limit theorem under general conditions" ;
+  il:description "Establish that sums of independent (not necessarily identically distributed) random variables converge in distribution to the normal law, under conditions weaker than identical distribution, with rigorous proof." ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:SensitivityProblem a il:Problem ;
+  il:name "Measuring sensitivity of trajectories to initial conditions" ;
+  il:description "How rapidly do nearby trajectories of a dynamical system diverge? What is the asymptotic rate of growth of perturbations?" ;
+  il:belongsToDomain ex:DynamicalSystemsDomain .
+
+ex:ExplicitSolutionObstacle a il:Obstacle ;
+  il:name "The explicit-solution obstacle" ;
+  il:description "Stability of an ODE system had previously required explicit analytical solutions, which are unavailable for most nonlinear systems." ;
+  il:belongsToDomain ex:OrdinaryDEDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldStabilityRep a il:RepresentationState ;
+  il:name "Old representation: stability via explicit solutions" ;
+  il:description "Stability assessed by first solving the differential equation explicitly, then checking that solutions remain bounded." ;
+  il:representationInput ex:StabilityMotionProblem ;
+  il:representationPrimitive ex:ExplicitSolutionObstacle ;
+  il:representationGoal ex:AsymptoticStability .
+
+ex:NewLyapunovFunctionRep a il:RepresentationState ;
+  il:name "New representation: stability via energy-like certificate function" ;
+  il:description "Stability assessed by finding a Lyapunov function V(x) whose time-derivative along trajectories is non-positive, without solving the ODE." ;
+  il:representationInput ex:StabilityMotionProblem ;
+  il:representationPrimitive ex:LyapunovFunction ;
+  il:representationOutput ex:LyapunovStabilityCondition ;
+  il:representationGoal ex:AsymptoticStability .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:LyapunovFunction a il:MathematicalObject ;
+  il:name "Lyapunov function" ;
+  il:description "A scalar function V(x) that is positive definite and whose time-derivative along system trajectories is negative semi-definite, certifying stability without solving the ODE." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:StabilityTheoryDomain .
+
+ex:LyapunovStabilityCondition a il:Invariant ;
+  il:name "Lyapunov stability condition" ;
+  il:description "The invariant condition that there exists a Lyapunov function V certifying that an equilibrium is stable (dV/dt ≤ 0 along trajectories)." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:StabilityTheoryDomain .
+
+ex:LyapunovExponent a il:Invariant ;
+  il:name "Lyapunov (characteristic) exponent" ;
+  il:description "The asymptotic exponential growth rate of a perturbation in a dynamical system; measures sensitivity to initial conditions and characterizes chaotic behaviour." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:DynamicalSystemsDomain .
+
+ex:DirectMethod a il:Method ;
+  il:name "Lyapunov's direct (second) method" ;
+  il:description "The method of certifying stability by constructing a Lyapunov function, without explicit integration of the governing equations." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:StabilityTheoryDomain .
+
+ex:CharacteristicFunctionMethod a il:Method ;
+  il:name "Method of characteristic functions" ;
+  il:description "Fourier-analytic method using the characteristic function (moment-generating function evaluated on the imaginary axis) to prove convergence in distribution; introduced by Lyapunov in the CLT proof." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:AsymptoticStability a il:Concept ;
+  il:name "Asymptotic stability" ;
+  il:description "A stronger form of Lyapunov stability where perturbed trajectories not only remain close to equilibrium but converge back to it as time goes to infinity." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:StabilityTheoryDomain .
+
+ex:LyapunovCondition a il:Invariant ;
+  il:name "Lyapunov condition (CLT)" ;
+  il:description "The condition on (2+δ)-th absolute moments of independent summands that guarantees the central limit theorem holds without identical distribution." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:CentralLimitTheorem a il:Principle ;
+  il:name "Central limit theorem (Lyapunov's version, 1901)" ;
+  il:description "Under the Lyapunov condition, normalized sums of independent non-identically-distributed random variables converge in distribution to the standard normal, proved via characteristic functions." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:ProbabilityDomain .
+
+ex:LyapunovStabilityTheory a il:Theory ;
+  il:name "Lyapunov stability theory" ;
+  il:description "The theory of stability of motion founded by Lyapunov's 1892 dissertation: stability, asymptotic stability, and instability of equilibria of ODE systems characterized via Lyapunov functions and characteristic exponents." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:StabilityTheoryDomain ;
+  il:usesMathematics ex:LyapunovFunction ;
+  il:usesMathematics ex:LyapunovExponent ;
+  il:addressesProblem ex:StabilityMotionProblem .
+
+ex:ProbabilityTheory a il:Theory ;
+  il:name "Probability theory (St. Petersburg School)" ;
+  il:description "The rigorous probability theory advanced by Chebyshev, Markov, and Lyapunov, culminating in Lyapunov's characteristic-function proof of the CLT." ;
+  il:belongsToDomain ex:ProbabilityDomain ;
+  il:usesMathematics ex:CentralLimitTheorem ;
+  il:addressesProblem ex:CLTProblem .
+
+ex:DynamicalSystemsTheory a il:Theory ;
+  il:name "Theory of dynamical systems" ;
+  il:description "The qualitative theory of ODEs and their long-term behaviour; Lyapunov's stability theory and exponents are founding contributions." ;
+  il:createdBy ex:Lyapunov ;
+  il:belongsToDomain ex:DynamicalSystemsDomain ;
+  il:usesMathematics ex:LyapunovExponent ;
+  il:addressesProblem ex:SensitivityProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_EnergyFunctionCertificate a il:InstanceToInvariantPattern ;
+  il:name "Energy-function certificate pattern" ;
+  il:description "A scalar function (energy proxy) is constructed whose monotone decrease certifies stability without solving the governing equations." .
+
+ex:Pattern_FourierLiftForCLT a il:LocalToGlobalPattern ;
+  il:name "Fourier-lift for CLT pattern" ;
+  il:description "The probability problem is lifted from moment space to characteristic-function (Fourier) space, where the CLT becomes a pointwise convergence result." .
+
+ex:Pattern_ExponentialGrowthInvariant a il:InstanceToInvariantPattern ;
+  il:name "Exponential-growth-rate invariant pattern" ;
+  il:description "The asymptotic exponential rate of perturbation growth is extracted as a scalar invariant of the dynamical system, independent of the specific perturbation direction." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:StabilityMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Stability meta-level escape" ;
+  il:description "Instead of solving the ODE system to determine stability, Lyapunov escaped to the meta-level question: does there exist a Lyapunov function certifying stability? The problem of solving becomes the problem of existence of a certificate." ;
+  il:performedBy ex:Lyapunov ;
+  il:hasInput ex:StabilityMotionProblem ;
+  il:hasInput ex:ExplicitSolutionObstacle ;
+  il:hasOutput ex:DirectMethod ;
+  il:hasOutput ex:LyapunovFunction ;
+  il:escapesMetaLevelOf ex:StabilityMotionProblem ;
+  il:hasCognitivePattern ex:Pattern_EnergyFunctionCertificate ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:CLTDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "CLT dimensional lift into characteristic-function space" ;
+  il:description "The CLT convergence problem, previously addressed by moment methods in probability space, is lifted into Fourier/characteristic-function space where convergence of sums becomes a pointwise limit of analytic functions." ;
+  il:performedBy ex:Lyapunov ;
+  il:hasInput ex:CLTProblem ;
+  il:hasOutput ex:CharacteristicFunctionMethod ;
+  il:hasOutput ex:CentralLimitTheorem ;
+  il:liftsInto ex:CharacteristicFunctionMethod ;
+  il:hasCognitivePattern ex:Pattern_FourierLiftForCLT ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ExponentInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Lyapunov exponent invariant discovery" ;
+  il:description "Lyapunov identified the asymptotic exponential growth rates of perturbations (characteristic exponents) as intrinsic invariants of a dynamical system, independent of the specific trajectory and perturbation chosen." ;
+  il:performedBy ex:Lyapunov ;
+  il:hasInput ex:SensitivityProblem ;
+  il:hasOutput ex:LyapunovExponent ;
+  il:hasOutput ex:DynamicalSystemsTheory ;
+  il:discoversInvariant ex:LyapunovExponent ;
+  il:hasCognitivePattern ex:Pattern_ExponentialGrowthInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:LyapunovStabilityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Lyapunov stability theory breakthrough" ;
+  il:description "Lyapunov's 1892 dissertation establishing the direct method: stability certified by a Lyapunov function rather than by explicit solution of the ODE." ;
+  il:performedBy ex:Lyapunov ;
+  il:hasInput ex:StabilityMotionProblem ;
+  il:hasInput ex:ExplicitSolutionObstacle ;
+  il:hasOutput ex:LyapunovFunction ;
+  il:hasOutput ex:DirectMethod ;
+  il:hasOutput ex:LyapunovStabilityTheory ;
+  il:hasCognitivePattern ex:Pattern_EnergyFunctionCertificate ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Aleksandr Mikhailovich Lyapunov" ;
+  bc:year 1892 ;
+  bc:workTitle "The General Problem of the Stability of Motion" ;
+  bc:domain "Stability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 MetaLevelEscape. Instead of solving the ODE to determine stability,
+  Lyapunov escaped to the meta-question: does a Lyapunov function certifying stability
+  exist? The impossibility of explicit solutions is bypassed entirely.
+
+  Secondary:
+    SBO-4 Representation Shift: stability is re-represented from the trajectory picture
+    (solution curves) to the energy-certificate picture (level sets of V).
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the entire theory of stability unifies under a single
+    elegant existence condition on a scalar function (a GBO is never primary -- CL-6).
+
+  Cross-link: Poincaré worked contemporaneously on stability of celestial mechanics
+  (N-body problem); Lyapunov's direct method complements Poincaré's qualitative dynamics.
+  """ .
+
+ex:LyapunovCLTBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Lyapunov CLT breakthrough" ;
+  il:description "Lyapunov's 1901 proof of the central limit theorem for non-identically distributed independent variables via the method of characteristic functions." ;
+  il:performedBy ex:Lyapunov ;
+  il:hasInput ex:CLTProblem ;
+  il:hasOutput ex:CentralLimitTheorem ;
+  il:hasOutput ex:CharacteristicFunctionMethod ;
+  il:hasOutput ex:LyapunovCondition ;
+  il:hasCognitivePattern ex:Pattern_FourierLiftForCLT ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Aleksandr Mikhailovich Lyapunov" ;
+  bc:year 1901 ;
+  bc:workTitle "Nouvelle forme du théorème sur la limite de probabilité" ;
+  bc:domain "Probability theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The CLT problem, previously attacked via the method
+  of moments in direct probability space, is lifted into characteristic-function (Fourier)
+  space — a richer analytic ambient — where convergence becomes a pointwise limit of
+  analytic functions and the proof becomes tractable.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the Lyapunov condition (on (2+δ)-th moments) is the
+    invariant sufficient condition for the CLT that remains valid for non-identically
+    distributed summands.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the use of generating functions in combinatorics
+    and analysis is transferred to probability distributions (a GBO is never primary
+    -- CL-6).
+
+  Cross-link: Chebyshev initiated this research programme; Lyapunov's characteristic-
+  function method superseded Chebyshev and Markov's moment method.
+  """ .
+
+ex:LyapunovExponentBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Lyapunov exponents breakthrough" ;
+  il:description "Lyapunov's introduction of characteristic exponents (Lyapunov exponents) as the asymptotic growth rates of perturbations, furnishing an intrinsic invariant of dynamical sensitivity." ;
+  il:performedBy ex:Lyapunov ;
+  il:hasInput ex:SensitivityProblem ;
+  il:hasOutput ex:LyapunovExponent ;
+  il:hasOutput ex:DynamicalSystemsTheory ;
+  il:hasCognitivePattern ex:Pattern_ExponentialGrowthInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Aleksandr Mikhailovich Lyapunov" ;
+  bc:year 1892 ;
+  bc:workTitle "The General Problem of the Stability of Motion (characteristic exponents)" ;
+  bc:domain "Dynamical systems" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The asymptotic exponential growth rate of a
+  perturbation is extracted as a scalar invariant of the system (the Lyapunov exponent),
+  independent of particular solution.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the Lyapunov exponent becomes a new object in the ontology
+    of dynamical systems, later central to chaos theory and ergodic theory.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the notion of exponential growth rate is
+    transferred from linear algebra (eigenvalues of linearized systems) to nonlinear
+    dynamics (a GBO is never primary -- CL-6).
+
+  Cross-link: Kolmogorov's KAM theory (kol:KAMTheorem) and the modern theory of chaos
+  depend directly on Lyapunov exponents as their diagnostic invariant.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_StabilityMotion a il:Trigger ;
+  il:roleEntity ex:StabilityMotionProblem ;
+  il:roleInBreakthrough ex:LyapunovStabilityBreakthrough ;
+  il:roleDescription "The impossibility of solving most nonlinear ODEs forces the shift to a certificate-based approach." .
+
+ex:Role_Obstacle_ExplicitSolution a il:ObstacleRole ;
+  il:roleEntity ex:ExplicitSolutionObstacle ;
+  il:roleInBreakthrough ex:LyapunovStabilityBreakthrough ;
+  il:roleDescription "The unavailability of closed-form solutions is the obstacle that SBO-7 bypasses." .
+
+ex:Role_NewPrimitive_LyapunovFunction a il:NewPrimitiveRole ;
+  il:roleEntity ex:LyapunovFunction ;
+  il:roleInBreakthrough ex:LyapunovStabilityBreakthrough ;
+  il:roleDescription "The Lyapunov function is the entirely new mathematical primitive introduced." .
+
+ex:Role_Invariant_LyapunovCondition a il:InvariantRole ;
+  il:roleEntity ex:LyapunovCondition ;
+  il:roleInBreakthrough ex:LyapunovCLTBreakthrough ;
+  il:roleDescription "The Lyapunov condition is the discovered moment-bound invariant that makes CLT work for non-i.i.d. variables." .
+
+ex:Role_NewPrimitive_CharFnMethod a il:NewPrimitiveRole ;
+  il:roleEntity ex:CharacteristicFunctionMethod ;
+  il:roleInBreakthrough ex:LyapunovCLTBreakthrough ;
+  il:roleDescription "The characteristic function method is a new analytic instrument in probability." .
+
+ex:Role_Invariant_LyapunovExponent a il:InvariantRole ;
+  il:roleEntity ex:LyapunovExponent ;
+  il:roleInBreakthrough ex:LyapunovExponentBreakthrough ;
+  il:roleDescription "The Lyapunov exponent is the invariant measure of dynamical sensitivity." .
+
+ex:Role_ResultingTheory_StabilityTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:LyapunovStabilityTheory ;
+  il:roleInBreakthrough ex:LyapunovStabilityBreakthrough ;
+  il:roleDescription "Modern stability theory is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_GeneralProblem1892 a il:TextSource ;
+  il:name "Lyapunov, The General Problem of the Stability of Motion (1892)" ;
+  il:description "Lyapunov's doctoral dissertation at Kharkov University; the founding document of stability theory and the introduction of characteristic exponents." ;
+  il:year "1892"^^xsd:gYear .
+
+ex:Source_CLT1901 a il:TextSource ;
+  il:name "Lyapunov, Nouvelle forme du théorème sur la limite de probabilité (1901)" ;
+  il:description "Lyapunov's 1901 paper proving the CLT via the method of characteristic functions." ;
+  il:year "1901"^^xsd:gYear .
+
+ex:Evidence_Lyapunov_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Lyapunov's primary works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_GeneralProblem1892 ;
+  il:derivedFromSource ex:Source_CLT1901 .
+
+ex:Evidence_Lyapunov_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Lyapunov's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Lyapunov_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Lyapunov breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Poincaré / Chebyshev / Kolmogorov)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:LyapunovStabilityTheory ; il:target poi:NBodyProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Lyapunov's stability theory addresses the same celestial mechanics stability problem (poi:NBodyProblem) Poincaré investigated in 1890-92." .
+
+ex:x02 a il:Connection ;
+  il:source ex:DirectMethod ; il:target poi:QualitativeDynamics ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Lyapunov's direct method and Poincaré's qualitative dynamics (poi:QualitativeDynamics) are complementary geometric and analytic approaches to the same ODE stability question." .
+
+ex:x03 a il:Connection ;
+  il:source ex:Lyapunov ; il:target cheb:Lyapunov ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "This agent is identical to cheb:Lyapunov in the Chebyshev lineage (owl:sameAs asserted on the individual)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:CharacteristicFunctionMethod ; il:target cheb:MethodOfMoments ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Lyapunov's characteristic-function method superseded and reformulated the method of moments (cheb:MethodOfMoments) used by Chebyshev and Markov for the CLT." .
+
+ex:x05 a il:Connection ;
+  il:source ex:LyapunovExponent ; il:target kol:KAMTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Lyapunov exponents are the diagnostic invariant used in KAM theory (kol:KAMTheorem) to distinguish stable (zero exponent) from chaotic (positive exponent) trajectories." .
+
+ex:x06 a il:Connection ;
+  il:source ex:LyapunovStabilityTheory ; il:target kol:StabilityProblem ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Kolmogorov's stability problem (kol:StabilityProblem) for Hamiltonian systems builds directly on Lyapunov's stability framework." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:StabilityMotionProblem ; il:target ex:StabilityMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The impossibility of solving most nonlinear ODEs motivates the meta-level escape to certificate-based stability." .
+
+ex:c02 a il:Connection ;
+  il:source ex:ExplicitSolutionObstacle ; il:target ex:StabilityMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The obstacle of unavailable explicit solutions drives the shift to the direct method." .
+
+ex:c03 a il:Connection ;
+  il:source ex:StabilityMetaLevelEscape ; il:target ex:LyapunovFunction ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The meta-level escape creates the Lyapunov function as the new certificate object." .
+
+ex:c04 a il:Connection ;
+  il:source ex:StabilityMetaLevelEscape ; il:target ex:DirectMethod ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The direct method is the resulting proof technique." .
+
+ex:c05 a il:Connection ;
+  il:source ex:LyapunovFunction ; il:target ex:LyapunovStabilityCondition ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The existence of a Lyapunov function reveals the invariant stability condition." .
+
+ex:c06 a il:Connection ;
+  il:source ex:DirectMethod ; il:target ex:LyapunovStabilityTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The direct method is the cornerstone enabling the whole stability theory edifice." .
+
+ex:c07 a il:Connection ;
+  il:source ex:LyapunovStabilityCondition ; il:target ex:AsymptoticStability ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "A strict Lyapunov condition (dV/dt < 0) yields asymptotic stability." .
+
+ex:c08 a il:Connection ;
+  il:source ex:Chebyshev ; il:target ex:CLTProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Chebyshev's 1887 gaps in the CLT proof motivated Lyapunov's rigorous solution." .
+
+ex:c09 a il:Connection ;
+  il:source ex:CLTProblem ; il:target ex:CLTDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The unsolved CLT problem motivates the lift into characteristic-function space." .
+
+ex:c10 a il:Connection ;
+  il:source ex:CLTDimensionalLift ; il:target ex:CharacteristicFunctionMethod ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional lift creates the characteristic-function method as a new instrument." .
+
+ex:c11 a il:Connection ;
+  il:source ex:CLTDimensionalLift ; il:target ex:CentralLimitTheorem ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The lift reveals and proves the CLT in its canonical form." .
+
+ex:c12 a il:Connection ;
+  il:source ex:CentralLimitTheorem ; il:target ex:LyapunovCondition ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The CLT proof requires the Lyapunov moment condition as a sufficient hypothesis." .
+
+ex:c13 a il:Connection ;
+  il:source ex:CentralLimitTheorem ; il:target ex:ProbabilityTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The CLT result enriches and anchors modern probability theory." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SensitivityProblem ; il:target ex:ExponentInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The question of measuring sensitivity to initial conditions motivates the discovery of characteristic exponents." .
+
+ex:c15 a il:Connection ;
+  il:source ex:ExponentInvariantDiscovery ; il:target ex:LyapunovExponent ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The invariant discovery event creates the Lyapunov exponent as a formal object." .
+
+ex:c16 a il:Connection ;
+  il:source ex:LyapunovExponent ; il:target ex:DynamicalSystemsTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The Lyapunov exponent becomes a central tool in the modern theory of dynamical systems." .
+
+ex:c17 a il:Connection ;
+  il:source ex:LyapunovStabilityTheory ; il:target ex:DynamicalSystemsTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Lyapunov stability theory is a founding pillar of the modern theory of dynamical systems." .
+
+ex:c18 a il:Connection ;
+  il:source ex:Markov ; il:target ex:CLTProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Markov's 1898 partial result on the CLT via moments preceded Lyapunov's definitive solution." .
+
+ex:c19 a il:Connection ;
+  il:source ex:LyapunovFunction ; il:target ex:DirectMethod ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Lyapunov function is the key instrument that makes the direct method possible." .
+
+ex:c20 a il:Connection ;
+  il:source ex:CharacteristicFunctionMethod ; il:target ex:ProbabilityTheory ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The characteristic function method transforms probability theory into a Fourier-analytic discipline." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Steklov ; il:target ex:LyapunovStabilityTheory ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Steklov, Lyapunov's doctoral student, extended and generalized Lyapunov's stability results." .
+
+ex:c22 a il:Connection ;
+  il:source ex:LyapunovExponent ; il:target ex:LyapunovStabilityCondition ;
+  il:connectionType il:preserves ;
+  il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Lyapunov_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Negative Lyapunov exponents are consistent with and refine the Lyapunov stability condition." .

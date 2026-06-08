@@ -1,0 +1,804 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/friedrichs-lineage#> .
+@prefix cou:  <https://example.org/courant-lineage#> .
+@prefix sob:  <https://example.org/sobolev-lineage#> .
+@prefix dh:   <https://example.org/hilbert-space-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/friedrichs-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/courant-lineage> ,
+    <https://example.org/sobolev-lineage> ,
+    <https://example.org/hilbert-space-lineage> ;
+  dct:title "Kurt Friedrichs Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Kurt Otto Friedrichs's idea-lineage (1901-1982), a German-American
+  mathematician, co-founder of the Courant Institute, and recipient of the National Medal
+  of Science (1976). Three breakthroughs are modelled with diverse operators:
+
+    1. CFL CONDITION (1928): with Courant and Lewy — a necessary stability criterion for
+       finite-difference approximations of hyperbolic PDEs, inverting the naive assumption
+       that discrete schemes always converge. (Primary SBO-1.)
+    2. MOLLIFIERS (1944): smooth approximation operators that regularise non-smooth
+       functions, embedding them into a richer space of smooth functions while preserving
+       PDE structure — enabling the rigorous treatment of weak solutions. (Primary SBO-3.)
+    3. SYMMETRIC HYPERBOLIC SYSTEMS (1954): re-framing first-order PDE systems as
+       symmetric hyperbolic operators guarantees well-posedness and energy estimates,
+       shifting the representation from classical to energy-based. (Primary SBO-4.)
+
+  Cross-links: Friedrichs appears in the Courant lineage (cou:Friedrichs); the CFL
+  condition targets cou:CFLCondition; mollifiers feed into the Sobolev weak-solution
+  framework (sob:SobolevSpace, sob:WeakDerivative); the symmetric hyperbolic operator
+  connects to Hilbert-space linear operator theory (dh:SelfAdjointOperator,
+  dh:LinearOperator). ex:Friedrichs owl:sameAs cou:Friedrichs.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 (analogy transfer) and GBO-2
+  (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural shape of the breakthroughs, not
+  Friedrichs's private cognition. The CFL paper is joint with Courant and Lewy. The
+  mollifier concept appears in his 1944 Transactions paper. Classifications are an
+  interpretive candidate model; dates are simplifications of a multi-year process.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:FriedrichsIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Kurt Friedrichs: CFL Condition, Mollifiers, and Symmetric Hyperbolic Systems" ;
+  il:description """
+  A lineage map from the stability criterion for PDE finite-difference schemes,
+  through the mollifier regularisation technique enabling weak solutions, to the
+  symmetric hyperbolic reformulation guaranteeing well-posedness of PDE systems.
+  """ ;
+  il:hasNode
+    ex:Friedrichs , ex:Courant , ex:Lewy , ex:Lax , ex:Stoker ,
+    ex:AppliedMathCommunity , ex:PDECommunity , ex:NumericalAnalysisCommunity ,
+
+    ex:PDEDomain , ex:NumericalAnalysisDomain , ex:FunctionalAnalysisDomain ,
+    ex:AppliedMathDomain ,
+
+    ex:NumericalStabilityProblem , ex:NonSmoothSolutionProblem ,
+    ex:WellPosednessProblem , ex:DivergenceObservation ,
+
+    ex:OldDiscreteSchemeRep , ex:NewSymmetricRep ,
+
+    ex:CFLFrameInversionEvent , ex:MollifierDimensionalLiftEvent ,
+    ex:SymmetricHyperbolicRepresentationShift ,
+
+    ex:CFLCondition , ex:FiniteDifferenceScheme , ex:CharacteristicSpeed ,
+    ex:StabilityInvariant , ex:MollifierOperator , ex:SmoothApproximation ,
+    ex:WeakSolution , ex:SymmetricHyperbolicOperator , ex:EnergyEstimate ,
+    ex:WellPosednessTheory , ex:FriedrichsExtension , ex:RichterSpace ,
+
+    ex:Pattern_DiscreteAnalogConstraint , ex:Pattern_SmoothApproximationLift ,
+    ex:Pattern_SymmetryEnablesWellPosedness ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:CFLBreakthrough ,
+    ex:MollifierBreakthrough ,
+    ex:SymmetricHyperbolicBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Friedrichs a il:Person ;
+  il:name "Kurt Otto Friedrichs" ;
+  il:description "German-American mathematician; co-founder of the Courant Institute; CFL condition, mollifiers, symmetric hyperbolic systems." ;
+  il:year "1901"^^xsd:gYear ;
+  schema:nationality "German-American" ;
+  schema:affiliation "Courant Institute of Mathematical Sciences, New York University" ;
+  schema:birthPlace "Kiel, Germany" ;
+  schema:deathDate "1982"^^xsd:gYear ;
+  schema:knowsAbout "partial differential equations" ;
+  schema:award "National Medal of Science (1976)" ;
+  owl:sameAs cou:Friedrichs .
+
+ex:Courant a il:Person ;
+  il:name "Richard Courant" ;
+  il:description "Friedrichs's mentor and co-author of the CFL paper; co-founder of the Courant Institute." ;
+  il:year "1888"^^xsd:gYear .
+
+ex:Lewy a il:Person ;
+  il:name "Hans Lewy" ;
+  il:description "Co-author of the CFL paper (1928); collaborator from Göttingen days." ;
+  il:year "1904"^^xsd:gYear .
+
+ex:Lax a il:Person ;
+  il:name "Peter Lax" ;
+  il:description "Student and collaborator of Friedrichs at the Courant Institute; hyperbolic conservation laws." ;
+  il:year "1926"^^xsd:gYear .
+
+ex:Stoker a il:Person ;
+  il:name "James J. Stoker" ;
+  il:description "Collaborator of Friedrichs at NYU on buckling and nonlinear mechanics." ;
+  il:year "1905"^^xsd:gYear .
+
+ex:AppliedMathCommunity a il:Community ;
+  il:name "Applied mathematics community" ;
+  il:description "The community working on PDE methods, numerical analysis, and mathematical physics." .
+
+ex:PDECommunity a il:Community ;
+  il:name "PDE community" ;
+  il:description "The community developing existence, uniqueness, and stability theory for partial differential equations." .
+
+ex:NumericalAnalysisCommunity a il:Community ;
+  il:name "Numerical analysis community" ;
+  il:description "The community working on finite-difference and finite-element methods for PDE approximation." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:PDEDomain a il:Domain ; il:name "Partial differential equations" .
+ex:NumericalAnalysisDomain a il:Domain ; il:name "Numerical analysis" .
+ex:FunctionalAnalysisDomain a il:Domain ; il:name "Functional analysis" .
+ex:AppliedMathDomain a il:Domain ; il:name "Applied mathematics" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:NumericalStabilityProblem a il:Problem ;
+  il:name "Stability of finite-difference PDE schemes" ;
+  il:description "When do finite-difference approximations to hyperbolic PDEs converge? Without a criterion linking time step to spatial grid, schemes diverge." ;
+  il:belongsToDomain ex:NumericalAnalysisDomain .
+
+ex:NonSmoothSolutionProblem a il:Problem ;
+  il:name "Non-smooth functions in PDE theory" ;
+  il:description "Classical PDE theory requires smooth solutions, but physically meaningful solutions (shock waves, corners) are not differentiable." ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:WellPosednessProblem a il:Problem ;
+  il:name "Well-posedness of first-order PDE systems" ;
+  il:description "For general first-order PDE systems, existence and uniqueness of solutions with energy estimates was not guaranteed without structural conditions." ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:DivergenceObservation a il:Observation ;
+  il:name "Naive finite-difference schemes diverge" ;
+  il:description "Empirical and analytic observation that finite-difference solutions of hyperbolic PDEs can blow up when the time step is too large relative to the spatial grid." ;
+  il:belongsToDomain ex:NumericalAnalysisDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldDiscreteSchemeRep a il:RepresentationState ;
+  il:name "Old representation: unconstrained discrete time-stepping" ;
+  il:description "Finite-difference schemes treated as direct discretisations without an explicit stability constraint linking time step and spatial grid spacing." ;
+  il:representationInput ex:NumericalStabilityProblem ;
+  il:representationPrimitive ex:FiniteDifferenceScheme ;
+  il:representationGoal ex:CFLCondition .
+
+ex:NewSymmetricRep a il:RepresentationState ;
+  il:name "New representation: symmetrically structured first-order PDE system" ;
+  il:description "First-order PDE systems are re-written so the coefficient matrices are symmetric, enabling energy estimates and guaranteeing well-posedness." ;
+  il:representationInput ex:WellPosednessProblem ;
+  il:representationPrimitive ex:SymmetricHyperbolicOperator ;
+  il:representationOutput ex:WellPosednessTheory ;
+  il:representationGoal ex:EnergyEstimate .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:CFLCondition a il:Principle ;
+  il:name "Courant-Friedrichs-Lewy (CFL) stability condition" ;
+  il:description "A necessary condition for convergence of explicit finite-difference schemes for hyperbolic PDEs: the time step must not exceed the spatial grid spacing divided by the characteristic speed." ;
+  il:createdBy ex:Friedrichs ;
+  il:createdBy ex:Courant ;
+  il:createdBy ex:Lewy ;
+  il:belongsToDomain ex:NumericalAnalysisDomain .
+
+ex:FiniteDifferenceScheme a il:Method ;
+  il:name "Finite-difference scheme" ;
+  il:description "A numerical method approximating a PDE by replacing derivatives with finite differences on a grid." ;
+  il:belongsToDomain ex:NumericalAnalysisDomain .
+
+ex:CharacteristicSpeed a il:Invariant ;
+  il:name "Characteristic speed" ;
+  il:description "The propagation speed of information in a hyperbolic PDE; the CFL condition requires the numerical time step not to exceed grid spacing divided by this speed." ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:StabilityInvariant a il:Invariant ;
+  il:name "Numerical stability (CFL number)" ;
+  il:description "The CFL number — ratio of wave travel distance per time step to grid spacing — must not exceed 1 for stability." ;
+  il:belongsToDomain ex:NumericalAnalysisDomain .
+
+ex:MollifierOperator a il:MathematicalObject ;
+  il:name "Mollifier" ;
+  il:description "A smooth compactly supported function used to regularise rough functions by convolution, producing smooth approximations that converge in appropriate function-space norms." ;
+  il:createdBy ex:Friedrichs ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:SmoothApproximation a il:MathematicalObject ;
+  il:name "Smooth approximation space" ;
+  il:description "The richer ambient space of smooth functions into which non-smooth functions are lifted by mollifier convolution." ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:WeakSolution a il:Concept ;
+  il:name "Weak solution" ;
+  il:description "A function satisfying a PDE in an integral (distributional) sense, enabled by mollifier regularisation; the appropriate notion for non-smooth physical solutions." ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:SymmetricHyperbolicOperator a il:MathematicalObject ;
+  il:name "Symmetric hyperbolic operator" ;
+  il:description "A first-order linear PDE operator whose coefficient matrices are symmetric, guaranteeing a positive-definite energy form and hence well-posedness." ;
+  il:createdBy ex:Friedrichs ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:EnergyEstimate a il:Invariant ;
+  il:name "Energy estimate" ;
+  il:description "An a-priori bound on the L² norm of a PDE solution, derived from the symmetry of the operator; the fundamental tool for well-posedness." ;
+  il:belongsToDomain ex:PDEDomain .
+
+ex:WellPosednessTheory a il:Theory ;
+  il:name "Well-posedness theory for symmetric hyperbolic systems" ;
+  il:description "Existence, uniqueness, and continuous dependence on data for first-order symmetric hyperbolic PDE systems, established by Friedrichs (1954)." ;
+  il:createdBy ex:Friedrichs ;
+  il:belongsToDomain ex:PDEDomain ;
+  il:usesMathematics ex:SymmetricHyperbolicOperator ;
+  il:addressesProblem ex:WellPosednessProblem .
+
+ex:FriedrichsExtension a il:MathematicalObject ;
+  il:name "Friedrichs extension" ;
+  il:description "The canonical self-adjoint extension of a densely-defined symmetric operator in Hilbert space, constructed using form methods; a key tool of spectral theory." ;
+  il:createdBy ex:Friedrichs ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+ex:RichterSpace a il:MathematicalObject ;
+  il:name "H-space (Friedrichs's Hilbert-space form domain)" ;
+  il:description "The Hilbert space completion used in the Friedrichs extension construction, sometimes called Friedrichs's H-space." ;
+  il:createdBy ex:Friedrichs ;
+  il:belongsToDomain ex:FunctionalAnalysisDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_DiscreteAnalogConstraint a il:InstanceToInvariantPattern ;
+  il:name "Discrete-analog constraint pattern" ;
+  il:description "An invariant (characteristic speed ratio) constrains the validity of a discrete analogue of a continuous equation." .
+
+ex:Pattern_SmoothApproximationLift a il:LocalToGlobalPattern ;
+  il:name "Smooth approximation lift pattern" ;
+  il:description "Non-smooth functions are embedded into a richer smooth ambient space via convolution, and results are recovered by limits." .
+
+ex:Pattern_SymmetryEnablesWellPosedness a il:ProcessToStructurePattern ;
+  il:name "Symmetry-enables-well-posedness pattern" ;
+  il:description "Imposing symmetry on operator coefficient matrices converts an ill-constrained system into one admitting energy estimates and hence well-posedness." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:CFLFrameInversionEvent a il:FrameInversionEvent ;
+  il:name "CFL stability-assumption inversion" ;
+  il:description "The naive assumption that any consistent finite-difference scheme approximating a hyperbolic PDE will converge is inverted: convergence requires the CFL constraint linking time step to characteristic speed and spatial grid." ;
+  il:performedBy ex:Friedrichs ;
+  il:performedBy ex:Courant ;
+  il:performedBy ex:Lewy ;
+  il:hasInput ex:NumericalStabilityProblem ;
+  il:hasInput ex:DivergenceObservation ;
+  il:hasOutput ex:CFLCondition ;
+  il:hasOutput ex:StabilityInvariant ;
+  il:invertsAssumption ex:FiniteDifferenceScheme ;
+  il:hasCognitivePattern ex:Pattern_DiscreteAnalogConstraint ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MollifierDimensionalLiftEvent a il:DimensionalLiftEvent ;
+  il:name "Mollifier dimensional lift" ;
+  il:description "Non-smooth (possibly non-differentiable) functions are lifted into a richer smooth-function ambient space by mollifier convolution; PDE analysis is performed in the smooth space and results are recovered by passing to the limit." ;
+  il:performedBy ex:Friedrichs ;
+  il:hasInput ex:NonSmoothSolutionProblem ;
+  il:hasOutput ex:MollifierOperator ;
+  il:hasOutput ex:WeakSolution ;
+  il:liftsInto ex:SmoothApproximation ;
+  il:hasCognitivePattern ex:Pattern_SmoothApproximationLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SymmetricHyperbolicRepresentationShift a il:RepresentationShift ;
+  il:name "Symmetric-hyperbolic representation shift" ;
+  il:description "First-order PDE systems are re-represented in a symmetrised form whose coefficient matrices are symmetric; this structural condition unlocks energy estimates and guarantees well-posedness." ;
+  il:performedBy ex:Friedrichs ;
+  il:triggeredBy ex:WellPosednessProblem ;
+  il:hasInput ex:OldDiscreteSchemeRep ;
+  il:hasOutput ex:NewSymmetricRep ;
+  il:oldRepresentation ex:OldDiscreteSchemeRep ;
+  il:newRepresentation ex:NewSymmetricRep ;
+  il:introducesPrimitive ex:SymmetricHyperbolicOperator ;
+  il:introducesPrimitive ex:EnergyEstimate ;
+  il:hasCognitivePattern ex:Pattern_SymmetryEnablesWellPosedness ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:CFLBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "CFL condition breakthrough" ;
+  il:description "Courant, Friedrichs, and Lewy's 1928 stability criterion for finite-difference approximation of hyperbolic PDEs." ;
+  il:performedBy ex:Friedrichs ;
+  il:performedBy ex:Courant ;
+  il:performedBy ex:Lewy ;
+  il:hasInput ex:NumericalStabilityProblem ;
+  il:hasOutput ex:CFLCondition ;
+  il:hasOutput ex:StabilityInvariant ;
+  il:hasCognitivePattern ex:Pattern_DiscreteAnalogConstraint ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Richard Courant, Kurt Friedrichs, and Hans Lewy" ;
+  bc:year 1928 ;
+  bc:workTitle "Über die partiellen Differenzengleichungen der mathematischen Physik" ;
+  bc:domain "Numerical analysis / partial differential equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption that any consistent
+  finite-difference discretisation of a hyperbolic PDE converges is replaced: a
+  necessary stability constraint (CFL number ≤ 1) linking time-step to characteristic
+  speed and grid spacing is identified.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the characteristic speed ratio (CFL number) is the
+      invariant that controls convergence.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the analogy between propagation speed of waves
+      and the grid ratio transfers the physics of characteristic propagation into the
+      discrete numerical setting (a GBO is never primary — CL-6).
+
+  Cross-link: directly targets cou:CFLCondition in the Courant lineage.
+  """ .
+
+ex:MollifierBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mollifier breakthrough" ;
+  il:description "Friedrichs's 1944 introduction of mollifiers as smooth approximation operators enabling rigorous treatment of weak PDE solutions." ;
+  il:performedBy ex:Friedrichs ;
+  il:hasInput ex:NonSmoothSolutionProblem ;
+  il:hasOutput ex:MollifierOperator ;
+  il:hasOutput ex:WeakSolution ;
+  il:hasCognitivePattern ex:Pattern_SmoothApproximationLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Kurt Otto Friedrichs" ;
+  bc:year 1944 ;
+  bc:workTitle "The identity of weak and strong extensions of differential operators" ;
+  bc:domain "Functional analysis / partial differential equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Non-smooth functions are embedded via mollifier
+  convolution into the richer ambient space of smooth (infinitely differentiable)
+  functions. Classical PDE analysis proceeds in the smooth space; results are recovered
+  by passing to the limit, making the original problem tractable.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the mollifier operator and the concept of a weak (or
+      strong) extension of a differential operator become new first-class objects in
+      PDE theory.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the single convolution-with-mollifier device unifies
+      weak and strong extensions, compressing a tangle of approximation arguments
+      into one elegant mechanism (a GBO is never primary — CL-6).
+
+  Cross-link: mollifiers feed directly into Sobolev-space theory (sob:SobolevSpace,
+  sob:WeakDerivative).
+  """ .
+
+ex:SymmetricHyperbolicBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Symmetric hyperbolic systems breakthrough" ;
+  il:description "Friedrichs's 1954 re-framing of first-order PDE systems as symmetric hyperbolic operators, guaranteeing well-posedness via energy estimates." ;
+  il:performedBy ex:Friedrichs ;
+  il:hasInput ex:WellPosednessProblem ;
+  il:hasOutput ex:SymmetricHyperbolicOperator ;
+  il:hasOutput ex:WellPosednessTheory ;
+  il:hasCognitivePattern ex:Pattern_SymmetryEnablesWellPosedness ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Kurt Otto Friedrichs" ;
+  bc:year 1954 ;
+  bc:workTitle "Symmetric hyperbolic linear differential equations" ;
+  bc:domain "Partial differential equations" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The same first-order PDE system is re-represented
+  by imposing symmetry on the coefficient matrices; this changes the explanatory
+  framework from one without guaranteed solution properties to one admitting energy
+  estimates and well-posedness.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the L² energy (derived from the symmetric form) is the
+      controlling invariant that propagates stably in time.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the analogy between symmetric matrices in linear
+      algebra (which yield real eigenvalues) and symmetric coefficient operators (which
+      yield real characteristics and energy estimates) is the generative insight
+      (a GBO is never primary — CL-6).
+
+  Cross-link: symmetric hyperbolic operators connect to Hilbert-space spectral theory
+  (dh:SelfAdjointOperator, dh:LinearOperator).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_NumericalStability a il:Trigger ;
+  il:roleEntity ex:NumericalStabilityProblem ;
+  il:roleInBreakthrough ex:CFLBreakthrough ;
+  il:roleDescription "The instability of naive finite-difference schemes triggers the CFL analysis." .
+
+ex:Role_Invariant_CFLNumber a il:InvariantRole ;
+  il:roleEntity ex:StabilityInvariant ;
+  il:roleInBreakthrough ex:CFLBreakthrough ;
+  il:roleDescription "The CFL number is the discovered invariant controlling stability." .
+
+ex:Role_NewPrimitive_Mollifier a il:NewPrimitiveRole ;
+  il:roleEntity ex:MollifierOperator ;
+  il:roleInBreakthrough ex:MollifierBreakthrough ;
+  il:roleDescription "The mollifier is the new tool enabling smooth approximation of rough functions." .
+
+ex:Role_ResultingTheory_WeakSolution a il:ResultingTheoryRole ;
+  il:roleEntity ex:WeakSolution ;
+  il:roleInBreakthrough ex:MollifierBreakthrough ;
+  il:roleDescription "Weak solutions become the standard notion for PDE solutions once mollifiers provide a rigorous foundation." .
+
+ex:Role_NewPrimitive_SymHyp a il:NewPrimitiveRole ;
+  il:roleEntity ex:SymmetricHyperbolicOperator ;
+  il:roleInBreakthrough ex:SymmetricHyperbolicBreakthrough ;
+  il:roleDescription "The symmetric hyperbolic operator is the new structural class guaranteeing well-posedness." .
+
+ex:Role_Invariant_EnergyEstimate a il:InvariantRole ;
+  il:roleEntity ex:EnergyEstimate ;
+  il:roleInBreakthrough ex:SymmetricHyperbolicBreakthrough ;
+  il:roleDescription "The energy estimate is the decisive invariant proving well-posedness." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_CFL1928 a il:TextSource ;
+  il:name "Courant, Friedrichs, Lewy — Über die partiellen Differenzengleichungen (1928)" ;
+  il:description "The CFL stability condition for finite-difference schemes." ;
+  il:year "1928"^^xsd:gYear .
+
+ex:Source_Mollifiers1944 a il:TextSource ;
+  il:name "Friedrichs — The identity of weak and strong extensions of differential operators (1944)" ;
+  il:description "Introduction of mollifiers and the equivalence of weak and strong differential operators." ;
+  il:year "1944"^^xsd:gYear .
+
+ex:Source_SymHyp1954 a il:TextSource ;
+  il:name "Friedrichs — Symmetric hyperbolic linear differential equations (1954)" ;
+  il:description "Symmetric hyperbolic systems, well-posedness, and energy estimates." ;
+  il:year "1954"^^xsd:gYear .
+
+ex:Evidence_Friedrichs_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Friedrichs's works" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_CFL1928 ;
+  il:derivedFromSource ex:Source_Mollifiers1944 ;
+  il:derivedFromSource ex:Source_SymHyp1954 .
+
+ex:Evidence_Friedrichs_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Friedrichs's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Friedrichs_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification of each Friedrichs breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Courant / Sobolev / Hilbert-Space)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:CFLCondition ;
+  il:target cou:CFLCondition ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The CFL condition modelled here is the same theorem as cou:CFLCondition in the Courant lineage; ex:Friedrichs owl:sameAs cou:Friedrichs." .
+
+ex:x02 a il:Connection ;
+  il:source ex:FiniteDifferenceScheme ;
+  il:target cou:FiniteDifference ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The finite-difference scheme concept is the same as cou:FiniteDifference in the Courant lineage." .
+
+ex:x03 a il:Connection ;
+  il:source ex:MollifierOperator ;
+  il:target sob:SobolevSpace ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Mollifiers are the principal tool for proving density of smooth functions in Sobolev spaces (sob:SobolevSpace)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:WeakSolution ;
+  il:target sob:WeakDerivative ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Weak solutions are defined using weak derivatives (sob:WeakDerivative); mollifiers link the two notions." .
+
+ex:x05 a il:Connection ;
+  il:source ex:SymmetricHyperbolicOperator ;
+  il:target dh:SelfAdjointOperator ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Symmetric hyperbolic operators are the PDE analogue of self-adjoint operators (dh:SelfAdjointOperator) in Hilbert space." .
+
+ex:x06 a il:Connection ;
+  il:source ex:FriedrichsExtension ;
+  il:target dh:LinearOperator ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The Friedrichs extension constructs the canonical self-adjoint extension of a symmetric linear operator (dh:LinearOperator) in Hilbert space." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:NumericalStabilityProblem ;
+  il:target ex:CFLFrameInversionEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The instability of finite-difference PDE schemes motivates the CFL analysis." .
+
+ex:c02 a il:Connection ;
+  il:source ex:DivergenceObservation ;
+  il:target ex:CFLFrameInversionEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Observed divergence of naive schemes triggers the frame inversion." .
+
+ex:c03 a il:Connection ;
+  il:source ex:CFLFrameInversionEvent ;
+  il:target ex:CFLCondition ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The frame inversion event produces the CFL stability condition." .
+
+ex:c04 a il:Connection ;
+  il:source ex:CFLCondition ;
+  il:target ex:FiniteDifferenceScheme ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The CFL condition constrains the time step in any finite-difference scheme." .
+
+ex:c05 a il:Connection ;
+  il:source ex:CharacteristicSpeed ;
+  il:target ex:CFLCondition ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The characteristic speed is the physical quantity the CFL condition links to the grid ratio." .
+
+ex:c06 a il:Connection ;
+  il:source ex:Lewy ;
+  il:target ex:CFLCondition ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Lewy co-created the CFL condition." .
+
+ex:c07 a il:Connection ;
+  il:source ex:NonSmoothSolutionProblem ;
+  il:target ex:MollifierDimensionalLiftEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The inability of classical smooth PDE theory to handle rough solutions motivates the mollifier construction." .
+
+ex:c08 a il:Connection ;
+  il:source ex:MollifierDimensionalLiftEvent ;
+  il:target ex:MollifierOperator ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The dimensional lift event introduces the mollifier operator." .
+
+ex:c09 a il:Connection ;
+  il:source ex:MollifierOperator ;
+  il:target ex:WeakSolution ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Mollifiers enable the rigorous definition and approximation of weak solutions." .
+
+ex:c10 a il:Connection ;
+  il:source ex:MollifierOperator ;
+  il:target ex:SmoothApproximation ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Mollifier convolution transforms a non-smooth function into a smooth approximation." .
+
+ex:c11 a il:Connection ;
+  il:source ex:SmoothApproximation ;
+  il:target ex:WeakSolution ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Smooth approximations in the lifted space are used to prove properties of weak solutions." .
+
+ex:c12 a il:Connection ;
+  il:source ex:Lax ;
+  il:target ex:SymmetricHyperbolicOperator ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Lax extended Friedrichs's symmetric hyperbolic framework to conservation laws." .
+
+ex:c13 a il:Connection ;
+  il:source ex:WellPosednessProblem ;
+  il:target ex:SymmetricHyperbolicRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The lack of general well-posedness theory motivates the symmetric re-framing." .
+
+ex:c14 a il:Connection ;
+  il:source ex:SymmetricHyperbolicRepresentationShift ;
+  il:target ex:SymmetricHyperbolicOperator ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The representation shift introduces the symmetric hyperbolic operator class." .
+
+ex:c15 a il:Connection ;
+  il:source ex:SymmetricHyperbolicOperator ;
+  il:target ex:EnergyEstimate ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The symmetric structure yields the energy estimate proving well-posedness." .
+
+ex:c16 a il:Connection ;
+  il:source ex:EnergyEstimate ;
+  il:target ex:WellPosednessTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The energy estimate is the key ingredient in the well-posedness proof." .
+
+ex:c17 a il:Connection ;
+  il:source ex:SymmetricHyperbolicOperator ;
+  il:target ex:WellPosednessTheory ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Symmetric hyperbolicity explains why these PDE systems are well-posed." .
+
+ex:c18 a il:Connection ;
+  il:source ex:FriedrichsExtension ;
+  il:target ex:RichterSpace ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The Friedrichs extension construction uses the H-space (form domain completion)." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Courant ;
+  il:target ex:CFLCondition ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Friedrichs_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Courant co-created the CFL condition." .
+
+ex:c20 a il:Connection ;
+  il:source ex:MollifierOperator ;
+  il:target ex:FriedrichsExtension ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The mollifier technique informs the form-domain construction in the Friedrichs extension." .
+
+ex:c21 a il:Connection ;
+  il:source ex:WeakSolution ;
+  il:target ex:WellPosednessTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Weak solutions are the solution concept for which symmetric hyperbolic well-posedness applies." .
+
+ex:c22 a il:Connection ;
+  il:source ex:Stoker ;
+  il:target ex:WellPosednessTheory ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Friedrichs_DER ;
+  il:confidence "0.76"^^xsd:decimal ;
+  il:note "Collaboration with Stoker on nonlinear mechanics problems provided applied context motivating well-posedness theory." .

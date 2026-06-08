@@ -1,0 +1,723 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/mittagleffler-lineage#> .
+@prefix wei:  <https://example.org/weierstrass-lineage#> .
+@prefix cau:  <https://example.org/cauchy-lineage#> .
+@prefix her:  <https://example.org/hermite-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/mittagleffler-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/weierstrass-lineage> ,
+    <https://example.org/cauchy-lineage> ,
+    <https://example.org/hermite-lineage> ;
+  dct:title "Gösta Mittag-Leffler Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Gösta Mittag-Leffler's idea-lineage (1846–1927), the Swedish
+  mathematician whose main contributions lie in complex analysis — particularly the
+  representation and classification of meromorphic functions. Three breakthroughs
+  are modelled with diverse primary operators:
+
+    1. MITTAG-LEFFLER THEOREM (1876–1884): any meromorphic function on the
+       complex plane (or a domain) is specified by its poles, their multiplicities,
+       and the principal parts of its Laurent expansion. A new kind of object —
+       the prescribed-singularity meromorphic function — is introduced. (Primary SBO-2.)
+
+    2. SUMMABILITY METHOD / MITTAG-LEFFLER STAR (1900–1905): a star-shaped region
+       for analytic continuation and a summation method for divergent series that
+       extend the reach of classical convergence. This reframes the boundary between
+       convergent and divergent series. (Primary SBO-1.)
+
+    3. ACTA MATHEMATICA FOUNDING (1882): founding the first truly international
+       mathematics journal, which restructured how mathematical knowledge was
+       communicated, certified, and internationalised — an institutional
+       representation shift. (Primary SBO-4.)
+
+  Cross-links: the Weierstrass lineage (direct teacher; entire-function product
+  theory motivated the poles theorem); the Cauchy lineage (residues and contour
+  integration are the analytic backbone); the Hermite lineage (Hermite was
+  Mittag-Leffler's Paris mentor and introduced him to elliptic functions).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; structural analogy transfer (GBO-1)
+  appears as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Mittag-Leffler's private psychology. The theorem evolved over 1876–1884 through
+  several papers; dates in this instance refer to the primary published forms. The
+  operator classifications are an interpretive candidate model.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:MittagLefflerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Gösta Mittag-Leffler: Theorem, Summability Star, and Acta Mathematica" ;
+  il:description """
+  A lineage map from the partial-fraction representation of meromorphic functions,
+  through the analytic-continuation star and divergent-series summability, to the
+  founding of the first international mathematics journal.
+  """ ;
+  il:hasNode
+    ex:MittagLeffler , ex:Weierstrass , ex:Hermite , ex:Phragmen , ex:Bendixson ,
+    ex:ComplexAnalysisCommunity , ex:ScandinavianMathCommunity , ex:InternationalMathCommunity ,
+
+    ex:ComplexAnalysisDomain , ex:RealAnalysisDomain , ex:EllipticFunctionDomain ,
+    ex:InstitutionalDomain ,
+
+    ex:MeromorphicRepresentationProblem , ex:DivergentSeriesProblem ,
+    ex:InternationalPublicationObstacle , ex:InfinitePolesObservation ,
+
+    ex:OldPartialFractionRep , ex:NewMeromorphicRep ,
+
+    ex:MeromorphicOntologyExpansion ,
+    ex:SummabilityFrameInversion ,
+    ex:ActaRepresentationShift ,
+
+    ex:MeromorphicFunction , ex:PrescribedPoleObject , ex:LaurentPrincipalPart ,
+    ex:UniformConvergenceInvariant , ex:MittagLefflerStar , ex:AnalyticContinuation ,
+    ex:ActaMathematica , ex:MittagLefflerTheorem , ex:SummabilityMethod ,
+    ex:ComplexFunctionTheory , ex:InternationalJournalConcept ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:MittagLefflerTheoremBreakthrough ,
+    ex:SummabilityStarBreakthrough ,
+    ex:ActaMathematicaBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:MittagLeffler a il:Person ;
+  il:name "Gösta Mittag-Leffler" ;
+  il:description "Swedish mathematician; founder of Acta Mathematica, the Mittag-Leffler theorem on meromorphic functions, and the Mittag-Leffler summability method." ;
+  il:year "1846"^^xsd:gYear ;
+  schema:nationality "Swedish" ;
+  schema:affiliation "Stockholm University" ;
+  schema:birthPlace "Stockholm, Sweden" ;
+  schema:deathDate "1927"^^xsd:gYear ;
+  schema:knowsAbout "complex analysis" .
+
+ex:Weierstrass a il:Person ;
+  il:name "Karl Weierstrass" ;
+  il:description "Mittag-Leffler's teacher in Berlin; his lectures on entire functions and elliptic functions set the direction of Mittag-Leffler's research." ;
+  il:year "1815"^^xsd:gYear .
+
+ex:Hermite a il:Person ;
+  il:name "Charles Hermite" ;
+  il:description "Mittag-Leffler's mentor in Paris; introduced him to elliptic functions and to Weierstrass's program." ;
+  il:year "1822"^^xsd:gYear .
+
+ex:Phragmen a il:Person ;
+  il:name "Edvard Phragmén" ;
+  il:description "Mittag-Leffler's gifted student and assistant editor of Acta Mathematica." ;
+  il:year "1863"^^xsd:gYear .
+
+ex:Bendixson a il:Person ;
+  il:name "Ivar Bendixson" ;
+  il:description "Student of Mittag-Leffler; contributed to complex analysis and differential equations." ;
+  il:year "1861"^^xsd:gYear .
+
+ex:ComplexAnalysisCommunity a il:Community ;
+  il:name "Complex analysis community" ;
+  il:description "The community of mathematicians working on analytic and meromorphic functions in the 19th–20th centuries." .
+
+ex:ScandinavianMathCommunity a il:Community ;
+  il:name "Scandinavian mathematics community" ;
+  il:description "The Nordic mathematical community that Mittag-Leffler organised and elevated through Acta Mathematica." .
+
+ex:InternationalMathCommunity a il:Community ;
+  il:name "International mathematics community" ;
+  il:description "The broad international community of research mathematicians that Acta Mathematica united." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ComplexAnalysisDomain a il:Domain ; il:name "Complex analysis" .
+ex:RealAnalysisDomain a il:Domain ; il:name "Real analysis" .
+ex:EllipticFunctionDomain a il:Domain ; il:name "Elliptic function theory" .
+ex:InstitutionalDomain a il:Domain ; il:name "Mathematical publishing and institutions" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:MeromorphicRepresentationProblem a il:Problem ;
+  il:name "Representing meromorphic functions by their singularities" ;
+  il:description "Can a meromorphic function be constructed from, and characterized by, a prescribed set of poles with prescribed principal parts of its Laurent expansion?" ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:DivergentSeriesProblem a il:Problem ;
+  il:name "Summing and analytically continuing beyond the radius of convergence" ;
+  il:description "A power series converges only inside its circle of convergence; can it be summed or continued meaningfully to a larger star-shaped domain?" ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:InternationalPublicationObstacle a il:Obstacle ;
+  il:name "Lack of an international mathematics journal" ;
+  il:description "In 1880, no journal existed that routinely published across national mathematical schools; results circulated slowly and unevenly." ;
+  il:belongsToDomain ex:InstitutionalDomain .
+
+ex:InfinitePolesObservation a il:Observation ;
+  il:name "Partial fractions fail for infinitely many poles" ;
+  il:description "Classical partial fraction decomposition works for rational functions (finitely many poles); for meromorphic functions with infinitely many poles, the series of principal parts may diverge without correction terms." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the Acta shift and the meromorphic shift)
+#################################################################
+
+ex:OldPartialFractionRep a il:RepresentationState ;
+  il:name "Old representation: meromorphic functions as rational-like objects" ;
+  il:description "Meromorphic functions treated by analogy with rational functions via finite partial fractions; no systematic way to handle infinitely many poles." ;
+  il:representationInput ex:MeromorphicRepresentationProblem ;
+  il:representationPrimitive ex:LaurentPrincipalPart ;
+  il:representationGoal ex:MittagLefflerTheorem .
+
+ex:NewMeromorphicRep a il:RepresentationState ;
+  il:name "New representation: meromorphic function as prescribed-pole sum" ;
+  il:description "A meromorphic function is specified by a convergent series of principal parts (with polynomial correction terms ensuring uniform convergence); poles and residues are the primary data." ;
+  il:representationInput ex:MeromorphicRepresentationProblem ;
+  il:representationPrimitive ex:PrescribedPoleObject ;
+  il:representationOutput ex:MittagLefflerTheorem ;
+  il:representationGoal ex:ComplexFunctionTheory .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:MeromorphicFunction a il:MathematicalObject ;
+  il:name "Meromorphic function" ;
+  il:description "A complex function analytic everywhere except at isolated poles." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:PrescribedPoleObject a il:MathematicalObject ;
+  il:name "Prescribed-pole meromorphic function" ;
+  il:description "A meromorphic function constructed to have a given discrete set of poles with given principal parts — the primary new object introduced by the Mittag-Leffler theorem." ;
+  il:createdBy ex:MittagLeffler ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:LaurentPrincipalPart a il:MathematicalObject ;
+  il:name "Laurent principal part" ;
+  il:description "The singular (negative-power) portion of the Laurent series expansion at a pole, encoding the local singularity data." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:UniformConvergenceInvariant a il:Invariant ;
+  il:name "Uniform convergence (on compact sets)" ;
+  il:description "The convergence mode that guarantees the infinite series of principal parts defines an analytic limit; the invariant preserved by the correction polynomial terms." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:MittagLefflerStar a il:MathematicalObject ;
+  il:name "Mittag-Leffler star" ;
+  il:description "The star-shaped region obtained by drawing rays from the centre of convergence until they hit a singularity; the natural domain of analytic continuation of a power series." ;
+  il:createdBy ex:MittagLeffler ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:AnalyticContinuation a il:Concept ;
+  il:name "Analytic continuation" ;
+  il:description "The extension of an analytic function to a larger domain beyond its initial region of definition." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:ActaMathematica a il:MathematicalObject ;
+  il:name "Acta Mathematica" ;
+  il:description "The international mathematical journal founded by Mittag-Leffler in 1882, with patronage of King Oscar II of Sweden; first truly international venue for mathematical research." ;
+  il:createdBy ex:MittagLeffler ;
+  il:belongsToDomain ex:InstitutionalDomain .
+
+ex:MittagLefflerTheorem a il:Principle ;
+  il:name "Mittag-Leffler theorem" ;
+  il:description "For any discrete set of points in the complex plane with prescribed principal parts, there exists a meromorphic function realizing those poles and residues; it is unique up to an entire function." ;
+  il:createdBy ex:MittagLeffler ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:SummabilityMethod a il:Method ;
+  il:name "Mittag-Leffler summability method" ;
+  il:description "A summation method (and associated star domain) that sums certain divergent series and extends analytic continuation to the Mittag-Leffler star of a power series." ;
+  il:createdBy ex:MittagLeffler ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:ComplexFunctionTheory a il:Theory ;
+  il:name "Theory of analytic and meromorphic functions" ;
+  il:description "The systematic theory of single-valued complex functions advanced by Mittag-Leffler, building on Weierstrass's program and Cauchy's integral methods." ;
+  il:createdBy ex:MittagLeffler ;
+  il:belongsToDomain ex:ComplexAnalysisDomain ;
+  il:usesMathematics ex:MittagLefflerTheorem ;
+  il:usesMathematics ex:MeromorphicFunction ;
+  il:addressesProblem ex:MeromorphicRepresentationProblem .
+
+ex:InternationalJournalConcept a il:Concept ;
+  il:name "International mathematics journal" ;
+  il:description "A journal publishing across national mathematical traditions, enabling cross-school diffusion of results." ;
+  il:belongsToDomain ex:InstitutionalDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SingularityToPrescribedObject a il:InstanceToInvariantPattern ;
+  il:name "Singularity-to-prescribed-object pattern" ;
+  il:description "Local singularity data (poles, principal parts) are assembled into a global function whose existence and uniqueness is guaranteed by uniform convergence." .
+
+ex:Pattern_ConvergenceBoundaryReframing a il:SolutionToSolvabilityPattern ;
+  il:name "Convergence-boundary reframing pattern" ;
+  il:description "The boundary of convergence is reframed: instead of a circle limiting the function, the star-shaped region gives the true domain of analytic continuation." .
+
+ex:Pattern_InstitutionalRepresentationShift a il:ProcessToStructurePattern ;
+  il:name "Institutional representation shift pattern" ;
+  il:description "A fragmented national publication landscape is replaced by a unified international structure — the journal as a permanent organising object." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:MeromorphicOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Meromorphic ontology expansion" ;
+  il:description "The class of prescribed-pole meromorphic functions is introduced: any discrete set of poles with prescribed principal parts can be realised, expanding the ontology of complex analysis beyond rational functions." ;
+  il:performedBy ex:MittagLeffler ;
+  il:hasInput ex:MeromorphicRepresentationProblem ;
+  il:hasInput ex:InfinitePolesObservation ;
+  il:hasOutput ex:MittagLefflerTheorem ;
+  il:hasOutput ex:PrescribedPoleObject ;
+  il:expandsOntologyWith ex:PrescribedPoleObject ;
+  il:expandsOntologyWith ex:MittagLefflerTheorem ;
+  il:hasCognitivePattern ex:Pattern_SingularityToPrescribedObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SummabilityFrameInversion a il:FrameInversionEvent ;
+  il:name "Summability star frame inversion" ;
+  il:description "The assumption that the circle of convergence is the natural domain of a power series is inverted: the Mittag-Leffler star (a ray-extended star-shaped domain) is the correct domain for analytic continuation, and divergent series can be summed beyond the circle." ;
+  il:performedBy ex:MittagLeffler ;
+  il:hasInput ex:DivergentSeriesProblem ;
+  il:hasOutput ex:MittagLefflerStar ;
+  il:hasOutput ex:SummabilityMethod ;
+  il:invertsAssumption ex:DivergentSeriesProblem ;
+  il:hasCognitivePattern ex:Pattern_ConvergenceBoundaryReframing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ActaRepresentationShift a il:RepresentationShift ;
+  il:name "Acta Mathematica institutional representation shift" ;
+  il:description "The fragmented landscape of national mathematical journals is re-represented as a single international publication: Acta Mathematica becomes the structural medium that certifies, translates, and internationalises mathematical results." ;
+  il:performedBy ex:MittagLeffler ;
+  il:triggeredBy ex:InternationalPublicationObstacle ;
+  il:hasInput ex:OldPartialFractionRep ;
+  il:hasOutput ex:NewMeromorphicRep ;
+  il:oldRepresentation ex:OldPartialFractionRep ;
+  il:newRepresentation ex:NewMeromorphicRep ;
+  il:introducesPrimitive ex:ActaMathematica ;
+  il:introducesPrimitive ex:InternationalJournalConcept ;
+  il:hasCognitivePattern ex:Pattern_InstitutionalRepresentationShift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:MittagLefflerTheoremBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mittag-Leffler theorem breakthrough" ;
+  il:description "The 1876–1884 theorem characterizing meromorphic functions by prescribed poles and principal parts, founding the systematic theory of meromorphic functions." ;
+  il:performedBy ex:MittagLeffler ;
+  il:hasInput ex:MeromorphicRepresentationProblem ;
+  il:hasInput ex:InfinitePolesObservation ;
+  il:hasOutput ex:MittagLefflerTheorem ;
+  il:hasOutput ex:PrescribedPoleObject ;
+  il:hasCognitivePattern ex:Pattern_SingularityToPrescribedObject ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gösta Mittag-Leffler" ;
+  bc:year 1884 ;
+  bc:workTitle "Sur la représentation analytique des fonctions monogènes uniformes d'une variable indépendante" ;
+  bc:domain "Complex analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The class of prescribed-pole meromorphic functions
+  is introduced as a canonical object of complex analysis: any discrete pole set with
+  prescribed principal parts can be realised by a convergent series with polynomial
+  correction terms.
+
+  Secondary:
+    SBO-5 Invariant Discovery: uniform convergence on compact sets is the invariant
+      that makes the infinite series of principal parts well-defined.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Weierstrass's entire-function factorisation
+      theorem (prescribing zeros) is the structural analogue transferred to the pole
+      setting for meromorphic functions (a GBO is never primary — CL-6).
+
+  Cross-link: directly continues Weierstrass's program (wei:WeierstrassEllipticFunction,
+  wei:AbelianFunctionTheory); uses Cauchy's residue machinery (cau:CauchyResidueTheorem).
+  """ .
+
+ex:SummabilityStarBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Mittag-Leffler star and summability breakthrough" ;
+  il:description "Mittag-Leffler's 1900–1905 introduction of the star-shaped analytic-continuation domain and the associated summability method for divergent series." ;
+  il:performedBy ex:MittagLeffler ;
+  il:hasInput ex:DivergentSeriesProblem ;
+  il:hasOutput ex:MittagLefflerStar ;
+  il:hasOutput ex:SummabilityMethod ;
+  il:hasCognitivePattern ex:Pattern_ConvergenceBoundaryReframing ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gösta Mittag-Leffler" ;
+  bc:year 1900 ;
+  bc:workTitle "Sur la représentation analytique d'une branche uniforme d'une fonction monogène (Note I–V)" ;
+  bc:domain "Complex analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational assumption — that the circle of
+  convergence is the natural domain of a power series — is replaced: the star-shaped
+  Mittag-Leffler star is the correct domain of analytic continuation, and divergent
+  series acquire meaning via the summability kernel.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the problem is lifted from the disk to the star domain
+      (a richer ambient region) in which continuation becomes possible.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the geometry of singularities in the
+      Weierstrass factorisation inspires the ray-tracing construction of the star
+      (a GBO is never primary — CL-6).
+
+  Cross-link: extends Cauchy's contour-integral framework (cau:AnalyticContinuation
+  via cau:ContourIntegral); builds on Weierstrass uniform-convergence tools
+  (wei:UniformConvergence).
+  """ .
+
+ex:ActaMathematicaBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Acta Mathematica founding breakthrough" ;
+  il:description "Mittag-Leffler's 1882 founding of the first truly international mathematics journal, reorganising mathematical communication across national schools." ;
+  il:performedBy ex:MittagLeffler ;
+  il:hasInput ex:InternationalPublicationObstacle ;
+  il:hasOutput ex:ActaMathematica ;
+  il:hasOutput ex:InternationalJournalConcept ;
+  il:hasCognitivePattern ex:Pattern_InstitutionalRepresentationShift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gösta Mittag-Leffler" ;
+  bc:year 1882 ;
+  bc:workTitle "Acta Mathematica (journal founding)" ;
+  bc:domain "Mathematical publishing and institutions" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The fragmented national mathematical publication
+  landscape is re-encoded as a single international journal; mathematical knowledge is
+  now represented (published, certified, and circulated) through a unified structural
+  medium.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the international journal as a recognised first-class
+      object of mathematical infrastructure is newly introduced.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: Mittag-Leffler's vision compressed the diversity of
+      European mathematical traditions into a single, elegant, universalist publication
+      (a GBO is never primary — CL-6).
+
+  Cross-link: Hermite's French school and Weierstrass's German school are the primary
+  national traditions unified in Acta (her:Hermite, wei:Weierstrass).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_InfinitePoles a il:Trigger ;
+  il:roleEntity ex:InfinitePolesObservation ;
+  il:roleInBreakthrough ex:MittagLefflerTheoremBreakthrough ;
+  il:roleDescription "The observation that classical partial fractions fail for infinitely many poles is the trigger." .
+
+ex:Role_NewPrimitive_PrescribedPole a il:NewPrimitiveRole ;
+  il:roleEntity ex:PrescribedPoleObject ;
+  il:roleInBreakthrough ex:MittagLefflerTheoremBreakthrough ;
+  il:roleDescription "The prescribed-pole meromorphic function is the new canonical object." .
+
+ex:Role_Invariant_UniformConvergence a il:InvariantRole ;
+  il:roleEntity ex:UniformConvergenceInvariant ;
+  il:roleInBreakthrough ex:MittagLefflerTheoremBreakthrough ;
+  il:roleDescription "Uniform convergence on compact sets is the invariant that validates the infinite principal-part series." .
+
+ex:Role_Trigger_DivergentSeries a il:Trigger ;
+  il:roleEntity ex:DivergentSeriesProblem ;
+  il:roleInBreakthrough ex:SummabilityStarBreakthrough ;
+  il:roleDescription "The limitation of the circle of convergence is the trigger for the star domain." .
+
+ex:Role_NewPrimitive_Star a il:NewPrimitiveRole ;
+  il:roleEntity ex:MittagLefflerStar ;
+  il:roleInBreakthrough ex:SummabilityStarBreakthrough ;
+  il:roleDescription "The Mittag-Leffler star is the new geometric object." .
+
+ex:Role_ResultingTheory_ComplexFunction a il:ResultingTheoryRole ;
+  il:roleEntity ex:ComplexFunctionTheory ;
+  il:roleInBreakthrough ex:MittagLefflerTheoremBreakthrough ;
+  il:roleDescription "The systematic theory of meromorphic functions is the resulting framework." .
+
+ex:Role_Trigger_PublicationGap a il:Trigger ;
+  il:roleEntity ex:InternationalPublicationObstacle ;
+  il:roleInBreakthrough ex:ActaMathematicaBreakthrough ;
+  il:roleDescription "The lack of an international journal is the institutional trigger." .
+
+ex:Role_NewPrimitive_Acta a il:NewPrimitiveRole ;
+  il:roleEntity ex:ActaMathematica ;
+  il:roleInBreakthrough ex:ActaMathematicaBreakthrough ;
+  il:roleDescription "Acta Mathematica is the new infrastructure primitive." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_ML1876 a il:TextSource ;
+  il:name "Mittag-Leffler, Sur la théorie des fonctions uniformes d'une variable, 1876" ;
+  il:description "First presentation of the meromorphic representation theorem to the Royal Swedish Academy of Sciences." ;
+  il:year "1876"^^xsd:gYear .
+
+ex:Source_ML1884 a il:TextSource ;
+  il:name "Mittag-Leffler, Acta Mathematica 4 (1884), 1–79" ;
+  il:description "Definitive published form of the Mittag-Leffler theorem incorporating Cantor's set-theoretic treatment of infinite pole sets." ;
+  il:year "1884"^^xsd:gYear .
+
+ex:Source_ML1900 a il:TextSource ;
+  il:name "Mittag-Leffler, Notes on summability (1900–1905)" ;
+  il:description "Series of five papers on analytic continuation, the star domain, and summability of divergent series." ;
+  il:year "1900"^^xsd:gYear .
+
+ex:Evidence_ML_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Mittag-Leffler's works" ;
+  il:description "Source evidence for the three breakthroughs from primary publications." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_ML1876 ;
+  il:derivedFromSource ex:Source_ML1884 ;
+  il:derivedFromSource ex:Source_ML1900 .
+
+ex:Evidence_ML_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Mittag-Leffler's contributions and their corpus links to Weierstrass, Cauchy, and Hermite." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_ML_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Mittag-Leffler breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS (Weierstrass / Cauchy / Hermite)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:MittagLefflerTheorem ; il:target wei:WeierstrassEllipticFunction ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Mittag-Leffler theorem generalises Weierstrass's elliptic-function construction to arbitrary meromorphic functions with prescribed poles (wei:WeierstrassEllipticFunction)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:PrescribedPoleObject ; il:target wei:AbelianFunctionTheory ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Prescribed-pole meromorphic functions extend the Abelian-function program in the Weierstrass lineage (wei:AbelianFunctionTheory)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:MittagLefflerTheorem ; il:target cau:CauchyResidueTheorem ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The Mittag-Leffler theorem relies on Cauchy's residue calculus to verify that prescribed principal parts correspond to valid pole data (cau:CauchyResidueTheorem)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:MittagLefflerStar ; il:target cau:ContourIntegral ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The summability star domain is defined via ray-analytic continuation, which uses contour integration along rays (cau:ContourIntegral)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:MittagLeffler ; il:target her:Hermite ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Hermite was Mittag-Leffler's Paris mentor and introduced him to elliptic functions; her:Hermite is the direct precursor." .
+
+ex:x06 a il:Connection ;
+  il:source ex:MeromorphicFunction ; il:target her:EllipticFunctionTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Meromorphic functions generalise elliptic functions (doubly-periodic meromorphic functions); the Mittag-Leffler theorem unifies both (her:EllipticFunctionTheory)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:MeromorphicRepresentationProblem ; il:target ex:MeromorphicOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The representation problem drives the ontology expansion." .
+
+ex:c02 a il:Connection ;
+  il:source ex:InfinitePolesObservation ; il:target ex:MeromorphicOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The observation that classical partial fractions fail motivates the new construction." .
+
+ex:c03 a il:Connection ;
+  il:source ex:MeromorphicOntologyExpansion ; il:target ex:MittagLefflerTheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The expansion event produces the theorem." .
+
+ex:c04 a il:Connection ;
+  il:source ex:UniformConvergenceInvariant ; il:target ex:MittagLefflerTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Uniform convergence on compact sets is what makes the series of principal parts converge." .
+
+ex:c05 a il:Connection ;
+  il:source ex:LaurentPrincipalPart ; il:target ex:PrescribedPoleObject ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The principal part data are assembled to define the prescribed-pole object." .
+
+ex:c06 a il:Connection ;
+  il:source ex:MittagLefflerTheorem ; il:target ex:ComplexFunctionTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_ML_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The theorem founds the systematic theory of meromorphic functions." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Weierstrass ; il:target ex:MittagLefflerTheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Weierstrass's lectures and factorisation theorem directly inspired the poles construction." .
+
+ex:c08 a il:Connection ;
+  il:source ex:DivergentSeriesProblem ; il:target ex:SummabilityFrameInversion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The convergence-radius limitation motivates the frame inversion." .
+
+ex:c09 a il:Connection ;
+  il:source ex:SummabilityFrameInversion ; il:target ex:MittagLefflerStar ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The inversion event produces the star-domain concept." .
+
+ex:c10 a il:Connection ;
+  il:source ex:SummabilityFrameInversion ; il:target ex:SummabilityMethod ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_CIT ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The frame inversion also produces the summability kernel." .
+
+ex:c11 a il:Connection ;
+  il:source ex:MittagLefflerStar ; il:target ex:AnalyticContinuation ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The star domain is the maximal domain of analytic continuation for a power series." .
+
+ex:c12 a il:Connection ;
+  il:source ex:AnalyticContinuation ; il:target ex:SummabilityMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Analytic continuation underlies the summability construction." .
+
+ex:c13 a il:Connection ;
+  il:source ex:InternationalPublicationObstacle ; il:target ex:ActaRepresentationShift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The gap in international publication motivates the founding shift." .
+
+ex:c14 a il:Connection ;
+  il:source ex:ActaRepresentationShift ; il:target ex:ActaMathematica ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The representation shift produces Acta Mathematica." .
+
+ex:c15 a il:Connection ;
+  il:source ex:ActaMathematica ; il:target ex:InternationalJournalConcept ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Acta Mathematica instantiates the concept of an international mathematics journal." .
+
+ex:c16 a il:Connection ;
+  il:source ex:Hermite ; il:target ex:MeromorphicRepresentationProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Hermite's lectures on elliptic functions introduced Mittag-Leffler to the meromorphic representation problem." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Phragmen ; il:target ex:ActaMathematica ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Phragmén was Mittag-Leffler's key student-assistant who helped edit and manage Acta Mathematica." .
+
+ex:c18 a il:Connection ;
+  il:source ex:MittagLefflerTheorem ; il:target ex:SummabilityMethod ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "The pole-characterization framework informs the summability construction." .
+
+ex:c19 a il:Connection ;
+  il:source ex:ComplexFunctionTheory ; il:target ex:ActaMathematica ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Mittag-Leffler's complex-analysis results gave him the mathematical authority to lead Acta Mathematica." .
+
+ex:c20 a il:Connection ;
+  il:source ex:MeromorphicFunction ; il:target ex:LaurentPrincipalPart ;
+  il:connectionType il:requires ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The theory of meromorphic functions requires Laurent principal parts at each pole." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Bendixson ; il:target ex:ComplexFunctionTheory ;
+  il:connectionType il:generalizes ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Bendixson, Mittag-Leffler's student, extended complex-function methods to differential equations." .
+
+ex:c22 a il:Connection ;
+  il:source ex:MittagLefflerTheorem ; il:target ex:MeromorphicFunction ;
+  il:connectionType il:explains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_ML_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The theorem explains the complete structure of any meromorphic function via its poles and principal parts." .

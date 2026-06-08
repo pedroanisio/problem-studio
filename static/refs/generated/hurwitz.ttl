@@ -1,0 +1,753 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/hurwitz-lineage#> .
+@prefix riem: <https://example.org/riemann-lineage#> .
+@prefix abel: <https://example.org/abel-lineage#> .
+@prefix kl:   <https://example.org/klein-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/hurwitz-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/riemann-lineage> ,
+    <https://example.org/abel-lineage> ,
+    <https://example.org/klein-lineage> ;
+  dct:title "Adolf Hurwitz Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Adolf Hurwitz's idea-lineage (1859-1919), a German mathematician
+  who worked on algebra, analysis, geometry, and number theory. Three breakthroughs
+  are modelled, with diverse primary operators:
+
+    1. HURWITZ AUTOMORPHISMS THEOREM (1893): the automorphism group of a compact
+       Riemann surface of genus g >= 2 has order at most 84(g-1). (Primary SBO-5.)
+    2. HURWITZ THEOREM ON NORMED DIVISION ALGEBRAS (1898): over the reals, the only
+       finite-dimensional normed division algebras are R, C, H, and O, of dimensions
+       1, 2, 4, and 8. (Primary SBO-2.)
+    3. RIEMANN-HURWITZ FORMULA (1891): a branched covering map between compact Riemann
+       surfaces satisfies a formula relating the genera, degree, and ramification data,
+       lifting Riemann's genus theory into a general map-theoretic framework.
+       (Primary SBO-3.)
+
+  Hurwitz sits across three corpus clusters: his automorphisms theorem builds on
+  Riemann's surface theory (riemann-lineage); his modular-function work and doctoral
+  training under Klein connect to the Klein lineage; and his early elliptic and
+  modular work continues the tradition originating with Abel (abel-lineage).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; GBO-1 (analogy transfer) and GBO-2
+  (aesthetic compression) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Hurwitz's private psychology. Classifications are an interpretive candidate
+  model, not established fact. Dates are simplifications. The Riemann-Hurwitz
+  formula builds on earlier work by Riemann; priority is shared.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:HurwitzIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Adolf Hurwitz: Automorphisms Theorem, Normed Division Algebras, and the Riemann-Hurwitz Formula" ;
+  il:description """
+  A lineage map from the automorphisms bound on Riemann surfaces, through the
+  classification of normed division algebras, to the Riemann-Hurwitz branching formula
+  generalizing genus theory to covering maps.
+  """ ;
+  il:hasNode
+    ex:Hurwitz , ex:Klein , ex:Hilbert , ex:Minkowski ,
+    ex:AnalysisCommunity , ex:AlgebraCommunity , ex:RiemannSurfaceCommunity ,
+
+    ex:ComplexAnalysisDomain , ex:AlgebraDomain , ex:NumberTheoryDomain ,
+    ex:TopologyDomain , ex:AlgebraicGeometryDomain ,
+
+    ex:AutomorphismBoundProblem , ex:DivisionAlgebraProblem ,
+    ex:CoveringMapProblem , ex:HigherDimNumberProblem ,
+
+    ex:OldGenusRep , ex:NewCoveringMapRep ,
+
+    ex:AutomorphismsInvariantDiscovery ,
+    ex:DivisionAlgebraOntologyExpansion ,
+    ex:RiemannHurwitzDimensionalLift ,
+
+    ex:RiemannSurface , ex:AutomorphismGroup , ex:HurwitzBound ,
+    ex:HurwitzGroup , ex:HyperbolicTiling , ex:ModularFunction ,
+    ex:EllipticModularTheory , ex:Genus ,
+    ex:NormedDivisionAlgebra , ex:RealNumbers , ex:ComplexNumbers ,
+    ex:Quaternions , ex:Octonions , ex:CompositionLaw ,
+    ex:HurwitzNDATheorem ,
+    ex:BranchedCovering , ex:RamificationIndex , ex:RiemannHurwitzFormula ,
+    ex:CoveringDegree , ex:RamificationData ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:HurwitzAutomorphismsBreakthrough ,
+    ex:HurwitzNDABreakthrough ,
+    ex:RiemannHurwitzBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Hurwitz a il:Person ;
+  il:name "Adolf Hurwitz" ;
+  il:description "German mathematician; the Hurwitz automorphisms theorem, the theorem on normed division algebras, and the Riemann-Hurwitz formula." ;
+  il:year "1859"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "ETH Zurich" ;
+  schema:birthPlace "Hildesheim, Germany" ;
+  schema:deathDate "1919"^^xsd:gYear ;
+  schema:knowsAbout "complex analysis, algebraic number theory, algebra" .
+
+ex:Klein a il:Person ;
+  il:name "Felix Klein" ;
+  il:description "Hurwitz's doctoral advisor; Erlangen Program and modular functions." ;
+  il:year "1849"^^xsd:gYear .
+
+ex:Hilbert a il:Person ;
+  il:name "David Hilbert" ;
+  il:description "Colleague and friend of Hurwitz in Königsberg; major figure in 20th-century mathematics." ;
+  il:year "1862"^^xsd:gYear .
+
+ex:Minkowski a il:Person ;
+  il:name "Hermann Minkowski" ;
+  il:description "Colleague of Hurwitz in Königsberg; geometry of numbers." ;
+  il:year "1864"^^xsd:gYear .
+
+ex:AnalysisCommunity a il:Community ;
+  il:name "Complex analysis community" ;
+  il:description "The community working on Riemann surfaces, analytic functions, and modular forms." .
+
+ex:AlgebraCommunity a il:Community ;
+  il:name "Algebra community" ;
+  il:description "The community studying algebraic structures including division algebras and quaternions." .
+
+ex:RiemannSurfaceCommunity a il:Community ;
+  il:name "Riemann surface and algebraic curve community" ;
+  il:description "The community developing Riemann surface theory and algebraic geometry of curves." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ComplexAnalysisDomain a il:Domain ; il:name "Complex analysis" .
+ex:AlgebraDomain a il:Domain ; il:name "Algebra" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:TopologyDomain a il:Domain ; il:name "Topology" .
+ex:AlgebraicGeometryDomain a il:Domain ; il:name "Algebraic geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:AutomorphismBoundProblem a il:Problem ;
+  il:name "Bounding automorphisms of Riemann surfaces" ;
+  il:description "How large can the group of conformal automorphisms of a compact Riemann surface of genus g >= 2 be? Is there a uniform bound in terms of the genus?" ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:DivisionAlgebraProblem a il:Problem ;
+  il:name "Classification of normed division algebras over the reals" ;
+  il:description "Are there normed division algebras over the reals beyond R, C, and H? What dimensions are possible?" ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:CoveringMapProblem a il:Problem ;
+  il:name "Genus formula for branched coverings" ;
+  il:description "How does the genus of a compact Riemann surface change under a branched covering map? How do ramification data constrain surface topology?" ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:HigherDimNumberProblem a il:Observation ;
+  il:name "Higher-dimensional analogues of complex numbers" ;
+  il:description "Hamilton's quaternions and Graves-Cayley octonions showed that normed division algebras beyond C exist; the question of exactly which dimensions are possible remained open." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for Riemann-Hurwitz breakthrough)
+#################################################################
+
+ex:OldGenusRep a il:RepresentationState ;
+  il:name "Old representation: genus as a surface invariant" ;
+  il:description "Genus is treated as an invariant of a single Riemann surface, not related to covering maps between surfaces." ;
+  il:representationInput ex:CoveringMapProblem ;
+  il:representationPrimitive ex:Genus ;
+  il:representationOutput ex:RiemannHurwitzFormula ;
+  il:representationGoal ex:CoveringMapProblem .
+
+ex:NewCoveringMapRep a il:RepresentationState ;
+  il:name "New representation: genus embedded in richer covering-map space" ;
+  il:description "The genus of a surface is understood through the degree, ramification, and topology of covering maps, embedded in a richer relational framework." ;
+  il:representationInput ex:CoveringMapProblem ;
+  il:representationPrimitive ex:BranchedCovering ;
+  il:representationPrimitive ex:RamificationIndex ;
+  il:representationOutput ex:RiemannHurwitzFormula ;
+  il:representationGoal ex:AlgebraicGeometryDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:RiemannSurface a il:MathematicalObject ;
+  il:name "Riemann surface" ;
+  il:description "A compact connected 1-dimensional complex manifold; the setting for Hurwitz's automorphisms theorem." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:AutomorphismGroup a il:MathematicalObject ;
+  il:name "Automorphism group of a Riemann surface" ;
+  il:description "The group of orientation-preserving conformal self-maps of a compact Riemann surface." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:HurwitzBound a il:Invariant ;
+  il:name "Hurwitz bound 84(g-1)" ;
+  il:description "The sharp upper bound on the order of the automorphism group of a compact Riemann surface of genus g >= 2." ;
+  il:createdBy ex:Hurwitz ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:HurwitzGroup a il:MathematicalObject ;
+  il:name "Hurwitz group" ;
+  il:description "A finite group achieving the bound 84(g-1) as the automorphism group of some compact Riemann surface." ;
+  il:createdBy ex:Hurwitz ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:HyperbolicTiling a il:MathematicalObject ;
+  il:name "(2,3,7) hyperbolic tiling" ;
+  il:description "The tiling of the hyperbolic plane by the (2,3,7) Schwarz triangle that underlies the construction of Hurwitz surfaces attaining the bound." ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:ModularFunction a il:MathematicalObject ;
+  il:name "Elliptic modular function" ;
+  il:description "A modular function for a congruence subgroup; central to Hurwitz's doctoral and early research work under Klein." ;
+  il:createdBy ex:Hurwitz ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:EllipticModularTheory a il:Theory ;
+  il:name "Theory of elliptic modular functions" ;
+  il:description "Hurwitz's doctoral and research programme on modular functions and their transformation equations, begun under Klein." ;
+  il:createdBy ex:Hurwitz ;
+  il:belongsToDomain ex:ComplexAnalysisDomain ;
+  il:usesMathematics ex:ModularFunction ;
+  il:addressesProblem ex:AutomorphismBoundProblem .
+
+ex:Genus a il:Invariant ;
+  il:name "Genus" ;
+  il:description "The topological genus of a compact Riemann surface; the central quantity in the Hurwitz bound and the Riemann-Hurwitz formula." ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:NormedDivisionAlgebra a il:MathematicalObject ;
+  il:name "Normed division algebra" ;
+  il:description "A real algebra with a multiplicative norm; Hurwitz proved only four exist: R, C, H, O." ;
+  il:createdBy ex:Hurwitz ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:RealNumbers a il:MathematicalObject ;
+  il:name "Real numbers R" ;
+  il:description "The 1-dimensional normed division algebra." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:ComplexNumbers a il:MathematicalObject ;
+  il:name "Complex numbers C" ;
+  il:description "The 2-dimensional normed division algebra." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:Quaternions a il:MathematicalObject ;
+  il:name "Quaternions H" ;
+  il:description "The 4-dimensional normed division algebra discovered by Hamilton." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:Octonions a il:MathematicalObject ;
+  il:name "Octonions O" ;
+  il:description "The 8-dimensional normed division algebra (Graves-Cayley); the largest." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:CompositionLaw a il:Principle ;
+  il:name "Composition law for quadratic forms" ;
+  il:description "The identity |ab| = |a||b| expressing that the norm is multiplicative; the key constraint whose satisfaction forces dimensions 1, 2, 4, 8." ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:HurwitzNDATheorem a il:Principle ;
+  il:name "Hurwitz theorem on normed division algebras" ;
+  il:description "Over the reals, the only finite-dimensional normed division algebras are R, C, H, and O, of dimensions 1, 2, 4, and 8 respectively (proved 1898)." ;
+  il:createdBy ex:Hurwitz ;
+  il:belongsToDomain ex:AlgebraDomain .
+
+ex:BranchedCovering a il:MathematicalObject ;
+  il:name "Branched covering map" ;
+  il:description "A finite-degree holomorphic map between compact Riemann surfaces that is locally injective except at finitely many branch points." ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:RamificationIndex a il:Invariant ;
+  il:name "Ramification index" ;
+  il:description "The local multiplicity of a covering map at a branch point; the key datum entering the Riemann-Hurwitz formula." ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:RiemannHurwitzFormula a il:Principle ;
+  il:name "Riemann-Hurwitz formula" ;
+  il:description "For a degree-d branched covering f: X -> Y of compact Riemann surfaces, 2g(X)-2 = d(2g(Y)-2) + sum of (e_p - 1), relating genera, degree, and ramification." ;
+  il:createdBy ex:Hurwitz ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:CoveringDegree a il:MathematicalObject ;
+  il:name "Covering degree" ;
+  il:description "The degree d of a branched covering map; the number of pre-images of a generic point." ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+ex:RamificationData a il:MathematicalObject ;
+  il:name "Ramification data" ;
+  il:description "The collection of branch points and ramification indices of a covering map, which together with the degree determine the genus change." ;
+  il:belongsToDomain ex:AlgebraicGeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_InvariantBoundFromHyperbolic a il:InstanceToInvariantPattern ;
+  il:name "Invariant-bound-from-hyperbolic-tiling pattern" ;
+  il:description "A uniform bound on algebraic complexity (automorphism order) is derived from the combinatorics of a hyperbolic tiling, making the bound a topological invariant." .
+
+ex:Pattern_ClassificationByCompositionLaw a il:RelationToObjectPattern ;
+  il:name "Classification-by-composition-law pattern" ;
+  il:description "A classification of algebraic structures (division algebras) is accomplished by enforcing a multiplicative composition law, reducing possibilities to a finite list." .
+
+ex:Pattern_EmbedGenusInCoveringSpace a il:LocalToGlobalPattern ;
+  il:name "Embed-genus-in-covering-space pattern" ;
+  il:description "A local invariant (ramification index) and a global map structure (covering degree) are assembled into a formula governing the global topology (genus)." .
+
+#################################################################
+# 8. COGNITIVE EVENTS / BREAKTHROUGH MECHANICS
+#################################################################
+
+ex:AutomorphismsInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Discovery of the 84(g-1) automorphism bound" ;
+  il:description "Hurwitz established that the order of the conformal automorphism group of any compact Riemann surface of genus g >= 2 is bounded by the topological invariant 84(g-1), sharp via the (2,3,7)-triangle group." ;
+  il:performedBy ex:Hurwitz ;
+  il:hasInput ex:AutomorphismBoundProblem ;
+  il:hasOutput ex:HurwitzBound ;
+  il:hasOutput ex:HurwitzGroup ;
+  il:discoversInvariant ex:HurwitzBound ;
+  il:hasCognitivePattern ex:Pattern_InvariantBoundFromHyperbolic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:DivisionAlgebraOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Classification of normed division algebras" ;
+  il:description "Hurwitz established that over the reals, only four normed division algebras exist (R, C, H, O), introducing the class of normed division algebras and the composition law as the organising concept." ;
+  il:performedBy ex:Hurwitz ;
+  il:hasInput ex:DivisionAlgebraProblem ;
+  il:hasInput ex:HigherDimNumberProblem ;
+  il:hasOutput ex:HurwitzNDATheorem ;
+  il:hasOutput ex:NormedDivisionAlgebra ;
+  il:expandsOntologyWith ex:NormedDivisionAlgebra ;
+  il:expandsOntologyWith ex:CompositionLaw ;
+  il:hasCognitivePattern ex:Pattern_ClassificationByCompositionLaw ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:RiemannHurwitzDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Riemann-Hurwitz formula: lifting genus into covering-map space" ;
+  il:description "Hurwitz lifted the genus, a single-surface invariant, into the richer space of branched covering maps between surfaces, in which the problem of relating genera becomes linear in degree and ramification data." ;
+  il:performedBy ex:Hurwitz ;
+  il:triggeredBy ex:CoveringMapProblem ;
+  il:hasInput ex:OldGenusRep ;
+  il:hasOutput ex:NewCoveringMapRep ;
+  il:hasOutput ex:RiemannHurwitzFormula ;
+  il:liftsInto ex:NewCoveringMapRep ;
+  il:oldRepresentation ex:OldGenusRep ;
+  il:newRepresentation ex:NewCoveringMapRep ;
+  il:hasCognitivePattern ex:Pattern_EmbedGenusInCoveringSpace ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:HurwitzAutomorphismsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hurwitz automorphisms theorem breakthrough" ;
+  il:description "Hurwitz's 1893 theorem that the automorphism group of a compact Riemann surface of genus g >= 2 has order at most 84(g-1), a universal topological invariant." ;
+  il:performedBy ex:Hurwitz ;
+  il:hasInput ex:AutomorphismBoundProblem ;
+  il:hasOutput ex:HurwitzBound ;
+  il:hasOutput ex:HurwitzGroup ;
+  il:hasCognitivePattern ex:Pattern_InvariantBoundFromHyperbolic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Adolf Hurwitz" ;
+  bc:year 1893 ;
+  bc:workTitle "Über algebraische Gebilde mit eindeutigen Transformationen in sich" ;
+  bc:domain "Complex analysis / algebraic geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The number 84(g-1) is discovered as a universal
+  topological invariant bounding automorphism-group order across all Riemann surfaces
+  of genus >= 2.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: instead of computing automorphisms of individual surfaces,
+      Hurwitz asks for the maximum possible order as a function of genus, escaping the
+      object level.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the hyperbolic (2,3,7)-triangle tiling, known
+      from Klein's and Schwarz's work, is recognized as the extremal structure behind
+      the bound (a GBO is never primary -- CL-6).
+
+  Cross-link: Riemann's genus concept (riemann-lineage:Genus) is the invariant that
+  parametrises the bound.
+  """ .
+
+ex:HurwitzNDABreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hurwitz normed division algebras theorem breakthrough" ;
+  il:description "Hurwitz's 1898 proof that the only finite-dimensional normed division algebras over the reals are R, C, H, and O (dimensions 1, 2, 4, 8)." ;
+  il:performedBy ex:Hurwitz ;
+  il:hasInput ex:DivisionAlgebraProblem ;
+  il:hasInput ex:HigherDimNumberProblem ;
+  il:hasOutput ex:HurwitzNDATheorem ;
+  il:hasOutput ex:NormedDivisionAlgebra ;
+  il:hasCognitivePattern ex:Pattern_ClassificationByCompositionLaw ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Adolf Hurwitz" ;
+  bc:year 1898 ;
+  bc:workTitle "Über die Composition der quadratischen Formen von beliebig vielen Variabeln" ;
+  bc:domain "Algebra" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The class of normed division algebras is
+  introduced as a precise object of study; the composition law |ab| = |a||b| is
+  the organising axiom that reduces the infinite search to four algebras.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the dimensions 1, 2, 4, 8 are discovered as the only
+      possible dimensions for such algebras, providing a finite classification.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the surprising economy of exactly four algebras
+      (the minimal non-redundant list R, C, H, O) provides the aesthetic force
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: Abel's elliptic functions and Abel's group theory underlie the algebraic
+  tradition that Hamilton's quaternions (one of the four algebras) extended
+  (abel-lineage:AbelianGroup).
+  """ .
+
+ex:RiemannHurwitzBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Riemann-Hurwitz formula breakthrough" ;
+  il:description "Hurwitz's generalization of Riemann's genus theory to branched covering maps: the formula 2g(X)-2 = d(2g(Y)-2) + sum(e_p - 1), embedding genus in a richer covering-map framework." ;
+  il:performedBy ex:Hurwitz ;
+  il:hasInput ex:CoveringMapProblem ;
+  il:hasOutput ex:RiemannHurwitzFormula ;
+  il:hasOutput ex:RamificationData ;
+  il:hasCognitivePattern ex:Pattern_EmbedGenusInCoveringSpace ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Adolf Hurwitz" ;
+  bc:year 1891 ;
+  bc:workTitle "Über Riemann'sche Flächen mit gegebenen Verzweigungspunkten" ;
+  bc:domain "Algebraic geometry / Riemann surface theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Hurwitz embeds the genus of a Riemann surface
+  into the richer ambient space of branched covering maps between surfaces; in that
+  lifted space, the relationship between genera becomes a linear formula in degree
+  and ramification.
+
+  Secondary:
+    SBO-4 Representation Shift: genus is re-represented not as an intrinsic number
+      but as a datum derived from a covering-map structure (degree + ramification).
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the classical Riemann-Hurwitz lifting
+      generalizes the Riemann sphere branching formula by structural analogy to higher
+      genus (a GBO is never primary -- CL-6).
+
+  Cross-link: Riemann's Riemann surface (riemann-lineage:RiemannSurface) and genus
+  (riemann-lineage:Genus) are the foundational objects the formula builds on.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_AutomorphismBound a il:Trigger ;
+  il:roleEntity ex:AutomorphismBoundProblem ;
+  il:roleInBreakthrough ex:HurwitzAutomorphismsBreakthrough ;
+  il:roleDescription "The question of a uniform bound on automorphism-group order drives the theorem." .
+
+ex:Role_Invariant_HurwitzBound a il:InvariantRole ;
+  il:roleEntity ex:HurwitzBound ;
+  il:roleInBreakthrough ex:HurwitzAutomorphismsBreakthrough ;
+  il:roleDescription "The bound 84(g-1) is the discovered invariant." .
+
+ex:Role_NewPrimitive_NormedDivAlg a il:NewPrimitiveRole ;
+  il:roleEntity ex:NormedDivisionAlgebra ;
+  il:roleInBreakthrough ex:HurwitzNDABreakthrough ;
+  il:roleDescription "The normed division algebra is the new class of objects introduced." .
+
+ex:Role_Invariant_Dimensions1248 a il:InvariantRole ;
+  il:roleEntity ex:HurwitzNDATheorem ;
+  il:roleInBreakthrough ex:HurwitzNDABreakthrough ;
+  il:roleDescription "The dimensions 1, 2, 4, 8 are the discovered invariant of the classification." .
+
+ex:Role_Trigger_CoveringMap a il:Trigger ;
+  il:roleEntity ex:CoveringMapProblem ;
+  il:roleInBreakthrough ex:RiemannHurwitzBreakthrough ;
+  il:roleDescription "The problem of relating genera under branched coverings motivates the formula." .
+
+ex:Role_ResultingTheory_RHFormula a il:ResultingTheoryRole ;
+  il:roleEntity ex:RiemannHurwitzFormula ;
+  il:roleInBreakthrough ex:RiemannHurwitzBreakthrough ;
+  il:roleDescription "The Riemann-Hurwitz formula is the resulting theoretical tool." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Automorphisms1893 a il:TextSource ;
+  il:name "Hurwitz, Über algebraische Gebilde mit eindeutigen Transformationen in sich (1893)" ;
+  il:description "The paper proving the 84(g-1) automorphism bound." ;
+  il:year "1893"^^xsd:gYear .
+
+ex:Source_NDA1898 a il:TextSource ;
+  il:name "Hurwitz, Über die Composition der quadratischen Formen von beliebig vielen Variabeln (1898)" ;
+  il:description "The paper classifying normed division algebras as R, C, H, O." ;
+  il:year "1898"^^xsd:gYear .
+
+ex:Source_RiemannHurwitz1891 a il:TextSource ;
+  il:name "Hurwitz, Über Riemann'sche Flächen mit gegebenen Verzweigungspunkten (1891)" ;
+  il:description "The paper establishing the Riemann-Hurwitz branching formula." ;
+  il:year "1891"^^xsd:gYear .
+
+ex:Evidence_Hurwitz_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Hurwitz's primary papers" ;
+  il:description "Source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Automorphisms1893 ;
+  il:derivedFromSource ex:Source_NDA1898 ;
+  il:derivedFromSource ex:Source_RiemannHurwitz1891 .
+
+ex:Evidence_Hurwitz_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Hurwitz's contributions and their cross-lineage links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Hurwitz_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Hurwitz breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#     (riemann-lineage / abel-lineage / klein-lineage)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:RiemannHurwitzFormula ; il:target riem:RiemannSurface ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The Riemann-Hurwitz formula is defined for branched coverings between Riemann surfaces (riem:RiemannSurface)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:HurwitzBound ; il:target riem:Genus ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The Hurwitz bound 84(g-1) is parametrised by Riemann's genus invariant (riem:Genus)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:EllipticModularTheory ; il:target abel:EllipticFunction ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Hurwitz's theory of elliptic modular functions builds on the elliptic functions of the Abel tradition (abel:EllipticFunction)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:HurwitzNDATheorem ; il:target abel:AbelianGroup ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "The abelian structure of R and C (the two commutative normed division algebras) connects to the Abelian group theory of the Abel lineage (abel:AbelianGroup)." .
+
+ex:x05 a il:Connection ;
+  il:source ex:ModularFunction ; il:target kl:ModularFunction ;
+  il:connectionType il:dependsOn ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Hurwitz's modular functions are a direct continuation of Klein's modular-function programme (kl:ModularFunction)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:HurwitzGroup ; il:target kl:IcosahedralSymmetryGroup ;
+  il:connectionType il:analogizesWith ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Hurwitz groups (automorphism groups of Hurwitz surfaces) are analogous in structure to Klein's icosahedral symmetry group (kl:IcosahedralSymmetryGroup), both arising from triangle-group quotients." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:AutomorphismBoundProblem ; il:target ex:AutomorphismsInvariantDiscovery ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The problem of bounding automorphisms motivates the invariant discovery." .
+
+ex:c02 a il:Connection ;
+  il:source ex:AutomorphismsInvariantDiscovery ; il:target ex:HurwitzBound ;
+  il:connectionType il:reveals ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The discovery reveals the sharp bound 84(g-1)." .
+
+ex:c03 a il:Connection ;
+  il:source ex:HyperbolicTiling ; il:target ex:HurwitzBound ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The (2,3,7)-tiling provides the extremal construction establishing sharpness of the bound." .
+
+ex:c04 a il:Connection ;
+  il:source ex:ModularFunction ; il:target ex:AutomorphismBoundProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Hurwitz's modular-function background directs attention to surface automorphisms." .
+
+ex:c05 a il:Connection ;
+  il:source ex:HurwitzBound ; il:target ex:HurwitzGroup ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The bound defines the class of Hurwitz groups as those achieving it." .
+
+ex:c06 a il:Connection ;
+  il:source ex:RiemannSurface ; il:target ex:AutomorphismGroup ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "A Riemann surface of genus >= 2 has a finite automorphism group." .
+
+ex:c07 a il:Connection ;
+  il:source ex:HigherDimNumberProblem ; il:target ex:DivisionAlgebraOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The observation that H and O exist raises the classification question." .
+
+ex:c08 a il:Connection ;
+  il:source ex:DivisionAlgebraProblem ; il:target ex:DivisionAlgebraOntologyExpansion ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The classification problem drives the ontology expansion." .
+
+ex:c09 a il:Connection ;
+  il:source ex:DivisionAlgebraOntologyExpansion ; il:target ex:HurwitzNDATheorem ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The expansion event yields the classification theorem." .
+
+ex:c10 a il:Connection ;
+  il:source ex:CompositionLaw ; il:target ex:NormedDivisionAlgebra ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The composition law |ab|=|a||b| is the defining constraint." .
+
+ex:c11 a il:Connection ;
+  il:source ex:Quaternions ; il:target ex:HurwitzNDATheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The quaternions are one of the four classified algebras." .
+
+ex:c12 a il:Connection ;
+  il:source ex:Octonions ; il:target ex:HurwitzNDATheorem ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The octonions are the largest of the four classified algebras." .
+
+ex:c13 a il:Connection ;
+  il:source ex:CoveringMapProblem ; il:target ex:RiemannHurwitzDimensionalLift ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The branched-covering problem motivates the dimensional lift." .
+
+ex:c14 a il:Connection ;
+  il:source ex:RiemannHurwitzDimensionalLift ; il:target ex:RiemannHurwitzFormula ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional lift produces the Riemann-Hurwitz formula." .
+
+ex:c15 a il:Connection ;
+  il:source ex:Genus ; il:target ex:RiemannHurwitzFormula ;
+  il:connectionType il:constrains ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The genus of both surfaces enters the formula as the key topological datum." .
+
+ex:c16 a il:Connection ;
+  il:source ex:BranchedCovering ; il:target ex:RiemannHurwitzFormula ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The branched covering map is the central structure the formula describes." .
+
+ex:c17 a il:Connection ;
+  il:source ex:RamificationIndex ; il:target ex:RiemannHurwitzFormula ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Ramification indices are the local data entering the formula." .
+
+ex:c18 a il:Connection ;
+  il:source ex:RiemannHurwitzFormula ; il:target ex:HurwitzAutomorphismsBreakthrough ;
+  il:connectionType il:enables ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The Riemann-Hurwitz formula is an ingredient in proving the automorphisms bound via quotient maps." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Klein ; il:target ex:EllipticModularTheory ;
+  il:connectionType il:enables ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Klein, as Hurwitz's doctoral advisor, founded the modular-function programme Hurwitz developed." .
+
+ex:c20 a il:Connection ;
+  il:source ex:EllipticModularTheory ; il:target ex:ModularFunction ;
+  il:connectionType il:creates ; il:qualityStatus kt:VRF ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The modular-function theory produces a rich class of modular functions." .
+
+ex:c21 a il:Connection ;
+  il:source ex:HurwitzNDATheorem ; il:target ex:AlgebraDomain ;
+  il:connectionType il:enables ; il:qualityStatus kt:RCL ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "The NDA classification opens the algebra of exceptional structures (octonions, G2, etc.)." .
+
+ex:c22 a il:Connection ;
+  il:source ex:Hilbert ; il:target ex:AutomorphismBoundProblem ;
+  il:connectionType il:motivates ; il:qualityStatus kt:DRV ; il:hasEvidence ex:Evidence_Hurwitz_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Hurwitz's friendship and close collaboration with Hilbert in Königsberg provided intellectual stimulus for deep structural questions about Riemann surfaces." .
