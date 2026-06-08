@@ -1,0 +1,847 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/riemann-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix eul:  <https://example.org/euler-lineage#> .
+@prefix cau:  <https://example.org/cauchy-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/riemann-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/gauss-lineage> ,
+    <https://example.org/euler-lineage> ,
+    <https://example.org/cauchy-lineage> ;
+  dct:title "Bernhard Riemann Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Bernhard Riemann's idea-lineage (1826-1866), a German
+  mathematician who revolutionised analysis, geometry, and number theory in a
+  career of remarkable brevity. Three breakthroughs are modelled, with diverse
+  primary operators:
+
+    1. RIEMANN SURFACES (1851 dissertation): topological surfaces that uniformise
+       multi-valued complex functions, founding complex analysis geometrically.
+       (Primary SBO-2 Ontology Expansion.)
+
+    2. RIEMANNIAN GEOMETRY (1854 habilitation lecture): a general theory of
+       n-dimensional curved manifolds with an intrinsic metric tensor, severing
+       geometry from its Euclidean anchor and laying the framework for general
+       relativity. (Primary SBO-1 Frame Inversion.)
+
+    3. RIEMANN ZETA FUNCTION AND HYPOTHESIS (1859 paper): the Euler zeta product
+       extended to the complex plane; prime distribution linked to the zeros of
+       ζ(s); the Riemann Hypothesis conjectured. (Primary SBO-3 Dimensional Lift.)
+
+  Cross-links: imports the Gauss lineage (Gaussian curvature, Theorema Egregium,
+  intrinsic geometry as antecedents of Riemannian geometry); the Euler lineage
+  (Euler product formula as input to the zeta-function breakthrough); and the
+  Cauchy lineage (complex analysis foundations Riemann built upon for Riemann
+  surfaces).
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Riemann's private cognition. Dates follow the standard historical record.
+  Classifications are an interpretive candidate model, not established fact.
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; GBO-1 and GBO-2
+  appear only as bc:hasGenerativeSource.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:RiemannIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Bernhard Riemann: Riemann Surfaces, Riemannian Geometry, and the Zeta Function" ;
+  il:description """
+  A lineage map from the geometric uniformisation of complex functions, through
+  the general curvature theory of n-dimensional manifolds, to the analytic
+  continuation of the zeta function and the distribution of prime numbers.
+  """ ;
+  il:hasNode
+    ex:Riemann , ex:Gauss , ex:Dirichlet , ex:Dedekind ,
+    ex:MathematicsCommunity , ex:ComplexAnalysisCommunity , ex:GeometryCommunity ,
+    ex:NumberTheoryCommunity ,
+
+    ex:ComplexAnalysisDomain , ex:DifferentialGeometryDomain ,
+    ex:NumberTheoryDomain , ex:TopologyDomain , ex:AnalysisDomain ,
+
+    ex:MultivaluedFunctionProblem , ex:CurvatureInNDimensionsProblem ,
+    ex:PrimeDistributionProblem , ex:EuclideanAssumptionObstacle ,
+    ex:DivergenceAtOnePoleObservation ,
+
+    ex:OldMultivaluedFunctionRep , ex:NewRiemannSurfaceRep ,
+
+    ex:RiemannSurfaceOntologyExpansion , ex:MetricTensorFrameInversion ,
+    ex:ZetaComplexPlaneLiftEvent ,
+
+    ex:RiemannSurface , ex:ConformalMap , ex:Genus , ex:RiemannMappingTheorem ,
+    ex:MetricTensor , ex:RiemannianManifold , ex:CurvatureTensor ,
+    ex:RiemannianGeometry , ex:ZetaFunction , ex:CriticalStrip ,
+    ex:RiemannHypothesis , ex:AnalyticContinuation , ex:PrimeCountingFunction ,
+    ex:EulerProductFormula , ex:DirichletPrinciple ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:RiemannSurfaceBreakthrough ,
+    ex:RiemannianGeometryBreakthrough ,
+    ex:ZetaFunctionBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Riemann a il:Person ;
+  il:name "Bernhard Riemann" ;
+  il:description "German mathematician; founder of Riemannian geometry, complex analysis via surfaces, and analytic number theory via the zeta function." ;
+  il:year "1826"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Göttingen" ;
+  schema:birthPlace "Breselenz, Kingdom of Hanover" ;
+  schema:deathDate "1866"^^xsd:gYear ;
+  schema:knowsAbout "analysis, differential geometry, number theory" .
+
+ex:Gauss a il:Person ;
+  il:name "Carl Friedrich Gauss" ;
+  il:description "Riemann's doctoral supervisor at Göttingen; pioneer of intrinsic differential geometry." ;
+  il:year "1777"^^xsd:gYear .
+
+ex:Dirichlet a il:Person ;
+  il:name "Peter Gustav Lejeune Dirichlet" ;
+  il:description "Riemann's mentor in Berlin; analytic number theory and the Dirichlet Principle." ;
+  il:year "1805"^^xsd:gYear .
+
+ex:Dedekind a il:Person ;
+  il:name "Richard Dedekind" ;
+  il:description "Riemann's colleague and editor; published the 1854 habilitation lecture posthumously in 1868." ;
+  il:year "1831"^^xsd:gYear .
+
+ex:MathematicsCommunity a il:Community ;
+  il:name "19th-century mathematics community" ;
+  il:description "European mathematicians in the mid-19th century." .
+
+ex:ComplexAnalysisCommunity a il:Community ;
+  il:name "Complex analysis community" ;
+  il:description "Mathematicians working on complex functions, building on Cauchy's foundations." .
+
+ex:GeometryCommunity a il:Community ;
+  il:name "Geometry community" ;
+  il:description "Mathematicians and physicists working on differential geometry and its foundations." .
+
+ex:NumberTheoryCommunity a il:Community ;
+  il:name "Number theory community" ;
+  il:description "Mathematicians studying prime distributions and analytic number theory." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:ComplexAnalysisDomain a il:Domain ; il:name "Complex analysis" .
+ex:DifferentialGeometryDomain a il:Domain ; il:name "Differential geometry" .
+ex:NumberTheoryDomain a il:Domain ; il:name "Number theory" .
+ex:TopologyDomain a il:Domain ; il:name "Topology" .
+ex:AnalysisDomain a il:Domain ; il:name "Analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:MultivaluedFunctionProblem a il:Problem ;
+  il:name "Multi-valued complex functions" ;
+  il:description "Complex functions such as log(z) and sqrt(z) are multi-valued; there was no rigorous geometric framework to handle their branch points and singularities." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:CurvatureInNDimensionsProblem a il:Problem ;
+  il:name "Geometry in n dimensions" ;
+  il:description "How to extend Gauss's intrinsic curvature theory of surfaces to spaces of arbitrary dimension, freed from any Euclidean embedding." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:PrimeDistributionProblem a il:Problem ;
+  il:name "Distribution of prime numbers" ;
+  il:description "How many primes are there below a given bound? What is the precise asymptotic law for π(x)?" ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:EuclideanAssumptionObstacle a il:Obstacle ;
+  il:name "Euclidean flatness assumption" ;
+  il:description "The implicit assumption that space is flat and that geometry must be embedded in Euclidean space blocked a general intrinsic theory." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:DivergenceAtOnePoleObservation a il:Observation ;
+  il:name "Euler zeta series diverges for s ≤ 1" ;
+  il:description "The Euler sum Σ n^{-s} diverges for s ≤ 1, preventing direct use in the complex plane without analytic continuation." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES (for the Riemann Surfaces RepresentationShift)
+#################################################################
+
+ex:OldMultivaluedFunctionRep a il:RepresentationState ;
+  il:name "Old representation: multi-valued functions as relations" ;
+  il:description "A complex function such as sqrt(z) treated as a multi-valued relation without a geometric domain." ;
+  il:representationInput ex:MultivaluedFunctionProblem ;
+  il:representationPrimitive ex:ConformalMap ;
+  il:representationGoal ex:MultivaluedFunctionProblem .
+
+ex:NewRiemannSurfaceRep a il:RepresentationState ;
+  il:name "New representation: multi-valued functions on Riemann surfaces" ;
+  il:description "Each multi-valued function is defined on its own Riemann surface -- a topological covering surface -- where it becomes single-valued." ;
+  il:representationInput ex:MultivaluedFunctionProblem ;
+  il:representationPrimitive ex:RiemannSurface ;
+  il:representationOutput ex:RiemannMappingTheorem ;
+  il:representationGoal ex:ComplexAnalysisDomain .
+
+#################################################################
+# 6. COGNITIVE EVENTS
+#################################################################
+
+ex:RiemannSurfaceOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Riemann surface ontology expansion" ;
+  il:description "The introduction of Riemann surfaces as topological objects on which multi-valued complex functions become single-valued, expanding the ontology of complex analysis with a new geometric primitive." ;
+  il:performedBy ex:Riemann ;
+  il:hasInput ex:MultivaluedFunctionProblem ;
+  il:hasOutput ex:RiemannSurface ;
+  il:hasOutput ex:RiemannMappingTheorem ;
+  il:expandsOntologyWith ex:RiemannSurface ;
+  il:expandsOntologyWith ex:Genus ;
+  il:hasCognitivePattern ex:Pattern_MultivaluedToSurface ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:MetricTensorFrameInversion a il:FrameInversionEvent ;
+  il:name "Metric tensor frame inversion" ;
+  il:description "Riemann replaced the assumption that geometry is determined by its Euclidean embedding with the intrinsic axiom that geometry is defined by a metric tensor (quadratic differential form) on the manifold itself. This frame inversion dissolved the necessity of Euclidean space." ;
+  il:performedBy ex:Riemann ;
+  il:hasInput ex:CurvatureInNDimensionsProblem ;
+  il:hasInput ex:EuclideanAssumptionObstacle ;
+  il:hasOutput ex:MetricTensor ;
+  il:hasOutput ex:RiemannianManifold ;
+  il:hasOutput ex:RiemannianGeometry ;
+  il:invertsAssumption ex:EuclideanAssumptionObstacle ;
+  il:hasCognitivePattern ex:Pattern_EmbeddingToIntrinsic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ZetaComplexPlaneLiftEvent a il:DimensionalLiftEvent ;
+  il:name "Zeta-function dimensional lift into the complex plane" ;
+  il:description "Riemann lifted Euler's real-valued zeta sum into the complex plane via analytic continuation, yielding ζ(s) as a meromorphic function on ℂ. In this richer ambient space the distribution of primes becomes governed by the zeros of ζ(s), and the Riemann Hypothesis is a statement about the critical line Re(s)=1/2." ;
+  il:performedBy ex:Riemann ;
+  il:hasInput ex:PrimeDistributionProblem ;
+  il:hasInput ex:DivergenceAtOnePoleObservation ;
+  il:hasOutput ex:ZetaFunction ;
+  il:hasOutput ex:CriticalStrip ;
+  il:hasOutput ex:RiemannHypothesis ;
+  il:liftsInto ex:CriticalStrip ;
+  il:hasCognitivePattern ex:Pattern_RealToComplexLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_MultivaluedToSurface a il:RelationToObjectPattern ;
+  il:name "Multi-valued relation to surface pattern" ;
+  il:description "A multi-valued function (relation) is replaced by a single-valued function on a covering surface (object), turning a pathology into a geometric primitive." .
+
+ex:Pattern_EmbeddingToIntrinsic a il:InstanceToInvariantPattern ;
+  il:name "Embedding-to-intrinsic pattern" ;
+  il:description "The extrinsic embedding is discarded; intrinsic metric data become the primitive, and invariants are those preserved by isometry." .
+
+ex:Pattern_RealToComplexLift a il:LocalToGlobalPattern ;
+  il:name "Real-to-complex-plane lift pattern" ;
+  il:description "A real-variable object is analytically continued into the complex plane where global (topological / analytic) properties control local real phenomena." .
+
+#################################################################
+# 8. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:RiemannSurface a il:MathematicalObject ;
+  il:name "Riemann surface" ;
+  il:description "A one-dimensional complex manifold on which a multi-valued complex function becomes single-valued; classified by genus." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:ConformalMap a il:MathematicalObject ;
+  il:name "Conformal mapping" ;
+  il:description "An angle-preserving map between complex domains; the key tool in Riemann's 1851 dissertation." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:Genus a il:Invariant ;
+  il:name "Genus of a Riemann surface" ;
+  il:description "The topological invariant of a Riemann surface: the maximum number of closed non-separating curves." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:TopologyDomain .
+
+ex:RiemannMappingTheorem a il:Principle ;
+  il:name "Riemann mapping theorem" ;
+  il:description "Any simply connected proper open subset of ℂ is conformally equivalent to the open unit disk." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:MetricTensor a il:MathematicalObject ;
+  il:name "Metric tensor (Riemannian metric)" ;
+  il:description "A positive-definite quadratic form g_{ij} on the tangent space at each point, defining distances and curvatures intrinsically." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:RiemannianManifold a il:MathematicalObject ;
+  il:name "Riemannian manifold" ;
+  il:description "A smooth n-dimensional manifold equipped with a metric tensor; the central object of Riemannian geometry." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:CurvatureTensor a il:MathematicalObject ;
+  il:name "Riemann curvature tensor" ;
+  il:description "The tensor measuring intrinsic curvature of a Riemannian manifold; generalises Gaussian curvature to n dimensions." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:RiemannianGeometry a il:Theory ;
+  il:name "Riemannian geometry" ;
+  il:description "The theory of smooth manifolds with a metric tensor; founded by Riemann's 1854 habilitation lecture." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:DifferentialGeometryDomain ;
+  il:usesMathematics ex:MetricTensor ;
+  il:usesMathematics ex:CurvatureTensor ;
+  il:addressesProblem ex:CurvatureInNDimensionsProblem .
+
+ex:ZetaFunction a il:MathematicalObject ;
+  il:name "Riemann zeta function ζ(s)" ;
+  il:description "The analytic continuation of Euler's Σ n^{-s} to a meromorphic function on ℂ; its zeros govern prime distribution." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:CriticalStrip a il:MathematicalObject ;
+  il:name "Critical strip 0 < Re(s) < 1" ;
+  il:description "The region of the complex plane containing all non-trivial zeros of ζ(s)." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:RiemannHypothesis a il:Problem ;
+  il:name "Riemann Hypothesis" ;
+  il:description "The conjecture that all non-trivial zeros of ζ(s) lie on the critical line Re(s) = 1/2; formulated in 1859, unproved as of 2024." ;
+  il:createdBy ex:Riemann ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:AnalyticContinuation a il:Method ;
+  il:name "Analytic continuation" ;
+  il:description "Extending a complex function from a domain where it converges to a larger domain via the identity theorem." ;
+  il:belongsToDomain ex:ComplexAnalysisDomain .
+
+ex:PrimeCountingFunction a il:MathematicalObject ;
+  il:name "Prime-counting function π(x)" ;
+  il:description "The number of primes not exceeding x; Riemann's 1859 paper gave the first precise asymptotic expansion via ζ." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:EulerProductFormula a il:Principle ;
+  il:name "Euler product formula" ;
+  il:description "The identity Σ n^{-s} = Π (1 - p^{-s})^{-1} linking the zeta series to the prime factorisation, the starting point for Riemann's 1859 paper." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:DirichletPrinciple a il:Principle ;
+  il:name "Dirichlet Principle" ;
+  il:description "The variational principle (existence of a harmonic function minimising energy) used by Riemann in his dissertation; later criticised by Weierstrass." ;
+  il:belongsToDomain ex:AnalysisDomain .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS
+#################################################################
+
+ex:RiemannSurfaceBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Riemann surfaces breakthrough" ;
+  il:description "Riemann's 1851 doctoral dissertation introduced Riemann surfaces, giving complex analysis a geometric foundation and expanding its ontology with topological covering surfaces." ;
+  il:performedBy ex:Riemann ;
+  il:hasInput ex:MultivaluedFunctionProblem ;
+  il:hasOutput ex:RiemannSurface ;
+  il:hasOutput ex:RiemannMappingTheorem ;
+  il:hasOutput ex:Genus ;
+  il:hasCognitivePattern ex:Pattern_MultivaluedToSurface ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Bernhard Riemann" ;
+  bc:year 1851 ;
+  bc:workTitle "Grundlagen für eine allgemeine Theorie der Functionen einer veränderlichen complexen Grösse" ;
+  bc:domain "Complex analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Riemann surfaces are a new class of topological
+  objects — covering surfaces — on which multi-valued functions become single-valued,
+  expanding the ontology of complex analysis.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the genus of a Riemann surface is the first topological
+      invariant distinguishing surface types.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the geographic notion of a covering surface
+      (map sheet) transferred structurally to complex function domains (a GBO is never
+      primary — CL-6).
+
+  Cross-link: builds directly on Cauchy's holomorphic function theory
+  (cau:HolomorphicFunction) and adds topology to complex analysis.
+  """ .
+
+ex:RiemannianGeometryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Riemannian geometry breakthrough" ;
+  il:description "Riemann's 1854 habilitation lecture replaced the Euclidean embedding axiom with an intrinsic metric tensor, founding Riemannian geometry and making n-dimensional curved geometry possible." ;
+  il:performedBy ex:Riemann ;
+  il:hasInput ex:CurvatureInNDimensionsProblem ;
+  il:hasInput ex:EuclideanAssumptionObstacle ;
+  il:hasOutput ex:MetricTensor ;
+  il:hasOutput ex:RiemannianManifold ;
+  il:hasOutput ex:RiemannianGeometry ;
+  il:hasCognitivePattern ex:Pattern_EmbeddingToIntrinsic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Bernhard Riemann" ;
+  bc:year 1854 ;
+  bc:workTitle "Über die Hypothesen, welche der Geometrie zu Grunde liegen" ;
+  bc:domain "Differential geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. Riemann replaced the foundational axiom that space
+  must be given as a subspace of Euclidean space with the axiom of an intrinsic metric
+  tensor; this dissolved the Euclidean flatness assumption entirely.
+
+  Secondary:
+    SBO-3 Dimensional Lift: embedding from surfaces (2D, Gauss) into n-dimensional
+      manifolds is a lift into a richer ambient object class.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: a single quadratic form g_{ij}dx^i dx^j compresses
+      all notions of length, angle, area, and curvature into one object (a GBO is never
+      primary — CL-6).
+
+  Cross-link: extends Gauss's Theorema Egregium and intrinsic geometry (gau:TheoremaEgregium,
+  gau:IntrinsicGeometry) to arbitrary n dimensions.
+  """ .
+
+ex:ZetaFunctionBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Riemann zeta function and hypothesis breakthrough" ;
+  il:description "Riemann's 1859 paper analytically continued Euler's zeta sum into the complex plane and conjectured that all non-trivial zeros of ζ(s) lie on the critical line Re(s)=1/2, linking prime distribution to complex analysis." ;
+  il:performedBy ex:Riemann ;
+  il:hasInput ex:PrimeDistributionProblem ;
+  il:hasInput ex:EulerProductFormula ;
+  il:hasOutput ex:ZetaFunction ;
+  il:hasOutput ex:RiemannHypothesis ;
+  il:hasOutput ex:PrimeCountingFunction ;
+  il:hasCognitivePattern ex:Pattern_RealToComplexLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Bernhard Riemann" ;
+  bc:year 1859 ;
+  bc:workTitle "Über die Anzahl der Primzahlen unter einer gegebenen Größe" ;
+  bc:domain "Analytic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. Euler's real zeta series is lifted into the complex
+  plane via analytic continuation; the richer ambient space reveals the zeros that
+  control prime distribution, and the original real-axis questions are recovered as
+  special cases.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: Riemann escaped the problem of counting primes directly
+      by asking instead about the analytic structure of ζ(s) — a meta-level shift from
+      arithmetic counting to complex analysis.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the technique of analytic continuation borrowed
+      from function theory and applied to an arithmetic object (a GBO is never primary
+      — CL-6).
+
+  Cross-link: begins from Euler's product formula (eul:EulerProduct) and from Dirichlet's
+  analytic methods on primes (drl:PrimesInAP — Dirichlet lineage cross-linked via the
+  Euler lineage).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_MultivaluedFunctions a il:Trigger ;
+  il:roleEntity ex:MultivaluedFunctionProblem ;
+  il:roleInBreakthrough ex:RiemannSurfaceBreakthrough ;
+  il:roleDescription "Multi-valued complex functions are the problem that Riemann surfaces solve." .
+
+ex:Role_NewPrimitive_RiemannSurface a il:NewPrimitiveRole ;
+  il:roleEntity ex:RiemannSurface ;
+  il:roleInBreakthrough ex:RiemannSurfaceBreakthrough ;
+  il:roleDescription "The Riemann surface is the new geometric primitive introduced." .
+
+ex:Role_Invariant_Genus a il:InvariantRole ;
+  il:roleEntity ex:Genus ;
+  il:roleInBreakthrough ex:RiemannSurfaceBreakthrough ;
+  il:roleDescription "Genus is the topological invariant classifying Riemann surfaces." .
+
+ex:Role_Obstacle_EuclideanAssumption a il:ObstacleRole ;
+  il:roleEntity ex:EuclideanAssumptionObstacle ;
+  il:roleInBreakthrough ex:RiemannianGeometryBreakthrough ;
+  il:roleDescription "The Euclidean flatness assumption blocked general intrinsic geometry." .
+
+ex:Role_NewPrimitive_MetricTensor a il:NewPrimitiveRole ;
+  il:roleEntity ex:MetricTensor ;
+  il:roleInBreakthrough ex:RiemannianGeometryBreakthrough ;
+  il:roleDescription "The metric tensor is the new primitive replacing Euclidean embedding." .
+
+ex:Role_ResultingTheory_RiemannianGeometry a il:ResultingTheoryRole ;
+  il:roleEntity ex:RiemannianGeometry ;
+  il:roleInBreakthrough ex:RiemannianGeometryBreakthrough ;
+  il:roleDescription "Riemannian geometry is the resulting field." .
+
+ex:Role_Trigger_PrimeDistribution a il:Trigger ;
+  il:roleEntity ex:PrimeDistributionProblem ;
+  il:roleInBreakthrough ex:ZetaFunctionBreakthrough ;
+  il:roleDescription "Prime distribution is the arithmetic problem that motivates the zeta approach." .
+
+ex:Role_PriorTool_EulerProduct a il:PriorToolRole ;
+  il:roleEntity ex:EulerProductFormula ;
+  il:roleInBreakthrough ex:ZetaFunctionBreakthrough ;
+  il:roleDescription "Euler's product formula is the prior arithmetic tool that Riemann analytically continues." .
+
+ex:Role_ResultingTheory_ZetaAnalysis a il:ResultingTheoryRole ;
+  il:roleEntity ex:ZetaFunction ;
+  il:roleInBreakthrough ex:ZetaFunctionBreakthrough ;
+  il:roleDescription "The Riemann zeta function as a complex-analytic object is the resulting theory." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Dissertation1851 a il:TextSource ;
+  il:name "Grundlagen für eine allgemeine Theorie der Functionen (1851)" ;
+  il:description "Riemann's doctoral dissertation; introduces Riemann surfaces, conformal mappings, and the Riemann mapping theorem." ;
+  il:year "1851"^^xsd:gYear .
+
+ex:Source_Habilitation1854 a il:TextSource ;
+  il:name "Über die Hypothesen, welche der Geometrie zu Grunde liegen (1854/1868)" ;
+  il:description "Riemann's habilitation lecture; delivered 1854, published posthumously 1868; founds Riemannian geometry." ;
+  il:year "1854"^^xsd:gYear .
+
+ex:Source_ZetaPaper1859 a il:TextSource ;
+  il:name "Über die Anzahl der Primzahlen unter einer gegebenen Größe (1859)" ;
+  il:description "Riemann's sole paper on number theory; introduces ζ(s) as a complex function and formulates the Riemann Hypothesis." ;
+  il:year "1859"^^xsd:gYear .
+
+ex:Evidence_Riemann_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Riemann's published works" ;
+  il:description "Source evidence for the three breakthroughs, drawn from the three canonical texts." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Dissertation1851 ;
+  il:derivedFromSource ex:Source_Habilitation1854 ;
+  il:derivedFromSource ex:Source_ZetaPaper1859 .
+
+ex:Evidence_Riemann_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the conceptual dependencies among Riemann's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Riemann_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Riemann breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#  Gauss lineage: gau:GaussianCurvature, gau:TheoremaEgregium, gau:IntrinsicGeometry
+#  Euler lineage:  eul:ZetaFunction, eul:EulerProduct
+#  Cauchy lineage: cau:HolomorphicFunction, cau:ComplexAnalysis
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:MetricTensor ;
+  il:target gau:GaussianCurvature ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Riemann's metric tensor generalises Gauss's Gaussian curvature from surfaces to n-dimensional manifolds." .
+
+ex:x02 a il:Connection ;
+  il:source ex:RiemannianGeometry ;
+  il:target gau:TheoremaEgregium ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Riemannian geometry is the n-dimensional extension of Gauss's Theorema Egregium (intrinsic geometry of surfaces)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:CurvatureTensor ;
+  il:target gau:IntrinsicGeometry ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "The Riemann curvature tensor is the n-dimensional invariant that generalises Gaussian intrinsic curvature." .
+
+ex:x04 a il:Connection ;
+  il:source ex:ZetaFunction ;
+  il:target eul:ZetaFunction ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "Riemann's ζ(s) is the analytic continuation of Euler's real-variable zeta series (eul:ZetaFunction) to the complex plane." .
+
+ex:x05 a il:Connection ;
+  il:source ex:EulerProductFormula ;
+  il:target eul:EulerProduct ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Riemann's 1859 paper begins from Euler's product formula (eul:EulerProduct) linking primes to the zeta series." .
+
+ex:x06 a il:Connection ;
+  il:source ex:RiemannSurface ;
+  il:target cau:HolomorphicFunction ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Riemann surfaces are the natural domain for holomorphic functions (cau:HolomorphicFunction) from Cauchy's complex analysis." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:MultivaluedFunctionProblem ;
+  il:target ex:RiemannSurfaceOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The multi-valued function problem motivates the introduction of Riemann surfaces." .
+
+ex:c02 a il:Connection ;
+  il:source ex:RiemannSurfaceOntologyExpansion ;
+  il:target ex:RiemannSurface ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The ontology expansion event creates the Riemann surface as a new mathematical object." .
+
+ex:c03 a il:Connection ;
+  il:source ex:RiemannSurface ;
+  il:target ex:RiemannMappingTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Simply connected Riemann surfaces are conformally equivalent to the disk by the Riemann mapping theorem." .
+
+ex:c04 a il:Connection ;
+  il:source ex:RiemannSurface ;
+  il:target ex:Genus ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Every Riemann surface has a genus, its fundamental topological invariant." .
+
+ex:c05 a il:Connection ;
+  il:source ex:DirichletPrinciple ;
+  il:target ex:RiemannMappingTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Riemann used the Dirichlet Principle as the variational existence argument in the 1851 dissertation (later criticised by Weierstrass)." .
+
+ex:c06 a il:Connection ;
+  il:source ex:ConformalMap ;
+  il:target ex:RiemannSurface ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Conformal maps are the structure-preserving morphisms between Riemann surfaces." .
+
+ex:c07 a il:Connection ;
+  il:source ex:EuclideanAssumptionObstacle ;
+  il:target ex:CurvatureInNDimensionsProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Euclidean embedding assumption blocks a general intrinsic theory of curved n-dimensional spaces." .
+
+ex:c08 a il:Connection ;
+  il:source ex:CurvatureInNDimensionsProblem ;
+  il:target ex:MetricTensorFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The problem of n-dimensional curvature motivates Riemann's frame inversion." .
+
+ex:c09 a il:Connection ;
+  il:source ex:MetricTensorFrameInversion ;
+  il:target ex:MetricTensor ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The frame inversion event introduces the metric tensor as the new primitive." .
+
+ex:c10 a il:Connection ;
+  il:source ex:MetricTensor ;
+  il:target ex:RiemannianManifold ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "A manifold equipped with a metric tensor is a Riemannian manifold." .
+
+ex:c11 a il:Connection ;
+  il:source ex:MetricTensor ;
+  il:target ex:CurvatureTensor ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The Riemann curvature tensor is derived from second derivatives of the metric tensor." .
+
+ex:c12 a il:Connection ;
+  il:source ex:RiemannianManifold ;
+  il:target ex:RiemannianGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Riemannian manifolds are the central objects of Riemannian geometry." .
+
+ex:c13 a il:Connection ;
+  il:source ex:EulerProductFormula ;
+  il:target ex:ZetaComplexPlaneLiftEvent ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Euler's product formula is the starting point for Riemann's analytic continuation." .
+
+ex:c14 a il:Connection ;
+  il:source ex:PrimeDistributionProblem ;
+  il:target ex:ZetaComplexPlaneLiftEvent ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The prime distribution problem is what motivates Riemann's 1859 paper." .
+
+ex:c15 a il:Connection ;
+  il:source ex:ZetaComplexPlaneLiftEvent ;
+  il:target ex:ZetaFunction ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The dimensional lift creates the Riemann zeta function as a complex-analytic object." .
+
+ex:c16 a il:Connection ;
+  il:source ex:ZetaFunction ;
+  il:target ex:CriticalStrip ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The analytic structure of ζ(s) reveals the critical strip as the relevant domain for non-trivial zeros." .
+
+ex:c17 a il:Connection ;
+  il:source ex:ZetaFunction ;
+  il:target ex:RiemannHypothesis ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Riemann conjectured the Hypothesis from his study of ζ(s)'s zeros in 1859." .
+
+ex:c18 a il:Connection ;
+  il:source ex:ZetaFunction ;
+  il:target ex:PrimeCountingFunction ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Riemann gave an explicit formula expressing π(x) in terms of the zeros of ζ(s)." .
+
+ex:c19 a il:Connection ;
+  il:source ex:AnalyticContinuation ;
+  il:target ex:ZetaFunction ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Analytic continuation is the key method extending ζ(s) beyond Re(s)>1." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Dirichlet ;
+  il:target ex:DirichletPrinciple ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Riemann learned the Dirichlet Principle from Dirichlet's lectures in Berlin." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Gauss ;
+  il:target ex:CurvatureInNDimensionsProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Gauss posed the geometry problem for Riemann's habilitation and inspired the intrinsic approach." .
+
+ex:c22 a il:Connection ;
+  il:source ex:RiemannianGeometry ;
+  il:target ex:MetricTensor ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Riemann_DER ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Riemannian geometry is entirely defined by the metric tensor structure." .

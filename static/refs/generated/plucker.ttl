@@ -1,0 +1,811 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/plucker-lineage#> .
+@prefix mob:  <https://example.org/mobius-lineage#> .
+@prefix gra:  <https://example.org/grassmann-lineage#> .
+@prefix cha:  <https://example.org/chasles-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/plucker-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/mobius-lineage> ,
+    <https://example.org/grassmann-lineage> ,
+    <https://example.org/chasles-lineage> ;
+  dct:title "Julius Plücker Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Julius Plücker's idea-lineage (1801–1868), a German mathematician
+  and physicist who made fundamental contributions to analytic and projective geometry.
+  Three breakthroughs are modelled, with diverse primary BCP operators:
+
+    1. PLÜCKER FORMULAS / ABRIDGED NOTATION (1828–1839): the introduction of abridged
+       notation for curves and the famous Plücker formulas relating the number of
+       singularities of an algebraic curve to those of its dual curve. (Primary SBO-5.)
+    2. LINE-AS-ELEMENT / DUALITY PRINCIPLE (1835): the systematic exploitation of duality
+       in projective geometry, taking lines rather than points as primitive geometric
+       elements. (Primary SBO-1.)
+    3. LINE GEOMETRY AND PLÜCKER COORDINATES (1865–1868): the invention of line geometry —
+       using six homogeneous coordinates to parametrise lines in projective 3-space,
+       embedding them on a quadric in projective 5-space. (Primary SBO-3.)
+
+  Cross-links: Plücker's homogeneous line coordinates build on and sit beside Möbius's
+  barycentric and homogeneous coordinate programme (mob:HomogeneousCoordinates); his
+  Plücker coordinates are a special case of Grassmann coordinates / exterior algebra
+  (gra:ExteriorAlgebra, gra:ExteriorProduct); his duality work engages directly with
+  the enumerative and projective geometry of Chasles (cha:Duality, cha:EnumerativeGeometry).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) and aesthetic
+  compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Plücker's private psychology. Classifications are an interpretive candidate model;
+  dates are simplifications. No assertion should be taken for granted.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:PluckerIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Julius Plücker: Formulas, Duality, and Line Geometry" ;
+  il:description """
+  A lineage map from Plücker's abridged notation and singularity formulas for algebraic
+  curves (1828–1839), through the duality principle in projective geometry (1835),
+  to the invention of line geometry and Plücker coordinates (1865–1868).
+  """ ;
+  il:hasNode
+    ex:Plucker , ex:Klein , ex:Hesse ,
+    ex:AnalyticGeometryCommunity , ex:ProjectiveGeometryCommunity ,
+
+    ex:AnalyticGeometryDomain , ex:ProjectiveGeometryDomain ,
+    ex:AlgebraicCurveDomain , ex:LineGeometryDomain ,
+
+    ex:SingularityCountingProblem , ex:DualCurveProblem , ex:LineSpaceProblem ,
+    ex:CoordinateNotationObservation , ex:LinePrimitiveObservation ,
+
+    ex:OldPointPrimitiveRep , ex:NewLinePrimitiveRep ,
+
+    ex:PluckerFormulasInvariantDiscovery ,
+    ex:DualityFrameInversion ,
+    ex:LineSpaceDimensionalLift ,
+
+    ex:AbridgedNotation , ex:PluckerFormulas , ex:AlgebraicCurve ,
+    ex:SingularPoint , ex:DualCurve , ex:PluckerInvariants ,
+    ex:DualityPrinciple , ex:LinePrimitive , ex:HomogeneousLineCoordinate ,
+    ex:ProjectiveTransformation , ex:PluckerCoordinates ,
+    ex:LineComplex , ex:GrassmannianG24 , ex:LineGeometry ,
+    ex:CongruenceOfLines ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:PluckerFormulasBreakthrough ,
+    ex:DualityBreakthrough ,
+    ex:LineGeometryBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Plucker a il:Person ;
+  il:name "Julius Plücker" ;
+  il:description "German mathematician and physicist; introduced abridged notation, Plücker formulas, the duality principle in analytic geometry, and line geometry with Plücker coordinates." ;
+  il:year "1801"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "University of Bonn" ;
+  schema:birthPlace "Elberfeld, Duchy of Berg (now Wuppertal), Germany" ;
+  schema:deathDate "1868"^^xsd:gYear ;
+  schema:knowsAbout "analytic geometry, projective geometry, algebraic curves" ;
+  schema:award "Copley Medal (Royal Society, 1866)" .
+
+ex:Klein a il:Person ;
+  il:name "Felix Klein" ;
+  il:description "Plücker's student and collaborator; edited the posthumous second part of Neue Geometrie des Raumes and extended line geometry via the Erlangen programme." ;
+  il:year "1849"^^xsd:gYear .
+
+ex:Hesse a il:Person ;
+  il:name "Otto Hesse" ;
+  il:description "German algebraic geometer; extended Plücker's analytic work on algebraic curves and their singularities." ;
+  il:year "1811"^^xsd:gYear .
+
+ex:AnalyticGeometryCommunity a il:Community ;
+  il:name "Analytic geometry community" ;
+  il:description "19th-century community applying algebraic-coordinate methods to geometric problems." .
+
+ex:ProjectiveGeometryCommunity a il:Community ;
+  il:name "Projective geometry community" ;
+  il:description "19th-century community studying projective space, duality, and invariants." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:AnalyticGeometryDomain a il:Domain ;
+  il:name "Analytic geometry" .
+
+ex:ProjectiveGeometryDomain a il:Domain ;
+  il:name "Projective geometry" .
+
+ex:AlgebraicCurveDomain a il:Domain ;
+  il:name "Theory of algebraic curves" .
+
+ex:LineGeometryDomain a il:Domain ;
+  il:name "Line geometry" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:SingularityCountingProblem a il:Problem ;
+  il:name "Counting and relating singularities of an algebraic curve and its dual" ;
+  il:description "Given an algebraic curve of degree n with d nodes and r cusps, how do the singularity counts of the curve and its dual curve relate? Earlier work by Poncelet and Gergonne left this unresolved." ;
+  il:belongsToDomain ex:AlgebraicCurveDomain .
+
+ex:DualCurveProblem a il:Problem ;
+  il:name "Relating order and class of a plane curve" ;
+  il:description "The order and class of a curve (degree of the curve and of its dual) were not yet connected by precise algebraic formulas." ;
+  il:belongsToDomain ex:AlgebraicCurveDomain ;
+  il:hasObstacle ex:CoordinateNotationObservation .
+
+ex:LineSpaceProblem a il:Problem ;
+  il:name "Using lines as primitive elements to parametrise space" ;
+  il:description "The space of lines in 3-dimensional projective space had no systematic coordinate description, blocking a geometry in which lines, not points, are the primitive objects." ;
+  il:belongsToDomain ex:LineGeometryDomain .
+
+ex:CoordinateNotationObservation a il:Observation ;
+  il:name "Cartesian coordinates obscure curve-pencil structure" ;
+  il:description "Standard Cartesian notation concealed the elegant algebraic relationships between pencils of curves and their singularities." ;
+  il:belongsToDomain ex:AnalyticGeometryDomain .
+
+ex:LinePrimitiveObservation a il:Observation ;
+  il:name "Lines can serve as primitive geometric elements" ;
+  il:description "A plane or space can be coordinatised by its lines rather than its points, switching the primitive element of the geometry." ;
+  il:belongsToDomain ex:ProjectiveGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldPointPrimitiveRep a il:RepresentationState ;
+  il:name "Old representation: point as primitive element" ;
+  il:description "Classical analytic geometry taking points, with Cartesian coordinates, as the irreducible elements of the plane." ;
+  il:representationPrimitive ex:AlgebraicCurve ;
+  il:representationInput ex:SingularityCountingProblem ;
+  il:representationGoal ex:DualityPrinciple .
+
+ex:NewLinePrimitiveRep a il:RepresentationState ;
+  il:name "New representation: line as primitive element" ;
+  il:description "Projective geometry re-founded with the line (in the plane) or with six homogeneous coordinates (in 3-space) as the primitive object." ;
+  il:representationPrimitive ex:LinePrimitive ;
+  il:representationInput ex:LineSpaceProblem ;
+  il:representationGoal ex:LineGeometry .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:AbridgedNotation a il:Method ;
+  il:name "Abridged notation" ;
+  il:description "Plücker's compact algebraic shorthand for equations of curves and their pencils, introduced in Analytisch-geometrische Entwicklungen (1828–1831)." ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:AnalyticGeometryDomain .
+
+ex:PluckerFormulas a il:Equation ;
+  il:name "Plücker formulas" ;
+  il:description "Formulas relating the order n, class m, and the numbers of nodes (d), cusps (r), bitangents (t), and inflections (i) of a plane algebraic curve and its dual, presented in Theorie der algebraischen Curven (1839)." ;
+  il:formula "m = n(n-1) - 2d - 3r ; n* = m(m-1) - 2t - 3i (dual curve relations)" ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:AlgebraicCurveDomain .
+
+ex:AlgebraicCurve a il:MathematicalObject ;
+  il:name "Plane algebraic curve" ;
+  il:description "A curve defined by a polynomial equation in two variables; the central object of Plücker's analytic geometry." ;
+  il:belongsToDomain ex:AlgebraicCurveDomain .
+
+ex:SingularPoint a il:MathematicalObject ;
+  il:name "Singular point (node, cusp)" ;
+  il:description "Points at which an algebraic curve fails to be smooth — nodes (double points) and cusps — whose counts feature in the Plücker formulas." ;
+  il:belongsToDomain ex:AlgebraicCurveDomain .
+
+ex:DualCurve a il:MathematicalObject ;
+  il:name "Dual curve" ;
+  il:description "The curve in dual projective space whose points are the tangent lines to the original curve." ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:AlgebraicCurveDomain .
+
+ex:PluckerInvariants a il:Invariant ;
+  il:name "Plücker invariants (order, class, singularity counts)" ;
+  il:description "The six numbers n, m, d, r, t, i characterising a plane algebraic curve and its dual under projective equivalence; related by the Plücker formulas." ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:AlgebraicCurveDomain .
+
+ex:DualityPrinciple a il:Principle ;
+  il:name "Principle of duality in projective geometry" ;
+  il:description "Any theorem about points and lines in the projective plane remains valid when points and lines are everywhere exchanged; exploited systematically by Plücker using line coordinates." ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:ProjectiveGeometryDomain .
+
+ex:LinePrimitive a il:Concept ;
+  il:name "Line as primitive geometric element" ;
+  il:description "The reframing, introduced by Plücker in 1828–1831, of the geometric primitive from 'point' to 'line', enabling the duality principle and eventually full line geometry." ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:ProjectiveGeometryDomain .
+
+ex:HomogeneousLineCoordinate a il:MathematicalObject ;
+  il:name "Homogeneous line coordinates (in the plane)" ;
+  il:description "Coordinates of a line rather than a point in the projective plane; introduced in Analytisch-geometrische Entwicklungen vol. II (1831) and System der analytischen Geometrie (1835)." ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:ProjectiveGeometryDomain .
+
+ex:ProjectiveTransformation a il:Transformation ;
+  il:name "Projective transformation" ;
+  il:description "A collineation preserving incidence; the group of transformations under which projective invariants such as cross-ratio are preserved." ;
+  il:belongsToDomain ex:ProjectiveGeometryDomain .
+
+ex:PluckerCoordinates a il:MathematicalObject ;
+  il:name "Plücker coordinates (for lines in 3-space)" ;
+  il:description "Six homogeneous coordinates assigned to each line in projective 3-space, satisfying one Grassmann-Plücker quadratic relation, introduced in Neue Geometrie des Raumes (1868–1869)." ;
+  il:createdBy ex:Plucker ;
+  il:symbol "p_ij = x_i y_j - x_j y_i" ;
+  il:belongsToDomain ex:LineGeometryDomain .
+
+ex:LineComplex a il:MathematicalObject ;
+  il:name "Line complex" ;
+  il:description "A three-parameter family of lines in projective 3-space satisfying one algebraic condition; central objects of Plücker's line geometry." ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:LineGeometryDomain .
+
+ex:GrassmannianG24 a il:MathematicalObject ;
+  il:name "Grassmannian G(2,4) / quadric in P^5" ;
+  il:description "The image of the space of lines in P^3 under the Plücker embedding; a quadric hypersurface in P^5, now understood as the Grassmannian G(2,4)." ;
+  il:belongsToDomain ex:LineGeometryDomain .
+
+ex:LineGeometry a il:Theory ;
+  il:name "Line geometry" ;
+  il:description "Plücker's geometry in which lines — not points — are the primitive objects; introduced in Neue Geometrie des Raumes (1865–1868) and completed with Klein's editorial assistance." ;
+  il:createdBy ex:Plucker ;
+  il:belongsToDomain ex:LineGeometryDomain ;
+  il:usesMathematics ex:PluckerCoordinates ;
+  il:usesMathematics ex:LineComplex ;
+  il:addressesProblem ex:LineSpaceProblem .
+
+ex:CongruenceOfLines a il:MathematicalObject ;
+  il:name "Congruence of lines" ;
+  il:description "A two-parameter family of lines in projective 3-space; a key geometric object studied in line geometry." ;
+  il:belongsToDomain ex:LineGeometryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_SingularityCountingInvariant a il:InstanceToInvariantPattern ;
+  il:name "Singularity-counting-invariant pattern" ;
+  il:description "Multiple curve invariants (order, class, node and cusp counts) are shown to satisfy exact algebraic relations, replacing ad-hoc calculations." .
+
+ex:Pattern_PrimitiveSwitching a il:ObjectToTransformationPattern ;
+  il:name "Primitive-switching pattern" ;
+  il:description "The foundational primitive of a geometry is switched (point to line), and all theorems are re-read through the new primitive, enacting the duality principle." .
+
+ex:Pattern_EmbedInHigherDimension a il:LocalToGlobalPattern ;
+  il:name "Embed-in-higher-dimension pattern" ;
+  il:description "A low-dimensional space of objects (lines in P^3, a 4-dimensional family) is embedded in a richer ambient space (quadric in P^5) where the geometry becomes tractable." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:PluckerFormulasInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Plücker formulas: invariant discovery" ;
+  il:description "The six invariants of a plane algebraic curve (order, class, node, cusp, bitangent, inflection counts) are shown to satisfy exact Plücker formulas, connecting the curve to its dual and making singularity structure an invariant theory." ;
+  il:performedBy ex:Plucker ;
+  il:hasInput ex:SingularityCountingProblem ;
+  il:hasInput ex:DualCurveProblem ;
+  il:hasOutput ex:PluckerFormulas ;
+  il:hasOutput ex:PluckerInvariants ;
+  il:discoversInvariant ex:PluckerInvariants ;
+  il:hasCognitivePattern ex:Pattern_SingularityCountingInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:DualityFrameInversion a il:FrameInversionEvent ;
+  il:name "Duality frame inversion: line as primitive" ;
+  il:description "The foundational assumption that points are the primitive elements of the plane is inverted: Plücker takes lines as the primitive elements, replacing the Cartesian point-coordinate axiom with a line-coordinate axiom, and the duality principle follows as a structural consequence." ;
+  il:performedBy ex:Plucker ;
+  il:hasInput ex:CoordinateNotationObservation ;
+  il:hasInput ex:LinePrimitiveObservation ;
+  il:hasOutput ex:DualityPrinciple ;
+  il:hasOutput ex:HomogeneousLineCoordinate ;
+  il:hasOutput ex:LinePrimitive ;
+  il:invertsAssumption ex:OldPointPrimitiveRep ;
+  il:hasCognitivePattern ex:Pattern_PrimitiveSwitching ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:LineSpaceDimensionalLift a il:DimensionalLiftEvent ;
+  il:name "Line-space dimensional lift into P^5" ;
+  il:description "Plücker embeds the 4-dimensional space of lines in P^3 into projective 5-space via six Plücker coordinates. The lines satisfy a quadratic Grassmann-Plücker relation (a quadric in P^5), making the geometry of lines into a tractable algebraic object." ;
+  il:performedBy ex:Plucker ;
+  il:hasInput ex:LineSpaceProblem ;
+  il:hasOutput ex:PluckerCoordinates ;
+  il:hasOutput ex:GrassmannianG24 ;
+  il:hasOutput ex:LineGeometry ;
+  il:liftsInto ex:GrassmannianG24 ;
+  il:hasCognitivePattern ex:Pattern_EmbedInHigherDimension ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:PluckerFormulasBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Plücker formulas breakthrough" ;
+  il:description "Plücker's 1839 discovery of the formulas relating the order, class, and singularity counts of a plane algebraic curve and its dual, unified under abridged notation." ;
+  il:performedBy ex:Plucker ;
+  il:hasInput ex:SingularityCountingProblem ;
+  il:hasOutput ex:PluckerFormulas ;
+  il:hasOutput ex:PluckerInvariants ;
+  il:hasCognitivePattern ex:Pattern_SingularityCountingInvariant ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Julius Plücker" ;
+  bc:year 1839 ;
+  bc:workTitle "Theorie der algebraischen Curven" ;
+  bc:domain "Algebraic geometry / theory of algebraic curves" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The six quantities n, m, d, r, t, i satisfy exact
+  Plücker formulas that make the singularity structure of a curve an invariant theory.
+
+  Secondary:
+    SBO-2 Ontology Expansion: the dual curve becomes a first-class geometric object; the
+      class of a curve (degree of its dual) enters the vocabulary.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: Plücker's abridged notation compressed complex symbolic
+      manipulation into elegant short formulas — a GBO is never primary (CL-6).
+  """ .
+
+ex:DualityBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Duality / line-as-primitive breakthrough" ;
+  il:description "Plücker's 1828–1835 systematic exploitation of duality by taking lines rather than points as the primitive elements of the projective plane, effected through homogeneous line coordinates." ;
+  il:performedBy ex:Plucker ;
+  il:hasInput ex:CoordinateNotationObservation ;
+  il:hasOutput ex:DualityPrinciple ;
+  il:hasOutput ex:HomogeneousLineCoordinate ;
+  il:hasCognitivePattern ex:Pattern_PrimitiveSwitching ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Julius Plücker" ;
+  bc:year 1831 ;
+  bc:workTitle "Analytisch-geometrische Entwicklungen (vol. II) / System der analytischen Geometrie (1835)" ;
+  bc:domain "Projective geometry / analytic geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_1 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-1 Frame Inversion. The foundational axiom 'the point is the primitive
+  geometric element' is replaced by 'the line is the primitive geometric element',
+  making the duality principle a structural consequence rather than an observation.
+
+  Secondary:
+    SBO-4 Representation Shift: the geometry is re-represented in line coordinates
+      (homogeneous coordinates for lines), switching the encoding of the same projective
+      plane.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: symmetry between point and line statements in
+      earlier projective geometry (Poncelet, Gergonne) served as the structural analogy
+      that motivated the full inversion — a GBO is never primary (CL-6).
+  """ .
+
+ex:LineGeometryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Line geometry and Plücker coordinates breakthrough" ;
+  il:description "Plücker's 1865–1868 invention of line geometry, assigning six homogeneous coordinates to each line in P^3 and embedding the line space on a quadric in P^5." ;
+  il:performedBy ex:Plucker ;
+  il:hasInput ex:LineSpaceProblem ;
+  il:hasOutput ex:PluckerCoordinates ;
+  il:hasOutput ex:LineGeometry ;
+  il:hasOutput ex:GrassmannianG24 ;
+  il:hasCognitivePattern ex:Pattern_EmbedInHigherDimension ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Julius Plücker" ;
+  bc:year 1865 ;
+  bc:workTitle "On a New Geometry of Space (1865) / Neue Geometrie des Raumes (1868)" ;
+  bc:domain "Line geometry / projective geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The 4-dimensional space of lines in P^3 is embedded
+  into P^5 via six Plücker coordinates, where the lines satisfy a tractable quadratic
+  relation (the Grassmann-Plücker relation).
+
+  Secondary:
+    SBO-2 Ontology Expansion: line complexes and congruences of lines become first-class
+      geometric objects, founding a new chapter of geometry.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the analogy with Plücker's own earlier line
+      coordinates in the plane (2D) motivated the 3D generalization — a GBO is never
+      primary (CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SingularityCounting a il:Trigger ;
+  il:roleEntity ex:SingularityCountingProblem ;
+  il:roleInBreakthrough ex:PluckerFormulasBreakthrough ;
+  il:roleDescription "The unresolved problem of relating curve singularities to dual-curve singularities triggers the formulas." .
+
+ex:Role_Invariant_PluckerInvariants a il:InvariantRole ;
+  il:roleEntity ex:PluckerInvariants ;
+  il:roleInBreakthrough ex:PluckerFormulasBreakthrough ;
+  il:roleDescription "The six invariants (n, m, d, r, t, i) are the discovered invariant system." .
+
+ex:Role_NewPrimitive_LinePrimitive a il:NewPrimitiveRole ;
+  il:roleEntity ex:LinePrimitive ;
+  il:roleInBreakthrough ex:DualityBreakthrough ;
+  il:roleDescription "The line replaces the point as the new geometric primitive." .
+
+ex:Role_ResultingTheory_Duality a il:ResultingTheoryRole ;
+  il:roleEntity ex:DualityPrinciple ;
+  il:roleInBreakthrough ex:DualityBreakthrough ;
+  il:roleDescription "The duality principle is the resulting structural theorem." .
+
+ex:Role_NewPrimitive_PluckerCoordinates a il:NewPrimitiveRole ;
+  il:roleEntity ex:PluckerCoordinates ;
+  il:roleInBreakthrough ex:LineGeometryBreakthrough ;
+  il:roleDescription "Six homogeneous coordinates for lines in P^3 are the new primitive coordinate system." .
+
+ex:Role_ResultingTheory_LineGeometry a il:ResultingTheoryRole ;
+  il:roleEntity ex:LineGeometry ;
+  il:roleInBreakthrough ex:LineGeometryBreakthrough ;
+  il:roleDescription "Line geometry is the resulting theory, later extended by Klein and others." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_AnalytischGeoEntw1828 a il:TextSource ;
+  il:name "Plücker, Analytisch-geometrische Entwicklungen, 2 vols. (1828–1831)" ;
+  il:description "Introduced abridged notation and homogeneous line coordinates in the plane." ;
+  il:year "1828"^^xsd:gYear .
+
+ex:Source_SystemAnalytGeom1835 a il:TextSource ;
+  il:name "Plücker, System der analytischen Geometrie (1835)" ;
+  il:description "Systematic treatment of point and line coordinates; homogeneous coordinates for conics and cubics." ;
+  il:year "1835"^^xsd:gYear .
+
+ex:Source_TheorieAlgCurven1839 a il:TextSource ;
+  il:name "Plücker, Theorie der algebraischen Curven (1839)" ;
+  il:description "Presented the Plücker formulas relating singularity counts of a curve and its dual." ;
+  il:year "1839"^^xsd:gYear .
+
+ex:Source_NeueGeometrie1865 a il:TextSource ;
+  il:name "Plücker, On a New Geometry of Space (1865) / Neue Geometrie des Raumes (1868)" ;
+  il:description "Introduced line geometry and Plücker coordinates in 3-space." ;
+  il:year "1865"^^xsd:gYear .
+
+ex:Evidence_Plucker_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Plücker's primary works" ;
+  il:description "Source evidence from Plücker's own published works." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_AnalytischGeoEntw1828 ;
+  il:derivedFromSource ex:Source_SystemAnalytGeom1835 ;
+  il:derivedFromSource ex:Source_TheorieAlgCurven1839 ;
+  il:derivedFromSource ex:Source_NeueGeometrie1865 .
+
+ex:Evidence_Plucker_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Plücker's contributions and their cross-lineage links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Plucker_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Plücker breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#    mob: Möbius lineage — HomogeneousCoordinates, ProjectiveGeometryTheory
+#    gra: Grassmann lineage — ExteriorAlgebra, ExteriorProduct, NDimensionalSpace
+#    cha: Chasles lineage — Duality, EnumerativeGeometry
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:HomogeneousLineCoordinate ;
+  il:target mob:HomogeneousCoordinates ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Plücker's homogeneous line coordinates in the plane are a direct companion to Möbius's homogeneous point coordinates (mob:HomogeneousCoordinates); both contribute to the 19th-century homogeneous-coordinate programme." .
+
+ex:x02 a il:Connection ;
+  il:source ex:DualityPrinciple ;
+  il:target mob:ProjectiveGeometryTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Plücker's systematic line-coordinate duality directly extends the projective geometry framework that Möbius also contributed to (mob:ProjectiveGeometryTheory)." .
+
+ex:x03 a il:Connection ;
+  il:source ex:PluckerCoordinates ;
+  il:target gra:ExteriorAlgebra ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Plücker coordinates are a special case of Grassmann coordinates (gra:ExteriorAlgebra); they arise from the second exterior power of the underlying 4-dimensional space." .
+
+ex:x04 a il:Connection ;
+  il:source ex:GrassmannianG24 ;
+  il:target gra:ExteriorProduct ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The Grassmannian G(2,4) parametrising lines in P^3 is the image of the exterior product map (gra:ExteriorProduct); Plücker's quadric is the same construction." .
+
+ex:x05 a il:Connection ;
+  il:source ex:DualityPrinciple ;
+  il:target cha:Duality ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Plücker's line-coordinate duality principle and Chasles's projective duality (cha:Duality) are closely related; Plücker's analytic approach and Chasles's synthetic approach address the same structural symmetry in projective geometry." .
+
+ex:x06 a il:Connection ;
+  il:source ex:PluckerFormulas ;
+  il:target cha:EnumerativeGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The Plücker formulas, by relating singularity counts of a curve and its dual, provide foundational tools for the enumerative geometry that Chasles developed (cha:EnumerativeGeometry)." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:SingularityCountingProblem ;
+  il:target ex:PluckerFormulasInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The open problem of relating curve and dual-curve singularities drives the invariant discovery." .
+
+ex:c02 a il:Connection ;
+  il:source ex:PluckerFormulasInvariantDiscovery ;
+  il:target ex:PluckerFormulas ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The discovery event directly produces the Plücker formulas (1839)." .
+
+ex:c03 a il:Connection ;
+  il:source ex:AbridgedNotation ;
+  il:target ex:PluckerFormulas ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Plücker's compact algebraic notation was the tool that made the elegant formula derivations possible." .
+
+ex:c04 a il:Connection ;
+  il:source ex:AlgebraicCurve ;
+  il:target ex:DualCurve ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Dualizing an algebraic curve yields its dual curve; the relationship between them is governed by the Plücker formulas." .
+
+ex:c05 a il:Connection ;
+  il:source ex:PluckerFormulas ;
+  il:target ex:PluckerInvariants ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The formulas identify the six invariants as a system." .
+
+ex:c06 a il:Connection ;
+  il:source ex:CoordinateNotationObservation ;
+  il:target ex:DualityFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Dissatisfaction with point-Cartesian notation motivates the switch to line coordinates." .
+
+ex:c07 a il:Connection ;
+  il:source ex:DualityFrameInversion ;
+  il:target ex:DualityPrinciple ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The frame inversion (line as primitive) produces the duality principle as a structural consequence." .
+
+ex:c08 a il:Connection ;
+  il:source ex:DualityFrameInversion ;
+  il:target ex:HomogeneousLineCoordinate ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_CIT ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The frame inversion requires and creates the homogeneous line coordinate system." .
+
+ex:c09 a il:Connection ;
+  il:source ex:HomogeneousLineCoordinate ;
+  il:target ex:DualityPrinciple ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Line coordinates make the duality principle an algebraic triviality (swapping the roles of coefficients and variables)." .
+
+ex:c10 a il:Connection ;
+  il:source ex:DualityPrinciple ;
+  il:target ex:DualCurve ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The duality principle places the dual curve on the same footing as the original curve." .
+
+ex:c11 a il:Connection ;
+  il:source ex:LinePrimitive ;
+  il:target ex:LineGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The conceptual seed of line-as-primitive (1828–1835) blossoms into full line geometry by 1865." .
+
+ex:c12 a il:Connection ;
+  il:source ex:LineSpaceProblem ;
+  il:target ex:LineSpaceDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need to parametrise lines in 3-space motivates the dimensional lift into P^5." .
+
+ex:c13 a il:Connection ;
+  il:source ex:LineSpaceDimensionalLift ;
+  il:target ex:PluckerCoordinates ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The lift event produces the six Plücker coordinates." .
+
+ex:c14 a il:Connection ;
+  il:source ex:LineSpaceDimensionalLift ;
+  il:target ex:GrassmannianG24 ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The lift reveals that the space of lines is a quadric in P^5 — the Grassmannian G(2,4)." .
+
+ex:c15 a il:Connection ;
+  il:source ex:PluckerCoordinates ;
+  il:target ex:LineComplex ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Plücker coordinates allow line complexes to be defined by algebraic equations in the coordinate space." .
+
+ex:c16 a il:Connection ;
+  il:source ex:PluckerCoordinates ;
+  il:target ex:LineGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Plücker coordinates are the foundation of line geometry." .
+
+ex:c17 a il:Connection ;
+  il:source ex:Klein ;
+  il:target ex:LineGeometry ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Klein edited the posthumous second part of Neue Geometrie des Raumes and extended line geometry." .
+
+ex:c18 a il:Connection ;
+  il:source ex:Hesse ;
+  il:target ex:PluckerFormulas ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Hesse extended and applied Plücker's analytic methods to algebraic curves." .
+
+ex:c19 a il:Connection ;
+  il:source ex:AbridgedNotation ;
+  il:target ex:DualityPrinciple ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The abridged notation made it natural to exchange line and point roles algebraically." .
+
+ex:c20 a il:Connection ;
+  il:source ex:SingularPoint ;
+  il:target ex:PluckerFormulas ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The counts of singular points (nodes, cusps) are the key inputs to the Plücker formulas." .
+
+ex:c21 a il:Connection ;
+  il:source ex:LinePrimitiveObservation ;
+  il:target ex:DualityFrameInversion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The observation that lines can parametrise the plane motivates the frame inversion." .
+
+ex:c22 a il:Connection ;
+  il:source ex:LineComplex ;
+  il:target ex:CongruenceOfLines ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Plucker_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "A congruence of lines is the intersection of two line complexes in Plücker's line geometry." .

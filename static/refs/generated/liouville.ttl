@@ -1,0 +1,856 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/liouville-lineage#> .
+@prefix eg:   <https://example.org/galois-lineage#> .
+@prefix jac:  <https://example.org/jacobi-lineage#> .
+@prefix lnd:  <https://example.org/lindemann-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/liouville-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/galois-lineage> ,
+    <https://example.org/jacobi-lineage> ,
+    <https://example.org/lindemann-lineage> ;
+  dct:title "Joseph Liouville Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Joseph Liouville's idea-lineage (1809–1882), a French analyst
+  and number theorist who transformed three distinct domains:
+
+    1. STURM–LIOUVILLE THEORY (1836–1837): co-created with Charles-François Sturm,
+       the spectral theory of second-order linear ODEs — eigenvalues, eigenfunctions,
+       and completeness results that anticipate modern functional analysis and quantum
+       mechanics. (Primary SBO-2.)
+    2. LIOUVILLE'S THEOREM ON PHASE-SPACE VOLUME (1838): a conserved integral
+       quantity in a class of differential equations that Jacobi later identified as
+       the conservation of phase-space volume under Hamiltonian flow — a pillar of
+       statistical mechanics. (Primary SBO-5.)
+    3. EXISTENCE OF TRANSCENDENTAL NUMBERS (1844): constructed the first explicit
+       transcendental numbers (Liouville numbers), resolving a centuries-old open
+       question by proving an irrationality measure criterion. (Primary SBO-7.)
+
+  Cross-links: the Galois lineage (Liouville published Galois's memoir in 1846);
+  the Jacobi lineage (Jacobi reinterpreted Liouville's 1838 result as phase-space
+  conservation); the Lindemann lineage (Liouville's transcendence construction
+  directly inspired Hermite–Lindemann).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; analogy transfer (GBO-1)
+  appears only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Liouville's private psychology. Sturm–Liouville theory is co-credited with
+  Charles-François Sturm; the phase-space interpretation of the 1838 theorem was
+  supplied by Jacobi, not Liouville himself. Classifications are an interpretive
+  candidate model; dates are simplifications of multi-year research programmes.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:LiouvilleIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Joseph Liouville: Sturm–Liouville Theory, Phase-Space Invariant, Transcendental Numbers" ;
+  il:description """
+  A lineage map from the spectral theory of boundary-value problems, through the
+  discovery of the Hamiltonian phase-space invariant, to the first explicit
+  construction of transcendental numbers.
+  """ ;
+  il:hasNode
+    ex:Liouville , ex:Sturm , ex:Galois , ex:Hermite , ex:Hamilton ,
+    ex:AnalysisCommunity , ex:MathematicsJournalCommunity , ex:NumberTheoryCommunity ,
+
+    ex:SpectralAnalysisDomain , ex:DifferentialEquationsDomain ,
+    ex:MechanicsDomain , ex:NumberTheoryDomain , ex:RealAnalysisDomain ,
+
+    ex:SturmLiouvilleProblem , ex:PhaseSpaceProblem , ex:TranscendenceProblem ,
+    ex:AlgebraicApproximationObstacle ,
+
+    ex:OldODEBoundaryValueRep , ex:NewSpectralEigenfunctionRep ,
+
+    ex:SturmLiouvilleOntologyExpansion ,
+    ex:PhaseVolumeInvariantDiscovery ,
+    ex:TranscendenceMetaLevelEscape ,
+
+    ex:SturmLiouvilleOperator , ex:Eigenvalue , ex:Eigenfunction ,
+    ex:SturmLiouvilleTheorem , ex:EigenfunctionCompleteness ,
+    ex:SpectralTheory ,
+    ex:PhaseSpace , ex:HamiltonianFlow , ex:PhaseVolumeInvariant ,
+    ex:LiouvilleHamiltonianTheorem ,
+    ex:AlgebraicNumber , ex:LiouvilleInequality , ex:LiouvilleNumber ,
+    ex:TranscendenceTheory ,
+    ex:JournalDeMathematiques ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+
+  il:hasBreakthroughEvent
+    ex:SturmLiouvilleBreakthrough ,
+    ex:PhaseVolumeBreakthrough ,
+    ex:TranscendenceBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Liouville a il:Person ;
+  il:name "Joseph Liouville" ;
+  il:description "French mathematician; founder of Journal de Mathématiques Pures et Appliquées; co-creator of Sturm–Liouville spectral theory; discoverer of phase-space volume invariance; first to construct explicit transcendental numbers." ;
+  il:year "1809"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "École Polytechnique" ;
+  schema:birthPlace "Saint-Omer, Pas-de-Calais, France" ;
+  schema:deathDate "1882"^^xsd:gYear ;
+  schema:knowsAbout "Analysis" .
+
+ex:Sturm a il:Person ;
+  il:name "Charles-François Sturm" ;
+  il:description "Swiss-French mathematician; co-developed Sturm–Liouville theory with Liouville (1836–1837)." ;
+  il:year "1803"^^xsd:gYear .
+
+ex:Galois a il:Person ;
+  il:name "Évariste Galois" ;
+  il:description "French mathematician whose memoir on solvability Liouville edited and published in 1846." ;
+  il:year "1811"^^xsd:gYear ;
+  owl:sameAs eg:Galois .
+
+ex:Hermite a il:Person ;
+  il:name "Charles Hermite" ;
+  il:description "French mathematician who proved the transcendence of e (1873), building on Liouville's approximation techniques." ;
+  il:year "1822"^^xsd:gYear .
+
+ex:Hamilton a il:Person ;
+  il:name "William Rowan Hamilton" ;
+  il:description "Irish mathematician whose Hamiltonian dynamics (1834–35) was later shown to be governed by Liouville's 1838 conserved integral." ;
+  il:year "1805"^^xsd:gYear .
+
+ex:AnalysisCommunity a il:Community ;
+  il:name "French mathematical analysis community" ;
+  il:description "The 19th-century Parisian community studying differential equations, elliptic functions, and number theory." .
+
+ex:MathematicsJournalCommunity a il:Community ;
+  il:name "Journal de Mathématiques readers and contributors" ;
+  il:description "The European mathematical community served by Liouville's journal (1836–1874), which disseminated works by Galois, Sturm, Hermite, and others." .
+
+ex:NumberTheoryCommunity a il:Community ;
+  il:name "Number theory community" ;
+  il:description "The community studying algebraic and transcendental numbers in the 19th century." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:SpectralAnalysisDomain a il:Domain ;
+  il:name "Spectral analysis of differential operators" .
+
+ex:DifferentialEquationsDomain a il:Domain ;
+  il:name "Differential equations" .
+
+ex:MechanicsDomain a il:Domain ;
+  il:name "Hamiltonian mechanics and dynamical systems" .
+
+ex:NumberTheoryDomain a il:Domain ;
+  il:name "Number theory (algebraic and transcendental numbers)" .
+
+ex:RealAnalysisDomain a il:Domain ;
+  il:name "Real analysis" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:SturmLiouvilleProblem a il:Problem ;
+  il:name "Qualitative theory of second-order linear ODEs with boundary conditions" ;
+  il:description "Can one characterize the eigenvalues and eigenfunctions of general self-adjoint second-order boundary-value problems, and show that eigenfunctions form a complete basis?" ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:PhaseSpaceProblem a il:Problem ;
+  il:name "Invariant of Hamiltonian differential equations under time evolution" ;
+  il:description "What quantity is conserved when integrating a class of Hamiltonian differential equations — in particular, what prevents the compression of solutions in configuration/momentum space?" ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:TranscendenceProblem a il:Problem ;
+  il:name "Do transcendental numbers exist and can they be exhibited explicitly?" ;
+  il:description "Numbers not satisfying any polynomial equation with rational coefficients were conjectured to exist, but no explicit example had been constructed." ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:hasObstacle ex:AlgebraicApproximationObstacle .
+
+ex:AlgebraicApproximationObstacle a il:Obstacle ;
+  il:name "Algebraic irrationals are poorly approximable by rationals" ;
+  il:description "A bound (Liouville's inequality) on how well algebraic irrationals can be approximated by rationals; numbers approximable better than this bound cannot be algebraic." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldODEBoundaryValueRep a il:RepresentationState ;
+  il:name "Old representation: ODE boundary-value problem solved case by case" ;
+  il:description "Second-order linear ODEs with boundary conditions analysed by seeking explicit closed-form or series solutions for each particular equation." ;
+  il:representationInput ex:SturmLiouvilleProblem ;
+  il:representationPrimitive ex:SturmLiouvilleOperator ;
+  il:representationOutput ex:EigenfunctionCompleteness ;
+  il:representationGoal ex:SturmLiouvilleTheorem .
+
+ex:NewSpectralEigenfunctionRep a il:RepresentationState ;
+  il:name "New representation: self-adjoint operator with eigenvalue spectrum" ;
+  il:description "The ODE boundary-value problem is re-encoded as a self-adjoint operator whose spectrum of discrete eigenvalues yields a complete orthogonal basis of eigenfunctions." ;
+  il:representationInput ex:SturmLiouvilleProblem ;
+  il:representationPrimitive ex:Eigenfunction ;
+  il:representationOutput ex:SpectralTheory ;
+  il:representationGoal ex:SpectralAnalysisDomain .
+
+#################################################################
+# 6. COGNITIVE EVENTS
+#################################################################
+
+# Breakthrough 1: Sturm–Liouville (SBO-2 OntologyExpansion primary)
+ex:SturmLiouvilleOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Sturm–Liouville spectral ontology expansion" ;
+  il:description "The class of self-adjoint second-order boundary-value problems is shown to possess a discrete spectrum of real eigenvalues and a complete orthogonal system of eigenfunctions — creating the new objects 'eigenvalue', 'eigenfunction', and 'spectral theory of differential operators'." ;
+  il:performedBy ex:Liouville ;
+  il:performedBy ex:Sturm ;
+  il:hasInput ex:SturmLiouvilleProblem ;
+  il:hasOutput ex:SturmLiouvilleTheorem ;
+  il:hasOutput ex:EigenfunctionCompleteness ;
+  il:expandsOntologyWith ex:Eigenvalue ;
+  il:expandsOntologyWith ex:Eigenfunction ;
+  il:expandsOntologyWith ex:SpectralTheory ;
+  il:hasCognitivePattern ex:Pattern_BoundaryValueToSpectrum ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+# Breakthrough 2: Phase-space invariant (SBO-5 InvariantDiscovery primary)
+ex:PhaseVolumeInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Phase-space volume invariant discovery" ;
+  il:description "Liouville showed that a certain integral combination of solutions of a class of differential equations remains constant under the flow — the quantity later identified by Jacobi as phase-space volume in Hamiltonian mechanics." ;
+  il:performedBy ex:Liouville ;
+  il:hasInput ex:PhaseSpaceProblem ;
+  il:hasOutput ex:PhaseVolumeInvariant ;
+  il:hasOutput ex:LiouvilleHamiltonianTheorem ;
+  il:discoversInvariant ex:PhaseVolumeInvariant ;
+  il:hasCognitivePattern ex:Pattern_FlowVolumePreservation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+# Breakthrough 3: Transcendence (SBO-7 MetaLevelEscape primary)
+ex:TranscendenceMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Transcendence meta-level escape" ;
+  il:description "Instead of trying to solve or classify particular algebraic equations, Liouville asks what constraints algebraic numbers satisfy with respect to rational approximation, then constructs numbers that violate these constraints — escaping from algebraic solvability to a transcendence criterion." ;
+  il:performedBy ex:Liouville ;
+  il:hasInput ex:TranscendenceProblem ;
+  il:hasOutput ex:LiouvilleInequality ;
+  il:hasOutput ex:LiouvilleNumber ;
+  il:hasOutput ex:TranscendenceTheory ;
+  il:escapesMetaLevelOf ex:TranscendenceProblem ;
+  il:hasCognitivePattern ex:Pattern_ApproximationBoundToExistence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 7. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:SturmLiouvilleOperator a il:MathematicalObject ;
+  il:name "Sturm–Liouville operator" ;
+  il:description "The self-adjoint second-order linear differential operator d/dx[p(x)dy/dx] + q(x)y acting on a bounded interval with boundary conditions." ;
+  il:createdBy ex:Liouville ; il:createdBy ex:Sturm ;
+  il:belongsToDomain ex:DifferentialEquationsDomain .
+
+ex:Eigenvalue a il:MathematicalObject ;
+  il:name "Eigenvalue (of a Sturm–Liouville problem)" ;
+  il:description "A real number λ for which the boundary-value problem has a non-trivial solution; the discrete spectrum of the operator." ;
+  il:createdBy ex:Liouville ; il:createdBy ex:Sturm ;
+  il:belongsToDomain ex:SpectralAnalysisDomain .
+
+ex:Eigenfunction a il:MathematicalObject ;
+  il:name "Eigenfunction" ;
+  il:description "A non-trivial solution y corresponding to an eigenvalue; the eigenfunctions form a complete orthogonal system in the weighted L² space." ;
+  il:createdBy ex:Liouville ; il:createdBy ex:Sturm ;
+  il:belongsToDomain ex:SpectralAnalysisDomain .
+
+ex:SturmLiouvilleTheorem a il:Principle ;
+  il:name "Sturm–Liouville theorem" ;
+  il:description "A regular Sturm–Liouville problem has infinitely many real eigenvalues, and the corresponding eigenfunctions form a complete orthogonal basis." ;
+  il:createdBy ex:Liouville ; il:createdBy ex:Sturm ;
+  il:belongsToDomain ex:SpectralAnalysisDomain .
+
+ex:EigenfunctionCompleteness a il:Principle ;
+  il:name "Completeness of eigenfunctions" ;
+  il:description "The eigenfunctions of a Sturm–Liouville operator form a complete orthogonal system: arbitrary (sufficiently regular) functions can be expanded in Fourier-type eigenfunction series." ;
+  il:belongsToDomain ex:SpectralAnalysisDomain .
+
+ex:SpectralTheory a il:Theory ;
+  il:name "Spectral theory of differential operators" ;
+  il:description "The framework, founded by Sturm and Liouville, studying eigenvalues and eigenfunctions of differential operators; the mathematical foundation of quantum mechanics and modern functional analysis." ;
+  il:createdBy ex:Liouville ; il:createdBy ex:Sturm ;
+  il:belongsToDomain ex:SpectralAnalysisDomain ;
+  il:usesMathematics ex:SturmLiouvilleTheorem ;
+  il:addressesProblem ex:SturmLiouvilleProblem .
+
+ex:PhaseSpace a il:MathematicalObject ;
+  il:name "Phase space" ;
+  il:description "The space of all possible states of a mechanical system, with coordinates given by positions and momenta." ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:HamiltonianFlow a il:MathematicalObject ;
+  il:name "Hamiltonian flow" ;
+  il:description "The time evolution of a Hamiltonian dynamical system in phase space, governed by Hamilton's equations." ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:PhaseVolumeInvariant a il:Invariant ;
+  il:name "Phase-space volume invariant" ;
+  il:description "The volume element in phase space is preserved under Hamiltonian flow; equivalently, the phase-space distribution function is constant along trajectories." ;
+  il:createdBy ex:Liouville ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:LiouvilleHamiltonianTheorem a il:Principle ;
+  il:name "Liouville's theorem (phase-space volume conservation)" ;
+  il:description "The flow of a Hamiltonian system preserves phase-space volume (equivalently, the Jacobian of the flow map equals 1 at all times). Proved by Liouville for a class of differential equations in 1838; its mechanical interpretation was supplied by Jacobi." ;
+  il:createdBy ex:Liouville ;
+  il:belongsToDomain ex:MechanicsDomain .
+
+ex:AlgebraicNumber a il:MathematicalObject ;
+  il:name "Algebraic number" ;
+  il:description "A real number that is a root of a non-zero polynomial with rational (integer) coefficients." ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:LiouvilleInequality a il:Principle ;
+  il:name "Liouville's inequality (irrationality measure bound)" ;
+  il:description "If α is an algebraic number of degree n, then |α − p/q| ≥ c/qⁿ for all rationals p/q, where c > 0 depends on α. This gives an upper bound on how well algebraic numbers are approximated by rationals." ;
+  il:createdBy ex:Liouville ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:LiouvilleNumber a il:MathematicalObject ;
+  il:name "Liouville number / Liouville's constant" ;
+  il:description "A real number with rational approximations that exceed the bound of Liouville's inequality for any degree n; thus it cannot be algebraic and must be transcendental. Liouville's constant Σ 10^{-k!} is the canonical example." ;
+  il:createdBy ex:Liouville ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:TranscendenceTheory a il:Theory ;
+  il:name "Theory of transcendental numbers" ;
+  il:description "The study of numbers that are not algebraic, initiated by Liouville's 1844 existence proof and later advanced by Hermite (e) and Lindemann (π)." ;
+  il:createdBy ex:Liouville ;
+  il:belongsToDomain ex:NumberTheoryDomain ;
+  il:usesMathematics ex:LiouvilleInequality ;
+  il:usesMathematics ex:LiouvilleNumber ;
+  il:addressesProblem ex:TranscendenceProblem .
+
+ex:JournalDeMathematiques a il:MathematicalObject ;
+  il:name "Journal de Mathématiques Pures et Appliquées" ;
+  il:description "Founded and edited by Liouville (1836–1874); published Galois's posthumous memoir (1846) and works by Sturm, Hermite, and other leading mathematicians." ;
+  il:createdBy ex:Liouville ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+#################################################################
+# 8. COGNITIVE PATTERNS
+#################################################################
+
+ex:Pattern_BoundaryValueToSpectrum a il:RelationToObjectPattern ;
+  il:name "Boundary-value-to-spectrum pattern" ;
+  il:description "A boundary-value problem is re-cast as an operator eigenvalue problem, turning qualitative solution behaviour into a discrete spectrum of invariant objects (eigenvalues, eigenfunctions)." .
+
+ex:Pattern_FlowVolumePreservation a il:InstanceToInvariantPattern ;
+  il:name "Flow-volume-preservation pattern" ;
+  il:description "A conserved integral quantity is identified under the time evolution of a differential system; the invariant controls the global geometry of the solution space." .
+
+ex:Pattern_ApproximationBoundToExistence a il:SolutionToSolvabilityPattern ;
+  il:name "Approximation-bound-to-existence pattern" ;
+  il:description "A bound on rational approximability of algebraic numbers is turned into a positive construction: numbers violating the bound must exist, and can be explicitly exhibited." .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS
+#################################################################
+
+ex:SturmLiouvilleBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Sturm–Liouville spectral theory breakthrough" ;
+  il:description "Liouville and Sturm's 1836–1837 creation of the spectral theory of second-order self-adjoint boundary-value problems: discrete real eigenvalues, orthogonal eigenfunctions, and completeness — inaugurating spectral analysis of differential operators." ;
+  il:performedBy ex:Liouville ;
+  il:performedBy ex:Sturm ;
+  il:hasInput ex:SturmLiouvilleProblem ;
+  il:hasOutput ex:SturmLiouvilleTheorem ;
+  il:hasOutput ex:SpectralTheory ;
+  il:hasCognitivePattern ex:Pattern_BoundaryValueToSpectrum ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Joseph Liouville and Charles-François Sturm" ;
+  bc:year 1837 ;
+  bc:workTitle "Mémoire sur le développement des fonctions en séries de fonctions (Liouville, 1837)" ;
+  bc:domain "Spectral analysis of differential operators" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The second-order boundary-value problem acquires
+  entirely new objects: discrete eigenvalues, orthogonal eigenfunctions, and the concept
+  of a complete spectral basis for function spaces.
+
+  Secondary:
+    SBO-4 Representation Shift: the ODE boundary-value problem is re-encoded from
+    case-by-case explicit solution into the spectral eigenvector decomposition of a
+    self-adjoint operator.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Fourier's expansion of heat solutions by
+    trigonometric functions is generalized to arbitrary weight functions and
+    boundary conditions (a GBO is never primary — CL-6).
+  """ .
+
+ex:PhaseVolumeBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Phase-space volume invariant breakthrough" ;
+  il:description "Liouville's 1838 proof that a certain integral combination of solution functions is preserved under the flow of a class of differential equations — later recognized by Jacobi as phase-space volume conservation in Hamiltonian mechanics, the keystone of statistical mechanics." ;
+  il:performedBy ex:Liouville ;
+  il:hasInput ex:PhaseSpaceProblem ;
+  il:hasOutput ex:PhaseVolumeInvariant ;
+  il:hasOutput ex:LiouvilleHamiltonianTheorem ;
+  il:hasCognitivePattern ex:Pattern_FlowVolumePreservation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Joseph Liouville" ;
+  bc:year 1838 ;
+  bc:workTitle "Note sur la Théorie de la Variation des constantes arbitraires (1838)" ;
+  bc:domain "Hamiltonian mechanics and dynamical systems" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. Liouville identifies a structural invariant of
+  a class of differential equations: the product of solution differentials (equivalent
+  to phase-space volume) is constant under the time evolution.
+
+  Secondary:
+    SBO-3 Dimensional Lift: the problem is moved into phase space — the product space
+    of positions and momenta — a richer geometric arena in which the invariant becomes
+    a volume element.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the technique of tracking conserved quantities
+    in variational / integrable systems is transferred to Hamilton's equations
+    (a GBO is never primary — CL-6).
+  """ .
+
+ex:TranscendenceBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Existence of transcendental numbers breakthrough" ;
+  il:description "Liouville's 1844 proof that numbers violating his rational-approximation bound cannot be algebraic, combined with explicit construction of Liouville numbers (Liouville's constant), establishing the existence of transcendental numbers for the first time." ;
+  il:performedBy ex:Liouville ;
+  il:hasInput ex:TranscendenceProblem ;
+  il:hasOutput ex:LiouvilleInequality ;
+  il:hasOutput ex:LiouvilleNumber ;
+  il:hasOutput ex:TranscendenceTheory ;
+  il:hasCognitivePattern ex:Pattern_ApproximationBoundToExistence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Joseph Liouville" ;
+  bc:year 1844 ;
+  bc:workTitle "Des remarques relatives à des classes très-étendues de quantités dont la valeur n'est ni algébrique, ni même réductible à des irrationnelles algébriques (1844)" ;
+  bc:domain "Number theory (transcendental numbers)" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity false ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Rather than solving algebraic equations, Liouville
+  escapes to a meta-level: he asks what structural constraint (rational approximability)
+  all algebraic numbers satisfy, then constructs numbers that violate it — proving
+  transcendental numbers exist without working inside any particular algebraic system.
+
+  Secondary:
+    SBO-5 Invariant Discovery: Liouville's inequality is the invariant that algebraic
+    numbers must satisfy; it is the structural criterion separating algebraic from
+    transcendental.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the technique of bounding approximations to
+    irrational roots (already used by Dirichlet's pigeonhole results) is repurposed
+    as a transcendence criterion (a GBO is never primary — CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SturmProblem a il:Trigger ;
+  il:roleEntity ex:SturmLiouvilleProblem ;
+  il:roleInBreakthrough ex:SturmLiouvilleBreakthrough ;
+  il:roleDescription "The challenge of characterizing all solutions to general self-adjoint ODEs with boundary conditions." .
+
+ex:Role_NewPrimitive_Eigenvalue a il:NewPrimitiveRole ;
+  il:roleEntity ex:Eigenvalue ;
+  il:roleInBreakthrough ex:SturmLiouvilleBreakthrough ;
+  il:roleDescription "Eigenvalues are the key new objects introduced by Sturm–Liouville theory." .
+
+ex:Role_NewPrimitive_Eigenfunction a il:NewPrimitiveRole ;
+  il:roleEntity ex:Eigenfunction ;
+  il:roleInBreakthrough ex:SturmLiouvilleBreakthrough ;
+  il:roleDescription "Eigenfunctions form the complete orthogonal basis." .
+
+ex:Role_ResultingTheory_Spectral a il:ResultingTheoryRole ;
+  il:roleEntity ex:SpectralTheory ;
+  il:roleInBreakthrough ex:SturmLiouvilleBreakthrough ;
+  il:roleDescription "Spectral theory of differential operators is the resulting framework." .
+
+ex:Role_Invariant_PhaseVolume a il:InvariantRole ;
+  il:roleEntity ex:PhaseVolumeInvariant ;
+  il:roleInBreakthrough ex:PhaseVolumeBreakthrough ;
+  il:roleDescription "Phase-space volume is the conserved invariant." .
+
+ex:Role_Trigger_TranscendenceProblem a il:Trigger ;
+  il:roleEntity ex:TranscendenceProblem ;
+  il:roleInBreakthrough ex:TranscendenceBreakthrough ;
+  il:roleDescription "The centuries-old open question of whether transcendental numbers exist." .
+
+ex:Role_Invariant_LiouvilleInequality a il:InvariantRole ;
+  il:roleEntity ex:LiouvilleInequality ;
+  il:roleInBreakthrough ex:TranscendenceBreakthrough ;
+  il:roleDescription "The inequality is the algebraic constraint that Liouville numbers violate." .
+
+ex:Role_NewPrimitive_LiouvilleNumber a il:NewPrimitiveRole ;
+  il:roleEntity ex:LiouvilleNumber ;
+  il:roleInBreakthrough ex:TranscendenceBreakthrough ;
+  il:roleDescription "The first explicit examples of transcendental numbers." .
+
+ex:Role_ResultingTheory_Transcendence a il:ResultingTheoryRole ;
+  il:roleEntity ex:TranscendenceTheory ;
+  il:roleInBreakthrough ex:TranscendenceBreakthrough ;
+  il:roleDescription "The theory of transcendental numbers, seeding Hermite and Lindemann." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_SturmLiouville1836 a il:TextSource ;
+  il:name "Sturm and Liouville, Mémoires on second-order ODEs (Journal de Mathématiques, 1836–1837)" ;
+  il:description "The founding papers of Sturm–Liouville theory." ;
+  il:year "1837"^^xsd:gYear .
+
+ex:Source_LiouvillePhaseSpace1838 a il:TextSource ;
+  il:name "Liouville, Note sur la Théorie de la Variation des constantes arbitraires (1838)" ;
+  il:description "Liouville's paper establishing the conserved integral that Jacobi later identified as phase-space volume." ;
+  il:year "1838"^^xsd:gYear .
+
+ex:Source_LiouvilleTranscendence1844 a il:TextSource ;
+  il:name "Liouville, Des remarques relatives à des classes très-étendues de quantités (Comptes Rendus, 1844)" ;
+  il:description "First explicit construction of transcendental numbers." ;
+  il:year "1844"^^xsd:gYear .
+
+ex:Source_LiouvilleGalois1846 a il:TextSource ;
+  il:name "Liouville, publication of Galois's memoir (Journal de Mathématiques, 1846)" ;
+  il:description "Liouville edited and published Galois's posthumous work, directly enabling the spread of Galois theory." ;
+  il:year "1846"^^xsd:gYear .
+
+ex:Evidence_Liouville_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Liouville's published works" ;
+  il:description "Source evidence for all three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_SturmLiouville1836 ;
+  il:derivedFromSource ex:Source_LiouvillePhaseSpace1838 ;
+  il:derivedFromSource ex:Source_LiouvilleTranscendence1844 ;
+  il:derivedFromSource ex:Source_LiouvilleGalois1846 .
+
+ex:Evidence_Liouville_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of dependencies: Jacobi's mechanical reinterpretation; Hermite–Lindemann following Liouville's transcendence strategy; the Galois cross-link." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Liouville_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the operator classification (SBO-2/4/5/7) of each breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#   Target nodes verified via list_corpus_nodes:
+#   eg:GaloisTheory, eg:Source_LiouvilleOeuvres1846 (galois-lineage)
+#   jac:HamiltonJacobiEquation, jac:CanonicalTransformation (jacobi-lineage)
+#   lnd:TranscendentalNumber, lnd:TranscendenceMethod (lindemann-lineage)
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:JournalDeMathematiques ;
+  il:target eg:GaloisTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Liouville published Galois's posthumous memoir in his journal in 1846 (eg:GaloisTheory), directly enabling the reception and development of Galois theory." .
+
+ex:x02 a il:Connection ;
+  il:source ex:LiouvilleHamiltonianTheorem ;
+  il:target eg:Source_LiouvilleOeuvres1846 ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "The conserved-integral result and the Galois publication are both expressions of Liouville's institutional and mathematical reach, cross-linking to eg:Source_LiouvilleOeuvres1846 in the Galois lineage." .
+
+ex:x03 a il:Connection ;
+  il:source ex:PhaseVolumeInvariant ;
+  il:target jac:HamiltonJacobiEquation ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Jacobi recognized that Liouville's 1838 conserved integral applies to Hamilton's equations (jac:HamiltonJacobiEquation); phase-space volume conservation is implicit in the Hamilton–Jacobi framework." .
+
+ex:x04 a il:Connection ;
+  il:source ex:LiouvilleHamiltonianTheorem ;
+  il:target jac:CanonicalTransformation ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Canonical transformations (jac:CanonicalTransformation) must preserve phase-space volume; Liouville's theorem is exactly the constraint that characterizes them as symplectic maps." .
+
+ex:x05 a il:Connection ;
+  il:source ex:LiouvilleNumber ;
+  il:target lnd:TranscendentalNumber ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Liouville numbers are the first concrete instances of lnd:TranscendentalNumber; they established the concept that Hermite and Lindemann later generalized to e and π." .
+
+ex:x06 a il:Connection ;
+  il:source ex:LiouvilleInequality ;
+  il:target lnd:TranscendenceMethod ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.91"^^xsd:decimal ;
+  il:note "Liouville's inequality is the prototype of the auxiliary-function / approximation technique (lnd:TranscendenceMethod) that Hermite and Lindemann refined to prove transcendence of e and π." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:SturmLiouvilleProblem ;
+  il:target ex:SturmLiouvilleOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The qualitative analysis problem motivates the spectral expansion." .
+
+ex:c02 a il:Connection ;
+  il:source ex:SturmLiouvilleOntologyExpansion ;
+  il:target ex:SturmLiouvilleTheorem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The expansion event produces the Sturm–Liouville theorem." .
+
+ex:c03 a il:Connection ;
+  il:source ex:SturmLiouvilleOperator ;
+  il:target ex:Eigenvalue ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The operator's spectrum reveals the discrete eigenvalues." .
+
+ex:c04 a il:Connection ;
+  il:source ex:Eigenvalue ;
+  il:target ex:Eigenfunction ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Each eigenvalue is paired with an eigenfunction." .
+
+ex:c05 a il:Connection ;
+  il:source ex:EigenfunctionCompleteness ;
+  il:target ex:SpectralTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Completeness of eigenfunctions grounds spectral theory." .
+
+ex:c06 a il:Connection ;
+  il:source ex:SturmLiouvilleTheorem ;
+  il:target ex:SpectralTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Liouville_CIT ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The theorem founds the spectral theory of differential operators." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Sturm ;
+  il:target ex:SturmLiouvilleTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Sturm co-developed the oscillation and comparison theorems." .
+
+ex:c08 a il:Connection ;
+  il:source ex:PhaseSpaceProblem ;
+  il:target ex:PhaseVolumeInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The search for conserved quantities in differential equations motivates the invariant discovery." .
+
+ex:c09 a il:Connection ;
+  il:source ex:PhaseVolumeInvariantDiscovery ;
+  il:target ex:PhaseVolumeInvariant ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The discovery reveals the phase-space volume as a structural invariant." .
+
+ex:c10 a il:Connection ;
+  il:source ex:HamiltonianFlow ;
+  il:target ex:PhaseVolumeInvariant ;
+  il:connectionType il:preserves ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The Hamiltonian flow preserves phase-space volume — the content of Liouville's theorem." .
+
+ex:c11 a il:Connection ;
+  il:source ex:PhaseVolumeInvariant ;
+  il:target ex:LiouvilleHamiltonianTheorem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The invariant is the core content of the theorem." .
+
+ex:c12 a il:Connection ;
+  il:source ex:Hamilton ;
+  il:target ex:PhaseSpaceProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Hamilton's equations (1834–35) provided the dynamical setting Liouville's 1838 result was later applied to." .
+
+ex:c13 a il:Connection ;
+  il:source ex:TranscendenceProblem ;
+  il:target ex:AlgebraicApproximationObstacle ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Liouville's approach targets the rational approximability of algebraic numbers as the key obstacle." .
+
+ex:c14 a il:Connection ;
+  il:source ex:TranscendenceProblem ;
+  il:target ex:TranscendenceMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The long-standing open problem drives the meta-level escape move." .
+
+ex:c15 a il:Connection ;
+  il:source ex:TranscendenceMetaLevelEscape ;
+  il:target ex:LiouvilleInequality ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The meta-level shift produces Liouville's inequality as the key criterion." .
+
+ex:c16 a il:Connection ;
+  il:source ex:LiouvilleInequality ;
+  il:target ex:LiouvilleNumber ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Numbers violating the inequality are constructible and must be transcendental." .
+
+ex:c17 a il:Connection ;
+  il:source ex:AlgebraicNumber ;
+  il:target ex:LiouvilleInequality ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The inequality is precisely the rational-approximation constraint that all algebraic numbers must satisfy." .
+
+ex:c18 a il:Connection ;
+  il:source ex:LiouvilleNumber ;
+  il:target ex:TranscendenceTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The explicit example founds the theory of transcendental numbers." .
+
+ex:c19 a il:Connection ;
+  il:source ex:Hermite ;
+  il:target ex:TranscendenceTheory ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Hermite extended Liouville's techniques to prove the transcendence of e (1873)." .
+
+ex:c20 a il:Connection ;
+  il:source ex:JournalDeMathematiques ;
+  il:target ex:SpectralTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Liouville's journal was the primary venue for Sturm–Liouville papers, enabling wide dissemination of spectral theory." .
+
+ex:c21 a il:Connection ;
+  il:source ex:OldODEBoundaryValueRep ;
+  il:target ex:SturmLiouvilleOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The case-by-case ODE approach motivates the need for a general spectral framework." .
+
+ex:c22 a il:Connection ;
+  il:source ex:NewSpectralEigenfunctionRep ;
+  il:target ex:EigenfunctionCompleteness ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Liouville_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The new spectral representation makes completeness of eigenfunctions a precise, provable statement." .

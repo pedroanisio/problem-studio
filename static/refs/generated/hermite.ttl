@@ -1,0 +1,902 @@
+@prefix il:     <https://w3id.org/idea-lineage#> .
+@prefix ex:     <https://example.org/hermite-lineage#> .
+@prefix jac:    <https://example.org/jacobi-lineage#> .
+@prefix lind:   <https://example.org/lindemann-lineage#> .
+@prefix liou:   <https://example.org/liouville-lineage#> .
+@prefix kt:     <https://w3id.org/ktree#> .
+@prefix bc:     <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/hermite-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/jacobi-lineage> ,
+    <https://example.org/lindemann-lineage> ,
+    <https://example.org/liouville-lineage> ;
+  dct:title "Charles Hermite Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Charles Hermite's idea-lineage (1822-1901), a French
+  mathematician whose breakthroughs span elliptic function theory, transcendence
+  theory, and the algebra of Hermitian forms. Three breakthroughs are modelled:
+
+    1. QUINTIC VIA ELLIPTIC FUNCTIONS (1858): the general fifth-degree equation,
+       unsolvable by radicals, is solved by lifting into the domain of elliptic
+       modular functions -- a dimensional lift into a transcendental space.
+       (Primary SBO-3: DimensionalLift.)
+
+    2. TRANSCENDENCE OF e (1873): the first proof that the base of natural
+       logarithms is not a root of any nonzero polynomial with integer
+       coefficients -- an invariant-discovery breakthrough using Hermite-Padé
+       rational approximations to the exponential function.
+       (Primary SBO-5: InvariantDiscovery.)
+
+    3. HERMITIAN MATRICES AND ORTHOGONAL POLYNOMIALS (1855-1858): introduction
+       of Hermitian (self-adjoint) matrices with real eigenvalues, the law of
+       inertia for quadratic forms, and Hermite polynomials -- an ontology
+       expansion creating new first-class objects of linear algebra and analysis.
+       (Primary SBO-2: OntologyExpansion.)
+
+  Hermite sits across three corpus clusters: his elliptic-function breakthrough
+  continues the Jacobi lineage (theta functions, elliptic modular framework);
+  his transcendence of e is the direct seed of the Lindemann lineage; and his
+  Hermite-Padé approximation technique echoes the approximation methods in the
+  Liouville lineage.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary; analogy transfer (GBO-1) appears
+  only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Hermite's private psychology. Classifications are an interpretive candidate
+  model; dates simplify occasionally multi-year developments. The owl:imports of
+  the Jacobi, Lindemann, and Liouville lineages are for cross-linkage only.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:HermiteIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Charles Hermite: Quintic via Elliptic Functions, Transcendence of e, Hermitian Forms" ;
+  il:description """
+  A lineage map from the unsolvability obstacle for the quintic, through the
+  elliptic-modular dimensional lift resolving it, to the first transcendence proof
+  for e, and to the Hermitian matrix ontology that founds modern spectral theory.
+  """ ;
+  il:hasNode
+    ex:Hermite , ex:Jacobi , ex:Liouville , ex:Lindemann , ex:Poincare , ex:Stieltjes ,
+    ex:AnalysisCommunity , ex:NumberTheoryCommunity , ex:AlgebraCommunity ,
+
+    ex:EllipticFunctionsDomain , ex:NumberTheoryDomain , ex:LinearAlgebraDomain ,
+    ex:ComplexAnalysisDomain , ex:TranscendenceDomain ,
+
+    ex:QuinticUnsolvabilityProblem , ex:TranscendenceOfEProblem ,
+    ex:HermitianEigenvalueProblem , ex:EllipticLiftObstacle ,
+    ex:AlgebraicSolvabilityObstacle ,
+
+    ex:OldRadicalRep , ex:NewEllipticModularRep ,
+
+    ex:QuinticDimensionalLift , ex:TranscendenceInvariantDiscovery ,
+    ex:HermitianOntologyExpansion ,
+
+    ex:EllipticModularFunction , ex:ThetaQuotient , ex:QuinticSolution ,
+    ex:EllipticFunctionTheory , ex:TranscendenceInvariant , ex:ENumber ,
+    ex:HermitePadeApproximation , ex:TranscendenceTheory ,
+    ex:HermitianMatrix , ex:HermitePolynomials , ex:HermitianEigenvalue ,
+    ex:SpectralTheory , ex:QuadraticFormInvariant ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:QuinticBreakthrough ,
+    ex:TranscendenceEBreakthrough ,
+    ex:HermitianMatrixBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Hermite
+  a il:Person ;
+  il:name "Charles Hermite" ;
+  il:description "French mathematician; analysis, number theory, algebra; solved the quintic via elliptic functions (1858), proved e transcendental (1873), introduced Hermitian matrices." ;
+  il:year "1822"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "École Polytechnique; Sorbonne (Université de Paris)" ;
+  schema:birthPlace "Dieuze, Moselle, France" ;
+  schema:deathDate "1901"^^xsd:gYear ;
+  schema:knowsAbout "analysis and number theory" ;
+  schema:award "Académie des sciences (elected 1856); Legion of Honour grand officer (1892); Fellow of the Royal Society (1873)" .
+
+ex:Jacobi
+  a il:Person ;
+  il:name "Carl Gustav Jacob Jacobi" ;
+  il:description "German mathematician whose elliptic and theta-function theory Hermite extended." ;
+  il:year "1804"^^xsd:gYear ;
+  owl:sameAs jac:Jacobi .
+
+ex:Liouville
+  a il:Person ;
+  il:name "Joseph Liouville" ;
+  il:description "French mathematician who encouraged Hermite and first proved the existence of transcendental numbers." ;
+  il:year "1809"^^xsd:gYear ;
+  owl:sameAs liou:Liouville .
+
+ex:Lindemann
+  a il:Person ;
+  il:name "Ferdinand von Lindemann" ;
+  il:description "German mathematician who adapted Hermite's e-transcendence method to prove π transcendental (1882)." ;
+  il:year "1852"^^xsd:gYear ;
+  owl:sameAs lind:Lindemann .
+
+ex:Poincare
+  a il:Person ;
+  il:name "Henri Poincaré" ;
+  il:description "One of Hermite's most celebrated doctoral students at the Sorbonne." ;
+  il:year "1854"^^xsd:gYear .
+
+ex:Stieltjes
+  a il:Person ;
+  il:name "Thomas Joannes Stieltjes" ;
+  il:description "Dutch mathematician, Hermite's doctoral student and long-time correspondent." ;
+  il:year "1856"^^xsd:gYear .
+
+ex:AnalysisCommunity
+  a il:Community ;
+  il:name "19th-century analysis community" ;
+  il:description "The French and European community of analysts including Cauchy, Liouville, and Hermite." .
+
+ex:NumberTheoryCommunity
+  a il:Community ;
+  il:name "Number theory community" ;
+  il:description "Mathematicians working on quadratic forms, transcendence, and algebraic numbers." .
+
+ex:AlgebraCommunity
+  a il:Community ;
+  il:name "Algebra community" ;
+  il:description "Hermite, Cayley, and Sylvester developing invariant theory simultaneously." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:EllipticFunctionsDomain
+  a il:Domain ;
+  il:name "Elliptic and modular functions" .
+
+ex:NumberTheoryDomain
+  a il:Domain ;
+  il:name "Number theory / transcendence theory" .
+
+ex:LinearAlgebraDomain
+  a il:Domain ;
+  il:name "Linear algebra / spectral theory" .
+
+ex:ComplexAnalysisDomain
+  a il:Domain ;
+  il:name "Complex analysis" .
+
+ex:TranscendenceDomain
+  a il:Domain ;
+  il:name "Transcendence theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:QuinticUnsolvabilityProblem
+  a il:Problem ;
+  il:name "Solving the general quintic equation" ;
+  il:description "The general fifth-degree polynomial equation has no solution in radicals (Abel-Ruffini). How can its roots be expressed by other means?" ;
+  il:belongsToDomain ex:EllipticFunctionsDomain ;
+  il:hasObstacle ex:AlgebraicSolvabilityObstacle .
+
+ex:AlgebraicSolvabilityObstacle
+  a il:Obstacle ;
+  il:name "No radical formula for the quintic" ;
+  il:description "The Galois group of the general quintic is S₅, which is not solvable, so the roots cannot be expressed in radicals." ;
+  il:belongsToDomain ex:EllipticFunctionsDomain .
+
+ex:EllipticLiftObstacle
+  a il:Obstacle ;
+  il:name "Finding the right transcendental substitution" ;
+  il:description "Identifying which modular transformation and which elliptic parameter reduces the quintic to a standard Bring-Jerrard form soluble by theta quotients." ;
+  il:belongsToDomain ex:EllipticFunctionsDomain .
+
+ex:TranscendenceOfEProblem
+  a il:Problem ;
+  il:name "Arithmetic nature of e" ;
+  il:description "Is the base of the natural logarithm an algebraic number (root of a polynomial with integer coefficients), or is it transcendental?" ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+ex:HermitianEigenvalueProblem
+  a il:Problem ;
+  il:name "Reality of eigenvalues of self-conjugate matrices" ;
+  il:description "Are the eigenvalues of a complex matrix equal to its own conjugate transpose always real?" ;
+  il:belongsToDomain ex:LinearAlgebraDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldRadicalRep
+  a il:RepresentationState ;
+  il:name "Old representation: algebraic radicals" ;
+  il:description "The quintic expressed in the algebraic framework of coefficient arithmetic and iterated radicals." ;
+  il:representationInput ex:QuinticUnsolvabilityProblem ;
+  il:representationPrimitive ex:AlgebraicSolvabilityObstacle ;
+  il:representationOutput ex:QuinticUnsolvabilityProblem ;
+  il:representationGoal ex:QuinticUnsolvabilityProblem .
+
+ex:NewEllipticModularRep
+  a il:RepresentationState ;
+  il:name "New representation: elliptic modular functions" ;
+  il:description "The quintic expressed via a Bring-Jerrard substitution and theta-quotient parametrization by an elliptic modular function of level five." ;
+  il:representationInput ex:QuinticUnsolvabilityProblem ;
+  il:representationPrimitive ex:EllipticModularFunction ;
+  il:representationOutput ex:QuinticSolution ;
+  il:representationGoal ex:EllipticFunctionsDomain .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:EllipticModularFunction
+  a il:MathematicalObject ;
+  il:name "Elliptic modular function (level 5)" ;
+  il:description "A modular function whose special values parametrize the roots of the reduced quintic." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:EllipticFunctionsDomain .
+
+ex:ThetaQuotient
+  a il:MathematicalObject ;
+  il:name "Theta-function quotient" ;
+  il:description "A quotient of Jacobi theta functions that provides an explicit expression for the quintic roots." ;
+  il:belongsToDomain ex:EllipticFunctionsDomain .
+
+ex:QuinticSolution
+  a il:Principle ;
+  il:name "Hermite's solution of the quintic by elliptic functions" ;
+  il:description "The roots of the general quintic expressed via elliptic modular functions; published 1858 in Comptes rendus." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:EllipticFunctionsDomain .
+
+ex:EllipticFunctionTheory
+  a il:Theory ;
+  il:name "Elliptic function theory (Hermite's contribution)" ;
+  il:description "Hermite's extensions of Jacobi's theory, including doubly-periodic functions, theta-function differential equations, and the modular equation." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:EllipticFunctionsDomain ;
+  il:usesMathematics ex:EllipticModularFunction ;
+  il:addressesProblem ex:QuinticUnsolvabilityProblem .
+
+ex:TranscendenceInvariant
+  a il:Invariant ;
+  il:name "Transcendence property of e" ;
+  il:description "The property that e satisfies no nonzero polynomial equation with integer coefficients -- the decisive invariant." ;
+  il:belongsToDomain ex:TranscendenceDomain .
+
+ex:ENumber
+  a il:MathematicalObject ;
+  il:name "The number e" ;
+  il:description "The base of the natural logarithm, e = 2.71828...; proven transcendental by Hermite in 1873." ;
+  il:belongsToDomain ex:TranscendenceDomain .
+
+ex:HermitePadeApproximation
+  a il:Method ;
+  il:name "Hermite-Padé rational approximation" ;
+  il:description "Rational function approximations to the exponential function used to bound any hypothetical algebraic relation, yielding a contradiction." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:TranscendenceDomain .
+
+ex:TranscendenceTheory
+  a il:Theory ;
+  il:name "Transcendence theory" ;
+  il:description "The theory, founded by Hermite's 1873 proof, studying which constants escape the realm of algebraic numbers." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:TranscendenceDomain ;
+  il:usesMathematics ex:HermitePadeApproximation ;
+  il:usesMathematics ex:TranscendenceInvariant ;
+  il:addressesProblem ex:TranscendenceOfEProblem .
+
+ex:HermitianMatrix
+  a il:MathematicalObject ;
+  il:name "Hermitian matrix" ;
+  il:description "A complex matrix equal to its own conjugate transpose; its eigenvalues are always real." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:LinearAlgebraDomain .
+
+ex:HermitePolynomials
+  a il:MathematicalObject ;
+  il:name "Hermite polynomials" ;
+  il:description "A sequence of orthogonal polynomials arising from the probabilist's and physicist's weight functions; named after Hermite." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:LinearAlgebraDomain .
+
+ex:HermitianEigenvalue
+  a il:Invariant ;
+  il:name "Real eigenvalue of a Hermitian operator" ;
+  il:description "The invariant that eigenvalues of Hermitian (self-adjoint) matrices are always real, ensuring physical observability." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:LinearAlgebraDomain .
+
+ex:SpectralTheory
+  a il:Theory ;
+  il:name "Spectral theory (Hermitian operators)" ;
+  il:description "The theory, seeded by Hermite's 1855 result, that Hermitian operators have real spectra, fundamental to quantum mechanics." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:LinearAlgebraDomain ;
+  il:usesMathematics ex:HermitianMatrix ;
+  il:usesMathematics ex:HermitianEigenvalue ;
+  il:addressesProblem ex:HermitianEigenvalueProblem .
+
+ex:QuadraticFormInvariant
+  a il:Invariant ;
+  il:name "Invariants of quadratic forms" ;
+  il:description "Hermite's law of reciprocity and reduction theory for binary and ternary quadratic forms." ;
+  il:createdBy ex:Hermite ;
+  il:belongsToDomain ex:NumberTheoryDomain .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_TranscendentalLift
+  a il:ObjectToTransformationPattern ;
+  il:name "Transcendental-lift pattern" ;
+  il:description "An algebraically impenetrable equation is lifted into a richer transcendental space (elliptic/modular) in which it becomes tractable." .
+
+ex:Pattern_ApproximationToTranscendence
+  a il:InstanceToInvariantPattern ;
+  il:name "Approximation-to-transcendence pattern" ;
+  il:description "The existence of a hypothetical algebraic relation is contradicted by sufficiently sharp rational approximations to the target constant." .
+
+ex:Pattern_SelfAdjointToSpectral
+  a il:RelationToObjectPattern ;
+  il:name "Self-adjoint-to-spectral pattern" ;
+  il:description "A symmetry condition (self-adjointness) implies a spectral invariant (real eigenvalues), creating new first-class objects." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:QuinticDimensionalLift
+  a il:DimensionalLiftEvent ;
+  il:name "Quintic dimensional lift into elliptic modular functions" ;
+  il:description "The unsolvable quintic is re-embedded into the space of elliptic modular functions of level five, where theta-quotient parametrizations yield explicit roots." ;
+  il:performedBy ex:Hermite ;
+  il:hasInput ex:QuinticUnsolvabilityProblem ;
+  il:hasOutput ex:QuinticSolution ;
+  il:hasOutput ex:EllipticModularFunction ;
+  il:liftsInto ex:EllipticFunctionsDomain ;
+  il:hasCognitivePattern ex:Pattern_TranscendentalLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:TranscendenceInvariantDiscovery
+  a il:InvariantDiscoveryEvent ;
+  il:name "Discovery of the transcendence invariant of e" ;
+  il:description "Hermite discovers that the exponential function's rational-approximation properties force e to satisfy no algebraic equation -- a structural invariant of the number." ;
+  il:performedBy ex:Hermite ;
+  il:hasInput ex:TranscendenceOfEProblem ;
+  il:hasOutput ex:TranscendenceInvariant ;
+  il:hasOutput ex:HermitePadeApproximation ;
+  il:discoversInvariant ex:TranscendenceInvariant ;
+  il:hasCognitivePattern ex:Pattern_ApproximationToTranscendence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:HermitianOntologyExpansion
+  a il:OntologyExpansionEvent ;
+  il:name "Introduction of Hermitian matrices and orthogonal polynomials" ;
+  il:description "Hermite introduces Hermitian (self-adjoint complex) matrices, proves their eigenvalues are real, and develops the polynomial sequence bearing his name -- creating new first-class objects for linear algebra and analysis." ;
+  il:performedBy ex:Hermite ;
+  il:hasInput ex:HermitianEigenvalueProblem ;
+  il:hasOutput ex:HermitianMatrix ;
+  il:hasOutput ex:HermitePolynomials ;
+  il:hasOutput ex:HermitianEigenvalue ;
+  il:expandsOntologyWith ex:HermitianMatrix ;
+  il:expandsOntologyWith ex:HermitePolynomials ;
+  il:hasCognitivePattern ex:Pattern_SelfAdjointToSpectral ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENT CLASSIFICATION VIA BCP
+#################################################################
+
+ex:QuinticBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Quintic solved via elliptic functions breakthrough" ;
+  il:description "Hermite's 1858 resolution of the general quintic by lifting into elliptic modular function theory." ;
+  il:performedBy ex:Hermite ;
+  il:hasInput ex:QuinticUnsolvabilityProblem ;
+  il:hasOutput ex:QuinticSolution ;
+  il:hasOutput ex:EllipticFunctionTheory ;
+  il:hasCognitivePattern ex:Pattern_TranscendentalLift ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Charles Hermite" ;
+  bc:year 1858 ;
+  bc:workTitle "Sur la résolution de l'équation du cinquième degré" ;
+  bc:domain "Elliptic and modular functions" ;
+
+  bc:hasPrimaryOperator bc:SBO_3 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-3 Dimensional Lift. The quintic -- algebraically insoluble in its
+  own radicals domain -- is lifted into the richer ambient space of elliptic modular
+  functions, where an explicit theta-quotient parametrization provides the roots. The
+  original algebraic structure is recovered as a specialization.
+
+  Secondary:
+    SBO-4 Representation Shift: the old radical representation is replaced by a new
+      elliptic-modular representation that reframes solvability.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Jacobi's elliptic inversion and modular
+      framework are the analogical source, transplanted to a new algebraic context
+      (a GBO is never primary -- CL-6).
+
+  Cross-link: continues the Jacobi lineage (jac:JacobiEllipticFunction,
+  jac:ThetaFunctionOntologyExpansion).
+  """ .
+
+ex:TranscendenceEBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Transcendence of e breakthrough" ;
+  il:description "Hermite's 1873 proof that e is transcendental, published as 'Sur la fonction exponentielle' in Comptes rendus de l'Académie des sciences." ;
+  il:performedBy ex:Hermite ;
+  il:hasInput ex:TranscendenceOfEProblem ;
+  il:hasOutput ex:TranscendenceInvariant ;
+  il:hasOutput ex:TranscendenceTheory ;
+  il:hasCognitivePattern ex:Pattern_ApproximationToTranscendence ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Charles Hermite" ;
+  bc:year 1873 ;
+  bc:workTitle "Sur la fonction exponentielle" ;
+  bc:domain "Transcendence theory / number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_7 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The decisive structural invariant -- the
+  transcendence property -- is established: e satisfies no nonzero polynomial with
+  integer coefficients, using Hermite-Padé rational approximation bounds on the
+  exponential function.
+
+  Secondary:
+    SBO-7 Meta-Level Escape: rather than computing the roots of any polynomial, Hermite
+      escapes to a meta-level question -- whether e can be a root at all -- and answers
+      it categorically.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Liouville's 1844 transcendence-by-approximation
+      method is the analogical template, re-instantiated for the exponential function
+      (a GBO is never primary -- CL-6).
+
+  Cross-links: seeds lind:ETranscendence and lind:TranscendenceMethod;
+  echoes liou:TranscendenceBreakthrough.
+  """ .
+
+ex:HermitianMatrixBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Hermitian matrices and orthogonal polynomials breakthrough" ;
+  il:description "Hermite's 1855 proof that matrices equal to their conjugate transposes have real eigenvalues, and his orthogonal polynomial sequence -- creating new algebraic and analytic objects." ;
+  il:performedBy ex:Hermite ;
+  il:hasInput ex:HermitianEigenvalueProblem ;
+  il:hasOutput ex:HermitianMatrix ;
+  il:hasOutput ex:SpectralTheory ;
+  il:hasCognitivePattern ex:Pattern_SelfAdjointToSpectral ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Charles Hermite" ;
+  bc:year 1855 ;
+  bc:workTitle "Remarque sur le théorème de M. Cauchy" ;
+  bc:domain "Linear algebra / spectral theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. The class of Hermitian (self-adjoint) matrices --
+  equal to their own conjugate transpose -- is introduced as a new first-class object.
+  Hermite polynomials are simultaneously introduced as orthogonal polynomials on the
+  real line.
+
+  Secondary:
+    SBO-5 Invariant Discovery: the decisive structural invariant is that Hermitian
+      matrices always have real eigenvalues, establishing a key spectral property.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the unification of the conjugate-transpose symmetry
+      condition with real-eigenvalue spectral structure is an aesthetically compelling
+      compression that unifies seemingly disparate algebraic and analytic facts
+      (a GBO is never primary -- CL-6).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Quintic a il:Trigger ;
+  il:roleEntity ex:QuinticUnsolvabilityProblem ;
+  il:roleInBreakthrough ex:QuinticBreakthrough ;
+  il:roleDescription "The impossibility of radical solution drives the elliptic-function lift." .
+
+ex:Role_NewPrimitive_EllipticModular a il:NewPrimitiveRole ;
+  il:roleEntity ex:EllipticModularFunction ;
+  il:roleInBreakthrough ex:QuinticBreakthrough ;
+  il:roleDescription "Elliptic modular functions are the new primitive enabling the solution." .
+
+ex:Role_Obstacle_Algebraic a il:ObstacleRole ;
+  il:roleEntity ex:AlgebraicSolvabilityObstacle ;
+  il:roleInBreakthrough ex:QuinticBreakthrough ;
+  il:roleDescription "The S₅ non-solvability theorem blocks radical approaches." .
+
+ex:Role_Invariant_Transcendence a il:InvariantRole ;
+  il:roleEntity ex:TranscendenceInvariant ;
+  il:roleInBreakthrough ex:TranscendenceEBreakthrough ;
+  il:roleDescription "Transcendence of e is the invariant the proof establishes." .
+
+ex:Role_Method_HermitePade a il:PriorToolRole ;
+  il:roleEntity ex:HermitePadeApproximation ;
+  il:roleInBreakthrough ex:TranscendenceEBreakthrough ;
+  il:roleDescription "Hermite-Padé rational approximations are the key technical tool." .
+
+ex:Role_ResultingTheory_Transcendence a il:ResultingTheoryRole ;
+  il:roleEntity ex:TranscendenceTheory ;
+  il:roleInBreakthrough ex:TranscendenceEBreakthrough ;
+  il:roleDescription "Transcendence theory, seeded by Hermite, is the resulting framework." .
+
+ex:Role_NewPrimitive_HermitianMatrix a il:NewPrimitiveRole ;
+  il:roleEntity ex:HermitianMatrix ;
+  il:roleInBreakthrough ex:HermitianMatrixBreakthrough ;
+  il:roleDescription "Hermitian matrices are the new object introduced by the breakthrough." .
+
+ex:Role_Invariant_RealEigenvalue a il:InvariantRole ;
+  il:roleEntity ex:HermitianEigenvalue ;
+  il:roleInBreakthrough ex:HermitianMatrixBreakthrough ;
+  il:roleDescription "Real eigenvalues are the invariant characterizing the new class." .
+
+ex:Role_ResultingTheory_Spectral a il:ResultingTheoryRole ;
+  il:roleEntity ex:SpectralTheory ;
+  il:roleInBreakthrough ex:HermitianMatrixBreakthrough ;
+  il:roleDescription "Spectral theory of Hermitian operators is the resulting framework." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Quintic1858
+  a il:TextSource ;
+  il:name "Hermite, Sur la résolution de l'équation du cinquième degré (1858)" ;
+  il:description "Hermite's paper solving the general quintic via elliptic modular functions." ;
+  il:year "1858"^^xsd:gYear .
+
+ex:Source_SurLaFonction1873
+  a il:TextSource ;
+  il:name "Hermite, Sur la fonction exponentielle, Comptes rendus, t.77 (1873)" ;
+  il:description "Four-part paper proving the transcendence of e; pages 18-24, 74-79, 226-233, 285-293." ;
+  il:year "1873"^^xsd:gYear .
+
+ex:Source_RemarqueCauchy1855
+  a il:TextSource ;
+  il:name "Hermite, Remarque sur le théorème de M. Cauchy (1855)" ;
+  il:description "Contains Hermite's proof that matrices equal to their conjugate transpose have real eigenvalues." ;
+  il:year "1855"^^xsd:gYear .
+
+ex:Evidence_Hermite_CIT
+  a il:SourceEvidence ;
+  il:name "Citation evidence: Hermite's published works" ;
+  il:description "Primary source evidence for the three breakthroughs." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Quintic1858 ;
+  il:derivedFromSource ex:Source_SurLaFonction1873 ;
+  il:derivedFromSource ex:Source_RemarqueCauchy1855 .
+
+ex:Evidence_Hermite_DER
+  a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Hermite's contributions and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Hermite_HEU
+  a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the SBO/GBO operator classification of each Hermite breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#################################################################
+
+# --- Jacobi lineage ---
+ex:x01 a il:Connection ;
+  il:source ex:EllipticModularFunction ;
+  il:target jac:JacobiEllipticFunction ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Hermite's elliptic modular function of level 5 is a direct extension of Jacobi's elliptic function theory (jac:JacobiEllipticFunction)." .
+
+ex:x02 a il:Connection ;
+  il:source ex:ThetaQuotient ;
+  il:target jac:ThetaFunctions ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The theta-quotient parametrization Hermite uses to express quintic roots draws directly on Jacobi's theta functions (jac:ThetaFunctions)." .
+
+# --- Lindemann lineage ---
+ex:x03 a il:Connection ;
+  il:source ex:TranscendenceInvariant ;
+  il:target lind:ETranscendence ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "Hermite's proof of e's transcendence (ex:TranscendenceInvariant) is the direct precursor that Lindemann adapts to prove π transcendental (lind:ETranscendence)." .
+
+ex:x04 a il:Connection ;
+  il:source ex:HermitePadeApproximation ;
+  il:target lind:TranscendenceMethod ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "The Hermite-Padé approximation method (ex:HermitePadeApproximation) is the technical backbone Lindemann adapts in lind:TranscendenceMethod." .
+
+# --- Liouville lineage ---
+ex:x05 a il:Connection ;
+  il:source ex:TranscendenceOfEProblem ;
+  il:target liou:TranscendenceBreakthrough ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Hermite's transcendence-of-e problem is motivated by Liouville's 1844 proof that transcendental numbers exist (liou:TranscendenceBreakthrough)." .
+
+ex:x06 a il:Connection ;
+  il:source ex:HermitePadeApproximation ;
+  il:target liou:LiouvilleNumber ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Liouville's transcendence-by-approximation construction (liou:LiouvilleNumber) is the analogical forerunner of Hermite's Padé-approximation strategy." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:QuinticUnsolvabilityProblem ;
+  il:target ex:QuinticDimensionalLift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The algebraic impossibility of radical solution motivates the lift to elliptic functions." .
+
+ex:c02 a il:Connection ;
+  il:source ex:QuinticDimensionalLift ;
+  il:target ex:QuinticSolution ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The dimensional lift produces Hermite's explicit theta-quotient solution." .
+
+ex:c03 a il:Connection ;
+  il:source ex:AlgebraicSolvabilityObstacle ;
+  il:target ex:EllipticLiftObstacle ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Failure in the radical domain drives search for the correct elliptic substitution." .
+
+ex:c04 a il:Connection ;
+  il:source ex:EllipticModularFunction ;
+  il:target ex:ThetaQuotient ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The modular function provides the theta-quotient parametrization of the roots." .
+
+ex:c05 a il:Connection ;
+  il:source ex:QuinticSolution ;
+  il:target ex:EllipticFunctionTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.89"^^xsd:decimal ;
+  il:note "The quintic solution anchors and advances Hermite's elliptic function theory." .
+
+ex:c06 a il:Connection ;
+  il:source ex:OldRadicalRep ;
+  il:target ex:NewEllipticModularRep ;
+  il:connectionType il:transforms ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The representational shift from radicals to elliptic modular functions is Hermite's key move." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Jacobi ;
+  il:target ex:EllipticModularFunction ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Jacobi's elliptic theory, via Hermite's correspondence with him, enables the modular approach." .
+
+ex:c08 a il:Connection ;
+  il:source ex:TranscendenceOfEProblem ;
+  il:target ex:TranscendenceInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The open arithmetic question about e motivates the invariant discovery." .
+
+ex:c09 a il:Connection ;
+  il:source ex:TranscendenceInvariantDiscovery ;
+  il:target ex:TranscendenceInvariant ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The discovery event establishes transcendence as the invariant of e." .
+
+ex:c10 a il:Connection ;
+  il:source ex:HermitePadeApproximation ;
+  il:target ex:TranscendenceInvariant ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_CIT ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Rational approximation bounds on the exponential function force the transcendence conclusion." .
+
+ex:c11 a il:Connection ;
+  il:source ex:TranscendenceInvariant ;
+  il:target ex:TranscendenceTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Hermite's proof seeds transcendence theory as a research programme." .
+
+ex:c12 a il:Connection ;
+  il:source ex:Liouville ;
+  il:target ex:TranscendenceOfEProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Liouville's existence proof for transcendentals motivates the specific question about e." .
+
+ex:c13 a il:Connection ;
+  il:source ex:TranscendenceTheory ;
+  il:target ex:Lindemann ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.94"^^xsd:decimal ;
+  il:note "Hermite's framework directly enables Lindemann's 1882 proof for π." .
+
+ex:c14 a il:Connection ;
+  il:source ex:HermitianEigenvalueProblem ;
+  il:target ex:HermitianOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The question of eigenvalue reality motivates introduction of the Hermitian class." .
+
+ex:c15 a il:Connection ;
+  il:source ex:HermitianOntologyExpansion ;
+  il:target ex:HermitianMatrix ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The ontology expansion creates Hermitian matrices as a new mathematical object." .
+
+ex:c16 a il:Connection ;
+  il:source ex:HermitianMatrix ;
+  il:target ex:HermitianEigenvalue ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The Hermitian symmetry constraint forces all eigenvalues to be real." .
+
+ex:c17 a il:Connection ;
+  il:source ex:HermitianEigenvalue ;
+  il:target ex:SpectralTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Real eigenvalue invariance is the foundation of spectral theory." .
+
+ex:c18 a il:Connection ;
+  il:source ex:HermitePolynomials ;
+  il:target ex:SpectralTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Hermite polynomials provide the orthogonal function basis for harmonic-oscillator spectral theory." .
+
+ex:c19 a il:Connection ;
+  il:source ex:QuadraticFormInvariant ;
+  il:target ex:HermitianMatrix ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Hermitian matrices generalize real symmetric matrices and Hermite's quadratic form theory." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Poincare ;
+  il:target ex:SpectralTheory ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Poincaré, Hermite's student, advanced spectral and eigenfunction methods further." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Stieltjes ;
+  il:target ex:TranscendenceTheory ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Hermite_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Stieltjes, in close collaboration with Hermite, extended continued-fraction and approximation methods." .
+
+ex:c22 a il:Connection ;
+  il:source ex:EllipticFunctionTheory ;
+  il:target ex:TranscendenceTheory ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Hermite_HEU ;
+  il:confidence "0.78"^^xsd:decimal ;
+  il:note "Both breakthroughs share the strategy of expanding the representational domain beyond its original algebraic constraints." .

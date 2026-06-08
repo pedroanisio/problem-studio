@@ -1,0 +1,860 @@
+@prefix il:   <https://w3id.org/idea-lineage#> .
+@prefix ex:   <https://example.org/darboux-lineage#> .
+@prefix rim:  <https://example.org/riemann-lineage#> .
+@prefix car:  <https://example.org/cartan-lineage#> .
+@prefix gau:  <https://example.org/gauss-lineage#> .
+@prefix kt:   <https://w3id.org/ktree#> .
+@prefix bc:   <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/darboux-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/riemann-lineage> ,
+    <https://example.org/cartan-lineage> ,
+    <https://example.org/gauss-lineage> ;
+  dct:title "Gaston Darboux Idea-Lineage Instance" ;
+  rdfs:comment """
+  SCOPE NOTE / DISCLAIMER. This is an interpretive model of three major idea-lineage
+  breakthroughs by Jean Gaston Darboux (1842–1917), French mathematician and chair of
+  higher geometry at the Sorbonne. Classifications are a candidate model, not established
+  fact. Dates and attributions are simplified; all BCP operators are interpretive.
+
+  Three breakthroughs modelled:
+
+    1. DARBOUX MOVING FRAME / TRIHEDRON (1887–1896): Darboux attached an orthonormal
+       trihedron (Darboux frame) to every curve on a surface, yielding a systematic
+       calculus of geodesic curvature, normal curvature, and geodesic torsion.
+       Primary: SBO-4 (Representation Shift).
+
+    2. DARBOUX INTEGRAL (1875): Darboux reformulated Riemann integration via upper and
+       lower sums, giving a rigorous, computable criterion for integrability.
+       Primary: SBO_5 (Invariant Discovery).
+
+    3. GENERAL SURFACE THEORY — Leçons (1887–1896): Darboux systematically unified
+       surface geometry — orthogonal systems, cyclides, geodesics, minimal surfaces —
+       under a single differential-geometric framework.
+       Primary: SBO_2 (Ontology Expansion).
+
+  Cross-links: Darboux extends Gauss's Theorema Egregium (gauss-lineage); his moving
+  frame anticipates Cartan's repère mobile (cartan-lineage); his surface theory builds
+  on Riemann's differential geometry (riemann-lineage).
+
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; GBO_1 (analogy transfer)
+  and GBO_2 (aesthetic compression) appear only as bc:hasGenerativeSource.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:DarbouxIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Gaston Darboux: Moving Frame, Darboux Integral, and General Surface Theory" ;
+  il:description """
+  A lineage map from the moving-frame calculus of surfaces, through the rigorous
+  reformulation of Riemann integration, to the grand unification of surface theory
+  in the four-volume Leçons.
+  """ ;
+  il:hasNode
+    ex:Darboux , ex:Gauss , ex:Riemann , ex:Cartan , ex:Chasles , ex:Liouville ,
+    ex:DifferentialGeometryCommunity , ex:AnalysisCommunity , ex:FrenchMathematicsCommunity ,
+
+    ex:DifferentialGeometryDomain , ex:RealAnalysisDomain , ex:SurfaceTheoryDomain ,
+
+    ex:MovingFrameProblem , ex:IntegrabilityProblem , ex:SurfaceUnificationProblem ,
+    ex:NonRigorousIntegralObstacle , ex:EmbeddedSurfaceObstacle ,
+
+    ex:OldEmbeddedFrameRep , ex:NewMovingTrihedronRep ,
+
+    ex:MovingFrameRepresentationShift , ex:DarbouxIntegralInvariantDiscovery ,
+    ex:SurfaceOntologyExpansion ,
+
+    ex:DarbouxFrame , ex:Trihedron , ex:GeodesicCurvature , ex:NormalCurvature ,
+    ex:GeodesicTorsion , ex:DarbouxVector , ex:UpperSum , ex:LowerSum ,
+    ex:DarbouxIntegrability , ex:DarbouxIntegral , ex:OrthogonalSystem ,
+    ex:Cyclide , ex:GeodesicSurface , ex:MinimalSurface , ex:SurfaceTheory ,
+    ex:LeconsSurfaces ,
+
+    ex:Pattern_FramePerPoint , ex:Pattern_BoundaryApproximation ,
+    ex:Pattern_LocalToGlobalUnification ,
+
+    ex:Role_Trigger_SurfaceCurves , ex:Role_Trigger_RiemannIntegral ,
+    ex:Role_Trigger_SurfaceFragmentation , ex:Role_Invariant_GeodesicCurvature ,
+    ex:Role_Invariant_DarbouxIntegrability , ex:Role_NewPrimitive_Trihedron ,
+    ex:Role_NewPrimitive_Cyclide , ex:Role_ResultingTheory_SurfaceTheory ,
+
+    ex:Source_Lecons1887 , ex:Source_Integral1875 , ex:Source_Cyclides1873 ,
+    ex:Evidence_Darboux_CIT , ex:Evidence_Darboux_DER , ex:Evidence_Darboux_HEU ;
+
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:MovingFrameBreakthrough ,
+    ex:DarbouxIntegralBreakthrough ,
+    ex:SurfaceTheoryBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Darboux a il:Person ;
+  il:name "Gaston Darboux" ;
+  il:description "French mathematician; differential geometry of surfaces, the Darboux moving frame, the Darboux integral, and the four-volume Leçons sur la théorie générale des surfaces." ;
+  il:year "1842"^^xsd:gYear ;
+  schema:nationality "French" ;
+  schema:affiliation "Sorbonne (University of Paris)" ;
+  schema:birthPlace "Nîmes, France" ;
+  schema:deathDate "1917"^^xsd:gYear ;
+  schema:knowsAbout "differential geometry" ;
+  schema:award "Grand Prix des Sciences Mathématiques (Académie des Sciences)" .
+
+ex:Gauss a il:Person ;
+  il:name "Carl Friedrich Gauss" ;
+  il:description "German mathematician; Theorema Egregium and intrinsic geometry of surfaces." ;
+  il:year "1777"^^xsd:gYear ;
+  owl:sameAs gau:Gauss .
+
+ex:Riemann a il:Person ;
+  il:name "Bernhard Riemann" ;
+  il:description "German mathematician; Riemannian geometry, Riemann integral, and Riemann surfaces." ;
+  il:year "1826"^^xsd:gYear ;
+  owl:sameAs rim:Riemann .
+
+ex:Cartan a il:Person ;
+  il:name "Élie Cartan" ;
+  il:description "French mathematician; generalized Darboux's moving frame to the method of repère mobile." ;
+  il:year "1869"^^xsd:gYear ;
+  owl:sameAs car:Cartan .
+
+ex:Chasles a il:Person ;
+  il:name "Michel Chasles" ;
+  il:description "French geometer; Darboux's doctoral advisor and predecessor in the Sorbonne chair of higher geometry." ;
+  il:year "1793"^^xsd:gYear .
+
+ex:Liouville a il:Person ;
+  il:name "Joseph Liouville" ;
+  il:description "French mathematician; Darboux was suppléant to Liouville in rational mechanics at the Sorbonne." ;
+  il:year "1809"^^xsd:gYear .
+
+ex:DifferentialGeometryCommunity a il:Community ;
+  il:name "Differential geometry community" ;
+  il:description "The 19th-century community studying curves and surfaces, including Monge, Gauss, and Riemann." .
+
+ex:AnalysisCommunity a il:Community ;
+  il:name "Mathematical analysis community" ;
+  il:description "The community formalising integration and real analysis in the late 19th century." .
+
+ex:FrenchMathematicsCommunity a il:Community ;
+  il:name "French mathematics community" ;
+  il:description "The French mathematical establishment centred at the Sorbonne and the Académie des Sciences." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:DifferentialGeometryDomain a il:Domain ;
+  il:name "Differential geometry" .
+
+ex:RealAnalysisDomain a il:Domain ;
+  il:name "Real analysis" .
+
+ex:SurfaceTheoryDomain a il:Domain ;
+  il:name "Theory of surfaces" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:MovingFrameProblem a il:Problem ;
+  il:name "Systematic calculus for curves on surfaces" ;
+  il:description "How to obtain a systematic and computable calculus of the intrinsic and extrinsic geometry of curves lying on a surface, extending the Frenet-Serret frame." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:IntegrabilityProblem a il:Problem ;
+  il:name "Rigorous characterisation of Riemann integrability" ;
+  il:description "What precise, computable criterion distinguishes Riemann-integrable functions from non-integrable ones?" ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:SurfaceUnificationProblem a il:Problem ;
+  il:name "Unification of surface geometry" ;
+  il:description "The results on orthogonal coordinates, cyclides, geodesics, and minimal surfaces were scattered; a systematic framework was lacking." ;
+  il:belongsToDomain ex:SurfaceTheoryDomain .
+
+ex:NonRigorousIntegralObstacle a il:Obstacle ;
+  il:name "Riemann's integral definition lacked explicit computability" ;
+  il:description "Riemann's definition by tagged partitions gave no straightforward criterion to decide integrability for a given function." ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:EmbeddedSurfaceObstacle a il:Obstacle ;
+  il:name "Fixed embedding obscures intrinsic structure" ;
+  il:description "Treating curves on surfaces via a fixed ambient coordinate system hid the intrinsic geometry and geodesic properties." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES
+#################################################################
+
+ex:OldEmbeddedFrameRep a il:RepresentationState ;
+  il:name "Old representation: curve geometry via fixed ambient coordinates" ;
+  il:description "The geometry of a curve on a surface described using a fixed coordinate system in ambient Euclidean space, mixing intrinsic and extrinsic quantities." ;
+  il:representationInput ex:MovingFrameProblem ;
+  il:representationPrimitive ex:EmbeddedSurfaceObstacle ;
+  il:representationGoal ex:DarbouxFrame .
+
+ex:NewMovingTrihedronRep a il:RepresentationState ;
+  il:name "New representation: moving orthonormal trihedron attached at each point" ;
+  il:description "At each point of a curve on a surface, an orthonormal frame (T, N_surface, S) is attached, separating geodesic curvature, normal curvature, and geodesic torsion." ;
+  il:representationInput ex:MovingFrameProblem ;
+  il:representationPrimitive ex:Trihedron ;
+  il:representationOutput ex:DarbouxFrame ;
+  il:representationGoal ex:GeodesicCurvature .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:DarbouxFrame a il:MathematicalObject ;
+  il:name "Darboux frame" ;
+  il:description "An orthonormal moving frame (T, N_surface, S) attached to a curve on an oriented surface, decomposing curvature into geodesic, normal, and torsion components." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:Trihedron a il:MathematicalObject ;
+  il:name "Trihedron (trièdre)" ;
+  il:description "Darboux's invention: a point with three orthonormal vectors attached, used as the basic moving-frame object for curves and surfaces." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:GeodesicCurvature a il:Invariant ;
+  il:name "Geodesic curvature" ;
+  il:description "The component of curvature of a curve on a surface that lies within the tangent plane — an intrinsic invariant separated out by the Darboux frame." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:NormalCurvature a il:Invariant ;
+  il:name "Normal curvature" ;
+  il:description "The component of curvature of a curve on a surface in the direction of the surface normal — an extrinsic invariant." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:GeodesicTorsion a il:Invariant ;
+  il:name "Geodesic torsion" ;
+  il:description "The rate of rotation of the surface normal along a curve on the surface — the third differential invariant of the Darboux frame." ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:DarbouxVector a il:MathematicalObject ;
+  il:name "Darboux vector" ;
+  il:description "The angular velocity vector of the Darboux frame along a curve, encoding geodesic curvature, normal curvature, and geodesic torsion." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:DifferentialGeometryDomain .
+
+ex:UpperSum a il:MathematicalObject ;
+  il:name "Upper Darboux sum" ;
+  il:description "The sum using suprema of a function on partition subintervals; used to define the Darboux (upper) integral." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:LowerSum a il:MathematicalObject ;
+  il:name "Lower Darboux sum" ;
+  il:description "The sum using infima of a function on partition subintervals; the Darboux lower integral." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:DarbouxIntegrability a il:Invariant ;
+  il:name "Darboux integrability criterion" ;
+  il:description "A bounded function is Riemann-integrable if and only if the difference between its upper and lower Darboux sums tends to zero as the mesh of the partition tends to zero." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:DarbouxIntegral a il:MathematicalObject ;
+  il:name "Darboux integral" ;
+  il:description "The equivalent reformulation of the Riemann integral via upper and lower sums, yielding an explicit and computationally tractable integrability criterion." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:OrthogonalSystem a il:MathematicalObject ;
+  il:name "Triply orthogonal system of surfaces" ;
+  il:description "A family of three mutually orthogonal families of surfaces covering a region of space; studied systematically by Darboux." ;
+  il:belongsToDomain ex:SurfaceTheoryDomain .
+
+ex:Cyclide a il:MathematicalObject ;
+  il:name "Cyclide of Dupin" ;
+  il:description "An algebraic surface with the property of being the envelope of a family of spheres; studied by Darboux in the 1873 paper and the Leçons." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:SurfaceTheoryDomain .
+
+ex:GeodesicSurface a il:MathematicalObject ;
+  il:name "Geodesic theory on surfaces" ;
+  il:description "The study of geodesics as shortest-path curves on surfaces, unified by Darboux through the moving frame and intrinsic differential equations." ;
+  il:belongsToDomain ex:SurfaceTheoryDomain .
+
+ex:MinimalSurface a il:MathematicalObject ;
+  il:name "Minimal surface" ;
+  il:description "A surface with zero mean curvature; treated systematically in the Leçons under the moving-frame calculus." ;
+  il:belongsToDomain ex:SurfaceTheoryDomain .
+
+ex:SurfaceTheory a il:Theory ;
+  il:name "General theory of surfaces (Darboux)" ;
+  il:description "Darboux's unified framework for the differential geometry of surfaces, assembling orthogonal systems, cyclides, geodesics, and minimal surfaces under moving-frame calculus." ;
+  il:createdBy ex:Darboux ;
+  il:belongsToDomain ex:SurfaceTheoryDomain ;
+  il:usesMathematics ex:DarbouxFrame ;
+  il:usesMathematics ex:OrthogonalSystem ;
+  il:addressesProblem ex:SurfaceUnificationProblem .
+
+ex:LeconsSurfaces a il:TextSource ;
+  il:name "Leçons sur la théorie générale des surfaces (1887–1896)" ;
+  il:description "Darboux's four-volume treatise based on his Sorbonne lectures; the definitive 19th-century reference for differential geometry of surfaces." ;
+  il:year "1887"^^xsd:gYear ;
+  il:createdBy ex:Darboux .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_FramePerPoint a il:ObjectToTransformationPattern ;
+  il:name "Frame-per-point pattern" ;
+  il:description "Attaching an adapted local coordinate frame at each point of a geometric object, replacing a single global frame with a field of frames tracking the object's intrinsic geometry." .
+
+ex:Pattern_BoundaryApproximation a il:InstanceToInvariantPattern ;
+  il:name "Upper-lower boundary approximation pattern" ;
+  il:description "Capturing an integral as the squeeze between upper and lower approximations; the invariant (integrability) is discovered when the two bounds coincide." .
+
+ex:Pattern_LocalToGlobalUnification a il:LocalToGlobalPattern ;
+  il:name "Local-to-global unification pattern" ;
+  il:description "Assembling local differential data (curvature, frame equations) into a global theory covering many classes of surfaces." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:MovingFrameRepresentationShift a il:RepresentationShift ;
+  il:name "Moving-frame representation shift" ;
+  il:description "The geometry of a curve on a surface is re-encoded from fixed ambient coordinates to an orthonormal trihedron (T, N, S) that moves with the curve, separating intrinsic from extrinsic curvature components." ;
+  il:performedBy ex:Darboux ;
+  il:triggeredBy ex:MovingFrameProblem ;
+  il:hasInput ex:OldEmbeddedFrameRep ;
+  il:hasOutput ex:NewMovingTrihedronRep ;
+  il:oldRepresentation ex:OldEmbeddedFrameRep ;
+  il:newRepresentation ex:NewMovingTrihedronRep ;
+  il:introducesPrimitive ex:Trihedron ;
+  il:hasCognitivePattern ex:Pattern_FramePerPoint ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+  il:typicallyInPhase bc:Phase3_SBOApplication .
+
+ex:DarbouxIntegralInvariantDiscovery a il:InvariantDiscoveryEvent ;
+  il:name "Darboux integrability invariant discovery" ;
+  il:description "The Darboux reformulation of the Riemann integral discovers the decisive invariant: upper and lower sums converge to a common limit (zero oscillation) if and only if the function is integrable." ;
+  il:performedBy ex:Darboux ;
+  il:hasInput ex:IntegrabilityProblem ;
+  il:hasOutput ex:DarbouxIntegrability ;
+  il:hasOutput ex:DarbouxIntegral ;
+  il:discoversInvariant ex:DarbouxIntegrability ;
+  il:hasCognitivePattern ex:Pattern_BoundaryApproximation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:SurfaceOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Surface-theory ontology expansion" ;
+  il:description "The four-volume Leçons introduces cyclides, triply orthogonal systems, and a systematic moving-frame calculus as first-class objects of surface geometry, expanding the ontology of the field." ;
+  il:performedBy ex:Darboux ;
+  il:hasInput ex:SurfaceUnificationProblem ;
+  il:hasOutput ex:SurfaceTheory ;
+  il:hasOutput ex:LeconsSurfaces ;
+  il:expandsOntologyWith ex:Cyclide ;
+  il:expandsOntologyWith ex:OrthogonalSystem ;
+  il:expandsOntologyWith ex:GeodesicSurface ;
+  il:expandsOntologyWith ex:MinimalSurface ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalUnification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:MovingFrameBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Darboux moving-frame (trihedron) breakthrough" ;
+  il:description "Darboux's introduction of the moving orthonormal trihedron for curves on surfaces, yielding a systematic calculus of geodesic curvature, normal curvature, and geodesic torsion." ;
+  il:performedBy ex:Darboux ;
+  il:hasInput ex:MovingFrameProblem ;
+  il:hasOutput ex:DarbouxFrame ;
+  il:hasOutput ex:Trihedron ;
+  il:hasOutput ex:GeodesicCurvature ;
+  il:hasCognitivePattern ex:Pattern_FramePerPoint ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gaston Darboux" ;
+  bc:year 1887 ;
+  bc:workTitle "Leçons sur la théorie générale des surfaces, Vol. I" ;
+  bc:domain "Differential geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. A curve on a surface is re-represented from
+  fixed ambient coordinates to a moving orthonormal trihedron (T, N_surface, S)
+  that tracks the surface geometry, separating geodesic, normal, and torsion
+  curvature components.
+
+  Secondary:
+    SBO-5 Invariant Discovery: geodesic curvature is revealed as the intrinsic
+    invariant of curves on surfaces, separated from the extrinsic normal curvature.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the Frenet-Serret frame for curves in space
+    is adapted by analogy to curves lying on a surface (a GBO is never primary — CL-6).
+
+  Cross-link: Cartan later generalized this moving trihedron to the repère mobile
+  on arbitrary manifolds (cartan:MovingFrame); Gauss's intrinsic curvature
+  (gauss:GaussianCurvature) is the invariant Darboux's frame helps compute.
+  """ .
+
+ex:DarbouxIntegralBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Darboux integral breakthrough" ;
+  il:description "Darboux's 1875 reformulation of Riemann integration using upper and lower sums, producing an explicit and computationally tractable criterion for integrability." ;
+  il:performedBy ex:Darboux ;
+  il:hasInput ex:IntegrabilityProblem ;
+  il:hasOutput ex:DarbouxIntegral ;
+  il:hasOutput ex:DarbouxIntegrability ;
+  il:hasCognitivePattern ex:Pattern_BoundaryApproximation ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gaston Darboux" ;
+  bc:year 1875 ;
+  bc:workTitle "Mémoire sur les fonctions discontinues (1875)" ;
+  bc:domain "Real analysis" ;
+
+  bc:hasPrimaryOperator bc:SBO_5 ;
+  bc:hasSecondaryOperator bc:SBO_4 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-5 Invariant Discovery. The decisive invariant is discovered:
+  the oscillation between upper and lower sums vanishing is exactly the
+  necessary and sufficient condition for Riemann integrability.
+
+  Secondary:
+    SBO-4 Representation Shift: the Riemann integral is re-represented via
+    the sup/inf of f on each subinterval rather than via tagged partitions,
+    making the criterion explicit.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: many individual limit arguments are compressed
+    to the single vanishing-oscillation invariant (a GBO is never primary — CL-6).
+
+  Cross-link: Riemann's original integral definition (rim:ZetaFunction paper
+  introduced Riemann integration) is the target of the refinement.
+  """ .
+
+ex:SurfaceTheoryBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "General surface theory (Leçons) breakthrough" ;
+  il:description "Darboux's four-volume Leçons (1887–1896) unifies orthogonal systems, cyclides, geodesics, and minimal surfaces under a single moving-frame differential-geometric framework." ;
+  il:performedBy ex:Darboux ;
+  il:hasInput ex:SurfaceUnificationProblem ;
+  il:hasOutput ex:SurfaceTheory ;
+  il:hasOutput ex:Cyclide ;
+  il:hasOutput ex:OrthogonalSystem ;
+  il:hasCognitivePattern ex:Pattern_LocalToGlobalUnification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Gaston Darboux" ;
+  bc:year 1896 ;
+  bc:workTitle "Leçons sur la théorie générale des surfaces et les applications géométriques du calcul infinitésimal (Vols I–IV, 1887–1896)" ;
+  bc:domain "Differential geometry" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_3 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. Cyclides, triply orthogonal systems, and the
+  moving-frame calculus are introduced as first-class objects of a unified surface
+  geometry, expanding the ontological domain beyond isolated results.
+
+  Secondary:
+    SBO-3 Dimensional Lift: local differential frame data (curvature, geodesic
+    equations) are lifted into a global framework covering all classes of surfaces.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Monge's spirit of coordinating geometry and
+    analysis is systematically extended to the full theory (a GBO is never primary — CL-6).
+
+  Cross-link: Gauss's Theorema Egregium (gauss:TheoremaEgregium) is the invariant
+  cornerstone Darboux extends; Riemann's curvature tensor (rim:RiemannianGeometry)
+  is the higher-dimensional successor.
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_SurfaceCurves a il:Trigger ;
+  il:roleEntity ex:MovingFrameProblem ;
+  il:roleInBreakthrough ex:MovingFrameBreakthrough ;
+  il:roleDescription "The need to compute curvature of curves on surfaces triggers the moving-frame shift." .
+
+ex:Role_Trigger_RiemannIntegral a il:Trigger ;
+  il:roleEntity ex:IntegrabilityProblem ;
+  il:roleInBreakthrough ex:DarbouxIntegralBreakthrough ;
+  il:roleDescription "The question of which functions are Riemann-integrable triggers the upper/lower-sum reformulation." .
+
+ex:Role_Trigger_SurfaceFragmentation a il:Trigger ;
+  il:roleEntity ex:SurfaceUnificationProblem ;
+  il:roleInBreakthrough ex:SurfaceTheoryBreakthrough ;
+  il:roleDescription "The fragmented state of 19th-century surface geometry motivates the Leçons unification." .
+
+ex:Role_Invariant_GeodesicCurvature a il:InvariantRole ;
+  il:roleEntity ex:GeodesicCurvature ;
+  il:roleInBreakthrough ex:MovingFrameBreakthrough ;
+  il:roleDescription "Geodesic curvature is the decisive intrinsic invariant revealed by the Darboux frame." .
+
+ex:Role_Invariant_DarbouxIntegrability a il:InvariantRole ;
+  il:roleEntity ex:DarbouxIntegrability ;
+  il:roleInBreakthrough ex:DarbouxIntegralBreakthrough ;
+  il:roleDescription "Vanishing oscillation (upper–lower sum → 0) is the integrability invariant." .
+
+ex:Role_NewPrimitive_Trihedron a il:NewPrimitiveRole ;
+  il:roleEntity ex:Trihedron ;
+  il:roleInBreakthrough ex:MovingFrameBreakthrough ;
+  il:roleDescription "The moving trihedron is the new geometric primitive of surface calculus." .
+
+ex:Role_NewPrimitive_Cyclide a il:NewPrimitiveRole ;
+  il:roleEntity ex:Cyclide ;
+  il:roleInBreakthrough ex:SurfaceTheoryBreakthrough ;
+  il:roleDescription "Cyclides of Dupin are a new systematic class in the expanded surface ontology." .
+
+ex:Role_ResultingTheory_SurfaceTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:SurfaceTheory ;
+  il:roleInBreakthrough ex:SurfaceTheoryBreakthrough ;
+  il:roleDescription "The general theory of surfaces is the resulting unified framework of the Leçons." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Lecons1887 a il:TextSource ;
+  il:name "Leçons sur la théorie générale des surfaces (Vols I–IV, 1887–1896)" ;
+  il:description "Darboux's monumental four-volume treatise on surface differential geometry." ;
+  il:year "1887"^^xsd:gYear .
+
+ex:Source_Integral1875 a il:TextSource ;
+  il:name "Mémoire sur les fonctions discontinues (1875)" ;
+  il:description "Darboux's paper introducing upper and lower sums and the integrability criterion." ;
+  il:year "1875"^^xsd:gYear .
+
+ex:Source_Cyclides1873 a il:TextSource ;
+  il:name "Sur une classe remarquable de courbes et de surfaces (1873)" ;
+  il:description "Darboux's paper on cyclides and remarkable algebraic curves and surfaces." ;
+  il:year "1873"^^xsd:gYear .
+
+ex:Evidence_Darboux_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Darboux's primary works" ;
+  il:description "Source evidence drawn from the Leçons, the 1875 integral memoir, and the 1873 cyclides paper." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Lecons1887 ;
+  il:derivedFromSource ex:Source_Integral1875 ;
+  il:derivedFromSource ex:Source_Cyclides1873 .
+
+ex:Evidence_Darboux_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the conceptual dependencies among Darboux's breakthroughs and their corpus cross-links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Darboux_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for BCP operator assignments for each Darboux breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#################################################################
+
+# Cross-links to gauss-lineage
+ex:x01 a il:Connection ;
+  il:source ex:DarbouxFrame ;
+  il:target gau:GaussianCurvature ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The Darboux moving frame computes Gaussian curvature (gau:GaussianCurvature) as a by-product of its structure equations, generalising Gauss's Theorema Egregium." .
+
+ex:x02 a il:Connection ;
+  il:source ex:SurfaceTheory ;
+  il:target gau:TheoremaEgregium ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Darboux's general surface theory (Leçons) subsumes and extends Gauss's Theorema Egregium (gau:TheoremaEgregium) to the full moving-frame calculus." .
+
+# Cross-links to cartan-lineage
+ex:x03 a il:Connection ;
+  il:source ex:Trihedron ;
+  il:target car:MovingFrame ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "Darboux's trihedron / moving frame (ex:Trihedron) is the direct predecessor of Cartan's repère mobile (car:MovingFrame), which generalised it to arbitrary Lie-group geometries." .
+
+ex:x04 a il:Connection ;
+  il:source ex:DarbouxFrame ;
+  il:target car:DifferentialGeometryCartan ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The Darboux frame calculus directly inspired Cartan's differential-geometric program (car:DifferentialGeometryCartan)." .
+
+# Cross-links to riemann-lineage
+ex:x05 a il:Connection ;
+  il:source ex:DarbouxIntegral ;
+  il:target rim:ZetaFunction ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Darboux's upper/lower-sum integral (ex:DarbouxIntegral) reformulates Riemann integration (introduced in rim:ZetaFunction context) into an explicit criterion." .
+
+ex:x06 a il:Connection ;
+  il:source ex:SurfaceTheory ;
+  il:target rim:RiemannianGeometry ;
+  il:connectionType il:abstractsFrom ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.84"^^xsd:decimal ;
+  il:note "Darboux's surface theory (ex:SurfaceTheory) is the 2-dimensional precursor from which Riemannian geometry (rim:RiemannianGeometry) abstracts to n dimensions." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:MovingFrameProblem ;
+  il:target ex:MovingFrameRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The need for a surface-curve calculus motivates the frame shift." .
+
+ex:c02 a il:Connection ;
+  il:source ex:MovingFrameRepresentationShift ;
+  il:target ex:DarbouxFrame ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The representation shift creates the Darboux frame." .
+
+ex:c03 a il:Connection ;
+  il:source ex:EmbeddedSurfaceObstacle ;
+  il:target ex:MovingFrameProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The fixed-embedding approach blocks a clear separation of intrinsic geometry." .
+
+ex:c04 a il:Connection ;
+  il:source ex:DarbouxFrame ;
+  il:target ex:GeodesicCurvature ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The moving frame separates and reveals geodesic curvature as an intrinsic invariant." .
+
+ex:c05 a il:Connection ;
+  il:source ex:DarbouxFrame ;
+  il:target ex:NormalCurvature ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The frame simultaneously reveals normal curvature as the extrinsic component." .
+
+ex:c06 a il:Connection ;
+  il:source ex:DarbouxFrame ;
+  il:target ex:GeodesicTorsion ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Geodesic torsion is the third differential invariant extracted by the Darboux frame." .
+
+ex:c07 a il:Connection ;
+  il:source ex:Trihedron ;
+  il:target ex:DarbouxVector ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The trihedron's angular velocity along a curve is the Darboux vector." .
+
+ex:c08 a il:Connection ;
+  il:source ex:IntegrabilityProblem ;
+  il:target ex:DarbouxIntegralInvariantDiscovery ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The integrability question drives the upper/lower sum discovery." .
+
+ex:c09 a il:Connection ;
+  il:source ex:NonRigorousIntegralObstacle ;
+  il:target ex:IntegrabilityProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "The non-computability of the tagged-partition definition is the obstacle." .
+
+ex:c10 a il:Connection ;
+  il:source ex:UpperSum ;
+  il:target ex:DarbouxIntegrability ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Upper sums from above, lower sums from below, constrain the integral value." .
+
+ex:c11 a il:Connection ;
+  il:source ex:LowerSum ;
+  il:target ex:DarbouxIntegrability ;
+  il:connectionType il:constrains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Together the upper and lower sums define the Darboux integrability criterion." .
+
+ex:c12 a il:Connection ;
+  il:source ex:DarbouxIntegrability ;
+  il:target ex:DarbouxIntegral ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The vanishing-oscillation invariant defines the Darboux integral." .
+
+ex:c13 a il:Connection ;
+  il:source ex:SurfaceUnificationProblem ;
+  il:target ex:SurfaceOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The fragmented state of surface geometry motivates the Leçons synthesis." .
+
+ex:c14 a il:Connection ;
+  il:source ex:DarbouxFrame ;
+  il:target ex:SurfaceTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The moving frame is the central tool of the general surface theory." .
+
+ex:c15 a il:Connection ;
+  il:source ex:OrthogonalSystem ;
+  il:target ex:SurfaceTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Triply orthogonal systems are a key component of the unified theory." .
+
+ex:c16 a il:Connection ;
+  il:source ex:Cyclide ;
+  il:target ex:SurfaceTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Cyclides are worked out in detail within the Leçons framework." .
+
+ex:c17 a il:Connection ;
+  il:source ex:GeodesicSurface ;
+  il:target ex:SurfaceTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.87"^^xsd:decimal ;
+  il:note "Geodesic theory is a central chapter of the Leçons." .
+
+ex:c18 a il:Connection ;
+  il:source ex:MinimalSurface ;
+  il:target ex:SurfaceTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Minimal surfaces are systematically treated in the Leçons under the moving-frame calculus." .
+
+ex:c19 a il:Connection ;
+  il:source ex:SurfaceOntologyExpansion ;
+  il:target ex:LeconsSurfaces ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The ontology expansion is realised in and through the Leçons." .
+
+ex:c20 a il:Connection ;
+  il:source ex:Chasles ;
+  il:target ex:SurfaceTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:RCL ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "Chasles (Darboux's advisor) contributed projective and higher geometry methods that Darboux inherited." .
+
+ex:c21 a il:Connection ;
+  il:source ex:LeconsSurfaces ;
+  il:target ex:SurfaceTheory ;
+  il:connectionType il:formalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The Leçons is the formal written embodiment of Darboux's surface theory." .
+
+ex:c22 a il:Connection ;
+  il:source ex:SurfaceTheory ;
+  il:target ex:MinimalSurface ;
+  il:connectionType il:explains ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Darboux_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "The general surface theory provides the framework within which minimal surfaces are fully explained." .

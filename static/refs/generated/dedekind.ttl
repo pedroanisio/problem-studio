@@ -1,0 +1,861 @@
+@prefix il:     <https://w3id.org/idea-lineage#> .
+@prefix ex:     <https://example.org/dedekind-lineage#> .
+@prefix rim:    <https://example.org/riemann-lineage#> .
+@prefix kum:    <https://example.org/kummer-lineage#> .
+@prefix dir:    <https://example.org/dirichlet-lineage#> .
+@prefix kt:     <https://w3id.org/ktree#> .
+@prefix bc:     <https://w3id.org/breakthrough-cognition#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+
+#################################################################
+# ONTOLOGY / INSTANCE HEADER
+#################################################################
+
+<https://example.org/dedekind-lineage>
+  a owl:Ontology ;
+  owl:imports
+    <https://w3id.org/idea-lineage> ,
+    <https://w3id.org/ktree> ,
+    <https://w3id.org/breakthrough-cognition> ,
+    <https://example.org/riemann-lineage> ,
+    <https://example.org/kummer-lineage> ,
+    <https://example.org/dirichlet-lineage> ;
+  dct:title "Richard Dedekind Idea-Lineage Instance" ;
+  rdfs:comment """
+  Instance describing Richard Dedekind's idea-lineage (1831-1916), German mathematician
+  and Professor at the Technische Hochschule in Braunschweig. Three breakthroughs
+  are modelled, with diverse primary operators:
+
+    1. DEDEKIND CUTS (1872): a rigorous construction of the real numbers from the
+       rationals via partitions of the rational line, founding the arithmetization
+       of analysis. (Primary SBO-4 Representation Shift.)
+    2. DEDEKIND IDEALS (1871): replacing Kummer's ideal numbers with bona-fide
+       set-theoretic ideals in rings of algebraic integers, restoring unique
+       factorization. (Primary SBO-2 Ontology Expansion.)
+    3. WAS SIND UND WAS SOLLEN DIE ZAHLEN (1888): an axiomatic foundation for the
+       natural numbers via simply infinite systems, establishing the Dedekind-Peano
+       axioms and the inductive successor structure. (Primary SBO-7 Meta-Level Escape.)
+
+  Cross-links: Dedekind studied under Dirichlet and Gauss, edited Dirichlet's
+  Vorlesungen, extended Kummer's ideal-number programme into ring-theoretic ideals,
+  and was a close colleague of Riemann (fellow doctoral students under Gauss at
+  Gottingen). The lineage imports the Riemann, Kummer, and Dirichlet lineages.
+
+  Per BCP-VOCAB CL-6 a GBO is never primary or secondary; analogy transfer (GBO-1)
+  and aesthetic compression (GBO-2) appear only as bc:hasGenerativeSource.
+
+  SCOPE NOTE / DISCLAIMER. This records the structural SHAPE of the breakthroughs,
+  not Dedekind's private psychology. Dates are historically attested. Operator
+  classifications are an interpretive candidate model; any statement not backed by
+  a verifiable source may be revised.
+  """ .
+
+#################################################################
+# 1. GRAPH MAP
+#################################################################
+
+ex:DedekindIdeaLineageMap
+  a il:GraphMap ;
+  il:name "Richard Dedekind: Dedekind Cuts, Algebraic Ideals, and the Axioms of Arithmetic" ;
+  il:description """
+  A lineage map from the construction of real numbers via cuts (arithmetization of
+  analysis), through the introduction of ideals in algebraic number theory, to the
+  axiomatic foundation of the natural numbers in Was sind und was sollen die Zahlen?
+  """ ;
+  il:hasNode
+    ex:Dedekind , ex:Riemann , ex:Gauss , ex:Dirichlet , ex:Kummer ,
+    ex:Peano , ex:Cantor , ex:Kronecker ,
+    ex:GottingenCommunity , ex:AlgebraicNumberTheoryCommunity , ex:FoundationsCommunity ,
+
+    ex:RealAnalysisDomain , ex:AlgebraicNumberTheoryDomain , ex:FoundationsDomain ,
+    ex:NumberTheoryDomain ,
+
+    ex:ContinuityProblem , ex:UniqueFactorizationProblem , ex:NaturalNumberFoundationProblem ,
+    ex:IrrationalNumberObstacle , ex:NonUniqueFactorizationObstacle ,
+
+    ex:OldGeometricContinuumRep , ex:NewCutContinuumRep ,
+
+    ex:CutRepresentationShift ,
+    ex:IdealOntologyExpansion ,
+    ex:ArithmeticFoundationMetaLevelEscape ,
+
+    ex:DedekindCut , ex:RationalPartition , ex:RealNumberSystem , ex:Completeness ,
+    ex:Ideal , ex:RingOfAlgebraicIntegers , ex:UniqueFactorizationRestored , ex:AlgebraicNumberField ,
+    ex:SimplyInfiniteSystem , ex:SuccessorFunction , ex:DedekindPeanoAxioms , ex:InductionPrinciple ,
+    ex:ArithmetizationOfAnalysis , ex:IdealTheory , ex:FoundationsOfArithmetic ;
+  il:hasConnection
+    ex:c01 , ex:c02 , ex:c03 , ex:c04 , ex:c05 , ex:c06 , ex:c07 , ex:c08 ,
+    ex:c09 , ex:c10 , ex:c11 , ex:c12 , ex:c13 , ex:c14 , ex:c15 , ex:c16 ,
+    ex:c17 , ex:c18 , ex:c19 , ex:c20 , ex:c21 , ex:c22 ,
+    ex:x01 , ex:x02 , ex:x03 , ex:x04 , ex:x05 , ex:x06 ;
+  il:hasBreakthroughEvent
+    ex:DedekindCutsBreakthrough ,
+    ex:DedekindIdealsBreakthrough ,
+    ex:WasSindBreakthrough .
+
+#################################################################
+# 2. AGENTS
+#################################################################
+
+ex:Dedekind a il:Person ;
+  il:name "Richard Dedekind" ;
+  il:description "German mathematician; Dedekind cuts, algebraic ideals, and axiomatic foundations of arithmetic." ;
+  il:year "1831"^^xsd:gYear ;
+  schema:nationality "German" ;
+  schema:affiliation "Technische Hochschule Braunschweig" ;
+  schema:birthPlace "Braunschweig, Germany" ;
+  schema:deathDate "1916"^^xsd:gYear ;
+  schema:knowsAbout "Algebra and foundations of mathematics" ;
+  owl:sameAs rim:Dedekind ;
+  owl:sameAs kum:Dedekind ;
+  owl:sameAs dir:Dedekind .
+
+ex:Riemann a il:Person ;
+  il:name "Bernhard Riemann" ;
+  il:description "Fellow doctoral student under Gauss at Gottingen; Riemann surfaces and geometry." ;
+  il:year "1826"^^xsd:gYear .
+
+ex:Gauss a il:Person ;
+  il:name "Carl Friedrich Gauss" ;
+  il:description "Dedekind's doctoral supervisor at Gottingen; number theory and algebra." ;
+  il:year "1777"^^xsd:gYear .
+
+ex:Dirichlet a il:Person ;
+  il:name "Peter Gustav Lejeune Dirichlet" ;
+  il:description "Dedekind's primary mentor at Gottingen; Dedekind edited his Vorlesungen uber Zahlentheorie." ;
+  il:year "1805"^^xsd:gYear .
+
+ex:Kummer a il:Person ;
+  il:name "Ernst Kummer" ;
+  il:description "Introduced ideal numbers to handle non-unique factorization; Dedekind replaced these with genuine ideals." ;
+  il:year "1810"^^xsd:gYear .
+
+ex:Peano a il:Person ;
+  il:name "Giuseppe Peano" ;
+  il:description "Independently axiomatized the natural numbers; the axioms are now called Dedekind-Peano axioms." ;
+  il:year "1858"^^xsd:gYear .
+
+ex:Cantor a il:Person ;
+  il:name "Georg Cantor" ;
+  il:description "Corresponded with Dedekind on set-theoretic foundations; Cantor's set theory parallels Dedekind's work." ;
+  il:year "1845"^^xsd:gYear .
+
+ex:Kronecker a il:Person ;
+  il:name "Leopold Kronecker" ;
+  il:description "Rival foundational programme; rejected completed infinities that Dedekind embraced." ;
+  il:year "1823"^^xsd:gYear .
+
+ex:GottingenCommunity a il:Community ;
+  il:name "Gottingen mathematical community" ;
+  il:description "The mathematical circle at Gottingen under Gauss and Dirichlet where Dedekind trained." .
+
+ex:AlgebraicNumberTheoryCommunity a il:Community ;
+  il:name "Algebraic number theory community" ;
+  il:description "The community developing algebraic integers, class fields, and unique factorization." .
+
+ex:FoundationsCommunity a il:Community ;
+  il:name "Foundations of mathematics community" ;
+  il:description "The community seeking rigorous arithmetic and set-theoretic foundations." .
+
+#################################################################
+# 3. DOMAINS
+#################################################################
+
+ex:RealAnalysisDomain a il:Domain ;
+  il:name "Real analysis and arithmetization" .
+
+ex:AlgebraicNumberTheoryDomain a il:Domain ;
+  il:name "Algebraic number theory" .
+
+ex:FoundationsDomain a il:Domain ;
+  il:name "Foundations of mathematics" .
+
+ex:NumberTheoryDomain a il:Domain ;
+  il:name "Number theory" .
+
+#################################################################
+# 4. PROBLEMS / OBSERVATIONS / OBSTACLES
+#################################################################
+
+ex:ContinuityProblem a il:Problem ;
+  il:name "Rigorous foundation of continuity and irrational numbers" ;
+  il:description "Analysis relied on geometric intuition of the continuum; irrationals lacked a purely arithmetic definition." ;
+  il:belongsToDomain ex:RealAnalysisDomain ;
+  il:hasObstacle ex:IrrationalNumberObstacle .
+
+ex:IrrationalNumberObstacle a il:Obstacle ;
+  il:name "Geometric intuition of irrational numbers" ;
+  il:description "Irrational numbers were understood geometrically rather than through a purely arithmetic construction." .
+
+ex:UniqueFactorizationProblem a il:Problem ;
+  il:name "Failure of unique factorization in rings of algebraic integers" ;
+  il:description "In rings of algebraic integers such as Z[sqrt(-5)], unique factorization into irreducibles fails." ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain ;
+  il:hasObstacle ex:NonUniqueFactorizationObstacle .
+
+ex:NonUniqueFactorizationObstacle a il:Obstacle ;
+  il:name "Non-unique factorization obstacle" ;
+  il:description "Kummer's ideal numbers handled the problem for cyclotomic fields but were not genuine mathematical objects." .
+
+ex:NaturalNumberFoundationProblem a il:Problem ;
+  il:name "Axiomatic foundation of the natural numbers" ;
+  il:description "What are the natural numbers? Can arithmetic be grounded in pure logic without geometric or empirical intuition?" ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+#################################################################
+# 5. REPRESENTATION STATES  (for Breakthrough 1 — CutRepresentationShift)
+#################################################################
+
+ex:OldGeometricContinuumRep a il:RepresentationState ;
+  il:name "Old representation: the continuum as geometric intuition" ;
+  il:description "The real line understood as a geometric object; continuity tied to spatial intuition rather than arithmetic." ;
+  il:representationInput ex:ContinuityProblem ;
+  il:representationPrimitive ex:RealAnalysisDomain ;
+  il:representationGoal ex:RealNumberSystem .
+
+ex:NewCutContinuumRep a il:RepresentationState ;
+  il:name "New representation: real numbers as Dedekind cuts" ;
+  il:description "Each real number is a partition (A1, A2) of the rationals with every element of A1 less than every element of A2; completeness is built in by definition." ;
+  il:representationInput ex:ContinuityProblem ;
+  il:representationPrimitive ex:DedekindCut ;
+  il:representationOutput ex:RealNumberSystem ;
+  il:representationGoal ex:Completeness .
+
+#################################################################
+# 6. MATHEMATICAL OBJECTS / CONCEPTS
+#################################################################
+
+ex:DedekindCut a il:MathematicalObject ;
+  il:name "Dedekind cut" ;
+  il:description "A partition (A1, A2) of the rationals where every element of A1 is less than every element of A2; defines a real number." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:RationalPartition a il:MathematicalObject ;
+  il:name "Rational partition" ;
+  il:description "The underlying ordered partition of Q used in the cut construction." ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:RealNumberSystem a il:Structure ;
+  il:name "Real number system" ;
+  il:description "The complete ordered field constructed from Dedekind cuts of the rationals." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:Completeness a il:Invariant ;
+  il:name "Completeness of the real line" ;
+  il:description "Every Dedekind cut of the reals is realized by a real number; the defining invariant of the continuum." ;
+  il:belongsToDomain ex:RealAnalysisDomain .
+
+ex:ArithmetizationOfAnalysis a il:Theory ;
+  il:name "Arithmetization of analysis" ;
+  il:description "The programme of replacing geometric intuition by purely arithmetic constructions, advanced by Dedekind's cuts." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:RealAnalysisDomain ;
+  il:usesMathematics ex:DedekindCut ;
+  il:addressesProblem ex:ContinuityProblem .
+
+ex:Ideal a il:MathematicalObject ;
+  il:name "Ideal (ring-theoretic)" ;
+  il:description "A subset I of a ring closed under addition and absorption by ring multiplication; replaces Kummer's ideal numbers." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+
+ex:RingOfAlgebraicIntegers a il:Structure ;
+  il:name "Ring of algebraic integers" ;
+  il:description "The ring O_K of all algebraic integers in an algebraic number field K; the natural setting for Dedekind's ideals." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+
+ex:UniqueFactorizationRestored a il:Principle ;
+  il:name "Unique factorization of ideals" ;
+  il:description "Every nonzero ideal in a Dedekind domain factors uniquely into prime ideals, restoring unique factorization." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+
+ex:AlgebraicNumberField a il:Structure ;
+  il:name "Algebraic number field" ;
+  il:description "A finite extension K of Q; the arena in which Dedekind defined rings of integers and ideals." ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain .
+
+ex:IdealTheory a il:Theory ;
+  il:name "Ideal theory (Dedekind)" ;
+  il:description "Dedekind's theory of ideals in rings of algebraic integers, published as supplements to the Vorlesungen uber Zahlentheorie." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:AlgebraicNumberTheoryDomain ;
+  il:usesMathematics ex:Ideal ;
+  il:usesMathematics ex:UniqueFactorizationRestored ;
+  il:addressesProblem ex:UniqueFactorizationProblem .
+
+ex:SimplyInfiniteSystem a il:Structure ;
+  il:name "Simply infinite system" ;
+  il:description "Dedekind's abstract structure (N, 1, s, N) satisfying the four conditions characterizing the natural numbers." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:SuccessorFunction a il:MathematicalObject ;
+  il:name "Successor function" ;
+  il:description "The injective function s: N -> N with the successor property; the primitive of the simply infinite system." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:DedekindPeanoAxioms a il:Principle ;
+  il:name "Dedekind-Peano axioms" ;
+  il:description "The axioms characterizing the natural numbers: a base element, an injective successor, no element is its successor, and induction." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:InductionPrinciple a il:Principle ;
+  il:name "Principle of mathematical induction" ;
+  il:description "The closure axiom in the Dedekind-Peano axioms: if a set contains 1 and is closed under successor, it contains all natural numbers." ;
+  il:belongsToDomain ex:FoundationsDomain .
+
+ex:FoundationsOfArithmetic a il:Theory ;
+  il:name "Foundations of arithmetic (Was sind und was sollen die Zahlen?)" ;
+  il:description "Dedekind's 1888 axiomatic theory of the natural numbers via simply infinite systems; anticipates logicism and set-theoretic foundations." ;
+  il:createdBy ex:Dedekind ;
+  il:belongsToDomain ex:FoundationsDomain ;
+  il:usesMathematics ex:DedekindPeanoAxioms ;
+  il:usesMathematics ex:SimplyInfiniteSystem ;
+  il:addressesProblem ex:NaturalNumberFoundationProblem .
+
+#################################################################
+# 7. COGNITIVE PATTERN INDIVIDUALS
+#################################################################
+
+ex:Pattern_GeometricToArithmetic a il:ObjectToTransformationPattern ;
+  il:name "Geometric-to-arithmetic pattern" ;
+  il:description "A concept grounded in spatial intuition is reconstructed from purely arithmetic / order-theoretic primitives." .
+
+ex:Pattern_IdealObjectification a il:RelationToObjectPattern ;
+  il:name "Ideal-objectification pattern" ;
+  il:description "A fictional auxiliary entity (Kummer's ideal number) is replaced by a genuine set-theoretic object (ideal), restoring algebraic laws." .
+
+ex:Pattern_MetaAxiomatization a il:ProblemToMetaProblemPattern ;
+  il:name "Meta-axiomatization pattern" ;
+  il:description "Instead of computing with natural numbers, Dedekind asks what structural conditions uniquely characterize them." .
+
+#################################################################
+# 8. COGNITIVE EVENTS
+#################################################################
+
+ex:CutRepresentationShift a il:RepresentationShift ;
+  il:name "Cut representation shift" ;
+  il:description "The real continuum is re-represented: instead of a geometric line, each real number becomes a partition (cut) of the rationals, giving a purely arithmetic account of continuity." ;
+  il:performedBy ex:Dedekind ;
+  il:triggeredBy ex:ContinuityProblem ;
+  il:hasInput ex:OldGeometricContinuumRep ;
+  il:hasOutput ex:NewCutContinuumRep ;
+  il:oldRepresentation ex:OldGeometricContinuumRep ;
+  il:newRepresentation ex:NewCutContinuumRep ;
+  il:introducesPrimitive ex:DedekindCut ;
+  il:replacesPrimitive ex:RealAnalysisDomain ;
+  il:hasCognitivePattern ex:Pattern_GeometricToArithmetic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:IdealOntologyExpansion a il:OntologyExpansionEvent ;
+  il:name "Ideal ontology expansion" ;
+  il:description "Dedekind introduces bona-fide ideals (subsets of a ring) as first-class mathematical objects replacing Kummer's fictional ideal numbers, restoring unique prime factorization." ;
+  il:performedBy ex:Dedekind ;
+  il:hasInput ex:UniqueFactorizationProblem ;
+  il:hasOutput ex:Ideal ;
+  il:hasOutput ex:UniqueFactorizationRestored ;
+  il:expandsOntologyWith ex:Ideal ;
+  il:expandsOntologyWith ex:RingOfAlgebraicIntegers ;
+  il:hasCognitivePattern ex:Pattern_IdealObjectification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+ex:ArithmeticFoundationMetaLevelEscape a il:MetaLevelEscapeEvent ;
+  il:name "Arithmetic foundation meta-level escape" ;
+  il:description "Instead of working within arithmetic, Dedekind steps outside to ask what conditions characterize the natural numbers themselves; the answer is the simply infinite system axiomatized in Was sind und was sollen die Zahlen?" ;
+  il:performedBy ex:Dedekind ;
+  il:hasInput ex:NaturalNumberFoundationProblem ;
+  il:hasOutput ex:DedekindPeanoAxioms ;
+  il:hasOutput ex:SimplyInfiniteSystem ;
+  il:escapesMetaLevelOf ex:NaturalNumberFoundationProblem ;
+  il:hasCognitivePattern ex:Pattern_MetaAxiomatization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested .
+
+#################################################################
+# 9. BREAKTHROUGH EVENTS (BCP)
+#################################################################
+
+ex:DedekindCutsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Dedekind cuts breakthrough" ;
+  il:description "Dedekind's 1872 purely arithmetic construction of the real numbers via cuts of the rational line, founding the arithmetization of analysis." ;
+  il:performedBy ex:Dedekind ;
+  il:hasInput ex:ContinuityProblem ;
+  il:hasOutput ex:DedekindCut ;
+  il:hasOutput ex:RealNumberSystem ;
+  il:hasOutput ex:ArithmetizationOfAnalysis ;
+  il:hasCognitivePattern ex:Pattern_GeometricToArithmetic ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Richard Dedekind" ;
+  bc:year 1872 ;
+  bc:workTitle "Stetigkeit und irrationale Zahlen" ;
+  bc:domain "Real analysis / foundations" ;
+
+  bc:hasPrimaryOperator bc:SBO_4 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_2 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-4 Representation Shift. The real continuum is re-encoded: instead of
+  a geometric line, each real number becomes a partition (A1, A2) of the rationals.
+  The old geometric representation is replaced by a purely arithmetic one.
+
+  Secondary:
+    SBO-5 Invariant Discovery: completeness -- every cut is realized by a real number
+      -- is identified as the defining invariant of the continuum.
+
+  Generative source:
+    GBO-2 Aesthetic Compression: the geometric and arithmetic views of the continuum
+      are unified under a single elegant cut construction (GBO never primary -- CL-6).
+
+  Cross-links: the cut construction provides an arithmetic counterpart to Riemann's
+  programme of rigourising analysis (rim:RiemannSurface); the rational number
+  structure builds on the integer framework of the Dirichlet lineage (dir:RingOfIntegers).
+  """ .
+
+ex:DedekindIdealsBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Dedekind ideals breakthrough" ;
+  il:description "Dedekind's introduction of ideals -- genuine set-theoretic objects -- in rings of algebraic integers, restoring unique prime factorization and founding modern algebraic number theory." ;
+  il:performedBy ex:Dedekind ;
+  il:hasInput ex:UniqueFactorizationProblem ;
+  il:hasOutput ex:Ideal ;
+  il:hasOutput ex:IdealTheory ;
+  il:hasOutput ex:UniqueFactorizationRestored ;
+  il:hasCognitivePattern ex:Pattern_IdealObjectification ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Richard Dedekind" ;
+  bc:year 1871 ;
+  bc:workTitle "Vorlesungen uber Zahlentheorie (Supplement X, 2nd edition)" ;
+  bc:domain "Algebraic number theory" ;
+
+  bc:hasPrimaryOperator bc:SBO_2 ;
+  bc:hasSecondaryOperator bc:SBO_5 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-2 Ontology Expansion. A new kind of object -- the ideal (a subset of
+  a ring closed under addition and absorption) -- is introduced. This is not a
+  notational shorthand but a genuine mathematical entity, expanding the ontology of
+  number theory beyond individual algebraic integers.
+
+  Secondary:
+    SBO-5 Invariant Discovery: unique factorization into prime ideals is discovered
+      as the restored invariant that fails for elements but holds for ideals.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: Kummer's 'ideal numbers' (fictional, defined
+      only via divisibility) are replaced by analogy with the way sets serve as
+      proxies for properties (GBO never primary -- CL-6).
+
+  Cross-link: directly extends Kummer's ideal-number programme (kum:IdealNumber)
+  and places it in the ring-of-integers setting of the Dirichlet lineage
+  (dir:RingOfIntegers).
+  """ .
+
+ex:WasSindBreakthrough
+  a bc:BreakthroughEvent , il:CognitiveEvent ;
+  il:name "Was sind und was sollen die Zahlen breakthrough" ;
+  il:description "Dedekind's 1888 axiomatic characterization of the natural numbers via simply infinite systems, establishing the Dedekind-Peano axioms and a set-theoretic foundation for arithmetic." ;
+  il:performedBy ex:Dedekind ;
+  il:hasInput ex:NaturalNumberFoundationProblem ;
+  il:hasOutput ex:DedekindPeanoAxioms ;
+  il:hasOutput ex:SimplyInfiniteSystem ;
+  il:hasOutput ex:FoundationsOfArithmetic ;
+  il:hasCognitivePattern ex:Pattern_MetaAxiomatization ;
+  il:hasExplanatoryStatus il:HistoricallyAttested ;
+
+  bc:author "Richard Dedekind" ;
+  bc:year 1888 ;
+  bc:workTitle "Was sind und was sollen die Zahlen?" ;
+  bc:domain "Foundations of mathematics" ;
+
+  bc:hasPrimaryOperator bc:SBO_7 ;
+  bc:hasSecondaryOperator bc:SBO_2 ;
+  bc:hasGenerativeSource bc:GBO_1 ;
+
+  bc:reducesComplexity true ;
+  bc:reorganizesDownstream true ;
+  bc:incrementalOnly false ;
+
+  bc:classificationNote """
+  Primary: SBO-7 Meta-Level Escape. Dedekind steps outside arithmetic to ask what
+  structural conditions uniquely characterize the natural numbers. The question
+  shifts from 'how do we compute with N?' to 'what axioms make N what it is?'
+
+  Secondary:
+    SBO-2 Ontology Expansion: the simply infinite system and the successor function
+      are introduced as the new primitive objects of foundational arithmetic.
+
+  Generative source:
+    GBO-1 Structural Analogy Transfer: the cut construction's success in grounding
+      the reals suggests an analogous axiomatic grounding for N (GBO never
+      primary -- CL-6).
+
+  Cross-link: Dedekind's axioms parallel Riemann's habilitation programme of
+  building mathematics from first principles (rim:RiemannSurface); they build
+  on Dirichlet's unit-structure results (dir:UnitTheorem).
+  """ .
+
+#################################################################
+# 10. BREAKTHROUGH ROLES
+#################################################################
+
+ex:Role_Trigger_Continuity a il:Trigger ;
+  il:roleEntity ex:ContinuityProblem ;
+  il:roleInBreakthrough ex:DedekindCutsBreakthrough ;
+  il:roleDescription "The lack of an arithmetic definition of the continuum triggers the cut construction." .
+
+ex:Role_Invariant_Completeness a il:InvariantRole ;
+  il:roleEntity ex:Completeness ;
+  il:roleInBreakthrough ex:DedekindCutsBreakthrough ;
+  il:roleDescription "Completeness -- every cut realized -- is the decisive discovered invariant." .
+
+ex:Role_Obstacle_NonUnique a il:ObstacleRole ;
+  il:roleEntity ex:NonUniqueFactorizationObstacle ;
+  il:roleInBreakthrough ex:DedekindIdealsBreakthrough ;
+  il:roleDescription "Failure of unique factorization is the obstacle ideals overcome." .
+
+ex:Role_NewPrimitive_Ideal a il:NewPrimitiveRole ;
+  il:roleEntity ex:Ideal ;
+  il:roleInBreakthrough ex:DedekindIdealsBreakthrough ;
+  il:roleDescription "The ideal is the new primitive object replacing fictional ideal numbers." .
+
+ex:Role_ResultingTheory_IdealTheory a il:ResultingTheoryRole ;
+  il:roleEntity ex:IdealTheory ;
+  il:roleInBreakthrough ex:DedekindIdealsBreakthrough ;
+  il:roleDescription "Ideal theory is the resulting framework for algebraic number theory." .
+
+ex:Role_Trigger_NumberFoundation a il:Trigger ;
+  il:roleEntity ex:NaturalNumberFoundationProblem ;
+  il:roleInBreakthrough ex:WasSindBreakthrough ;
+  il:roleDescription "The need to ground arithmetic in logic triggers the axiomatization." .
+
+ex:Role_NewPrimitive_SimplyInfinite a il:NewPrimitiveRole ;
+  il:roleEntity ex:SimplyInfiniteSystem ;
+  il:roleInBreakthrough ex:WasSindBreakthrough ;
+  il:roleDescription "The simply infinite system is the new primitive characterizing N." .
+
+ex:Role_ResultingTheory_Foundations a il:ResultingTheoryRole ;
+  il:roleEntity ex:FoundationsOfArithmetic ;
+  il:roleInBreakthrough ex:WasSindBreakthrough ;
+  il:roleDescription "Foundational arithmetic on an axiomatic set-theoretic basis." .
+
+#################################################################
+# 11. TEXT SOURCES + EVIDENCE
+#################################################################
+
+ex:Source_Stetigkeit1872 a il:TextSource ;
+  il:name "Dedekind, Stetigkeit und irrationale Zahlen (1872)" ;
+  il:description "Dedekind's construction of the real numbers via cuts; founding arithmetization of analysis." ;
+  il:year "1872"^^xsd:gYear .
+
+ex:Source_Vorlesungen1871 a il:TextSource ;
+  il:name "Dedekind, Supplement X to Vorlesungen uber Zahlentheorie (1871)" ;
+  il:description "First published account of Dedekind's theory of ideals in algebraic number fields." ;
+  il:year "1871"^^xsd:gYear .
+
+ex:Source_WasSind1888 a il:TextSource ;
+  il:name "Dedekind, Was sind und was sollen die Zahlen? (1888)" ;
+  il:description "Dedekind's axiomatic foundation of the natural numbers via simply infinite systems." ;
+  il:year "1888"^^xsd:gYear .
+
+ex:Evidence_Dedekind_CIT a il:SourceEvidence ;
+  il:name "Citation evidence: Dedekind's primary works" ;
+  il:description "Source evidence from the three primary texts." ;
+  il:hasEvidenceType kt:CIT ;
+  il:derivedFromSource ex:Source_Stetigkeit1872 ;
+  il:derivedFromSource ex:Source_Vorlesungen1871 ;
+  il:derivedFromSource ex:Source_WasSind1888 .
+
+ex:Evidence_Dedekind_DER a il:InferenceEvidence ;
+  il:name "Mathematical reconstruction evidence" ;
+  il:description "Reconstruction of the dependencies among Dedekind's contributions and their corpus links." ;
+  il:hasEvidenceType kt:DER .
+
+ex:Evidence_Dedekind_HEU a il:HeuristicEvidence ;
+  il:name "Interpretive breakthrough-classification evidence" ;
+  il:description "Heuristic evidence for the BCP operator classification of each Dedekind breakthrough." ;
+  il:hasEvidenceType kt:HEU .
+
+#################################################################
+# 12. CROSS-INSTANCE CONNECTIONS
+#   rim: = riemann-lineage; kum: = kummer-lineage; dir: = dirichlet-lineage
+#################################################################
+
+ex:x01 a il:Connection ;
+  il:source ex:DedekindCut ;
+  il:target rim:RiemannSurface ;
+  il:connectionType il:analogizesWith ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.82"^^xsd:decimal ;
+  il:note "Both cuts and Riemann surfaces provide rigorous analytic grounding; Dedekind and Riemann were fellow students under Gauss and shared rigourisation goals." .
+
+ex:x02 a il:Connection ;
+  il:source ex:ArithmetizationOfAnalysis ;
+  il:target rim:ZetaFunction ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.80"^^xsd:decimal ;
+  il:note "The rigorous real and complex analysis that Dedekind's arithmetization founded underpins the zeta-function programme (rim:ZetaFunction) of the Riemann lineage." .
+
+ex:x03 a il:Connection ;
+  il:source ex:Ideal ;
+  il:target kum:IdealNumber ;
+  il:connectionType il:reformulates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Dedekind's ideal (genuine set-theoretic object) directly reformulates Kummer's fictional ideal number into a concrete mathematical entity." .
+
+ex:x04 a il:Connection ;
+  il:source ex:UniqueFactorizationRestored ;
+  il:target kum:IdealNumberOntologyExpansion ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Dedekind's unique factorization into prime ideals generalizes Kummer's ideal-number approach to all algebraic number fields." .
+
+ex:x05 a il:Connection ;
+  il:source ex:RingOfAlgebraicIntegers ;
+  il:target dir:RingOfIntegers ;
+  il:connectionType il:generalizes ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Dedekind's ring of algebraic integers O_K generalizes the ordinary integers of Dirichlet's number theory (dir:RingOfIntegers) to arbitrary number fields." .
+
+ex:x06 a il:Connection ;
+  il:source ex:IdealTheory ;
+  il:target dir:AnalyticNumberTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.85"^^xsd:decimal ;
+  il:note "Dedekind's ideal theory deepens the analytic number theory programme initiated by Dirichlet (dir:AnalyticNumberTheory), providing its structural algebraic foundation." .
+
+#################################################################
+# 13. INTERNAL CONNECTIONS
+#################################################################
+
+ex:c01 a il:Connection ;
+  il:source ex:ContinuityProblem ;
+  il:target ex:CutRepresentationShift ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The need for a rigorous arithmetic definition of continuity motivates the cut construction." .
+
+ex:c02 a il:Connection ;
+  il:source ex:CutRepresentationShift ;
+  il:target ex:DedekindCut ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The representation shift produces the Dedekind cut as the new primitive." .
+
+ex:c03 a il:Connection ;
+  il:source ex:DedekindCut ;
+  il:target ex:RealNumberSystem ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "Cuts define the complete ordered field of real numbers." .
+
+ex:c04 a il:Connection ;
+  il:source ex:RealNumberSystem ;
+  il:target ex:Completeness ;
+  il:connectionType il:reveals ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The cut construction makes completeness a provable property of the constructed system." .
+
+ex:c05 a il:Connection ;
+  il:source ex:RealNumberSystem ;
+  il:target ex:ArithmetizationOfAnalysis ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "The arithmetic real number system is the foundation of the arithmetization programme." .
+
+ex:c06 a il:Connection ;
+  il:source ex:IrrationalNumberObstacle ;
+  il:target ex:ContinuityProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "The lack of an arithmetic account of irrationals is the obstacle to rigorising analysis." .
+
+ex:c07 a il:Connection ;
+  il:source ex:UniqueFactorizationProblem ;
+  il:target ex:IdealOntologyExpansion ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The failure of unique factorization in algebraic integers drives the introduction of ideals." .
+
+ex:c08 a il:Connection ;
+  il:source ex:IdealOntologyExpansion ;
+  il:target ex:Ideal ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The expansion event introduces the ideal as a new object." .
+
+ex:c09 a il:Connection ;
+  il:source ex:Ideal ;
+  il:target ex:UniqueFactorizationRestored ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Ideals restore unique prime factorization in algebraic integer rings." .
+
+ex:c10 a il:Connection ;
+  il:source ex:Ideal ;
+  il:target ex:RingOfAlgebraicIntegers ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Ideals are defined within the ring of algebraic integers." .
+
+ex:c11 a il:Connection ;
+  il:source ex:RingOfAlgebraicIntegers ;
+  il:target ex:AlgebraicNumberField ;
+  il:connectionType il:dependsOn ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "The ring O_K is defined relative to an algebraic number field K." .
+
+ex:c12 a il:Connection ;
+  il:source ex:UniqueFactorizationRestored ;
+  il:target ex:IdealTheory ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.93"^^xsd:decimal ;
+  il:note "Unique factorization of ideals is the central theorem of Dedekind's ideal theory." .
+
+ex:c13 a il:Connection ;
+  il:source ex:Kummer ;
+  il:target ex:UniqueFactorizationProblem ;
+  il:connectionType il:addresses ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.90"^^xsd:decimal ;
+  il:note "Kummer addressed the factorization problem first with ideal numbers; Dedekind replaced these." .
+
+ex:c14 a il:Connection ;
+  il:source ex:NonUniqueFactorizationObstacle ;
+  il:target ex:UniqueFactorizationProblem ;
+  il:connectionType il:blocks ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.88"^^xsd:decimal ;
+  il:note "Non-unique factorization is the obstacle the ideal programme overcomes." .
+
+ex:c15 a il:Connection ;
+  il:source ex:NaturalNumberFoundationProblem ;
+  il:target ex:ArithmeticFoundationMetaLevelEscape ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.92"^^xsd:decimal ;
+  il:note "The question of what natural numbers are motivates the axiomatic escape." .
+
+ex:c16 a il:Connection ;
+  il:source ex:ArithmeticFoundationMetaLevelEscape ;
+  il:target ex:SimplyInfiniteSystem ;
+  il:connectionType il:creates ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The meta-level escape produces the simply infinite system as the answer." .
+
+ex:c17 a il:Connection ;
+  il:source ex:SimplyInfiniteSystem ;
+  il:target ex:DedekindPeanoAxioms ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.97"^^xsd:decimal ;
+  il:note "The four conditions of a simply infinite system are the Dedekind-Peano axioms." .
+
+ex:c18 a il:Connection ;
+  il:source ex:SuccessorFunction ;
+  il:target ex:SimplyInfiniteSystem ;
+  il:connectionType il:requires ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "The successor function is the primitive operation defining the simply infinite system." .
+
+ex:c19 a il:Connection ;
+  il:source ex:InductionPrinciple ;
+  il:target ex:DedekindPeanoAxioms ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.95"^^xsd:decimal ;
+  il:note "Mathematical induction is the closure axiom in the Dedekind-Peano system." .
+
+ex:c20 a il:Connection ;
+  il:source ex:DedekindPeanoAxioms ;
+  il:target ex:FoundationsOfArithmetic ;
+  il:connectionType il:enables ;
+  il:qualityStatus kt:VRF ;
+  il:hasEvidence ex:Evidence_Dedekind_CIT ;
+  il:confidence "0.96"^^xsd:decimal ;
+  il:note "The axioms constitute Dedekind's foundational arithmetic." .
+
+ex:c21 a il:Connection ;
+  il:source ex:Cantor ;
+  il:target ex:NaturalNumberFoundationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.83"^^xsd:decimal ;
+  il:note "Cantor's correspondence with Dedekind on infinite sets helped sharpen the foundations question." .
+
+ex:c22 a il:Connection ;
+  il:source ex:ArithmetizationOfAnalysis ;
+  il:target ex:NaturalNumberFoundationProblem ;
+  il:connectionType il:motivates ;
+  il:qualityStatus kt:DRV ;
+  il:hasEvidence ex:Evidence_Dedekind_DER ;
+  il:confidence "0.86"^^xsd:decimal ;
+  il:note "Having grounded the reals arithmetically, Dedekind sought a parallel grounding for N itself." .
