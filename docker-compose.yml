@@ -20,33 +20,7 @@ services:
         condition: service_healthy
       fuseki:
         condition: service_healthy
-  # Idea-Lineage GraphQL API — read-only, hot-reloading corpus server for AI
-  # navigation. Standalone (no db/fuseki needed): it parses static/refs/**/*.ttl.
-  # The corpus is bind-mounted, so dropping a new instance into static/refs/ (any
-  # subdir, e.g. generated/) is picked up within WATCH_INTERVAL seconds with no
-  # restart. Also runnable on its own via docker-compose.graphql.yml.
-  graphql:
-    build:
-      context: .
-      dockerfile: Dockerfile.graphql
-    image: idea-lineage-graphql
-    ports:
-      - "${GRAPHQL_PORT:-8000}:8000"
-    volumes:
-      - ./static/refs:/app/static/refs:ro
-    environment:
-      PORT: "8000"
-      REFS: /app/static/refs
-      WATCH_INTERVAL: "${GRAPHQL_WATCH_INTERVAL:-3}"
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')\""]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-  # FRAME Phase 1 — RDF triple store. SPARQL 1.1 (incl. property paths for the
-  # owl:sameAs* equivalence closure), Graph Store Protocol load, SHACL.
+
   fuseki:
     image: stain/jena-fuseki:latest
     environment:
