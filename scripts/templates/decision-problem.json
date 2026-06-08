@@ -1,0 +1,19 @@
+{
+  "_template": "decision-problem",
+  "_about": "A yes/no decision problem (membership, equality of classes, separation). Phrase the target as a decision between two sides.",
+  "_help": {
+    "target": "e.g. 'Decide whether <X> = <Y>.'",
+    "statement": "State both sides and what evidence would settle the decision either way.",
+    "model": "Bind the two sides to concrete objects."
+  },
+  "title": "",
+  "domain": "",
+  "target": "Decide whether <X> equals <Y>.",
+  "statement": "<Define X and Y, and state what would settle the decision in each direction.>",
+  "formalizationLevel": "formal",
+  "maxDepth": 8,
+  "model": {
+    "left": "<X>",
+    "right": "<Y>"
+  }
+}

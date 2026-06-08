@@ -1,0 +1,21 @@
+{
+  "_template": "optimization",
+  "_about": "An optimization / bound problem: best achievable ratio, tight constant, or exact value of a quantity under constraints.",
+  "_help": {
+    "target": "e.g. 'Determine the optimal/tight value of <quantity> under <constraints>.'",
+    "statement": "Define the objective, the constraints, and the current best known bounds.",
+    "parameterRange": "State the parameter regime the bound is claimed over.",
+    "constants": "Fill lowerBound / upperBound with the best known values, or remove a side if unknown."
+  },
+  "title": "",
+  "domain": "",
+  "target": "Determine the optimal/tight value of <quantity> under <constraints>.",
+  "statement": "<Define the objective, the constraints, and the current best known lower/upper bounds.>",
+  "formalizationLevel": "semi-formal",
+  "parameterRange": "<parameter regime, e.g. 'n >= 1'>",
+  "maxDepth": 7,
+  "constants": {
+    "lowerBound": null,
+    "upperBound": null
+  }
+}

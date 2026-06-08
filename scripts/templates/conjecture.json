@@ -1,0 +1,19 @@
+{
+  "_template": "conjecture",
+  "_about": "A named conjecture / open question. Fill title, domain, target, statement. Leave the verdict at the default V:UNA until references exist (V:OPN requires >=1 reference, EPCL RULE V-7).",
+  "_help": {
+    "target": "Phrase as a decision, e.g. 'Decide whether <conjecture> holds.'",
+    "statement": "State the objects quantified over and the claimed property precisely.",
+    "assumptions": "Replace the placeholders with the real domain of objects and the asserted property."
+  },
+  "title": "",
+  "domain": "",
+  "target": "Decide whether <conjecture> holds.",
+  "statement": "<Precise statement of the conjecture: the objects quantified over and the property claimed of them.>",
+  "formalizationLevel": "informal",
+  "maxDepth": 6,
+  "assumptions": {
+    "objects": "<the domain of objects, e.g. 'finite simple graphs'>",
+    "claim": "<the asserted property>"
+  }
+}

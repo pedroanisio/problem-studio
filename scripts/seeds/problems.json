@@ -1,0 +1,113 @@
+{
+  "_disclaimer": "No statement or premise here should be taken for granted. Each entry frames a real, well-posed decision target drawn from the public mathematics/CS literature; none carries a fabricated reference. The server's Zod/domain laws are the verification layer. Fields use the camelCase keys of the Problem create schema (src/application/crud/entities.ts).",
+  "_note": "problemVerdict is intentionally omitted on every seed so each row defaults to V:UNA (unassessed), which carries no reference/confidence law. Set a verdict only once supporting references exist (e.g. V:OPN requires >=1 reference per EPCL RULE V-7; V:SOL requires verdictConfidence 1.0).",
+  "problems": [
+    {
+      "title": "Irrationality of zeta(5)",
+      "domain": "analytic number theory",
+      "target": "Decide whether the value of the Riemann zeta function at 5 is irrational.",
+      "statement": "It is unknown whether zeta(5) is irrational. Apery proved zeta(3) irrational (1979); no analogous result is known for any specific odd argument beyond 3.",
+      "formalizationLevel": "informal",
+      "maxDepth": 6,
+      "assumptions": { "field": "real numbers", "constant": "zeta(5) = sum_{n>=1} 1/n^5" }
+    },
+    {
+      "title": "Exact value of the Ramsey number R(5,5)",
+      "domain": "combinatorics",
+      "target": "Determine the exact value of the Ramsey number R(5,5).",
+      "statement": "The 2-colour Ramsey number R(5,5) is known to lie in [43, 48]. The exact value is open.",
+      "maxDepth": 8,
+      "constants": { "lowerBound": 43, "upperBound": 48 },
+      "assumptions": { "graphs": "finite simple graphs", "colouring": "2-edge-colourings of the complete graph" }
+    },
+    {
+      "title": "P versus NP",
+      "domain": "computational complexity",
+      "target": "Decide whether the complexity class P equals the complexity class NP.",
+      "statement": "Whether every problem whose solution is verifiable in polynomial time is also solvable in polynomial time. One of the Clay Millennium Problems.",
+      "formalizationLevel": "formal",
+      "maxDepth": 10,
+      "assumptions": { "model": "deterministic vs nondeterministic Turing machines", "resource": "time complexity" }
+    },
+    {
+      "title": "Collatz convergence",
+      "domain": "number theory",
+      "target": "Decide whether every positive integer reaches 1 under iteration of the Collatz map.",
+      "statement": "The Collatz map sends n to n/2 if n is even and to 3n+1 if n is odd. The conjecture asserts every starting integer eventually reaches the cycle through 1.",
+      "maxDepth": 7,
+      "rules": { "even": "n -> n/2", "odd": "n -> 3n+1" }
+    },
+    {
+      "title": "Smooth 4-dimensional Poincare conjecture",
+      "domain": "geometric topology",
+      "target": "Decide whether every smooth 4-manifold homeomorphic to S^4 is diffeomorphic to S^4.",
+      "statement": "The topological 4-dimensional Poincare conjecture was settled by Freedman (1982); the smooth version remains open.",
+      "formalizationLevel": "formal",
+      "maxDepth": 9,
+      "assumptions": { "category": "smooth manifolds", "dimension": 4 }
+    },
+    {
+      "title": "Hadwiger conjecture for t = 7",
+      "domain": "graph theory",
+      "target": "Decide whether every graph with no K_7 minor is 6-colourable.",
+      "statement": "Hadwiger's conjecture states that every graph with no K_t minor is (t-1)-colourable. It is proven for t <= 6; the case t = 7 is open.",
+      "maxDepth": 8,
+      "constants": { "t": 7, "forbiddenMinor": "K_7", "colourBound": 6 }
+    },
+    {
+      "title": "BQP versus the polynomial hierarchy",
+      "domain": "quantum complexity",
+      "target": "Decide whether BQP is contained in the polynomial hierarchy PH (unrelativized).",
+      "statement": "Raz and Tal (2019) gave an oracle separating BQP from PH; whether the separation holds in the unrelativized world is open.",
+      "formalizationLevel": "formal",
+      "maxDepth": 9,
+      "assumptions": { "setting": "unrelativized", "classes": ["BQP", "PH"] }
+    },
+    {
+      "title": "Approximation hardness of MAX-CUT beyond Goemans-Williamson",
+      "domain": "approximation algorithms",
+      "target": "Decide whether MAX-CUT admits a polynomial-time approximation ratio strictly better than the Goemans-Williamson constant ~0.8786 under standard assumptions.",
+      "statement": "The Goemans-Williamson SDP gives ratio ~0.8786. Under the Unique Games Conjecture this is optimal (Khot et al.); without UGC the optimal ratio is open.",
+      "maxDepth": 8,
+      "constants": { "gwRatio": 0.87856 },
+      "assumptions": { "conditionalOn": "Unique Games Conjecture is not assumed" }
+    },
+    {
+      "title": "Concrete hardness of Learning With Errors at n=512",
+      "domain": "lattice cryptography",
+      "target": "Determine the concrete bit-security of decision-LWE with dimension 512, modulus 12289, and discrete-Gaussian error of width 3.2.",
+      "statement": "LWE underpins several post-quantum schemes. Asymptotic worst-case-to-average-case reductions exist (Regev 2005); concrete bit-security for fixed parameters is estimated, not proven.",
+      "formalizationLevel": "semi-formal",
+      "maxDepth": 7,
+      "parameterRange": "n=512, q=12289, sigma=3.2",
+      "constants": { "n": 512, "q": 12289, "sigma": 3.2 }
+    },
+    {
+      "title": "Byzantine consensus under partial synchrony with f faults",
+      "domain": "distributed systems",
+      "target": "Decide the minimum number of processes n needed to solve Byzantine agreement under partial synchrony tolerating f Byzantine faults.",
+      "statement": "Dwork, Lynch and Stockmeyer (1988) established n >= 3f+1 for partial synchrony. The target is to confirm tightness of this bound for the stated model and identify any gaps in the standard assumptions.",
+      "formalizationLevel": "formal",
+      "maxDepth": 6,
+      "assumptions": { "timing": "partial synchrony", "faultModel": "Byzantine", "claimedBound": "n >= 3f + 1" }
+    },
+    {
+      "title": "Tight sample complexity of agnostic PAC learning for VC dimension d",
+      "domain": "learning theory",
+      "target": "Determine the tight sample complexity of agnostic PAC learning a hypothesis class of VC dimension d to error epsilon at confidence 1-delta.",
+      "statement": "The agnostic sample complexity is Theta((d + log(1/delta))/epsilon^2) up to constants (Vapnik-Chervonenkis; refined by Talagrand, Hanneke). The target is the exact constant and matching lower bound.",
+      "maxDepth": 6,
+      "parameterRange": "d >= 1, 0 < epsilon < 1/2, 0 < delta < 1",
+      "assumptions": { "model": "agnostic PAC", "lossBounded": "[0,1] loss" }
+    },
+    {
+      "title": "Independence of the Whitehead problem from ZFC",
+      "domain": "set-theoretic algebra",
+      "target": "Confirm whether the Whitehead problem (is every Whitehead group free?) is independent of ZFC.",
+      "statement": "Shelah (1974) showed the Whitehead problem is independent of ZFC: it holds under V=L and fails under Martin's Axiom plus negation of CH. The target is to reconstruct the independence argument and surface its assumptions.",
+      "formalizationLevel": "formal",
+      "maxDepth": 7,
+      "assumptions": { "ambientTheory": "ZFC", "objects": "abelian groups", "property": "Ext(A, Z) = 0 implies A free" }
+    }
+  ]
+}
