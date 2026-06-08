@@ -23,7 +23,7 @@ import {
   NqCode,
   SLayer,
   StructuralOperator,
-} from "../../static/refs/frame-schema.js";
+} from "../../static/refs/schemas/frame-schema.js";
 
 function enumOptions(schema: { options: readonly string[] }): string[] {
   return [...schema.options];

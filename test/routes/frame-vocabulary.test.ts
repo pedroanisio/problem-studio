@@ -114,8 +114,8 @@ describe("GET /frame/vocabulary — regression", () => {
     expect(body.frame?.name).toBe("FRAME");
     expect(body.sourceOfTruth.enums).toContain("schema.ts");
     expect(body.sourceOfTruth.enums).toContain("frame-core.ts");
-    expect(body.sourceOfTruth.vocabulary).toBe("static/refs/frame-vocabulary.md");
-    expect(body.sourceOfTruth.method).toBe("static/refs/frame-method.md");
+    expect(body.sourceOfTruth.vocabulary).toBe("static/refs/human-readable/frame-vocabulary.md");
+    expect(body.sourceOfTruth.method).toBe("static/refs/human-readable/frame-method.md");
     expect(body.documents).toHaveProperty("vocabulary");
     expect(body.documents).toHaveProperty("method");
   });

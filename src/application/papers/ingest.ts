@@ -1,7 +1,7 @@
 // src/application extension zone — READ PATH ("Loading Papers").
 //
 // Deterministically projects an ALREADY-STRUCTURED academic-paper document
-// (static/refs/academic-paper.ts shape) into frame_core rows ready to persist
+// (static/refs/schemas/academic-paper.ts shape) into frame_core rows ready to persist
 // through the CRUD layer. No LLM, no I/O.
 //
 // SCOPE: this handles the *structured* read path only. Turning raw prose / a PDF

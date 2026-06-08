@@ -70,8 +70,8 @@ export function liveCodeFamilies(): Record<string, string[]> {
 }
 
 const DOC_FILES = {
-  vocabulary: "static/refs/frame-vocabulary.md",
-  method: "static/refs/frame-method.md",
+  vocabulary: "static/refs/human-readable/frame-vocabulary.md",
+  method: "static/refs/human-readable/frame-method.md",
 } as const;
 
 /** Read a canonical doc relative to the app root (repo root in dev; /app in the

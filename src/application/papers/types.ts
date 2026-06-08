@@ -3,7 +3,7 @@
 // A `NewModelBundle` is the set of frame_core rows for ONE problem, in the
 // camelCase wire shape the CRUD layer returns. It is the pivot between the
 // product's storage model and the academic-paper document model
-// (static/refs/academic-paper.ts). Fields are intentionally permissive (optional
+// (static/refs/schemas/academic-paper.ts). Fields are intentionally permissive (optional
 // strings) so the bundle accepts either DB rows or hand-built fixtures.
 
 export interface NMProblem {

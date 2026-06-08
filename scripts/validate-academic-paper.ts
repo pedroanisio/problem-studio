@@ -1,7 +1,7 @@
 // Validator for academic-paper instances.
 //
 // Asserts whether a JSON instance conforms to the academic-paper schema in
-// static/refs/academic-paper.ts — both the per-entity Zod contracts AND the
+// static/refs/schemas/academic-paper.ts — both the per-entity Zod contracts AND the
 // cross-entity referential integrity wired into RefinedAcademicPaperSchema
 // (foreign-key resolution, acyclic derivesFrom/supersededBy graphs, etc.).
 //
@@ -21,7 +21,7 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { RefinedAcademicPaperSchema } from "../static/refs/academic-paper.ts";
+import { RefinedAcademicPaperSchema } from "../static/refs/schemas/academic-paper.ts";
 
 export interface ValidationIssue {
   path: string;

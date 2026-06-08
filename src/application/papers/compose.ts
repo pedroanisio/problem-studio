@@ -1,7 +1,7 @@
 // src/application extension zone — WRITE PATH ("Writing Papers").
 //
 // Deterministically projects a problem's frame_core rows (a NewModelBundle) into
-// an academic-paper document (static/refs/academic-paper.ts shape). No LLM, no
+// an academic-paper document (static/refs/schemas/academic-paper.ts shape). No LLM, no
 // I/O: pure data reshaping. The output is intended to pass
 // RefinedAcademicPaperSchema, so this module also enforces referential
 // soundness — any reference to an id absent from the bundle is pruned and

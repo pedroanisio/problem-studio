@@ -47,7 +47,7 @@ function isReferenceShaped(field: string): boolean {
 }
 
 function parseVocabularyErrors(): Record<string, { wireClass: string; status: number; retryable: boolean; remediation: string }> {
-  const doc = readFileSync("static/refs/frame-vocabulary.md", "utf8");
+  const doc = readFileSync("static/refs/human-readable/frame-vocabulary.md", "utf8");
   const rows: Record<string, { wireClass: string; status: number; retryable: boolean; remediation: string }> = {};
   for (const line of doc.split("\n")) {
     const match = line.match(
