@@ -372,6 +372,8 @@ describe("tenant admin control plane", () => {
           rtoMinutes: 120,
           restoreDrillIntervalDays: 30,
         },
+        enforcement: "advisory",
+        source: "platform_default",
       });
 
       const missing = await app.inject({

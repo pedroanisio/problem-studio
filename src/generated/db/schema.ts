@@ -382,6 +382,12 @@ export const apiKeys = pgTable(
       .notNull()
       .references(() => tenants.id, { onDelete: "cascade" }),
     hash: text("hash").notNull(),
+    // Non-secret identifier shown in the panel (e.g. "psk_live_ab12cd"); lets an
+    // operator recognize a key without exposing the secret (only the hash is stored).
+    prefix: text("prefix").notNull(),
+    label: text("label"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
   },
@@ -389,6 +395,32 @@ export const apiKeys = pgTable(
     byTenant: index("api_keys_tenant_idx").on(t.tenantId),
     byRevoked: index("api_keys_revoked_idx").on(t.revokedAt),
     hashUnique: uniqueIndex("api_keys_hash_uq").on(t.hash),
+  }),
+);
+
+// Per-tenant disaster-recovery TARGETS. Control-plane (not RLS-scoped); managed
+// only by ops_admin. `enforcement` is 'advisory' until the platform differentiates
+// DR per tenant — the API records the target without manufacturing an SLA it cannot
+// honor (see docs/admin-control-plane-api-spec.md §F).
+export const tenantRecoveryPolicies = pgTable(
+  "tenant_recovery_policies",
+  {
+    tenantId: text("tenant_id")
+      .primaryKey()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    rpoMinutes: integer("rpo_minutes"),
+    rtoMinutes: integer("rto_minutes"),
+    backupExpiryWindowDays: integer("backup_expiry_window_days"),
+    restoreDrillIntervalDays: integer("restore_drill_interval_days"),
+    enforcement: text("enforcement").notNull().default("advisory"),
+    updatedBy: text("updated_by"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (t) => ({
+    enforcementAllowed: check(
+      "tenant_recovery_policies_enforcement_allowed",
+      sql`${t.enforcement} IN ('advisory', 'enforced')`,
+    ),
   }),
 );
 

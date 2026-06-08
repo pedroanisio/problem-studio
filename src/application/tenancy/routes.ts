@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { and, eq, getTableColumns, getTableName, is, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, getTableName, gte, is, isNull, lte, sql } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -20,10 +20,12 @@ import {
   problems,
   tenantDeletionCertificates,
   tenantModelConfigs,
+  tenantRecoveryPolicies,
   tenants,
 } from "../../generated/db/schema.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { authenticate, generateApiKey } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
+import { enqueueEvent } from "../../generated/outbox.js";
 import { deleteProblemGraphs, type GraphDeletionSummary } from "../../infrastructure/triplestore.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod } from "../errors/validation.js";
@@ -36,7 +38,66 @@ const provisionTenantBody = z.object({
   name: z.string().min(1).max(240),
   plan: z.string().min(1).max(80).default("free"),
   ownerUserId: z.string().min(1).max(240).optional(),
+  issueOwnerApiKey: z.boolean().default(true),
 });
+
+const MEMBERSHIP_ROLES = ["admin", "researcher", "viewer"] as const;
+const TENANT_STATUSES = ["active", "suspended", "offboarding"] as const;
+
+const listTenantsQuery = z.object({
+  status: z.enum(TENANT_STATUSES).optional(),
+  plan: z.string().min(1).max(80).optional(),
+  q: z.string().min(1).max(240).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+const paginationQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+const issueApiKeyBody = z
+  .object({
+    label: z.string().min(1).max(120).optional(),
+    expiresAt: z.string().datetime().optional(),
+  })
+  .strict();
+
+const rotateApiKeyBody = z
+  .object({
+    gracePeriodMinutes: z.coerce.number().int().min(0).max(1440).default(0),
+    label: z.string().min(1).max(120).optional(),
+    expiresAt: z.string().datetime().optional(),
+  })
+  .strict();
+
+const addMembershipBody = z
+  .object({
+    userId: z.string().min(1).max(240),
+    role: z.enum(MEMBERSHIP_ROLES),
+  })
+  .strict();
+
+const patchMembershipBody = z.object({ role: z.enum(MEMBERSHIP_ROLES) }).strict();
+
+const fleetUsageQuery = z.object({
+  from: z.string().date().optional(),
+  to: z.string().date().optional(),
+  groupBy: z.enum(["tenant", "plan", "operation", "service"]).default("tenant"),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+const recoveryPolicyBody = z
+  .object({
+    rpoMinutes: z.coerce.number().int().positive().optional(),
+    rtoMinutes: z.coerce.number().int().positive().optional(),
+    backupExpiryWindowDays: z.coerce.number().int().positive().optional(),
+    restoreDrillIntervalDays: z.coerce.number().int().positive().optional(),
+    enforcement: z.literal("advisory").default("advisory"),
+  })
+  .strict();
 
 const ModelServiceParam = z.enum(["canonical_extractor", "owl_reasoner"]);
 const tenantModelConfigBody = z.object({
@@ -52,6 +113,62 @@ function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
     out[key] = value instanceof Date ? value.toISOString() : value;
   }
   return out;
+}
+
+function iso(value: unknown): string | null {
+  if (value instanceof Date) return value.toISOString();
+  return typeof value === "string" ? value : null;
+}
+
+/** Serialize an api_keys row for the wire. NEVER emits `hash`; `key` (raw) only when minted. */
+function serializeApiKey(row: Record<string, unknown>, opts?: { raw?: string }): Record<string, unknown> {
+  const expiresAt = iso(row.expiresAt);
+  const expired = expiresAt != null && Date.parse(expiresAt) <= Date.now();
+  const base = {
+    id: row.id,
+    tenantId: row.tenantId,
+    label: (row.label as string | null) ?? null,
+    prefix: row.prefix,
+    createdAt: iso(row.createdAt),
+    expiresAt,
+    lastUsedAt: iso(row.lastUsedAt),
+    revokedAt: iso(row.revokedAt),
+    active: row.revokedAt == null && !expired,
+  };
+  return opts?.raw ? { ...base, key: opts.raw } : base;
+}
+
+function serializeMembership(row: Record<string, unknown>): Record<string, unknown> {
+  return {
+    id: row.id,
+    tenantId: row.tenantId,
+    userId: row.userId,
+    role: row.role,
+    createdAt: iso(row.createdAt),
+    updatedAt: iso(row.updatedAt),
+  };
+}
+
+function membershipIdParam(req: FastifyRequest): string {
+  const value = (req.params as { membershipId?: unknown } | undefined)?.membershipId;
+  if (typeof value !== "string" || value.length === 0) {
+    throw Errors.validationFailed("membership id path parameter is required");
+  }
+  return value;
+}
+
+function keyIdParam(req: FastifyRequest): string {
+  const value = (req.params as { keyId?: unknown } | undefined)?.keyId;
+  if (typeof value !== "string" || value.length === 0) {
+    throw Errors.validationFailed("api key id path parameter is required");
+  }
+  return value;
+}
+
+async function countRows(table: PgTable, where: ReturnType<typeof eq> | undefined): Promise<number> {
+  const q = ANY(currentDb().select({ c: sql<string>`count(*)` }).from(table));
+  const rows = await (where ? q.where(where) : q);
+  return Number(rows[0]?.c ?? 0);
 }
 
 async function requireOpsAdmin(req: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -251,10 +368,28 @@ async function provisionTenant(req: FastifyRequest, reply: FastifyReply) {
       ownerMembership = serializeRow(membershipRows[0] as Record<string, unknown>);
     }
 
+    // Onboarding fix: a provisioned tenant must be immediately usable. Mint an
+    // initial API key and surface the raw secret exactly once.
+    let apiKey: Record<string, unknown> | null = null;
+    if (parsed.data.issueOwnerApiKey) {
+      const minted = generateApiKey();
+      const keyRows = await tx.insert(apiKeys).values({
+        id: randomUUID(),
+        tenantId: id,
+        hash: minted.hash,
+        prefix: minted.prefix,
+        label: "owner",
+        createdAt: now,
+      }).returning();
+      apiKey = serializeApiKey(keyRows[0] as Record<string, unknown>, { raw: minted.raw });
+      await enqueueEvent("TenantApiKeyIssued", { tenantId: id, apiKeyId: keyRows[0]!.id, prefix: minted.prefix }, id, tx);
+    }
+
     reply.code(201);
     return {
       tenant: serializeRow(tenantRows[0] as Record<string, unknown>),
       ownerMembership,
+      ...(apiKey ? { apiKey } : {}),
     };
   });
 }
@@ -264,12 +399,43 @@ async function suspendTenant(req: FastifyRequest, reply: FastifyReply) {
   const id = idParam(req);
   const existing = await findTenant(id);
   if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (existing.status === "offboarding") {
+    throw Errors.invalidStateTransition(`tenant '${id}' is offboarding and cannot be suspended`, []);
+  }
 
-  const rows = await currentDb()
-    .update(tenants)
-    .set({ status: "suspended", updatedAt: new Date() })
-    .where(eq(tenants.id, id))
-    .returning();
+  const rows = await withCurrentTransaction(async (tx) => {
+    const updated = await tx
+      .update(tenants)
+      .set({ status: "suspended", updatedAt: new Date() })
+      .where(eq(tenants.id, id))
+      .returning();
+    await enqueueEvent("TenantSuspended", { tenantId: id }, id, tx);
+    return updated;
+  });
+  return serializeRow(rows[0] as Record<string, unknown>);
+}
+
+async function reactivateTenant(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const existing = await findTenant(id);
+  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (existing.status === "offboarding") {
+    throw Errors.invalidStateTransition(`tenant '${id}' is offboarding and cannot be reactivated`, ["active", "suspended"]);
+  }
+  if (existing.status === "active") {
+    return serializeRow(existing as Record<string, unknown>); // idempotent
+  }
+
+  const rows = await withCurrentTransaction(async (tx) => {
+    const updated = await tx
+      .update(tenants)
+      .set({ status: "active", updatedAt: new Date() })
+      .where(eq(tenants.id, id))
+      .returning();
+    await enqueueEvent("TenantReactivated", { tenantId: id }, id, tx);
+    return updated;
+  });
   return serializeRow(rows[0] as Record<string, unknown>);
 }
 
@@ -360,12 +526,79 @@ async function tenantUsage(req: FastifyRequest, reply: FastifyReply) {
   };
 }
 
+/** Effective policy = per-tenant override (if any) merged over platform defaults, with provenance. */
+async function effectiveRecoveryPolicy(tenantId: string): Promise<Record<string, unknown>> {
+  const overrides = await currentDb()
+    .select()
+    .from(tenantRecoveryPolicies)
+    .where(eq(tenantRecoveryPolicies.tenantId, tenantId))
+    .limit(1);
+  const o = overrides[0];
+  return {
+    tenantId,
+    backup: {
+      pitrRequired: true,
+      backupExpiryWindowDays: o?.backupExpiryWindowDays ?? tenantBackupExpiryWindowDays(),
+      rpoMinutes: o?.rpoMinutes ?? tenantBackupRpoMinutes(),
+      rtoMinutes: o?.rtoMinutes ?? tenantBackupRtoMinutes(),
+      restoreDrillIntervalDays: o?.restoreDrillIntervalDays ?? tenantRestoreDrillIntervalDays(),
+    },
+    enforcement: o?.enforcement ?? "advisory",
+    source: o ? "tenant_override" : "platform_default",
+  };
+}
+
 async function tenantRecoveryPolicy(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const existing = await findTenant(id);
   if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
-  return recoveryPolicyForTenant(id);
+  return effectiveRecoveryPolicy(id);
+}
+
+async function putTenantRecoveryPolicy(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const existing = await findTenant(id);
+  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+
+  const raw = (req.body ?? {}) as Record<string, unknown>;
+  // Recorded decision: per-tenant DR is advisory-only. "enforced" is a capability
+  // the platform does not yet differentiate — refuse it explicitly (501) rather
+  // than record an SLA it cannot honor.
+  if (raw.enforcement === "enforced") {
+    throw Errors.notImplemented(
+      "per-tenant enforced DR is not available; recovery targets are recorded as advisory",
+    );
+  }
+  const parsed = recoveryPolicyBody.safeParse(raw);
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+
+  await withCurrentTransaction(async (tx) => {
+    const now = new Date();
+    const values = {
+      rpoMinutes: parsed.data.rpoMinutes ?? null,
+      rtoMinutes: parsed.data.rtoMinutes ?? null,
+      backupExpiryWindowDays: parsed.data.backupExpiryWindowDays ?? null,
+      restoreDrillIntervalDays: parsed.data.restoreDrillIntervalDays ?? null,
+      enforcement: "advisory" as const,
+      updatedBy: req.auth?.subject ?? req.auth?.id ?? null,
+      updatedAt: now,
+    };
+    const current = await tx
+      .select()
+      .from(tenantRecoveryPolicies)
+      .where(eq(tenantRecoveryPolicies.tenantId, id))
+      .limit(1);
+    if (current[0]) {
+      await tx.update(tenantRecoveryPolicies).set(values).where(eq(tenantRecoveryPolicies.tenantId, id));
+    } else {
+      await tx.insert(tenantRecoveryPolicies).values({ tenantId: id, ...values });
+    }
+    await enqueueEvent("TenantRecoveryPolicyUpdated", { tenantId: id }, id, tx);
+  });
+
+  return effectiveRecoveryPolicy(id);
 }
 
 function serviceParam(req: FastifyRequest): "canonical_extractor" | "owl_reasoner" {
@@ -436,13 +669,385 @@ async function upsertTenantModelConfig(req: FastifyRequest, reply: FastifyReply)
   });
 }
 
+// ── A. Tenant read surface ────────────────────────────────────────────────
+
+async function listTenants(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const parsed = listTenantsQuery.safeParse(req.query ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+  const { status, plan, q, limit, offset } = parsed.data;
+
+  const conds = [];
+  if (status) conds.push(eq(tenants.status, status));
+  if (plan) conds.push(eq(tenants.plan, plan));
+  if (q) conds.push(sql`lower(${tenants.name}) LIKE ${"%" + q.toLowerCase() + "%"}`);
+  const where = conds.length ? and(...conds) : undefined;
+
+  const rows = await currentDb()
+    .select()
+    .from(tenants)
+    .where(where)
+    .orderBy(desc(tenants.createdAt), asc(tenants.id))
+    .limit(limit)
+    .offset(offset);
+  const total = await countRows(tenants, where);
+  return { data: rows.map((r) => serializeRow(r as Record<string, unknown>)), pagination: { limit, offset, total } };
+}
+
+async function getTenant(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const [membershipCount, activeApiKeys, modelConfigs] = await Promise.all([
+    countRows(memberships, eq(memberships.tenantId, id)),
+    countRows(apiKeys, and(eq(apiKeys.tenantId, id), isNull(apiKeys.revokedAt))),
+    countRows(tenantModelConfigs, eq(tenantModelConfigs.tenantId, id)),
+  ]);
+  return {
+    tenant: serializeRow(tenant as Record<string, unknown>),
+    summary: { memberships: membershipCount, activeApiKeys, modelConfigs },
+  };
+}
+
+// ── C. API-key lifecycle ──────────────────────────────────────────────────
+
+async function issueApiKey(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const parsed = issueApiKeyBody.safeParse(req.body ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+
+  const minted = generateApiKey();
+  const now = new Date();
+  const row = await withCurrentTransaction(async (tx) => {
+    const rows = await tx
+      .insert(apiKeys)
+      .values({
+        id: randomUUID(),
+        tenantId: id,
+        hash: minted.hash,
+        prefix: minted.prefix,
+        label: parsed.data.label ?? null,
+        expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null,
+        createdAt: now,
+      })
+      .returning();
+    await enqueueEvent("TenantApiKeyIssued", { tenantId: id, apiKeyId: rows[0]!.id, prefix: minted.prefix }, id, tx);
+    return rows[0];
+  });
+  reply.code(201);
+  return serializeApiKey(row as Record<string, unknown>, { raw: minted.raw });
+}
+
+async function listApiKeys(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const parsed = paginationQuery.safeParse(req.query ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+  const { limit, offset } = parsed.data;
+  const rows = await currentDb()
+    .select()
+    .from(apiKeys)
+    .where(eq(apiKeys.tenantId, id))
+    .orderBy(desc(apiKeys.createdAt))
+    .limit(limit)
+    .offset(offset);
+  const total = await countRows(apiKeys, eq(apiKeys.tenantId, id));
+  return { data: rows.map((r) => serializeApiKey(r as Record<string, unknown>)), pagination: { limit, offset, total } };
+}
+
+async function rotateApiKey(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const keyId = keyIdParam(req);
+  const parsed = rotateApiKeyBody.safeParse(req.body ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+
+  const existing = await currentDb()
+    .select()
+    .from(apiKeys)
+    .where(and(eq(apiKeys.id, keyId), eq(apiKeys.tenantId, id)))
+    .limit(1);
+  const old = existing[0];
+  if (!old) throw Errors.notFound(`api key '${keyId}' not found for tenant '${id}'`);
+  if (old.revokedAt) throw Errors.invalidStateTransition(`api key '${keyId}' is already revoked`, ["issue a new key"]);
+
+  const minted = generateApiKey();
+  const now = new Date();
+  const previousRevokesAt = new Date(now.getTime() + parsed.data.gracePeriodMinutes * 60_000);
+  const created = await withCurrentTransaction(async (tx) => {
+    const rows = await tx
+      .insert(apiKeys)
+      .values({
+        id: randomUUID(),
+        tenantId: id,
+        hash: minted.hash,
+        prefix: minted.prefix,
+        label: parsed.data.label ?? old.label ?? null,
+        expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null,
+        createdAt: now,
+      })
+      .returning();
+    await tx.update(apiKeys).set({ revokedAt: previousRevokesAt }).where(eq(apiKeys.id, keyId));
+    await enqueueEvent("TenantApiKeyRotated", { tenantId: id, rotatedFrom: keyId, apiKeyId: rows[0]!.id }, id, tx);
+    return rows[0];
+  });
+  reply.code(201);
+  return {
+    ...serializeApiKey(created as Record<string, unknown>, { raw: minted.raw }),
+    rotatedFrom: keyId,
+    previousRevokesAt: previousRevokesAt.toISOString(),
+  };
+}
+
+async function revokeApiKey(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const keyId = keyIdParam(req);
+  const rows = await currentDb()
+    .select()
+    .from(apiKeys)
+    .where(and(eq(apiKeys.id, keyId), eq(apiKeys.tenantId, id)))
+    .limit(1);
+  const key = rows[0];
+  if (!key) throw Errors.notFound(`api key '${keyId}' not found for tenant '${id}'`);
+  if (key.revokedAt) return { id: keyId, revokedAt: iso(key.revokedAt) }; // idempotent
+
+  const now = new Date();
+  await withCurrentTransaction(async (tx) => {
+    await tx.update(apiKeys).set({ revokedAt: now }).where(eq(apiKeys.id, keyId));
+    await enqueueEvent("TenantApiKeyRevoked", { tenantId: id, apiKeyId: keyId }, id, tx);
+  });
+  return { id: keyId, revokedAt: now.toISOString() };
+}
+
+// ── D. Membership management (federated identity — no users table) ─────────
+
+async function listMemberships(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const parsed = paginationQuery.safeParse(req.query ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+  const { limit, offset } = parsed.data;
+  const rows = await currentDb()
+    .select()
+    .from(memberships)
+    .where(eq(memberships.tenantId, id))
+    .orderBy(asc(memberships.createdAt))
+    .limit(limit)
+    .offset(offset);
+  const total = await countRows(memberships, eq(memberships.tenantId, id));
+  return { data: rows.map((r) => serializeMembership(r as Record<string, unknown>)), pagination: { limit, offset, total } };
+}
+
+async function addMembership(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const parsed = addMembershipBody.safeParse(req.body ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+
+  const dup = await currentDb()
+    .select({ id: memberships.id })
+    .from(memberships)
+    .where(and(eq(memberships.tenantId, id), eq(memberships.userId, parsed.data.userId)))
+    .limit(1);
+  if (dup[0]) {
+    throw Errors.duplicateResource(`user '${parsed.data.userId}' is already a member of tenant '${id}'`, dup[0].id);
+  }
+
+  const now = new Date();
+  const row = await withCurrentTransaction(async (tx) => {
+    const rows = await tx
+      .insert(memberships)
+      .values({ id: randomUUID(), tenantId: id, userId: parsed.data.userId, role: parsed.data.role, createdAt: now, updatedAt: now })
+      .returning();
+    await enqueueEvent(
+      "TenantMembershipAdded",
+      { tenantId: id, membershipId: rows[0]!.id, userId: parsed.data.userId, role: parsed.data.role },
+      id,
+      tx,
+    );
+    return rows[0];
+  });
+  reply.code(201);
+  return serializeMembership(row as Record<string, unknown>);
+}
+
+async function patchMembership(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const membershipId = membershipIdParam(req);
+  const parsed = patchMembershipBody.safeParse(req.body ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+
+  const rows = await currentDb()
+    .select()
+    .from(memberships)
+    .where(and(eq(memberships.id, membershipId), eq(memberships.tenantId, id)))
+    .limit(1);
+  const current = rows[0];
+  if (!current) throw Errors.notFound(`membership '${membershipId}' not found for tenant '${id}'`);
+  if (current.role === "admin" && parsed.data.role !== "admin") {
+    await assertNotLastAdmin(id);
+  }
+
+  const now = new Date();
+  const updated = await withCurrentTransaction(async (tx) => {
+    const u = await tx
+      .update(memberships)
+      .set({ role: parsed.data.role, updatedAt: now })
+      .where(eq(memberships.id, membershipId))
+      .returning();
+    await enqueueEvent("TenantMembershipRoleChanged", { tenantId: id, membershipId, role: parsed.data.role }, id, tx);
+    return u[0];
+  });
+  return serializeMembership(updated as Record<string, unknown>);
+}
+
+async function removeMembership(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const id = idParam(req);
+  const tenant = await findTenant(id);
+  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  const membershipId = membershipIdParam(req);
+  const rows = await currentDb()
+    .select()
+    .from(memberships)
+    .where(and(eq(memberships.id, membershipId), eq(memberships.tenantId, id)))
+    .limit(1);
+  const current = rows[0];
+  if (!current) throw Errors.notFound(`membership '${membershipId}' not found for tenant '${id}'`);
+  if (current.role === "admin") await assertNotLastAdmin(id);
+
+  await withCurrentTransaction(async (tx) => {
+    await tx.delete(memberships).where(eq(memberships.id, membershipId));
+    await enqueueEvent("TenantMembershipRemoved", { tenantId: id, membershipId }, id, tx);
+  });
+  return { id: membershipId, removed: true };
+}
+
+async function assertNotLastAdmin(tenantId: string): Promise<void> {
+  const admins = await countRows(memberships, and(eq(memberships.tenantId, tenantId), eq(memberships.role, "admin")));
+  if (admins <= 1) {
+    throw Errors.invalidStateTransition(`tenant '${tenantId}' must retain at least one admin`, ["keep >= 1 admin membership"]);
+  }
+}
+
+// ── E. Fleet usage (interim: reads the prunable outbox; honesty flags mandatory) ──
+
+async function fleetUsage(req: FastifyRequest, reply: FastifyReply) {
+  await requireOpsAdmin(req, reply);
+  const parsed = fleetUsageQuery.safeParse(req.query ?? {});
+  if (!parsed.success) throw validationErrorFromZod(parsed.error);
+  const { groupBy, limit, offset } = parsed.data;
+  const to = parsed.data.to ?? new Date().toISOString().slice(0, 10);
+  const from = parsed.data.from ?? new Date(Date.now() - 30 * DAY_MS).toISOString().slice(0, 10);
+  const window = and(
+    gte(eventsOutbox.createdAt, new Date(`${from}T00:00:00.000Z`)),
+    lte(eventsOutbox.createdAt, new Date(`${to}T23:59:59.999Z`)),
+  );
+
+  const apiRows = await currentDb()
+    .select({ tenantId: eventsOutbox.tenantId, payload: eventsOutbox.payload })
+    .from(eventsOutbox)
+    .where(and(eq(eventsOutbox.eventName, "ApiCallUsageRecorded"), window));
+  const extRows = await currentDb()
+    .select({ tenantId: eventsOutbox.tenantId, payload: eventsOutbox.payload })
+    .from(eventsOutbox)
+    .where(and(eq(eventsOutbox.eventName, "ReasoningExternalUsageRecorded"), window));
+
+  let planByTenant = new Map<string, string>();
+  if (groupBy === "plan") {
+    const trows = await currentDb().select({ id: tenants.id, plan: tenants.plan }).from(tenants);
+    planByTenant = new Map(trows.map((t) => [t.id, t.plan]));
+  }
+
+  type Group = { key: string; apiCalls: number; externalReasoningCalls: number; costCents: number };
+  const groups = new Map<string, Group>();
+  const bucket = (k: string): Group => {
+    let g = groups.get(k);
+    if (!g) groups.set(k, (g = { key: k, apiCalls: 0, externalReasoningCalls: 0, costCents: 0 }));
+    return g;
+  };
+  const keyFor = (tenantId: unknown, dimensionValue: string): string =>
+    groupBy === "plan"
+      ? planByTenant.get(String(tenantId ?? "")) ?? "unknown"
+      : groupBy === "operation" || groupBy === "service"
+        ? dimensionValue
+        : String(tenantId ?? "unknown");
+
+  let totalApi = 0;
+  let totalExt = 0;
+  let totalCost = 0;
+  for (const r of apiRows) {
+    totalApi += 1;
+    const p = usagePayload(r);
+    // api calls have no `service` dimension; under groupBy=service they count in totals only
+    if (groupBy !== "service") bucket(keyFor(r.tenantId, String(p.operation ?? "unknown"))).apiCalls += 1;
+  }
+  for (const r of extRows) {
+    totalExt += 1;
+    const p = usagePayload(r);
+    const cost = usageCostCents(p);
+    totalCost += cost;
+    const g = bucket(keyFor(r.tenantId, String(p.service ?? "unknown")));
+    g.externalReasoningCalls += 1;
+    g.costCents += cost;
+  }
+
+  const all = Array.from(groups.values()).sort((a, b) => a.key.localeCompare(b.key));
+  return {
+    window: { from, to },
+    totals: { apiCalls: totalApi, externalReasoningCalls: totalExt, externalReasoningCostCents: totalCost },
+    groupBy,
+    data: all.slice(offset, offset + limit),
+    pagination: { limit, offset, total: all.length },
+    // Honesty: this reads the prunable events_outbox, not a durable rollup (spec §E1, deferred).
+    source: "outbox",
+    incomplete: true,
+  };
+}
+
 export function registerTenantAdminRoutes(app: FastifyInstance<any, any, any, any, any>): void {
+  // Read surface
+  app.get("/admin/tenants", listTenants);
+  app.get("/admin/tenants/:id", getTenant);
+  app.get("/admin/usage", fleetUsage);
+  // Lifecycle
   app.post("/admin/tenants", provisionTenant);
-  app.get("/admin/tenants/:id/usage", tenantUsage);
-  app.get("/admin/tenants/:id/recovery-policy", tenantRecoveryPolicy);
-  app.put("/admin/tenants/:id/model-configs/:service", upsertTenantModelConfig);
+  app.post("/admin/tenants/:id/reactivate", reactivateTenant);
   app.post("/admin/tenants/:id/suspend", suspendTenant);
   app.post("/admin/tenants/:id/offboard", offboardTenant);
+  // Usage / recovery / model configs
+  app.get("/admin/tenants/:id/usage", tenantUsage);
+  app.get("/admin/tenants/:id/recovery-policy", tenantRecoveryPolicy);
+  app.put("/admin/tenants/:id/recovery-policy", putTenantRecoveryPolicy);
+  app.put("/admin/tenants/:id/model-configs/:service", upsertTenantModelConfig);
+  // API keys
+  app.post("/admin/tenants/:id/api-keys", issueApiKey);
+  app.get("/admin/tenants/:id/api-keys", listApiKeys);
+  app.post("/admin/tenants/:id/api-keys/:keyId/rotate", rotateApiKey);
+  app.post("/admin/tenants/:id/api-keys/:keyId/revoke", revokeApiKey);
+  // Memberships
+  app.get("/admin/tenants/:id/memberships", listMemberships);
+  app.post("/admin/tenants/:id/memberships", addMembership);
+  app.patch("/admin/tenants/:id/memberships/:membershipId", patchMembership);
+  app.delete("/admin/tenants/:id/memberships/:membershipId", removeMembership);
 }
 
 export const __tenantAdminInternals = {

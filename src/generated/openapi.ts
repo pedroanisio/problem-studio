@@ -2394,6 +2394,7 @@ adminPaths["/admin/tenants"] = {
               "name": { "type": "string" },
               "plan": { "type": "string", "default": "free" },
               "ownerUserId": { "type": "string" },
+              "issueOwnerApiKey": { "type": "boolean", "default": true },
             },
             "required": ["name"],
           },
@@ -2517,8 +2518,10 @@ adminPaths["/admin/tenants/{id}/recovery-policy"] = {
                     "restoreDrillIntervalDays",
                   ],
                 },
+                "enforcement": { "type": "string", "enum": ["advisory", "enforced"] },
+                "source": { "type": "string", "enum": ["platform_default", "tenant_override"] },
               },
-              "required": ["tenantId", "backup"],
+              "required": ["tenantId", "backup", "enforcement", "source"],
             },
           },
         },
@@ -2526,6 +2529,39 @@ adminPaths["/admin/tenants/{id}/recovery-policy"] = {
       "401": problemResponse,
       "403": problemResponse,
       "404": problemResponse,
+    },
+  },
+  "put": {
+    "operationId": "SetTenantRecoveryPolicy",
+    "summary": "Record advisory per-tenant recovery targets",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+    "requestBody": {
+      "required": false,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rpoMinutes": { "type": "integer", "minimum": 1 },
+              "rtoMinutes": { "type": "integer", "minimum": 1 },
+              "backupExpiryWindowDays": { "type": "integer", "minimum": 1 },
+              "restoreDrillIntervalDays": { "type": "integer", "minimum": 1 },
+              "enforcement": { "type": "string", "const": "advisory", "default": "advisory" },
+            },
+          },
+        },
+      },
+    },
+    "responses": {
+      "200": { "description": "Effective recovery policy after the advisory update" },
+      "401": problemResponse,
+      "403": problemResponse,
+      "404": problemResponse,
+      "422": problemResponse,
+      "501": problemResponse,
     },
   },
 };
@@ -2682,5 +2718,200 @@ adminPaths["/admin/tenants/{id}/offboard"] = {
       "403": problemResponse,
       "404": problemResponse,
     },
+  },
+};
+
+const idPathParam = { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } };
+const keyIdPathParam = { "name": "keyId", "in": "path", "required": true, "schema": { "type": "string" } };
+const membershipIdPathParam = { "name": "membershipId", "in": "path", "required": true, "schema": { "type": "string" } };
+const roleEnum = { "type": "string", "enum": ["admin", "researcher", "viewer"] };
+
+(adminPaths["/admin/tenants"] as Record<string, unknown>)["get"] = {
+  "operationId": "ListTenants",
+  "summary": "List/enumerate tenants",
+  "tags": ["tenant-admin"],
+  "security": [{ "bearerAuth": [] }],
+  "parameters": [
+    { "name": "status", "in": "query", "required": false, "schema": { "type": "string", "enum": ["active", "suspended", "offboarding"] } },
+    { "name": "plan", "in": "query", "required": false, "schema": { "type": "string" } },
+    { "name": "q", "in": "query", "required": false, "schema": { "type": "string" } },
+    { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
+    { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
+  ],
+  "responses": { "200": { "description": "Paginated tenant list" }, "401": problemResponse, "403": problemResponse, "422": problemResponse },
+};
+
+adminPaths["/admin/tenants/{id}"] = {
+  "get": {
+    "operationId": "GetTenant",
+    "summary": "Read a tenant with infra summary counts",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [idPathParam],
+    "responses": { "200": { "description": "Tenant detail" }, "401": problemResponse, "403": problemResponse, "404": problemResponse },
+  },
+};
+
+adminPaths["/admin/tenants/{id}/reactivate"] = {
+  "post": {
+    "operationId": "ReactivateTenant",
+    "summary": "Reactivate a suspended tenant",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [idPathParam],
+    "responses": { "200": { "description": "Tenant active" }, "401": problemResponse, "403": problemResponse, "404": problemResponse, "409": problemResponse },
+  },
+};
+
+adminPaths["/admin/usage"] = {
+  "get": {
+    "operationId": "GetFleetUsage",
+    "summary": "Fleet-wide usage rollup (interim: reads the prunable outbox)",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [
+      { "name": "from", "in": "query", "required": false, "schema": { "type": "string", "format": "date" } },
+      { "name": "to", "in": "query", "required": false, "schema": { "type": "string", "format": "date" } },
+      { "name": "groupBy", "in": "query", "required": false, "schema": { "type": "string", "enum": ["tenant", "plan", "operation", "service"], "default": "tenant" } },
+      { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
+      { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
+    ],
+    "responses": { "200": { "description": "Fleet usage (carries source + incomplete flags)" }, "401": problemResponse, "403": problemResponse, "422": problemResponse },
+  },
+};
+
+adminPaths["/admin/tenants/{id}/api-keys"] = {
+  "post": {
+    "operationId": "IssueTenantApiKey",
+    "summary": "Issue an API key (raw secret shown once)",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [idPathParam],
+    "requestBody": {
+      "required": false,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "label": { "type": "string" }, "expiresAt": { "type": "string", "format": "date-time" } },
+          },
+        },
+      },
+    },
+    "responses": { "201": { "description": "Key issued (includes raw key once)" }, "401": problemResponse, "403": problemResponse, "404": problemResponse, "422": problemResponse },
+  },
+  "get": {
+    "operationId": "ListTenantApiKeys",
+    "summary": "List a tenant's API keys (never returns the secret)",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [
+      idPathParam,
+      { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
+      { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
+    ],
+    "responses": { "200": { "description": "Paginated API keys" }, "401": problemResponse, "403": problemResponse, "404": problemResponse },
+  },
+};
+
+adminPaths["/admin/tenants/{id}/api-keys/{keyId}/rotate"] = {
+  "post": {
+    "operationId": "RotateTenantApiKey",
+    "summary": "Rotate an API key (issues a new one, revokes the old after grace)",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [idPathParam, keyIdPathParam],
+    "requestBody": {
+      "required": false,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "gracePeriodMinutes": { "type": "integer", "minimum": 0, "maximum": 1440, "default": 0 },
+              "label": { "type": "string" },
+              "expiresAt": { "type": "string", "format": "date-time" },
+            },
+          },
+        },
+      },
+    },
+    "responses": { "201": { "description": "New key issued (raw shown once)" }, "401": problemResponse, "403": problemResponse, "404": problemResponse, "409": problemResponse, "422": problemResponse },
+  },
+};
+
+adminPaths["/admin/tenants/{id}/api-keys/{keyId}/revoke"] = {
+  "post": {
+    "operationId": "RevokeTenantApiKey",
+    "summary": "Revoke an API key (idempotent)",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [idPathParam, keyIdPathParam],
+    "responses": { "200": { "description": "Key revoked" }, "401": problemResponse, "403": problemResponse, "404": problemResponse },
+  },
+};
+
+adminPaths["/admin/tenants/{id}/memberships"] = {
+  "get": {
+    "operationId": "ListTenantMemberships",
+    "summary": "List tenant memberships",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [
+      idPathParam,
+      { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
+      { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
+    ],
+    "responses": { "200": { "description": "Paginated memberships" }, "401": problemResponse, "403": problemResponse, "404": problemResponse },
+  },
+  "post": {
+    "operationId": "AddTenantMembership",
+    "summary": "Add a membership (federated user → role)",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [idPathParam],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "userId": { "type": "string" }, "role": roleEnum },
+            "required": ["userId", "role"],
+          },
+        },
+      },
+    },
+    "responses": { "201": { "description": "Membership added" }, "401": problemResponse, "403": problemResponse, "404": problemResponse, "409": problemResponse, "422": problemResponse },
+  },
+};
+
+adminPaths["/admin/tenants/{id}/memberships/{membershipId}"] = {
+  "patch": {
+    "operationId": "ChangeTenantMembershipRole",
+    "summary": "Change a membership role (keeps >= 1 admin)",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [idPathParam, membershipIdPathParam],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": { "type": "object", "additionalProperties": false, "properties": { "role": roleEnum }, "required": ["role"] },
+        },
+      },
+    },
+    "responses": { "200": { "description": "Membership updated" }, "401": problemResponse, "403": problemResponse, "404": problemResponse, "409": problemResponse, "422": problemResponse },
+  },
+  "delete": {
+    "operationId": "RemoveTenantMembership",
+    "summary": "Remove a membership (keeps >= 1 admin)",
+    "tags": ["tenant-admin"],
+    "security": [{ "bearerAuth": [] }],
+    "parameters": [idPathParam, membershipIdPathParam],
+    "responses": { "200": { "description": "Membership removed" }, "401": problemResponse, "403": problemResponse, "404": problemResponse, "409": problemResponse },
   },
 };

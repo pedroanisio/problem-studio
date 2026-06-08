@@ -2,7 +2,7 @@
 
 import type { FastifyRequest } from "fastify";
 import { jwtVerify, createRemoteJWKSet } from "jose";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Errors } from "../../application/errors/factories.js";
 
 // scheme: bearerAuth (http_bearer)
@@ -62,12 +62,22 @@ function readApiKey(req: FastifyRequest): string | null {
   return value;
 }
 
-function hashApiKey(key: string): string {
+/** SHA-256 hash of an API key — the only form persisted (the raw key is never stored). */
+export function hashApiKey(key: string): string {
   return createHash("sha256").update(key).digest("hex");
 }
 
+/**
+ * Mint a fresh API key. Returns the raw secret (shown to the operator exactly
+ * once), a non-secret `prefix` for panel display, and the `hash` to persist.
+ */
+export function generateApiKey(): { raw: string; prefix: string; hash: string } {
+  const raw = `psk_live_${randomBytes(24).toString("base64url")}`;
+  return { raw, prefix: raw.slice(0, 16), hash: hashApiKey(raw) };
+}
+
 async function lookupApiKey(rawKey: string): Promise<{ id: string; tenantId: string } | null> {
-  const [{ and, eq, isNull }, { currentDb }, { apiKeys }] = await Promise.all([
+  const [{ and, eq, gt, isNull, or }, { currentDb }, { apiKeys }] = await Promise.all([
     import("drizzle-orm"),
     import("../db.js"),
     import("../db/schema.js"),
@@ -75,10 +85,22 @@ async function lookupApiKey(rawKey: string): Promise<{ id: string; tenantId: str
   const rows = await currentDb()
     .select({ id: apiKeys.id, tenantId: apiKeys.tenantId })
     .from(apiKeys)
-    .where(and(eq(apiKeys.hash, hashApiKey(rawKey)), isNull(apiKeys.revokedAt)))
+    .where(
+      and(
+        eq(apiKeys.hash, hashApiKey(rawKey)),
+        isNull(apiKeys.revokedAt),
+        or(isNull(apiKeys.expiresAt), gt(apiKeys.expiresAt, new Date())),
+      ),
+    )
     .limit(1);
   const row = rows[0];
-  return row ? { id: row.id, tenantId: row.tenantId } : null;
+  if (!row) return null;
+  // Best-effort last-used stamp for the panel; never blocks or throws into the
+  // auth path (api_keys is control-plane, not RLS-scoped).
+  Promise.resolve(currentDb().update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, row.id))).catch(
+    () => {},
+  );
+  return { id: row.id, tenantId: row.tenantId };
 }
 
 

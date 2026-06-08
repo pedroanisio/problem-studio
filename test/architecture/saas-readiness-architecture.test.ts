@@ -57,6 +57,7 @@ function tenantOwnedTablesFromSchema(): string[] {
     "memberships",
     "api_keys",
     "tenant_model_configs",
+    "tenant_recovery_policies",
     "events_outbox",
   ]);
   const tables: string[] = [];
