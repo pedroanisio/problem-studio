@@ -24,7 +24,8 @@
     "gen:frame-trail-align": "tsx scripts/generate-frame-trail-align.ts",
     "check:frame-trail-align": "tsx scripts/generate-frame-trail-align.ts --check",
     "gen:frame-bcp-align": "tsx scripts/generate-frame-bcp-align.ts",
-    "check:frame-bcp-align": "tsx scripts/generate-frame-bcp-align.ts --check"
+    "check:frame-bcp-align": "tsx scripts/generate-frame-bcp-align.ts --check",
+    "seed:hadamard": "node scripts/seed-hadamard-668.mjs"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",

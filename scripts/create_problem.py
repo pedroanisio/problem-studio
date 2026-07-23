@@ -46,26 +46,49 @@ Every CRUD write runs the production middleware chain
     key the membership check is skipped and the role defaults to `researcher`,
     but the key's tenant must still be active.
 
+Base URL
+--------
+The default target is the bundled Docker stack, which publishes the container's
+:8080 on HOST port 8086 (`docker-compose.yml`) — hence
+``DEFAULT_BASE_URL = "http://localhost:8086"``. The local dev server
+(``npm run dev``, `src/generated/server.ts`) listens on :8080 instead; point at
+it with ``--base-url http://localhost:8080`` or ``API_BASE_URL``.
+
+Exit codes
+----------
+``0`` success · ``1`` server/HTTP error · ``2`` bad CLI input. The distinction
+matters to callers (a retry helps a server error, never a usage error), so every
+input error raises `CliInputError` rather than ``SystemExit(message)`` — the
+latter exits with status 1. Enforced by
+`test/scripts/python-cli-contract.test.ts`.
+
 Examples
 --------
-    # server (same secret as below)
-    AUTH_ACCESS_TOKEN_SECRET=dev-secret npm run dev
+    # Docker stack (default base URL — host port 8086)
+    docker compose up -d
+    SECRET=$(docker exec problem-studio-problem_studio-1 printenv AUTH_ACCESS_TOKEN_SECRET)
 
     # minimal create (provisioning the tenant first)
-    AUTH_ACCESS_TOKEN_SECRET=dev-secret python scripts/create_problem.py \
+    AUTH_ACCESS_TOKEN_SECRET="$SECRET" python scripts/create_problem.py \
         --ensure-tenant \
         --title "Irrationality of zeta(5)" \
         --domain "analytic number theory" \
         --target "Decide whether zeta(5) is irrational"
 
     # richer create with JSON fields and an explicit verdict
-    AUTH_ACCESS_TOKEN_SECRET=dev-secret python scripts/create_problem.py \
+    AUTH_ACCESS_TOKEN_SECRET="$SECRET" python scripts/create_problem.py \
         --title "Ramsey R(4,n)" --domain combinatorics \
         --target "Tighten bounds on R(4,n)" \
         --statement "Establish the growth order of R(4,n)" \
         --max-depth 6 --verdict V:OPN --verdict-confidence 0.0 \
         --assumptions '{"graphTheory": "finite simple graphs"}' \
         --context @./context.json
+
+    # against the local dev server instead (npm run dev serves :8080)
+    AUTH_ACCESS_TOKEN_SECRET=dev-secret npm run dev
+    AUTH_ACCESS_TOKEN_SECRET=dev-secret python scripts/create_problem.py \
+        --base-url http://localhost:8080 --ensure-tenant \
+        --title T --domain D --target G
 
     # take the whole body from a file, override the title from the flag
     python scripts/create_problem.py --from-json ./problem.json --title "Override"
@@ -87,7 +110,20 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-DEFAULT_BASE_URL = "http://localhost:8080"
+# The documented deployment is the bundled Docker stack, which publishes the
+# container's :8080 on HOST port 8086 (docker-compose.yml). The default therefore
+# points at 8086. `npm run dev` serves on :8080 instead — pass
+# `--base-url http://localhost:8080` (or `API_BASE_URL`) when targeting it.
+DEFAULT_BASE_URL = "http://localhost:8086"
+
+# Process exit-code contract, mirrored in scripts/README.md and enforced by
+# test/scripts/python-cli-contract.test.ts. Bad CLI input MUST stay
+# distinguishable from a server failure, so every usage error exits 2 — note
+# that `raise SystemExit("message")` exits 1 and therefore must NOT be used for
+# input errors (raise CliInputError instead).
+EXIT_OK = 0
+EXIT_SERVER_ERROR = 1
+EXIT_BAD_INPUT = 2
 
 # Allowed values for the optional `problemVerdict` enum
 # (src/generated/db/schema.ts: pgEnum("problem_verdict", [...])).
@@ -130,6 +166,16 @@ class ApiError(Exception):
         super().__init__(f"HTTP {status}")
         self.status = status
         self.body = body
+
+
+class CliInputError(Exception):
+    """Invalid CLI input: a bad flag value, or an unreadable/malformed file.
+
+    Raised instead of `SystemExit(message)` — which exits with status 1 and
+    would be indistinguishable from a server/HTTP failure. `main()` catches this
+    and returns EXIT_BAD_INPUT (2), honoring the documented exit-code contract.
+    The message must NOT carry an `error: ` prefix; the handler adds it.
+    """
 
 
 # ── auth ────────────────────────────────────────────────────────────────────
@@ -256,16 +302,20 @@ def available_templates() -> dict[str, str]:
 
 
 def load_template(name: str) -> dict[str, Any]:
-    """Read one template document by name, or exit with the available list."""
+    """Read one template document by name.
+
+    Raises CliInputError (exit 2) naming the available templates when the name
+    is unknown or the file is unreadable.
+    """
     path = os.path.join(TEMPLATES_DIR, name + ".json")
     try:
         with open(path, encoding="utf-8") as handle:
             return json.load(handle)
     except FileNotFoundError:
         names = ", ".join(available_templates()) or "(none found)"
-        raise SystemExit(f"error: unknown template {name!r}. Available: {names}")
+        raise CliInputError(f"unknown template {name!r}. Available: {names}") from None
     except (OSError, json.JSONDecodeError) as exc:
-        raise SystemExit(f"error: cannot read template {name!r}: {exc}")
+        raise CliInputError(f"cannot read template {name!r}: {exc}") from None
 
 
 # ── body assembly ─────────────────────────────────────────────────────────────
@@ -288,7 +338,11 @@ def clean_body(body: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_json_arg(name: str, value: str) -> Any:
-    """Parse an inline-JSON or `@file` argument into a Python object."""
+    """Parse an inline-JSON or `@file` argument into a Python object.
+
+    Raises CliInputError (exit 2) on an unreadable file or malformed JSON —
+    both are user input errors, not server failures.
+    """
     text = value
     if value.startswith("@"):
         path = value[1:]
@@ -296,11 +350,11 @@ def parse_json_arg(name: str, value: str) -> Any:
             with open(path, encoding="utf-8") as handle:
                 text = handle.read()
         except OSError as exc:
-            raise SystemExit(f"error: --{name}: cannot read file {path!r}: {exc}")
+            raise CliInputError(f"--{name}: cannot read file {path!r}: {exc}") from None
     try:
         return json.loads(text)
     except json.JSONDecodeError as exc:
-        raise SystemExit(f"error: --{name}: invalid JSON: {exc}")
+        raise CliInputError(f"--{name}: invalid JSON: {exc}") from None
 
 
 def build_body(args: argparse.Namespace) -> dict[str, Any]:
@@ -310,7 +364,7 @@ def build_body(args: argparse.Namespace) -> dict[str, Any]:
     if args.from_json:
         loaded = parse_json_arg("from-json", args.from_json)
         if not isinstance(loaded, dict):
-            raise SystemExit("error: --from-json must contain a JSON object")
+            raise CliInputError("--from-json must contain a JSON object")
         # The server is strict() and assigns identity; never forward a client id.
         body = {k: v for k, v in loaded.items() if k != "id"}
 
@@ -371,7 +425,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     conn = parser.add_argument_group("connection & auth")
-    conn.add_argument("--base-url", default=os.environ.get("API_BASE_URL", DEFAULT_BASE_URL))
+    conn.add_argument(
+        "--base-url",
+        default=os.environ.get("API_BASE_URL", DEFAULT_BASE_URL),
+        help=(
+            f"API base URL (env: API_BASE_URL, default: {DEFAULT_BASE_URL} — the Docker stack's "
+            "published host port). For `npm run dev` use http://localhost:8080."
+        ),
+    )
     conn.add_argument(
         "--secret",
         default=os.environ.get("AUTH_ACCESS_TOKEN_SECRET", ""),
@@ -433,7 +494,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str]) -> int:
+def run(argv: list[str]) -> int:
+    """Execute the CLI. Raises CliInputError for any bad-input path."""
     args = build_parser().parse_args(argv)
 
     # Authoring helpers short-circuit before any network or credential work.
@@ -441,11 +503,11 @@ def main(argv: list[str]) -> int:
         templates = available_templates()
         if not templates:
             print(f"no templates found in {TEMPLATES_DIR}")
-            return 0
+            return EXIT_OK
         print("Available templates (use: --scaffold --template <name>):")
         for name, about in templates.items():
             print(f"  {name:18} {about}")
-        return 0
+        return EXIT_OK
 
     if args.scaffold:
         doc = load_template(args.template)
@@ -457,20 +519,21 @@ def main(argv: list[str]) -> int:
             print(f"edit it, then: python {os.path.relpath(__file__)} --from-json @{args.out} --ensure-tenant")
         else:
             sys.stdout.write(text)
-        return 0
+        return EXIT_OK
 
     body = build_body(args)
 
     missing = [f for f in REQUIRED_FIELDS if not body.get(f)]
     if missing:
-        print(f"error: missing required field(s): {', '.join(missing)}", file=sys.stderr)
-        print("       supply via flags (--title/--domain/--target) or --from-json.", file=sys.stderr)
-        return 2
+        raise CliInputError(
+            f"missing required field(s): {', '.join(missing)}\n"
+            "       supply via flags (--title/--domain/--target) or --from-json."
+        )
 
     if args.dry_run:
         print("DRY RUN — would POST /problems with body:")
         print(json.dumps(body, indent=2, ensure_ascii=False))
-        return 0
+        return EXIT_OK
 
     roles = [r.strip() for r in args.roles.split(",") if r.strip()]
 
@@ -478,12 +541,10 @@ def main(argv: list[str]) -> int:
         client = Client(args.base_url, api_key=args.api_key)
     else:
         if not args.secret:
-            print(
-                "error: no credential. Set AUTH_ACCESS_TOKEN_SECRET (or --secret) for bearer "
-                "mode, or pass --api-key.",
-                file=sys.stderr,
+            raise CliInputError(
+                "no credential. Set AUTH_ACCESS_TOKEN_SECRET (or --secret) for bearer "
+                "mode, or pass --api-key."
             )
-            return 2
         if args.ensure_tenant:
             try:
                 state = provision_tenant(args.base_url, args.secret, args.tenant_id, args.sub, args.ttl)
@@ -491,7 +552,7 @@ def main(argv: list[str]) -> int:
                     print(f"tenant {args.tenant_id!r}: {state}")
             except ApiError as exc:
                 print(f"error provisioning tenant:\n{format_problem_error(exc.status, exc.body)}", file=sys.stderr)
-                return 1
+                return EXIT_SERVER_ERROR
         token = mint_local_token(args.secret, roles, args.sub, args.tenant_id, args.ttl)
         client = Client(args.base_url, token=token)
 
@@ -501,7 +562,7 @@ def main(argv: list[str]) -> int:
         created = client.post("/problems", body, headers)
     except ApiError as exc:
         print(format_problem_error(exc.status, exc.body), file=sys.stderr)
-        return 1
+        return EXIT_SERVER_ERROR
 
     problem_id = created.get("id") if isinstance(created, dict) else None
     if args.quiet:
@@ -509,7 +570,16 @@ def main(argv: list[str]) -> int:
     else:
         print(f"created problem {problem_id}")
         print(json.dumps(created, indent=2, ensure_ascii=False))
-    return 0
+    return EXIT_OK
+
+
+def main(argv: list[str]) -> int:
+    """Exit-code boundary: 0 success, 1 server/HTTP error, 2 bad CLI input."""
+    try:
+        return run(argv)
+    except CliInputError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_BAD_INPUT
 
 
 if __name__ == "__main__":

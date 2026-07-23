@@ -51,7 +51,7 @@ server, e.g.:
 Usage
 -----
     python scripts/load_unified_fixture.py \
-        [--base-url http://localhost:8080] \
+        [--base-url http://localhost:8086] \
         [--fixture static/fixture/frame-book-ramsey-4n-2_unified.json] \
         [--secret <AUTH_ACCESS_TOKEN_SECRET>] \
         [--roles researcher,admin] [--tenant-id problem_studio_fixture] \
@@ -75,7 +75,11 @@ import urllib.request
 from typing import Any, Iterable
 
 DEFAULT_FIXTURE = "static/fixture/frame-book-ramsey-4n-2_unified.json"
-DEFAULT_BASE_URL = "http://localhost:8080"
+# The documented deployment is the bundled Docker stack, which publishes the
+# container's :8080 on HOST port 8086 (docker-compose.yml). The default therefore
+# points at 8086. `npm run dev` serves on :8080 instead — pass
+# `--base-url http://localhost:8080` (or `API_BASE_URL`) when targeting it.
+DEFAULT_BASE_URL = "http://localhost:8086"
 
 # Fixture key -> (CRUD resource path, shape). Order IS the load order and
 # encodes the foreign-key dependency chain (parents before children).

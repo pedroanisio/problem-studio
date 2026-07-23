@@ -23,13 +23,33 @@ with a STABLE `Idempotency-Key` derived from a SHA-256 of its title. The server'
 idempotency middleware then replays the original create instead of inserting a
 duplicate. Change a seed's title to force a fresh row.
 
+Base URL
+--------
+The default target is the bundled Docker stack, which publishes the container's
+:8080 on HOST port 8086 (`docker-compose.yml`) — hence
+``DEFAULT_BASE_URL = "http://localhost:8086"``. The local dev server
+(``npm run dev``, `src/generated/server.ts`) listens on :8080 instead; point at
+it with ``--base-url http://localhost:8080`` or ``API_BASE_URL``.
+
+Exit codes
+----------
+``0`` success · ``1`` server/HTTP error (including any failed seed row) ·
+``2`` bad CLI input. Input errors raise `CliInputError` (from create_problem.py)
+rather than ``SystemExit(message)``, which exits 1 and would be
+indistinguishable from a server failure. Enforced by
+`test/scripts/python-cli-contract.test.ts`.
+
 Usage
 -----
+    # Docker stack (default base URL — host port 8086)
     AUTH_ACCESS_TOKEN_SECRET=<server secret> python scripts/seed_problems.py \
-        [--base-url http://localhost:8080] \
         [--seeds scripts/seeds/problems.json] \
         [--tenant-id problem_studio_seed] [--ensure-tenant] \
         [--api-key <key>] [--dry-run] [--quiet]
+
+    # against the local dev server instead (npm run dev serves :8080)
+    AUTH_ACCESS_TOKEN_SECRET=dev-secret python scripts/seed_problems.py \
+        --base-url http://localhost:8080 --ensure-tenant
 
 Stdlib only — no third-party dependencies.
 """
@@ -46,7 +66,11 @@ from typing import Any
 # Single source of truth for auth + transport. `create_problem` lives next to
 # this file; running `python scripts/seed_problems.py` puts scripts/ on sys.path.
 from create_problem import (
+    EXIT_BAD_INPUT,
+    EXIT_OK,
+    EXIT_SERVER_ERROR,
     ApiError,
+    CliInputError,
     Client,
     clean_body,
     format_problem_error,
@@ -54,32 +78,40 @@ from create_problem import (
     provision_tenant,
 )
 
-DEFAULT_BASE_URL = "http://localhost:8080"
+# Same rationale as create_problem.DEFAULT_BASE_URL: the documented deployment is
+# the Docker stack, published on HOST port 8086 (docker-compose.yml). `npm run
+# dev` serves :8080 — pass --base-url (or API_BASE_URL) for that.
+DEFAULT_BASE_URL = "http://localhost:8086"
 DEFAULT_SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seeds", "problems.json")
 
 
 def load_seeds(path: str) -> list[dict[str, Any]]:
-    """Read the seed file. Accepts a bare array or a `{ "problems": [...] }` wrapper."""
+    """Read the seed file. Accepts a bare array or a `{ "problems": [...] }` wrapper.
+
+    Raises CliInputError (exit 2) for every malformed-input case: the file is
+    unreadable, is not JSON, has the wrong top-level shape, is empty, or holds a
+    non-object row.
+    """
     try:
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
     except OSError as exc:
-        raise SystemExit(f"error: cannot read seeds {path!r}: {exc}")
+        raise CliInputError(f"cannot read seeds {path!r}: {exc}") from None
     except json.JSONDecodeError as exc:
-        raise SystemExit(f"error: seeds {path!r} is not valid JSON: {exc}")
+        raise CliInputError(f"seeds {path!r} is not valid JSON: {exc}") from None
 
     if isinstance(data, dict):
         problems = data.get("problems")
     elif isinstance(data, list):
         problems = data
     else:
-        raise SystemExit("error: seeds must be a JSON array or an object with a 'problems' array")
+        raise CliInputError("seeds must be a JSON array or an object with a 'problems' array")
 
     if not isinstance(problems, list) or not problems:
-        raise SystemExit("error: seeds contain no problems")
+        raise CliInputError("seeds contain no problems")
     for i, row in enumerate(problems):
         if not isinstance(row, dict):
-            raise SystemExit(f"error: problems[{i}] is not an object")
+            raise CliInputError(f"problems[{i}] is not an object")
     return problems
 
 
@@ -103,7 +135,14 @@ def build_parser() -> argparse.ArgumentParser:
         description="Seed a Problem Studio API with a diverse set of FRAME problems.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--base-url", default=os.environ.get("API_BASE_URL", DEFAULT_BASE_URL))
+    parser.add_argument(
+        "--base-url",
+        default=os.environ.get("API_BASE_URL", DEFAULT_BASE_URL),
+        help=(
+            f"API base URL (env: API_BASE_URL, default: {DEFAULT_BASE_URL} — the Docker stack's "
+            "published host port). For `npm run dev` use http://localhost:8080."
+        ),
+    )
     parser.add_argument("--seeds", default=DEFAULT_SEEDS, help=f"Seed JSON file (default: {DEFAULT_SEEDS}).")
     parser.add_argument("--secret", default=os.environ.get("AUTH_ACCESS_TOKEN_SECRET", ""))
     parser.add_argument("--api-key", default=os.environ.get("API_KEY"), help="Use x-api-key instead of a local bearer.")
@@ -117,7 +156,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str]) -> int:
+def run(argv: list[str]) -> int:
+    """Execute the seeder. Raises CliInputError for any bad-input path."""
     args = build_parser().parse_args(argv)
     problems = load_seeds(args.seeds)
 
@@ -125,17 +165,15 @@ def main(argv: list[str]) -> int:
         print(f"DRY RUN — {len(problems)} problem(s) from {args.seeds}:")
         for row in problems:
             print(f"  - [{row.get('domain', '?')}] {row.get('title', '(untitled)')}")
-        return 0
+        return EXIT_OK
 
     if args.api_key:
         client = Client(args.base_url, api_key=args.api_key)
     else:
         if not args.secret:
-            print(
-                "error: no credential. Set AUTH_ACCESS_TOKEN_SECRET (or --secret), or pass --api-key.",
-                file=sys.stderr,
+            raise CliInputError(
+                "no credential. Set AUTH_ACCESS_TOKEN_SECRET (or --secret), or pass --api-key."
             )
-            return 2
         if args.ensure_tenant:
             try:
                 state = provision_tenant(args.base_url, args.secret, args.tenant_id, args.sub, args.ttl)
@@ -143,7 +181,7 @@ def main(argv: list[str]) -> int:
                     print(f"tenant {args.tenant_id!r}: {state}")
             except ApiError as exc:
                 print(f"error provisioning tenant:\n{format_problem_error(exc.status, exc.body)}", file=sys.stderr)
-                return 1
+                return EXIT_SERVER_ERROR
         roles = [r.strip() for r in args.roles.split(",") if r.strip()]
         token = mint_local_token(args.secret, roles, args.sub, args.tenant_id, args.ttl)
         client = Client(args.base_url, token=token)
@@ -166,7 +204,16 @@ def main(argv: list[str]) -> int:
                 print("       " + format_problem_error(exc.status, exc.body).replace("\n", "\n       "), file=sys.stderr)
 
     print(f"seeded {created}/{len(problems)} problem(s); {failed} failed")
-    return 0 if failed == 0 else 1
+    return EXIT_OK if failed == 0 else EXIT_SERVER_ERROR
+
+
+def main(argv: list[str]) -> int:
+    """Exit-code boundary: 0 success, 1 server/HTTP error, 2 bad CLI input."""
+    try:
+        return run(argv)
+    except CliInputError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_BAD_INPUT
 
 
 if __name__ == "__main__":

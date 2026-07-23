@@ -30,7 +30,10 @@
 
 import { createHmac } from "node:crypto";
 
-const BASE = process.env.PS_BASE_URL || "http://127.0.0.1:8080";
+// The documented deployment is the bundled Docker stack, which publishes the
+// container's :8080 on HOST port 8086 (docker-compose.yml). `npm run dev` serves
+// on :8080 instead — set PS_BASE_URL=http://127.0.0.1:8080 when targeting it.
+const BASE = process.env.PS_BASE_URL || "http://127.0.0.1:8086";
 const SECRET = process.env.AUTH_ACCESS_TOKEN_SECRET || "local-dev-secret-change-me";
 const NOW = new Date().toISOString();
 

@@ -40,15 +40,37 @@ have a single source of truth.
 ## Prerequisites
 
 - Python 3.9+ (standard library only — no `pip install`).
-- A running API. Locally: `npm run dev`; via Docker: `docker compose up`
-  (the bundled `problem-studio-problem_studio-1` container listens on `:8080`).
+- A running API — see [Which port?](#which-port) below.
 - A credential — see [Authentication](#authentication).
+
+### Which port?
+
+The two deployments listen on **different host ports**. Getting this wrong is the
+single most common "connection refused":
+
+| How you started it | Host URL | Why |
+|---|---|---|
+| `docker compose up` | `http://localhost:8086` | [`docker-compose.yml`](../docker-compose.yml) publishes `"8086:8080"` — host `8086` → container `8080`. |
+| `npm run dev` | `http://localhost:8080` | [`src/generated/server.ts`](../src/generated/server.ts) binds `process.env.PORT || 8080` directly on the host. |
+
+**Both CLIs default to the Docker URL** (`DEFAULT_BASE_URL = "http://localhost:8086"`).
+When you run against `npm run dev`, pass `--base-url http://localhost:8080` or export
+`API_BASE_URL=http://localhost:8080`. Every Docker-context example below therefore
+omits `--base-url`; every dev-server example states it explicitly.
 
 Confirm the server is up:
 
 ```bash
+# Docker stack (docker compose up)
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8086/healthz   # -> 200
+
+# local dev server (npm run dev)
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/healthz   # -> 200
 ```
+
+> This mapping is enforced by [`test/scripts/python-cli-contract.test.ts`](../test/scripts/python-cli-contract.test.ts),
+> which reads the published port straight out of `docker-compose.yml` and fails if
+> either CLI default or this document drifts from it.
 
 ---
 
@@ -69,11 +91,13 @@ RBAC requires for `CreateProblem`).
 
 ```bash
 # server and client must share the secret
-AUTH_ACCESS_TOKEN_SECRET=dev-secret npm run dev          # server
-AUTH_ACCESS_TOKEN_SECRET=dev-secret python scripts/create_problem.py ...   # client
+AUTH_ACCESS_TOKEN_SECRET=dev-secret npm run dev          # server, on :8080
+AUTH_ACCESS_TOKEN_SECRET=dev-secret python scripts/create_problem.py \
+    --base-url http://localhost:8080 ...                 # client — dev server needs the flag
 ```
 
-If the API runs in the bundled container, read the secret it actually booted with:
+If the API runs in the bundled container, read the secret it actually booted with
+(and drop `--base-url` — `:8086` is the default):
 
 ```bash
 SECRET=$(docker exec problem-studio-problem_studio-1 printenv AUTH_ACCESS_TOKEN_SECRET)
@@ -209,8 +233,23 @@ python scripts/create_problem.py --dry-run --title T --domain D --target G
 python scripts/create_problem.py --idempotency-key my-key-1 --title T --domain D --target G
 ```
 
-`--quiet` prints only the new problem id (useful for scripting). Exit codes:
-`0` success, `1` server/HTTP error, `2` bad CLI input.
+`--quiet` prints only the new problem id (useful for scripting).
+
+### Exit codes
+
+Both CLIs share one contract — a retry helps a server error and never helps a
+usage error, so the two must stay distinguishable:
+
+| Code | Meaning | Examples |
+|---|---|---|
+| `0` | success | create accepted, `--dry-run`, `--scaffold`, `--list-templates` |
+| `1` | server/HTTP error | connection refused, `422 validation_failed`, tenant provisioning rejected, any failed seed row |
+| `2` | bad CLI input | unknown `--template`, malformed inline JSON or unreadable `@file`, `--from-json` that is not an object, missing required field, no credential, unknown flag, malformed seeds file |
+
+Implementation note: input errors raise `CliInputError`, which `main()` converts
+to exit `2`. A bare `raise SystemExit("error: ...")` exits **1** and must never
+be used for input errors. The contract is executed and asserted in
+[`test/scripts/python-cli-contract.test.ts`](../test/scripts/python-cli-contract.test.ts).
 
 ---
 
@@ -251,7 +290,8 @@ reference — see the `_disclaimer` note inside the file.
 
 Per-row failures are reported with the full `ER:*` envelope and do not abort the
 run; the final line is `seeded <n>/<total> problem(s); <f> failed`. Exit code is
-`0` only when all rows succeed.
+`0` only when all rows succeed, `1` when any row failed, and `2` when the seeds
+file itself is unreadable or malformed (see [Exit codes](#exit-codes)).
 
 ---
 
