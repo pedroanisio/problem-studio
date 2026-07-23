@@ -1,0 +1,139 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Regression tests for the doc-drift guards added after the 2026-07-23
+ * doc-hygiene audit. Each guard closes a drift class that shipped past CI:
+ *
+ *   1. checkDocumentedPorts — commit 37b2b05 changed the compose publish from
+ *      8080:8080 to 8086:8080. README.md, scripts/README.md and two Python CLI
+ *      defaults kept saying 8080. CI was green.
+ *   2. checkLineCitations — src/application/tenancy/routes.ts grew 455 -> 1060
+ *      lines in commit 7074064, silently invalidating all four
+ *      `tenancy/routes.ts:NNN` citations in docs/product-features-and-tiering.md.
+ *   3. projectDocs breadth — the guard read README.md + docs/** only, so
+ *      scripts/README.md (273 lines of copy-pasteable CLI) was unguarded, which
+ *      is precisely why its drift survived.
+ */
+
+describe("documented port drift", () => {
+  it("keeps documented ports aligned with docker-compose.yml", async () => {
+    const { checkDocumentedPorts, projectDocs } = await import("../../scripts/check-doc-drift.mjs");
+
+    const problems = checkDocumentedPorts({
+      composeText: readFileSync("docker-compose.yml", "utf8"),
+      docs: projectDocs(process.cwd()).map((file) => ({ file, text: readFileSync(file, "utf8") })),
+      devPort: "8080",
+    });
+
+    expect(problems).toEqual([]);
+  });
+
+  it("reproduces the 37b2b05 drift: compose moved to 8086, docs still say 8080", async () => {
+    const { checkDocumentedPorts } = await import("../../scripts/check-doc-drift.mjs");
+
+    const problems = checkDocumentedPorts({
+      composeText: 'services:\n  api:\n    ports:\n      - "8086:8080"\n',
+      docs: [{ file: "README.md", text: "The service starts on http://localhost:8080." }],
+      devPort: "8080",
+      externalPorts: {},
+    });
+
+    expect(problems).toEqual([
+      "docker-compose.yml publishes host port 8086 but no checked doc mentions it (stale port docs)",
+    ]);
+  });
+
+  it("accepts a published port described in prose rather than linked as a URL", async () => {
+    const { checkDocumentedPorts } = await import("../../scripts/check-doc-drift.mjs");
+
+    // 5432/3030 are real published ports that docs describe ("Postgres on 5432")
+    // instead of linking to. Demanding URL form would fail truthful docs.
+    const problems = checkDocumentedPorts({
+      composeText: 'services:\n  db:\n    ports:\n      - "5432:5432"\n',
+      docs: [{ file: "README.md", text: "Compose publishes Postgres on 5432." }],
+      devPort: "8080",
+      externalPorts: {},
+    });
+
+    expect(problems).toEqual([]);
+  });
+
+  it("fails on a documented port that is neither published, dev, nor external", async () => {
+    const { checkDocumentedPorts } = await import("../../scripts/check-doc-drift.mjs");
+
+    const problems = checkDocumentedPorts({
+      composeText: 'services:\n  api:\n    ports:\n      - "8086:8080"\n',
+      docs: [{ file: "README.md", text: "curl http://localhost:8086/healthz and http://localhost:9999/x" }],
+      devPort: "8080",
+      externalPorts: {},
+    });
+
+    expect(problems).toEqual([
+      expect.stringContaining("README.md: documents http://localhost:9999"),
+    ]);
+  });
+
+  it("allows a declared external-service port (sibling-repo Vite dev server)", async () => {
+    const { checkDocumentedPorts, EXTERNAL_SERVICE_PORTS } = await import("../../scripts/check-doc-drift.mjs");
+
+    expect(EXTERNAL_SERVICE_PORTS).toHaveProperty("5173");
+
+    const problems = checkDocumentedPorts({
+      composeText: 'services:\n  api:\n    ports:\n      - "8086:8080"\n',
+      docs: [{ file: "docs/x.md", text: "8086 — open http://localhost:5173 for the UI" }],
+      devPort: "8080",
+    });
+
+    expect(problems).toEqual([]);
+  });
+});
+
+describe("source line-number citation drift", () => {
+  it("keeps every `file.ts:NNN` citation within the file's real length", async () => {
+    const { checkLineCitations, projectDocs } = await import("../../scripts/check-doc-drift.mjs");
+
+    const problems = checkLineCitations({
+      docs: projectDocs(process.cwd()).map((file) => ({ file, text: readFileSync(file, "utf8") })),
+      root: process.cwd(),
+    });
+
+    expect(problems).toEqual([]);
+  });
+
+  it("fails on a citation past the end of the file", async () => {
+    const { checkLineCitations } = await import("../../scripts/check-doc-drift.mjs");
+
+    const problems = checkLineCitations({
+      docs: [{ file: "docs/x.md", text: "see `src/application/crud/entities.ts:999999` for the registry" }],
+      root: process.cwd(),
+    });
+
+    expect(problems).toEqual([
+      expect.stringContaining("docs/x.md: citation 'src/application/crud/entities.ts:999999' points past end of file"),
+    ]);
+  });
+
+  it("ignores citations whose path cannot be resolved to a repo file", async () => {
+    const { checkLineCitations } = await import("../../scripts/check-doc-drift.mjs");
+
+    const problems = checkLineCitations({
+      docs: [{ file: "docs/x.md", text: "see `node_modules/whatever/x.ts:42`" }],
+      root: process.cwd(),
+    });
+
+    expect(problems).toEqual([]);
+  });
+});
+
+describe("guard document coverage", () => {
+  it("checks every README.md in the repo, not just the root one", async () => {
+    const { projectDocs } = await import("../../scripts/check-doc-drift.mjs");
+
+    const docs = projectDocs(process.cwd()).map((file) => file.replace(`${process.cwd()}/`, ""));
+
+    expect(docs).toContain("README.md");
+    expect(docs).toContain("scripts/README.md");
+    expect(docs.some((file) => file.startsWith("docs/"))).toBe(true);
+  });
+});

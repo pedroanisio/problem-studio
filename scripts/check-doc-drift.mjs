@@ -35,8 +35,32 @@ function mdFiles(dir) {
   return out;
 }
 
-function projectDocs(root) {
-  return [path.join(root, "README.md"), ...mdFiles(path.join(root, "docs"))].filter((f) => existsSync(f));
+/** Recursively collect every README.md under a dir (skips hidden + node_modules). */
+function readmeFiles(dir) {
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name.startsWith(".") || e.name === "node_modules" || e.name === "coverage") continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...readmeFiles(p));
+    else if (e.name === "README.md") out.push(p);
+  }
+  return out;
+}
+
+/**
+ * Documents the guard reads. Deliberately broader than "README.md + docs/**":
+ * `scripts/README.md` is the most command-dense doc in the repo and was
+ * unguarded, which is exactly why its port and exit-code drift survived CI.
+ * Every README.md in the tree is now covered.
+ */
+export function projectDocs(root) {
+  const docs = new Set([
+    path.join(root, "README.md"),
+    ...mdFiles(path.join(root, "docs")),
+    ...readmeFiles(root),
+  ]);
+  return [...docs].filter((f) => existsSync(f)).sort();
 }
 
 // Any `drizzle/<path>` reference — with OR without a `.sql` extension — must
@@ -78,6 +102,122 @@ export function checkScriptTargets(scripts, exists) {
       }
     }
   }
+  return problems;
+}
+
+// `- "8086:8080"` in a compose `ports:` list — capture the HOST port.
+const COMPOSE_PORT_RE = /^\s*-\s*["']?(\d+):(\d+)["']?\s*$/gm;
+// A `http://localhost:NNNN` / `127.0.0.1:NNNN` the doc tells the reader to hit.
+// Only URL form is *validated* — a bare number in prose is a mention, not an
+// instruction, and validating those would flag every version string and count.
+const DOC_URL_PORT_RE = /https?:\/\/(?:localhost|127\.0\.0\.1):(\d+)/g;
+
+/**
+ * Ports of services OUTSIDE this compose stack that docs may legitimately point
+ * at. Each entry must name the service and the repo it lives in — an unexplained
+ * allowlist entry is how a guard quietly stops guarding.
+ */
+export const EXTERNAL_SERVICE_PORTS = {
+  // KTree Studio's Vite dev server (sibling repo obsidian-zirconium-octagon-dagger),
+  // referenced by docs/howto-run-open-problem-session.md.
+  5173: "Vite dev server — sibling repo KTree Studio",
+};
+
+/**
+ * Ports a doc tells the reader to connect to must be real.
+ *
+ * Two directions, both of which shipped as drift:
+ *   • a port published by docker-compose that NO doc mentions — the compose
+ *     publish changed (8080:8080 -> 8086:8080 in 37b2b05) and every doc kept
+ *     the old number;
+ *   • a doc URL whose port is neither published, nor the dev-server port, nor a
+ *     declared external service — an invented or stale endpoint.
+ *
+ * `devPort` is the in-process listen port (PORT, default 8080), legitimately
+ * documented for `npm run dev` and never published by compose.
+ *
+ * The "is it documented?" direction counts a port as mentioned whether it appears
+ * as a URL or as a bare number in prose: `5432` and `3030` are real published
+ * ports that docs describe ("Postgres on 5432") rather than link to, and
+ * demanding URL form for those would fail truthful documentation.
+ *
+ * Pure: takes text in, returns problems out.
+ */
+export function checkDocumentedPorts({ composeText, docs, devPort, externalPorts = EXTERNAL_SERVICE_PORTS }) {
+  const problems = [];
+  const publishedHostPorts = [...composeText.matchAll(COMPOSE_PORT_RE)].map((m) => m[1]);
+  const allowed = new Set([...publishedHostPorts, String(devPort), ...Object.keys(externalPorts)]);
+
+  for (const { file, text } of docs) {
+    for (const m of text.matchAll(DOC_URL_PORT_RE)) {
+      if (!allowed.has(m[1])) {
+        problems.push(
+          `${file}: documents http://localhost:${m[1]}, which is neither a docker-compose published port (${publishedHostPorts.join(", ")}), the dev port (${devPort}), nor a declared external service port (${Object.keys(externalPorts).join(", ") || "none"})`,
+        );
+      }
+    }
+  }
+
+  const allDocText = docs.map((d) => d.text).join("\n");
+  for (const hostPort of publishedHostPorts) {
+    if (!new RegExp(`\\b${hostPort}\\b`).test(allDocText)) {
+      problems.push(
+        `docker-compose.yml publishes host port ${hostPort} but no checked doc mentions it (stale port docs)`,
+      );
+    }
+  }
+
+  return problems;
+}
+
+// A `path/to/file.ts:123` citation inside prose or a backticked span.
+const LINE_CITATION_RE = /\b((?:[A-Za-z0-9_.-]+\/)+[A-Za-z0-9_.-]+\.(?:ts|tsx|js|mjs|cjs|py|sh|sql)):(\d+)\b/g;
+// Prefixes a citation may omit, in resolution order.
+const CITATION_PREFIXES = ["", "src/", "src/application/", "src/generated/"];
+
+/**
+ * A `file.ts:NNN` citation must point inside the file it names.
+ *
+ * `src/application/tenancy/routes.ts` grew 455 -> 1060 lines in 7074064 and
+ * silently invalidated four citations in docs/product-features-and-tiering.md.
+ * Line numbers cannot be verified for *meaning*, but they can be verified for
+ * *existence* — a citation past EOF is unambiguously stale.
+ *
+ * Unresolvable paths are skipped rather than failed: docs legitimately cite
+ * files in sibling repos and in node_modules. Prefer citing a symbol name over
+ * a line number; this guard is the backstop, not the strategy.
+ */
+export function checkLineCitations({ docs, root }) {
+  const problems = [];
+  const lineCounts = new Map();
+
+  for (const { file, text } of docs) {
+    for (const m of text.matchAll(LINE_CITATION_RE)) {
+      const [, citedPath, citedLine] = m;
+      if (citedPath.includes("node_modules")) continue;
+
+      let resolved;
+      for (const prefix of CITATION_PREFIXES) {
+        const candidate = path.join(root, prefix + citedPath);
+        if (existsSync(candidate) && statSync(candidate).isFile()) {
+          resolved = candidate;
+          break;
+        }
+      }
+      if (!resolved) continue; // unresolvable — out of this guard's reach
+
+      if (!lineCounts.has(resolved)) {
+        lineCounts.set(resolved, readFileSync(resolved, "utf8").split("\n").length);
+      }
+      const total = lineCounts.get(resolved);
+      if (Number(citedLine) > total) {
+        problems.push(
+          `${file}: citation '${citedPath}:${citedLine}' points past end of file (${total} lines) — cite the symbol name instead`,
+        );
+      }
+    }
+  }
+
   return problems;
 }
 
@@ -151,6 +291,16 @@ export function checkDocDrift(root = ROOT) {
   const { scripts } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
   problems.push(...checkScriptTargets(scripts, (rel) => existsSync(path.join(root, rel))));
 
+  const docTexts = docs.map((file) => ({ file, text: readFileSync(file, "utf8") }));
+  problems.push(
+    ...checkDocumentedPorts({
+      composeText: readFileSync(path.join(root, "docker-compose.yml"), "utf8"),
+      docs: docTexts,
+      devPort: "8080",
+    }),
+  );
+  problems.push(...checkLineCitations({ docs: docTexts, root }));
+
   return { docs, problems };
 }
 
@@ -163,6 +313,6 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   console.log(
-    `✓ doc-drift: ${docs.length} docs checked, all migration refs, doc/source links, CRUD resource docs, and package.json script targets align.`,
+    `✓ doc-drift: ${docs.length} docs checked — migration refs, doc/source links, CRUD resource docs, package.json script targets, documented ports, and source line citations all align.`,
   );
 }

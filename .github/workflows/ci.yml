@@ -48,3 +48,12 @@ jobs:
           REAL_POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/problem_studio
       - name: Doc-drift guard
         run: npm run check:docs
+      # The four generators below derive static/refs/schemas/* from the registries
+      # in src/. Each has a --check mode that regenerates and diffs. They existed
+      # unwired for weeks: passing, but with nothing to catch the first divergence.
+      - name: FRAME ontology + alignment drift guard
+        run: |
+          npm run check:frame-owl
+          npm run check:frame-epcl-align
+          npm run check:frame-trail-align
+          npm run check:frame-bcp-align
