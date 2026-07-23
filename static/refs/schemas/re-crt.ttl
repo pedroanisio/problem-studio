@@ -22,9 +22,24 @@
 # cannot express, namely: (a) acyclicity of the support relation (§1.2, D4 --
 # transitive+irreflexive is forbidden in OWL 2 DL), (b) closed-world
 # cardinality on proof nodes (exactly-one node type / DAG membership, mandatory
-# payload), and (c) the type<->beta invariant on obstruction nodes (barrier =>
+# payload), (c) the type<->beta invariant on obstruction nodes (barrier =>
 # beta 1, bypass => beta 0, conditional_barrier => beta in (0,1)) that the OWL
-# layer relies on but cannot enforce (see recrt:ActiveBarrier comment).
+# layer relies on but cannot enforce (see recrt:ActiveBarrier comment), and
+# (d) acyclicity of the DEFEAT relation bypassDefeatsBarrier (the obstruction-
+# side dual of support acyclicity; see recrt:DefeatAcyclicityShape).
+#
+# 6.0 CORRECTION (§4.9 open-leaf classification). The three-way classification
+# is, up to relabeling, the grounded labelling of an induced abstract
+# argumentation framework (barriers attack open leaves; bypasses attack
+# barriers -- Dung 1995; Caminada 2006, VERIFY DOIs before external citation).
+# The 5.0 BlockedButBypassed used an EXISTENTIAL "some bypass targets the leaf"
+# test, which is unsound: a leaf blocked by two barriers with only one defeated
+# was mis-classified as bypassed. 6.0 corrects it to UNIVERSAL reinstatement
+# (every active barrier on the leaf must be defeated) and tethers the test to
+# the leaf's own barriers via barrierDefeatedBy, not to the loose targetedByBypass
+# edge. Defeat cycles would force a fourth, undecided status (recrt:UndecidedOpen);
+# DefeatAcyclicityShape forbids them, so in any SHACL-valid graph the
+# classification stays total. See docs/re-crt-step-change-argumentation-bridge.md.
 #
 # OWL still does NOT and cannot model: connectivity/reachability, the tensor
 # encoding Theta and its operations, weighted-resolution arithmetic (sigma,
@@ -36,11 +51,12 @@
 #################################################################
 
 <https://w3id.org/re-crt> a owl:Ontology ;
-    owl:versionInfo "5.0-owl-shacl" ;
-    dct:title "OWL 2 DL + SHACL mapping of RE-CRT 5.0 (artifact + constraint layer)" ;
+    owl:versionInfo "6.0-owl-shacl" ;
+    dct:title "OWL 2 DL + SHACL mapping of RE-CRT 6.0 (artifact + constraint layer)" ;
     dct:source "RE-CRT (supplied document)" ;
-    dct:hasVersion "5.0" ;
-    rdfs:comment "Models the reason-DAG / obstruction-DAG artifact schema, the three-way open-leaf classification (§4.9), node-level annotations, and the claims/theorem registry (PART 1, OWL 2 DL), plus a SHACL constraint layer (PART 2) enforcing acyclicity, proof-node cardinality, and the type<->beta obstruction invariant that OWL 2 DL cannot express. The protocol's mathematics (theorems, tensors, category theory, propagation, REPLAY) is outside both layers; see documentation." .
+    dct:hasVersion "6.0" ;
+    owl:priorVersion "5.0-owl-shacl" ;
+    rdfs:comment "Models the reason-DAG / obstruction-DAG artifact schema, the three-way open-leaf classification (§4.9), node-level annotations, and the claims/theorem registry (PART 1, OWL 2 DL), plus a SHACL constraint layer (PART 2) enforcing support- AND defeat-acyclicity, proof-node cardinality, and the type<->beta obstruction invariant that OWL 2 DL cannot express. v6.0 corrects the §4.9 classification to sound (universal, barrier-tethered) reinstatement -- a BREAKING change vs the unreleased 5.0 working state: graphs valid under 5.0 with partially-defeated multi-barrier leaves are reclassified, and defeat cycles are now rejected. The protocol's mathematics (theorems, tensors, category theory, propagation, REPLAY) is outside both layers; see documentation." .
 
 # ==============================================================================
 # PART 1: THE OWL 2 DL ONTOLOGY (Classes, Properties, Logical Reasoning)
@@ -140,7 +156,11 @@ recrt:bypassTargets a owl:ObjectProperty ;
     rdfs:comment "delta-perp: (open_)bypass -> proof nodes it could exploit." .
 recrt:targetedByBypass a owl:ObjectProperty ; owl:inverseOf recrt:bypassTargets .
 recrt:bypassDefeatsBarrier a owl:ObjectProperty ;
-    rdfs:domain recrt:ObstructionNode ; rdfs:range recrt:ObstructionNode .
+    rdfs:domain recrt:ObstructionNode ; rdfs:range recrt:ObstructionNode ;
+    rdfs:comment "(y,b): bypass y defeats barrier b. The obstruction-side ATTACK relation; its acyclicity is enforced by recrt:DefeatAcyclicityShape (PART 2), the dual of support acyclicity." .
+recrt:barrierDefeatedBy a owl:ObjectProperty ; owl:inverseOf recrt:bypassDefeatsBarrier ;
+    rdfs:domain recrt:ObstructionNode ; rdfs:range recrt:ObstructionNode ;
+    rdfs:comment "Inverse of bypassDefeatsBarrier: barrier b is defeated by bypass y. Used by recrt:DefeatedBarrier to tether the §4.9 reinstatement test to the barrier actually blocking a leaf." .
 
 # Rule templates (§1.3) -- simplified (the multiset/semantic-obligation detail is beyond plain OWL).
 recrt:requiresPredecessorType a owl:ObjectProperty ; rdfs:domain recrt:Rule ; rdfs:range recrt:NodeType ;
@@ -203,12 +223,21 @@ recrt:DerivedNode rdfs:subClassOf
 #################################################################
 # 5. OBSTRUCTION-NODE SUBCLASSES + THREE-WAY OPEN-LEAF CLASSIFICATION (§4.9)
 #    This is the strongest reasoner-derivable classification in the spec.
-#    OWA CAVEAT: the POSITIVE branches (BlockedOpen, BlockedButBypassed) derive
-#    under the open-world assumption, but the NEGATIVE branches (UnblockedOpen,
-#    BlockedNoBypass) are defined with owl:complementOf and therefore only
-#    classify a node once its barrier/bypass edges are CLOSED (explicit negative
-#    assertions, or a closed-world reasoner). Absent closure a node stays
-#    unclassified rather than being placed in either negative class.
+#    ARGUMENTATION GROUNDING (v6.0): the classification is the grounded labelling
+#    of an induced abstract argumentation framework -- barriers attack the open
+#    leaves they explain; bypasses attack (defeat) barriers; "blocked but
+#    bypassed" is Dung-style REINSTATEMENT (Dung 1995; Caminada 2006 -- VERIFY
+#    DOIs). Reinstatement is UNIVERSAL: a leaf is reinstated only if EVERY active
+#    barrier explaining it is defeated. The test is tethered to the leaf's own
+#    barriers via barrierDefeatedBy (not the loose targetedByBypass edge).
+#    OWA CAVEAT: the POSITIVE branches (BlockedOpen, BlockedNoBypass) derive
+#    under the open-world assumption; the NEGATIVE branches (UnblockedOpen,
+#    BlockedButBypassed) are defined with owl:complementOf and therefore only
+#    classify once the leaf's explainedByBarrier edges are CLOSED (explicit
+#    negative assertions, or a closed-world reasoner). Absent closure a node
+#    stays unclassified rather than being placed in either negative class.
+#    NOTE: 5.0 had this reversed (BlockedNoBypass was the negative branch);
+#    6.0's tethered definition makes BlockedNoBypass positively derivable.
 #################################################################
 
 recrt:ActiveBarrier a owl:Class ; rdfs:label "A barrier that is not defeated (beta > 0): barrier or conditional_barrier" ;
@@ -220,6 +249,19 @@ recrt:ValidatedBypass a owl:Class ; rdfs:label "A validated bypass node (beta = 
     owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:ObstructionNode
         [ a owl:Restriction ; owl:onProperty recrt:hasObstructionType ; owl:hasValue recrt:OT_bypass ] ) ] .
 
+# An active barrier that IS defeated by a validated bypass (argumentation: a
+# barrier that is 'out' because an 'in' bypass attacks it). The tethering of the
+# §4.9 reinstatement test runs through barrierDefeatedBy, so a bypass only counts
+# against the specific barrier it actually defeats.
+recrt:DefeatedBarrier a owl:Class ; rdfs:label "An active barrier defeated by a validated bypass" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:ActiveBarrier
+        [ a owl:Restriction ; owl:onProperty recrt:barrierDefeatedBy ; owl:someValuesFrom recrt:ValidatedBypass ] ) ] .
+# Its complement within ActiveBarrier: an active barrier with no defeating bypass
+# ('in' in the grounded labelling -- it successfully blocks).
+recrt:UndefeatedActiveBarrier a owl:Class ; rdfs:label "An active barrier not defeated by any validated bypass" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:ActiveBarrier
+        [ a owl:Class ; owl:complementOf recrt:DefeatedBarrier ] ) ] .
+
 # 1. Unblocked open: no active barrier explains it.
 recrt:UnblockedOpen a owl:Class ; rdfs:label "Open leaf with no active obstruction -- most promising target" ;
     owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:OpenNode
@@ -229,15 +271,27 @@ recrt:UnblockedOpen a owl:Class ; rdfs:label "Open leaf with no active obstructi
 recrt:BlockedOpen a owl:Class ;
     owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:OpenNode
         [ a owl:Restriction ; owl:onProperty recrt:explainedByBarrier ; owl:someValuesFrom recrt:ActiveBarrier ] ) ] .
-# 2. Blocked but bypassed: blocked AND a validated bypass targets it.
-recrt:BlockedButBypassed a owl:Class ; rdfs:label "Blocked but a known bypass applies -- requires specific approach" ;
-    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:BlockedOpen
-        [ a owl:Restriction ; owl:onProperty recrt:targetedByBypass ; owl:someValuesFrom recrt:ValidatedBypass ] ) ] .
-# 3. Blocked, no bypass: blocked AND no validated bypass targets it.
-recrt:BlockedNoBypass a owl:Class ; rdfs:label "Blocked with no known bypass -- hardest target" ;
+# 2. Blocked but bypassed (REINSTATED): blocked AND NO active barrier remains
+#    undefeated -- i.e. every barrier explaining the leaf is defeated by a
+#    validated bypass. Universal reinstatement (Dung/Caminada), NOT the 5.0
+#    existential "some bypass targets it". Negative branch: needs edge closure.
+recrt:BlockedButBypassed a owl:Class ; rdfs:label "Blocked but every barrier is bypassed (reinstated) -- requires specific approach" ;
+    rdfs:comment "v6.0: corrected from existential to universal+tethered. A leaf still blocked by even one UndefeatedActiveBarrier is NOT here -- it is BlockedNoBypass." ;
     owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:BlockedOpen
         [ a owl:Class ; owl:complementOf
-            [ a owl:Restriction ; owl:onProperty recrt:targetedByBypass ; owl:someValuesFrom recrt:ValidatedBypass ] ] ) ] .
+            [ a owl:Restriction ; owl:onProperty recrt:explainedByBarrier ; owl:someValuesFrom recrt:UndefeatedActiveBarrier ] ] ) ] .
+# 3. Blocked, no bypass: blocked AND at least one active barrier explaining the
+#    leaf is undefeated. Positive branch -- derives without closure.
+recrt:BlockedNoBypass a owl:Class ; rdfs:label "Blocked with at least one undefeated barrier -- hardest target" ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:BlockedOpen
+        [ a owl:Restriction ; owl:onProperty recrt:explainedByBarrier ; owl:someValuesFrom recrt:UndefeatedActiveBarrier ] ) ] .
+# 4. Undecided open (the grounded-labelling 'undec' case): blocking status is
+#    undetermined because the leaf depends on a DEFEAT CYCLE. NOT OWL-derivable
+#    (needs cycle detection). Non-empty ONLY if recrt:DefeatAcyclicityShape is
+#    violated; in any SHACL-valid graph the defeat relation is well-founded, this
+#    class is empty, and {UnblockedOpen, BlockedButBypassed, BlockedNoBypass}
+#    totally partition the open leaves. Declared as the documented failure-mode target.
+recrt:UndecidedOpen a owl:Class ; rdfs:label "Open leaf with undetermined status (depends on a defeat cycle) -- empty in any valid graph" .
 
 #################################################################
 # 6. RULE-BASIS COMPLETENESS (Theorem 7 scope, §6.7)
@@ -443,6 +497,24 @@ recrt:AcyclicityShape a sh:NodeShape ;
         sh:select """
             PREFIX recrt: <https://w3id.org/re-crt#>
             SELECT $this WHERE { $this recrt:supports+ $this . }
+        """ ;
+    ] .
+
+# --- Defeat acyclicity (v6.0): the obstruction-side dual of AcyclicityShape.
+#     The §4.9 grounded classification is well-defined ONLY when the defeat
+#     relation is well-founded; a cycle bypassDefeatsBarrier+ self-loop forces an
+#     undecided ('undec') status (recrt:UndecidedOpen) that the three-way
+#     partition cannot represent. AcyclicityShape guards `supports`; this guards
+#     `bypassDefeatsBarrier`. Both are required for a total, deterministic triage.
+recrt:DefeatAcyclicityShape a sh:NodeShape ;
+    sh:targetClass recrt:ObstructionNode ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Fatal Logic Error: defeat cycle detected on bypassDefeatsBarrier -- grounded open-leaf classification (§4.9) is undefined (would force recrt:UndecidedOpen)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE { $this recrt:bypassDefeatsBarrier+ $this . }
         """ ;
     ] .
 

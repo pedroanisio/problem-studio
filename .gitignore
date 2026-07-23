@@ -17,3 +17,5 @@ _tmp/full-png/
 _tmp/assets/
 .venv*
 _tmp/ds/assets/
+docs/erd.svg
+scripts/generate_erd.py

@@ -22,10 +22,13 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 # Ship the migration files so the runtime migrator (drizzle-orm, not drizzle-kit)
 # can apply them on boot — see src/generated/server.ts.
-COPY --from=build /app/drizzle ./drizzle
+# --chown=node:node: COPY preserves host file modes, and a umask-077 checkout
+# (0600 files, root-owned in the image) is unreadable by USER node — drizzle
+# then fails with "Can't find meta/_journal.json" even though the file exists.
+COPY --from=build --chown=node:node /app/drizzle ./drizzle
 # Canonical FRAME reference docs, served verbatim by GET /frame/vocabulary
 # (the prose half of the mechanized, drift-proof vocabulary endpoint).
-COPY --from=build /app/static/refs ./static/refs
+COPY --from=build --chown=node:node /app/static/refs ./static/refs
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
