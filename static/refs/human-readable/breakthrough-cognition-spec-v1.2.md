@@ -13,8 +13,9 @@ disclaimer: >
 changelog:
   - "1.2 (additive): added §6A 'Related Work — Situating the Taxonomy' (each
     operator vs. its closest prior construct, with a duplicates/refines/contradicts
-    verdict), grounded in the BCP reference & concept-expansion report
-    (static/refs/BCP-Research Report.pdf). No operator definitions changed."
+    verdict), grounded in the BCP reference & concept-expansion report — an
+    external document that is NOT vendored in this repository. No operator
+    definitions changed."
   - "1.1 → 1.2: SBO-3/SBO-2 boundary sharpened with explicit discriminating
     criterion (same objects embedded vs. object class generalized); Wiles
     reclassified to SBO-4 primary / SBO-2 secondary / GBO-1 generative;
@@ -650,9 +651,11 @@ identities. The dominant relationship is **refines**: the S = (O, A, R, C, I, M)
 decomposition is a finer-grained, layer-addressable restatement of vaguer prior
 constructs — it lets one say *which component* of a paradigm changed.
 
-Source: the BCP reference & concept-expansion report
-(`static/refs/BCP-Research Report.pdf`). The Source column lists the canonical
-works; verify page-level details against the originals.
+Source: the BCP reference & concept-expansion report — an **external** document
+that is **not vendored in this repository** (`static/refs/` contains only
+`human-readable/` and `schemas/`); obtain it from the spec author before relying
+on it. The Source column lists the canonical works; verify page-level details
+against the originals.
 
 | Operator / feature | Closest prior construct | Source | Relationship |
 |--------------------|-------------------------|--------|--------------|

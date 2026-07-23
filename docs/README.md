@@ -1,0 +1,111 @@
+---
+disclaimer:
+  notice: >-
+    No information within this document should be taken for granted.
+    Any statement or premise not backed by a real logical definition
+    or verifiable reference may be invalid, erroneous, or a hallucination.
+  generated_by: "Claude Opus 4.8 (1M context) via Claude Code"
+  date: "2026-07-23"
+---
+
+# Documentation Index
+
+## Disclaimer
+
+This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../DISCLAIMER.md).
+> No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
+
+---
+
+↑ Back to the [root README](../README.md) · Project purpose: [PURPOSE.md](../PURPOSE.md) · Build rules: [CLAUDE.md](../CLAUDE.md)
+
+Every Markdown document under `docs/` is listed below. The **Status** column
+reproduces the `status:` value from each file's YAML frontmatter *verbatim*;
+`—` means the file declares no `status:` field. Statuses were read from the
+files at the time this index was written — the file itself remains the
+authority.
+
+---
+
+## Start here
+
+New to FRAME? Read in this order:
+
+1. [PURPOSE.md](../PURPOSE.md) — why the project exists.
+2. [frame-guide.md](./frame-guide.md) — the narrative explanation, written to be read start to finish.
+3. [product-definition-frame.md](./product-definition-frame.md) — the product-level vision.
+4. [product-definition-frame-backend.md](./product-definition-frame-backend.md) — the spec this repository is measured against.
+
+---
+
+## Product & vision
+
+| Document | Description | Status |
+|---|---|---|
+| [frame-guide.md](./frame-guide.md) | Narrative guide: what FRAME is, the problem it solves, the hypothesis spine, the two laws, and what FRAME explicitly is *not*. Written to be read end to end. | — |
+| [product-definition-frame.md](./product-definition-frame.md) | Product-level overview — vision and philosophy. The problem, the solution, the five-phase hypothesis spine, and the product philosophy ("make the invisible visible"). | — |
+| [product-definition-frame-backend.md](./product-definition-frame-backend.md) | Backend definition: data model, dedup/semantic engine, RDF/SPARQL, lifecycle and generativeness computation, governance, HTTP API. **The spec this repo is measured against.** | — |
+| [product-definition-frame-frontend.md](./product-definition-frame-frontend.md) | Frontend definition: North-Star UX, UI surfaces, dashboards, visualizations, user journeys. **Out of scope for this repository** — kept for reference. | — |
+| [product-features-and-tiering.md](./product-features-and-tiering.md) | Capability inventory of what exists today plus a proposed tier matrix. Its own frontmatter warns the tier matrix is a product proposal, not an implemented fact. | `proposal` |
+
+## Architecture & specs
+
+| Document | Description | Status |
+|---|---|---|
+| [admin-control-plane-api-spec.md](./admin-control-plane-api-spec.md) | Implementation spec for the admin control-plane (tenant) API. Carries an implementation-status section citing the shipping commit and the registered admin routes. | `implemented` |
+| [saas-readiness-architecture.md](./saas-readiness-architecture.md) | SaaS operation readiness across the data, deployment, security, and operations views. Began as an architecture deliverable; now the implementation contract for backend SaaS-readiness work. | `critical-path-implemented` |
+| [referential-integrity-architecture.md](./referential-integrity-architecture.md) | Phased plan for referential integrity across the FRAME CRUD API — the graph of `*Id` references between entities and how it is enforced. | `accepted` |
+| [phase2-reasoning-layer-spec.md](./phase2-reasoning-layer-spec.md) | Phase 2 reasoning layer: turning unstructured research text and curated ontology assertions into *reviewable* reasoning artifacts (candidates and inferences requiring explicit acceptance). | — |
+| [frame-sdk-spec.md](./frame-sdk-spec.md) | FRAME SDK architecture specification and drift-guard register. A design proposal — not an implemented surface. | `proposal` |
+| [frame-gap-closure-plan.md](./frame-gap-closure-plan.md) | Unified-fixture gap-closure plan: classifies the fixture sections into buckets and addresses the identified gaps. | — |
+
+## Architecture Decision Records
+
+| Document | Description | Status |
+|---|---|---|
+| [adr/0001-agent-actionable-error-envelope.md](./adr/0001-agent-actionable-error-envelope.md) | ADR-0001 — the agent-actionable error envelope (`ER:*` codes / Invariant C7). | `accepted` |
+| [adr/0002-operator-owned-codebase.md](./adr/0002-operator-owned-codebase.md) | ADR-0002 — the repository is **fully operator-owned**; `src/generated` is a historical path name, not a generator-ownership boundary. Also fixes the ownership language all repo docs must use. | `accepted` |
+
+## Guides & how-tos
+
+| Document | Description | Status |
+|---|---|---|
+| [howto-run-open-problem-session.md](./howto-run-open-problem-session.md) | End-to-end walkthrough: take one open mathematics problem from zero to a persisted, reportable epistemic record using the full KTree toolchain. Declares `last_verified: 2026-07-22` and pins the tool versions it was verified against. | — |
+
+## Historical
+
+These documents describe work that has already happened. They are kept for
+provenance — read them as *history*, not as instructions.
+
+| Document | Description | Status |
+|---|---|---|
+| [frame-adoption-plan.md](./frame-adoption-plan.md) | The plan for converging `frame_core` onto the FRAME data model (milestones DM-1…DM-7). Self-declared **executed**. Still linked from the root [README](../README.md) as the reference for the FRAME model. | `executed` |
+| [frame-core-reconciliation.md](./frame-core-reconciliation.md) | The one-time `frame_core` reconciliation (v2.0.0). Self-declared **"⏳ HISTORICAL (superseded 2026-06-04)"**. **Still load-bearing:** it is linked from the root [README](../README.md) *and* actively enforced by `scripts/check-doc-drift.mjs`, which fails `npm run check:docs` if required phrases go missing. Do not delete or rewrite it casually. | — |
+
+---
+
+## Other assets in this directory
+
+| File | Description |
+|---|---|
+| `erd.svg` | Rendered entity-relationship diagram of the `frame_core` schema. Not a Markdown document; not covered by the table above. |
+
+---
+
+## Notes for maintainers
+
+- **Status values are not a controlled vocabulary.** The `status:` strings above
+  (`implemented`, `executed`, `proposal`, `accepted`, `critical-path-implemented`)
+  are whatever each document declares. No schema constrains them and no check
+  validates them.
+- **Not every document carries a `status:` field.** A `—` in the Status column
+  means the field is absent, not that the document is inactive.
+- **`frame-guide.md` has no YAML frontmatter at all.** It opens directly with its
+  title and carries its epistemic caveat in the opening prose instead.
+- **Link integrity is checked.** `npm run check:docs`
+  (`scripts/check-doc-drift.mjs`) validates relative links across `README.md`
+  and `docs/**/*.md`, among other drift guards. Run it after editing this index.
+
+---
+
+↑ [Root README](../README.md)

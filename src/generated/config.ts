@@ -1,7 +1,10 @@
 // runtime configuration (env-driven)
 export const CONFIG = {
   databaseUrl: process.env.DATABASE_URL ?? undefined,
-  jwtJwksUri: process.env.JWT_JWKS_URI ?? undefined,
+  // NOTE: no `jwtJwksUri` here. The JWKS URL the auth middleware actually reads
+  // is `JWKS_URI` (SCHEME_VERIFIERS in middleware/auth.ts, plus buildApp.ts).
+  // A `JWT_JWKS_URI` key was declared and loaded here but never read — removed
+  // so `.env.example` cannot advertise a variable that configures nothing.
   logLevel: process.env.LOG_LEVEL ?? "info",
   enableCandidates: false,
 } as const;

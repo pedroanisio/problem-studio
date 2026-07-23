@@ -4,7 +4,8 @@ author: Claude (Anthropic), under the system-architect skill
 date: 2026-06-08
 disclaimer: |
   Nothing in this document should be taken for granted. Capability claims are
-  traced to file:line evidence in this repo at HEAD; verify independently. The
+  traced to file + symbol evidence in this repo at HEAD (line numbers are
+  deliberately avoided — they rotted once already); verify independently. The
   tier matrix (§4) is a PROPOSAL — a product decision, not an implemented fact.
   As of this writing the `tenants.plan` column gates nothing in code (§5);
   every limit is a global env var. Sections 6–7 describe work that does NOT yet
@@ -42,32 +43,38 @@ This makes "AI on/off" a clean tiering seam rather than a hard dependency.
 
 Status: **GA** = implemented & tested · **Partial** = present, incomplete/unseeded · **Spec-only** = referenced but not implemented. "Current gating" = how it is switched *today* (almost always global, not per-plan).
 
+> **Citation convention.** Evidence cites a **file + symbol** (e.g.
+> `tenancy/routes.ts createDeletionCertificate()`), not a bare line number. Line
+> numbers in this doc rotted once already — every `tenancy/routes.ts:NNN`
+> citation broke when that file grew from 455 to 1060 lines in commit `7074064`.
+> Symbols survive refactors; line numbers do not.
+
 ### 2.1 Foundation (always-on)
 | Capability | Status | Current gating | Evidence |
 |---|---|---|---|
 | Uniform CRUD over 43 `frame_core` entities | GA | always-on | `src/application/crud/{entities,factory,register}.ts` |
-| Tenant isolation (denormalized `tenant_id` + FORCE RLS) | GA | always-on | `drizzle/0021_tenant_id_expand.sql`, `drizzle/0022_tenant_rls_enforce.sql`; `src/generated/db.ts:28` |
+| Tenant isolation (denormalized `tenant_id` + FORCE RLS) | GA | always-on | `drizzle/0021_tenant_id_expand.sql`, `drizzle/0022_tenant_rls_enforce.sql`; `src/generated/db.ts` `withTenant()` |
 | RBAC (`admin`/`researcher`/`viewer` + global `ops_admin`) | GA | always-on | `src/generated/middleware/rbac.ts` |
 | Idempotency-Key dedup; optimistic concurrency (ETag/If-Match) | GA | always-on | `middleware/idempotency.ts`,`concurrency.ts` |
-| Per-principal rate limiting | GA | `RATE_LIMIT_RPS` (default 20, global) | `middleware/rateLimit.ts:79` |
-| Transactional outbox + usage metering events | GA | always-on | `src/generated/outbox.ts`; `crud/factory.ts:759` |
+| Rate limiting — per-principal **and** per-tenant token buckets | GA | `RATE_LIMIT_RPS` (default 20, global, per-principal) **+** `TENANT_RATE_LIMIT_RPS` (per-tenant bucket, default `0` = off) | `middleware/rateLimit.ts` `quotaKeys()`/`rateLimit()`; `config.ts` `RUNTIME_CONFIG.tenantRateLimitRps` |
+| Transactional outbox + usage metering events | GA | always-on | `src/generated/outbox.ts`; `crud/factory.ts` `recordApiCallUsage()` |
 | OpenAPI 3.1 / Swagger / Redoc; `/healthz` `/readyz` `/metrics` | GA | always-on | `src/generated/buildApp.ts` |
 
 ### 2.2 Knowledge & evidence
 | Capability | Status | Current gating | Evidence |
 |---|---|---|---|
 | Problems, claims, facts, agents, works | GA | always-on | `crud/entities.ts` |
-| Claim lifecycle (2-D `quality_status × lifecycle_phase`) + immutable `claim_audit_log` | GA | always-on | `src/domain/frame-core.ts:184`; `crud/factory.ts:323` |
-| Evidence/citation/quotation/finding substantiation rules | GA | always-on | `crud/entities.ts:414` |
+| Claim lifecycle (2-D `quality_status × lifecycle_phase`) + immutable `claim_audit_log` | GA | always-on | `src/domain/frame-core.ts` `isLegalClaimState()`; `crud/factory.ts` `applyFrameClaimState()` |
+| Evidence/citation/quotation/finding substantiation rules | GA | always-on | `crud/entities.ts` `Evidence` entity def |
 | Hash-only dedup (Phase 0) on claims/facts | GA | always-on | `src/domain/dedup.ts` |
 | Semantic dedup (Phase 1a) + human review queue | GA | always-on | `src/application/dedup-review.ts` |
 
 ### 2.3 Formal reasoning & FRAME workflow (power-user)
 | Capability | Status | Current gating | Evidence |
 |---|---|---|---|
-| Trials / proposed-trials / frontier derivation | GA | always-on | `crud/entities.ts:797`; `src/application/frontier.ts` |
-| Formal models, constructions, obstructions, reductions, clauses/gates | GA | always-on | `crud/entities.ts:661` |
-| BCP breakthrough classification + structural scans | GA | always-on | `crud/entities.ts:1082` |
+| Trials / proposed-trials / frontier derivation | GA | always-on | `crud/entities.ts` `ProposedTrial` entity def; `src/application/frontier.ts` |
+| Formal models, constructions, obstructions, reductions, clauses/gates | GA | always-on | `crud/entities.ts` `Clause` entity def |
+| BCP breakthrough classification + structural scans | GA | always-on | `crud/entities.ts` `BreakthroughClassification` entity def |
 | Problem dossier (one-call read model) | GA | always-on | `src/application/frame/dossier.ts` |
 | Studios/sessions, questions (ask/resolve), sources | GA | always-on | `src/generated/handlers/commands/*` |
 | Academic paper import/export (lossy, deterministic) | GA | always-on | `src/application/papers/*` |
@@ -77,36 +84,36 @@ Status: **GA** = implemented & tested · **Partial** = present, incomplete/unsee
 |---|---|---|---|
 | Canonical triple extraction — **local deterministic** | GA | always-on, free | `src/domain/canonical-triples.ts` |
 | Canonical triple extraction — **external LLM** (OpenAI/Anthropic/Ollama) | GA | `CANONICAL_EXTRACTOR_URL` (global) or `tenant_model_configs` | `src/external-services/provider-adapters.ts` |
-| OWL inference — **local fragment** | GA | always-on, free | `src/infrastructure/owl-reasoner.ts:238` |
-| OWL inference — **external reasoner** | GA | `OWL_REASONER_URL` (global) or `tenant_model_configs` | `owl-reasoner.ts:255` |
-| Advisory review/resolve (candidates → claims/facts/axioms) | GA | always-on | `src/application/reasoning/routes.ts:877` |
-| **External-reasoning monthly spend cap** | GA | `TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS` (global; 0 = unlimited) | `reasoning/routes.ts:239` |
-| Bring-your-own-model (per-tenant endpoint/key) | GA | `tenant_model_configs` table | `tenancy/routes.ts:394` |
+| OWL inference — **local fragment** | GA | always-on, free | `src/infrastructure/owl-reasoner.ts` `localOwlReason()` |
+| OWL inference — **external reasoner** | GA | `OWL_REASONER_URL` (global) or `tenant_model_configs` | `owl-reasoner.ts` `runOwlReasoner()` |
+| Advisory review/resolve (candidates → claims/facts/axioms) | GA | always-on | `src/application/reasoning/routes.ts` `resolveTripleCandidate()`/`resolveInference()` |
+| **External-reasoning monthly spend cap** | GA | `TENANT_EXTERNAL_REASONING_MONTHLY_SPEND_LIMIT_CENTS` (global; 0 = unlimited) | `reasoning/routes.ts` `enforceExternalReasoningSpendLimit()` |
+| Bring-your-own-model (per-tenant endpoint/key) | GA | `tenant_model_configs` table | `tenancy/routes.ts` `upsertTenantModelConfig()` |
 | Circuit breaker on external services | GA | always-on | `src/infrastructure/external-circuit-breaker.ts` |
 
 ### 2.5 Semantic / knowledge-graph surface
 | Capability | Status | Current gating | Evidence |
 |---|---|---|---|
 | RDF export (deterministic SQL→Turtle) | GA | always-on | `src/application/rdf/export.ts` |
-| Fuseki sync + curated SPARQL (named graph per tenant+problem) | GA | `FUSEKI_URL` (global; 503 if unset) | `src/infrastructure/triplestore.ts:26` |
-| Curated ontology layer (entity/property equivalences, axioms) | GA | always-on | `crud/entities.ts:1222` |
+| Fuseki sync + curated SPARQL (named graph per tenant+problem) | GA | `FUSEKI_URL` (global; 503 if unset) | `src/infrastructure/triplestore.ts` `tripleStoreConfig()` |
+| Curated ontology layer (entity/property equivalences, axioms) | GA | always-on | `crud/entities.ts` `EntityEquivalence` entity def |
 | Bibliographic import (ArXiv/PubMed) | GA | `ARXIV_API_URL`/`PUBMED_API_URL` (default public) | `src/infrastructure/bibliographic-fetch.ts` |
 
 ### 2.6 Governance, security, compliance
 | Capability | Status | Current gating | Evidence |
 |---|---|---|---|
-| API-key auth (hash-only) | GA | always available | `middleware/auth.ts:69` |
-| OIDC/JWT bearer auth (JWKS); multi-region suffixed issuers | GA | `JWKS_URI`(+`__SCHEME`) | `middleware/auth.ts:14` |
+| API-key auth (hash-only) | GA | always available | `middleware/auth.ts` `hashApiKey()`/`lookupApiKey()` |
+| OIDC/JWT bearer auth (JWKS); multi-region suffixed issuers | GA | `JWKS_URI`(+`__SCHEME`) | `middleware/auth.ts` `SCHEME_VERIFIERS` |
 | PII encryption at rest (AES-256-GCM, Agent fields) | GA | `PII_ENCRYPTION_KEY_BASE64` (global key) | `src/application/compliance/piiEncryption.ts` |
-| Per-tenant usage report | GA | `ops_admin` only | `tenancy/routes.ts:309` |
-| Tenant deletion certificates (verified erasure) | GA | always-on at offboard | `tenancy/routes.ts:189` |
+| Per-tenant usage report | GA | `ops_admin` only | `tenancy/routes.ts` `tenantUsage()` |
+| Tenant deletion certificates (verified erasure) | GA | always-on at offboard | `tenancy/routes.ts` `createDeletionCertificate()` |
 
 ### 2.7 Operations, DR, integration
 | Capability | Status | Current gating | Evidence |
 |---|---|---|---|
-| Backup/DR policy (RPO/RTO/restore-drill/retention) | Partial | `TENANT_BACKUP_*` (global, **read-only/advisory**) | `config.ts:29`; `tenancy/routes.ts:363` |
+| Backup/DR policy (RPO/RTO/restore-drill/retention) | Partial | `TENANT_BACKUP_*` (global, **read-only/advisory**) | `config.ts` `tenantBackup*()` getters; `tenancy/routes.ts` `tenantRecoveryPolicy()`/`recoveryPolicyForTenant()` |
 | Webhook delivery relay (HMAC-signed, retried) | Partial | implemented but `DECLARED_WEBHOOK_SUBSCRIPTIONS = []` (unseeded) | `src/generated/webhooks/*` |
-| Kafka publisher / subscription consumer (`event_driven`) | Spec-only | not implemented | README §profile; `router.ts:48` |
+| Kafka publisher / subscription consumer (`event_driven`) | Spec-only | not implemented | README §profile; `router.ts` `NON_HTTP_BINDINGS` |
 | Runtime "profile" (mvp/production/event_driven) | Spec-only | `package.json specforge.profile` **never read** | §5 |
 
 ## 3. The tiering axes (the dials that already exist)
@@ -161,7 +168,7 @@ SSO + BYO-model"** (the platform/governance jump). Team→Enterprise is
 ## 5. Reality check — current enforcement state (honest)
 
 **None of §4 is enforced today.** Specifically:
-- `tenants.plan` is stored & indexed (`schema.ts:347`) but **no code reads it**.
+- `tenants.plan` is stored & indexed (`schema.ts` `tenants.plan`) but **no code reads it**.
 - `specforge.profile` (`package.json`) is **never read** at runtime; the README profile matrix is aspirational.
 - Limits are **global env vars**, not per-tenant/per-plan: one `RATE_LIMIT_RPS`, one spend cap, one set of backup targets for the whole deployment.
 - The only genuinely per-tenant dials are `tenant_model_configs` (table) and the (off-by-default) `TENANT_RATE_LIMIT_RPS`.
@@ -186,8 +193,8 @@ override" pattern and the existing `authorize()` RBAC gate):
 `ER:PLAN`) and `getLimit(req, key)` — invoked at:
 | Dial | Enforcement site (today reads a global) |
 |---|---|
-| `rps` | `middleware/rateLimit.ts:79` (replace `tenantRateLimitRps()` with `getLimit(req,'rps')`) |
-| `monthlyExternalSpendCents` | `reasoning/routes.ts:239` (replace global cap) |
+| `rps` | `middleware/rateLimit.ts` `rateLimit()` (replace `RUNTIME_CONFIG.tenantRateLimitRps` with `getLimit(req,'rps')`) |
+| `monthlyExternalSpendCents` | `reasoning/routes.ts` `enforceExternalReasoningSpendLimit()` (replace global cap) |
 | `externalReasoning` / `byoModel` | `reasoning/routes.ts` config resolution (gate before external call) |
 | `rdfSparql` | `rdf/triplestore-routes.ts` (gate in addition to `FUSEKI_URL`) |
 | `oidcSso` | `middleware/auth.ts` (which schemes a tenant may use) |

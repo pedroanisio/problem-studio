@@ -1,3 +1,13 @@
+---
+disclaimer:
+  notice: >-
+    No information within this document should be taken for granted.
+    Any statement or premise not backed by a real logical definition
+    or verifiable reference may be invalid, erroneous, or a hallucination.
+  generated_by: "Claude Opus 4.8 (1M context) via Claude Code"
+  date: "2026-07-23"
+---
+
 # A Guide to FRAME
 
 _FRAME — **F**ormulate · **R**esearch · **A**ttack · **M**erge · **E**valuate — is a structured research platform: a place where every claim and fact is recorded as a first-class object, deduplicated by meaning rather than wording, traced through an explicit lifecycle, and carried through a five-phase cycle that keeps effort directed at a hypothesis instead of pooling into unsorted notes. This guide is written to be read start to finish. In keeping with FRAME's own discipline, nothing here should be taken for granted: any statement not backed by a definition, a verifiable reference, or running code may be wrong, and the parts of the system that are specified-but-not-yet-built are marked as such rather than implied to exist._

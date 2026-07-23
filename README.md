@@ -43,6 +43,8 @@ This work is subject to the methodological caveats and commitments described in 
 
 ## Quick start
 
+**Local development** — the API runs on the host, Postgres in Docker:
+
 ```bash
 cp .env.example .env
 docker compose up -d db
@@ -51,7 +53,26 @@ npm run db:generate && npm run db:migrate
 npm run dev
 ```
 
-The HTTP service starts on `:8080`. Health probes: `GET /healthz`, `GET /readyz`.
+The dev server listens on **`:8080`** (`PORT`, [src/generated/server.ts](src/generated/server.ts)).
+
+**Full stack in Docker** — API + Postgres + Fuseki, migrations applied on boot:
+
+```bash
+docker compose up -d --build
+curl -s http://localhost:8086/healthz   # -> {"ok":true}
+```
+
+Compose publishes the API on host port **`8086`** (container `8080`), Fuseki on
+`3030`, and Postgres on `5432` — see [docker-compose.yml](./docker-compose.yml).
+The `problem_studio` service `depends_on` both `db` and `fuseki` being healthy,
+so a bare `docker compose up` starts all three; there is no API-only variant.
+
+> **Port note.** `:8080` is correct for `npm run dev`; `:8086` is correct for the
+> composed stack. Every URL in this repo's docs is one or the other — the
+> doc-drift guard (`npm run check:docs`) checks documented ports against
+> `docker-compose.yml`.
+
+Health probes: `GET /healthz`, `GET /readyz`. Prometheus metrics: `GET /metrics`.
 
 API documentation:
 
@@ -83,8 +104,11 @@ Event relay (no stubs):
   drains pending outbox rows, signs each (HMAC, [signer.ts](src/generated/webhooks/signer.ts)),
   POSTs to active `webhook_subscriptions` whose event filter matches, records a
   `webhook_deliveries` row per attempt, and marks the event `published` / `failed`
-  (with retry up to `maxAttempts`). Started on boot ([server.ts](src/generated/server.ts));
-  subscriptions are seeded from config via [webhooks/seed.ts](src/generated/webhooks/seed.ts).
+  (with retry up to `maxAttempts`). Started on boot ([server.ts](src/generated/server.ts)).
+  Subscriptions are seeded from [webhooks/seed.ts](src/generated/webhooks/seed.ts),
+  whose `DECLARED_WEBHOOK_SUBSCRIPTIONS` is currently **empty** — the spec declared
+  none, so the relay runs with zero subscribers until rows are added to
+  `webhook_subscriptions` directly or the declared set is populated.
 - `event_driven` additionally fans out to Kafka (publisher) — not enabled here.
 
 ## Code layout
@@ -95,9 +119,9 @@ Event relay (no stubs):
 | `src/generated/server.ts` | Thin entrypoint that builds and listens |
 | `src/generated/openapi.ts` | OpenAPI 3.1 document for the HTTP API |
 | `src/generated/db/schema.ts` | **Canonical** Drizzle schema, reconciled to `frame_core` (frame_core tables + reshaped problems/claims/facts + kept-alongside spec tables + `idempotency_keys`) |
-| `src/generated/handlers/commands/*` | Command handlers (echo). Claim-transition commands kept alongside; plain create/get for problems/claims/facts retired in favor of the CRUD layer |
+| `src/generated/handlers/commands/*` | Kept-alongside command handlers with real persistence — `AskQuestion`, `CommitSession`, `CreateSource`, `CreateStudio`, `ResolveQuestion`. The claim-transition commands were **removed** (see *Removed* below); plain create/get for problems/claims/facts retired in favor of the CRUD layer |
 | `src/generated/handlers/queries/*` | Query handlers (nested lists kept alongside) |
-| `src/generated/middleware/*` | Auth, tenancy, idempotency, concurrency, observability |
+| `src/generated/middleware/*` | Auth, rate limiting, tenancy, idempotency, concurrency, RBAC, observability (`auth` · `rateLimit` · `tenant` · `idempotency` · `concurrency` · `rbac` · `observability`) |
 | `src/generated/outbox.ts` | DB-backed outbox enqueue path for all profiles; Kafka fan-out is added under `event_driven` |
 | `src/application/crud/*` | Uniform CRUD surface for the `frame_core` domain — Zod schemas (`entities.ts`), real-persistence handlers (`factory.ts`), route/RBAC/OpenAPI registration (`register.ts`) |
 | `src/application/reasoning/routes.ts` | FRAME Phase 2 reasoning API: advisory canonical-triple extraction, OWL-style inference, and reviewed SQL propagation |
@@ -112,8 +136,12 @@ Event relay (no stubs):
   `src/generated` directory name.
 - When debugging runtime drift, inspect `src/generated/openapi.ts`,
   `src/generated/router.ts`, `src/generated/db/schema.ts`, and
-  `src/application/crud/register.ts` — together these describe the full HTTP
-  surface, route wiring, and persistence model.
+  `src/application/crud/register.ts` — these describe the CRUD surface, its route
+  wiring, and the persistence model. They are **not** the whole HTTP surface:
+  the admin control plane, RDF, evaluation, FRAME, dedup-review, and
+  papers/import routes register themselves from `src/application/**` (see
+  [Other registered routes](#other-registered-routes)). `GET /openapi.json` on a
+  running server is the only complete inventory.
 
 ## HTTP surface
 
@@ -193,13 +221,32 @@ outputs are stored as advisory candidates until explicitly accepted.
 These persist against the unchanged spec tables (`studios`, `sessions`,
 `questions`, `sources`) through `src/generated/repos`.
 
+### Other registered routes
+
+Beyond the CRUD surface above, these routes are registered from
+`src/application/**`. `GET /openapi.json` is the authoritative inventory.
+
+| Area | Routes | Registered in |
+|---|---|---|
+| Admin control plane (19, `ops_admin` only) | `GET/POST /admin/tenants`, `GET /admin/tenants/{id}`, `GET /admin/usage`, and per-tenant `suspend` · `reactivate` · `offboard` · `usage` · `recovery-policy` · `model-configs/{service}` · `api-keys` (+ `rotate`, `revoke`) · `memberships` | [tenancy/routes.ts](./src/application/tenancy/routes.ts) |
+| RDF / triple store (Phase 1) | `POST /sparql`, `POST /problems/{id}/sync`, `POST /problems/{id}/rdf/query`, `GET /problems/{id}/export`, `GET /problems/{id}/validate` | [rdf/](./src/application/rdf/) |
+| Evaluation | `GET /problems/{id}/metrics`, `GET /problems/{id}/brief`, `GET /problems/{id}/generativeness` | [evaluation/](./src/application/evaluation/) |
+| FRAME | `GET /frame/vocabulary`, `GET /problems/{id}/dossier`, `GET /problems/{id}/frontier` | [frame/](./src/application/frame/) |
+| Dedup review | `GET /dedup-reviews`, `POST /dedup-reviews/{id}/resolve` | [dedup-review.ts](./src/application/dedup-review.ts) |
+| Papers / import | `GET /problems/{id}/paper`, `POST /problems/{id}/import`, `POST /problems/{id}/bibliography/import` | [papers/](./src/application/papers/), [import/](./src/application/import/) |
+| Observability | `GET /metrics` (Prometheus) | [buildApp.ts](./src/generated/buildApp.ts) |
+
 > **Removed:** the spec claim-lifecycle transition commands
 > (`POST /claims/{id}/{submit,verify,contest,refute,supersede,retract}`). Their
 > state vocabulary (`proposed`/`under_verification`/`verified`/`contested`/
 > `retracted`) and the `claim.verifications` column do not exist under
 > frame_core. **Claim state is now the 2-D pair `(quality_status × lifecycle_phase)`**
-> (FRAME DM-1); the `asserted/assumed/proven/refuted/superseded` lifecycle and the
-> confidence band are **derived views** (`frameLifecycleLabel()`), not stored truth.
+> (FRAME DM-1). The `asserted/assumed/proven/refuted/superseded` label is
+> **derived from that pair** by `frameLifecycleLabel()` and then persisted to the
+> `claims.lifecycle_status` column, which `applyFrameClaimState()`
+> ([crud/factory.ts](./src/application/crud/factory.ts)) materializes and
+> validates on every write — it is a derivation, not an independently writable
+> field. The confidence band is likewise derived.
 > State changes via `PATCH /claims/{id}`, with history in `claim_audit_log`. See
 > [docs/frame-adoption-plan.md](./docs/frame-adoption-plan.md) for the FRAME model.
 
@@ -214,6 +261,16 @@ These persist against the unchanged spec tables (`studios`, `sessions`,
   adapters in `src/infrastructure`.
 - Generate migrations from the canonical schema with `npm run db:generate`; the
   `drizzle/0000_*` baseline is stale (reset instructions in the reconciliation doc).
-- For multi-region JWT specs, configure the suffixed verifier env vars from
-  `.env.example` (`JWKS_URI__<SCHEME>`, `OAUTH_AUDIENCE__<SCHEME>`,
-  `OIDC_ISSUER_URL__<SCHEME>`) — the names the auth middleware actually reads.
+- For JWT verification, configure `JWKS_URI`, `OAUTH_AUDIENCE`, and
+  `OIDC_ISSUER_URL` from `.env.example` — the **unsuffixed** names are the ones
+  the auth middleware reads. `SCHEME_VERIFIERS`
+  ([middleware/auth.ts](./src/generated/middleware/auth.ts)) maps the single
+  `bearerAuth` scheme to exactly those three variables; this spec declares one
+  bearer scheme, so no `__<SCHEME>`-suffixed variant is read anywhere. With no
+  `JWKS_URI` set, the middleware verifies local HMAC `local.<payload>.<sig>`
+  tokens signed with `AUTH_ACCESS_TOKEN_SECRET`.
+- Tenant backup/DR knobs (`TENANT_BACKUP_EXPIRY_WINDOW_DAYS`,
+  `TENANT_BACKUP_RPO_MINUTES`, `TENANT_BACKUP_RTO_MINUTES`,
+  `TENANT_RESTORE_DRILL_INTERVAL_DAYS`) are read in
+  [config.ts](./src/generated/config.ts) and are **advisory/read-only** — they
+  are reported by the recovery-policy route, not enforced.

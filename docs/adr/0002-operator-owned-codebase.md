@@ -5,6 +5,13 @@ date: "2026-06-05"
 deciders: ["FRAME maintainers", "operator"]
 supersedes: []
 superseded_by: []
+disclaimer:
+  notice: >-
+    No information within this document should be taken for granted.
+    Any statement or premise not backed by a real logical definition
+    or verifiable reference may be invalid, erroneous, or a hallucination.
+  generated_by: "Claude Opus 4.8 (1M context) via Claude Code"
+  date: "2026-07-23"
 ---
 
 # ADR-0002: Operator-Owned Codebase and Historical `src/generated` Namespace

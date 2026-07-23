@@ -7,10 +7,51 @@ disclaimer: |
   premise, or citation not backed by a verifiable reference or a real logical
   definition may be invalid, erroneous, or a hallucination. Symbols and paths
   are cited against this repo at HEAD; verify independently before building.
-status: proposal
+status: implemented
 ---
 
 # Admin Control-Plane API — Implementation Spec
+
+## Implementation status (2026-07-23)
+
+**Shipped in commit `7074064` — "feat(control-plane): implement admin tenant API
+to 'ready to use'"**, whose message states it "Implements the approved
+docs/admin-control-plane-api-spec.md (§A–§F)". Verifiable against the tree:
+
+- **19 admin routes** registered in
+  [`registerTenantAdminRoutes`](../src/application/tenancy/routes.ts) —
+  the §A read surface, §B `reactivate`, §C API-key issue/list/rotate/revoke,
+  §D membership list/add/patch/remove, §E `GET /admin/usage`, §F
+  `GET`/`PUT …/recovery-policy` — plus the pre-existing provision/suspend/
+  offboard/usage/model-config endpoints.
+- **20 `requireOpsAdmin` guards** in the same file (every `/admin/**` handler).
+- **Schema:** migration `drizzle/0028_natural_squadron_sinister.sql`
+  (`api_keys.prefix/label/expires_at/last_used_at`; new
+  `tenant_recovery_policies`).
+- **OpenAPI:** every new route is documented in the `adminPaths` block of
+  [`src/generated/openapi.ts`](../src/generated/openapi.ts).
+- **Tests:** [`test/routes/tenant-control-plane.test.ts`](../test/routes/tenant-control-plane.test.ts)
+  has a `describe` block per acceptance criterion (§A–§F).
+
+**Two honest deviations remain — this spec is *not* implemented verbatim:**
+
+1. **§E1 `usage_daily_rollup` does not exist.** No durable metering sink was
+   built. `fleetUsage()` in
+   [`src/application/tenancy/routes.ts`](../src/application/tenancy/routes.ts)
+   aggregates the **prunable `events_outbox`** live and therefore hard-codes the
+   honesty flags `source: "outbox", incomplete: true` on every response — it
+   never reports `source: "rollup"`. §4 of this spec pre-authorized that
+   deferral (durability is an ADR item); the §E2 contract's `"rollup"`/
+   `incomplete: false` branch is consequently **unreachable today**, and fleet
+   totals silently undercount as the relay prunes history.
+2. **The §3 Security/RLS criterion is only partly honored** (see the corrected
+   checkbox below). The non-`ops_admin` 403 is proven in the **pg-mem** route
+   suite, not in `test:postgres-rls`, and it covers **one** route
+   (`GET /admin/tenants`), not "every `/admin/**` route".
+
+Nothing else in §A–§D or §E2/§F2 is known to deviate. Treat every claim above as
+untrusted until re-checked against the tree — symbols, not line numbers, are
+cited so the references survive refactors.
 
 > **Purpose.** Close the six control-plane gaps so the operator panel is
 > *ready to use*. This is the **contract** (endpoints, schemas, status codes,
@@ -298,16 +339,19 @@ cannot honor.
 
 ## 3. "Ready to use" acceptance criteria
 
-The panel is ready when all of these pass (Vitest + the Postgres RLS suite):
+The panel is ready when all of these pass (Vitest + the Postgres RLS suite).
+Boxes reflect the state of the tree after commit `7074064`; every proof lives in
+[`test/routes/tenant-control-plane.test.ts`](../test/routes/tenant-control-plane.test.ts)
+unless stated otherwise.
 
-- [ ] **A** list returns provisioned tenants with working `status`/`plan`/`q` filters and pagination totals; `GET /{id}` round-trips a created tenant; `404 ER:NFD` for unknown.
-- [ ] **B** `reactivate` moves `suspended→active`; is idempotent from `active`; rejects `offboarding` with `409 ER:STATE`. `suspend` now also rejects `offboarding`.
-- [ ] **C** provision returns a usable key; that raw key authenticates an app-plane request; rotate mints a new key and the old one stops working after grace; revoke is idempotent; lists never leak `hash`/`key`.
-- [ ] **D** add/list/change-role/remove work; the last-admin invariant blocks removal and demotion with `409 ER:STATE`; identity stays federated (no `users` table created).
-- [ ] **E** `GET /admin/usage` returns fleet totals that reconcile with the sum of per-tenant `…/usage`, and always carries `source` + `incomplete`.
-- [ ] **F** `PUT` records advisory targets; `GET` returns them with correct `source`/`enforcement`; `enforced` is refused with `501 ER:NIMP`.
-- [ ] **Security/RLS** a non-`ops_admin` principal gets `403 ER:FBD` on every `/admin/**` route, **including** the fleet endpoints, proven in `test:postgres-rls`.
-- [ ] **Docs** OpenAPI ([openapi.ts](../src/generated/openapi.ts), `adminPaths`) documents every new route; `npm run check:docs` stays green.
+- [x] **A** list returns provisioned tenants with working `status`/`plan`/`q` filters and pagination totals; `GET /{id}` round-trips a created tenant; `404 ER:NFD` for unknown. — `describe("A. tenant read surface")`.
+- [x] **B** `reactivate` moves `suspended→active`; is idempotent from `active`; rejects `offboarding` with `409 ER:STATE`. `suspend` now also rejects `offboarding`. — `describe("B. tenant lifecycle — reactivate")`.
+- [x] **C** provision returns a usable key; that raw key authenticates an app-plane request; rotate mints a new key and the old one stops working after grace; revoke is idempotent; lists never leak `hash`/`key`. — `describe("C. API-key lifecycle")`.
+- [x] **D** add/list/change-role/remove work; the last-admin invariant blocks removal and demotion with `409 ER:STATE`; identity stays federated (no `users` table created). — `describe("D. membership management")`.
+- [ ] **E — partial.** `GET /admin/usage` always carries `source` + `incomplete` (asserted in `describe("E. fleet usage")`), but **`source` is permanently `"outbox"`** because §E1's durable rollup was never built, and **no test asserts that fleet totals reconcile with the sum of per-tenant `…/usage`**. See "Implementation status" above.
+- [x] **F** `PUT` records advisory targets; `GET` returns them with correct `source`/`enforcement`; `enforced` is refused with `501 ER:NIMP`. — `describe("F. recovery policy — advisory write")`.
+- [ ] **Security/RLS — partial.** The non-`ops_admin` `403 ER:FBD` proof is **not** in `test:postgres-rls`; it lives in the **pg-mem** route suite — `it("rejects non-ops principals on the fleet read surface (403)")` in [`test/routes/tenant-control-plane.test.ts`](../test/routes/tenant-control-plane.test.ts) — and it exercises **only** `GET /admin/tenants`, not every `/admin/**` route. `test:postgres-rls` ([`test/integration/tenant-rls.postgres.test.ts`](../test/integration/tenant-rls.postgres.test.ts)) proves the *data-plane* RLS boundary, which is a different claim. Guard coverage is currently argued structurally (20 `requireOpsAdmin` call sites for 19 routes), not proven per-route.
+- [x] **Docs** OpenAPI ([openapi.ts](../src/generated/openapi.ts), `adminPaths`) documents every new route; `npm run check:docs` stays green.
 
 ## 4. Open decisions deferred to ADRs (out of this spec, by design)
 
