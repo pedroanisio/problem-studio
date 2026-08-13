@@ -25,6 +25,7 @@ import type { FastifyInstance } from "fastify";
 
 import { openapi } from "../../generated/openapi.js";
 import * as schema from "../../generated/db/schema.js";
+import { eventCatalog } from "../events.js";
 import {
   ANY_OPERATORS,
   ASSIGNMENT_STATUSES,
@@ -105,10 +106,15 @@ export function buildFrameVocabulary() {
     },
     sourceOfTruth: {
       enums: "src/generated/db/schema.ts (live Drizzle pgEnums) + src/domain/frame-core.ts (runtime FRAME code families)",
+      events: "src/application/events.ts (mechanized outbox event catalog; drift-guarded against enqueueEvent call sites)",
       vocabulary: DOC_FILES.vocabulary,
       method: DOC_FILES.method,
     },
     enums: liveEnums(),
+    // The outbox/webhook event vocabulary — every event name this backend can
+    // enqueue, derived from the same registry the emitters use and CI-checked
+    // against the actual call sites (test/unit/event-catalog.test.ts).
+    events: eventCatalog(),
     // The explicit claim transition relation T:(State, Event) → State′
     // (ADR-0003), read from the SAME constant the write path enforces
     // (claimTransitionErrors) so this view cannot drift from the law.
@@ -143,13 +149,19 @@ function injectOpenApi(): void {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["frame", "sourceOfTruth", "enums", "transitions", "documents"],
+                required: ["frame", "sourceOfTruth", "enums", "events", "transitions", "documents"],
                 properties: {
                   frame: { type: "object", additionalProperties: true },
                   sourceOfTruth: { type: "object", additionalProperties: true },
                   enums: {
                     type: "object",
                     additionalProperties: { type: "array", items: { type: "string" } },
+                  },
+                  events: {
+                    type: "object",
+                    description:
+                      "Outbox/webhook event catalog: every event name this backend can enqueue → one-line description. Mechanized from the entity registry and drift-guarded against the emitter call sites.",
+                    additionalProperties: { type: "string" },
                   },
                   transitions: {
                     type: "object",

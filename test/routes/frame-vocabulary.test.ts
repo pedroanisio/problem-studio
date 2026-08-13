@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 import * as schema from "../../src/generated/db/schema.js";
 import { liveCodeFamilies } from "../../src/application/frame/vocabulary.js";
+import { eventCatalog } from "../../src/application/events.js";
 
 async function get() {
   const { app } = await getRouteHarness();
@@ -139,5 +140,19 @@ describe("GET /frame/vocabulary — regression", () => {
     expect(body.enums.work_kind).toEqual(expect.arrayContaining(["synthesis", "web", "source-note"]));
     expect(body.enums.evidence_kind).toEqual(expect.arrayContaining(["computation", "enumeration", "witness"]));
     expect(body.enums.evidence_type).toEqual(expect.arrayContaining(["E:DRV", "E:WIT"]));
+  });
+
+  // Doc-hygiene 2026-08-13 rec #3: the outbox event catalog is served next to
+  // the enums with the same no-drift-by-construction property — the endpoint
+  // reads the SAME module the drift test (test/unit/event-catalog.test.ts)
+  // verifies against the actual enqueueEvent call sites.
+  it("serves the mechanized outbox event catalog", async () => {
+    const body = await get();
+    expect(body.events).toEqual(eventCatalog());
+    expect(body.events.WatchTriggered).toMatch(/watch/i);
+    expect(body.events.ClaimTransitioned).toMatch(/transition/i);
+    expect(body.events.ProblemVerdictChanged).toMatch(/verdict/i);
+    expect(body.events.ClaimCreated).toBeTruthy();
+    expect(body.sourceOfTruth.events).toContain("events.ts");
   });
 });
