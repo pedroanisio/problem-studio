@@ -122,6 +122,7 @@ describe("generated webhook runtime branches", () => {
 describe("generated query handler input branches", () => {
   it("defaults missing params/query objects before schema parsing", async () => {
     vi.doMock("../../src/generated/middleware/auth.js", () => ({
+      APPLICATION_AUTH_SCHEMES: ["bearerAuth", "apiKeyAuth"],
       authenticate: vi.fn(async (request: any) => {
         request.auth = { subject: "u1", roles: ["researcher"], scopes: [] };
       }),
@@ -191,6 +192,7 @@ describe("generated query handler input branches", () => {
 
   it("falls back to a generic validation message when schema failures omit an error", async () => {
     vi.doMock("../../src/generated/middleware/auth.js", () => ({
+      APPLICATION_AUTH_SCHEMES: ["bearerAuth", "apiKeyAuth"],
       authenticate: vi.fn(async (request: any) => {
         request.auth = { subject: "u1", roles: ["researcher"], scopes: [] };
       }),

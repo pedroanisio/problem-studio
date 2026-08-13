@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { ListClaimsForProblemQuerySchema } from "../../types.js";
-import { authenticate } from "../../middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../middleware/auth.js";
 import { authorize } from "../../middleware/rbac.js";
 import { attachTenant, withRequestTenant } from "../../middleware/tenant.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
@@ -8,7 +8,7 @@ import { Errors } from "../../../application/errors/factories.js";
 import { listClaimsByProblem, serializeRow } from "../../repos/index.js";
 
 export async function handleListClaimsForProblem(req: FastifyRequest, reply: FastifyReply) {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   // CR9: rate-limit AFTER authenticate so the bucket key uses req.auth.subject
   // (per-principal) instead of falling through to per-IP.
   rateLimit(req, reply);

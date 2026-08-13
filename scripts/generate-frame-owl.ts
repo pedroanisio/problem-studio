@@ -168,7 +168,7 @@ for (const code of codeFamilies.keys()) {
   const reduced = reducedTypes(code);
   if (isCleanlyShared(code)) {
     const rec = indiv.get(localName(code)) ?? { label: code, classes: new Set<string>() };
-    reduced.forEach((c) => rec.classes.add(c));
+    for (const c of reduced) rec.classes.add(c);
     indiv.set(localName(code), rec);
   } else {
     for (const fam of reduced) {

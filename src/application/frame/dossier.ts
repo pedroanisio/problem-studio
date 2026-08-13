@@ -18,7 +18,7 @@ import { currentDb } from "../../generated/db.js";
 import { problems, works } from "../../generated/db/schema.js";
 import { ENTITIES, type EntityDef } from "../crud/entities.js";
 import { Errors } from "../errors/factories.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize } from "../../generated/middleware/rbac.js";
@@ -46,7 +46,7 @@ function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
 }
 
 async function getDossier(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "GetProblemDossier");

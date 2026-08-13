@@ -25,9 +25,79 @@ import { handleCreateSource } from "./handlers/commands/CreateSource.js";
 import { handleGetSource } from "./handlers/queries/GetSource.js";
 import { handleListSourcesForProblem } from "./handlers/queries/ListSourcesForProblem.js";
 import { openapi } from "./openapi.js";
+import { defaultRemediation, ERROR_REGISTRY, isErrorClass } from "./errors.js";
+import { Errors } from "../application/errors/factories.js";
+
+// D1 (BEST_PRACTICES_ALIGNMENT.md): every problem envelope's `type` is the
+// path-absolute reference "/errors/<class>" (see problemTypeUri in errors.ts).
+// This endpoint is what those references dereference to: the registry row as
+// public reference data, same public-read posture as GET /frame/vocabulary.
+async function handleGetErrorClass(req: { params: unknown }) {
+  const { error_class } = req.params as { error_class: string };
+  if (!isErrorClass(error_class)) throw Errors.notFound("GET /errors/" + error_class);
+  const row = ERROR_REGISTRY[error_class];
+  return {
+    errorClass: error_class,
+    code: row.code,
+    status: row.status,
+    retryable: row.retryable,
+    remediation: defaultRemediation(error_class),
+    law: row.law,
+  };
+}
+
+function injectErrorCatalogOpenApi(): void {
+  const paths = openapi.paths as Record<string, unknown>;
+  paths["/errors/{error_class}"] = {
+    get: {
+      operationId: "GetErrorClass",
+      summary: "Dereference a problem envelope's `type` reference (ADR-0001 error registry row)",
+      description:
+        "Every RFC 9457 envelope this API emits carries `type: \"/errors/<class>\"`. "
+        + "Resolving that reference lands here: the ER:* registry row (status, "
+        + "retryability, default remediation, governing law) as public reference data.",
+      tags: ["reference"],
+      parameters: [
+        { name: "error_class", in: "path", required: true, schema: { type: "string" } },
+      ],
+      responses: {
+        "200": {
+          description: "Error registry row",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["errorClass", "code", "status", "retryable", "remediation"],
+                properties: {
+                  errorClass: { type: "string" },
+                  code: { type: "string", description: "Machine-stable ER:* code" },
+                  status: { type: "integer" },
+                  retryable: { type: "boolean" },
+                  remediation: { type: "object", additionalProperties: true },
+                  law: { type: ["string", "null"] },
+                },
+              },
+            },
+          },
+        },
+        "404": {
+          description: "not_found",
+          content: {
+            "application/problem+json": {
+              schema: { $ref: "#/components/schemas/ProblemDetails" },
+            },
+          },
+        },
+      },
+    },
+  };
+}
 
 export function registerRoutes(app: FastifyInstance<any, any, any, any, any>) {
   app.get("/openapi.json", async () => openapi);
+  // ADR-0001 error registry as a resolvable reference surface (D1).
+  injectErrorCatalogOpenApi();
+  app.get("/errors/:error_class", handleGetErrorClass);
   // Studio / session workflow (kept alongside).
   app.post("/studios", handleCreateStudio);
   app.post("/studios/:id/sessions", handleCommitSession);

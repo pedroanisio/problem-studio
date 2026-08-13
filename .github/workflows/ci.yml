@@ -36,6 +36,11 @@ jobs:
       - run: npm ci
       - name: Build (tsc — type-check gate)
         run: npm run build
+      # M1 (BEST_PRACTICES_ALIGNMENT.md): the source itself gets the same
+      # executable-governance treatment as the derived artifacts below —
+      # correctness-focused Biome rules (biome.json), error-level blocking.
+      - name: Lint gate (biome)
+        run: npm run lint
       - name: Tests + coverage gate
         run: npm run test:coverage
       - name: Drizzle generation idempotency guard

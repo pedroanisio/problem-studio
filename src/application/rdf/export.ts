@@ -17,7 +17,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
@@ -254,7 +254,7 @@ export async function serializeProblem(problemId: string): Promise<string | null
 }
 
 async function exportProblem(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "ExportProblemRdf");
@@ -289,7 +289,7 @@ function injectOpenApi(): void {
 
 /** Register the read-only RDF mirror route + its RBAC policy. */
 export function registerRdfExportRoutes(app: FastifyInstance<any, any, any, any, any>): void {
-  POLICIES["ExportProblemRdf"] = { schemes: ["bearerAuth"], combinator: "one_of" };
+  POLICIES["ExportProblemRdf"] = { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" };
   ROLE_PREDICATES["ExportProblemRdf"] = (ctx) => {
     const subject = ctx["subject"] as { roles?: unknown } | undefined;
     const roles = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];

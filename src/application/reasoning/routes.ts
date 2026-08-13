@@ -41,7 +41,7 @@ import {
 } from "../../generated/db/schema.js";
 import { Errors } from "../errors/factories.js";
 import { enqueueEvent } from "../../generated/outbox.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize } from "../../generated/middleware/rbac.js";
@@ -62,15 +62,20 @@ const READ_ROLES = ["viewer", "researcher", "admin"];
 const registerPolicy = registerPolicies;
 
 async function writePreamble(req: FastifyRequest, reply: FastifyReply, op: string): Promise<void> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, op);
 }
 
 function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
+  // NULL columns are omitted — the published contract types optional fields as
+  // absent-when-unset (same conformance rule as the CRUD factory, feedback F1).
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(row)) out[k] = v instanceof Date ? v.toISOString() : v;
+  for (const [k, v] of Object.entries(row)) {
+    if (v === null) continue;
+    out[k] = v instanceof Date ? v.toISOString() : v;
+  }
   return out;
 }
 

@@ -22,7 +22,7 @@ import { z } from "zod";
 
 import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
@@ -64,7 +64,7 @@ export async function resolveFeed(
 }
 
 async function importWorks(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "ImportBibliography");
@@ -163,7 +163,7 @@ function injectOpenApi(): void {
 
 /** Register the bulk-import route + RBAC. */
 export function registerImportRoutes(app: FastifyInstance<any, any, any, any, any>): void {
-  POLICIES["ImportBibliography"] = { schemes: ["bearerAuth"], combinator: "one_of" };
+  POLICIES["ImportBibliography"] = { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" };
   ROLE_PREDICATES["ImportBibliography"] = (ctx) => {
     const subject = ctx["subject"] as { roles?: unknown } | undefined;
     const r = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];

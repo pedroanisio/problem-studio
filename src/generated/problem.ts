@@ -1,6 +1,6 @@
 // problem+json (RFC 9457) error envelope
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { defaultRemediation, DomainError, ERROR_REGISTRY, ERROR_TAXONOMY, type ErrorEnvelope } from "./errors.js";
+import { defaultRemediation, DomainError, ERROR_REGISTRY, ERROR_TAXONOMY, problemTypeUri, type ErrorEnvelope } from "./errors.js";
 import { Errors } from "../application/errors/factories.js";
 
 export function sendProblem(
@@ -26,7 +26,7 @@ export function handleError(req: FastifyRequest, reply: FastifyReply, err: unkno
     const remediation = err.extra.remediation ?? defaultRemediation(err.errorClass);
     const retryAfter = err.extra.retryAfter ?? (remediation.action === "wait_retry" ? remediation.retryAfter : undefined);
     const body: ErrorEnvelope = {
-      type: "https://errors.example/" + err.errorClass,
+      type: problemTypeUri(err.errorClass),
       title: err.errorClass,
       status: row.status,
       detail: err.message,
@@ -50,7 +50,7 @@ export function handleError(req: FastifyRequest, reply: FastifyReply, err: unkno
       const code = (err as { code?: unknown }).code;
       const title = typeof code === "string" && code.length > 0 ? code : "bad_request";
       const detail = err instanceof Error ? err.message : String(err);
-      return sendProblem(reply, sc, "https://errors.example/" + title, title, detail);
+      return sendProblem(reply, sc, problemTypeUri(title), title, detail);
     }
   }
   if (err instanceof Error) {

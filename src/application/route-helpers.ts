@@ -7,7 +7,7 @@
 //
 import type { FastifyReply, FastifyRequest } from "fastify";
 
-import { authenticate } from "../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../generated/middleware/auth.js";
 import { rateLimit } from "../generated/middleware/rateLimit.js";
 import { attachTenant } from "../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../generated/middleware/rbac.js";
@@ -25,18 +25,24 @@ export function rolesInclude(ctx: Record<string, unknown>, allowed: string[]): b
 }
 
 /**
- * Declare an auth policy + role predicate for one operationId. Hand-written
- * routes default to bearer-only; the CRUD registrar passes the application
- * schemes (bearer + tenant API key).
+ * Declare an auth policy + role predicate for one operationId. Tenant-realm
+ * routes default to the application schemes (bearer JWT + tenant API key) —
+ * the raw CRUD rows already accept both, so their derived views and commands
+ * must too (MCP feedback F2; an x-api-key caller hit a 401 wall on every
+ * hand-written route). Admin control-plane modules pass ["bearerAuth"].
  */
-export function registerPolicies(op: string, roles: string[], schemes: string[] = ["bearerAuth"]): void {
+export function registerPolicies(
+  op: string,
+  roles: string[],
+  schemes: string[] = [...APPLICATION_AUTH_SCHEMES],
+): void {
   POLICIES[op] = { schemes: [...schemes], combinator: "one_of" };
   ROLE_PREDICATES[op] = (ctx) => rolesInclude(ctx, roles);
 }
 
-/** The standard hand-written-route preamble: authenticate → rate-limit → tenant → authorize. */
+/** The standard tenant-realm route preamble: authenticate → rate-limit → tenant → authorize. */
 export async function routePreamble(req: FastifyRequest, reply: FastifyReply, op: string): Promise<void> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, op);

@@ -55,8 +55,7 @@ function firstTag(block: string, tag: string): string | null {
 function allTags(block: string, tag: string): string[] {
   const out: string[] = [];
   const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "gi");
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(block)) !== null) out.push(clean(m[1]));
+  for (const m of block.matchAll(re)) out.push(clean(m[1]));
   return out;
 }
 

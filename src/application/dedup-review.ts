@@ -23,7 +23,7 @@ import { z } from "zod";
 
 import { currentDb, withCurrentTransaction } from "../generated/db.js";
 import { Errors } from "./errors/factories.js";
-import { authenticate } from "../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../generated/middleware/auth.js";
 import { rateLimit } from "../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../generated/middleware/tenant.js";
 import { authorize } from "../generated/middleware/rbac.js";
@@ -52,7 +52,7 @@ const ResolveBody = z
 
 /** GET /dedup-reviews — verdicts flagged for human review and not yet resolved. */
 async function listPending(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "ListDedupReviews");
@@ -76,7 +76,7 @@ async function listPending(req: FastifyRequest, reply: FastifyReply): Promise<un
 
 /** POST /dedup-reviews/:id/resolve — resolve a flagged verdict (merge | kept_distinct). */
 async function resolve(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "ResolveDedupReview");

@@ -30,7 +30,7 @@ describe("ADR-0001 error envelope", () => {
       expect(state.status, errorClass).toBe(row.status);
       expect(state.headers["content-type"], errorClass).toBe("application/problem+json");
       expect(state.body, errorClass).toMatchObject({
-        type: `https://errors.example/${errorClass}`,
+        type: `/errors/${errorClass}`,
         title: errorClass,
         status: row.status,
         detail: "detail",
@@ -110,7 +110,7 @@ describe("ADR-0001 error envelope", () => {
 
     expect(state.status).toBe(500);
     expect(state.body).toMatchObject({
-      type: "https://errors.example/internal_error",
+      type: "/errors/internal_error",
       title: "internal_error",
       status: 500,
       detail: "boom",

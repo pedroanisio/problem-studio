@@ -3,8 +3,13 @@ export const openapi = {
   "openapi": "3.1.0",
   "info": {
     "title": "Problem Studio Backend Specification",
-    "version": "3.0.0",
-    "description": "Six-axis backend spec for the Problem Studio epistemic reasoning service."
+    "version": "3.1.0",
+    "description": "Six-axis backend spec for the Problem Studio epistemic reasoning service.",
+    "x-evolution-policy": {
+      "policy": "versioned-hard-cutover",
+      "adr": "docs/adr/0006-api-evolution-policy.md",
+      "summary": "One API version in production; whole-API semver (this version = package version); breaking changes ride a major, are recorded in CHANGELOG.md, and reject removed shapes with the ER:* problem envelope. Consumers integrate via pinned tagged releases and upgrade deliberately."
+    }
   },
   "paths": {
     "/facts": {

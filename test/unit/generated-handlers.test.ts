@@ -60,6 +60,7 @@ async function loadHandlers() {
   enqueueEvent.mockReset();
 
   vi.doMock("../../src/generated/middleware/auth.js", () => ({
+    APPLICATION_AUTH_SCHEMES: ["bearerAuth", "apiKeyAuth"],
     authenticate: vi.fn(async (request: any) => {
       request.auth = { subject: "u1", roles: ["researcher"], scopes: [] };
     }),

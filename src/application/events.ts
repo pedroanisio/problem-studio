@@ -66,9 +66,10 @@ export function eventCatalog(): Record<string, string> {
         "(payload: previousState, newState, changedByAgentId, reason).";
     }
   }
-  return (cachedCatalog ??= Object.fromEntries(
+  cachedCatalog ??= Object.fromEntries(
     Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)),
-  ));
+  );
+  return cachedCatalog;
 }
 
 // ENTITIES and STATIC_EVENTS are frozen after module load, so the catalog is

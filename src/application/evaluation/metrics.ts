@@ -11,7 +11,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
@@ -23,7 +23,7 @@ const ANY = (x: unknown) => x as any;
 const READ_ROLES = ["viewer", "researcher", "admin"];
 
 async function getMetrics(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "GetProblemMetrics");
@@ -85,7 +85,7 @@ function injectOpenApi(): void {
 
 /** Register the §8 metrics route + RBAC. */
 export function registerMetricsRoutes(app: FastifyInstance<any, any, any, any, any>): void {
-  POLICIES["GetProblemMetrics"] = { schemes: ["bearerAuth"], combinator: "one_of" };
+  POLICIES["GetProblemMetrics"] = { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" };
   ROLE_PREDICATES["GetProblemMetrics"] = (ctx) => {
     const subject = ctx["subject"] as { roles?: unknown } | undefined;
     const r = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];

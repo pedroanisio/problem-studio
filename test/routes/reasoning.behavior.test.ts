@@ -234,7 +234,7 @@ describe("Phase 2 reasoning — extract + resolve candidate", () => {
     const rej = await post(`/canonical-triple-candidates/${candidateId}/resolve`, { outcome: "rejected", reviewedByAgentId: "agent-1" });
     expect(rej.statusCode, rej.body).toBe(200);
     expect(rej.json().status).toBe("rejected");
-    expect((await get(`/claims/${c.id}`)).json().subject).toBeNull(); // untouched
+    expect((await get(`/claims/${c.id}`)).json().subject).toBeUndefined(); // untouched (unset ⇒ absent, F1)
 
     const again = await post(`/canonical-triple-candidates/${candidateId}/resolve`, { outcome: "accepted", reviewedByAgentId: "agent-1" });
     expect(again.statusCode, again.body).toBe(409);
@@ -612,7 +612,7 @@ describe("Phase 2 reasoning — infer + resolve inference", () => {
     const rej = await post(`/reasoning-inferences/${derived.id}/resolve`, { outcome: "rejected", reviewedByAgentId: "agent-1" });
     expect(rej.statusCode, rej.body).toBe(200);
     expect(rej.json().status).toBe("rejected");
-    expect(rej.json().propagatedToTable).toBeNull();
+    expect(rej.json().propagatedToTable).toBeUndefined(); // unset ⇒ absent (F1)
     expect((await get("/ontology-axioms?limit=200")).json().items.length).toBe(before); // unchanged
   });
 

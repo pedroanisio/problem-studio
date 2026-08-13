@@ -981,7 +981,10 @@ async function fleetUsage(req: FastifyRequest, reply: FastifyReply) {
   const groups = new Map<string, Group>();
   const bucket = (k: string): Group => {
     let g = groups.get(k);
-    if (!g) groups.set(k, (g = { key: k, apiCalls: 0, externalReasoningCalls: 0, costCents: 0 }));
+    if (!g) {
+      g = { key: k, apiCalls: 0, externalReasoningCalls: 0, costCents: 0 };
+      groups.set(k, g);
+    }
     return g;
   };
   const keyFor = (tenantId: unknown, dimensionValue: string): string =>

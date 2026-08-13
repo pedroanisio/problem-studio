@@ -16,7 +16,7 @@ function fakeReply() {
 describe("sendProblem", () => {
   it("emits an RFC 9457 problem+json envelope with extras", () => {
     const { reply, state } = fakeReply();
-    sendProblem(reply, 422, "https://errors.example/validation_failed", "validation_failed", "bad", { errors: ["x"] });
+    sendProblem(reply, 422, "/errors/validation_failed", "validation_failed", "bad", { errors: ["x"] });
     expect(state.status).toBe(422);
     expect(state.headers["Content-Type"]).toBe("application/problem+json");
     expect(state.body).toMatchObject({ title: "validation_failed", status: 422, detail: "bad", errors: ["x"] });

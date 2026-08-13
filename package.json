@@ -1,6 +1,6 @@
 {
   "name": "problem_studio",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "start": "node -e \"import('node:fs').then(fs=>{const p='dist/generated/server.js';if(!fs.existsSync(p)){console.error('[specforge] Missing '+p+'. Run \\'npm run build\\' before \\'npm start\\', or use \\'npm run dev\\' for local development.');process.exit(1)}})\" && node dist/generated/server.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "lint": "biome lint .",
     "test:postgres-rls": "REAL_POSTGRES_DATABASE_URL=${REAL_POSTGRES_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/problem_studio} vitest run test/integration/tenant-rls.postgres.test.ts",
     "test:phase2-services": "vitest run test/external-services/canonical-extractor-service.test.ts test/external-services/provider-adapters.test.ts test/external-services/owl-reasoner-service.test.ts test/external-services/provider-fixtures.test.ts",
     "check:nlp-architecture": "node scripts/check-nlp-architecture.mjs",
@@ -42,6 +43,7 @@
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.3.2",
     "@types/node": "^24.7.0",
     "@types/pg": "^8.20.0",
     "@vitest/coverage-v8": "^2.1.9",

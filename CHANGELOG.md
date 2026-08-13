@@ -14,6 +14,76 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [3.1.0] — 2026-08-13
+
+Best-practices remediation ([BEST_PRACTICES_ALIGNMENT.md](./BEST_PRACTICES_ALIGNMENT.md)
+findings M1–M3, D1–D2), executed test-first with regression guards for each fix.
+
+### Added
+
+- **`GET /errors/{error_class}`** — the ADR-0001 error registry served as
+  public reference data (code, status, retryability, default remediation,
+  governing law). Every problem envelope's `type` now dereferences here.
+- **API evolution policy** ([ADR-0006](./docs/adr/0006-api-evolution-policy.md)):
+  versioned hard cutover for pinned consumers, made machine-visible as
+  `info.x-evolution-policy` in the served spec. Guarded by
+  `test/architecture/evolution-policy.test.ts`, which also pins spec
+  version == package version (that drift shipped in 3.0.1: spec stayed
+  at 3.0.0).
+- **Route↔spec parity guard** (`test/openapi-parity.test.ts`): every
+  registered route must appear in the served OpenAPI document and vice
+  versa (~270 operations, both directions, with an explicit infra
+  allowlist).
+- **Lint gate** (`biome.json`, `npm run lint`, CI step): correctness-focused
+  Biome rules over `src`/`test`/`scripts`, error-level blocking, formatter
+  off (no mass reformat). Wiring guarded by
+  `test/architecture/lint-gate.test.ts`. Pre-existing error-level findings
+  (assignment-in-expression ×3, iterable-callback-return ×1) fixed.
+
+### Changed
+
+- **Problem envelope `type` is now resolvable**: registry classes emit the
+  path-absolute reference `/errors/<class>` (resolves against the request
+  origin per RFC 3986 §4.2) instead of the reserved documentation domain
+  `https://errors.example/…`; non-registry framework titles emit
+  `about:blank` per RFC 9457. Consumers matching on the machine-stable
+  `code`/`title` fields (the ADR-0001 contract) are unaffected; consumers
+  matching full `type` URLs must update the prefix. Guarded by
+  `test/errors.type-resolvable.test.ts`.
+- **Command handlers share one pipeline**
+  (`src/generated/middleware/commandPipeline.ts`): the auth → rate-limit →
+  tenant → idempotency → CR29 merge → validate → RBAC → G11 response-guard
+  sequence existed in five pasted copies (which is why CR9/CR29 fixes had
+  to be re-applied per handler); all five command handlers now run through
+  the single representation. Behavior pinned by
+  `test/unit/command-pipeline.test.ts` (12 cases, incl. CR9 ordering and
+  strict path/body id match).
+
+## [3.1.0] — 2026-08-13
+
+Fixes the two defects surfaced by live MCP verification against real data
+(both were invisible to mock-based tests; new contract suites pin them).
+
+### Fixed
+
+- **Responses conform to the published contract on sparse rows** (F1): unset
+  optional columns were serialized as explicit `null`, but the OpenAPI types
+  them as absent-when-unset — spec-validating consumers (the SDK's PALS
+  boundary) failed closed on every real row. `serializeRow` (CRUD factory and
+  reasoning routes) now omits NULL columns. Consumers see absent fields, as
+  the contract always promised. Pinned by
+  `test/routes/sparse-serialization.test.ts`.
+
+### Changed
+
+- **Tenant API keys reach the full tenant realm** (F2): every hand-written
+  tenant-facing route — dossier, frontier, brief, metrics, generativeness,
+  paper, validate, export, RDF query/sync/SHACL, imports, dedup/reasoning
+  reviews, nested problem lists, and `POST /quotations/{id}/resolve` — now
+  accepts `APPLICATION_AUTH_SCHEMES` (bearer JWT + `x-api-key`), matching the
+  CRUD surface that already exposed the same data. The admin control plane
+  stays bearer-only. Pinned by `test/routes/tenant-api-key-surface.test.ts`.
+
 ## [3.0.1] — 2026-08-13
 
 Polish pass (4-angle review: reuse, simplification, efficiency, altitude). No

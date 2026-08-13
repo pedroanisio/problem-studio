@@ -129,10 +129,17 @@ function rethrowPersistenceError(error: unknown): never {
   throw toReferenceNotFoundError(error) ?? error;
 }
 
-/** Date → ISO 8601; everything else passes through (numeric stays string). */
+/**
+ * Date → ISO 8601; NULL columns are OMITTED (numeric stays string). The
+ * published contract types optional fields as absent-when-unset, never null —
+ * consumers that validate responses against it (the SDK's PALS boundary) fail
+ * closed on explicit nulls, so passing them through violated our own spec
+ * (MCP feedback F1; pinned by test/routes/sparse-serialization.test.ts).
+ */
 function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(row)) {
+    if (v === null) continue;
     out[k] = v instanceof Date ? v.toISOString() : v;
   }
   return out;

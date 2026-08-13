@@ -13,7 +13,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { currentDb } from "../../generated/db.js";
 import { Errors } from "../errors/factories.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
@@ -33,7 +33,7 @@ const ANY = (x: unknown) => x as any;
 const READ_ROLES = ["viewer", "researcher", "admin"];
 
 async function getBrief(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "GetProblemBrief");
@@ -97,7 +97,7 @@ function injectOpenApi(): void {
 
 /** Register the Next Researcher brief route + RBAC. */
 export function registerBriefRoutes(app: FastifyInstance<any, any, any, any, any>): void {
-  POLICIES["GetProblemBrief"] = { schemes: ["bearerAuth"], combinator: "one_of" };
+  POLICIES["GetProblemBrief"] = { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" };
   ROLE_PREDICATES["GetProblemBrief"] = (ctx) => {
     const subject = ctx["subject"] as { roles?: unknown } | undefined;
     const r = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];

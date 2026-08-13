@@ -74,7 +74,7 @@ describe("reasoning route branch behavior", () => {
       reviewedByAgentId: "agent-1",
     });
     expect(rawResolved.statusCode, rawResolved.body).toBe(200);
-    expect(rawResolved.json().appliedAt).toBeNull();
+    expect(rawResolved.json().appliedAt).toBeUndefined(); // unset ⇒ absent (F1)
 
     for (const sourceTable of ["claims", "facts"]) {
       const missing = (
@@ -193,7 +193,7 @@ describe("reasoning route branch behavior", () => {
       reviewedByAgentId: "agent-1",
     });
     expect(shaclResolved.statusCode, shaclResolved.body).toBe(200);
-    expect(shaclResolved.json().propagatedToTable).toBeNull();
-    expect(shaclResolved.json().propagatedToId).toBeNull();
+    expect(shaclResolved.json().propagatedToTable).toBeUndefined(); // unset ⇒ absent (F1)
+    expect(shaclResolved.json().propagatedToId).toBeUndefined(); // unset ⇒ absent (F1)
   });
 });

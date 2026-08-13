@@ -1,7 +1,7 @@
 // hand-added: spec-extension Source list handler
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { ListSourcesForProblemQuerySchema } from "../../types.js";
-import { authenticate } from "../../middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../middleware/auth.js";
 import { authorize } from "../../middleware/rbac.js";
 import { attachTenant, withRequestTenant } from "../../middleware/tenant.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
@@ -9,7 +9,7 @@ import { Errors } from "../../../application/errors/factories.js";
 import { listSourcesByProblem, serializeRow } from "../../repos/index.js";
 
 export async function handleListSourcesForProblem(req: FastifyRequest, reply: FastifyReply) {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
 

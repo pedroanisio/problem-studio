@@ -17,7 +17,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 import { Errors } from "../errors/factories.js";
-import { authenticate } from "../../generated/middleware/auth.js";
+import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
@@ -35,7 +35,7 @@ const WRITE_ROLES = ["researcher", "admin"];
 const READ_ROLES = ["viewer", "researcher", "admin"];
 
 function registerPolicy(op: string, roles: string[]): void {
-  POLICIES[op] = { schemes: ["bearerAuth"], combinator: "one_of" };
+  POLICIES[op] = { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" };
   ROLE_PREDICATES[op] = (ctx) => {
     const subject = ctx["subject"] as { roles?: unknown } | undefined;
     const r = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];
@@ -54,7 +54,7 @@ const SparqlBody = z.object({ query: z.string().min(1) }).strict();
 const CuratedRdfQueryBody = z.object({ query: z.enum(["claims"]) }).strict();
 
 async function syncProblem(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "SyncProblemRdf");
@@ -70,7 +70,7 @@ async function syncProblem(req: FastifyRequest, reply: FastifyReply): Promise<un
 }
 
 async function runSparql(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "RunSparql");
@@ -83,7 +83,7 @@ async function runSparql(req: FastifyRequest, reply: FastifyReply): Promise<unkn
 }
 
 async function runProblemRdfQuery(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  await authenticate(req, [...APPLICATION_AUTH_SCHEMES]);
   rateLimit(req, reply);
   attachTenant(req);
   authorize(req, "QueryProblemRdf");

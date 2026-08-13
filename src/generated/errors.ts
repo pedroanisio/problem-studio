@@ -99,6 +99,16 @@ export function isErrorClass(value: string): value is ErrorClass {
   return Object.prototype.hasOwnProperty.call(ERROR_REGISTRY, value);
 }
 
+// RFC 9457 `type` for a registry class: a path-absolute URI reference
+// ("/errors/<class>") that resolves against the request's own origin on any
+// deployment host and dereferences to GET /errors/:error_class (router.ts).
+// Non-registry titles (framework codes like FST_ERR_*) get "about:blank" —
+// RFC 9457's "no semantics beyond the status code" type — because a
+// /errors/<fastify-code> reference would dangle.
+export function problemTypeUri(title: string): string {
+  return isErrorClass(title) ? `/errors/${title}` : "about:blank";
+}
+
 export function defaultRemediation(errorClass: ErrorClass): Remediation {
   const action = ERROR_REGISTRY[errorClass].remediation;
   switch (action) {

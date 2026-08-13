@@ -9,6 +9,11 @@ services:
       # auth middleware verifies HMAC "local.<payload>.<sig>" bearer tokens
       # signed with this key. Override in any real deployment.
       AUTH_ACCESS_TOKEN_SECRET: ${AUTH_ACCESS_TOKEN_SECRET:-local-dev-secret-change-me}
+      # Local development PII encryption key (AES-256-GCM: must decode to exactly
+      # 32 bytes). This default is the base64 of the ASCII placeholder
+      # "problem-studio-local-dev-pii-32B" — NOT a secret; override in any real
+      # deployment. Without it, /agents refuses all requests with a 422.
+      PII_ENCRYPTION_KEY_BASE64: ${PII_ENCRYPTION_KEY_BASE64:-cHJvYmxlbS1zdHVkaW8tbG9jYWwtZGV2LXBpaS0zMkI=}
       # FRAME Phase 1 RDF triple store (Apache Jena Fuseki). When FUSEKI_URL is
       # set the backend mirrors each problem's RDF into a named graph and serves
       # SPARQL; unset it to run SQL-only (the triple-store routes return 503).
