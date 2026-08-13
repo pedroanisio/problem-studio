@@ -14,6 +14,25 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [3.1.1] — 2026-08-13
+
+### Fixed
+
+- **One undecryptable PII field no longer takes down a collection read**:
+  `GET /agents` returned 500 `ER:INT` ("Unsupported state or unable to
+  authenticate data") for every caller because a single seeded row's
+  `notes` envelope was encrypted under a key the server no longer holds,
+  and the AES-GCM auth failure escaped `decryptEntityPiiForResponse`
+  straight through the CRUD list path. An undecryptable PII field is now
+  redacted **by omission** (absent — the contract's shape for an
+  unavailable value, schema-safe for string and jsonb columns alike) with
+  one structured `pii.decrypt_failed` warning naming entity, field, and
+  row id so the operator can repair or re-key the row. Healthy fields and
+  rows are untouched; PII writes still fail loudly on a missing key.
+  Pinned by `test/unit/pii-decrypt-failure.test.ts` and
+  `test/routes/agents-list-undecryptable.test.ts` (key-rotation replay of
+  the incident). Surfaced by the frame-front v0.3.0 UAT gate.
+
 ## [3.1.0] — 2026-08-13
 
 Best-practices remediation ([BEST_PRACTICES_ALIGNMENT.md](./BEST_PRACTICES_ALIGNMENT.md)
@@ -59,10 +78,11 @@ findings M1–M3, D1–D2), executed test-first with regression guards for each 
   `test/unit/command-pipeline.test.ts` (12 cases, incl. CR9 ordering and
   strict path/body id match).
 
-## [3.1.0] — 2026-08-13
-
-Fixes the two defects surfaced by live MCP verification against real data
-(both were invisible to mock-based tests; new contract suites pin them).
+The same version also fixes the two defects surfaced by live MCP
+verification against real data (both were invisible to mock-based tests;
+new contract suites pin them). These landed as a parallel session's work;
+the duplicate `[3.1.0]` heading the merge produced was folded into this
+single section.
 
 ### Fixed
 

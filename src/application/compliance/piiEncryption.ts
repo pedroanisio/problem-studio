@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 import { PII_FIELDS_BY_ENTITY } from "../../generated/piiRegistry.js";
+import { log } from "../../generated/middleware/observability.js";
 import { Errors } from "../errors/factories.js";
 
 export const PII_ENCRYPTION_KEY_ENV = "PII_ENCRYPTION_KEY_BASE64" as const;
@@ -118,7 +119,30 @@ export function decryptEntityPiiForResponse(entityName: string, row: Record<stri
   for (const field of fields) {
     const value = out[field];
     if (typeof value === "string" && isEncryptedPiiValue(value)) {
-      out[field] = decryptValue(value, field);
+      try {
+        out[field] = decryptValue(value, field);
+      } catch (err) {
+        // AES-GCM auth failure: the envelope was written under a key (or AAD
+        // version) the server no longer holds. One unreadable field must not
+        // take down the whole read — before this catch, a single stale row
+        // 500'd every GET /agents (2026-08-13 frame-front UAT blocker). The
+        // field is redacted BY OMISSION: absent is the contract's shape for
+        // an unavailable value (v3.1.0 sparse-row rule) and is schema-safe
+        // for both string and jsonb PII columns, where a sentinel string
+        // would break spec-validating consumers. The loss of access is NOT
+        // silent: one structured warning per field names the row so the
+        // operator can repair or re-key it.
+        log.warn(
+          {
+            entity: entityName,
+            field,
+            rowId: typeof row.id === "string" ? row.id : undefined,
+            reason: err instanceof Error ? err.message : String(err),
+          },
+          "pii.decrypt_failed: redacting field by omission (stale key or corrupted envelope)",
+        );
+        delete out[field];
+      }
     }
   }
   return out;
