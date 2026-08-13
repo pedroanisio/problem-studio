@@ -30,18 +30,27 @@ async function ctx(sub = "crud-factory-branches") {
 beforeEach(() => __resetRateLimit());
 
 describe("generic CRUD factory branch behavior", () => {
-  it("clamps list pagination and reports a next cursor when the page is full", async () => {
+  // Out-of-range pagination was silently clamped (offset=-10 → 0, limit=999 →
+  // 200, offset=not-a-number → 0). It is now rejected, for the same reason the
+  // ignored problem_id filter was: accepted-then-discarded input misreports
+  // what the server did. See test/routes/crud-list-query-contract.test.ts.
+  it("reports a next cursor when the page is full and refuses invalid pagination", async () => {
     const { get, post } = await ctx("crud-list");
     await post("/problems", { title: "Second", domain: "d", target: "t" });
 
-    const first = await get("/problems?limit=1&offset=-10");
+    const first = await get("/problems?limit=1&offset=0");
     expect(first.statusCode, first.body).toBe(200);
     expect(first.json().items).toHaveLength(1);
     expect(first.json().nextCursor).toBe("1");
 
-    const clamped = await get("/problems?limit=999&offset=not-a-number");
-    expect(clamped.statusCode, clamped.body).toBe(200);
-    expect(clamped.json().items.length).toBeGreaterThan(1);
+    const wide = await get("/problems?limit=200");
+    expect(wide.statusCode, wide.body).toBe(200);
+    expect(wide.json().items.length).toBeGreaterThan(1);
+
+    for (const bad of ["?limit=1&offset=-10", "?limit=999", "?offset=not-a-number"]) {
+      const rejected = await get(`/problems${bad}`);
+      expect(rejected.statusCode, rejected.body).toBe(422);
+    }
   });
 
   it("allows non-transition lifecycle updates without an actor but rejects inconsistent claim state", async () => {

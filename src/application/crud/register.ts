@@ -20,7 +20,7 @@ import { APPLICATION_AUTH_SCHEMES } from "../../generated/middleware/auth.js";
 
 import { PII_FIELDS_BY_ENTITY } from "../../generated/piiRegistry.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
-import { makeCrudHandlers } from "./factory.js";
+import { LIST_MAX_LIMIT, listProblemScoped, makeCrudHandlers } from "./factory.js";
 import { registerPolicies } from "../route-helpers.js";
 
 const WRITE_ROLES = ["researcher", "admin"];
@@ -253,8 +253,21 @@ function injectOpenApi(entity: EntityDef): void {
       summary: `List ${entity.name} (frame_core CRUD)`,
       tags: ["frame_core"],
       parameters: [
-        { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 200 } },
+        { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: LIST_MAX_LIMIT } },
         { name: "offset", in: "query", schema: { type: "integer", minimum: 0 } },
+        // Declared only where the table has the column, because the handler
+        // rejects any query parameter it cannot honour (factory.listQuerySchema
+        // is .strict()). Doc, accepted query, and WHERE clause stay one surface.
+        ...(listProblemScoped(entity)
+          ? [
+              {
+                name: "problem_id",
+                in: "query",
+                description: "Restrict the page to rows belonging to this problem.",
+                schema: { type: "string", minLength: 1 },
+              },
+            ]
+          : []),
       ],
       responses: {
         "200": {

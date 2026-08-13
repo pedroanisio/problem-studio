@@ -68,7 +68,12 @@ describe("CRUD verb roundtrip (agents — no dedup)", () => {
     expect(del.statusCode, del.body).toBe(404);
   });
 
-  it("list pagination clamps query values and exposes nextCursor", async () => {
+  // Pagination used to CLAMP out-of-range values in silence (offset=-5 → 0,
+  // limit=999 → 200). That is the same silent-drop defect as the ignored
+  // problem_id filter, so the contract now rejects instead — see
+  // test/routes/crud-list-query-contract.test.ts. The nextCursor behaviour
+  // this test was really guarding is unchanged.
+  it("list pagination exposes nextCursor and refuses out-of-range values", async () => {
     const { app, jwt } = await ctx();
     for (const name of ["A", "B"]) {
       const created = await app.inject({
@@ -80,7 +85,7 @@ describe("CRUD verb roundtrip (agents — no dedup)", () => {
       expect(created.statusCode, created.body).toBe(201);
     }
 
-    const firstPage = await app.inject({ method: "GET", url: "/agents?limit=1&offset=-5", headers: auth(jwt) });
+    const firstPage = await app.inject({ method: "GET", url: "/agents?limit=1&offset=0", headers: auth(jwt) });
     expect(firstPage.statusCode, firstPage.body).toBe(200);
     expect(firstPage.json().items).toHaveLength(1);
     expect(firstPage.json().nextCursor).toBe("1");
@@ -88,6 +93,9 @@ describe("CRUD verb roundtrip (agents — no dedup)", () => {
     const defaultPage = await app.inject({ method: "GET", url: "/agents", headers: auth(jwt) });
     expect(defaultPage.statusCode, defaultPage.body).toBe(200);
     expect(defaultPage.json().nextCursor).toBeNull();
+
+    const negativeOffset = await app.inject({ method: "GET", url: "/agents?limit=1&offset=-5", headers: auth(jwt) });
+    expect(negativeOffset.statusCode, negativeOffset.body).toBe(422);
   });
 
   it("PATCH and DELETE support idempotent replay", async () => {

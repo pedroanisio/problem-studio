@@ -159,7 +159,9 @@ describe("SaaS tenant stamping expand phase", () => {
     expect(adminGet.statusCode, adminGet.body).toBe(200);
     expect(adminGet.json().id).toBe(problem.id);
 
-    const adminList = await app.inject({ method: "GET", url: "/problems?limit=0&offset=-1", headers: auth(admin) });
+    // (Pagination values must now be in range — this assertion is about the ops
+    // admin seeing across tenants, not about clamping.)
+    const adminList = await app.inject({ method: "GET", url: "/problems?limit=200&offset=0", headers: auth(admin) });
     expect(adminList.statusCode, adminList.body).toBe(200);
     expect(adminList.json().items.some((row: { id: string }) => row.id === problem.id)).toBe(true);
   });

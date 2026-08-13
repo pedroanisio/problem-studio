@@ -17,6 +17,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { z } from "zod";
 
 import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import {
@@ -154,6 +155,38 @@ function columnInfo(entity: EntityDef): ColumnInfo {
     hasVersion: keys.has("version"),
     hasTenantId: keys.has("tenantId"),
   };
+}
+
+export const LIST_DEFAULT_LIMIT = 50;
+export const LIST_MAX_LIMIT = 200;
+
+/**
+ * The query contract for `GET /<resource>` — strict, so a parameter the handler
+ * cannot honour is a 422 rather than a silent drop.
+ *
+ * Field report (2026-08-13): `?problem_id=` was accepted and ignored on every
+ * list route, so a problem-scoped read answered with tenant-wide rows and a
+ * reader concluded another problem's records were misfiled under theirs. A
+ * filter that narrows nothing is worse than no filter: it lies about scope.
+ * `limit` was likewise clamped in silence while the published parameter
+ * declares `maximum: 200`.
+ *
+ * `problem_id` is offered only where the table actually has the column, so the
+ * served OpenAPI, the accepted query, and the emitted WHERE clause are one
+ * surface (see listProblemScoped / injectOpenApi in register.ts).
+ */
+export function listQuerySchema(entity: EntityDef) {
+  const shape: Record<string, z.ZodTypeAny> = {
+    limit: z.coerce.number().int().min(1).max(LIST_MAX_LIMIT).optional(),
+    offset: z.coerce.number().int().min(0).optional(),
+  };
+  if (listProblemScoped(entity)) shape.problem_id = z.string().min(1).optional();
+  return z.object(shape).strict();
+}
+
+/** Does this entity's table carry the `problemId` column the filter needs? */
+export function listProblemScoped(entity: EntityDef): boolean {
+  return "problemId" in getTableColumns(entity.table);
 }
 
 async function tenantFromParent(
@@ -1052,6 +1085,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
   const cols = columnInfo(entity);
   const table = entity.table;
   const idCol = ANY(table).id;
+  const listQuery = listQuerySchema(entity);
   // pg numeric columns arrive as strings; the wire contract says number (CONTENT-03).
   const numericKeys = numericKeysOf(table);
   const serializeRow = (row: Record<string, unknown>) => serializeRowShared(row, numericKeys);
@@ -1212,13 +1246,25 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await requestPreamble(req, reply);
       return withRequestTenant(req, async () => {
       await readPreamble(req, reply, `List${entity.name}`);
-      const q = (req.query ?? {}) as Record<string, unknown>;
-      const limit = Math.min(Math.max(Number(q.limit ?? 50) || 50, 1), 200);
-      const offset = Math.max(Number(q.offset ?? 0) || 0, 0);
-      const tenantIdCol = ANY(table).tenantId;
-      const rows = cols.hasTenantId && !req.tenant?.isAdmin
-        ? await ANY(currentDb().select().from(table)).where(eq(tenantIdCol, req.tenant!.tenantId)).limit(limit).offset(offset)
-        : await ANY(currentDb().select().from(table)).limit(limit).offset(offset);
+      const parsedQuery = listQuery.safeParse(req.query ?? {});
+      if (!parsedQuery.success) throw validationErrorFromZod(parsedQuery.error);
+      const { limit = LIST_DEFAULT_LIMIT, offset = 0, problem_id: problemId } = parsedQuery.data as {
+        limit?: number;
+        offset?: number;
+        problem_id?: string;
+      };
+
+      // Tenant isolation and the caller's problem filter are ANDed into one
+      // WHERE, so narrowing by problem can never widen the tenant scope.
+      const predicates = [];
+      if (cols.hasTenantId && !req.tenant?.isAdmin) {
+        predicates.push(eq(ANY(table).tenantId, req.tenant!.tenantId));
+      }
+      if (problemId !== undefined) predicates.push(eq(ANY(table).problemId, problemId));
+      const query = ANY(currentDb().select().from(table));
+      const rows = predicates.length
+        ? await query.where(and(...predicates)).limit(limit).offset(offset)
+        : await query.limit(limit).offset(offset);
       const items = (rows as Record<string, unknown>[]).map((row) =>
         decryptEntityPiiForResponse(entity.name, serializeRow(row)),
       );

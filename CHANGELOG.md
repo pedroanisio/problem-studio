@@ -28,10 +28,36 @@ follow the repository's semantic-versioning convention. Dates are UTC.
   hand-mirrored — that `make verify` still runs exactly the gates `ci.yml` runs.
   Wired into `make check`, `make verify`, and CI.
 - `make lint` target and `engines.node` (`>=22`) in `package.json`.
+- **`problem_id` filter on the uniform CRUD list surface** — `GET /<resource>?problem_id=X`
+  now narrows the page to that problem, on every `frame_core` resource whose table
+  carries the column. Declared in the served OpenAPI for exactly those resources
+  ([src/application/crud/register.ts](./src/application/crud/register.ts)) and
+  ANDed with the tenant predicate, so a filter can never widen scope.
 
 ### Fixed
 
-- `make verify` omitted the `lint` gate that `ci.yml` runs, contradicting the
+- **List routes accepted `problem_id` and silently ignored it.** `GET /obstructions?problem_id=X`
+  returned every row in the tenant — for a real id, another problem's id, and a
+  garbage uuid alike — because the handler read only `limit`/`offset` and dropped
+  the rest of the query. A problem-scoped read therefore answered with tenant-wide
+  rows; a reader of the Hadamard-668 record concluded from it that another
+  problem's records were misfiled under theirs. Reported from frame-research-lab,
+  2026-08-13. Regression suite:
+  [test/routes/crud-list-query-contract.test.ts](./test/routes/crud-list-query-contract.test.ts).
+
+### Changed
+
+- **BREAKING (list query): undeclared and out-of-range query parameters are now
+  rejected with `422 ER:VAL` instead of being dropped or clamped.** The list query
+  is parsed by a strict per-entity Zod schema
+  ([src/application/crud/factory.ts](./src/application/crud/factory.ts) —
+  `listQuerySchema`): `limit` must satisfy the documented `1..200` (previously
+  clamped, so `limit=999` silently returned 200 rows and `limit=abc` silently
+  returned 50), `offset` must be `>= 0` (previously clamped), and any other
+  parameter — including a camelCase `problemId`, or `problem_id` on a resource
+  with no such column — is refused rather than accepted and discarded. Input the
+  server cannot honour must fail loudly; the previous behaviour let a caller
+  believe a filter or page size had been applied when it had not.
   Makefile's "mirrors ci.yml step for step" contract. The new `verify-mirrors-ci`
   assertion makes the contract executable, so it cannot drift again silently.
 - `package-lock.json` still declared version `3.0.1` after the 3.1.0 and 3.1.1
