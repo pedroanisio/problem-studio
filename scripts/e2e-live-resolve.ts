@@ -79,9 +79,11 @@ async function request(
   ctx: Ctx,
   body?: unknown,
 ): Promise<{ status: number; json: any }> {
+  // Only claim a JSON content-type when there is a body — Fastify 400s an
+  // empty body under an application/json content-type.
   const response = await fetch(`${STUDIO_URL}${path}`, {
     method,
-    headers: { "content-type": "application/json", ...ctx.headers },
+    headers: body === undefined ? ctx.headers : { "content-type": "application/json", ...ctx.headers },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(30_000),
   });
@@ -145,11 +147,13 @@ async function resolveLeg(
     typeof gate.query === "string" && gate.query.startsWith(expectedRefPrefix),
     gate.query,
   );
+  // The gate result stores an abbreviated span digest (first 12 hex chars) —
+  // the full digest lives on the quotation stamp asserted above.
   check(
-    `gate result records ${expectMatch ? "match" : "mismatch"} + span digest`,
+    `gate result records ${expectMatch ? "match" : "mismatch"} + span digest prefix`,
     typeof gate.result === "string" &&
       gate.result.startsWith(expectMatch ? "match" : "mismatch") &&
-      gate.result.includes(String(json.digest)),
+      gate.result.includes(String(json.digest).slice(0, 12)),
     gate.result,
   );
 }
