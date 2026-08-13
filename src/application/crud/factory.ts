@@ -131,13 +131,6 @@ function rethrowPersistenceError(error: unknown): never {
   throw toReferenceNotFoundError(error) ?? error;
 }
 
-/**
- * Date → ISO 8601; NULL columns are OMITTED (numeric stays string). The
- * published contract types optional fields as absent-when-unset, never null —
- * consumers that validate responses against it (the SDK's PALS boundary) fail
- * closed on explicit nulls, so passing them through violated our own spec
- * (MCP feedback F1; pinned by test/routes/sparse-serialization.test.ts).
- */
 interface ColumnInfo {
   keys: Set<string>;
   hasCreatedAt: boolean;
