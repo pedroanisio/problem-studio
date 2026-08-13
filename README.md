@@ -82,6 +82,33 @@ API documentation:
 
 For local iteration, use `npm run dev`. `npm start` is a production-mode entrypoint and expects the compiled artifact at `dist/generated/server.js`, so run `npm run build` first if you want to boot the built output locally.
 
+## Task runner
+
+[Makefile](./Makefile) wraps the `package.json` scripts and adds the workspace
+hygiene targets npm cannot express. `make help` lists every target; `make verify`
+runs the CI gates locally in the same order as
+[.github/workflows/ci.yml](./.github/workflows/ci.yml).
+
+Cleanup is tiered by how an artifact is recovered, because "not core" does not
+imply "disposable" — several gitignored paths exist only on disk:
+
+| Target | Removes | Recovered by |
+|---|---|---|
+| `make clean` | `dist/`, `coverage/`, `__pycache__/`, `*.pyc`, `*.tsbuildinfo` | `make build`, `make test-coverage` |
+| `make clean-reports` | `docs/erd.svg`, `drift-risk-map.*`, `doc-hygiene-report.md`, `quarantine-*` | re-running the generating tool |
+| `make distclean` | the above plus `node_modules/`, `.venv*/` | `make install` |
+| `make clean-dry` | nothing — previews the first two tiers | — |
+
+**Never deleted by any target** (gitignored *and* unrecoverable): the real
+`.env`, `backups/`, `.agent-tasks/`, `.claude/settings*.json`, and two working
+scripts that are ignored yet have no copy in git — `doc-quarantine.sh` and
+[scripts/generate_erd.py](./scripts/generate_erd.py).
+
+Since "core" is defined as *git-tracked*, that classification is a hand-mirror of
+`.gitignore` and would rot the first time a new artifact appears.
+`make clean-audit` asserts the four lists still partition the ignored set and
+exits non-zero on an unclassified path.
+
 ## Profile matrix
 
 | Feature | mvp | production | event_driven |
