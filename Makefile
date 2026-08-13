@@ -72,8 +72,8 @@ PRUNE := -path ./.git -prune -o -path ./node_modules -prune -o \
 DEL       ?= rm -rf
 DEL_LABEL ?= removed
 
-.PHONY: help install dev build start verify test test-coverage test-postgres-rls \
-        test-phase2 check check-docs check-nlp check-db-generate check-frame \
+.PHONY: help install dev build start lint verify test test-coverage test-postgres-rls \
+        test-phase2 check doctor check-docs check-nlp check-db-generate check-frame \
         gen-frame db-generate db-migrate seed-hadamard validate-paper \
         changelog-draft \
         docker-build docker-up docker-down docker-logs \
@@ -109,6 +109,10 @@ build:
 start:
 	$(NPM) start
 
+## lint: correctness-focused lint over the source (biome)
+lint:
+	$(NPM) run lint
+
 # ---------------------------------------------------------------------------
 # Test
 # ---------------------------------------------------------------------------
@@ -134,12 +138,20 @@ test-phase2:
 # ---------------------------------------------------------------------------
 
 ## verify: run every CI gate locally, in CI order
-verify: build test-coverage check-db-generate check-nlp test-postgres-rls \
-        check-docs check-frame
+verify: doctor build lint test-coverage check-db-generate check-nlp \
+        test-postgres-rls check-docs check-frame
 	@echo "==> all CI gates passed"
 
 ## check: run the guards only (no build, no Postgres) — fast pre-commit sweep
-check: check-docs check-nlp check-db-generate check-frame
+check: doctor check-docs check-nlp check-db-generate check-frame
+
+## doctor: assert the environment and repo wiring are sound (preflight for verify)
+# Proves what `verify` assumes: Node major agrees across engines/Dockerfile/CI,
+# the lockfile matches package.json and is installed, .env.example is the exact
+# bidirectional contract of what the code reads, no secret is committed, and
+# `make verify` still mirrors ci.yml step for step. Runs no build and no tests.
+doctor:
+	$(NPM) run check:env
 
 ## check-docs: doc-drift guard over README.md and docs/**
 check-docs:

@@ -34,6 +34,12 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      # Preflight: everything the gates below assume — Node major agreement
+      # across engines/Dockerfile/this workflow, lockfile/package.json sync, the
+      # bidirectional .env.example contract, secret hygiene, and the assertion
+      # that `make verify` still mirrors this file step for step.
+      - name: Environment + wiring soundness guard
+        run: npm run check:env
       - name: Build (tsc — type-check gate)
         run: npm run build
       # M1 (BEST_PRACTICES_ALIGNMENT.md): the source itself gets the same

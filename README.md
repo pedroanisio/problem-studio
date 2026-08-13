@@ -89,6 +89,24 @@ hygiene targets npm cannot express. `make help` lists every target; `make verify
 runs the CI gates locally in the same order as
 [.github/workflows/ci.yml](./.github/workflows/ci.yml).
 
+`make doctor` is the preflight both of those assume. `verify` proves the code is
+correct; `doctor` proves the checkout it runs in is sound, and every assertion is
+derived from the files themselves rather than from a hand-maintained list:
+
+| Asserted | Failure it catches |
+|---|---|
+| Node major agrees across `engines`, `Dockerfile`, and CI | the image ships a runtime nothing tested |
+| `package-lock.json` matches `package.json`, and is installed | `npm ci` resolves a tree no local test ran against |
+| every `process.env.*` read in `src/` is declared in `.env.example` | an undocumented knob arriving as `undefined` in production |
+| every `.env.example` key is referenced by code or infrastructure | a documented knob that configures nothing |
+| credential keys are marked `# secret` and left empty; the real `.env` is ignored and untracked | a committed secret |
+| `make verify` runs exactly the npm scripts `ci.yml` runs | a CI gate nobody can reproduce locally, or a local gate CI never blocks on |
+| every npm script the Makefile calls exists; `make help` and `.PHONY` cover every target | a target that fails only on invocation |
+| every README references [DISCLAIMER.md](./DISCLAIMER.md) | the [CLAUDE.md](./CLAUDE.md) mandate silently lapsing |
+
+Optional tooling (`docker`, `python3`, `psql`) is reported but never fatal — its
+absence limits which targets are runnable, it does not make the checkout unsound.
+
 Cleanup is tiered by how an artifact is recovered, because "not core" does not
 imply "disposable" — several gitignored paths exist only on disk:
 

@@ -14,6 +14,29 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [Unreleased]
+
+### Added
+
+- **Environment + wiring soundness guard** — `make doctor` / `npm run check:env`
+  ([scripts/check-environment.mjs](./scripts/check-environment.mjs)). Asserts the
+  preconditions `make verify` silently assumed: Node major agreement across
+  `engines`/`Dockerfile`/CI, lockfile↔`package.json` sync and installation, the
+  bidirectional `.env.example` contract (every var read is declared, every var
+  declared is read), secret hygiene, `make help`/`.PHONY` completeness, the
+  CLAUDE.md DISCLAIMER mandate, and — derived from `make -n verify` rather than
+  hand-mirrored — that `make verify` still runs exactly the gates `ci.yml` runs.
+  Wired into `make check`, `make verify`, and CI.
+- `make lint` target and `engines.node` (`>=22`) in `package.json`.
+
+### Fixed
+
+- `make verify` omitted the `lint` gate that `ci.yml` runs, contradicting the
+  Makefile's "mirrors ci.yml step for step" contract. The new `verify-mirrors-ci`
+  assertion makes the contract executable, so it cannot drift again silently.
+- `package-lock.json` still declared version `3.0.1` after the 3.1.0 and 3.1.1
+  bumps; regenerated (metadata only, no dependency tree change).
+
 ## [3.1.1] — 2026-08-13
 
 ### Fixed

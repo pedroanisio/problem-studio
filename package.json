@@ -3,6 +3,9 @@
   "version": "3.1.1",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "tsx watch src/generated/server.ts",
     "build": "tsc -p tsconfig.json",
@@ -12,6 +15,7 @@
     "lint": "biome lint .",
     "test:postgres-rls": "REAL_POSTGRES_DATABASE_URL=${REAL_POSTGRES_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/problem_studio} vitest run test/integration/tenant-rls.postgres.test.ts",
     "test:phase2-services": "vitest run test/external-services/canonical-extractor-service.test.ts test/external-services/provider-adapters.test.ts test/external-services/owl-reasoner-service.test.ts test/external-services/provider-fixtures.test.ts",
+    "check:env": "node scripts/check-environment.mjs",
     "check:nlp-architecture": "node scripts/check-nlp-architecture.mjs",
     "check:db-generate": "node scripts/check-db-generate-idempotent.mjs",
     "db:generate": "drizzle-kit generate",
