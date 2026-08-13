@@ -317,7 +317,7 @@ export const Execution = z.object({
     label: z.string(),
     value: z.number(),
     unit: z.string().optional(),
-    direction: z.enum(["minimize", "maximize"]),
+    direction: z.enum(["minimize", "maximize"]).optional(), // absent ⇒ pure measurement
     target: z.number().optional(),
     isExact: z.boolean().default(false), // false ⇒ evidence is E:CMP-partial / E:HEU, not E:ENM/E:PRF
     interval: z.object({

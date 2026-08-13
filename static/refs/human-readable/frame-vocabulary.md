@@ -101,6 +101,19 @@ Strength of support attached to a claim or step. (EPCL `E:*`, with `CTR` and
 `VRF` requires strength ≥ medium. Text generation alone is `E:HEU` at most
 (the Verification Law). `E:CMP`/`E:REF` require the actual tool call.
 
+### 2.1 Resolvable citations — `Quotation.sourceLocator` (ADR-0005)
+
+A quotation may carry a structured pointer into a source system:
+`{system: "doc-ray", documentId, ordinalStart, ordinalEnd}` (a sentence slice,
+per doc-ray's citation handles) or `{system: "scrapper", captureId}` (a stored
+web capture). `POST /quotations/{id}/resolve` fetches the cited span through
+the `DOC_RAY_URL`/`SCRAPPER_URL` hooks and records the outcome: the quotation
+is stamped (`resolvedAt`/`resolvedMatch`/`resolvedDigest` — server-set, never
+writable) and a `GT-4` GateRecord (`TL:STO`, produces `E:REF`) carries the
+query and the honest match/mismatch result. This is the tool call behind an
+`E:REF` tag for stored sources. **Quote fidelity ≠ claim truth**: resolution
+proves the source says the quoted words, not that the supported claim holds.
+
 ## 3. Verdicts (two scopes — do not conflate)
 
 ### 3.1 Problem / hypothesis verdict — `problemVerdict`
@@ -277,7 +290,7 @@ Added so a real attack history (e.g. H(668)) round-trips without loss.
 - **Reduction** (`RED-*`) — a directional problem→problem map: `from`, `to`, `direction` ∈ {Sufficient, Necessary, Equivalent}. `SBO-3/4/6` typically *produce* reductions.
 - **ClaimRelationship** — the claim DAG edge: `type` ∈ {implies, depends_on, supports, contradicts, specializes, refines}. Restores acyclicity and candidate-integrity.
 - **FormalModel** — opaque attachment for the deferred `[R]` layer (presheaf, spectral-sheaf, cohomology, galois-arithmetic, variance-collapse, solution-profile). Carries `status` ∈ {Proved, Framework, Speculative} → quality {`VRF`, `DRV`, `CNJ`}, plus a verification string. Content round-trips before the full categorical layer exists.
-- **progressMetrics** (on `Trial.execution`; plural since ADR-0004) — an array of `label`, `value`, optional `unit`, `direction` ∈ {minimize, maximize}, optional `target`, `isExact`, and optional `interval` (`lo`, `hi`, `confidence` ∈ [0,1]) for replicated stochastic measurements. `isExact=false` ⇒ the evidence is `E:CMP`-partial / `E:HEU`, not `E:ENM`/`E:PRF`; an interval never makes a value exact.
+- **progressMetrics** (on `Trial.execution`; plural since ADR-0004) — an array of `label`, `value`, optional `unit`, optional `direction` ∈ {minimize, maximize} (absent ⇒ pure measurement), optional `target`, `isExact`, and optional `interval` (`lo`, `hi`, `confidence` ∈ [0,1]) for replicated stochastic measurements. `isExact=false` ⇒ the evidence is `E:CMP`-partial / `E:HEU`, not `E:ENM`/`E:PRF`; an interval never makes a value exact.
 - **TrialArtifact** (ADR-0004) — a first-class artifact row on a trial, converging TRAIL §9.2 (`artifactType` `AR:*`, `artifactLocation`, `artifactVerified`) with the RE-CRT 6.2 receipt discipline: inline `content` **or** external `bundlePath`, plus `manifestRoot` (Merkle root over file contents) and `bundleDigest`. Integrity gate: `verified` ⇒ `manifestRoot` ∨ (`content` ∧ `bundleDigest`). A receipt certifies integrity and completeness, not correctness.
 
 **Frontier derivation (revised).** The frontier is computed from three inputs,

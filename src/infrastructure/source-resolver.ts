@@ -1,0 +1,180 @@
+// ADR-0005 — resolvable evidence: fetch the span a Quotation.sourceLocator
+// cites from its source system, so the quote can be mechanically checked
+// against the stored source (the Verification Law applied to citations).
+//
+// Integration is URL-hook only (DOC_RAY_URL / SCRAPPER_URL) — plain fetch
+// against services the operator runs; no vendor SDK, mirroring the
+// canonical-extractor pattern. Errors are typed and name their cause; an
+// unreachable source is an error, never a silent non-match.
+
+import { createHash } from "node:crypto";
+
+export type SourceLocator =
+  | {
+      system: "doc-ray";
+      documentId: string;
+      ordinalStart: number;
+      ordinalEnd: number;
+      charStart?: number;
+      charEnd?: number;
+    }
+  | { system: "scrapper"; captureId: string; url?: string; sha256?: string };
+
+export interface SourceResolution {
+  system: "doc-ray" | "scrapper";
+  /** Human-readable pointer used in gate-record queries (e.g. "doc-ray:d0c-1#41-42"). */
+  ref: string;
+  /** The fetched span, verbatim as the source system returned it. */
+  text: string;
+  /** sha256 hex of the verbatim span — the integrity anchor stored on the quotation. */
+  digest: string;
+}
+
+export type SourceResolverFailure = "unconfigured" | "unreachable" | "not-found" | "bad-response";
+
+export class SourceResolverError extends Error {
+  constructor(
+    readonly system: "doc-ray" | "scrapper",
+    readonly reason: SourceResolverFailure,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export interface SourceResolverOptions {
+  fetch?: typeof globalThis.fetch;
+  docRayUrl?: string;
+  scrapperUrl?: string;
+  timeoutMs?: number;
+}
+
+const DEFAULT_TIMEOUT_MS = 10_000;
+
+const sha256 = (s: string): string => createHash("sha256").update(s).digest("hex");
+
+/** Whitespace-insensitive (but case-sensitive) containment: does the span contain the quoted body? */
+export function quotationBodyMatchesSpan(body: string, span: string): boolean {
+  const norm = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
+  return norm(span).includes(norm(body));
+}
+
+const DOC_RAY_QUERY = `query CitedSpan($id: ID!, $fromOrdinal: Int!, $toOrdinal: Int!, $limit: Int!) {
+  document(id: $id) {
+    sentences(fromOrdinal: $fromOrdinal, toOrdinal: $toOrdinal, limit: $limit) {
+      ordinal
+      text
+      charStart
+      charEnd
+    }
+  }
+}`;
+
+async function request(
+  system: "doc-ray" | "scrapper",
+  fetchImpl: typeof globalThis.fetch,
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  try {
+    return await fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (error) {
+    throw new SourceResolverError(
+      system,
+      "unreachable",
+      `${system} at ${url} is unreachable: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+async function fetchDocRaySpan(
+  locator: Extract<SourceLocator, { system: "doc-ray" }>,
+  options: SourceResolverOptions,
+): Promise<SourceResolution> {
+  const base = options.docRayUrl ?? process.env.DOC_RAY_URL;
+  if (!base) {
+    throw new SourceResolverError("doc-ray", "unconfigured", "doc-ray is not configured: set DOC_RAY_URL");
+  }
+  const fetchImpl = options.fetch ?? globalThis.fetch;
+  const limit = Math.max(1, locator.ordinalEnd - locator.ordinalStart + 1);
+  const response = await request(
+    "doc-ray",
+    fetchImpl,
+    `${base.replace(/\/$/, "")}/graphql`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        query: DOC_RAY_QUERY,
+        variables: { id: locator.documentId, fromOrdinal: locator.ordinalStart, toOrdinal: locator.ordinalEnd, limit },
+      }),
+    },
+    options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  );
+  if (!response.ok) {
+    throw new SourceResolverError("doc-ray", "bad-response", `doc-ray /graphql returned HTTP ${response.status}`);
+  }
+  const payload = (await response.json().catch(() => null)) as {
+    data?: { document?: { sentences?: Array<{ text?: unknown }> } | null };
+  } | null;
+  if (!payload || payload.data === undefined) {
+    throw new SourceResolverError("doc-ray", "bad-response", "doc-ray returned a non-GraphQL payload");
+  }
+  const document = payload.data.document;
+  if (!document) {
+    throw new SourceResolverError("doc-ray", "not-found", `doc-ray has no document ${locator.documentId}`);
+  }
+  const sentences = Array.isArray(document.sentences) ? document.sentences : [];
+  if (sentences.length === 0) {
+    throw new SourceResolverError(
+      "doc-ray",
+      "not-found",
+      `doc-ray document ${locator.documentId} has no sentences in ordinals ${locator.ordinalStart}–${locator.ordinalEnd}`,
+    );
+  }
+  const text = sentences.map((s) => String(s.text ?? "")).join(" ");
+  return {
+    system: "doc-ray",
+    ref: `doc-ray:${locator.documentId}#${locator.ordinalStart}-${locator.ordinalEnd}`,
+    text,
+    digest: sha256(text),
+  };
+}
+
+async function fetchScrapperSpan(
+  locator: Extract<SourceLocator, { system: "scrapper" }>,
+  options: SourceResolverOptions,
+): Promise<SourceResolution> {
+  const base = options.scrapperUrl ?? process.env.SCRAPPER_URL;
+  if (!base) {
+    throw new SourceResolverError("scrapper", "unconfigured", "scrapper is not configured: set SCRAPPER_URL");
+  }
+  const fetchImpl = options.fetch ?? globalThis.fetch;
+  const url = `${base.replace(/\/$/, "")}/api/text-content?content_id=${encodeURIComponent(locator.captureId)}&format=text`;
+  const response = await request("scrapper", fetchImpl, url, { method: "GET" }, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  if (response.status === 404) {
+    throw new SourceResolverError("scrapper", "not-found", `scrapper has no capture ${locator.captureId}`);
+  }
+  if (!response.ok) {
+    throw new SourceResolverError("scrapper", "bad-response", `scrapper /api/text-content returned HTTP ${response.status}`);
+  }
+  const payload = (await response.json().catch(() => null)) as { text_content?: unknown } | null;
+  if (!payload || typeof payload.text_content !== "string") {
+    throw new SourceResolverError("scrapper", "bad-response", "scrapper response carries no text_content");
+  }
+  return {
+    system: "scrapper",
+    ref: `scrapper:${locator.captureId}`,
+    text: payload.text_content,
+    digest: sha256(payload.text_content),
+  };
+}
+
+/** Fetch the cited span for a locator from its source system. */
+export async function fetchSourceSpan(
+  locator: SourceLocator,
+  options: SourceResolverOptions = {},
+): Promise<SourceResolution> {
+  return locator.system === "doc-ray" ? fetchDocRaySpan(locator, options) : fetchScrapperSpan(locator, options);
+}

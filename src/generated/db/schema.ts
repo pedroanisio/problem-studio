@@ -743,6 +743,14 @@ export const quotations = pgTable(
       .notNull()
       .references(() => works.id),
     locator: text("locator").notNull(),
+    // ADR-0005 — resolvable evidence: a structured pointer into doc-ray
+    // (documentId + sentence ordinals) or scrapper (captureId). Nullable:
+    // physical sources keep only the free-text locator above.
+    sourceLocator: jsonb("source_locator"),
+    // Server-set by POST /quotations/{id}/resolve — never writable via CRUD.
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolvedMatch: boolean("resolved_match"),
+    resolvedDigest: text("resolved_digest"),
     body: text("body").notNull(),
     bodyLanguage: text("body_language").notNull(),
     emphasis: text("emphasis"),

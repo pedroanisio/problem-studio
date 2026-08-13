@@ -36,6 +36,7 @@ import { registerShaclRoutes } from "../application/rdf/shacl.js";
 import { registerReasoningRoutes } from "../application/reasoning/routes.js";
 import { registerFrontierRoutes } from "../application/frontier.js";
 import { registerVocabularyRoutes } from "../application/frame/vocabulary.js";
+import { registerQuotationResolveRoute } from "../application/quotations/resolve-route.js";
 import { registerDossierRoutes } from "../application/frame/dossier.js";
 import { registerEvaluationRoutes } from "../application/evaluation/generativeness.js";
 import { registerBriefRoutes } from "../application/evaluation/brief.js";
@@ -168,6 +169,11 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // GET /frame/vocabulary — mechanized FRAME vocabulary + rules (live enums +
   // canonical docs). Public reference data; cannot drift from the enforced schema.
   registerVocabularyRoutes(app);
+
+  // POST /quotations/:id/resolve — ADR-0005 resolvable evidence: check the
+  // quotation against the doc-ray/scrapper span its sourceLocator cites and
+  // record the outcome (quotation stamp + GT-4 gate record + outbox event).
+  registerQuotationResolveRoute(app);
 
   // GET /problems/:id/dossier — the full problem read-model in one call
   // (problem + every problem-scoped collection + derived frontier/bibliography),

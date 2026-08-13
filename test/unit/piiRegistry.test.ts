@@ -90,6 +90,8 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "Quotation.problemId",
   "Quotation.workId",
   "Quotation.locator",
+  // ADR-0005: a machine pointer into doc-ray/scrapper (ids + ordinals) — no personal data.
+  "Quotation.sourceLocator",
   "Quotation.body",
   "Quotation.bodyLanguage",
   "Quotation.emphasis",

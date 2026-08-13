@@ -39,6 +39,29 @@ shape are rejected with the usual `ER:*` envelope.
   with `frame-schema.ts` `Agent.kind` (see `frame-core-reconciliation.md`).
 - **`trials.parameters`** (jsonb) — the design point a trial executed; with
   `parent`, sweeps map as parent invocation + child per point.
+- **Resolvable evidence** ([ADR-0005](./docs/adr/0005-resolvable-evidence.md)):
+  `Quotation.sourceLocator` — a structured pointer into **doc-ray** (documentId
+  + sentence ordinals + optional char offsets) or **scrapper** (captureId) —
+  and `POST /quotations/{id}/resolve`, which fetches the cited span through the
+  `DOC_RAY_URL` / `SCRAPPER_URL` hooks, checks whitespace-insensitive
+  containment of the quotation body, stamps the quotation
+  (`resolvedAt`/`resolvedMatch`/`resolvedDigest`, server-set), mints a **GT-4
+  GateRecord** (`TL:STO`, `producesEvidence: E:REF`) with the query and the
+  honest match/mismatch result, and emits `QuotationResolved`. An unreachable
+  or unconfigured source is a 502 and records nothing (no gate record without
+  a tool call). Quote fidelity ≠ claim truth: claim verification remains a
+  separate act that may cite the gate record. Migration
+  `drizzle/0031_gray_falcon.sql` (nullable columns, no backfill).
+
+### Migration guidance (2.x → 3.0.0)
+
+- Run `npm run db:migrate` for migrations 0030 (rewrites `progressMetric` →
+  `progressMetrics`) and 0031 (adds `quotations.source_locator` + resolution
+  stamps; nullable, no backfill).
+- Writers of `Trial.execution.progressMetric` (singular) must switch to the
+  `progressMetrics` array.
+- To use quotation resolution, set `DOC_RAY_URL` and/or `SCRAPPER_URL`; leaving
+  them unset keeps the endpoint failing closed with `external_service_failed`.
 
 ## [2.0.0] — 2026-08-13
 
