@@ -45,18 +45,12 @@ describe("doc-ray adapter", () => {
   });
 
   it("null document → typed not-found error", async () => {
-    await expect(
-      fetchSourceSpan(locator, {
-        docRayUrl: "http://doc-ray.local",
-        fetch: async () => okJson({ data: { document: null } }),
-      }),
-    ).rejects.toThrowError(SourceResolverError);
-    await expect(
-      fetchSourceSpan(locator, {
-        docRayUrl: "http://doc-ray.local",
-        fetch: async () => okJson({ data: { document: null } }),
-      }),
-    ).rejects.toMatchObject({ reason: "not-found" });
+    const err = await fetchSourceSpan(locator, {
+      docRayUrl: "http://doc-ray.local",
+      fetch: async () => okJson({ data: { document: null } }),
+    }).catch((e) => e);
+    expect(err).toBeInstanceOf(SourceResolverError);
+    expect(err.reason).toBe("not-found");
   });
 
   it("empty sentence slice → not-found (a locator must cite something)", async () => {
@@ -90,10 +84,9 @@ describe("doc-ray adapter", () => {
   });
 
   it("missing DOC_RAY_URL → unconfigured error naming the hook", async () => {
-    await expect(fetchSourceSpan(locator, { fetch: async () => okJson({}) })).rejects.toMatchObject({
-      reason: "unconfigured",
-    });
-    await expect(fetchSourceSpan(locator, { fetch: async () => okJson({}) })).rejects.toThrowError(/DOC_RAY_URL/);
+    const err = await fetchSourceSpan(locator, { fetch: async () => okJson({}) }).catch((e) => e);
+    expect(err).toMatchObject({ reason: "unconfigured" });
+    expect(String(err.message)).toContain("DOC_RAY_URL");
   });
 });
 

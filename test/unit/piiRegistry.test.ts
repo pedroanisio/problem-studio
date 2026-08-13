@@ -543,5 +543,14 @@ describe("hasPii", () => {
 
     expect(staleRegistryFields).toEqual([]);
     expect(unclassified).toEqual([]);
+
+    // Reverse direction: an allowlist entry whose field was renamed or removed
+    // must fail the build too, or the "every field is classified" guarantee
+    // silently degrades into "…or matches a stale string".
+    const knownKeys = new Set(
+      ENTITIES.flatMap((entity) => [...schemaKeys(entity.create as any)].map((f) => `${entity.name}.${f}`)),
+    );
+    const staleAllowlist = [...NON_PII_ENTITY_FIELDS].filter((k) => !knownKeys.has(k));
+    expect(staleAllowlist).toEqual([]);
   });
 });

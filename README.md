@@ -259,6 +259,7 @@ Beyond the CRUD surface above, these routes are registered from
 | RDF / triple store (Phase 1) | `POST /sparql`, `POST /problems/{id}/sync`, `POST /problems/{id}/rdf/query`, `GET /problems/{id}/export`, `GET /problems/{id}/validate` | [rdf/](./src/application/rdf/) |
 | Evaluation | `GET /problems/{id}/metrics`, `GET /problems/{id}/brief`, `GET /problems/{id}/generativeness` | [evaluation/](./src/application/evaluation/) |
 | FRAME | `GET /frame/vocabulary`, `GET /problems/{id}/dossier`, `GET /problems/{id}/frontier` | [frame/](./src/application/frame/) |
+| Resolvable evidence (ADR-0005) | `POST /quotations/{id}/resolve` — check a quotation against the doc-ray/scrapper span its `sourceLocator` cites; mints a GT-4 gate record (`DOC_RAY_URL`/`SCRAPPER_URL` hooks) | [quotations/](./src/application/quotations/) |
 | Dedup review | `GET /dedup-reviews`, `POST /dedup-reviews/{id}/resolve` | [dedup-review.ts](./src/application/dedup-review.ts) |
 | Papers / import | `GET /problems/{id}/paper`, `POST /problems/{id}/import`, `POST /problems/{id}/bibliography/import` | [papers/](./src/application/papers/), [import/](./src/application/import/) |
 | Observability | `GET /metrics` (Prometheus) | [buildApp.ts](./src/generated/buildApp.ts) |

@@ -225,6 +225,13 @@
       "when": 1786633957395,
       "tag": "0031_gray_falcon",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1786636544047,
+      "tag": "0032_fixed_lethal_legion",
+      "breakpoints": true
     }
   ]
 }

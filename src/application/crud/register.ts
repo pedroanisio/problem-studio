@@ -17,24 +17,15 @@ import { z } from "zod";
 import { ERROR_REGISTRY, type ErrorClass } from "../../generated/errors.js";
 import { openapi } from "../../generated/openapi.js";
 import { APPLICATION_AUTH_SCHEMES } from "../../generated/middleware/auth.js";
-import { POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
+
 import { PII_FIELDS_BY_ENTITY } from "../../generated/piiRegistry.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
 import { makeCrudHandlers } from "./factory.js";
+import { registerPolicies } from "../route-helpers.js";
 
 const WRITE_ROLES = ["researcher", "admin"];
 const READ_ROLES = ["viewer", "researcher", "admin"];
 
-function rolesInclude(ctx: Record<string, unknown>, allowed: string[]): boolean {
-  const subject = ctx["subject"] as { roles?: unknown } | undefined;
-  const roles = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];
-  return allowed.some((r) => roles.includes(r));
-}
-
-function registerPolicies(op: string, roles: string[]): void {
-  POLICIES[op] = { schemes: [...APPLICATION_AUTH_SCHEMES], combinator: "one_of" };
-  ROLE_PREDICATES[op] = (ctx) => rolesInclude(ctx, roles);
-}
 
 type ErrorResponseScope =
   | "write"
@@ -406,11 +397,12 @@ export function registerCrudRoutes(app: FastifyInstance<any, any, any, any, any>
     const h = makeCrudHandlers(entity);
     const base = `/${entity.resource}`;
 
-    registerPolicies(`Create${entity.name}`, WRITE_ROLES);
-    registerPolicies(`List${entity.name}`, READ_ROLES);
-    registerPolicies(`Get${entity.name}`, READ_ROLES);
-    registerPolicies(`Update${entity.name}`, WRITE_ROLES);
-    registerPolicies(`Delete${entity.name}`, WRITE_ROLES);
+    // CRUD accepts both application auth schemes (bearer JWT + tenant API key).
+    registerPolicies(`Create${entity.name}`, WRITE_ROLES, [...APPLICATION_AUTH_SCHEMES]);
+    registerPolicies(`List${entity.name}`, READ_ROLES, [...APPLICATION_AUTH_SCHEMES]);
+    registerPolicies(`Get${entity.name}`, READ_ROLES, [...APPLICATION_AUTH_SCHEMES]);
+    registerPolicies(`Update${entity.name}`, WRITE_ROLES, [...APPLICATION_AUTH_SCHEMES]);
+    registerPolicies(`Delete${entity.name}`, WRITE_ROLES, [...APPLICATION_AUTH_SCHEMES]);
 
     app.post(base, h.create);
     app.get(base, h.list);

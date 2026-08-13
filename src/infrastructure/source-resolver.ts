@@ -9,16 +9,9 @@
 
 import { createHash } from "node:crypto";
 
-export type SourceLocator =
-  | {
-      system: "doc-ray";
-      documentId: string;
-      ordinalStart: number;
-      ordinalEnd: number;
-      charStart?: number;
-      charEnd?: number;
-    }
-  | { system: "scrapper"; captureId: string; url?: string; sha256?: string };
+import type { SourceLocator } from "../domain/source-locator.js";
+
+export type { SourceLocator };
 
 export interface SourceResolution {
   system: "doc-ray" | "scrapper";
@@ -52,6 +45,24 @@ export interface SourceResolverOptions {
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 const sha256 = (s: string): string => createHash("sha256").update(s).digest("hex");
+
+/** Resolve one adapter's endpoint config, throwing `unconfigured` when its URL hook is unset. */
+function endpoint(
+  system: "doc-ray" | "scrapper",
+  override: string | undefined,
+  envVar: "DOC_RAY_URL" | "SCRAPPER_URL",
+  options: SourceResolverOptions,
+): { base: string; fetchImpl: typeof globalThis.fetch; timeoutMs: number } {
+  const base = override ?? process.env[envVar];
+  if (!base) {
+    throw new SourceResolverError(system, "unconfigured", `${system} is not configured: set ${envVar}`);
+  }
+  return {
+    base: base.replace(/\/$/, ""),
+    fetchImpl: options.fetch ?? globalThis.fetch,
+    timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  };
+}
 
 /** Whitespace-insensitive (but case-sensitive) containment: does the span contain the quoted body? */
 export function quotationBodyMatchesSpan(body: string, span: string): boolean {
@@ -92,16 +103,12 @@ async function fetchDocRaySpan(
   locator: Extract<SourceLocator, { system: "doc-ray" }>,
   options: SourceResolverOptions,
 ): Promise<SourceResolution> {
-  const base = options.docRayUrl ?? process.env.DOC_RAY_URL;
-  if (!base) {
-    throw new SourceResolverError("doc-ray", "unconfigured", "doc-ray is not configured: set DOC_RAY_URL");
-  }
-  const fetchImpl = options.fetch ?? globalThis.fetch;
+  const { base, fetchImpl, timeoutMs } = endpoint("doc-ray", options.docRayUrl, "DOC_RAY_URL", options);
   const limit = Math.max(1, locator.ordinalEnd - locator.ordinalStart + 1);
   const response = await request(
     "doc-ray",
     fetchImpl,
-    `${base.replace(/\/$/, "")}/graphql`,
+    `${base}/graphql`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -110,7 +117,7 @@ async function fetchDocRaySpan(
         variables: { id: locator.documentId, fromOrdinal: locator.ordinalStart, toOrdinal: locator.ordinalEnd, limit },
       }),
     },
-    options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    timeoutMs,
   );
   if (!response.ok) {
     throw new SourceResolverError("doc-ray", "bad-response", `doc-ray /graphql returned HTTP ${response.status}`);
@@ -146,13 +153,9 @@ async function fetchScrapperSpan(
   locator: Extract<SourceLocator, { system: "scrapper" }>,
   options: SourceResolverOptions,
 ): Promise<SourceResolution> {
-  const base = options.scrapperUrl ?? process.env.SCRAPPER_URL;
-  if (!base) {
-    throw new SourceResolverError("scrapper", "unconfigured", "scrapper is not configured: set SCRAPPER_URL");
-  }
-  const fetchImpl = options.fetch ?? globalThis.fetch;
-  const url = `${base.replace(/\/$/, "")}/api/text-content?content_id=${encodeURIComponent(locator.captureId)}&format=text`;
-  const response = await request("scrapper", fetchImpl, url, { method: "GET" }, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const { base, fetchImpl, timeoutMs } = endpoint("scrapper", options.scrapperUrl, "SCRAPPER_URL", options);
+  const url = `${base}/api/text-content?content_id=${encodeURIComponent(locator.captureId)}&format=text`;
+  const response = await request("scrapper", fetchImpl, url, { method: "GET" }, timeoutMs);
   if (response.status === 404) {
     throw new SourceResolverError("scrapper", "not-found", `scrapper has no capture ${locator.captureId}`);
   }

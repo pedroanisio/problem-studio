@@ -1,0 +1,1 @@
+DROP INDEX "trial_artifacts_trial_idx";

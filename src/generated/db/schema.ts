@@ -1730,7 +1730,8 @@ export const trialArtifacts = pgTable(
   (t) => ({
     byTenant: index("trial_artifacts_tenant_idx").on(t.tenantId),
     byProblem: index("trial_artifacts_problem_idx").on(t.problemId),
-    byTrial: index("trial_artifacts_trial_idx").on(t.trialId),
+    // (trial_id) alone is served by this composite's prefix — a separate
+    // trial_artifacts_trial_idx would only double the index write amplification.
     byKind: index("trial_artifacts_kind_idx").on(t.trialId, t.kind),
     contentOrBundle: check(
       "trial_artifacts_content_or_bundle",

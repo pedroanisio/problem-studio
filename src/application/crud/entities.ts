@@ -114,6 +114,7 @@ import {
   trialHistoryErrors,
 } from "../../domain/frame-core.js";
 import type { ReferenceDescriptor } from "./references.js";
+import { sourceLocatorSchema } from "../../domain/source-locator.js";
 
 // ── Field builders ──────────────────────────────────────────────────────────
 const enumOf = (e: { enumValues: readonly string[] }) =>
@@ -133,34 +134,6 @@ const iso639 = z
 const jsonOpt = z.record(z.string(), z.unknown()).optional();
 const strArrayOpt = z.array(z.string()).optional();
 const strategyBasis = z.enum(["SB:TXT", "SB:LIT", "SB:DRV", "SB:HEU", "SB:ELM", "SB:CNT", "SB:EXT"]);
-// ADR-0005 — resolvable evidence: a structured pointer into a source system.
-// doc-ray cites a sentence slice (ordinals per its citation handles); scrapper
-// cites a stored capture. Discriminated so an unknown system is a 422, not data.
-const sourceLocatorSchema = z
-  .discriminatedUnion("system", [
-    z
-      .object({
-        system: z.literal("doc-ray"),
-        documentId: z.string().min(1),
-        ordinalStart: z.number().int().min(0),
-        ordinalEnd: z.number().int().min(0),
-        charStart: z.number().int().min(0).optional(),
-        charEnd: z.number().int().min(0).optional(),
-      })
-      .refine((l) => l.ordinalEnd >= l.ordinalStart, {
-        message: "ordinalEnd must be >= ordinalStart",
-        path: ["ordinalEnd"],
-      }),
-    z.object({
-      system: z.literal("scrapper"),
-      captureId: z.string().min(1),
-      url: z.string().url().optional(),
-      sha256: z
-        .string()
-        .regex(/^[0-9a-f]{64}$/, "must be a lowercase sha256 hex digest")
-        .optional(),
-    }),
-  ]);
 const anyOperator = z.enum(ANY_OPERATORS);
 const failureModeSchema = z
   .object({

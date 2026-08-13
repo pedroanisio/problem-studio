@@ -292,9 +292,11 @@ export function checkChangelogVersion({ version, changelogText }) {
 export function checkDocDrift(root = ROOT) {
   const docs = projectDocs(root);
   const problems = [];
+  // Read each doc exactly once — both the per-doc loop and the corpus-level
+  // checks below consume this map.
+  const docTexts = docs.map((file) => ({ file, text: readFileSync(file, "utf8") }));
 
-  for (const file of docs) {
-    const text = readFileSync(file, "utf8");
+  for (const { file, text } of docTexts) {
     const dir = path.dirname(file);
 
     for (const m of text.matchAll(DRIZZLE_RE)) {
@@ -335,7 +337,6 @@ export function checkDocDrift(root = ROOT) {
     problems.push(...checkChangelogVersion({ version: pkg.version, changelogText: readFileSync(changelogPath, "utf8") }));
   }
 
-  const docTexts = docs.map((file) => ({ file, text: readFileSync(file, "utf8") }));
   problems.push(
     ...checkDocumentedPorts({
       composeText: readFileSync(path.join(root, "docker-compose.yml"), "utf8"),

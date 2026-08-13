@@ -5,11 +5,10 @@
 // outbox event records what was applied and what was rejected. A dismissed
 // watch records the observation but does not fire.
 import { beforeEach, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { outboxEvents } from "../_helpers/outbox.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
-import { eventsOutbox } from "../../src/generated/db/schema.js";
 
 const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
 const iso = "2026-01-01T00:00:00.000Z";
@@ -38,13 +37,6 @@ async function ctx(sub: string) {
   return { app, post, patch, get, problem, watch, observe };
 }
 
-async function outboxEvents(name: string): Promise<Array<Record<string, any>>> {
-  // Imported lazily: src/generated/db.js binds its pool at module load, and the
-  // harness injects the pg-mem pool only when getRouteHarness() boots the app.
-  const { currentDb } = await import("../../src/generated/db.js");
-  const rows = await (currentDb().select().from(eventsOutbox) as any).where(eq(eventsOutbox.eventName, name));
-  return rows as Array<Record<string, any>>;
-}
 
 describe("observation-create fires its watch", () => {
   it("unblocks a direction: watch → triggered, direction takes resultingStatus", async () => {

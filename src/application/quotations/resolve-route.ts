@@ -7,6 +7,10 @@
 //   • a QuotationResolved outbox event reports what happened.
 // An unreachable or unconfigured source is an error and records NOTHING: a
 // gate record without a real tool call would itself violate the law.
+//
+// The external fetch deliberately runs OUTSIDE any database transaction — a
+// held connection across a slow third-party round-trip would starve the pool.
+// Read (txn) → fetch (no txn) → write (txn); the three writes stay atomic.
 
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -16,35 +20,21 @@ import { currentDb } from "../../generated/db.js";
 import { gateRecords, quotations } from "../../generated/db/schema.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { Errors } from "../errors/factories.js";
-import { authenticate } from "../../generated/middleware/auth.js";
-import { rateLimit } from "../../generated/middleware/rateLimit.js";
-import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
-import { authorize, POLICIES, ROLE_PREDICATES } from "../../generated/middleware/rbac.js";
+import { withRequestTenant } from "../../generated/middleware/tenant.js";
 import { openapi } from "../../generated/openapi.js";
+import { ANY, WRITE_ROLES, registerPolicies, routePreamble } from "../route-helpers.js";
+import { sourceLocatorSchema } from "../../domain/source-locator.js";
 import {
   fetchSourceSpan,
   quotationBodyMatchesSpan,
   SourceResolverError,
-  type SourceLocator,
 } from "../../infrastructure/source-resolver.js";
 
-const ANY = (x: unknown) => x as any;
-const WRITE_ROLES = ["researcher", "admin"];
-
-function rolesInclude(ctx: Record<string, unknown>, allowed: string[]): boolean {
-  const subject = ctx["subject"] as { roles?: unknown } | undefined;
-  const roles = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];
-  return allowed.some((r) => roles.includes(r));
-}
-
 async function resolveQuotation(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
-  rateLimit(req, reply);
-  attachTenant(req);
-  authorize(req, "ResolveQuotation");
+  await routePreamble(req, reply, "ResolveQuotation");
+  const quotationId = (req.params as { id: string }).id;
 
-  return withRequestTenant(req, async () => {
-    const quotationId = (req.params as { id: string }).id;
+  const quotation = await withRequestTenant(req, async () => {
     const rows = await ANY(
       currentDb()
         .select({
@@ -59,87 +49,94 @@ async function resolveQuotation(req: FastifyRequest, reply: FastifyReply): Promi
       .where(eq(quotations.id, quotationId))
       .limit(1);
     if (!rows.length) throw Errors.notFound("Quotation not found");
-    const quotation = rows[0] as {
-      id: string;
-      tenantId: string;
-      problemId: string;
-      body: string;
-      sourceLocator: unknown;
-    };
+    return rows[0] as { id: string; tenantId: string; problemId: string; body: string; sourceLocator: unknown };
+  });
 
-    if (!quotation.sourceLocator || typeof quotation.sourceLocator !== "object") {
-      throw Errors.validationFailed("quotation has no sourceLocator; set one before resolving", [
-        { path: "/sourceLocator", value: null, rule: "required-for-resolution" },
-      ]);
-    }
-    const locator = quotation.sourceLocator as SourceLocator;
+  // Persisted JSONB is untrusted until re-parsed (PALS) — a row predating a
+  // schema tightening must fail here as a 422, not dispatch to the wrong system.
+  const parsed = sourceLocatorSchema.safeParse(quotation.sourceLocator);
+  if (!parsed.success) {
+    throw Errors.validationFailed("quotation has no valid sourceLocator; set one before resolving", [
+      { path: "/sourceLocator", value: quotation.sourceLocator ?? null, rule: "required-for-resolution" },
+    ]);
+  }
 
-    let span: Awaited<ReturnType<typeof fetchSourceSpan>>;
-    try {
-      span = await fetchSourceSpan(locator);
-    } catch (error) {
-      if (error instanceof SourceResolverError) {
-        // Nothing was checked — record nothing (no gate record without a tool call).
-        throw Errors.externalServiceFailed(
-          `source resolution failed (${error.system}, ${error.reason}): ${error.message}`,
-        );
-      }
-      throw error;
-    }
-
-    const match = quotationBodyMatchesSpan(quotation.body, span.text);
-    const resolvedAt = new Date();
-    const gateRecordId = randomUUID();
-    const tenantId = quotation.tenantId;
-
-    // withRequestTenant already runs this handler inside the tenant-bound
-    // transaction (currentDb() resolves to it), so the three writes below are
-    // atomic: any throw rolls back the gate record, the stamp, and the event.
-    const tx = currentDb() as any;
-    {
-      await tx.insert(gateRecords).values({
-        id: gateRecordId,
-        ...(tenantId ? { tenantId } : {}),
-        problemId: quotation.problemId,
-        gate: "GT-4",
-        tool: "TL:STO",
-        query: `${span.ref} ⊇ quotation ${quotation.id}?`,
-        result: `${match ? "match" : "mismatch"} (span sha256 ${span.digest.slice(0, 12)}…)`,
-        producesEvidence: "E:REF",
-        createdAt: resolvedAt,
-      });
-      await tx
-        .update(quotations)
-        .set({ resolvedAt, resolvedMatch: match, resolvedDigest: span.digest, updatedAt: resolvedAt })
-        .where(eq(quotations.id, quotation.id));
-      await enqueueEvent(
-        "QuotationResolved",
-        {
-          quotationId: quotation.id,
-          problemId: quotation.problemId,
-          system: span.system,
-          ref: span.ref,
-          match,
-          digest: span.digest,
-          gateRecordId,
-        },
-        tenantId,
-        tx,
+  let span: Awaited<ReturnType<typeof fetchSourceSpan>>;
+  try {
+    span = await fetchSourceSpan(parsed.data);
+  } catch (error) {
+    if (error instanceof SourceResolverError) {
+      // Nothing was checked — record nothing (no gate record without a tool call).
+      throw Errors.externalServiceFailed(
+        `source resolution failed (${error.system}, ${error.reason}): ${error.message}`,
       );
     }
+    throw error;
+  }
 
-    reply.code(200);
-    return {
-      quotationId: quotation.id,
-      match,
-      digest: span.digest,
-      gateRecordId,
-      resolvedAt: resolvedAt.toISOString(),
-    };
+  const match = quotationBodyMatchesSpan(quotation.body, span.text);
+  const resolvedAt = new Date();
+  const gateRecordId = randomUUID();
+
+  await withRequestTenant(req, async () => {
+    // Inside the tenant transaction: a throw rolls back all three writes.
+    const db = ANY(currentDb());
+    await db.insert(gateRecords).values({
+      id: gateRecordId,
+      tenantId: quotation.tenantId,
+      problemId: quotation.problemId,
+      gate: "GT-4",
+      tool: "TL:STO",
+      query: `${span.ref} ⊇ quotation ${quotation.id}?`,
+      result: `${match ? "match" : "mismatch"} (span sha256 ${span.digest.slice(0, 12)}…)`,
+      producesEvidence: "E:REF",
+      createdAt: resolvedAt,
+    });
+    await db
+      .update(quotations)
+      .set({ resolvedAt, resolvedMatch: match, resolvedDigest: span.digest, updatedAt: resolvedAt })
+      .where(eq(quotations.id, quotation.id));
+    await enqueueEvent(
+      "QuotationResolved",
+      {
+        quotationId: quotation.id,
+        problemId: quotation.problemId,
+        system: span.system,
+        ref: span.ref,
+        match,
+        digest: span.digest,
+        gateRecordId,
+      },
+      quotation.tenantId,
+      db,
+    );
   });
+
+  reply.code(200);
+  return {
+    quotationId: quotation.id,
+    match,
+    digest: span.digest,
+    gateRecordId,
+    resolvedAt: resolvedAt.toISOString(),
+  };
 }
 
 function injectOpenApi(): void {
+  // Named component (not inline) so codegen consumers get a typed, validated
+  // result — the same contract discipline as the CRUD registrar.
+  const schemas = (openapi.components as { schemas: Record<string, unknown> }).schemas;
+  schemas["ResolveQuotationResult"] = {
+    type: "object",
+    required: ["quotationId", "match", "digest", "gateRecordId", "resolvedAt"],
+    properties: {
+      quotationId: { type: "string" },
+      match: { type: "boolean" },
+      digest: { type: "string", description: "sha256 hex of the fetched span" },
+      gateRecordId: { type: "string" },
+      resolvedAt: { type: "string", format: "date-time" },
+    },
+  };
   const paths = openapi.paths as Record<string, any>;
   paths["/quotations/{id}/resolve"] = {
     post: {
@@ -157,23 +154,11 @@ function injectOpenApi(): void {
         "200": {
           description: "Resolution outcome (recorded on the quotation and as a gate record)",
           content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["quotationId", "match", "digest", "gateRecordId", "resolvedAt"],
-                properties: {
-                  quotationId: { type: "string" },
-                  match: { type: "boolean" },
-                  digest: { type: "string", description: "sha256 hex of the fetched span" },
-                  gateRecordId: { type: "string" },
-                  resolvedAt: { type: "string", format: "date-time" },
-                },
-              },
-            },
+            "application/json": { schema: { $ref: "#/components/schemas/ResolveQuotationResult" } },
           },
         },
         "404": { description: "unknown quotation" },
-        "422": { description: "quotation has no sourceLocator" },
+        "422": { description: "quotation has no valid sourceLocator" },
         "502": { description: "source system unreachable or unconfigured — nothing recorded" },
       },
     },
@@ -181,8 +166,7 @@ function injectOpenApi(): void {
 }
 
 export function registerQuotationResolveRoute(app: FastifyInstance): void {
-  POLICIES["ResolveQuotation"] = { schemes: ["bearerAuth"], combinator: "one_of" };
-  ROLE_PREDICATES["ResolveQuotation"] = (ctx) => rolesInclude(ctx, WRITE_ROLES);
+  registerPolicies("ResolveQuotation", WRITE_ROLES);
   injectOpenApi();
   app.post("/quotations/:id/resolve", resolveQuotation);
 }

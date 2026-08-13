@@ -14,6 +14,31 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [3.0.1] — 2026-08-13
+
+Polish pass (4-angle review: reuse, simplification, efficiency, altitude). No
+API surface change; one schema change.
+
+### Changed
+
+- **Shared route plumbing** (`src/application/route-helpers.ts`): `rolesInclude`
+  / `registerPolicies` / the auth preamble existed in seven copies across the
+  hand-written route files; all now import one module.
+- **Locator single source of truth** (`src/domain/source-locator.ts`): the zod
+  schema is the only definition; the resolver derives its type from it and the
+  resolve route re-parses persisted JSONB before trusting it (422 on invalid).
+- **Resolve route holds no transaction across the external fetch**: read (txn)
+  → doc-ray/scrapper fetch (no txn) → atomic writes (txn); the pool is no
+  longer pinned for up to 10 s per resolve. The 200 response is now a named
+  OpenAPI component (`ResolveQuotationResult`) for typed SDK generation.
+- **`GET /frame/vocabulary` is built once** at registration and served
+  pre-serialized (it rebuilt ~50 KB of JSON per request on a public endpoint);
+  the outbox event catalog is memoized.
+- **Migration 0032** drops `trial_artifacts_trial_idx` — a strict prefix of the
+  `(trial_id, kind)` composite; it only doubled index write amplification.
+- Doc-drift guard reads each doc once; shared `outboxEvents` test helper; PII
+  allowlist now checked for stale entries in both directions.
+
 ## [3.0.0] — 2026-08-13
 
 Computational-run parity ([ADR-0004](./docs/adr/0004-trial-artifacts-run-parity.md)):

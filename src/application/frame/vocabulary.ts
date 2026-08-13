@@ -194,6 +194,11 @@ function injectOpenApi(): void {
 
 /** Register GET /frame/vocabulary (public — no auth). */
 export function registerVocabularyRoutes(app: FastifyInstance<any, any, any, any, any>): void {
-  app.get("/frame/vocabulary", async () => buildFrameVocabulary());
+  // Every input (pgEnums, ENTITIES, canonical docs, the transition matrix) is
+  // frozen after module load, so build once at registration and pre-serialize —
+  // this is a public, unauthenticated endpoint and was the cheapest DoS surface
+  // in the service when it rebuilt ~50 KB of JSON per request.
+  const body = JSON.stringify(buildFrameVocabulary());
+  app.get("/frame/vocabulary", async (_req, reply) => reply.type("application/json").send(body));
   injectOpenApi();
 }

@@ -6,14 +6,12 @@
 // per the Verification Law) plus resolution fields on the quotation itself.
 // An unreachable source records NOTHING — no gate record without a tool call.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { outboxEvents } from "../_helpers/outbox.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
-import { eventsOutbox } from "../../src/generated/db/schema.js";
 
 const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
-const iso = "2026-01-01T00:00:00.000Z";
 
 beforeEach(() => __resetRateLimit());
 afterEach(() => {
@@ -78,13 +76,7 @@ async function ctx(sub: string) {
         ...body,
       })
     ).json();
-  return { app, post, get, problem, work, quotation };
-}
-
-async function outboxEvents(name: string): Promise<Array<Record<string, any>>> {
-  const { currentDb } = await import("../../src/generated/db.js");
-  const rows = await (currentDb().select().from(eventsOutbox) as any).where(eq(eventsOutbox.eventName, name));
-  return rows as Array<Record<string, any>>;
+  return { post, get, problem, work, quotation };
 }
 
 describe("quotation sourceLocator validation", () => {

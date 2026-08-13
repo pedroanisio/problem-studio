@@ -66,5 +66,11 @@ export function eventCatalog(): Record<string, string> {
         "(payload: previousState, newState, changedByAgentId, reason).";
     }
   }
-  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+  return (cachedCatalog ??= Object.fromEntries(
+    Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)),
+  ));
 }
+
+// ENTITIES and STATIC_EVENTS are frozen after module load, so the catalog is
+// computed once; it used to sit, rebuilt per request, on the public vocabulary route.
+let cachedCatalog: Record<string, string> | undefined;

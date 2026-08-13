@@ -26,7 +26,8 @@ import { Errors } from "./errors/factories.js";
 import { authenticate } from "../generated/middleware/auth.js";
 import { rateLimit } from "../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../generated/middleware/tenant.js";
-import { authorize, POLICIES, ROLE_PREDICATES } from "../generated/middleware/rbac.js";
+import { authorize } from "../generated/middleware/rbac.js";
+import { registerPolicies } from "./route-helpers.js";
 import { openapi } from "../generated/openapi.js";
 import { claimAuditLog, claims, deduplicationResults } from "../generated/db/schema.js";
 
@@ -40,16 +41,6 @@ function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
-function rolesInclude(ctx: Record<string, unknown>, allowed: string[]): boolean {
-  const subject = ctx["subject"] as { roles?: unknown } | undefined;
-  const roles = Array.isArray(subject?.roles) ? (subject!.roles as unknown[]) : [];
-  return allowed.some((r) => roles.includes(r));
-}
-
-function registerPolicies(op: string, roles: string[]): void {
-  POLICIES[op] = { schemes: ["bearerAuth"], combinator: "one_of" };
-  ROLE_PREDICATES[op] = (ctx) => rolesInclude(ctx, roles);
-}
 
 const ResolveBody = z
   .object({
