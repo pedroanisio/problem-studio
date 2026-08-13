@@ -20,6 +20,15 @@ services:
       FUSEKI_URL: http://fuseki:3030
       FUSEKI_DATASET: frame
       FUSEKI_PASSWORD: ${FUSEKI_PASSWORD:-admin}
+      # ADR-0005 resolvable evidence — source-system hooks. Unset ⇒ POST
+      # /quotations/{id}/resolve fails 502 "unconfigured" (typed, records
+      # nothing). doc-ray's managed deployment speaks MCP (Bearer token);
+      # a self-hosted doc-ray can use the GraphQL hook instead. Values live
+      # in the host-local .env (the token is a secret — never commit it).
+      DOC_RAY_MCP_URL: ${DOC_RAY_MCP_URL:-}
+      DOC_RAY_MCP_TOKEN: ${DOC_RAY_MCP_TOKEN:-}
+      DOC_RAY_URL: ${DOC_RAY_URL:-}
+      SCRAPPER_URL: ${SCRAPPER_URL:-}
     depends_on:
       db:
         condition: service_healthy

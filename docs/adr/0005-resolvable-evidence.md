@@ -82,3 +82,34 @@ as its literature check. Mismatches are recorded as honestly as matches.
   surfaces at the next spec pin.
 - Ingest automation (scrapper capture → doc-ray ingest → Work/Quotation creation) is
   deliberately out of scope here; locators are set by clients today.
+
+## 6. Addendum (2026-08-13, same day): MCP transport for doc-ray
+
+§2.2 assumed doc-ray's GraphQL is reachable wherever the studio runs. The managed
+doc-ray deployment (`https://doc-ray.com`) falsified that assumption: its posture is
+"anonymous API off"; the public origin serves the session-authed webapp (GraphQL
+POSTs get a CSRF 400), and the only public **machine** surface is the Bearer-authed
+MCP endpoint at `/mcp` (verified live 2026-08-13: `POST /graphql` → 400 CSRF,
+`POST /mcp` unauthenticated → 401 + OAuth resource metadata).
+
+Decision: the doc-ray adapter gains a second transport, selected by configuration —
+same locator, same ref format (`doc-ray:<id>#<from>-<to>`), same digest and
+gate-record wording (transport-invariant by construction, `docRayResolution()`):
+
+- **`DOC_RAY_MCP_URL`** (+ optional **`DOC_RAY_MCP_TOKEN`**) — Streamable-HTTP MCP:
+  `initialize` → `tools/call read_document_sentences(document_id, from_ordinal,
+  to_ordinal)`, plain fetch in `src/infrastructure/mcp-client.ts` (no MCP SDK —
+  the URL-hook rule extends to protocol clients). Takes precedence when both
+  hooks are set. Tolerates JSON and SSE responses; prefers `structuredContent`,
+  falls back to JSON-in-text blocks (FastMCP list returns).
+- **`DOC_RAY_URL`** — the original GraphQL hook, still correct for self-hosted
+  doc-ray stacks (their `/graphql` is directly reachable in-network).
+
+MCP failure taxonomy maps onto the existing typed failures (`network` →
+`unreachable`; HTTP/RPC/tool errors → `bad-response`, 401 messages name the missing
+token; empty row set → `not-found`), so `resolve-route` and its 502 contract are
+untouched. Scrapper is unchanged — its REST API has no managed deployment.
+
+Verified end to end by `scripts/e2e-live-resolve.ts` (see
+`docs/resolvable-evidence-e2e.md`): live doc-ray MCP + scrapper REST, match,
+mismatch, and gate-record assertions against a deployed studio.

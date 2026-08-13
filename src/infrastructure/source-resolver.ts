@@ -2,14 +2,19 @@
 // cites from its source system, so the quote can be mechanically checked
 // against the stored source (the Verification Law applied to citations).
 //
-// Integration is URL-hook only (DOC_RAY_URL / SCRAPPER_URL) — plain fetch
-// against services the operator runs; no vendor SDK, mirroring the
-// canonical-extractor pattern. Errors are typed and name their cause; an
+// Integration is URL-hook only — plain fetch against services the operator
+// runs; no vendor SDK, mirroring the canonical-extractor pattern. doc-ray has
+// two transports because it has two real deployments: self-hosted stacks
+// expose GraphQL (DOC_RAY_URL), while the managed deployment's only machine
+// surface is its Bearer-authed MCP endpoint (DOC_RAY_MCP_URL +
+// DOC_RAY_MCP_TOKEN, e.g. https://doc-ray.com/mcp). The MCP hook takes
+// precedence when both are set. Errors are typed and name their cause; an
 // unreachable source is an error, never a silent non-match.
 
 import { createHash } from "node:crypto";
 
 import type { SourceLocator } from "../domain/source-locator.js";
+import { callMcpTool, McpToolError } from "./mcp-client.js";
 
 export type { SourceLocator };
 
@@ -38,6 +43,9 @@ export class SourceResolverError extends Error {
 export interface SourceResolverOptions {
   fetch?: typeof globalThis.fetch;
   docRayUrl?: string;
+  /** MCP endpoint hook (managed doc-ray); takes precedence over the GraphQL hook. */
+  docRayMcpUrl?: string;
+  docRayMcpToken?: string;
   scrapperUrl?: string;
   timeoutMs?: number;
 }
@@ -99,10 +107,85 @@ async function request(
   }
 }
 
+/** Shared assembly: order rows, join texts, ref + digest — transport-invariant. */
+function docRayResolution(
+  locator: Extract<SourceLocator, { system: "doc-ray" }>,
+  sentences: Array<{ ordinal?: unknown; text?: unknown }>,
+): SourceResolution {
+  if (sentences.length === 0) {
+    throw new SourceResolverError(
+      "doc-ray",
+      "not-found",
+      `doc-ray document ${locator.documentId} has no sentences in ordinals ${locator.ordinalStart}–${locator.ordinalEnd}`,
+    );
+  }
+  const text = [...sentences]
+    .sort((a, b) => Number(a.ordinal ?? 0) - Number(b.ordinal ?? 0))
+    .map((s) => String(s.text ?? ""))
+    .join(" ");
+  return {
+    system: "doc-ray",
+    ref: `doc-ray:${locator.documentId}#${locator.ordinalStart}-${locator.ordinalEnd}`,
+    text,
+    digest: sha256(text),
+  };
+}
+
+/** MCP transport: the managed deployment's read_document_sentences tool over Streamable HTTP. */
+async function fetchDocRaySpanViaMcp(
+  locator: Extract<SourceLocator, { system: "doc-ray" }>,
+  mcpUrl: string,
+  options: SourceResolverOptions,
+): Promise<SourceResolution> {
+  const token = options.docRayMcpToken ?? process.env["DOC_RAY_MCP_TOKEN"];
+  let rows: unknown[];
+  try {
+    const result = await callMcpTool(
+      mcpUrl,
+      "read_document_sentences",
+      {
+        document_id: locator.documentId,
+        from_ordinal: locator.ordinalStart,
+        to_ordinal: locator.ordinalEnd,
+        limit: Math.max(1, locator.ordinalEnd - locator.ordinalStart + 1),
+        response_format: "concise",
+      },
+      {
+        ...(token !== undefined ? { token } : {}),
+        ...(options.fetch !== undefined ? { fetch: options.fetch } : {}),
+        ...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
+      },
+    );
+    rows = result.rows;
+  } catch (error) {
+    if (error instanceof McpToolError) {
+      throw new SourceResolverError(
+        "doc-ray",
+        error.kind === "network" ? "unreachable" : "bad-response",
+        error.message,
+      );
+    }
+    throw error;
+  }
+  const sentences = rows.filter(
+    (row): row is { ordinal?: unknown; text?: unknown } => typeof row === "object" && row !== null,
+  );
+  return docRayResolution(locator, sentences);
+}
+
 async function fetchDocRaySpan(
   locator: Extract<SourceLocator, { system: "doc-ray" }>,
   options: SourceResolverOptions,
 ): Promise<SourceResolution> {
+  const mcpUrl = options.docRayMcpUrl ?? process.env["DOC_RAY_MCP_URL"];
+  if (mcpUrl) return fetchDocRaySpanViaMcp(locator, mcpUrl.replace(/\/$/, ""), options);
+  if (!(options.docRayUrl ?? process.env["DOC_RAY_URL"])) {
+    throw new SourceResolverError(
+      "doc-ray",
+      "unconfigured",
+      "doc-ray is not configured: set DOC_RAY_MCP_URL (+ DOC_RAY_MCP_TOKEN) for the managed MCP surface, or DOC_RAY_URL for a self-hosted GraphQL API",
+    );
+  }
   const { base, fetchImpl, timeoutMs } = endpoint("doc-ray", options.docRayUrl, "DOC_RAY_URL", options);
   const limit = Math.max(1, locator.ordinalEnd - locator.ordinalStart + 1);
   const response = await request(
@@ -133,20 +216,7 @@ async function fetchDocRaySpan(
     throw new SourceResolverError("doc-ray", "not-found", `doc-ray has no document ${locator.documentId}`);
   }
   const sentences = Array.isArray(document.sentences) ? document.sentences : [];
-  if (sentences.length === 0) {
-    throw new SourceResolverError(
-      "doc-ray",
-      "not-found",
-      `doc-ray document ${locator.documentId} has no sentences in ordinals ${locator.ordinalStart}–${locator.ordinalEnd}`,
-    );
-  }
-  const text = sentences.map((s) => String(s.text ?? "")).join(" ");
-  return {
-    system: "doc-ray",
-    ref: `doc-ray:${locator.documentId}#${locator.ordinalStart}-${locator.ordinalEnd}`,
-    text,
-    digest: sha256(text),
-  };
+  return docRayResolution(locator, sentences as Array<{ ordinal?: unknown; text?: unknown }>);
 }
 
 async function fetchScrapperSpan(
