@@ -232,6 +232,20 @@
       "when": 1786636544047,
       "tag": "0032_fixed_lethal_legion",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1786657590522,
+      "tag": "0033_nosy_dagger",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1786657898658,
+      "tag": "0034_session_assessments_rls",
+      "breakpoints": true
     }
   ]
 }

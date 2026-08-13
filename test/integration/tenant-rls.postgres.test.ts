@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 const tenantOwnedTables = [
   "problems",
+  "session_assessments",
   "agents",
   "works",
   "claims",

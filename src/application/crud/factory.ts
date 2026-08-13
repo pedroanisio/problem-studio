@@ -1113,6 +1113,25 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       const advisoryReferences = await assertReferencesExist(entity, data, currentDb(), ENTITIES);
 
+      // Composite natural key (EntityDef.uniqueBy): refuse a create matching an
+      // existing row on all key fields. The schema's unique index backs this on
+      // real postgres; the check here also covers the pg-mem harness and yields
+      // a proper duplicate envelope instead of a raw 23505.
+      if (entity.uniqueBy) {
+        const t = ANY(table);
+        let q = ANY(currentDb().select({ id: t.id }).from(table));
+        for (const field of entity.uniqueBy) {
+          q = q.where(eq(t[field], data[field]));
+        }
+        const clash = await q.limit(1);
+        if (clash.length) {
+          throw Errors.duplicateResource(
+            `${entity.name} already exists for (${entity.uniqueBy.map((f) => `${f}=${String(data[f])}`).join(", ")})`,
+            String((clash[0] as Record<string, unknown>).id),
+          );
+        }
+      }
+
       // FRAME Phase 0: reject an exact canonical-hash duplicate within scope
       // before the row is written; stamp the dedup columns onto the row on a miss.
       const dedupCols = entity.dedup ? await dedupCreateGate(entity, data, id, req.tenant?.tenantId) : {};

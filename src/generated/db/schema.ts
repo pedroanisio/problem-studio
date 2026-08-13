@@ -1423,6 +1423,36 @@ export const frameSessions = pgTable(
   }),
 );
 
+// ADR-0007 Phase 1 (FRAME-VISION clean-slate rule): a session's disposition
+// toward a claim — orthogonal to the claim's own epistemic state, which only
+// evidence may move. One row per (session, claim); 'unreviewed' is the
+// default a fresh session inherits.
+export const sessionDisposition = pgEnum("session_disposition", ["unreviewed", "accepted", "contested"]);
+
+export const sessionAssessments = pgTable(
+  "session_assessments",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+    frameSessionId: text("frame_session_id")
+      .notNull()
+      .references(() => frameSessions.id, { onDelete: "cascade" }),
+    claimId: text("claim_id")
+      .notNull()
+      .references(() => claims.id, { onDelete: "cascade" }),
+    disposition: sessionDisposition("disposition").notNull().default("unreviewed"),
+    rationale: text("rationale"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byTenant: index("session_assessments_tenant_idx").on(t.tenantId),
+    bySession: index("session_assessments_session_idx").on(t.frameSessionId),
+    onePerSessionClaim: uniqueIndex("session_assessments_session_claim_uq").on(t.frameSessionId, t.claimId),
+  }),
+);
+
 export const proposedTrials = pgTable(
   "proposed_trials",
   {

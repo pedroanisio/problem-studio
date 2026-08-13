@@ -68,3 +68,4 @@ jobs:
           npm run check:frame-epcl-align
           npm run check:frame-trail-align
           npm run check:frame-bcp-align
+          npm run check:frame-recrt-align

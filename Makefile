@@ -165,19 +165,21 @@ check-nlp:
 check-db-generate:
 	$(NPM) run check:db-generate
 
-## check-frame: assert the four FRAME ontology/alignment files match src/
+## check-frame: assert the five FRAME ontology/alignment files match src/
 check-frame:
 	$(NPM) run check:frame-owl
 	$(NPM) run check:frame-epcl-align
 	$(NPM) run check:frame-trail-align
 	$(NPM) run check:frame-bcp-align
+	$(NPM) run check:frame-recrt-align
 
-## gen-frame: regenerate the four FRAME ontology/alignment files
+## gen-frame: regenerate the five FRAME ontology/alignment files
 gen-frame:
 	$(NPM) run gen:frame-owl
 	$(NPM) run gen:frame-epcl-align
 	$(NPM) run gen:frame-trail-align
 	$(NPM) run gen:frame-bcp-align
+	$(NPM) run gen:frame-recrt-align
 
 ## validate-paper: run the academic-paper validator
 validate-paper:

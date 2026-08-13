@@ -57,6 +57,8 @@ import {
   formalModelType,
   formalizationLevel,
   frameSessions,
+  sessionAssessments,
+  sessionDisposition,
   frontierStatus,
   gateCode,
   gateRecords,
@@ -221,6 +223,13 @@ export interface EntityDef {
    * The table MUST carry `canonical_form` / `canonical_hash_value` columns.
    */
   dedup?: { textField: string; scopeField: string };
+  /**
+   * Composite natural key: a create whose values for these fields all match an
+   * existing row is refused as a duplicate (409). Enforced in the factory (the
+   * pg-mem harness does not honour composite unique indexes) AND by a real
+   * unique index in the schema for defence-in-depth on production postgres.
+   */
+  uniqueBy?: readonly string[];
   /**
    * Lifecycle-transition audit (product-definition §6.2). When set, any PATCH
    * that changes `stateField` to a NEW value appends a row to `auditTable`
@@ -800,6 +809,25 @@ export const ENTITIES: EntityDef[] = [
       changeCondition: optText,
       terminationReason: enumOf(terminationReason).optional(),
       resumptionId: optText,
+    }),
+  },
+  {
+    // ADR-0007 Phase 1 — the FRAME-VISION clean-slate rule: a session's
+    // disposition toward a claim, orthogonal to the claim's epistemic state
+    // (only evidence moves that, via the ADR-0003 transition matrix).
+    name: "SessionAssessment",
+    resource: "session-assessments",
+    table: sessionAssessments,
+    references: [
+      { field: "frameSessionId", target: "frame-sessions", policy: "STRICT" },
+      { field: "claimId", target: "claims", policy: "STRICT" },
+    ],
+    uniqueBy: ["frameSessionId", "claimId"],
+    ...schemas({
+      frameSessionId: reqText,
+      claimId: reqText,
+      disposition: enumOf(sessionDisposition).optional(),
+      rationale: optText,
     }),
   },
   {

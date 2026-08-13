@@ -14,6 +14,33 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [4.1.0] — 2026-08-13
+
+### Added
+
+- **ADR-0007: FRAME × RE-CRT one flow** ([docs/adr/0007-frame-recrt-one-flow.md](./docs/adr/0007-frame-recrt-one-flow.md)) —
+  FRAME is the single method; RE-CRT is its structural layer. The FRAME-VISION
+  requirement map names an enforcing mechanism for every precept (Evidence /
+  Division / Order / Enumeration + clean slate), with Phases 2 (grounded
+  obstruction triage) and 3 (enumeration sweep) declared.
+- **`frame-recrt-align.ttl`** — the fifth generated ontology artifact
+  ([scripts/generate-frame-recrt-align.ts](./scripts/generate-frame-recrt-align.ts)):
+  machine-traceable RE-CRT ↔ FRAME bridge, drift-proof on both sides (FRAME
+  codes from frame-core; every `recrt:` term existence-checked against
+  re-crt.ttl). Wired into `make check-frame`/`gen-frame` and CI; guarded by
+  `test/unit/frame-recrt-align.test.ts`.
+- **Clean-slate sessions (ADR-0007 Phase 1, FRAME-VISION)** — new CRUD resource
+  **`session-assessments`** (`frameSessionId`, `claimId`, `disposition:
+  unreviewed|accepted|contested`, `rationale?`; one per (session, claim)) and
+  read-model **`GET /frame-sessions/{id}/slate`**: the problem's claims with
+  live epistemic state joined with THIS session's dispositions, defaulting
+  `unreviewed`. Dispositions are structurally orthogonal to epistemic state —
+  only evidence moves a claim. Migrations `0033`/`0034` (table + full RLS
+  contract: tenant policy, forced RLS, parent-scoped tenant-stamp trigger).
+- `EntityDef.uniqueBy` — generic composite-natural-key refusal in the CRUD
+  factory (409 with the existing id), backing DB unique indexes so the pg-mem
+  harness enforces the same contract as production postgres.
+
 ## [4.0.0] — 2026-08-13
 
 ### Added

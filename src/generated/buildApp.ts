@@ -38,6 +38,7 @@ import { registerFrontierRoutes } from "../application/frontier.js";
 import { registerVocabularyRoutes } from "../application/frame/vocabulary.js";
 import { registerQuotationResolveRoute } from "../application/quotations/resolve-route.js";
 import { registerDossierRoutes } from "../application/frame/dossier.js";
+import { registerSlateRoutes } from "../application/frame/slate.js";
 import { registerEvaluationRoutes } from "../application/evaluation/generativeness.js";
 import { registerBriefRoutes } from "../application/evaluation/brief.js";
 import { registerMetricsRoutes } from "../application/evaluation/metrics.js";
@@ -179,6 +180,7 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // (problem + every problem-scoped collection + derived frontier/bibliography),
   // mechanized from the entity registry. Replaces a client's ~20-call fan-out.
   registerDossierRoutes(app);
+  registerSlateRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));
   // G6: align Fastify's catch-all 404 with the problem+json envelope so the

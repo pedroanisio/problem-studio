@@ -199,11 +199,11 @@ POST   /{resource}          GET  /{resource}        (list; ?limit&offset)
 GET    /{resource}/{id}      PATCH /{resource}/{id}   DELETE /{resource}/{id}
 ```
 
-Resources (44): `problems`, `agents`, `claims`, `works`, `quotations`,
+Resources (45): `problems`, `agents`, `claims`, `works`, `quotations`,
 `evidence`, `citations`, `verifications`, `findings`, `facts`,
 `claim-resolutions`, `watch-conditions`, `observations`,
 `claim-relationships`, `clauses`, `clause-status-updates`, `constructions`,
-`obstructions`, `reductions`, `formal-models`, `frame-sessions`,
+`obstructions`, `reductions`, `formal-models`, `frame-sessions`, `session-assessments`,
 `proposed-trials`, `status-corrections`, `directions`, `resumptions`,
 `attack-plans`, `review-patches`, `tooling-updates`, `archived-records`,
 `trials`, `trial-artifacts`, `gate-records`, `structural-scans`,
