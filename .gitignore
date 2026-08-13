@@ -8,6 +8,7 @@ doc-hygiene-report.md
 doc-quarantine.sh
 quarantine-manifest.json
 quarantine-summaries.md
+.doc-quarantine/
 *.pyc
 backups/
 drift-risk-map.md

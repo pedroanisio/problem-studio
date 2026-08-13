@@ -10,6 +10,14 @@ disclaimer:
 
 # FRAME Unified-Fixture Gap-Closure Plan
 
+> **Status: EXECUTED (2026-06-08; banner added 2026-08-13).** All 8 gaps are
+> closed: the loader covers every persistent fixture section and the six new
+> entities (directions, resumptions, attack plans, review patches, tooling
+> updates, archived records) plus `statusCorrections` wiring are shipped and
+> test-covered (`test/scripts/load-unified-fixture.test.ts` passes). The
+> sections below are retained as the **record of what was built and why** —
+> mirror of the convention in `frame-adoption-plan.md`.
+
 Close every gap between the `frame-book-ramsey-4n-2_unified.json` fixture and the
 persistence/API surface, so the whole document round-trips through the HTTP API
 with nothing silently dropped.

@@ -210,13 +210,33 @@ that violates the MBC gate, is rejected locally with the same law the server wou
 after a round-trip. Preflight is *advisory and identical to* the
 server check (same code), never a *substitute* for it.
 
+**v2.0.0 additions (CHANGELOG 2026-08-13 — the preflight set grew; an SDK that skips these
+will hit 422s it cannot explain):**
+
+- `claimTransitionErrors` (ADR-0003): the explicit transition relation — on the active phase
+  `VRF` exits only to `VRF`/`RFT`; `RFT` never changes status (corrections are new claims);
+  supersession (phase → `SUP`) is the escape hatch. Live matrix:
+  `GET /frame/vocabulary` → `transitions.claim_quality_status`.
+- `assertClaimVerificationConsistency`: `VRF` additionally requires ≥1 **Verification** row
+  with `result=true` — evidence alone never reaches `VRF` (`Evidence → Verification → VRF`).
+  A writer upgrading a claim must `POST /verifications` first (see
+  `scripts/load_unified_fixture.py` for the canonical sequencing).
+- `problemVerdictErrors` gained `gt3Present`: `V:SOL` requires an auditable `GT-3`
+  `GateRecord` (frame-method §3.1) on every path — clause recompute, direct PATCH, and watch
+  effects alike. `deriveProblemVerdictFromClauses(clauses, currentVerdict?, gt3Present?)`
+  fails closed.
+- `POST /observations` now **fires** the watch server-side and returns a `firing` summary
+  (`triggered`, `watchStatus`, `applied[]`, `rejected[]`); `GateRecord` carries an optional
+  `trialId` (the `Trial → hasGateRecord` edge). The SDK surfaces both rather than
+  re-deriving.
+
 ### 5.5 Method layer (the "full method" deliverable)
 | Component | Encodes | Source |
 |---|---|---|
 | **Session runner** | §3 attempt protocol: Formalize→Scan→Attempt→Verdict; emits `GateRecord`s at GT-1..5; enforces "`TO:FAL` ⇒ ≥1 insight + failureMode" | frame-method §3, frame-schema `TrialCreate` |
 | **Frontier drift report** | server-derived `/problems/{id}/frontier` vs locally-derived `deriveFrontier` — *the divergence is the finding* | `@frame/core` (F1) |
 | **Confidence/verdict view** | `frameConfidenceFromClauses` over verdict-critical clauses | `@frame/core` |
-| **Living-monitor eval** | `monitorWatches`; weak evidence (`E:HEU`/`E:NIL`) fires nothing | `@frame/core` |
+| **Living-monitor eval** | `monitorWatches`; weak evidence (`E:HEU`/`E:NIL`) fires nothing. Since v2.0.0 the server fires the watch on `POST /observations` (atomic deltas + `WatchTriggered` event); the local eval remains the drift cross-check, mirroring the frontier pattern | `@frame/core` |
 | **Resumption guard** | a resuming caller must read the `Resumption` brief and refuse strategies isomorphic to an `FR:DED` one | frame-method §3.4 |
 | **Structural-scan helper** | persist the *forward* BCP operator scan (`sTuple`, assessments, ranked candidates) | `frame-core` enums + `StructuralScanCreate` shape |
 | **Breakthrough classification helper** (B6) | classify an *executed* attack (`Trial`) by the structural move it embodied — primary `SBO`, secondary/generative, the `MBC-*` gate, `NQ:*` for non-breakthroughs; defeasible (status + changelog) | `frame-core` `breakthroughClassificationErrors` + `BreakthroughClassificationCreate` shape |

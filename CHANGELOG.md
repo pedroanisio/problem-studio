@@ -101,3 +101,17 @@ the 90/90/90/90 floor), Postgres
 RLS suite against the migrated schema, and every `make check` guard
 (doc-drift, NLP architecture, db-generate idempotency, OWL/EPCL/TRAIL/BCP
 alignment) pass at this change.
+
+## [1.0.0] — baseline
+
+Everything before 2026-08-13, reconstructed from the conventional-commit
+history rather than release notes (this changelog was introduced with 2.0.0;
+run `make changelog-draft` or `git log --oneline` for the full trail).
+Highlights: the FRAME domain adoption (DM-1…DM-7 — entities, clause-driven
+verdicts, derived frontier, monitor vocabulary), the unified-fixture
+gap-closure entities and loader, the Phase 2 reasoning layer (canonical
+extractor / OWL reasoner integrations behind URL hooks), multi-tenant
+control plane with Postgres RLS, PII encryption + registry, the transactional
+outbox + webhook worker, the FRAME/EPCL/TRAIL/BCP ontology exports with CI
+alignment guards, and the doc-drift guard introduced by the 2026-07-23
+doc-hygiene audit.
