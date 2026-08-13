@@ -1685,6 +1685,10 @@ export const gateRecords = pgTable(
       .references(() => problems.id, { onDelete: "cascade" }),
     sessionId: text("session_id").references(() => frameSessions.id, { onDelete: "set null" }),
     clauseId: text("clause_id").references(() => clauses.id, { onDelete: "set null" }),
+    // The ontology's Trial → hasGateRecord edge (SURFACE_GAP_AUDIT §4.2).
+    // Nullable: gates fire before/during execution, usually before the Trial
+    // row (the execution record) exists; link once the trial is recorded.
+    trialId: text("trial_id").references(() => trials.id, { onDelete: "set null" }),
     gate: gateCode("gate").notNull(),
     tool: toolClass("tool").notNull(),
     query: text("query").notNull(),
@@ -1698,6 +1702,7 @@ export const gateRecords = pgTable(
     byProblem: index("gate_records_problem_idx").on(t.problemId),
     bySession: index("gate_records_session_idx").on(t.sessionId),
     byClause: index("gate_records_clause_idx").on(t.clauseId),
+    byTrial: index("gate_records_trial_idx").on(t.trialId),
     byGate: index("gate_records_gate_idx").on(t.problemId, t.gate),
   }),
 );

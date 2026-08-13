@@ -24,13 +24,17 @@ import {
   claims,
   claimRelationships,
   deduplicationResults,
+  directions,
   entityEquivalences,
   evidence,
   facts,
   formalModels,
+  gateRecords,
   problems,
   propertyEquivalences,
   quotations,
+  verifications,
+  watchConditions,
   works,
 } from "../../generated/db/schema.js";
 import type { DomainError } from "../../generated/errors.js";
@@ -41,12 +45,16 @@ import { CANONICALIZATION_METHOD, computeDedupKey } from "../../domain/dedup.js"
 import {
   assertClaimDagAcyclic,
   assertClaimEvidenceConsistency,
+  assertClaimVerificationConsistency,
+  assertStableAtSessionBoundary,
   claimStateErrors,
+  claimTransitionErrors,
   defaultVerdictCritical,
   deriveProblemVerdictFromClauses,
   frameConfidenceLevel,
   frameLifecycleLabel,
   isJudgmentVerdict,
+  monitorWatches,
   normalizeClaimState,
   problemVerdictErrors,
   type ClauseStatus,
@@ -57,6 +65,8 @@ import {
   type LifecyclePhase,
   type ProblemVerdict,
   type QualityStatus,
+  type WatchEffect,
+  type WatchStatus,
 } from "../../domain/frame-core.js";
 import { findSemanticMatch, type SemanticMatch } from "../../domain/semantic-dedup.js";
 import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middleware/auth.js";
@@ -330,6 +340,20 @@ function applyFrameClaimState(data: Record<string, unknown>, existing?: Record<s
   const stateErrors = claimStateErrors(state);
   if (stateErrors.length) throw validationErrorFromRules(stateErrors.join("; "), stateErrors);
 
+  // The explicit transition relation T:(State, Event) → State′ (ADR-0003):
+  // creation is an entry, not a transition, so the matrix applies only when an
+  // existing row is being moved.
+  if (existing) {
+    const from = {
+      qualityStatus: existing.qualityStatus as QualityStatus,
+      lifecyclePhase: existing.lifecyclePhase as LifecyclePhase,
+    };
+    const transitionErrors = claimTransitionErrors(from, state);
+    if (transitionErrors.length) {
+      throw validationErrorFromRules(transitionErrors.join("; "), transitionErrors, { path: "/qualityStatus" });
+    }
+  }
+
   const derivedLifecycle = frameLifecycleLabel(state);
   const derivedConfidence = frameConfidenceLevel(state.qualityStatus);
   if (data.lifecycleStatus != null && data.lifecycleStatus !== derivedLifecycle) {
@@ -357,7 +381,28 @@ async function enforceClaimEvidenceLaw(
     { qualityStatus },
     (rows as Array<{ evidenceType: EvidenceType }>).map((r) => ({ evidenceType: r.evidenceType })),
   );
+  // Verification-record clause (SURFACE_GAP_AUDIT §4.3): evidence proves the
+  // claim CAN be verified; a passing Verification row proves someone DID.
+  if (qualityStatus === "VRF") {
+    const verificationRows = await ANY(tx.select({ result: verifications.result }).from(verifications)).where(
+      eq(verifications.claimId, claimId),
+    );
+    errors.push(
+      ...assertClaimVerificationConsistency(
+        { qualityStatus },
+        (verificationRows as Array<{ result: boolean }>).map((r) => ({ result: r.result === true })),
+      ),
+    );
+  }
   if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/qualityStatus" });
+}
+
+/** frame-method §3.1: does an auditable GT-3 gate record exist for the problem? */
+async function gt3GatePresent(problemId: string, tx: any = currentDb()): Promise<boolean> {
+  const rows = await ANY(tx.select({ id: gateRecords.id }).from(gateRecords))
+    .where(and(eq(gateRecords.problemId, problemId), eq(gateRecords.gate, "GT-3")))
+    .limit(1);
+  return (rows as unknown[]).length > 0;
 }
 
 async function enforceClaimRelationshipDag(
@@ -399,11 +444,15 @@ async function recomputeProblemVerdict(problemId: string, tx: any = currentDb())
   // is preserved rather than clobbered to V:UNA by the clause-driven recompute —
   // clauses do not speak to impossibility/existence/openness. A complete verified
   // solution still dominates (see deriveProblemVerdictFromClauses).
-  const current = await ANY(tx.select({ verdict: problems.problemVerdict }).from(problems))
+  const current = await ANY(tx.select({ verdict: problems.problemVerdict, tenantId: problems.tenantId }).from(problems))
     .where(eq(problems.id, problemId))
     .limit(1);
   const currentVerdict = (current[0]?.verdict ?? null) as ProblemVerdict | null;
-  const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx), currentVerdict);
+  const derived = deriveProblemVerdictFromClauses(
+    await clauseRowsForProblem(problemId, tx),
+    currentVerdict,
+    await gt3GatePresent(problemId, tx),
+  );
   await ANY(tx.update(problems))
     .set({
       problemVerdict: derived.problemVerdict,
@@ -413,6 +462,20 @@ async function recomputeProblemVerdict(problemId: string, tx: any = currentDb())
       version: sql`${problems.version} + 1`,
     })
     .where(eq(problems.id, problemId));
+  if (derived.problemVerdict !== currentVerdict) {
+    await enqueueEvent(
+      "ProblemVerdictChanged",
+      {
+        problemId,
+        previousVerdict: currentVerdict,
+        problemVerdict: derived.problemVerdict,
+        verdictBasis: derived.verdictBasis,
+        trigger: "clause-recompute",
+      },
+      (current[0]?.tenantId ?? null) as string | null,
+      tx,
+    );
+  }
 }
 
 /**
@@ -538,11 +601,13 @@ async function enforceProblemVerdictLaw(
 ): Promise<void> {
   const verdict = data.problemVerdict as ProblemVerdict | undefined;
   if (verdict === "V:SOL") {
-    const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx));
+    const gt3Present = await gt3GatePresent(problemId, tx);
+    const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx), null, gt3Present);
     const errors = problemVerdictErrors({
       problemVerdict: "V:SOL",
       verdictConfidence: derived.verdictConfidence,
       solInvalidated: derived.solInvalidated,
+      gt3Present,
     });
     if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/problemVerdict" });
     return;
@@ -673,6 +738,38 @@ async function applyUpdate(
       if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
       await enforceProblemVerdictLaw(id, { ...(existing[0] as Record<string, unknown>), ...patch }, tx);
       const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
+      const previousVerdict = (existing[0] as Record<string, unknown>).problemVerdict ?? null;
+      const nextVerdict = (updated[0] as Record<string, unknown>).problemVerdict ?? null;
+      if (patch.problemVerdict !== undefined && nextVerdict !== previousVerdict) {
+        await enqueueEvent(
+          "ProblemVerdictChanged",
+          {
+            problemId: id,
+            previousVerdict,
+            problemVerdict: nextVerdict,
+            verdictBasis: (updated[0] as Record<string, unknown>).verdictBasis ?? null,
+            trigger: "patch",
+          },
+          ((existing[0] as Record<string, unknown>).tenantId ?? null) as string | null,
+          tx,
+        );
+      }
+      return updated[0];
+    });
+  }
+  if (
+    entity.name === "FrameSession" &&
+    ((patch.terminationReason !== undefined && patch.terminationReason !== null) ||
+      (patch.verdict !== undefined && patch.verdict !== null))
+  ) {
+    // Session-boundary stability law: closing a frame session (recording a
+    // verdict or termination reason) is a session boundary — no claim of the
+    // problem may cross it in a transient VRFxCTD state.
+    return withCurrentTransaction(async (tx) => {
+      const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
+      if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
+      await enforceSessionBoundaryLaw((existing[0] as Record<string, unknown>).problemId as string, tx);
+      const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
       return updated[0];
     });
   }
@@ -711,9 +808,173 @@ async function applyUpdate(
         reason: control.changeReason ?? null,
         metadata: null,
       });
+      // Domain-semantic transition event (SURFACE_GAP_AUDIT §4.4) — the
+      // CRUD-grain `<Entity>Updated` event says the row changed; this one says
+      // the LIFECYCLE moved, with the transition's provenance in the payload.
+      await enqueueEvent(
+        `${entity.name}Transitioned`,
+        {
+          [audit.refField]: id,
+          previousState,
+          newState,
+          changedByAgentId: control.changedByAgentId,
+          reason: control.changeReason ?? null,
+        },
+        ((existing[0] as Record<string, unknown>).tenantId ?? null) as string | null,
+        tx,
+      );
     }
     return updated[0];
   });
+}
+
+/** Reject a session close while any claim of the problem is in a transient
+ *  (VRFxCTD) state — assertStableAtSessionBoundary wired to the API boundary. */
+async function enforceSessionBoundaryLaw(problemId: string, tx: any = currentDb()): Promise<void> {
+  const rows = await ANY(
+    tx.select({ id: claims.id, qualityStatus: claims.qualityStatus, lifecyclePhase: claims.lifecyclePhase }).from(claims),
+  ).where(eq(claims.problemId, problemId));
+  const errors = assertStableAtSessionBoundary(
+    rows as Array<{ id: string; qualityStatus: QualityStatus; lifecyclePhase: LifecyclePhase }>,
+  );
+  if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/terminationReason" });
+}
+
+/** The applied/rejected summary an Observation create returns and the
+ *  WatchTriggered event records. */
+export interface WatchFiring {
+  watchId: string;
+  effect: WatchEffect;
+  triggered: boolean;
+  watchStatus: WatchStatus;
+  applied: Array<Record<string, unknown>>;
+  rejected: Array<Record<string, unknown>>;
+}
+
+/**
+ * Fire a watch from a just-persisted observation (SURFACE_GAP_AUDIT §4.1).
+ * Deterministic per `monitorWatches`; runs inside the observation's insert
+ * transaction so the observation, the watch flip, the deltas, and the
+ * WatchTriggered event commit or roll back together. A verdict-moving effect
+ * goes through `enforceProblemVerdictLaw` — an effect the law rejects is
+ * recorded as rejected, never silently applied and never silently dropped.
+ */
+async function fireWatch(
+  watch: Record<string, unknown>,
+  observation: Record<string, unknown>,
+  tx: any,
+): Promise<WatchFiring> {
+  const watchId = String(watch.id);
+  const effect = watch.effect as WatchEffect;
+  const problemId = String(watch.problemId);
+  const currentStatus = (watch.status ?? "pending") as WatchStatus;
+  if (currentStatus === "dismissed") {
+    return { watchId, effect, triggered: false, watchStatus: "dismissed", applied: [], rejected: [] };
+  }
+
+  const evidenceType = observation.evidenceType as EvidenceType;
+  const affects = (watch.affects ?? {}) as { directionId?: string | null; claimId?: string | null; factId?: string | null };
+  const monitor = monitorWatches({
+    watches: [
+      {
+        id: watchId,
+        effect,
+        status: currentStatus,
+        affects,
+        resultingStatus: (watch.resultingStatus ?? null) as string | null,
+      },
+    ],
+    observations: [{ id: String(observation.id), watchId, evidenceType }],
+  });
+  if (monitor.triggered.length === 0) {
+    return { watchId, effect, triggered: false, watchStatus: currentStatus, applied: [], rejected: [] };
+  }
+
+  const applied: Array<Record<string, unknown>> = [];
+  const rejected: Array<Record<string, unknown>> = [];
+  const now = new Date();
+
+  await ANY(tx.update(watchConditions))
+    .set({ status: "triggered", evidenceTypeWhenTriggered: evidenceType, updatedAt: now, version: sql`${watchConditions.version} + 1` })
+    .where(eq(watchConditions.id, watchId));
+
+  for (const delta of monitor.frontierDeltas) {
+    const updatedDirection = await ANY(tx.update(directions))
+      .set({ status: delta.status, updatedAt: now, version: sql`${directions.version} + 1` })
+      .where(and(eq(directions.problemId, problemId), eq(directions.directionId, delta.directionId)))
+      .returning();
+    if ((updatedDirection as unknown[]).length) {
+      applied.push({ type: "direction", id: delta.directionId, status: delta.status, basis: delta.basis });
+    } else {
+      rejected.push({ type: "direction", id: delta.directionId, reason: `direction ${delta.directionId} not found for problem ${problemId}` });
+    }
+  }
+
+  for (const delta of monitor.factDeltas) {
+    const patch = delta.refuted
+      ? { truthValue: "false", updatedAt: now, version: sql`${facts.version} + 1` }
+      : { provisional: false, updatedAt: now, version: sql`${facts.version} + 1` };
+    const updatedFact = await ANY(tx.update(facts)).set(patch).where(eq(facts.id, delta.factId)).returning();
+    if ((updatedFact as unknown[]).length) {
+      applied.push({ type: "fact", id: delta.factId, ...(delta.refuted ? { truthValue: "false" } : { provisional: false }) });
+    } else {
+      rejected.push({ type: "fact", id: delta.factId, reason: `fact ${delta.factId} not found` });
+    }
+  }
+
+  for (const delta of monitor.verdictDeltas) {
+    try {
+      await enforceProblemVerdictLaw(problemId, { problemVerdict: delta.verdict }, tx);
+      const prev = await ANY(tx.select({ verdict: problems.problemVerdict, tenantId: problems.tenantId }).from(problems))
+        .where(eq(problems.id, problemId))
+        .limit(1);
+      const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx), null, await gt3GatePresent(problemId, tx));
+      await ANY(tx.update(problems))
+        .set({
+          problemVerdict: delta.verdict,
+          verdictConfidence: derived.verdictConfidence.toFixed(2),
+          verdictBasis: `watch:${watchId}`,
+          updatedAt: now,
+          version: sql`${problems.version} + 1`,
+        })
+        .where(eq(problems.id, problemId));
+      applied.push({ type: "problem-verdict", id: problemId, problemVerdict: delta.verdict });
+      if (prev[0]?.verdict !== delta.verdict) {
+        await enqueueEvent(
+          "ProblemVerdictChanged",
+          {
+            problemId,
+            previousVerdict: prev[0]?.verdict ?? null,
+            problemVerdict: delta.verdict,
+            verdictBasis: `watch:${watchId}`,
+            trigger: "watch",
+          },
+          (prev[0]?.tenantId ?? null) as string | null,
+          tx,
+        );
+      }
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      rejected.push({ type: "problem-verdict", id: problemId, verdict: delta.verdict, reason });
+    }
+  }
+
+  await enqueueEvent(
+    "WatchTriggered",
+    {
+      watchId,
+      observationId: String(observation.id),
+      problemId,
+      effect,
+      evidenceType,
+      applied,
+      rejected,
+    },
+    (watch.tenantId ?? null) as string | null,
+    tx,
+  );
+
+  return { watchId, effect, triggered: true, watchStatus: "triggered", applied, rejected };
 }
 
 /** Authenticate, rate-limit, and attach the tenant before entering withRequestTenant. */
@@ -817,6 +1078,10 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Claim" && ["VRF", "RFT", "DRV"].includes(String(data.qualityStatus))) {
         await enforceClaimEvidenceLaw(id, data.qualityStatus as QualityStatus);
       }
+      if (entity.name === "FrameSession" && (data.terminationReason != null || data.verdict != null)) {
+        // A session created already-closed is still a session boundary.
+        await enforceSessionBoundaryLaw(data.problemId as string);
+      }
       const advisoryReferences = await assertReferencesExist(entity, data, currentDb(), ENTITIES);
 
       // FRAME Phase 0: reject an exact canonical-hash duplicate within scope
@@ -831,6 +1096,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasTenantId) await stampTenant(entity, row, req.tenant);
 
       let inserted: Array<Record<string, unknown>>;
+      let watchFiring: WatchFiring | null = null;
       try {
         if (entity.name === "Clause") {
           inserted = await withCurrentTransaction(async (tx) => {
@@ -856,6 +1122,21 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
             await recomputeProblemVerdict((existing[0] as Record<string, unknown>).problemId as string, tx);
             return rows;
           });
+        } else if (entity.name === "Observation") {
+          // SURFACE_GAP_AUDIT §4.1 — an Observation FIRES its watch, atomically
+          // with its own insert: watch → triggered, effect deltas applied (or
+          // lawfully rejected), WatchTriggered event enqueued in the same tx.
+          const outcome = await withCurrentTransaction(async (tx) => {
+            const rows = await ANY(tx.insert(table)).values(row).returning();
+            const watchRows = await ANY(tx.select().from(watchConditions))
+              .where(eq(watchConditions.id, data.watchId as string))
+              .limit(1);
+            if (!watchRows.length) throw Errors.notFound("WatchCondition not found");
+            const firing = await fireWatch(watchRows[0] as Record<string, unknown>, rows[0] as Record<string, unknown>, tx);
+            return { rows, firing };
+          });
+          inserted = outcome.rows;
+          watchFiring = outcome.firing;
         } else {
           inserted = await ANY(currentDb().insert(table)).values(row).returning();
         }
@@ -903,6 +1184,9 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         }
       }
       const payload = decryptEntityPiiForResponse(entity.name, serializeRow(inserted[0]));
+      // The uniform row payload feeds the CRUD-grain event; the HTTP response
+      // additionally carries the firing summary for Observation creates.
+      const responseBody = watchFiring ? { ...payload, firing: watchFiring } : payload;
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Created`, payload, req.tenant?.tenantId ?? null);
       reply.code(201);
@@ -913,12 +1197,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
           pre.idemScope,
           pre.idem,
           RUNTIME_CONFIG.idempotencyTtlS,
-          payload,
+          responseBody,
           201,
           pre.bodyHash,
         );
       }
-      return payload;
+      return responseBody;
       });
     },
 

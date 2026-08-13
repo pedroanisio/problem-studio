@@ -167,6 +167,21 @@ describe("unified fixture loader plan", () => {
     expect(skipped).toEqual(["_confidence", "_merge", "_ingest"]);
   });
 
+  it("mints a passing verification before every VRF upgrade (verification-record law)", () => {
+    // The API rejects a VRF claim without a passing Verification row
+    // (SURFACE_GAP_AUDIT §4.3), so the loader's defer-then-upgrade path must
+    // POST /verifications before the upgrade PATCH — asserted against the
+    // loader source the same way loaderPlan() is.
+    const source = readFileSync("scripts/load_unified_fixture.py", "utf8");
+    const upgrade = source.slice(source.indexOf("def upgrade_claims"));
+    const verificationPost = upgrade.indexOf('"/verifications"');
+    const upgradePatch = upgrade.indexOf('self.client.patch(f"/claims/');
+    expect(verificationPost).toBeGreaterThan(-1);
+    expect(upgradePatch).toBeGreaterThan(verificationPost);
+    expect(upgrade).toContain('"result": True');
+    expect(upgrade).toContain('"verifiedByAgentId": agent');
+  });
+
   it("schema-validates every loader-planned fixture row after loader shaping", () => {
     const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as Record<string, unknown>;
     const plan = loaderPlan();

@@ -29,6 +29,7 @@ import {
   ANY_OPERATORS,
   ASSIGNMENT_STATUSES,
   BREAKTHROUGH_OPERATORS,
+  CLAIM_QUALITY_TRANSITIONS,
   CLASSIFICATION_LABELS,
   DECOMPOSITION_RULES,
   GENERATIVE_OPERATORS,
@@ -108,6 +109,19 @@ export function buildFrameVocabulary() {
       method: DOC_FILES.method,
     },
     enums: liveEnums(),
+    // The explicit claim transition relation T:(State, Event) → State′
+    // (ADR-0003), read from the SAME constant the write path enforces
+    // (claimTransitionErrors) so this view cannot drift from the law.
+    transitions: {
+      claim_quality_status: Object.fromEntries(
+        Object.entries(CLAIM_QUALITY_TRANSITIONS).map(([from, to]) => [from, [...to]]),
+      ),
+      notes: [
+        "Rows are FROM-status; values are the TO-statuses reachable while the claim stays on the active (non-SUP) phase.",
+        "Moving to lifecyclePhase SUP (supersession) is always recordable EXCEPT from RFT, whose status is terminal: corrections are new claims (append-only semantics).",
+        "Transitions additionally pass the state-legality, evidence (C2), and verification-record laws.",
+      ],
+    },
     documents: DOCUMENTS,
   };
 }
@@ -129,13 +143,25 @@ function injectOpenApi(): void {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["frame", "sourceOfTruth", "enums", "documents"],
+                required: ["frame", "sourceOfTruth", "enums", "transitions", "documents"],
                 properties: {
                   frame: { type: "object", additionalProperties: true },
                   sourceOfTruth: { type: "object", additionalProperties: true },
                   enums: {
                     type: "object",
                     additionalProperties: { type: "array", items: { type: "string" } },
+                  },
+                  transitions: {
+                    type: "object",
+                    description:
+                      "Explicit claim transition relation (ADR-0003), read live from the enforced matrix.",
+                    properties: {
+                      claim_quality_status: {
+                        type: "object",
+                        additionalProperties: { type: "array", items: { type: "string" } },
+                      },
+                      notes: { type: "array", items: { type: "string" } },
+                    },
                   },
                   documents: {
                     type: "object",

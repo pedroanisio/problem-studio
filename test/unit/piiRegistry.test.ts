@@ -324,6 +324,7 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "GateRecord.problemId",
   "GateRecord.sessionId",
   "GateRecord.clauseId",
+  "GateRecord.trialId",
   "GateRecord.gate",
   "GateRecord.tool",
   "GateRecord.query",

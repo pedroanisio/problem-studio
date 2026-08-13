@@ -355,6 +355,44 @@ function pruneRemovedOperations(): void {
   if (schemas) for (const s of REMOVED_SCHEMAS) delete schemas[s];
 }
 
+/** POST /observations additionally fires the named watch (SURFACE_GAP_AUDIT
+ *  §4.1); document the `firing` summary the 201 response carries. */
+function documentObservationFiring(): void {
+  const post = (openapi.paths as Record<string, any>)["/observations"]?.post;
+  if (!post) return;
+  post.description =
+    (post.description ? `${post.description} ` : "") +
+    "Creating an observation FIRES its watch condition atomically: unless the watch is dismissed, its status " +
+    "becomes `triggered`, the effect's frontier/fact deltas are applied, a verdict-moving effect is checked " +
+    "against the problem-verdict law (rejections are recorded, never silently applied), and a `WatchTriggered` " +
+    "outbox event captures the outcome. The 201 response carries a `firing` summary alongside the row.";
+  const created = post.responses?.["201"]?.content?.["application/json"];
+  if (!created) return;
+  created.schema = {
+    allOf: [
+      created.schema,
+      {
+        type: "object",
+        properties: {
+          firing: {
+            type: "object",
+            description: "Watch-firing outcome, applied atomically with this observation's insert.",
+            required: ["watchId", "effect", "triggered", "watchStatus", "applied", "rejected"],
+            properties: {
+              watchId: { type: "string" },
+              effect: { type: "string" },
+              triggered: { type: "boolean" },
+              watchStatus: { enum: ["pending", "triggered", "dismissed"] },
+              applied: { type: "array", items: { type: "object", additionalProperties: true } },
+              rejected: { type: "array", items: { type: "object", additionalProperties: true } },
+            },
+          },
+        },
+      },
+    ],
+  };
+}
+
 /** Register full CRUD for every frame_core entity. Idempotent per app instance. */
 export function registerCrudRoutes(app: FastifyInstance<any, any, any, any, any>): void {
   projectOpenApiErrorResponses(
@@ -384,6 +422,7 @@ export function registerCrudRoutes(app: FastifyInstance<any, any, any, any, any>
     injectOpenApi(entity);
   }
   pruneRemovedOperations();
+  documentObservationFiring();
 }
 
 /** Resource paths owned by the CRUD layer — used to assert no route collisions. */

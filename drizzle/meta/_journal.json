@@ -204,6 +204,13 @@
       "when": 1780920606160,
       "tag": "0028_natural_squadron_sinister",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1786628011785,
+      "tag": "0029_clear_komodo",
+      "breakpoints": true
     }
   ]
 }

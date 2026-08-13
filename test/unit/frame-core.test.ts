@@ -325,12 +325,25 @@ describe("FRAME clause confidence", () => {
 
   it("derives problem verdicts from critical clause statuses", () => {
     expect(
-      deriveProblemVerdictFromClauses([
-        { status: "CS:SAT", verdictCritical: true },
-        { status: "CS:SAT", verdictCritical: true },
-        { status: "CS:VIO", verdictCritical: false },
-      ]),
+      deriveProblemVerdictFromClauses(
+        [
+          { status: "CS:SAT", verdictCritical: true },
+          { status: "CS:SAT", verdictCritical: true },
+          { status: "CS:VIO", verdictCritical: false },
+        ],
+        null,
+        true, // GT-3 fired (frame-method §3.1)
+      ),
     ).toMatchObject({ problemVerdict: "V:SOL", verdictConfidence: 1, solInvalidated: false });
+
+    // Same clause state without the GT-3 gate: the strongest lawful verdict is
+    // V:RUV, with the basis naming the missing gate.
+    const ungated = deriveProblemVerdictFromClauses([
+      { status: "CS:SAT", verdictCritical: true },
+      { status: "CS:SAT", verdictCritical: true },
+    ]);
+    expect(ungated.problemVerdict).toBe("V:RUV");
+    expect(ungated.verdictBasis).toContain("GT-3");
 
     expect(
       deriveProblemVerdictFromClauses([
@@ -482,9 +495,14 @@ describe("deriveProblemVerdictFromClauses — preserves asserted judgment verdic
     const r = deriveProblemVerdictFromClauses(
       [{ status: "CS:SAT", verdictCritical: true }],
       "V:IMP",
+      true, // GT-3 fired — without it the judgment verdict is preserved instead
     );
     expect(r.problemVerdict).toBe("V:SOL");
     expect(r.verdictConfidence).toBe(1);
+    // Complete clauses but no GT-3: the judgment verdict survives.
+    expect(
+      deriveProblemVerdictFromClauses([{ status: "CS:SAT", verdictCritical: true }], "V:IMP").problemVerdict,
+    ).toBe("V:IMP");
   });
 
   it("does not preserve a non-judgment current verdict (V:SOL/V:RUV/V:UNA recompute from clauses)", () => {

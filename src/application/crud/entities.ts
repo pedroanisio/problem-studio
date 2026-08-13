@@ -1049,11 +1049,14 @@ export const ENTITIES: EntityDef[] = [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "sessionId", target: "frame-sessions", policy: "ADVISORY" },
       { field: "clauseId", target: "clauses", policy: "ADVISORY" },
+      // Trial → hasGateRecord: when a gate names its trial, the trial must exist.
+      { field: "trialId", target: "trials", policy: "STRICT" },
     ],
     ...schemas({
       problemId: reqText,
       sessionId: optText,
       clauseId: optText,
+      trialId: optText,
       gate: enumOf(gateCode),
       tool: enumOf(toolClass),
       query: reqText,

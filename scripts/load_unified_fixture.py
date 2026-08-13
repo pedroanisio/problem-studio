@@ -72,6 +72,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from typing import Any, Iterable
 
 DEFAULT_FIXTURE = "static/fixture/frame-book-ramsey-4n-2_unified.json"
@@ -448,6 +449,25 @@ class Loader:
                 print(f"  [dry-run] PATCH /claims/{claim_id} -> {status}")
                 continue
             try:
+                if status == "VRF":
+                    # Verification-record law: VRF requires a passing Verification
+                    # row (Verification.verifies, result=true). The fixture's VRF
+                    # status asserts the SOURCE SESSION verified the claim; record
+                    # that provenance as an explicit, auditable verification made
+                    # at import time — never inferred, never silent.
+                    self.client.post("/verifications", {
+                        "claimId": claim_id,
+                        "verifiedByAgentId": agent,
+                        "verifiedAt": datetime.now(timezone.utc).isoformat(),
+                        "verificationMethod": (
+                            "unified-fixture import: VRF status asserted by the "
+                            "source artifact's session"
+                        ),
+                        "result": True,
+                        "confidenceFromVerification": "verified",
+                        "reproducible": False,
+                        "notes": "minted by load_unified_fixture.py to satisfy the verification-record law",
+                    })
                 self.client.patch(f"/claims/{claim_id}", patch)
                 print(f"  ok   /claims/{claim_id} -> {status}")
             except ApiError as exc:

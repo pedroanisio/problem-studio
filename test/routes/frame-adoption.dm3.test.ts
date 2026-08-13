@@ -60,6 +60,22 @@ describe("FRAME DM-3 clauses and problem verdict derivation", () => {
     expect(Number(current.verdictConfidence)).toBe(0);
     expect(current.verdictBasis).toContain("clauses:0/1");
 
+    // frame-method §3.1: V:SOL is unreachable without an auditable GT-3 gate
+    // record, so fire the verification gate before satisfying the clause.
+    const gateRes = await app.inject({
+      method: "POST",
+      url: "/gate-records",
+      headers: auth(jwt),
+      payload: {
+        problemId: problem.id,
+        gate: "GT-3",
+        tool: "TL:FV",
+        query: "verify the orthogonality certificate",
+        result: "holds",
+      },
+    });
+    expect(gateRes.statusCode, gateRes.body).toBe(201);
+
     const updateRes = await app.inject({
       method: "POST",
       url: "/clause-status-updates",

@@ -248,6 +248,71 @@ export function claimStateErrors(state: ClaimState): string[] {
     : [`illegal FRAME claim state ${state.qualityStatus}x${state.lifecyclePhase}`];
 }
 
+/**
+ * The explicit claim transition relation T:(State, Event) → State′ — the v1
+ * behavioral contract (docs/adr/0003-claim-transition-matrix.md). It constrains
+ * exactly two statuses beyond state legality:
+ *
+ *   • VRF exits only via refutation (RFT, which requires E:CTR by the evidence
+ *     law) or supersession (phase → SUP): trusted knowledge falls only to
+ *     counter-evidence; any other demotion is a correction, and corrections are
+ *     new claims (append-only semantics).
+ *   • RFT is terminal on qualityStatus, even under supersession: a refuted
+ *     claim never changes status again — its correction is a new claim.
+ *
+ * Every other status is an open node pending a stronger spec: the ontology
+ * enumerates states but declares no legal transitions (expectation/OWL), so
+ * over-constraining here would be fabrication, not formalization.
+ */
+export const CLAIM_QUALITY_TRANSITIONS: Readonly<Record<QualityStatus, readonly QualityStatus[]>> = {
+  VRF: ["VRF", "RFT"],
+  RFT: ["RFT"],
+  RCL: [...QUALITY_STATUSES],
+  ASR: [...QUALITY_STATUSES],
+  DRV: [...QUALITY_STATUSES],
+  CNJ: [...QUALITY_STATUSES],
+  UNK: [...QUALITY_STATUSES],
+  OPN: [...QUALITY_STATUSES],
+};
+
+export function claimTransitionErrors(from: ClaimState, to: ClaimState): string[] {
+  // RFT terminality wins over the supersession escape: a refuted claim's
+  // correction is a new claim, never a rewrite of this one.
+  if (from.qualityStatus === "RFT" && to.qualityStatus !== "RFT") {
+    return [
+      `illegal claim transition RFT -> ${to.qualityStatus}: RFT is terminal; corrections are new claims (append-only semantics)`,
+    ];
+  }
+  // Supersession escape hatch: moving to the SUP phase records that this row
+  // exits the active knowledge base — any status is recordable at that boundary.
+  if (to.lifecyclePhase === "SUP") return [];
+  if (!CLAIM_QUALITY_TRANSITIONS[from.qualityStatus].includes(to.qualityStatus)) {
+    return [
+      `illegal claim transition ${from.qualityStatus} -> ${to.qualityStatus}: VRF may only be refuted (E:CTR) or superseded; other demotions require supersession`,
+    ];
+  }
+  return [];
+}
+
+/**
+ * ⚠ ARCHITECTURAL CONTRACT (PALS's LAW) — VRF IS UNVERIFIED WITHOUT A VERIFICATION RECORD
+ *
+ * The Verification Law's evidence-grade clause (assertClaimEvidenceConsistency)
+ * proves the claim HAS qualifying evidence; this clause proves someone actually
+ * RAN a verification and recorded its outcome. A VRF claim therefore requires
+ * ≥1 Verification row with result=true. Evidence alone never becomes trusted
+ * knowledge (`Evidence → Verification → VRF`, never `Evidence → Fact`).
+ */
+export function assertClaimVerificationConsistency(
+  claim: { qualityStatus: QualityStatus },
+  verifications: Array<{ result: boolean }>,
+): string[] {
+  if (claim.qualityStatus !== "VRF") return [];
+  return verifications.some((v) => v.result === true)
+    ? []
+    : ["VRF requires a passing verification record (Verification.verifies with result=true)"];
+}
+
 export function assertStableAtSessionBoundary(
   claims: Array<{ id: string; qualityStatus: QualityStatus; lifecyclePhase: LifecyclePhase }>,
 ): string[] {
@@ -341,6 +406,10 @@ export function isJudgmentVerdict(verdict: ProblemVerdict | null | undefined): b
 export function deriveProblemVerdictFromClauses(
   clauses: Array<{ status: ClauseStatus; verdictCritical: boolean }>,
   currentVerdict?: ProblemVerdict | null,
+  // frame-method §3.1: "GT-3 verification (for V:SOL)" — a V:SOL verdict is
+  // unreachable without an auditable GT-3 gate record. Defaults to false so the
+  // gate fails closed; callers must prove the gate fired.
+  gt3Present = false,
 ): {
   problemVerdict: ProblemVerdict;
   verdictConfidence: number;
@@ -350,10 +419,27 @@ export function deriveProblemVerdictFromClauses(
   satisfied: number;
 } {
   const confidence = frameConfidenceFromClauses(clauses);
-  const fullSolution = confidence.critical > 0 && !confidence.solInvalidated && confidence.confidence === 1;
+  const clausesComplete = confidence.critical > 0 && !confidence.solInvalidated && confidence.confidence === 1;
+  const fullSolution = clausesComplete && gt3Present;
 
   let problemVerdict: ProblemVerdict;
   let verdictBasis: string;
+  if (clausesComplete && !gt3Present && !isJudgmentVerdict(currentVerdict)) {
+    // All verdict-critical clauses hold but the verification gate never fired:
+    // the strongest lawful verdict is V:RUV until a GT-3 GateRecord exists.
+    problemVerdict = "V:RUV";
+    verdictBasis =
+      `clauses:${confidence.satisfied}/${confidence.critical} critical satisfied; ` +
+      "V:SOL requires a GT-3 gate record (frame-method §3.1)";
+    return {
+      problemVerdict,
+      verdictConfidence: confidence.confidence,
+      verdictBasis,
+      solInvalidated: confidence.solInvalidated,
+      critical: confidence.critical,
+      satisfied: confidence.satisfied,
+    };
+  }
   if (fullSolution) {
     // A complete, non-invalidated verified solution is the strongest possible
     // evidence and dominates any asserted judgment verdict.
@@ -419,6 +505,8 @@ export interface ProblemVerdictInput {
   problemVerdict?: ProblemVerdict | null;
   verdictConfidence?: number | string | null;
   solInvalidated?: boolean;
+  /** V:SOL gate (frame-method §3.1): an auditable GT-3 gate record exists. */
+  gt3Present?: boolean;
   /** V:OPN gate (EPCL RULE V-7): number of references establishing openness. */
   openReferenceCount?: number;
   /** V:IMP gate (EPCL RULE V-3 / P-1). */
@@ -446,6 +534,9 @@ export function problemVerdictErrors(input: ProblemVerdictInput): string[] {
       const confidence = input.verdictConfidence == null ? 0 : Number(input.verdictConfidence);
       if (confidence !== 1) errors.push("V:SOL requires verdictConfidence 1.0");
       if (input.solInvalidated) errors.push("V:SOL is invalid when any verdict-critical clause is CS:VIO");
+      if (input.gt3Present !== true) {
+        errors.push("V:SOL requires a GT-3 gate record (frame-method §3.1: verification gates the solution verdict)");
+      }
       return errors;
     }
     case "V:OPN": {
