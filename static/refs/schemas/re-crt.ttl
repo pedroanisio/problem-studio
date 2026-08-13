@@ -1,9 +1,7 @@
 @prefix recrt: <https://w3id.org/re-crt#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
-@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 
@@ -27,11 +25,16 @@
 # layer relies on but cannot enforce (see recrt:ActiveBarrier comment), and
 # (d) acyclicity of the DEFEAT relation bypassDefeatsBarrier (the obstruction-
 # side dual of support acyclicity; see recrt:DefeatAcyclicityShape).
+# v6.1 ADDS: (e) defeat-edge endpoint typing (recrt:DefeatEdgeShape), (f)
+# closed-world V5 premise closure (recrt:DerivedNodeShape), (g) support-edge
+# kind-homogeneity and exactly-one obstruction-DAG membership. See 6.1 CHANGES.
 #
 # 6.0 CORRECTION (§4.9 open-leaf classification). The three-way classification
 # is, up to relabeling, the grounded labelling of an induced abstract
 # argumentation framework (barriers attack open leaves; bypasses attack
-# barriers -- Dung 1995; Caminada 2006, VERIFY DOIs before external citation).
+# barriers -- Dung 1995, Artif. Intell.
+# 77(2):321-357, doi:10.1016/0004-3702(94)00041-X; Caminada 2006, JELIA, LNCS
+# 4160:111-123, doi:10.1007/11853886_11 -- both verified 2026-07-22).
 # The 5.0 BlockedButBypassed used an EXISTENTIAL "some bypass targets the leaf"
 # test, which is unsound: a leaf blocked by two barriers with only one defeated
 # was mis-classified as bypassed. 6.0 corrects it to UNIVERSAL reinstatement
@@ -40,6 +43,57 @@
 # edge. Defeat cycles would force a fourth, undecided status (recrt:UndecidedOpen);
 # DefeatAcyclicityShape forbids them, so in any SHACL-valid graph the
 # classification stays total. See docs/re-crt-step-change-argumentation-bridge.md.
+#
+# 6.2 ADDS (evidence layer). A node asserting recrt:V_CASchecked or
+# recrt:V_proofWitnessed claims a computation happened, and until now nothing
+# tied that claim to the artifact that produced it: the script could be edited,
+# moved or deleted and the graph would still read "verified". recrt:EvidenceBundle
+# gives the claim a receipt, and recrt:EvidenceGateShape makes the receipt
+# MANDATORY -- no node may assert a verified status without recrt:evidencedBy.
+# The identity carried is recrt:manifestRoot, a Merkle root over FILE CONTENTS
+# (sorted "sha256  path" lines, hashed), NOT a hash of the archive: tar embeds
+# mtimes, uids and traversal order, so an untouched-content repack changes an
+# archive digest and a check that fires on nothing gets switched off. The
+# optional recrt:bundleDigest covers transport only.
+# SCOPE, stated because it is easy to overread: this establishes INTEGRITY (the
+# evidence has not changed since the claim) and COMPLETENESS (the claim names
+# what it depended on). It does NOT establish CORRECTNESS -- a bundle hashes
+# perfectly around a wrong solver -- and a self-reported hash beside its own
+# bundle deters drift and accident, not a forger, who would recompute it. It is
+# an anti-drift receipt, not an attestation. An environment manifest belongs in
+# the bundle: hashing code that ran under a different library version certifies
+# something that no longer reproduces.
+# STRICTNESS-INCREASING vs 6.1: graphs valid under 6.1 that assert verified
+# statuses will FAIL until they carry bundles -- that is the point of the closure.
+# The INSTANCE GRAPH ITSELF MUST STAY OUTSIDE ITS OWN BUNDLE; it carries the
+# hash, so including it would require hashing a file that contains its own hash.
+#
+# 6.1 CHANGES (enforcement-gap closure; strictness-increasing vs 6.0). Found
+# by seeded-violation testing; regression suite: test_re_crt_shapes.py.
+# (1) recrt:DefeatEdgeShape types defeat-edge endpoints (bypass/open_bypass ->
+#     barrier/conditional_barrier). Without it, an ACYCLIC bypass-defeats-
+#     bypass chain was SHACL-valid while §4.9 diverged from the grounded
+#     labelling: a barrier whose only defeater was itself defeated still
+#     counted as recrt:DefeatedBarrier, mis-reinstating the leaf. Bipartite
+#     defeat restores the exact grounded equivalence and makes defeat cycles
+#     structurally impossible (DefeatAcyclicityShape kept as defence-in-depth).
+# (2) recrt:BypassTargetShape now conditions on the ASSERTED type OT_bypass.
+#     The 6.0 shape targeted the OWL-defined class recrt:ValidatedBypass and
+#     never fired without OWL-RL materialization, contradicting the PART 2 NB.
+# (3) recrt:DerivedNodeShape closes V5 (>= 1 premise AND a rule) under CWA.
+#     OWL minCardinality is an entailment obligation: under OWA a reasoner
+#     assumes an unknown premise, so V5 was previously validated NOWHERE.
+# (4) Cycle shapes traverse declared inverses ((supports|^supportedBy)+ and
+#     (bypassDefeatsBarrier|^barrierDefeatedBy)+): SHACL does not apply
+#     owl:inverseOf, so inverse-only assertions evaded detection.
+# DECISIONS (revisit against the source spec): supports edges must stay within
+# one node kind (SupportHomogeneityShape; cross-graph links are delta /
+# delta-perp); every obstruction node belongs to exactly one ObstructionDAG
+# (mirrors the proof side; inDAG/rootOf ranges widened, DAG kinds disjoint);
+# beta is mandatory on barrier/conditional_barrier/bypass and OPTIONAL on
+# open_bypass (unvalidated -- no forced placeholder); open_bypass MAY hold
+# defeat edges (recorded potential defeats; only validated bypasses count in
+# recrt:DefeatedBarrier).
 #
 # OWL still does NOT and cannot model: connectivity/reachability, the tensor
 # encoding Theta and its operations, weighted-resolution arithmetic (sigma,
@@ -51,12 +105,15 @@
 #################################################################
 
 <https://w3id.org/re-crt> a owl:Ontology ;
-    owl:versionInfo "6.0-owl-shacl" ;
-    dct:title "OWL 2 DL + SHACL mapping of RE-CRT 6.0 (artifact + constraint layer)" ;
-    dct:source "RE-CRT (supplied document)" ;
-    dct:hasVersion "6.0" ;
-    owl:priorVersion "5.0-owl-shacl" ;
-    rdfs:comment "Models the reason-DAG / obstruction-DAG artifact schema, the three-way open-leaf classification (§4.9), node-level annotations, and the claims/theorem registry (PART 1, OWL 2 DL), plus a SHACL constraint layer (PART 2) enforcing support- AND defeat-acyclicity, proof-node cardinality, and the type<->beta obstruction invariant that OWL 2 DL cannot express. v6.0 corrects the §4.9 classification to sound (universal, barrier-tethered) reinstatement -- a BREAKING change vs the unreleased 5.0 working state: graphs valid under 5.0 with partially-defeated multi-barrier leaves are reclassified, and defeat cycles are now rejected. The protocol's mathematics (theorems, tensors, category theory, propagation, REPLAY) is outside both layers; see documentation." .
+    owl:versionInfo "6.2-owl-shacl" ;
+    owl:versionIRI <https://w3id.org/re-crt/6.2-owl-shacl> ;
+    dct:title "OWL 2 DL + SHACL mapping of RE-CRT 6.2 (artifact + constraint + evidence layer)" ;
+    dct:source "RE-CRT (supplied document)" ;  # TODO provenance: pin to a stable identifier / content hash of the source spec.
+    dct:hasVersion "6.2" ;
+    owl:priorVersion <https://w3id.org/re-crt/6.1-owl-shacl> ;
+    dct:references <https://doi.org/10.1016/0004-3702(94)00041-X> ,  # Dung 1995, Artif. Intell. 77(2):321-357
+        <https://doi.org/10.1007/11853886_11> ;                      # Caminada 2006, JELIA, LNCS 4160:111-123
+    rdfs:comment "Models the reason-DAG / obstruction-DAG artifact schema, the three-way open-leaf classification (§4.9), node-level annotations, and the claims/theorem registry (PART 1, OWL 2 DL), plus a SHACL constraint layer (PART 2). v6.0 corrected §4.9 to sound universal, barrier-tethered reinstatement. v6.2 adds the EVIDENCE layer: recrt:EvidenceBundle plus a mandatory recrt:EvidenceGateShape, so a node cannot assert V_CASchecked or V_proofWitnessed without a content-addressed receipt (recrt:manifestRoot, a Merkle root over file contents rather than an archive digest, because tar is not deterministic). It certifies integrity and completeness, NOT correctness, and deters drift rather than forgery. v6.1 closes four ENFORCEMENT gaps found by seeded-violation testing: (1) defeat edges are endpoint-typed (bipartite: bypass/open_bypass -> barrier/conditional_barrier), which makes the grounded-labelling equivalence of §4.9 exact and defeat cycles structurally impossible; (2) BypassTargetShape now conditions on the ASSERTED type OT_bypass (it formerly targeted the OWL-defined class ValidatedBypass and never fired without OWL-RL materialization); (3) V5 premise closure is validated (DerivedNodeShape) -- OWL minCardinality is invisible under OWA; (4) cycle detection traverses declared inverses. Also: supports edges are kind-homogeneous, obstruction nodes carry exactly-one ObstructionDAG membership, beta is optional on open_bypass, and the Dung/Caminada citations are verified. STRICTNESS-INCREASING vs 6.0: graphs valid under 6.0 may fail under 6.1 -- that is the point of the closure. The protocol's mathematics (theorems, tensors, category theory, propagation, REPLAY) remains outside both layers; see documentation." .
 
 # ==============================================================================
 # PART 1: THE OWL 2 DL ONTOLOGY (Classes, Properties, Logical Reasoning)
@@ -84,7 +141,7 @@ recrt:OT_barrier a owl:NamedIndividual, recrt:ObstructionNodeType ; rdfs:label "
 recrt:OT_conditional_barrier a owl:NamedIndividual, recrt:ObstructionNodeType ; rdfs:label "conditional_barrier" ; recrt:typicalBlocking 0 ;
     rdfs:comment "beta in (0,1)." .
 recrt:OT_bypass a owl:NamedIndividual, recrt:ObstructionNodeType ; rdfs:label "bypass" ; recrt:typicalBlocking 0 ;
-    rdfs:comment "Barrier defeated; beta = 0." .
+    rdfs:comment "A validated bypass; beta = 0. In the v6.0+ argumentation reading it ATTACKS barriers via bypassDefeatsBarrier (a barrier it defeats is 'out' for §4.9 triage); it is not itself a transformed barrier." .
 recrt:OT_open_bypass a owl:NamedIndividual, recrt:ObstructionNodeType ; rdfs:label "open_bypass" ;
     rdfs:comment "Potential, unvalidated bypass -- obstruction-side analog of an open leaf." .
 [] a owl:AllDifferent ; owl:distinctMembers
@@ -114,10 +171,14 @@ recrt:ProofNode owl:disjointWith recrt:ObstructionNode .
 
 recrt:ReasonDAG a owl:Class ; rdfs:label "A proof DAG G (§1.2)" .
 recrt:ObstructionDAG a owl:Class ; rdfs:label "An obstruction DAG G-perp (§1.7)" .
+recrt:ReasonDAG owl:disjointWith recrt:ObstructionDAG .  # v6.1: the two DAG kinds never coincide.
 recrt:Rule a owl:Class ; rdfs:label "An inference/decomposition rule rho in R (§1.3)" .
 recrt:RuleBasis a owl:Class ; rdfs:label "A rule basis R" .
 recrt:SideCondition a owl:Class ; rdfs:label "A side condition (element of C)" .
 recrt:Claim a owl:Class ; rdfs:label "A claim from the summary table (§9)" .
+recrt:EvidenceBundle a owl:Class ; rdfs:label "A content-addressed bundle of the code and data behind a verified node (v6.2)" ;
+    rdfs:comment "The receipt for a computation. Identity is recrt:manifestRoot; recrt:bundlePath locates the archive and recrt:bundleDigest covers transport. The instance graph that REFERENCES a bundle must not be inside it." ;
+    rdfs:seeAlso <http://www.w3.org/ns/prov#Entity> , <http://spdx.org/rdf/terms#Checksum> .
 recrt:Theorem a owl:Class ; rdfs:label "A theorem (§6); recorded as data, NOT proved by OWL" .
 
 #################################################################
@@ -144,8 +205,12 @@ recrt:hasSideCondition a owl:ObjectProperty ; rdfs:domain recrt:AbstractNode ; r
 recrt:hasProvenanceSource a owl:ObjectProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:AbstractNode ;
     rdfs:comment "pi_S, node-level (the 2D Pi simplification adopted in §3.2)." .
 recrt:verificationStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:VerificationStatus .
-recrt:rootOf a owl:ObjectProperty, owl:InverseFunctionalProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:ReasonDAG .
-recrt:inDAG a owl:ObjectProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range recrt:ReasonDAG .
+recrt:rootOf a owl:ObjectProperty, owl:InverseFunctionalProperty ; rdfs:domain recrt:AbstractNode ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( recrt:ReasonDAG recrt:ObstructionDAG ) ] ;
+    rdfs:comment "v6.1: range widened to either DAG kind (parametricity, §1.7); IFP still yields at most one root per DAG." .
+recrt:inDAG a owl:ObjectProperty ; rdfs:domain recrt:AbstractNode ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( recrt:ReasonDAG recrt:ObstructionDAG ) ] ;
+    rdfs:comment "v6.1: range widened; kind-correct membership is enforced per node kind by ProofNodeShape / ObstructionNodeShape (PART 2)." .
 
 # Duality maps (§1.8): delta and delta-perp. Manually specified.
 recrt:explainedByBarrier a owl:ObjectProperty ;
@@ -168,6 +233,28 @@ recrt:requiresPredecessorType a owl:ObjectProperty ; rdfs:domain recrt:Rule ; rd
 recrt:requiresSideCondition a owl:ObjectProperty ; rdfs:domain recrt:Rule ; rdfs:range recrt:SideCondition ;
     rdfs:comment "Cond(rho)." .
 recrt:hasRule_basis a owl:ObjectProperty ; rdfs:domain recrt:RuleBasis ; rdfs:range recrt:Rule .
+
+# Evidence layer (v6.2). Node -> receipt.
+recrt:evidencedBy a owl:ObjectProperty ;
+    rdfs:domain recrt:AbstractNode ; rdfs:range recrt:EvidenceBundle ;
+    rdfs:comment "The bundle whose contents produced this node's verification status. Mandatory for V_CASchecked / V_proofWitnessed (recrt:EvidenceGateShape). Attach it to the pi_S provenance anchor when several nodes share one verification episode; a node may cite more than one bundle." ;
+    rdfs:seeAlso <http://www.w3.org/ns/prov#wasGeneratedBy> .
+recrt:manifestRoot a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:EvidenceBundle ; rdfs:range xsd:string ;
+    rdfs:comment "IDENTITY. Lowercase hex sha256 of the concatenation of bytewise-sorted lines 'sha256_hex(content)  posix/relative/path' + LF, one per regular file, excluding the manifest file itself. Invariant to archive format, repacking and filesystem metadata." .
+recrt:bundleDigest a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:EvidenceBundle ; rdfs:range xsd:string ;
+    rdfs:comment "TRANSPORT ONLY. sha256 of the archive bytes. Detects a corrupted copy; is NOT the identity, since a normalization-free repack changes it without changing content." .
+recrt:hashAlgorithm a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:EvidenceBundle ; rdfs:range xsd:string ;
+    rdfs:comment "Named so the scheme can outlive sha256. Only 'sha256' is defined in 6.2." .
+recrt:bundlePath a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:EvidenceBundle ; rdfs:range xsd:string ;
+    rdfs:comment "Repo-relative location of the archive. A hint for retrieval; recrt:manifestRoot remains the identity if the file moves." .
+recrt:bundleFileCount a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:EvidenceBundle ; rdfs:range xsd:integer .
+recrt:capturedAt a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain recrt:EvidenceBundle ; rdfs:range xsd:dateTime .
 
 # Data properties
 recrt:payload a owl:DatatypeProperty ; rdfs:domain recrt:AbstractNode ; rdfs:range xsd:string .       # lambda
@@ -226,8 +313,8 @@ recrt:DerivedNode rdfs:subClassOf
 #    ARGUMENTATION GROUNDING (v6.0): the classification is the grounded labelling
 #    of an induced abstract argumentation framework -- barriers attack the open
 #    leaves they explain; bypasses attack (defeat) barriers; "blocked but
-#    bypassed" is Dung-style REINSTATEMENT (Dung 1995; Caminada 2006 -- VERIFY
-#    DOIs). Reinstatement is UNIVERSAL: a leaf is reinstated only if EVERY active
+#    bypassed" is Dung-style REINSTATEMENT (Dung 1995,
+#    doi:10.1016/0004-3702(94)00041-X; Caminada 2006, doi:10.1007/11853886_11). Reinstatement is UNIVERSAL: a leaf is reinstated only if EVERY active
 #    barrier explaining it is defeated. The test is tethered to the leaf's own
 #    barriers via barrierDefeatedBy (not the loose targetedByBypass edge).
 #    OWA CAVEAT: the POSITIVE branches (BlockedOpen, BlockedNoBypass) derive
@@ -241,7 +328,7 @@ recrt:DerivedNode rdfs:subClassOf
 #################################################################
 
 recrt:ActiveBarrier a owl:Class ; rdfs:label "A barrier that is not defeated (beta > 0): barrier or conditional_barrier" ;
-    rdfs:comment "Type-based, NOT beta-based: relies on the type<->beta invariant (bypass => beta 0, barrier => beta 1, conditional_barrier => beta in (0,1)). In RE-CRT 5.0 that invariant is ENFORCED by recrt:ObstructionInvariantShape in PART 2, so a degenerate conditional_barrier with beta = 0 is now a SHACL violation rather than a silent mis-count." ;
+    rdfs:comment "Type-based, NOT beta-based: relies on the type<->beta invariant (bypass => beta 0, barrier => beta 1, conditional_barrier => beta in (0,1)). Since RE-CRT 5.0 that invariant has been ENFORCED by recrt:ObstructionInvariantShape in PART 2 (retained in 6.1), so a degenerate conditional_barrier with beta = 0 is a SHACL violation rather than a silent mis-count." ;
     owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( recrt:ObstructionNode
         [ a owl:Restriction ; owl:onProperty recrt:hasObstructionType ;
           owl:someValuesFrom [ a owl:Class ; owl:oneOf ( recrt:OT_barrier recrt:OT_conditional_barrier ) ] ] ) ] .
@@ -384,7 +471,8 @@ recrt:Thm4 a recrt:Theorem ; rdfs:label "Tensor sufficiency (Theta faithful)" ;
     recrt:thmStatement "Well-formed G with canonical payloads => Theta(G) is tensor-sufficient (injective)." .
 recrt:Thm5 a recrt:Theorem ; rdfs:label "Necessity of C1-C5" ;
     recrt:thmStatement "Each of C1-C5 is independently necessary for reconstruction." .
-recrt:Thm6 a recrt:Theorem ; rdfs:label "Completeness of BUILD-generated DAGs" .
+recrt:Thm6 a recrt:Theorem ; rdfs:label "Completeness of BUILD-generated DAGs" ;
+    rdfs:comment "thmStatement intentionally absent (v6.1 provenance note): supply it verbatim from the source spec §6 rather than reconstructing it here." .
 recrt:Thm7 a recrt:Theorem ; rdfs:label "Limit completeness under fair enumeration" ;
     recrt:thmStatement "If R is sound+complete and BUILD is fair, a derivable goal is found at some finite stage. Fails for incomplete R (Goedel 1931)." .
 recrt:Thm8 a recrt:Theorem ; rdfs:label "Computability" ;
@@ -397,9 +485,21 @@ recrt:Thm9 a recrt:Theorem ; rdfs:label "Functoriality of Theta" ;
 #   These close the constraints OWL 2 DL provably cannot express. SHACL runs
 #   under the closed-world / unique-name assumption a validator applies to the
 #   data graph, which is exactly what cardinality and cycle checks require.
-#   NB: SHACL VALIDATES asserted data; it does not perform OWL inference.
-#   Subclass-derived OWL restrictions (e.g. DerivedNode premise closure) are
-#   intentionally NOT duplicated here -- they belong to the inference layer.
+#   VALIDATION PROTOCOL (v6.1): validate with THIS ontology merged into the
+#   data graph (e.g. pyshacl --ont-graph re-crt.ttl). The sh:class / sh:in
+#   constraints read the OT_*/T_* typings from the ontology; without the merge,
+#   CORRECT data raises spurious violations. No OWL inference is required:
+#   every shape is conditioned on ASSERTED types. Data SHOULD assert the
+#   canonical edge directions (supports, bypassDefeatsBarrier, bypassTargets);
+#   the cycle and edge shapes nevertheless traverse the declared inverses
+#   defensively, because SHACL does not apply owl:inverseOf.
+#   NB: SHACL VALIDATES asserted data. Pure inference obligations stay in OWL,
+#   EXCEPT integrity constraints OWL cannot check under OWA: minCardinality is
+#   OWA-invisible (a reasoner assumes an unknown filler), so V5 premise closure
+#   is closed here by recrt:DerivedNodeShape (the 6.0 claim that it "belongs to
+#   the inference layer" conflated entailment with validation). Max-cardinality
+#   leaf rules (V7, assumption leaves) remain OWL-only: violating them makes
+#   the ontology INCONSISTENT, which a consistency check detects.
 # ==============================================================================
 
 # --- Proof-node integrity: exactly one type, mandatory payload, exactly one DAG.
@@ -418,7 +518,12 @@ recrt:ProofNodeShape a sh:NodeShape ;
         sh:message "Structural Error: Every proof node must belong to exactly one Reason DAG." ;
     ] .
 
-# --- Obstruction-node integrity: exactly one type, beta in [0,1].
+# --- Obstruction-node integrity: exactly one type; beta in [0,1] when present,
+#     MANDATORY for barrier / conditional_barrier / bypass, OPTIONAL for
+#     open_bypass (v6.1: unvalidated nodes are not forced to carry a
+#     placeholder beta); exactly one ObstructionDAG membership (v6.1; mirrors
+#     ProofNodeShape -- relax to maxCount-only if the source spec allows
+#     DAG-less obstruction nodes).
 recrt:ObstructionNodeShape a sh:NodeShape ;
     sh:targetClass recrt:ObstructionNode ;
     sh:property [
@@ -427,8 +532,25 @@ recrt:ObstructionNodeShape a sh:NodeShape ;
     ] ;
     sh:property [
         sh:path recrt:blockingStrength ; sh:datatype xsd:decimal ;
-        sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:minCount 1 ; sh:maxCount 1 ;
-        sh:message "Data Error: Blocking strength (beta) must be a precise decimal in [0.0, 1.0]." ;
+        sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:maxCount 1 ;
+        sh:message "Data Error: If present, blocking strength (beta) must be a single precise decimal in [0.0, 1.0]." ;
+    ] ;
+    sh:property [
+        sh:path recrt:inDAG ; sh:class recrt:ObstructionDAG ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Structural Error: Every obstruction node must belong to exactly one Obstruction DAG (v6.1)." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Data Error: barrier / conditional_barrier / bypass nodes must carry blockingStrength (beta); only open_bypass (unvalidated) may omit it (v6.1)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                $this recrt:hasObstructionType ?t .
+                FILTER (?t IN (recrt:OT_barrier, recrt:OT_conditional_barrier, recrt:OT_bypass))
+                FILTER NOT EXISTS { $this recrt:blockingStrength ?beta }
+            }
+        """ ;
     ] .
 
 # --- Type<->beta invariant (§1.7): the relation OWL relies on (see
@@ -478,16 +600,33 @@ recrt:ObstructionInvariantShape a sh:NodeShape ;
     ] .
 
 # --- Bypass must target something (delta-perp): a validated bypass that
-#     exploits no proof node is vacuous.
+#     exploits no proof node is vacuous. v6.1 REWRITE: the 6.0 shape targeted
+#     the OWL-defined class recrt:ValidatedBypass, which real data never
+#     asserts directly, so without OWL-RL materialization it NEVER fired
+#     (contradicting the no-inference validation protocol). Now conditioned on
+#     the asserted type, in the same style as ObstructionInvariantShape, and
+#     traversing the declared inverse (targetedByBypass) defensively.
 recrt:BypassTargetShape a sh:NodeShape ;
-    sh:targetClass recrt:ValidatedBypass ;
-    sh:property [
-        sh:path recrt:bypassTargets ; sh:class recrt:ProofNode ; sh:minCount 1 ;
-        sh:message "Logic Error: a Validated Bypass must target at least one Proof Node (§1.8 delta-perp)." ;
+    sh:targetClass recrt:ObstructionNode ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Logic Error: a validated bypass must target at least one Proof Node (§1.8 delta-perp)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                $this recrt:hasObstructionType recrt:OT_bypass .
+                FILTER NOT EXISTS {
+                    { $this recrt:bypassTargets ?p } UNION { ?p recrt:targetedByBypass $this }
+                }
+            }
+        """ ;
     ] .
 
 # --- Acyclicity (§1.2, D4): NOT expressible in OWL 2 DL (transitive +
 #     irreflexive is forbidden). A node may never transitively support itself.
+#     v6.1: the path also traverses ^supportedBy -- SHACL does not apply
+#     owl:inverseOf, so inverse-only cycles previously evaded detection.
 recrt:AcyclicityShape a sh:NodeShape ;
     sh:targetClass recrt:AbstractNode ;
     sh:sparql [
@@ -496,7 +635,7 @@ recrt:AcyclicityShape a sh:NodeShape ;
         sh:prefixes <https://w3id.org/re-crt> ;
         sh:select """
             PREFIX recrt: <https://w3id.org/re-crt#>
-            SELECT $this WHERE { $this recrt:supports+ $this . }
+            SELECT $this WHERE { $this (recrt:supports|^recrt:supportedBy)+ $this . }
         """ ;
     ] .
 
@@ -506,15 +645,167 @@ recrt:AcyclicityShape a sh:NodeShape ;
 #     undecided ('undec') status (recrt:UndecidedOpen) that the three-way
 #     partition cannot represent. AcyclicityShape guards `supports`; this guards
 #     `bypassDefeatsBarrier`. Both are required for a total, deterministic triage.
+#     v6.1: recrt:DefeatEdgeShape makes defeat bipartite, so cycles are now
+#     structurally impossible; this shape is retained as defence-in-depth and
+#     its path also traverses ^barrierDefeatedBy.
 recrt:DefeatAcyclicityShape a sh:NodeShape ;
     sh:targetClass recrt:ObstructionNode ;
+    sh:targetSubjectsOf recrt:bypassDefeatsBarrier ;
+    sh:targetObjectsOf recrt:barrierDefeatedBy ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:message "Fatal Logic Error: defeat cycle detected on bypassDefeatsBarrier -- grounded open-leaf classification (§4.9) is undefined (would force recrt:UndecidedOpen)." ;
         sh:prefixes <https://w3id.org/re-crt> ;
         sh:select """
             PREFIX recrt: <https://w3id.org/re-crt#>
-            SELECT $this WHERE { $this recrt:bypassDefeatsBarrier+ $this . }
+            SELECT $this WHERE { $this (recrt:bypassDefeatsBarrier|^recrt:barrierDefeatedBy)+ $this . }
+        """ ;
+    ] .
+
+# --- Defeat-edge endpoint typing (v6.1): the defeat relation is BIPARTITE.
+#     Only (open_)bypass nodes attack; only (conditional_)barriers are attacked.
+#     WHY: without this, an ACYCLIC chain y2 -defeats-> y1 -defeats-> b (all
+#     shapes passing) makes recrt:DefeatedBarrier count b as defeated although
+#     y1 is itself defeated ('out' in the grounded labelling), so the §4.9
+#     classification diverges from the grounded semantics it claims. Bipartite
+#     defeat restores the exact equivalence and makes defeat cycles impossible.
+#     Both asserted directions are checked (SHACL ignores owl:inverseOf).
+recrt:DefeatEdgeShape a sh:NodeShape ;
+    sh:targetSubjectsOf recrt:bypassDefeatsBarrier ;
+    sh:targetObjectsOf recrt:barrierDefeatedBy ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Logic Error: only bypass / open_bypass nodes may hold outgoing defeat edges (v6.1 bipartite defeat; §4.9 grounded equivalence depends on it)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                { $this recrt:bypassDefeatsBarrier ?b } UNION { ?b recrt:barrierDefeatedBy $this }
+                FILTER NOT EXISTS {
+                    $this recrt:hasObstructionType ?t .
+                    FILTER (?t IN (recrt:OT_bypass, recrt:OT_open_bypass))
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Logic Error: bypassDefeatsBarrier must target barrier / conditional_barrier nodes (v6.1 bipartite defeat)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this ?value WHERE {
+                { $this recrt:bypassDefeatsBarrier ?value } UNION { ?value recrt:barrierDefeatedBy $this }
+                FILTER NOT EXISTS {
+                    ?value recrt:hasObstructionType ?tt .
+                    FILTER (?tt IN (recrt:OT_barrier, recrt:OT_conditional_barrier))
+                }
+            }
+        """ ;
+    ] .
+
+# --- V5 premise closure (v6.1), closed-world. The OWL minCardinality on
+#     recrt:DerivedNode is an entailment obligation: under OWA a reasoner
+#     silently assumes an unknown premise, so V5 was previously validated
+#     NOWHERE (6.0's PART 2 skipped it as "inference-layer"). Conditioned on
+#     the asserted node type, like ObstructionInvariantShape; both asserted
+#     edge directions are checked.
+recrt:DerivedNodeShape a sh:NodeShape ;
+    sh:targetClass recrt:ProofNode ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Structural Error: V5 premise closure violated -- a derived node must have at least one supporting predecessor (§1.2)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                $this recrt:hasNodeType recrt:T_derived .
+                FILTER NOT EXISTS {
+                    { ?u recrt:supports $this } UNION { $this recrt:supportedBy ?u }
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Structural Error: V5 premise closure violated -- a derived node must carry an inference rule (pi_R, §1.2)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                $this recrt:hasNodeType recrt:T_derived .
+                FILTER NOT EXISTS { $this recrt:hasRule ?r }
+            }
+        """ ;
+    ] .
+
+# --- Support homogeneity (v6.1 DECISION): a supports edge must stay within one
+#     node kind; the sanctioned cross-graph links are the duality maps delta /
+#     delta-perp (explainedByBarrier, bypassTargets). Drop this shape if the
+#     source spec explicitly licenses cross-DAG support edges.
+recrt:SupportHomogeneityShape a sh:NodeShape ;
+    sh:targetSubjectsOf recrt:supports ;
+    sh:targetObjectsOf recrt:supportedBy ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Structural Error: cross-kind support edge (ProofNode <-> ObstructionNode); use the duality maps (delta / delta-perp) instead (v6.1)." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this ?value WHERE {
+                { { $this recrt:supports ?value } UNION { ?value recrt:supportedBy $this } }
+                { { $this a recrt:ProofNode . ?value a recrt:ObstructionNode }
+                  UNION
+                  { $this a recrt:ObstructionNode . ?value a recrt:ProofNode } }
+            }
+        """ ;
+    ] .
+
+# --- Evidence bundle well-formedness (v6.2).
+recrt:EvidenceBundleShape a sh:NodeShape ;
+    sh:targetClass recrt:EvidenceBundle ;
+    sh:property [
+        sh:path recrt:manifestRoot ; sh:datatype xsd:string ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9a-f]{64}$" ;
+        sh:message "Data Error: an evidence bundle must carry exactly one manifestRoot, lowercase hex sha256 (v6.2)." ;
+    ] ;
+    sh:property [
+        sh:path recrt:hashAlgorithm ; sh:datatype xsd:string ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "sha256" ) ;
+        sh:message "Data Error: hashAlgorithm must be stated, and 'sha256' is the only value defined in 6.2." ;
+    ] ;
+    sh:property [
+        sh:path recrt:bundlePath ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Data Error: an evidence bundle must state where its archive lives." ;
+    ] ;
+    sh:property [
+        sh:path recrt:bundleDigest ; sh:datatype xsd:string ; sh:maxCount 1 ; sh:pattern "^[0-9a-f]{64}$" ;
+        sh:message "Data Error: bundleDigest, when present, must be lowercase hex sha256." ;
+    ] .
+
+# --- THE EVIDENCE GATE (v6.2). A verified status without a receipt is the
+#     defect this version exists to close: the claim outlives the artifact that
+#     justified it. Conditioned on the ASSERTED status, per the PART 2 protocol,
+#     and targeted at subjects of verificationStatus so no class entailment is
+#     required. V_axiom and V_unverified are deliberately exempt -- a definition
+#     needs no computation, and an unverified node claims none.
+recrt:EvidenceGateShape a sh:NodeShape ;
+    sh:targetSubjectsOf recrt:verificationStatus ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Evidence Error: a node asserting V_CASchecked or V_proofWitnessed must cite an EvidenceBundle -- directly via recrt:evidencedBy, or through its pi_S anchor (recrt:hasProvenanceSource/recrt:evidencedBy) when several nodes share one verification episode (v6.2). Verification that names no artifact cannot be rechecked." ;
+        sh:prefixes <https://w3id.org/re-crt> ;
+        sh:select """
+            PREFIX recrt: <https://w3id.org/re-crt#>
+            SELECT $this WHERE {
+                $this recrt:verificationStatus ?v .
+                FILTER (?v IN (recrt:V_CASchecked, recrt:V_proofWitnessed))
+                FILTER NOT EXISTS {
+                    { $this recrt:evidencedBy ?b }
+                    UNION
+                    { $this recrt:hasProvenanceSource/recrt:evidencedBy ?b }
+                }
+            }
         """ ;
     ] .
 

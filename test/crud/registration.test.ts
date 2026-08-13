@@ -102,7 +102,7 @@ describe("OpenAPI component schemas are fully specified (no empty stubs)", () =>
       expect.arrayContaining(["id", "type", "name", "status", "email", "createdAt", "version"]),
     );
     // pgEnum surfaced as a closed JSON-Schema enum, not a bare string.
-    expect(agent.properties.type.enum).toEqual(["human", "ai_model"]);
+    expect(agent.properties.type.enum).toEqual(["human", "ai_model", "tool", "system"]);
   });
 
   it("annotates Agent PII fields in read/create/update schemas", () => {

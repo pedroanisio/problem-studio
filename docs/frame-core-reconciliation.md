@@ -77,7 +77,7 @@ New layer in the `src/application` extension zone:
 
 | File | Role |
 |------|------|
-| [entities.ts](../src/application/crud/entities.ts) | Zod create/update schemas + registry for all 43 entities. Enum values read from the Drizzle `pgEnum.enumValues` (no drift). |
+| [entities.ts](../src/application/crud/entities.ts) | Zod create/update schemas + registry for all 44 entities. Enum values read from the Drizzle `pgEnum.enumValues` (no drift). |
 | [factory.ts](../src/application/crud/factory.ts) | Generic CRUD handlers with **real Drizzle persistence**, reusing the production middleware chain (authenticate → rateLimit → attachTenant → idempotency → validate → authorize → persist). |
 | [register.ts](../src/application/crud/register.ts) | Registers `POST /{r}`, `GET /{r}`, `GET /{r}/:id`, `PATCH /{r}/:id`, `DELETE /{r}/:id` for every entity; registers RBAC policies (writers researcher\|admin, readers also viewer); injects OpenAPI paths. |
 
@@ -232,7 +232,24 @@ gate passes (~97 / 83 / 99 / 97).
   contracts: closed enums, confidence/supersession invariants, evidence anchor,
   no self-relationship, bibliographic ranges, partial updates.
 - [test/crud/registration.test.ts](../test/crud/registration.test.ts) — asserts all
-  5 verbs × 43 entities are routed, RBAC-gated, and present in the OpenAPI document.
+  5 verbs × 44 entities are routed, RBAC-gated, and present in the OpenAPI document.
 
 Run: `npm install && npm test` (264 passing) and `npm run test:coverage`
 (90/90/90 + 80% branches gate passes).
+
+## ADR-0004 convergence — trial artifacts & run parity (2026-08-13)
+
+[ADR-0004](./adr/0004-trial-artifacts-run-parity.md) added the computational-run
+parity surface: the `trial_artifacts` entity (converging `trail.ttl` §9.2's
+first-class `trail:Artifact`, which frame_core had flattened to inline
+`{type, description}` strings in `residue`), plural `execution.progressMetrics`
+with optional confidence intervals, `formal_model_type` value `simulation`,
+and `trials.parameters`. Receipt fields (`manifestRoot`, `bundleDigest`)
+adopt RE-CRT 6.2's `EvidenceBundle` discipline; the `artifactIntegrityErrors`
+domain law is the write-side analogue of its `EvidenceGateShape`.
+
+Convergence gap surfaced while aligning: `frame-schema.ts` declares
+`Agent.kind ∈ {human, ai, tool, system}` but frame_core's `agent_type` enum
+had narrowed to `{human, ai_model}`. ADR-0004 adds `tool` and `system`
+(additive); the `ai_model` → `ai` rename remains an open reconciliation item —
+renaming an enum value rewrites rows and is not needed for parity.

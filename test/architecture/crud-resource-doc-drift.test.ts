@@ -27,10 +27,10 @@ describe("CRUD resource documentation drift", () => {
 
     expect(problems).toEqual(
       expect.arrayContaining([
-        "README.md: CRUD resource count is 20, expected 43",
+        "README.md: CRUD resource count is 20, expected 44",
         expect.stringContaining("README.md: CRUD resource list does not match"),
-        "docs/frame-core-reconciliation.md: missing 'registry for all 43 entities'",
-        "docs/frame-core-reconciliation.md: missing '5 verbs × 43 entities'",
+        "docs/frame-core-reconciliation.md: missing 'registry for all 44 entities'",
+        "docs/frame-core-reconciliation.md: missing '5 verbs × 44 entities'",
       ]),
     );
   });

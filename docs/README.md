@@ -66,6 +66,7 @@ New to FRAME? Read in this order:
 | [adr/0001-agent-actionable-error-envelope.md](./adr/0001-agent-actionable-error-envelope.md) | ADR-0001 — the agent-actionable error envelope (`ER:*` codes / Invariant C7). | `accepted` |
 | [adr/0002-operator-owned-codebase.md](./adr/0002-operator-owned-codebase.md) | ADR-0002 — the repository is **fully operator-owned**; `src/generated` is a historical path name, not a generator-ownership boundary. Also fixes the ownership language all repo docs must use. | `accepted` |
 | [adr/0003-claim-transition-matrix.md](./adr/0003-claim-transition-matrix.md) | ADR-0003 — the explicit claim transition relation (v1): `VRF` exits only via refutation/supersession, `RFT` is terminal, all other statuses open; enforced at the write path and served at `GET /frame/vocabulary`. | `accepted` |
+| [adr/0004-trial-artifacts-run-parity.md](./adr/0004-trial-artifacts-run-parity.md) | ADR-0004 — computational-run parity: first-class `trial_artifacts` (TRAIL §9.2 + RE-CRT 6.2 receipts), plural `progressMetrics` with confidence intervals, `simulation` model type, agent kinds `tool`/`system`, `trials.parameters`. | `accepted` |
 
 ## Guides & how-tos
 

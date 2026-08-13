@@ -181,14 +181,14 @@ POST   /{resource}          GET  /{resource}        (list; ?limit&offset)
 GET    /{resource}/{id}      PATCH /{resource}/{id}   DELETE /{resource}/{id}
 ```
 
-Resources (43): `problems`, `agents`, `claims`, `works`, `quotations`,
+Resources (44): `problems`, `agents`, `claims`, `works`, `quotations`,
 `evidence`, `citations`, `verifications`, `findings`, `facts`,
 `claim-resolutions`, `watch-conditions`, `observations`,
 `claim-relationships`, `clauses`, `clause-status-updates`, `constructions`,
 `obstructions`, `reductions`, `formal-models`, `frame-sessions`,
 `proposed-trials`, `status-corrections`, `directions`, `resumptions`,
 `attack-plans`, `review-patches`, `tooling-updates`, `archived-records`,
-`trials`, `gate-records`, `structural-scans`,
+`trials`, `trial-artifacts`, `gate-records`, `structural-scans`,
 `breakthrough-classifications`, `fact-relationships`, `disputes`,
 `claim-corrections`, `claim-audit-log`, `entity-equivalences`,
 `property-equivalences`, `ontology-axioms`, `canonical-triple-candidates`,

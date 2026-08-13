@@ -35,6 +35,7 @@ const tenantOwnedTables = [
   "tooling_updates",
   "archived_records",
   "trials",
+  "trial_artifacts",
   "gate_records",
   "structural_scans",
   "breakthrough_classifications",
@@ -376,6 +377,13 @@ async function seedOneTenant(client: Pool, tenantId: "tenant_a" | "tenant_b", su
       VALUES ($1, $2, $3, $4, $5, $6, now(), '{"kind":"test"}'::jsonb, '{"ok":true}'::jsonb, 'TO:PAR', now(), now())
     `,
     [rowId("trials", suffix), tenantId, problemId, agentId, frameSessionId, proposedTrialId],
+  );
+  await client.query(
+    `
+      INSERT INTO trial_artifacts (id, tenant_id, problem_id, trial_id, kind, description, content, bundle_digest, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, 'AR:DAT', 'run summary', '{"ok":true}'::jsonb, 'sha256:test', now(), now())
+    `,
+    [rowId("trial_artifacts", suffix), tenantId, problemId, rowId("trials", suffix)],
   );
   await client.query(
     `

@@ -656,6 +656,38 @@ export function trialHistoryErrors(trial: {
   return errors;
 }
 
+/**
+ * ADR-0004 D2 — the evidence gate for artifact rows (the write-side analogue
+ * of RE-CRT 6.2's EvidenceGateShape). A `verified` artifact must carry an
+ * integrity anchor: a content address (`manifestRoot`) or, for inline
+ * payloads, the payload plus its transport digest. A receipt certifies
+ * integrity and completeness, not correctness — but a "verified" claim with
+ * no checkable data behind it is an architectural omission (PALS's Law).
+ */
+export function artifactIntegrityErrors(artifact: {
+  verified?: boolean;
+  content?: unknown;
+  bundlePath?: string | null;
+  manifestRoot?: string | null;
+  bundleDigest?: string | null;
+}): string[] {
+  const errors: string[] = [];
+  if (artifact.content == null && !artifact.bundlePath) {
+    errors.push("an artifact must carry inline content or a bundlePath");
+  }
+  if (artifact.verified) {
+    const contentAddressed = typeof artifact.manifestRoot === "string" && artifact.manifestRoot.length > 0;
+    const inlineDigested =
+      artifact.content != null && typeof artifact.bundleDigest === "string" && artifact.bundleDigest.length > 0;
+    if (!contentAddressed && !inlineDigested) {
+      errors.push(
+        "verified requires an integrity anchor: manifestRoot, or content plus bundleDigest (ADR-0004 evidence gate)",
+      );
+    }
+  }
+  return errors;
+}
+
 const STRUCTURAL_OPERATOR_SET = new Set<string>(STRUCTURAL_OPERATORS);
 const GENERATIVE_OPERATOR_SET = new Set<string>(GENERATIVE_OPERATORS);
 

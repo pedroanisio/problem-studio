@@ -82,7 +82,7 @@ describe("FRAME DM-5 attack history", () => {
         stepsTotal: 2,
         haltedReason: "HR:CMP",
         steps: [{ index: 0, action: "enumerate", status: "DRV", evidence: "E:CMP" }],
-        progressMetric: { label: "defect", value: 12, direction: "minimize", target: 0, isExact: false },
+        progressMetrics: [{ label: "defect", value: 12, direction: "minimize", target: 0, isExact: false }],
       },
       outcome: "TO:PAR",
       insights: [

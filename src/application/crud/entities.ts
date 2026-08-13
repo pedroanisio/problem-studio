@@ -15,6 +15,7 @@ import {
   agentStatus,
   agentType,
   archivedRecords,
+  artifactKind,
   attackPlans,
   breakthroughClassifications,
   canonicalTripleCandidates,
@@ -89,6 +90,7 @@ import {
   terminationReason,
   toolClass,
   toolingUpdates,
+  trialArtifacts,
   trialOutcome,
   trials,
   verifications,
@@ -101,6 +103,7 @@ import {
 } from "../../generated/db/schema.js";
 import {
   ANY_OPERATORS,
+  artifactIntegrityErrors,
   ASSIGNMENT_STATUSES,
   BREAKTHROUGH_OPERATORS,
   breakthroughClassificationErrors,
@@ -1014,15 +1017,29 @@ export const ENTITIES: EntityDef[] = [
                 })
                 .strict(),
             ),
-            progressMetric: z
-              .object({
-                label: reqText,
-                value: z.coerce.number(),
-                direction: z.enum(["minimize", "maximize"]),
-                target: z.coerce.number().optional(),
-                isExact: z.boolean().optional(),
-              })
-              .strict()
+            // ADR-0004 D3: plural — a replicated computational trial reports
+            // several measurements; `interval` states a confidence interval.
+            progressMetrics: z
+              .array(
+                z
+                  .object({
+                    label: reqText,
+                    value: z.coerce.number(),
+                    unit: optText,
+                    direction: z.enum(["minimize", "maximize"]),
+                    target: z.coerce.number().optional(),
+                    isExact: z.boolean().optional(),
+                    interval: z
+                      .object({
+                        lo: z.coerce.number(),
+                        hi: z.coerce.number(),
+                        confidence: z.coerce.number().min(0).max(1),
+                      })
+                      .strict()
+                      .optional(),
+                  })
+                  .strict(),
+              )
               .optional(),
           })
           .strict(),
@@ -1033,10 +1050,42 @@ export const ENTITIES: EntityDef[] = [
         supersedes: optText,
         blockedBy: strArrayOpt,
         provenance: optText,
+        parameters: jsonOpt,
       },
       (data, ctx) => {
         for (const message of trialHistoryErrors(data)) {
           ctx.addIssue({ code: "custom", message, path: ["outcome"] });
+        }
+      },
+    ),
+  },
+  {
+    // ADR-0004 D1/D2 — first-class artifact rows (trail.ttl §9.2 + RE-CRT 6.2
+    // receipts). Inline `content` or external `bundlePath`; `verified` is
+    // gated by artifactIntegrityErrors.
+    name: "TrialArtifact",
+    resource: "trial-artifacts",
+    table: trialArtifacts,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "trialId", target: "trials", policy: "STRICT" },
+    ],
+    ...schemas(
+      {
+        problemId: reqText,
+        trialId: reqText,
+        kind: enumOf(artifactKind),
+        description: reqText,
+        mediaType: optText,
+        content: z.unknown().optional(),
+        bundlePath: optText,
+        manifestRoot: optText,
+        bundleDigest: optText,
+        verified: z.boolean().optional(),
+      },
+      (data, ctx) => {
+        for (const message of artifactIntegrityErrors(data)) {
+          ctx.addIssue({ code: "custom", message });
         }
       },
     ),

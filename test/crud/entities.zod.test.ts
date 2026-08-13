@@ -11,8 +11,8 @@ function entity(name: string) {
 }
 
 describe("entity registry", () => {
-  it("registers all 43 frame_core/FRAME entities with create + update schemas", () => {
-    expect(ENTITIES).toHaveLength(43);
+  it("registers all 44 frame_core/FRAME entities with create + update schemas", () => {
+    expect(ENTITIES).toHaveLength(44);
     for (const e of ENTITIES) {
       expect(e.create, e.name).toBeDefined();
       expect(e.update, e.name).toBeDefined();

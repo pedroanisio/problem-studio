@@ -12,7 +12,7 @@ frame:FRAMEOntology a owl:Ontology ;
   rdfs:comment "Generated from frame-core.ts + entities.ts (ADR-0002 operator-owned runtime contract)." .
 
 #################################################################
-# Entity classes (43, from entities.ts ENTITIES)
+# Entity classes (44, from entities.ts ENTITIES)
 #################################################################
 
 frame:Agent a owl:Class ; rdfs:label "Agent" ; rdfs:comment "CRUD resource /agents." .
@@ -55,6 +55,7 @@ frame:StatusCorrection a owl:Class ; rdfs:label "StatusCorrection" ; rdfs:commen
 frame:StructuralScan a owl:Class ; rdfs:label "StructuralScan" ; rdfs:comment "CRUD resource /structural-scans." .
 frame:ToolingUpdate a owl:Class ; rdfs:label "ToolingUpdate" ; rdfs:comment "CRUD resource /tooling-updates." .
 frame:Trial a owl:Class ; rdfs:label "Trial" ; rdfs:comment "CRUD resource /trials." .
+frame:TrialArtifact a owl:Class ; rdfs:label "TrialArtifact" ; rdfs:comment "CRUD resource /trial-artifacts." .
 frame:Verification a owl:Class ; rdfs:label "Verification" ; rdfs:comment "CRUD resource /verifications." .
 frame:WatchCondition a owl:Class ; rdfs:label "WatchCondition" ; rdfs:comment "CRUD resource /watch-conditions." .
 frame:Work a owl:Class ; rdfs:label "Work" ; rdfs:comment "CRUD resource /works." .

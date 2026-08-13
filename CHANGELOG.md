@@ -14,6 +14,32 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [3.0.0] — 2026-08-13
+
+Computational-run parity ([ADR-0004](./docs/adr/0004-trial-artifacts-run-parity.md)):
+frame_core gains the slots a computational trial (e.g. a MOSAIC discrete-event
+run) needs to round-trip losslessly.
+
+**Major bump.** `Trial.execution.progressMetric` (singular object) is replaced
+by `progressMetrics` (array; optional `unit` and confidence `interval`). No
+compatibility alias; migration 0030 rewrites stored rows. Writers of the old
+shape are rejected with the usual `ER:*` envelope.
+
+### Added
+
+- **`trial_artifacts` entity** (`/trial-artifacts`, 44th CRUD resource) —
+  first-class artifact rows on a trial: `kind` (`AR:*`), inline `content`
+  **or** external `bundlePath`, plus the RE-CRT 6.2 receipt fields
+  `manifestRoot` / `bundleDigest` and `verified`, gated by the
+  `artifactIntegrityErrors` domain law (verified ⇒ integrity anchor). Full
+  RLS + tenant-stamp contract ships in migration 0030.
+- **`formal_model_type` value `simulation`** — executable models stop
+  masquerading as `other`.
+- **`agent_type` values `tool` and `system`** — closes the convergence gap
+  with `frame-schema.ts` `Agent.kind` (see `frame-core-reconciliation.md`).
+- **`trials.parameters`** (jsonb) — the design point a trial executed; with
+  `parent`, sweeps map as parent invocation + child per point.
+
 ## [2.0.0] — 2026-08-13
 
 Closes the five findings of [SURFACE_GAP_AUDIT.md](./SURFACE_GAP_AUDIT.md)

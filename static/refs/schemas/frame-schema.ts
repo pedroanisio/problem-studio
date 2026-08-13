@@ -307,16 +307,25 @@ export const Execution = z.object({
   haltedAt: z.string().optional(),
   haltedReason: HaltReason,
   steps: z.array(Step),
-  // A5 — quantitative progress signal (e.g. spectral defect): lets the frontier
-  // see an approach stalling ("best 411k, greedy never improved") rather than
-  // only pass/fail. `direction` says whether lower or higher is better.
-  progressMetric: z.object({
+  // A5 — quantitative progress signals (e.g. spectral defect, p95 wait): lets
+  // the frontier see an approach stalling rather than only pass/fail.
+  // Plural since ADR-0003 (D3): a replicated computational trial reports
+  // several measurements at once. `interval` states a confidence interval —
+  // the honest form of an E:CMP-partial value (isExact stays the E:ENM/E:PRF
+  // boundary; a CI never makes a value exact).
+  progressMetrics: z.array(z.object({
     label: z.string(),
     value: z.number(),
+    unit: z.string().optional(),
     direction: z.enum(["minimize", "maximize"]),
     target: z.number().optional(),
     isExact: z.boolean().default(false), // false ⇒ evidence is E:CMP-partial / E:HEU, not E:ENM/E:PRF
-  }).optional(),
+    interval: z.object({
+      lo: z.number(),
+      hi: z.number(),
+      confidence: z.number().min(0).max(1),
+    }).optional(),
+  })).optional(),
 }).openapi("Execution");
 
 export const Insight = z.object({
@@ -333,6 +342,30 @@ export const Residue = z.object({
   artifacts: z.array(z.object({ type: ArtifactType, description: z.string() })),
   reuseConditions: z.string().optional(),
 }).openapi("Residue");
+
+// ADR-0003 (D1/D2) — first-class artifact rows, converging trail.ttl §9.2
+// (trail:Artifact: type, location, verified) and adopting the RE-CRT 6.2
+// EvidenceBundle receipt discipline (manifestRoot = Merkle root over file
+// contents, never an archive digest; bundleDigest covers transport). Residue
+// keeps its inline prose shape; rows that carry DATA live here. Integrity
+// gate: verified ⇒ manifestRoot ∨ (content ∧ bundleDigest) — a receipt
+// certifies integrity and completeness, not correctness.
+export const TrialArtifactCreate = z.object({
+  problemId: Id,
+  trialId: Id,
+  kind: ArtifactType,
+  description: z.string().min(1),
+  mediaType: z.string().optional(),
+  content: z.unknown().optional(),      // inline structured payload (API-body scale)
+  bundlePath: z.string().optional(),    // external location (trail:artifactLocation)
+  manifestRoot: z.string().optional(),  // content address (RE-CRT 6.2 recrt:manifestRoot)
+  bundleDigest: z.string().optional(),  // transport digest (recrt:bundleDigest)
+  verified: z.boolean().default(false), // trail:artifactVerified, gated as above
+}).openapi("TrialArtifactCreate");
+
+export const TrialArtifact = TrialArtifactCreate.extend({
+  id: Id, version: z.number().int().min(1), ...FrameMeta,
+}).openapi("TrialArtifact");
 
 export const TrialCreate = z.object({
   problemId: Id,
@@ -352,6 +385,10 @@ export const TrialCreate = z.object({
   supersedes: Id.nullable().default(null), // restored: corrections are new trials
   blockedBy: z.array(Id).default([]),      // restored: ids of FAILED/EXCLUDED trials
   provenance: z.string().optional(),       // C6: source file/session; merge key for dedup
+  // ADR-0003 (D6): the parameter point this trial executed (sweep overrides,
+  // seed block). With `parent`, an experiment design is parent trial =
+  // invocation, one child trial per design point.
+  parameters: z.record(z.string(), z.unknown()).optional(),
 }).superRefine((v, ctx) => {
   // Failure is information (TRAIL AX-T1): a failed trial must carry an insight.
   if (v.outcome === "TO:FAL" && v.insights.length === 0) {
@@ -431,7 +468,11 @@ export const FormalModel = z.object({
   problemId: Id,
   modelType: z.enum([
     "presheaf", "spectral-sheaf", "cohomology", "galois-arithmetic",
-    "variance-collapse", "solution-profile", "other",
+    "variance-collapse", "solution-profile",
+    // ADR-0003 (D4): an executable model (e.g. a MOSAIC discrete-event case);
+    // payload carries the model source, trials carry its runs.
+    "simulation",
+    "other",
   ]),
   payload: z.unknown(),                        // opaque structured content
   status: z.enum(["Proved", "Framework", "Speculative"]),

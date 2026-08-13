@@ -39,7 +39,9 @@ import {
 // ENUMS — frame_core vocabularies (reinstated). Labels are verbatim from
 // frame_core (hyphens preserved) so the DB matches the source of truth.
 // ═══════════════════════════════════════════════════════════════════════════
-export const agentType = pgEnum("agent_type", ["human", "ai_model"]);
+// 'tool' + 'system' close the convergence gap with frame-schema.ts Agent.kind
+// (ADR-0004 D5); the ai_model→ai rename stays an open reconciliation item.
+export const agentType = pgEnum("agent_type", ["human", "ai_model", "tool", "system"]);
 export const agentStatus = pgEnum("agent_status", ["active", "inactive", "retired", "suspended"]);
 export const claimKind = pgEnum("claim_kind", [
   "descriptive",
@@ -178,7 +180,19 @@ export const formalModelType = pgEnum("formal_model_type", [
   "galois-arithmetic",
   "variance-collapse",
   "solution-profile",
+  // ADR-0004 D4: an executable model (payload = model source, trials = runs).
+  "simulation",
   "other",
+]);
+// TRAIL §9.3 artifact types (AR:*), backing trial_artifacts.kind (ADR-0004 D1).
+export const artifactKind = pgEnum("artifact_kind", [
+  "AR:PSL",
+  "AR:CMP",
+  "AR:PRF",
+  "AR:COD",
+  "AR:RED",
+  "AR:DAT",
+  "AR:FRM",
 ]);
 export const formalModelStatus = pgEnum("formal_model_status", ["Proved", "Framework", "Speculative"]);
 export const strategyType = pgEnum("strategy_type", [
@@ -1656,6 +1670,10 @@ export const trials = pgTable(
     supersedes: text("supersedes"),
     blockedBy: text("blocked_by").array().notNull().default(sql`'{}'::text[]`),
     provenance: text("provenance"),
+    // ADR-0004 D6: the parameter point this trial executed (sweep overrides,
+    // seed block). With `parent`, a design is parent = invocation, child =
+    // one trial per design point.
+    parameters: jsonb("parameters"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),
@@ -1672,6 +1690,44 @@ export const trials = pgTable(
       columns: [t.problemId, t.discharges],
       foreignColumns: [directions.problemId, directions.directionId],
     }).onDelete("set null"),
+  }),
+);
+
+/** ADR-0004 D1/D2 — first-class artifact rows on a trial (trail.ttl §9.2 +
+ * RE-CRT 6.2 receipt fields). Inline `content` or external `bundlePath`;
+ * `verified` is gated by artifactIntegrityErrors (domain law). */
+export const trialArtifacts = pgTable(
+  "trial_artifacts",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    trialId: text("trial_id")
+      .notNull()
+      .references(() => trials.id, { onDelete: "cascade" }),
+    kind: artifactKind("kind").notNull(),
+    description: text("description").notNull(),
+    mediaType: text("media_type"),
+    content: jsonb("content"),
+    bundlePath: text("bundle_path"),
+    manifestRoot: text("manifest_root"),
+    bundleDigest: text("bundle_digest"),
+    verified: boolean("verified").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byTenant: index("trial_artifacts_tenant_idx").on(t.tenantId),
+    byProblem: index("trial_artifacts_problem_idx").on(t.problemId),
+    byTrial: index("trial_artifacts_trial_idx").on(t.trialId),
+    byKind: index("trial_artifacts_kind_idx").on(t.trialId, t.kind),
+    contentOrBundle: check(
+      "trial_artifacts_content_or_bundle",
+      sql`${t.content} IS NOT NULL OR ${t.bundlePath} IS NOT NULL`,
+    ),
   }),
 );
 
