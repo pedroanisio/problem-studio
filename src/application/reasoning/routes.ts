@@ -45,7 +45,7 @@ import { APPLICATION_AUTH_SCHEMES, authenticate } from "../../generated/middlewa
 import { rateLimit } from "../../generated/middleware/rateLimit.js";
 import { attachTenant, withRequestTenant } from "../../generated/middleware/tenant.js";
 import { authorize } from "../../generated/middleware/rbac.js";
-import { registerPolicies } from "../route-helpers.js";
+import { numericKeysOf, registerPolicies, serializeRow as serializeRowShared } from "../route-helpers.js";
 import { openapi } from "../../generated/openapi.js";
 import {
   recordDuplicateInferenceSuppression,
@@ -68,16 +68,14 @@ async function writePreamble(req: FastifyRequest, reply: FastifyReply, op: strin
   authorize(req, op);
 }
 
-function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
-  // NULL columns are omitted — the published contract types optional fields as
-  // absent-when-unset (same conformance rule as the CRUD factory, feedback F1).
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(row)) {
-    if (v === null) continue;
-    out[k] = v instanceof Date ? v.toISOString() : v;
-  }
-  return out;
-}
+// One shared mapper (route-helpers): NULL omitted, dates ISO, and pg numeric
+// strings coerced to JSON numbers (CONTENT-03). Both review tables funnel
+// through here; their numeric columns are unioned.
+const REVIEW_NUMERIC_KEYS: ReadonlySet<string> = new Set([
+  ...numericKeysOf(canonicalTripleCandidates),
+  ...numericKeysOf(reasoningInferences),
+]);
+const serializeRow = (row: Record<string, unknown>) => serializeRowShared(row, REVIEW_NUMERIC_KEYS);
 
 function nullableEq(column: any, value: unknown) {
   return value == null ? isNull(column) : eq(column, value as any);

@@ -5,6 +5,8 @@
 //
 //   import { ANY, READ_ROLES, WRITE_ROLES, registerPolicies, routePreamble } from "../route-helpers.js";
 //
+import { getTableColumns } from "drizzle-orm";
+import type { PgTable } from "drizzle-orm/pg-core";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { APPLICATION_AUTH_SCHEMES, authenticate } from "../generated/middleware/auth.js";
@@ -14,6 +16,48 @@ import { authorize, POLICIES, ROLE_PREDICATES } from "../generated/middleware/rb
 
 /** Escape hatch for drizzle's builder-type friction in hand-written queries. */
 export const ANY = (x: unknown) => x as any;
+
+/**
+ * Keys of a table's string-mode pg `numeric` columns (drizzle `PgNumeric`).
+ * node-postgres returns those values as strings; the published contract types
+ * them as number (CONTENT-03), so serializeRow coerces exactly these keys —
+ * membership is decided by column metadata, never by value shape.
+ */
+export function numericKeysOf(table: PgTable): Set<string> {
+  return new Set(
+    Object.entries(getTableColumns(table))
+      .filter(([, column]) => (column as { columnType?: string }).columnType === "PgNumeric")
+      .map(([key]) => key),
+  );
+}
+
+/**
+ * The one row→response mapper (CRUD factory + hand-written routes): NULL
+ * columns are omitted (optional fields are absent-when-unset, feedback F1),
+ * dates become ISO strings, and numeric-column strings become JSON numbers
+ * (CONTENT-03). An unparseable value in a numeric column passes through
+ * unchanged — a visible wrong type beats a fabricated NaN.
+ */
+export function serializeRow(
+  row: Record<string, unknown>,
+  numericKeys?: ReadonlySet<string>,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(row)) {
+    if (v === null) continue;
+    if (v instanceof Date) {
+      out[k] = v.toISOString();
+      continue;
+    }
+    if (numericKeys?.has(k) && typeof v === "string") {
+      const n = Number(v);
+      out[k] = Number.isNaN(n) ? v : n;
+      continue;
+    }
+    out[k] = v;
+  }
+  return out;
+}
 
 export const READ_ROLES = ["viewer", "researcher", "admin"];
 export const WRITE_ROLES = ["researcher", "admin"];

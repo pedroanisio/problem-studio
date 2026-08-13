@@ -39,6 +39,7 @@ import {
 } from "../../generated/db/schema.js";
 import type { DomainError } from "../../generated/errors.js";
 import { Errors } from "../errors/factories.js";
+import { numericKeysOf, serializeRow as serializeRowShared } from "../route-helpers.js";
 import { validationErrorFromRules, validationErrorFromZod } from "../errors/validation.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { CANONICALIZATION_METHOD, computeDedupKey } from "../../domain/dedup.js";
@@ -136,15 +137,6 @@ function rethrowPersistenceError(error: unknown): never {
  * closed on explicit nulls, so passing them through violated our own spec
  * (MCP feedback F1; pinned by test/routes/sparse-serialization.test.ts).
  */
-function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(row)) {
-    if (v === null) continue;
-    out[k] = v instanceof Date ? v.toISOString() : v;
-  }
-  return out;
-}
-
 interface ColumnInfo {
   keys: Set<string>;
   hasCreatedAt: boolean;
@@ -1060,6 +1052,9 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
   const cols = columnInfo(entity);
   const table = entity.table;
   const idCol = ANY(table).id;
+  // pg numeric columns arrive as strings; the wire contract says number (CONTENT-03).
+  const numericKeys = numericKeysOf(table);
+  const serializeRow = (row: Record<string, unknown>) => serializeRowShared(row, numericKeys);
 
   return {
     async create(req, reply) {
