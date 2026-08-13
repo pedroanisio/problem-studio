@@ -57,7 +57,13 @@ function readmeFiles(dir) {
 export function projectDocs(root) {
   const docs = new Set([
     path.join(root, "README.md"),
+    // Doc-hygiene 2026-08-13 rec #2/#1: the changelog's links/refs and the
+    // canonical spec + OWL-mapping docs were unguarded; only the two docs the
+    // vocabulary endpoint serves had any drift check (the enum test). All of
+    // static/refs/human-readable/ is now first-class guard input.
+    path.join(root, "CHANGELOG.md"),
     ...mdFiles(path.join(root, "docs")),
+    ...mdFiles(path.join(root, "static/refs/human-readable")),
     ...readmeFiles(root),
   ]);
   return [...docs].filter((f) => existsSync(f)).sort();
@@ -256,6 +262,33 @@ export function checkCrudResourceDocs({ readmeText, reconciliationText, resource
   return problems;
 }
 
+/**
+ * Every ADR file must have a link row in the docs index (doc-hygiene rec #4):
+ * a new ADR that ships unindexed is invisible to readers of docs/README.md.
+ */
+export function checkAdrIndex({ adrFiles, indexText }) {
+  const problems = [];
+  for (const file of adrFiles) {
+    const base = path.basename(file);
+    if (!indexText.includes(`(./adr/${base})`)) {
+      problems.push(`docs/README.md: ADR '${base}' is not indexed (expected a link './adr/${base}')`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * The package.json version must have a matching `## [<version>]` heading in
+ * CHANGELOG.md (Keep-a-Changelog sync check 3a; doc-hygiene rec #2). Catches
+ * a version bump without a changelog entry and vice versa.
+ */
+export function checkChangelogVersion({ version, changelogText }) {
+  const heading = new RegExp(`^## \\[${version.replaceAll(".", "\\.")}\\]`, "m");
+  return heading.test(changelogText)
+    ? []
+    : [`CHANGELOG.md: no '## [${version}]' entry for package.json version ${version}`];
+}
+
 export function checkDocDrift(root = ROOT) {
   const docs = projectDocs(root);
   const problems = [];
@@ -288,8 +321,19 @@ export function checkDocDrift(root = ROOT) {
     }),
   );
 
-  const { scripts } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
-  problems.push(...checkScriptTargets(scripts, (rel) => existsSync(path.join(root, rel))));
+  const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  problems.push(...checkScriptTargets(pkg.scripts, (rel) => existsSync(path.join(root, rel))));
+
+  problems.push(
+    ...checkAdrIndex({
+      adrFiles: mdFiles(path.join(root, "docs/adr")),
+      indexText: readFileSync(path.join(root, "docs/README.md"), "utf8"),
+    }),
+  );
+  const changelogPath = path.join(root, "CHANGELOG.md");
+  if (existsSync(changelogPath)) {
+    problems.push(...checkChangelogVersion({ version: pkg.version, changelogText: readFileSync(changelogPath, "utf8") }));
+  }
 
   const docTexts = docs.map((file) => ({ file, text: readFileSync(file, "utf8") }));
   problems.push(
@@ -313,6 +357,6 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   console.log(
-    `✓ doc-drift: ${docs.length} docs checked — migration refs, doc/source links, CRUD resource docs, package.json script targets, documented ports, and source line citations all align.`,
+    `✓ doc-drift: ${docs.length} docs checked — migration refs, doc/source links, CRUD resource docs, package.json script targets, documented ports, source line citations, the ADR index, and the changelog/version sync all align.`,
   );
 }

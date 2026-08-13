@@ -75,6 +75,7 @@ DEL_LABEL ?= removed
 .PHONY: help install dev build start verify test test-coverage test-postgres-rls \
         test-phase2 check check-docs check-nlp check-db-generate check-frame \
         gen-frame db-generate db-migrate seed-hadamard validate-paper \
+        changelog-draft \
         docker-build docker-up docker-down docker-logs \
         clean clean-dry clean-reports clean-audit distclean _rm
 
@@ -169,6 +170,12 @@ gen-frame:
 ## validate-paper: run the academic-paper validator
 validate-paper:
 	$(NPM) run validate:academic-paper
+
+## changelog-draft: print a conventional-commit draft of unreleased changes (paste-and-edit into CHANGELOG.md)
+# Uses npx (no dependency added). check:docs enforces that package.json's
+# version has a matching CHANGELOG entry, so drafting is assisted, never silent.
+changelog-draft:
+	npx --yes conventional-changelog-cli -p conventionalcommits -u
 
 # ---------------------------------------------------------------------------
 # Database

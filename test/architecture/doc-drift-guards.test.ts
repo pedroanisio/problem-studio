@@ -136,4 +136,68 @@ describe("guard document coverage", () => {
     expect(docs).toContain("scripts/README.md");
     expect(docs.some((file) => file.startsWith("docs/"))).toBe(true);
   });
+
+  // Doc-hygiene 2026-08-13 recs #1/#2: the canonical spec + OWL-mapping docs
+  // and the changelog were unguarded — exactly where the next drift would
+  // have shipped.
+  it("covers the canonical human-readable spec docs and the changelog", async () => {
+    const { projectDocs } = await import("../../scripts/check-doc-drift.mjs");
+
+    const docs = projectDocs(process.cwd()).map((file) => file.replace(`${process.cwd()}/`, ""));
+
+    expect(docs).toContain("CHANGELOG.md");
+    expect(docs).toContain("static/refs/human-readable/frame-vocabulary.md");
+    expect(docs).toContain("static/refs/human-readable/epcl-owl-mapping.md");
+    expect(docs).toContain("static/refs/human-readable/trail-owl-mapping.md");
+  });
+});
+
+describe("ADR index drift (doc-hygiene rec #4)", () => {
+  it("passes when every ADR file has a link row in docs/README.md", async () => {
+    const { checkAdrIndex } = await import("../../scripts/check-doc-drift.mjs");
+    expect(
+      checkAdrIndex({
+        adrFiles: ["docs/adr/0001-a.md", "docs/adr/0002-b.md"],
+        indexText: "| [a](./adr/0001-a.md) | x |\n| [b](./adr/0002-b.md) | y |",
+      }),
+    ).toEqual([]);
+  });
+
+  it("fails on an ADR that shipped without an index row", async () => {
+    const { checkAdrIndex } = await import("../../scripts/check-doc-drift.mjs");
+    const problems = checkAdrIndex({
+      adrFiles: ["docs/adr/0004-unindexed.md"],
+      indexText: "| [a](./adr/0001-a.md) | x |",
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("0004-unindexed.md");
+  });
+
+  it("holds against the real repo state", async () => {
+    const { checkAdrIndex } = await import("../../scripts/check-doc-drift.mjs");
+    const { readdirSync } = await import("node:fs");
+    const adrFiles = readdirSync("docs/adr").filter((f) => f.endsWith(".md")).map((f) => `docs/adr/${f}`);
+    expect(adrFiles.length).toBeGreaterThanOrEqual(3);
+    expect(checkAdrIndex({ adrFiles, indexText: readFileSync("docs/README.md", "utf8") })).toEqual([]);
+  });
+});
+
+describe("changelog/version sync (Keep-a-Changelog 3a; doc-hygiene rec #2)", () => {
+  it("passes when the package version has a matching entry heading", async () => {
+    const { checkChangelogVersion } = await import("../../scripts/check-doc-drift.mjs");
+    expect(checkChangelogVersion({ version: "2.0.0", changelogText: "## [2.0.0] — 2026-08-13" })).toEqual([]);
+  });
+
+  it("fails on a version bump without a changelog entry", async () => {
+    const { checkChangelogVersion } = await import("../../scripts/check-doc-drift.mjs");
+    const problems = checkChangelogVersion({ version: "2.1.0", changelogText: "## [2.0.0] — 2026-08-13" });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("2.1.0");
+  });
+
+  it("holds against the real repo state", async () => {
+    const { checkChangelogVersion } = await import("../../scripts/check-doc-drift.mjs");
+    const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
+    expect(checkChangelogVersion({ version, changelogText: readFileSync("CHANGELOG.md", "utf8") })).toEqual([]);
+  });
 });
