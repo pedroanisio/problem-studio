@@ -253,6 +253,13 @@
       "when": 1786667648602,
       "tag": "0035_complete_sharon_ventura",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1786670000360,
+      "tag": "0036_familiar_shiver_man",
+      "breakpoints": true
     }
   ]
 }

@@ -43,12 +43,26 @@ export interface HypothesisBrief {
   generativeness: { total: number; partial: boolean; availableSubScores: number };
 }
 
+export interface ContestedAssessmentLite {
+  claimId: string;
+  frameSessionId: string;
+  rationale: string | null;
+}
+
 export interface ProblemBrief {
   problemId: string;
   hypothesisCount: number;
   hypotheses: HypothesisBrief[];
   /** Limitations recorded at the problem level (hypothesisId is null). */
   problemLimitations: Array<{ id: string; statement: string; scope: string | null }>;
+  /**
+   * ADR-0010: what sessions have REOPENED. A contested disposition never moves
+   * the claim (clean-slate orthogonality) — but the next reader must see it.
+   */
+  contestation: {
+    contestedClaimCount: number;
+    entries: Array<{ claimId: string; statement: string | null; sessions: number; rationales: string[] }>;
+  };
 }
 
 export interface BriefInput {
@@ -59,6 +73,8 @@ export interface BriefInput {
   citations: CitationLite[];
   disputes: DisputeLite[];
   limitations: LimitationLite[];
+  /** Contested session-assessments for this problem's claims (ADR-0010). */
+  contestedAssessments?: ContestedAssessmentLite[];
 }
 
 const UNSETTLED = new Set(["asserted", "assumed"]);
@@ -67,6 +83,25 @@ const DERIVE_TYPES = new Set(["depends_on", "implies", "specializes", "refines"]
 
 export function buildProblemBrief(input: BriefInput): ProblemBrief {
   const { problemId, claims, relationships, findings, citations, disputes, limitations } = input;
+  const contestedByClaim = new Map<string, { sessions: Set<string>; rationales: string[] }>();
+  for (const assessment of input.contestedAssessments ?? []) {
+    const entry = contestedByClaim.get(assessment.claimId) ?? { sessions: new Set<string>(), rationales: [] };
+    entry.sessions.add(assessment.frameSessionId);
+    if (assessment.rationale) entry.rationales.push(assessment.rationale);
+    contestedByClaim.set(assessment.claimId, entry);
+  }
+  const claimStatementById = new Map(claims.map((c) => [c.id, (c as { statement?: string }).statement ?? null]));
+  const contestation = {
+    contestedClaimCount: contestedByClaim.size,
+    entries: [...contestedByClaim.entries()]
+      .map(([claimId, e]) => ({
+        claimId,
+        statement: claimStatementById.get(claimId) ?? null,
+        sessions: e.sessions.size,
+        rationales: e.rationales,
+      }))
+      .sort((a, b) => (a.claimId < b.claimId ? -1 : 1)),
+  };
   const claimById = new Map(claims.map((c) => [c.id, c]));
   const hypotheses = claims.filter((c) => c.kind === "hypothesis");
 
@@ -133,5 +168,6 @@ export function buildProblemBrief(input: BriefInput): ProblemBrief {
     problemLimitations: limitations
       .filter((l) => l.hypothesisId == null)
       .map((l) => ({ id: l.id, statement: l.statement, scope: l.scope })),
+    contestation,
   };
 }

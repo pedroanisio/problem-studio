@@ -366,6 +366,10 @@ export const ENTITIES: EntityDef[] = [
         supersededBy: optText,
         supersededAt: tsOpt,
         supersessionReason: optText,
+        // ADR-0010 validity context (FRAME-VISION): optional, absent-when-unset.
+        assumptions: strArrayOpt,
+        validFrom: tsOpt,
+        validUntil: tsOpt,
       },
       (data, ctx) => {
         // CHECK lifecycle_superseded_requires_replacement.
@@ -514,6 +518,11 @@ export const ENTITIES: EntityDef[] = [
       reproducible: z.boolean().optional(),
       reproducibilityNotes: optText,
       notes: optText,
+      // ADR-0010 verifier pinning: RE-CRT manifest-root discipline for the
+      // verifier itself (64 lowercase hex), so a sweep-era recheck can name
+      // what would need rerunning.
+      verifierRef: optText,
+      verifierManifestRoot: z.string().regex(/^[0-9a-f]{64}$/, "must be 64 lowercase hex (sha256)").optional(),
     }),
   },
   {

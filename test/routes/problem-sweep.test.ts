@@ -219,3 +219,50 @@ describe("POST /problems/{id}/sweep — quotation re-verification", () => {
     expect(q.resolvedMatch).toBe(true);
   });
 });
+
+describe("POST /problems/{id}/sweep — ADR-0010 extensions", () => {
+  it("weakestLink is opt-in: default sweep spares VRF-atop-CNJ; the flag demotes it", async () => {
+    const { post, get, problem, claim, makeVrf, dependsOn } = await ctx("weakest");
+    const dep = await claim("merely conjectured dependency");
+    const main = await claim("verified result atop a conjecture");
+    await dependsOn(main, dep);
+    await makeVrf(main);
+
+    const off = (await post(`/problems/${problem.id}/sweep`, {})).json();
+    expect(off.demotions).toHaveLength(0);
+
+    const on = (await post(`/problems/${problem.id}/sweep`, { weakestLink: true })).json();
+    expect(on.demotions).toHaveLength(1);
+    expect(on.demotions[0]).toMatchObject({ claimId: main.id, causes: [dep.id] });
+    expect((await get(`/claims/${main.id}`)).json().qualityStatus).toBe("OPN");
+  });
+
+  it("reports stale defeat edges (target no longer a barrier) without mutating them", async () => {
+    const { post, patch, problem } = await ctx("stale");
+    const obstruction = (body: Record<string, unknown>) =>
+      post("/obstructions", {
+        problemId: problem.id,
+        kind: "Computational",
+        description: "d",
+        formalStatement: "f",
+        blocks: [],
+        ...body,
+      });
+    const barrier = (await obstruction({ severity: "Blocking" })).json();
+    const bypass = (await obstruction({ severity: "Bypass", defeats: [barrier.id] })).json();
+    // The barrier is re-pointed to OpenBypass (legal: no blocks, no defeats) —
+    // the bypass's defeat edge is now stale (ADR-0008 §2.5).
+    const flip = await patch(`/obstructions/${barrier.id}`, { severity: "OpenBypass" });
+    expect(flip.statusCode, flip.body).toBe(200);
+
+    const report = (await post(`/problems/${problem.id}/sweep`, {})).json();
+    expect(report.staleDefeats).toHaveLength(1);
+    expect(report.staleDefeats[0]).toMatchObject({ obstructionId: bypass.id, targetId: barrier.id, targetSeverity: "OpenBypass" });
+  });
+
+  it("a healthy sweep reports an empty staleDefeats array", async () => {
+    const { post, problem } = await ctx("stale-empty");
+    const report = (await post(`/problems/${problem.id}/sweep`, {})).json();
+    expect(report.staleDefeats).toEqual([]);
+  });
+});

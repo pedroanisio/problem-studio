@@ -8,7 +8,7 @@
 // PALS's LAW: a deterministic projection of stored rows — no model calls, no
 // generated prose.
 
-import { eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { currentDb } from "../../generated/db.js";
@@ -26,6 +26,7 @@ import {
   findings,
   limitations,
   problems,
+  sessionAssessments,
 } from "../../generated/db/schema.js";
 import { buildProblemBrief } from "../../domain/next-researcher-brief.js";
 
@@ -61,6 +62,18 @@ async function getBrief(req: FastifyRequest, reply: FastifyReply): Promise<unkno
       ANY(currentDb().select({ id: limitations.id, hypothesisId: limitations.hypothesisId, statement: limitations.statement, scope: limitations.scope }).from(limitations)).where(eq(limitations.problemId, problemId)),
     ]);
 
+    const contestedRows = claimIds.length
+      ? await ANY(
+          currentDb()
+            .select({
+              claimId: sessionAssessments.claimId,
+              frameSessionId: sessionAssessments.frameSessionId,
+              rationale: sessionAssessments.rationale,
+            })
+            .from(sessionAssessments),
+        ).where(and(eq(sessionAssessments.disposition, "contested"), inArray(sessionAssessments.claimId, claimIds)))
+      : [];
+
     const brief = buildProblemBrief({
       problemId,
       claims: claimRows,
@@ -69,6 +82,7 @@ async function getBrief(req: FastifyRequest, reply: FastifyReply): Promise<unkno
       citations: citationRows,
       disputes: disputeRows,
       limitations: limitationRows,
+      contestedAssessments: contestedRows,
     });
 
     reply.code(200);

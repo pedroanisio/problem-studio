@@ -617,6 +617,10 @@ export const claims = pgTable(
     supersededBy: text("superseded_by").references((): AnyPgColumn => claims.id),
     supersededAt: timestamp("superseded_at", { withTimezone: true }),
     supersessionReason: text("supersession_reason"),
+    // ADR-0010 (FRAME-VISION validity context): what this claim was true OF.
+    assumptions: jsonb("assumptions"),
+    validFrom: timestamp("valid_from", { withTimezone: true }),
+    validUntil: timestamp("valid_until", { withTimezone: true }),
     // FRAME Phase 0 deduplication (hash-only). canonicalForm is the normalized
     // statement; canonicalHashValue is its SHA-256. Both are server-computed
     // (see src/domain/dedup.ts) — never accepted from the request body.
@@ -1073,6 +1077,9 @@ export const verifications = pgTable(
     reproducible: boolean("reproducible"),
     reproducibilityNotes: text("reproducibility_notes"),
     notes: text("notes"),
+    // ADR-0010: pin the verifier itself (RE-CRT receipt discipline beyond trials).
+    verifierRef: text("verifier_ref"),
+    verifierManifestRoot: text("verifier_manifest_root"),
     version: integer("version").notNull().default(1),
   },
   (t) => ({

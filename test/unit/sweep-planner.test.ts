@@ -126,3 +126,59 @@ describe("planSweepDemotions", () => {
     ).toEqual([]);
   });
 });
+
+describe("planSweepDemotions — opt-in weakest-link cap (ADR-0010)", () => {
+  const claims = (rows: Array<[string, string]>) =>
+    rows.map(([id, q]) => ({ id, qualityStatus: q })) as Array<{ id: string; qualityStatus: string }>;
+
+  it("OFF by default: VRF atop CNJ survives (ADR-0009 refuted-roots-only)", () => {
+    const plan = planSweepDemotions({
+      claims: claims([["A", "VRF"], ["B", "CNJ"]]),
+      relationships: [rel("A", "B")],
+    });
+    expect(plan).toHaveLength(0);
+  });
+
+  it("ON: a VRF claim may not exceed a non-VRF dependency — demoted with the weak dep as cause", () => {
+    const plan = planSweepDemotions(
+      { claims: claims([["A", "VRF"], ["B", "CNJ"]]), relationships: [rel("A", "B")] },
+      { weakestLink: true },
+    );
+    expect(plan).toHaveLength(1);
+    expect(plan[0]).toMatchObject({ claimId: "A", from: "VRF", to: "OPN", causes: ["B"] });
+  });
+
+  it("ON: VRF atop DRV is also too strong; DRV atop DRV is fine", () => {
+    const strong = planSweepDemotions(
+      { claims: claims([["A", "VRF"], ["B", "DRV"]]), relationships: [rel("A", "B")] },
+      { weakestLink: true },
+    );
+    expect(byId(strong).get("A")).toMatchObject({ causes: ["B"] });
+
+    const fine = planSweepDemotions(
+      { claims: claims([["A", "DRV"], ["B", "DRV"]]), relationships: [rel("A", "B")] },
+      { weakestLink: true },
+    );
+    expect(fine).toHaveLength(0);
+  });
+
+  it("ON: the cap reaches a fixpoint — demoting B makes A's dependency weak too", () => {
+    const plan = planSweepDemotions(
+      { claims: claims([["A", "VRF"], ["B", "VRF"], ["C", "CNJ"]]), relationships: [rel("A", "B"), rel("B", "C")] },
+      { weakestLink: true },
+    );
+    const m = byId(plan);
+    expect(m.size).toBe(2);
+    expect(m.get("B")).toMatchObject({ causes: ["C"] });
+    expect(m.get("A")).toMatchObject({ causes: ["B"] });
+  });
+
+  it("ON: refuted-root demotions still apply and merge (no duplicate rows)", () => {
+    const plan = planSweepDemotions(
+      { claims: claims([["A", "VRF"], ["B", "RFT"]]), relationships: [rel("A", "B")] },
+      { weakestLink: true },
+    );
+    expect(plan).toHaveLength(1);
+    expect(plan[0].causes).toEqual(["B"]);
+  });
+});

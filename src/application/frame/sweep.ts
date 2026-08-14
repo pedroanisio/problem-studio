@@ -27,6 +27,7 @@ import {
   claims,
   frameSessions,
   gateRecords,
+  obstructions,
   problems,
   quotations,
   sessionAssessments,
@@ -41,7 +42,9 @@ import { sourceLocatorSchema } from "../../domain/source-locator.js";
 import { fetchSourceSpan, quotationBodyMatchesSpan, SourceResolverError } from "../../infrastructure/source-resolver.js";
 import { ANY, WRITE_ROLES, registerPolicies, routePreamble } from "../route-helpers.js";
 
-const bodySchema = z.object({ frameSessionId: z.string().min(1).optional() }).strict();
+const bodySchema = z
+  .object({ frameSessionId: z.string().min(1).optional(), weakestLink: z.boolean().optional() })
+  .strict();
 
 interface QuotationRecheck {
   quotationId: string;
@@ -58,6 +61,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
   const parsedBody = bodySchema.safeParse(req.body ?? {});
   if (!parsedBody.success) throw validationErrorFromZod(parsedBody.error);
   const frameSessionId = parsedBody.data.frameSessionId;
+  const weakestLink = parsedBody.data.weakestLink === true;
 
   // Phase A (tenant txn): load everything the sweep reasons over.
   const loaded = await withRequestTenant(req, async () => {
@@ -80,6 +84,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       .from(claimRelationships)
       .where(eq(claimRelationships.problemId, problemId));
     const quotationRows = await db.select().from(quotations).where(eq(quotations.problemId, problemId));
+    const obstructionRows = await db.select().from(obstructions).where(eq(obstructions.problemId, problemId));
     return {
       tenantId: String(problemRows[0].tenantId),
       claims: claimRows as Array<Record<string, unknown>>,
@@ -87,6 +92,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       quotations: (quotationRows as Array<Record<string, unknown>>).filter(
         (q) => q.sourceLocator != null && q.resolvedAt != null,
       ),
+      obstructions: obstructionRows as Array<Record<string, unknown>>,
     };
   });
 
@@ -116,7 +122,21 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     }
   }
 
-  // Phase C (pure): plan the structural demotions.
+  // Phase C (pure): plan the structural demotions; flag stale defeat edges
+  // (ADR-0008 §2.5 — a defeat whose target is no longer a barrier is inert in
+  // derivation; the sweep REPORTS it, it never mutates obstructions).
+  const severityById = new Map(loaded.obstructions.map((o) => [String(o.id), String(o.severity)]));
+  const staleDefeats: Array<{ obstructionId: string; targetId: string; targetSeverity: string }> = [];
+  for (const o of loaded.obstructions) {
+    if (o.severity !== "Bypass" && o.severity !== "OpenBypass") continue;
+    for (const target of (Array.isArray(o.defeats) ? o.defeats : []) as string[]) {
+      const targetSeverity = severityById.get(target);
+      if (targetSeverity !== undefined && targetSeverity !== "Blocking" && targetSeverity !== "Partial") {
+        staleDefeats.push({ obstructionId: String(o.id), targetId: target, targetSeverity });
+      }
+    }
+  }
+
   const demotions: SweepDemotion[] = planSweepDemotions({
     claims: loaded.claims.map((c) => ({
       id: String(c.id),
@@ -128,7 +148,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       toClaimId: String(r.toClaimId),
       type: String(r.type),
     })),
-  });
+  }, { weakestLink });
 
   // Phase D (tenant txn): apply everything atomically.
   const sweptAt = new Date();
@@ -218,6 +238,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     ...(frameSessionId ? { frameSessionId } : {}),
     demotions,
     contested,
+    staleDefeats,
     quotations: {
       rechecked: rechecks.length + unreachable,
       matched: rechecks.filter((r) => r.match).length,
@@ -233,7 +254,7 @@ function injectOpenApi(): void {
   const components = (openapi as { components: { schemas: Record<string, unknown> } }).components.schemas;
   components["SweepResult"] = {
     type: "object",
-    required: ["problemId", "demotions", "contested", "quotations", "sweptAt"],
+    required: ["problemId", "demotions", "contested", "staleDefeats", "quotations", "sweptAt"],
     properties: {
       problemId: { type: "string" },
       frameSessionId: { type: "string" },
@@ -251,6 +272,19 @@ function injectOpenApi(): void {
         },
       },
       contested: { type: "array", items: { type: "string" } },
+      staleDefeats: {
+        type: "array",
+        description: "Defeat edges whose target is no longer a barrier (ADR-0008 §2.5) — reported, never mutated.",
+        items: {
+          type: "object",
+          required: ["obstructionId", "targetId", "targetSeverity"],
+          properties: {
+            obstructionId: { type: "string" },
+            targetId: { type: "string" },
+            targetSeverity: { type: "string" },
+          },
+        },
+      },
       quotations: {
         type: "object",
         required: ["rechecked", "matched", "mismatched", "unreachable"],
@@ -285,7 +319,14 @@ function injectOpenApi(): void {
           "application/json": {
             schema: {
               type: "object",
-              properties: { frameSessionId: { type: "string" } },
+              properties: {
+                frameSessionId: { type: "string" },
+                weakestLink: {
+                  type: "boolean",
+                  description:
+                    "ADR-0010 opt-in cap: a claim may never exceed its weakest required dependency (VRF needs all deps VRF; DRV needs VRF/DRV), applied to a fixpoint. Default false — retroactive enforcement is deliberate, never implicit.",
+                },
+              },
               additionalProperties: false,
             },
           },

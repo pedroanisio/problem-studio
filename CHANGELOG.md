@@ -14,6 +14,29 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [4.4.0] — 2026-08-14
+
+### Added
+
+- **ADR-0010: vision-fidelity residuals** — closes every deferral recorded in
+  ADRs 0007–0009:
+  - **Claim validity context**: optional `assumptions` (string array),
+    `validFrom`, `validUntil` on claims (FRAME-VISION "claims preserve their
+    context"); absent-when-unset.
+  - **Verifier pinning**: optional `verifierRef` and `verifierManifestRoot`
+    (64 lowercase hex, 422 otherwise) on verifications — the ADR-0004 receipt
+    discipline applied to the verifier itself.
+  - **Opt-in weakest-link cap**: `POST /problems/{id}/sweep` accepts
+    `weakestLink: true` — VRF requires all `depends_on` deps VRF, DRV requires
+    VRF/DRV, evaluated to a fixpoint; default off (retroactive enforcement is
+    deliberate, never implicit). Same GT-3-gated demotion path as ADR-0009.
+  - **Stale-defeat flagging**: the sweep report gains `staleDefeats`
+    (ADR-0008 §2.5) — reported, never mutated.
+  - **Brief contestation block**: the researcher brief lists contested claims
+    (statement, session count, rationales) so contestation is never invisible
+    to the next reader.
+  - Migration `0036` (five nullable columns, no backfill).
+
 ## [4.3.0] — 2026-08-14
 
 ### Added

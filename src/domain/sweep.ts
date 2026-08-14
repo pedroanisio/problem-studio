@@ -38,10 +38,29 @@ function isInvalid(claim: SweepClaim): boolean {
   return claim.qualityStatus === "RFT" || INVALID_LIFECYCLES.has(String(claim.lifecycleStatus ?? ""));
 }
 
-export function planSweepDemotions(input: {
-  claims: SweepClaim[];
-  relationships: SweepRelationship[];
-}): SweepDemotion[] {
+export interface SweepPlanOptions {
+  /**
+   * ADR-0010 opt-in weakest-link cap: a claim may never be more strongly
+   * established than its weakest required dependency — VRF requires all
+   * depends_on dependencies VRF; DRV requires {VRF, DRV}. Applied to a
+   * fixpoint (a demotion can weaken the claim above it). OFF by default:
+   * retroactive enforcement would mass-demote legacy ledgers (ADR-0009 §3).
+   */
+  weakestLink?: boolean;
+}
+
+const STRENGTH_REQUIREMENT: Readonly<Record<string, ReadonlySet<string>>> = {
+  VRF: new Set(["VRF"]),
+  DRV: new Set(["VRF", "DRV"]),
+};
+
+export function planSweepDemotions(
+  input: {
+    claims: SweepClaim[];
+    relationships: SweepRelationship[];
+  },
+  options: SweepPlanOptions = {},
+): SweepDemotion[] {
   const claims = new Map(input.claims.map((c) => [c.id, c]));
   const dependencies = new Map<string, string[]>();
   for (const rel of input.relationships) {
@@ -71,15 +90,41 @@ export function planSweepDemotions(input: {
     return result;
   };
 
-  const plan: SweepDemotion[] = [];
+  const planned = new Map<string, SweepDemotion>();
   for (const claim of input.claims) {
     if (!DEMOTABLE.has(claim.qualityStatus)) continue;
     if (isInvalid(claim)) continue;
     const roots = walk(claim.id, new Set());
     const causes = [...roots].filter((r) => r !== claim.id).sort();
     if (causes.length > 0) {
-      plan.push({ claimId: claim.id, from: claim.qualityStatus, to: "OPN", causes });
+      planned.set(claim.id, { claimId: claim.id, from: claim.qualityStatus, to: "OPN", causes });
     }
   }
-  return plan;
+
+  if (options.weakestLink) {
+    // Fixpoint: evaluate against EFFECTIVE statuses (planned demotions count
+    // as OPN), so a demoted middle claim weakens the claim above it.
+    const effective = new Map(input.claims.map((c) => [c.id, c.qualityStatus]));
+    for (const id of planned.keys()) effective.set(id, "OPN");
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const claim of input.claims) {
+        if (planned.has(claim.id)) continue;
+        const requirement = STRENGTH_REQUIREMENT[claim.qualityStatus];
+        if (!requirement) continue;
+        if (isInvalid(claim)) continue;
+        const weak = (dependencies.get(claim.id) ?? [])
+          .filter((dep) => !requirement.has(effective.get(dep) ?? "OPN"))
+          .sort();
+        if (weak.length > 0) {
+          planned.set(claim.id, { claimId: claim.id, from: claim.qualityStatus, to: "OPN", causes: weak });
+          effective.set(claim.id, "OPN");
+          changed = true;
+        }
+      }
+    }
+  }
+
+  return [...planned.values()];
 }
