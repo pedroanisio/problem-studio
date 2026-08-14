@@ -10,10 +10,11 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
 
 import { currentDb } from "../../generated/db.js";
-import { claims, frameSessions, sessionAssessments } from "../../generated/db/schema.js";
+import { claimRelationships, claims, evidence, frameSessions, justificationSets, sessionAssessments } from "../../generated/db/schema.js";
 import { withRequestTenant, enforceTenant } from "../../generated/middleware/tenant.js";
 import { openapi } from "../../generated/openapi.js";
 import { Errors } from "../errors/factories.js";
+import { deriveClaimStrengths } from "../../domain/claim-strength.js";
 import { ANY, READ_ROLES, numericKeysOf, registerPolicies, routePreamble, serializeRow } from "../route-helpers.js";
 
 const CLAIM_NUMERIC_KEYS = numericKeysOf(claims);
@@ -37,6 +38,35 @@ async function getSlate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
     const assessmentRows = (await ANY(db.select().from(sessionAssessments)).where(
       eq(sessionAssessments.frameSessionId, sessionId),
     )) as Array<Record<string, unknown>>;
+    const relationshipRows = (await ANY(db.select().from(claimRelationships)).where(
+      eq(claimRelationships.problemId, problemId),
+    )) as Array<Record<string, unknown>>;
+    const setRows = (await ANY(db.select().from(justificationSets)).where(
+      eq(justificationSets.problemId, problemId),
+    )) as Array<Record<string, unknown>>;
+    const evidenceRows = (await ANY(db.select().from(evidence)).where(
+      eq(evidence.problemId, problemId),
+    )) as Array<Record<string, unknown>>;
+    // ADR-0012 strength propagation: min through a set, max across sets.
+    const strengths = deriveClaimStrengths({
+      claims: claimRows.map((c) => ({ id: String(c.id) })),
+      relationships: relationshipRows.map((r) => ({
+        fromClaimId: String(r.fromClaimId),
+        toClaimId: String(r.toClaimId),
+        type: String(r.type),
+      })),
+      justificationSets: setRows.map((j) => ({
+        id: String(j.id),
+        claimId: String(j.claimId),
+        members: (Array.isArray(j.members) ? j.members : []).map(String),
+      })),
+      evidence: evidenceRows.map((e) => ({
+        claimId: String(e.claimId),
+        strength: e.strength == null ? null : String(e.strength),
+        lifecycle: e.lifecycle == null ? null : String(e.lifecycle),
+        supports: e.supports === true,
+      })),
+    });
     const bySessionClaim = new Map(assessmentRows.map((a) => [String(a.claimId), a]));
 
     const slate = claimRows.map((claim) => {
@@ -50,6 +80,7 @@ async function getSlate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
         ...(epistemic["lifecyclePhase"] !== undefined ? { lifecyclePhase: epistemic["lifecyclePhase"] } : {}),
         ...(epistemic["supersededBy"] !== undefined ? { supersededBy: epistemic["supersededBy"] } : {}),
         ...(epistemic["confidenceScore"] !== undefined ? { confidenceScore: epistemic["confidenceScore"] } : {}),
+        ...(strengths.has(String(claim.id)) ? { strengthNow: strengths.get(String(claim.id)) } : {}),
         sessionDisposition: assessment ? String(assessment.disposition) : "unreviewed",
         ...(assessment?.rationale != null ? { dispositionRationale: String(assessment.rationale) } : {}),
         ...(assessment?.id != null ? { assessmentId: String(assessment.id) } : {}),
@@ -83,6 +114,11 @@ function injectOpenApi(): void {
             lifecyclePhase: { type: "string" },
             supersededBy: { type: "string" },
             confidenceScore: { type: "number" },
+            strengthNow: {
+              type: "string",
+              enum: ["witnessed", "checked", "measured", "cited"],
+              description: "ADR-0012 derived strength: min through a justification set, max across sets.",
+            },
             sessionDisposition: { type: "string", enum: ["unreviewed", "accepted", "contested"] },
             dispositionRationale: { type: "string" },
             assessmentId: { type: "string" },

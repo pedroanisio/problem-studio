@@ -1482,6 +1482,33 @@ export const sessionAssessments = pgTable(
   }),
 );
 
+// ADR-0012 (VISION v2): a justification set — AND within members, OR across a
+// claim's sets. Explicit sets override the claim's implicit depends_on set.
+// Acyclicity through sets ∪ depends_on is enforced at write time.
+export const justificationSets = pgTable(
+  "justification_sets",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    claimId: text("claim_id")
+      .notNull()
+      .references(() => claims.id, { onDelete: "cascade" }),
+    members: text("members").array().notNull(),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byTenant: index("justification_sets_tenant_idx").on(t.tenantId),
+    byProblem: index("justification_sets_problem_idx").on(t.problemId),
+    byClaim: index("justification_sets_claim_idx").on(t.claimId),
+  }),
+);
+
 export const proposedTrials = pgTable(
   "proposed_trials",
   {

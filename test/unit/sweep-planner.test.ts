@@ -182,3 +182,84 @@ describe("planSweepDemotions — opt-in weakest-link cap (ADR-0010)", () => {
     expect(plan[0].causes).toEqual(["B"]);
   });
 });
+
+describe("planSweepDemotions — justification sets (ADR-0012, AND within / OR across)", () => {
+  const jset = (id: string, claimId: string, members: string[]) => ({ id, claimId, members });
+
+  it("a claim with two sets survives while ONE set is fully healthy", () => {
+    const plan = planSweepDemotions({
+      claims: [
+        { id: "A", qualityStatus: "VRF" },
+        { id: "B", qualityStatus: "RFT" },
+        { id: "C", qualityStatus: "VRF" },
+      ] as Array<{ id: string; qualityStatus: string }>,
+      relationships: [],
+      justificationSets: [jset("s1", "A", ["B"]), jset("s2", "A", ["C"])],
+    });
+    expect(plan).toHaveLength(0);
+  });
+
+  it("demotes only when EVERY set fails, with the invalid roots as causes", () => {
+    const plan = planSweepDemotions({
+      claims: [
+        { id: "A", qualityStatus: "VRF" },
+        { id: "B", qualityStatus: "RFT" },
+        { id: "C", qualityStatus: "ASR", lifecycleStatus: "superseded" },
+      ] as Array<{ id: string; qualityStatus: string; lifecycleStatus?: string }>,
+      relationships: [],
+      justificationSets: [jset("s1", "A", ["B"]), jset("s2", "A", ["C"])],
+    });
+    expect(plan).toHaveLength(1);
+    expect(plan[0]).toMatchObject({ claimId: "A", to: "OPN" });
+    expect(plan[0].causes).toEqual(["B", "C"]);
+  });
+
+  it("explicit sets OVERRIDE the implicit depends_on set", () => {
+    const plan = planSweepDemotions({
+      claims: [
+        { id: "A", qualityStatus: "VRF" },
+        { id: "R", qualityStatus: "RFT" },
+        { id: "G", qualityStatus: "VRF" },
+      ] as Array<{ id: string; qualityStatus: string }>,
+      relationships: [rel("A", "R")],
+      justificationSets: [jset("s1", "A", ["G"])],
+    });
+    expect(plan).toHaveLength(0);
+  });
+
+  it("failure propagates through a demoted member, with causes tracing to the roots", () => {
+    const plan = planSweepDemotions({
+      claims: [
+        { id: "A", qualityStatus: "VRF" },
+        { id: "B", qualityStatus: "VRF" },
+        { id: "R", qualityStatus: "RFT" },
+      ] as Array<{ id: string; qualityStatus: string }>,
+      relationships: [],
+      justificationSets: [jset("s1", "A", ["B"]), jset("s2", "B", ["R"])],
+    });
+    const m = byId(plan);
+    expect(m.size).toBe(2);
+    expect(m.get("B")!.causes).toEqual(["R"]);
+    expect(m.get("A")!.causes).toEqual(["R"]);
+  });
+
+  it("weakestLink evaluates PER SET: one strong set carries a VRF claim", () => {
+    const claims = [
+      { id: "A", qualityStatus: "VRF" },
+      { id: "W", qualityStatus: "CNJ" },
+      { id: "S", qualityStatus: "VRF" },
+    ] as Array<{ id: string; qualityStatus: string }>;
+    const survives = planSweepDemotions(
+      { claims, relationships: [], justificationSets: [jset("s1", "A", ["W"]), jset("s2", "A", ["S"])] },
+      { weakestLink: true },
+    );
+    expect(survives).toHaveLength(0);
+
+    const demoted = planSweepDemotions(
+      { claims, relationships: [], justificationSets: [jset("s1", "A", ["W"])] },
+      { weakestLink: true },
+    );
+    expect(demoted).toHaveLength(1);
+    expect(demoted[0].causes).toEqual(["W"]);
+  });
+});

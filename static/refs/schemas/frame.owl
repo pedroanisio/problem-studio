@@ -12,7 +12,7 @@ frame:FRAMEOntology a owl:Ontology ;
   rdfs:comment "Generated from frame-core.ts + entities.ts (ADR-0002 operator-owned runtime contract)." .
 
 #################################################################
-# Entity classes (45, from entities.ts ENTITIES)
+# Entity classes (46, from entities.ts ENTITIES)
 #################################################################
 
 frame:Agent a owl:Class ; rdfs:label "Agent" ; rdfs:comment "CRUD resource /agents." .
@@ -39,6 +39,7 @@ frame:Finding a owl:Class ; rdfs:label "Finding" ; rdfs:comment "CRUD resource /
 frame:FormalModel a owl:Class ; rdfs:label "FormalModel" ; rdfs:comment "CRUD resource /formal-models." .
 frame:FrameSession a owl:Class ; rdfs:label "FrameSession" ; rdfs:comment "CRUD resource /frame-sessions." .
 frame:GateRecord a owl:Class ; rdfs:label "GateRecord" ; rdfs:comment "CRUD resource /gate-records." .
+frame:JustificationSet a owl:Class ; rdfs:label "JustificationSet" ; rdfs:comment "CRUD resource /justification-sets." .
 frame:Limitation a owl:Class ; rdfs:label "Limitation" ; rdfs:comment "CRUD resource /limitations." .
 frame:Observation a owl:Class ; rdfs:label "Observation" ; rdfs:comment "CRUD resource /observations." .
 frame:Obstruction a owl:Class ; rdfs:label "Obstruction" ; rdfs:comment "CRUD resource /obstructions." .

@@ -59,6 +59,7 @@ import {
   formalModelType,
   formalizationLevel,
   frameSessions,
+  justificationSets,
   sessionAssessments,
   sessionDisposition,
   frontierStatus,
@@ -855,6 +856,24 @@ export const ENTITIES: EntityDef[] = [
       claimId: reqText,
       disposition: enumOf(sessionDisposition).optional(),
       rationale: optText,
+    }),
+  },
+  {
+    // ADR-0012: justification sets — AND within, OR across. Acyclicity through
+    // sets ∪ depends_on is enforced by the factory hook with a lookup.
+    name: "JustificationSet",
+    resource: "justification-sets",
+    table: justificationSets,
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      { field: "claimId", target: "claims", policy: "STRICT" },
+      { field: "members", target: "claims", cardinality: "array", policy: "STRICT" },
+    ],
+    ...schemas({
+      problemId: reqText,
+      claimId: reqText,
+      members: z.array(z.string().min(1)).min(1),
+      note: optText,
     }),
   },
   {

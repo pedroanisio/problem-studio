@@ -31,6 +31,7 @@ import {
   facts,
   formalModels,
   gateRecords,
+  justificationSets,
   obstructions,
   problems,
   propertyEquivalences,
@@ -673,6 +674,62 @@ function enforceEvidenceDiscipline(
   }
 }
 
+/**
+ * ADR-0012: justification must be acyclic THROUGH sets and depends_on edges
+ * combined — no claim may support itself by any chain (VISION v2 Order).
+ * Self-membership is the degenerate cycle. Cheap to decide, so structural.
+ */
+async function enforceJustificationAcyclicity(merged: Record<string, unknown>, setId: string): Promise<void> {
+  const claimId = String(merged.claimId);
+  const members = Array.isArray(merged.members) ? (merged.members as string[]) : [];
+  if (members.includes(claimId)) {
+    throw validationErrorFromRules(
+      "a claim cannot be a member of its own justification set",
+      ["self-justification is a cycle"],
+      { path: "/members" },
+    );
+  }
+  const problemId = String(merged.problemId);
+  const jt = ANY(justificationSets);
+  const setRows = (await ANY(currentDb().select({ id: jt.id, claimId: jt.claimId, members: jt.members }).from(justificationSets)).where(
+    eq(jt.problemId, problemId),
+  )) as Array<{ id: string; claimId: string; members: unknown }>;
+  const rt = ANY(claimRelationships);
+  const relRows = (await ANY(currentDb().select({ fromClaimId: rt.fromClaimId, toClaimId: rt.toClaimId, type: rt.type }).from(claimRelationships)).where(
+    eq(rt.problemId, problemId),
+  )) as Array<{ fromClaimId: string; toClaimId: string; type: string }>;
+
+  const adjacency = new Map<string, string[]>();
+  const addEdge = (from: string, to: string) => {
+    const list = adjacency.get(from) ?? [];
+    list.push(to);
+    adjacency.set(from, list);
+  };
+  for (const row of setRows) {
+    if (row.id === setId) continue; // replaced by the merged version
+    for (const member of (Array.isArray(row.members) ? row.members : []) as string[]) addEdge(row.claimId, member);
+  }
+  for (const rel of relRows) if (rel.type === "depends_on") addEdge(rel.fromClaimId, rel.toClaimId);
+  for (const member of members) addEdge(claimId, member);
+
+  // Cycle iff claimId is reachable from any member.
+  const stack = [...members];
+  const seen = new Set<string>();
+  while (stack.length) {
+    const node = stack.pop()!;
+    if (node === claimId) {
+      throw validationErrorFromRules(
+        "justification cycle detected: a member of this set transitively justifies itself through the claim (VISION v2 Order — cycles are structurally unrepresentable)",
+        ["justification sets ∪ depends_on must stay acyclic"],
+        { path: "/members" },
+      );
+    }
+    if (seen.has(node)) continue;
+    seen.add(node);
+    for (const next of adjacency.get(node) ?? []) stack.push(next);
+  }
+}
+
 async function enforceObstructionTriage(merged: Record<string, unknown>): Promise<void> {
   const errors = obstructionTriageErrors(merged as Parameters<typeof obstructionTriageErrors>[0]);
   if (errors.length) throw validationErrorFromRules(errors.join("; "), errors);
@@ -1179,6 +1236,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Problem" && data.problemVerdict !== undefined) await enforceProblemVerdictLaw(id, data);
       if (entity.name === "ClaimRelationship") await enforceClaimRelationshipDag(data, id);
       if (entity.name === "Obstruction") await enforceObstructionTriage(data);
+      if (entity.name === "JustificationSet") await enforceJustificationAcyclicity(data, id);
       if (entity.name === "Claim") {
         const fErrors = falsifierErrors(String(data.statement ?? ""), data.falsifier as string | undefined);
         if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, { path: "/falsifier" });
@@ -1431,6 +1489,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasTenantId) enforceRowTenant(existingRows[0] as Record<string, unknown>, req.tenant);
       const mergedForChecks = { ...(existingRows[0] as Record<string, unknown>), ...patch };
       if (entity.name === "Obstruction") await enforceObstructionTriage(mergedForChecks);
+      if (entity.name === "JustificationSet") await enforceJustificationAcyclicity(mergedForChecks, String((existingRows[0] as Record<string, unknown>).id));
       if (entity.name === "Claim" && patch.falsifier !== undefined) {
         const fErrors = falsifierErrors(String(mergedForChecks.statement ?? ""), patch.falsifier as string | undefined);
         if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, { path: "/falsifier" });

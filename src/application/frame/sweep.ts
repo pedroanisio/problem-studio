@@ -28,6 +28,7 @@ import {
   claims,
   evidence,
   frameSessions,
+  justificationSets,
   gateRecords,
   obstructions,
   problems,
@@ -90,6 +91,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     const obstructionRows = await db.select().from(obstructions).where(eq(obstructions.problemId, problemId));
     const evidenceRows = await db.select().from(evidence).where(eq(evidence.problemId, problemId));
     const citationRows = await db.select().from(citations).where(eq(citations.problemId, problemId));
+    const justificationRows = await db.select().from(justificationSets).where(eq(justificationSets.problemId, problemId));
     return {
       tenantId: String(problemRows[0].tenantId),
       claims: claimRows as Array<Record<string, unknown>>,
@@ -100,6 +102,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       obstructions: obstructionRows as Array<Record<string, unknown>>,
       evidence: evidenceRows as Array<Record<string, unknown>>,
       citations: citationRows as Array<Record<string, unknown>>,
+      justificationSets: justificationRows as Array<Record<string, unknown>>,
     };
   });
 
@@ -154,6 +157,11 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       fromClaimId: String(r.fromClaimId),
       toClaimId: String(r.toClaimId),
       type: String(r.type),
+    })),
+    justificationSets: loaded.justificationSets.map((j) => ({
+      id: String(j.id),
+      claimId: String(j.claimId),
+      members: (Array.isArray(j.members) ? j.members : []).map(String),
     })),
   }, { weakestLink });
 

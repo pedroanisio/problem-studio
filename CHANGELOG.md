@@ -14,6 +14,26 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [4.6.0] — 2026-08-14
+
+### Added
+
+- **ADR-0012: justification sets (FRAME-VISION v2 parity, Batch 2 of 4)** —
+  justification becomes disjunctive:
+  - New CRUD resource **`justification-sets`** (`claimId`, `members[]` STRICT):
+    AND within a set, OR across a claim's sets. Explicit sets override the
+    claim's implicit `depends_on` conjunctive set — pre-existing ledgers
+    derive unchanged, no data migration.
+  - **Set-aware sweep planner**: a claim demotes only when EVERY set fails;
+    causes trace to the invalid roots. The opt-in weakest-link cap now
+    evaluates PER SET (one strong route carries a VRF claim).
+  - **Acyclicity through sets ∪ depends_on** enforced at write time
+    (self-membership and joint cycles are 422).
+  - **Strength propagation**: `strengthNow` on slate rows — min through a
+    set (including the claim's own valid evidence), max across sets;
+    witnessed > checked > measured > cited.
+  - Migrations `0038` (table) + `0039` (RLS contract).
+
 ## [4.5.0] — 2026-08-14
 
 ### Added
