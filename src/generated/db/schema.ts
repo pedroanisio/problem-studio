@@ -171,7 +171,7 @@ export const obstructionKind = pgEnum("obstruction_kind", [
   "Cohomological",
   "Spectral",
 ]);
-export const obstructionSeverity = pgEnum("obstruction_severity", ["Blocking", "Partial"]);
+export const obstructionSeverity = pgEnum("obstruction_severity", ["Blocking", "Partial", "Bypass", "OpenBypass"]);
 export const reductionDirection = pgEnum("reduction_direction", ["Sufficient", "Necessary", "Equivalent"]);
 export const formalModelType = pgEnum("formal_model_type", [
   "presheaf",
@@ -948,6 +948,12 @@ export const obstructions = pgTable(
     formalStatement: text("formal_statement").notNull(),
     severity: obstructionSeverity("severity").notNull(),
     blocks: text("blocks").array().notNull(),
+    // ADR-0008: RE-CRT β (type↔β invariant app-enforced) + validated-bypass
+    // defeat edges (bipartite: only (Open)Bypass rows carry them, only
+    // Blocking/Partial rows are targets — which makes defeat cycles
+    // structurally impossible, RE-CRT v6.1).
+    blockingStrength: numeric("blocking_strength", { precision: 3, scale: 2 }),
+    defeats: text("defeats").array().notNull().default(sql`'{}'::text[]`),
     qualityStatus: qualityStatus("quality_status").notNull().default("VRF"),
     evidenceType: evidenceType("evidence_type").notNull().default("E:PRF"),
     verifiedBy: text("verified_by"),

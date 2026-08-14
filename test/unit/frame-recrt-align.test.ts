@@ -34,8 +34,10 @@ describe("frame-recrt alignment bridge", () => {
     }
   });
 
-  it("declares the Phase 2 gap honestly (no FRAME bypass counterpart yet)", () => {
-    expect(ttl()).toMatch(/NO counterpart of bypass/i);
-    expect(ttl()).toMatch(/Phase 2/);
+  it("records the Phase 2 adoption: bypass taxonomy, defeat edge, and FR:RTY reinstatement", () => {
+    expect(ttl()).toContain("frame:Obstruction_Bypass skos:closeMatch recrt:OT_bypass");
+    expect(ttl()).toContain("frame:defeats skos:closeMatch recrt:bypassDefeatsBarrier");
+    expect(ttl()).toContain("frame:FR_RTY skos:closeMatch recrt:BlockedButBypassed");
+    expect(ttl()).toMatch(/UNIVERSAL, barrier-tethered reinstatement/);
   });
 });

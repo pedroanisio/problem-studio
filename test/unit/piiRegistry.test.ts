@@ -258,6 +258,8 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "ProposedTrial.supersededBy",
   "ProposedTrial.supersededAt",
   "ProposedTrial.supersedeReason",
+  "Obstruction.blockingStrength",
+  "Obstruction.defeats",
   "SessionAssessment.frameSessionId",
   "SessionAssessment.claimId",
   "SessionAssessment.disposition",

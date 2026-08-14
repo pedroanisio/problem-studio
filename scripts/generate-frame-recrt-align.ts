@@ -115,15 +115,22 @@ P("");
 P("# ── 5. Obstructions and the frontier triage ──");
 assertFrameCode(core.OBSTRUCTION_SEVERITIES, "Blocking");
 assertFrameCode(core.OBSTRUCTION_SEVERITIES, "Partial");
-L(`frame:Obstruction skos:broadMatch ${recrt("ObstructionNode")} .`);
+L(`frame:Obstruction skos:closeMatch ${recrt("ObstructionNode")} .`);
+assertFrameCode(core.OBSTRUCTION_SEVERITIES, "Bypass");
+assertFrameCode(core.OBSTRUCTION_SEVERITIES, "OpenBypass");
 L(`frame:Obstruction_Blocking skos:closeMatch ${recrt("OT_barrier")} .`);
 L(`frame:Obstruction_Partial skos:closeMatch ${recrt("OT_conditional_barrier")} .`);
-P(`frame:Obstruction rdfs:comment "FRAME severity Blocking ≅ barrier (beta = 1); Partial ≅ conditional_barrier (beta in (0,1)). FRAME has NO counterpart of bypass / open_bypass or the defeat relation yet — that is the declared ADR-0007 Phase 2 adoption, which upgrades the frontier derivation to RE-CRT's grounded three-way triage." .`);
+L(`frame:Obstruction_Bypass skos:closeMatch ${recrt("OT_bypass")} .`);
+L(`frame:Obstruction_OpenBypass skos:closeMatch ${recrt("OT_open_bypass")} .`);
+L(`frame:defeats skos:closeMatch ${recrt("bypassDefeatsBarrier")} .`);
+L(`frame:blockingStrength skos:exactMatch ${recrt("blockingStrength")} .`);
+P(`frame:Obstruction rdfs:comment "ADR-0008 (Phase 2, ADOPTED): the severity axis IS RE-CRT's obstruction-type axis — Blocking ≅ barrier (beta = 1), Partial ≅ conditional_barrier (beta in (0,1)), Bypass ≅ validated bypass (beta = 0), OpenBypass ≅ unvalidated. defeats ≅ bypassDefeatsBarrier, bipartite by write-gate (only (Open)Bypass rows attack, only Blocking/Partial rows are attacked), so defeat cycles are structurally impossible (RE-CRT v6.1). The type↔beta invariant is application-enforced at write time (obstructionTriageErrors ≅ ObstructionInvariantShape)." .`);
 for (const fr of core.FRONTIER_STATUSES) assertFrameCode(core.FRONTIER_STATUSES, fr);
 L(`frame:FrontierStatus skos:relatedMatch ${recrt("OpenNode")} .`);
 L(`frame:FR_BLK skos:broadMatch ${recrt("BlockedOpen")} .`);
 L(`frame:FR_UNT skos:broadMatch ${recrt("UnblockedOpen")} .`);
-P(`frame:FrontierStatus rdfs:comment "FRAME's derived frontier (${core.FRONTIER_STATUSES.join(", ")}) coarsens RE-CRT's grounded open-leaf classification. recrt:BlockedButBypassed (universal reinstatement) has NO FRAME counterpart until Phase 2; recrt:UndecidedOpen is empty in any SHACL-valid graph and needs none. Both frontiers obey the same meta-rule: DERIVED, never authored." .`);
+L(`frame:FR_RTY skos:closeMatch ${recrt("BlockedButBypassed")} .`);
+P(`frame:FrontierStatus rdfs:comment "FRAME's derived frontier (${core.FRONTIER_STATUSES.join(", ")}) realizes RE-CRT's grounded open-leaf classification since ADR-0008: FR:RTY ≅ BlockedButBypassed with UNIVERSAL, barrier-tethered reinstatement (every active barrier on the target must be defeated by a VALIDATED bypass — the RE-CRT 6.0 correction); an undefeated barrier governs (FR:DED/FR:BLK ≅ BlockedNoBypass). recrt:UndecidedOpen stays empty by construction (bipartite defeat). Both frontiers obey the same meta-rule: DERIVED, never authored." .`);
 P("");
 
 // 6. The loop: FRAME's watch/observation/resumption ≅ RE-CRT's REPLAY discipline.

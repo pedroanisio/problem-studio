@@ -37,14 +37,19 @@ frame:depends_on rdfs:comment "Directions differ (FRAME: dependent → support; 
 frame:ClaimRelationship rdfs:seeAlso recrt:AcyclicityShape .
 
 # ── 5. Obstructions and the frontier triage ──
-frame:Obstruction skos:broadMatch recrt:ObstructionNode .
+frame:Obstruction skos:closeMatch recrt:ObstructionNode .
 frame:Obstruction_Blocking skos:closeMatch recrt:OT_barrier .
 frame:Obstruction_Partial skos:closeMatch recrt:OT_conditional_barrier .
-frame:Obstruction rdfs:comment "FRAME severity Blocking ≅ barrier (beta = 1); Partial ≅ conditional_barrier (beta in (0,1)). FRAME has NO counterpart of bypass / open_bypass or the defeat relation yet — that is the declared ADR-0007 Phase 2 adoption, which upgrades the frontier derivation to RE-CRT's grounded three-way triage." .
+frame:Obstruction_Bypass skos:closeMatch recrt:OT_bypass .
+frame:Obstruction_OpenBypass skos:closeMatch recrt:OT_open_bypass .
+frame:defeats skos:closeMatch recrt:bypassDefeatsBarrier .
+frame:blockingStrength skos:exactMatch recrt:blockingStrength .
+frame:Obstruction rdfs:comment "ADR-0008 (Phase 2, ADOPTED): the severity axis IS RE-CRT's obstruction-type axis — Blocking ≅ barrier (beta = 1), Partial ≅ conditional_barrier (beta in (0,1)), Bypass ≅ validated bypass (beta = 0), OpenBypass ≅ unvalidated. defeats ≅ bypassDefeatsBarrier, bipartite by write-gate (only (Open)Bypass rows attack, only Blocking/Partial rows are attacked), so defeat cycles are structurally impossible (RE-CRT v6.1). The type↔beta invariant is application-enforced at write time (obstructionTriageErrors ≅ ObstructionInvariantShape)." .
 frame:FrontierStatus skos:relatedMatch recrt:OpenNode .
 frame:FR_BLK skos:broadMatch recrt:BlockedOpen .
 frame:FR_UNT skos:broadMatch recrt:UnblockedOpen .
-frame:FrontierStatus rdfs:comment "FRAME's derived frontier (FR:UNT, FR:VIA, FR:PRM, FR:DED, FR:BLK, FR:RTY) coarsens RE-CRT's grounded open-leaf classification. recrt:BlockedButBypassed (universal reinstatement) has NO FRAME counterpart until Phase 2; recrt:UndecidedOpen is empty in any SHACL-valid graph and needs none. Both frontiers obey the same meta-rule: DERIVED, never authored." .
+frame:FR_RTY skos:closeMatch recrt:BlockedButBypassed .
+frame:FrontierStatus rdfs:comment "FRAME's derived frontier (FR:UNT, FR:VIA, FR:PRM, FR:DED, FR:BLK, FR:RTY) realizes RE-CRT's grounded open-leaf classification since ADR-0008: FR:RTY ≅ BlockedButBypassed with UNIVERSAL, barrier-tethered reinstatement (every active barrier on the target must be defeated by a VALIDATED bypass — the RE-CRT 6.0 correction); an undefeated barrier governs (FR:DED/FR:BLK ≅ BlockedNoBypass). recrt:UndecidedOpen stays empty by construction (bipartite defeat). Both frontiers obey the same meta-rule: DERIVED, never authored." .
 
 # ── 6. Recomputation loop ──
 frame:WatchCondition rdfs:seeAlso recrt:Thm3 .

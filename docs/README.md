@@ -70,6 +70,7 @@ New to FRAME? Read in this order:
 | [adr/0005-resolvable-evidence.md](./adr/0005-resolvable-evidence.md) | ADR-0005 — resolvable evidence: `Quotation.sourceLocator` (doc-ray sentence slices / scrapper captures), `DOC_RAY_URL`/`SCRAPPER_URL` hooks, and `POST /quotations/{id}/resolve` minting GT-4 gate records. | `accepted` |
 | [adr/0006-api-evolution-policy.md](./adr/0006-api-evolution-policy.md) | ADR-0006 — API evolution policy: versioned hard cutover for pinned consumers (one version in production, whole-API semver, every break changelogged, ER:* rejection of removed shapes), with the revisit trigger that mandates Version Identifier + Two in Production before any unpinned external integration. | `accepted` |
 | [adr/0007-frame-recrt-one-flow.md](./adr/0007-frame-recrt-one-flow.md) | ADR-0007 — FRAME × RE-CRT one flow (FRAME-VISION unification): FRAME is the single method, RE-CRT its structural layer; machine-checked frame-recrt-align bridge; Phase 1 ships clean-slate session dispositions (session-assessments + slate read-model); Phase 2 grounded obstruction triage; Phase 3 enumeration sweep. | `accepted` |
+| [adr/0008-grounded-obstruction-triage.md](./adr/0008-grounded-obstruction-triage.md) | ADR-0008 — grounded obstruction triage (ADR-0007 Phase 2): Bypass/OpenBypass severities with the type↔β invariant, bipartite defeats[] edges, and universal barrier-tethered reinstatement (FR:RTY ≅ BlockedButBypassed) in deriveFrontier. | `accepted` |
 
 ## Guides & how-tos
 

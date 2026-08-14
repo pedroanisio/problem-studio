@@ -44,7 +44,10 @@ export const OBSTRUCTION_KINDS = [
   "Cohomological",
   "Spectral",
 ] as const;
-export const OBSTRUCTION_SEVERITIES = ["Blocking", "Partial"] as const;
+// ADR-0008 (grounded triage): the severity axis IS the RE-CRT obstruction-type
+// axis — Blocking ≅ barrier (β=1), Partial ≅ conditional_barrier (β∈(0,1)),
+// Bypass ≅ validated bypass (β=0, defeats barriers), OpenBypass ≅ unvalidated.
+export const OBSTRUCTION_SEVERITIES = ["Blocking", "Partial", "Bypass", "OpenBypass"] as const;
 export const REDUCTION_DIRECTIONS = ["Sufficient", "Necessary", "Equivalent"] as const;
 export const FORMAL_MODEL_TYPES = [
   "presheaf",
@@ -593,7 +596,7 @@ export interface FrontierEntry {
 }
 
 export function deriveFrontier(input: {
-  obstructions: Array<{ id: string; severity: ObstructionSeverity; blocks: string[] }>;
+  obstructions: Array<{ id: string; severity: ObstructionSeverity; blocks: string[]; defeats?: string[] }>;
   constructions: Array<{ id: string; name?: string | null }>;
   trials?: Array<{ id: string; outcome: string; discharges?: string | null; failureModeCode?: string | null }>;
 }): FrontierEntry[] {
@@ -609,12 +612,37 @@ export function deriveFrontier(input: {
 
   for (const construction of input.constructions) ensure(construction.id, construction.name ?? "");
 
+  // ADR-0008 grounded triage (RE-CRT §4.9, Dung/Caminada grounded labelling):
+  // only VALIDATED bypasses defeat; a defeated barrier stops blocking and
+  // instead marks its targets reinstatement candidates (FR:RTY). Reinstatement
+  // is UNIVERSAL — any undefeated barrier on the target governs instead — and
+  // order-independent: FR:RTY is only ever written over FR:UNT/FR:RTY.
+  const defeatersByBarrier = new Map<string, string[]>();
+  for (const o of input.obstructions) {
+    if (o.severity !== "Bypass") continue;
+    for (const barrierId of o.defeats ?? []) {
+      const list = defeatersByBarrier.get(barrierId) ?? [];
+      list.push(o.id);
+      defeatersByBarrier.set(barrierId, list);
+    }
+  }
+
   for (const obstruction of input.obstructions) {
-    const next: FrontierStatus = obstruction.severity === "Blocking" ? "FR:DED" : "FR:BLK";
+    // Bypass kinds never block; their edge is `defeats`, not `blocks`.
+    if (obstruction.severity === "Bypass" || obstruction.severity === "OpenBypass") continue;
+    const defeaters = defeatersByBarrier.get(obstruction.id) ?? [];
     for (const constructionId of obstruction.blocks) {
       const entry = ensure(constructionId);
-      if (entry.status !== "FR:DED") entry.status = next;
       entry.basis.push(obstruction.id);
+      if (defeaters.length > 0) {
+        for (const bypassId of defeaters) {
+          if (!entry.basis.includes(bypassId)) entry.basis.push(bypassId);
+        }
+        if (entry.status === "FR:UNT" || entry.status === "FR:RTY") entry.status = "FR:RTY";
+      } else {
+        const next: FrontierStatus = obstruction.severity === "Blocking" ? "FR:DED" : "FR:BLK";
+        if (entry.status !== "FR:DED") entry.status = next;
+      }
     }
   }
 
@@ -628,6 +656,42 @@ export function deriveFrontier(input: {
   }
 
   return [...frontier.values()];
+}
+
+/**
+ * ADR-0008 write-time invariants (the RE-CRT type↔β invariant and v6.1
+ * bipartite-defeat law, minus the cross-row target check the caller performs
+ * with a lookup): a SHACL-invalid obstruction can never be stored.
+ */
+export function obstructionTriageErrors(o: {
+  severity: ObstructionSeverity;
+  blockingStrength?: number | string | null;
+  blocks?: unknown;
+  defeats?: unknown;
+}): string[] {
+  const errors: string[] = [];
+  const isBypassKind = o.severity === "Bypass" || o.severity === "OpenBypass";
+  const beta = o.blockingStrength == null ? null : Number(o.blockingStrength);
+  if (beta !== null) {
+    if (o.severity === "Blocking" && beta !== 1) {
+      errors.push("a Blocking obstruction (barrier) must have blockingStrength β = 1");
+    }
+    if (o.severity === "Partial" && !(beta > 0 && beta < 1)) {
+      errors.push("a Partial obstruction (conditional barrier) must have blockingStrength β strictly in (0,1)");
+    }
+    if (o.severity === "Bypass" && beta !== 0) {
+      errors.push("a Bypass (validated) must have blockingStrength β = 0");
+    }
+  }
+  const defeats = Array.isArray(o.defeats) ? o.defeats : [];
+  if (defeats.length > 0 && !isBypassKind) {
+    errors.push("only Bypass/OpenBypass obstructions may carry defeats — barriers are attacked, they do not attack");
+  }
+  const blocks = Array.isArray(o.blocks) ? o.blocks : [];
+  if (blocks.length > 0 && isBypassKind) {
+    errors.push("Bypass/OpenBypass obstructions never block — record the attack with defeats, not blocks");
+  }
+  return errors;
 }
 
 export function trialToFrontierStatus(outcome: string, failureModeCode?: string | null): FrontierStatus {

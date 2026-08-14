@@ -741,6 +741,10 @@ export const ENTITIES: EntityDef[] = [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "claimId", target: "claims", policy: "ADVISORY" },
       { field: "verifiedBy", target: "trials", policy: "ADVISORY" },
+      // ADR-0008: defeat edges — a validated bypass names the barriers it
+      // defeats. Existence is STRICT; endpoint typing (targets must be
+      // Blocking/Partial) is enforced in the factory with a lookup.
+      { field: "defeats", target: "obstructions", cardinality: "array", policy: "STRICT" },
     ],
     ...schemas({
       problemId: reqText,
@@ -750,6 +754,8 @@ export const ENTITIES: EntityDef[] = [
       formalStatement: longText.min(1),
       severity: enumOf(obstructionSeverity),
       blocks: z.array(z.string().min(1)),
+      blockingStrength: score01.optional(),
+      defeats: z.array(z.string().min(1)).optional(),
       qualityStatus: enumOf(qualityStatus).optional(),
       evidenceType: enumOf(evidenceType).optional(),
       verifiedBy: optText,

@@ -12,7 +12,7 @@ frame:FRAMEOntology a owl:Ontology ;
   rdfs:comment "Generated from frame-core.ts + entities.ts (ADR-0002 operator-owned runtime contract)." .
 
 #################################################################
-# Entity classes (44, from entities.ts ENTITIES)
+# Entity classes (45, from entities.ts ENTITIES)
 #################################################################
 
 frame:Agent a owl:Class ; rdfs:label "Agent" ; rdfs:comment "CRUD resource /agents." .
@@ -51,6 +51,7 @@ frame:ReasoningInference a owl:Class ; rdfs:label "ReasoningInference" ; rdfs:co
 frame:Reduction a owl:Class ; rdfs:label "Reduction" ; rdfs:comment "CRUD resource /reductions." .
 frame:Resumption a owl:Class ; rdfs:label "Resumption" ; rdfs:comment "CRUD resource /resumptions." .
 frame:ReviewPatch a owl:Class ; rdfs:label "ReviewPatch" ; rdfs:comment "CRUD resource /review-patches." .
+frame:SessionAssessment a owl:Class ; rdfs:label "SessionAssessment" ; rdfs:comment "CRUD resource /session-assessments." .
 frame:StatusCorrection a owl:Class ; rdfs:label "StatusCorrection" ; rdfs:comment "CRUD resource /status-corrections." .
 frame:StructuralScan a owl:Class ; rdfs:label "StructuralScan" ; rdfs:comment "CRUD resource /structural-scans." .
 frame:ToolingUpdate a owl:Class ; rdfs:label "ToolingUpdate" ; rdfs:comment "CRUD resource /tooling-updates." .
@@ -114,7 +115,7 @@ frame:WatchEffect a owl:Class ; rdfs:subClassOf frame:ControlledCode ; rdfs:labe
 frame:WatchStatus a owl:Class ; rdfs:subClassOf frame:ControlledCode ; rdfs:label "WatchStatus" .
 
 #################################################################
-# Controlled-vocabulary individuals (235)
+# Controlled-vocabulary individuals (237)
 #################################################################
 
 frame:ACT a owl:NamedIndividual, frame:LifecyclePhase ; rdfs:label "ACT" .
@@ -131,6 +132,7 @@ frame:ASR a owl:NamedIndividual, frame:QualityStatus ; rdfs:label "ASR" .
 frame:asserted a owl:NamedIndividual, frame:FrameLifecycleLabel ; rdfs:label "asserted" .
 frame:assumed a owl:NamedIndividual, frame:FrameLifecycleLabel ; rdfs:label "assumed" .
 frame:Blocking a owl:NamedIndividual, frame:ObstructionSeverity ; rdfs:label "Blocking" .
+frame:Bypass a owl:NamedIndividual, frame:ObstructionSeverity ; rdfs:label "Bypass" .
 frame:CL_DIS a owl:NamedIndividual, frame:ClassificationLabel ; rdfs:label "CL:DIS" .
 frame:CL_EXT a owl:NamedIndividual, frame:ClauseType ; rdfs:label "CL:EXT" .
 frame:CL_GEN a owl:NamedIndividual, frame:ClassificationLabel ; rdfs:label "CL:GEN" .
@@ -266,6 +268,7 @@ frame:NV_RTY a owl:NamedIndividual, frame:Novelty ; rdfs:label "NV:RTY" .
 frame:NV_VAR a owl:NamedIndividual, frame:Novelty ; rdfs:label "NV:VAR" .
 frame:object_excluded a owl:NamedIndividual, frame:WatchTriggerKind ; rdfs:label "object-excluded" .
 frame:object_found a owl:NamedIndividual, frame:WatchTriggerKind ; rdfs:label "object-found" .
+frame:OpenBypass a owl:NamedIndividual, frame:ObstructionSeverity ; rdfs:label "OpenBypass" .
 frame:OPN a owl:NamedIndividual, frame:QualityStatus ; rdfs:label "OPN" .
 frame:Partial a owl:NamedIndividual, frame:ObstructionSeverity ; rdfs:label "Partial" .
 frame:peer_review a owl:NamedIndividual, frame:WatchTriggerKind ; rdfs:label "peer-review" .
@@ -364,7 +367,7 @@ frame:WatchTriggerKind_other a owl:NamedIndividual, frame:WatchTriggerKind ; rdf
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:V_SOL frame:V_RUV frame:V_IMP frame:V_ENC frame:V_OPN frame:V_UNA ) . # ProblemVerdict
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:PROVED frame:CONFIRMED frame:PLAUSIBLE frame:IMPLAUSIBLE frame:REFUTED frame:UNDETERMINED frame:UNREACHABLE ) . # NodeVerdict
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:Algebraic frame:NumberTheoretic frame:Combinatorial frame:Computational frame:Cohomological frame:Spectral ) . # ObstructionKind
-[] a owl:AllDifferent ; owl:distinctMembers ( frame:Blocking frame:Partial ) . # ObstructionSeverity
+[] a owl:AllDifferent ; owl:distinctMembers ( frame:Blocking frame:Partial frame:Bypass frame:OpenBypass ) . # ObstructionSeverity
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:Sufficient frame:Necessary frame:Equivalent ) . # ReductionDirection
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:presheaf frame:spectral_sheaf frame:cohomology frame:galois_arithmetic frame:variance_collapse frame:solution_profile frame:FormalModelType_other ) . # FormalModelType
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:Proved frame:Framework frame:Speculative ) . # FormalModelStatus

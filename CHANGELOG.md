@@ -14,6 +14,33 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [4.2.0] — 2026-08-13
+
+### Added
+
+- **ADR-0008: grounded obstruction triage (ADR-0007 Phase 2)** — RE-CRT's
+  obstruction calculus becomes operational FRAME structure:
+  - `obstructionSeverity` gains **`Bypass`** (validated, β = 0) and
+    **`OpenBypass`** (unvalidated); severity now IS the RE-CRT type axis.
+  - New optional **`blockingStrength`** (β) with the write-enforced type↔β
+    invariant (Blocking → 1, Partial → (0,1), Bypass → 0), and
+    **`defeats: string[]`** — bipartite defeat edges (only (Open)Bypass rows
+    attack, only Blocking/Partial rows are attacked; STRICT references; a
+    PATCH cannot smuggle a violation). Bipartite typing makes defeat cycles
+    structurally impossible (RE-CRT v6.1).
+  - **`deriveFrontier` computes the grounded labelling**: a barrier defeated
+    by a validated bypass stops blocking; a target every barrier of which is
+    defeated derives **`FR:RTY`** (reinstated ≅ `BlockedButBypassed`) with
+    barriers AND defeaters in its basis; any undefeated barrier governs
+    (universal, barrier-tethered reinstatement — the RE-CRT 6.0 correction).
+    `OpenBypass` defeats are recorded but inert until promotion. Old-shape
+    rows derive exactly as before (regression-pinned).
+  - Alignment bridge updated from gap-declaration to adoption
+    (`FR:RTY ≅ recrt:BlockedButBypassed`, `defeats ≅ bypassDefeatsBarrier`,
+    `blockingStrength ≅ recrt:blockingStrength`; 21 links).
+  - Migration `0035` (enum values + two nullable/defaulted columns; no
+    backfill).
+
 ## [4.1.0] — 2026-08-13
 
 ### Added

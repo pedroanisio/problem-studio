@@ -14,7 +14,7 @@
 
 import { randomUUID } from "node:crypto";
 
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -31,6 +31,7 @@ import {
   facts,
   formalModels,
   gateRecords,
+  obstructions,
   problems,
   propertyEquivalences,
   quotations,
@@ -53,6 +54,7 @@ import {
   claimTransitionErrors,
   defaultVerdictCritical,
   deriveProblemVerdictFromClauses,
+  obstructionTriageErrors,
   frameConfidenceLevel,
   frameLifecycleLabel,
   isJudgmentVerdict,
@@ -619,6 +621,33 @@ async function gatherJudgmentVerdictContext(
   return { problemVerdict: verdict };
 }
 
+/**
+ * ADR-0008 write gate for obstructions: the pure type↔β / bipartite-shape
+ * invariants (frame-core), plus the cross-row half of the bipartite law —
+ * every defeat target must be a Blocking/Partial row (a bypass may not defeat
+ * a bypass; with endpoint typing enforced, defeat cycles are structurally
+ * impossible — RE-CRT v6.1).
+ */
+async function enforceObstructionTriage(merged: Record<string, unknown>): Promise<void> {
+  const errors = obstructionTriageErrors(merged as Parameters<typeof obstructionTriageErrors>[0]);
+  if (errors.length) throw validationErrorFromRules(errors.join("; "), errors);
+  const defeats = Array.isArray(merged.defeats) ? (merged.defeats as string[]) : [];
+  if (defeats.length === 0) return;
+  const t = ANY(obstructions);
+  const rows = (await ANY(currentDb().select({ id: t.id, severity: t.severity }).from(obstructions)).where(
+    inArray(t.id, defeats),
+  )) as Array<{ id: string; severity: string }>;
+  const bad = rows.filter((r) => r.severity !== "Blocking" && r.severity !== "Partial");
+  if (bad.length) {
+    const detail = bad.map((r) => `${r.id} (${r.severity})`).join(", ");
+    throw validationErrorFromRules(
+      `defeats may only target Blocking/Partial obstructions (bipartite defeat, RE-CRT v6.1): ${detail}`,
+      [`invalid defeat targets: ${detail}`],
+      { path: "/defeats" },
+    );
+  }
+}
+
 async function enforceProblemVerdictLaw(
   problemId: string,
   data: Record<string, unknown>,
@@ -1104,6 +1133,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Clause") applyClauseDefaults(data);
       if (entity.name === "Problem" && data.problemVerdict !== undefined) await enforceProblemVerdictLaw(id, data);
       if (entity.name === "ClaimRelationship") await enforceClaimRelationshipDag(data, id);
+      if (entity.name === "Obstruction") await enforceObstructionTriage(data);
       if (entity.name === "Claim" && ["VRF", "RFT", "DRV"].includes(String(data.qualityStatus))) {
         await enforceClaimEvidenceLaw(id, data.qualityStatus as QualityStatus);
       }
@@ -1349,7 +1379,9 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const existingRows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
       if (!existingRows.length) throw Errors.notFound(`${entity.name} not found`);
       if (cols.hasTenantId) enforceRowTenant(existingRows[0] as Record<string, unknown>, req.tenant);
-      const advisoryReferences = await assertReferencesExist(entity, { ...(existingRows[0] as Record<string, unknown>), ...patch }, currentDb(), ENTITIES);
+      const mergedForChecks = { ...(existingRows[0] as Record<string, unknown>), ...patch };
+      if (entity.name === "Obstruction") await enforceObstructionTriage(mergedForChecks);
+      const advisoryReferences = await assertReferencesExist(entity, mergedForChecks, currentDb(), ENTITIES);
 
       let updatedRow: Record<string, unknown>;
       try {

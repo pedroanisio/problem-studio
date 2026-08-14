@@ -31,7 +31,7 @@ async function getFrontier(req: FastifyRequest, reply: FastifyReply): Promise<un
       currentDb().select({ id: constructions.id, name: constructions.name }).from(constructions),
     ).where(eq(constructions.problemId, problemId));
     const obstructionRows = await ANY(
-      currentDb().select({ id: obstructions.id, severity: obstructions.severity, blocks: obstructions.blocks }).from(obstructions),
+      currentDb().select({ id: obstructions.id, severity: obstructions.severity, blocks: obstructions.blocks, defeats: obstructions.defeats }).from(obstructions),
     ).where(eq(obstructions.problemId, problemId));
     const trialRows = await ANY(
       currentDb()
@@ -45,6 +45,7 @@ async function getFrontier(req: FastifyRequest, reply: FastifyReply): Promise<un
         id: row.id,
         severity: row.severity,
         blocks: Array.isArray(row.blocks) ? row.blocks.map(String) : [],
+        defeats: Array.isArray((row as { defeats?: unknown }).defeats) ? ((row as { defeats: unknown[] }).defeats).map(String) : [],
       })),
       trials: (trialRows as Array<{ id: string; outcome: string; discharges: string | null; failureMode: unknown }>).map((row) => ({
         id: row.id,
