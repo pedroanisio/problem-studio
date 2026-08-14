@@ -34,6 +34,8 @@ export const STATIC_EVENTS: Readonly<Record<string, string>> = {
     "A contradicts relationship was asserted: both claims are quarantined (unusable as premises) until the conflict is resolved (ADR-0014).",
   ClaimConflictResolved:
     "A conflict was resolved (scope-repair | supersession | refutation), recorded on the contradicts edge; quarantine lifts for claims with no other open conflict (ADR-0014).",
+  DemoSessionStarted:
+    "A guided-demo session was minted: a template workspace was cloned into a fresh, expiring demo tenant (ADR-0019).",
   UserRegistered:
     "A user self-registered (ADR-0018); a personal tenant was provisioned with an owner membership.",
   TenantModelConfigChanged:

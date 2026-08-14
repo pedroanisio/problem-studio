@@ -192,7 +192,7 @@ async function findTenant(id: string) {
   return rows[0] ?? null;
 }
 
-function tenantScopedTables(): PgTable[] {
+export function tenantScopedTables(): PgTable[] {
   const out: PgTable[] = [];
   const skipped = new Set(["tenants", "memberships", "api_keys"]);
   for (const value of Object.values(schema as Record<string, unknown>)) {
@@ -205,7 +205,7 @@ function tenantScopedTables(): PgTable[] {
   return out;
 }
 
-async function deleteTenantScopedRows(database: ReturnType<typeof currentDb>, tenantId: string): Promise<void> {
+export async function deleteTenantScopedRows(database: ReturnType<typeof currentDb>, tenantId: string): Promise<void> {
   const pending = tenantScopedTables();
   let remaining = pending;
   for (let pass = 0; pass < pending.length && remaining.length > 0; pass++) {

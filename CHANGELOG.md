@@ -14,6 +14,28 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.4.0] — 2026-08-14
+
+### Added ([ADR-0019](./docs/adr/0019-guided-demo-sessions.md))
+
+- **Ephemeral demo sessions** — `POST /demo/sessions` (anonymous, `DEMO_MODE`
+  only) clones a seeded template tenant into a fresh, isolated, **expiring**
+  `demo-*` tenant and returns a short-lived key. A guided demo can therefore
+  let visitors WRITE, which is the only way to *show* rather than assert that
+  the FRAME laws refuse illegal moves. Gated in depth: absent `DEMO_MODE` the
+  route answers 404; a template must be configured (422 otherwise); live
+  sessions are capped (429, with `activeSessions` reported) and IP
+  rate-limited. `POST /admin/demo/purge` reclaims expired sessions (ops only).
+- **Tenant workspace cloning** (`src/domain/tenant-clone.ts`) — FK-safe
+  parent-first ordering with a second pass for self-edges, and identity
+  remapping driven by DECLARED foreign keys (plus array references from the
+  entity registry) rather than value sniffing, so prose containing an id
+  survives byte-identical and no copied row can point back at the template.
+  Infrastructure rows are excluded by name: event history, integration
+  configs, and recovery policies are not workspace content.
+- New event `DemoSessionStarted`; four documented `DEMO_*` env vars. No
+  migration — a demo session is an ordinary tenant.
+
 ## [7.3.1] — 2026-08-14
 
 ### Fixed
