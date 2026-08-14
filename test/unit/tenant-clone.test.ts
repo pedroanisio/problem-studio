@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { pgTable, text } from "drizzle-orm/pg-core";
 
 import { cloneOrder, referenceColumns, remapRow, selfReferencingColumns } from "../../src/domain/tenant-clone.js";
-import { agents, claims, evidence, justificationSets, problems } from "../../src/generated/db/schema.js";
+import { agents, claims, evidence, justificationSets, problems, proposedTrials } from "../../src/generated/db/schema.js";
 
 describe("cloneOrder", () => {
   it("places every parent before its children (FK-safe insert order)", () => {
@@ -126,5 +126,18 @@ describe("remapRow — mixed arrays", () => {
       selfReferenceColumns: [],
     });
     expect(out.members).toEqual(["A", 7, true]);
+  });
+});
+
+describe("composite foreign keys (regression: live 500 at v7.4.0)", () => {
+  it("remaps only the IDENTITY half; a natural key travels verbatim", () => {
+    // proposed_trials(problem_id, direction_id) -> directions(problem_id,
+    // direction_id). `direction_id` is a within-problem label like "D-1": no
+    // id-map entry exists for it, so remapping would null a NOT NULL column
+    // and abort the clone. The pair still resolves because problem_id is
+    // remapped and directions travel with the same labels.
+    const cols = referenceColumns(proposedTrials);
+    expect(cols).toContain("problemId");
+    expect(cols).not.toContain("directionId");
   });
 });

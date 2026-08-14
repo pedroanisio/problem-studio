@@ -39,9 +39,20 @@ const DEMO_TENANT_PREFIX = "demo-";
  *   • tenant_model_configs — external endpoints and the env var NAMES of their
  *     secrets; a demo visitor must not inherit the template's integrations.
  *   • tenant_recovery_policies — control-plane DR targets, not research work.
+ *   • users — identity, not workspace; email is globally unique so a copy
+ *     cannot exist alongside the original.
  * Everything else with a tenant_id IS the workspace and travels.
  */
-const CLONE_EXCLUDED_TABLES = new Set(["events_outbox", "tenant_model_configs", "tenant_recovery_policies"]);
+const CLONE_EXCLUDED_TABLES = new Set([
+  "events_outbox",
+  "tenant_model_configs",
+  "tenant_recovery_policies",
+  // IDENTITY is not workspace content. `users` carries tenant_id (it names the
+  // personal tenant, ADR-0018) but cloning an account is both meaningless and
+  // impossible — email is globally unique, so the copy collides with the
+  // original. Found live: the first real template had a registered owner.
+  "users",
+]);
 
 function demoEnabled(): boolean {
   return (process.env.DEMO_MODE ?? "").toLowerCase() === "on";

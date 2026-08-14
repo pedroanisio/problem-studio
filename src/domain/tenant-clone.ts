@@ -27,17 +27,34 @@ function jsKeyBySqlName(table: PgTable): Map<string, string> {
   return out;
 }
 
-/** Declared FK columns (JS property names), EXCLUDING `tenantId`. */
+/**
+ * Declared FK columns (JS property names) that hold a row IDENTITY, excluding
+ * `tenantId`.
+ *
+ * A foreign key does not imply a remappable id. Composite keys point at
+ * NATURAL keys — `proposed_trials(problem_id, direction_id) → directions(
+ * problem_id, direction_id)`, where `direction_id` is a within-problem label
+ * like `D-1`, not a row id. Remapping such a column destroys it (no id-map
+ * entry exists, so it would be dropped to null against a NOT NULL column);
+ * carrying it verbatim is correct, because the identity half of the composite
+ * (`problem_id`) IS remapped and the pair still resolves inside the clone.
+ *
+ * So: a column is remappable only when its FK target column is named `id`.
+ * Found live at v7.4.0 — the first template with a planned trial 500'd.
+ */
 export function referenceColumns(table: PgTable): string[] {
   const bySql = jsKeyBySqlName(table);
   const out = new Set<string>();
   for (const fk of getTableConfig(table).foreignKeys) {
-    for (const column of fk.reference().columns) {
+    const reference = fk.reference();
+    reference.columns.forEach((column, index) => {
+      const target = reference.foreignColumns[index] as { name?: string } | undefined;
+      if (target?.name !== "id") return; // natural-key half of a composite FK
       const jsKey = bySql.get((column as { name: string }).name);
       // tenantId names the OWNER, not a graph edge: it is set to the target
       // tenant wholesale, never remapped through the id map.
       if (jsKey && jsKey !== "tenantId") out.add(jsKey);
-    }
+    });
   }
   return [...out];
 }
@@ -50,10 +67,11 @@ export function selfReferencingColumns(table: PgTable): string[] {
   for (const fk of getTableConfig(table).foreignKeys) {
     const reference = fk.reference();
     if (getTableName(reference.foreignTable) !== self) continue;
-    for (const column of reference.columns) {
+    reference.columns.forEach((column, index) => {
+      if ((reference.foreignColumns[index] as { name?: string } | undefined)?.name !== "id") return;
       const jsKey = bySql.get((column as { name: string }).name);
       if (jsKey) out.add(jsKey);
-    }
+    });
   }
   return [...out];
 }

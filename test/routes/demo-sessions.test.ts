@@ -241,3 +241,44 @@ describe("what a clone must NOT carry (regression)", () => {
     if (configs.statusCode === 200) expect(configs.body).not.toContain("template-dray.example");
   });
 });
+
+describe("identity is not workspace content (regression: live 500 at v7.4.0)", () => {
+  it("clones a template whose owner is a REGISTERED user without colliding on email", async () => {
+    // The first real template had a registered owner; `users` carries
+    // tenant_id, so the clone tried to copy the account — and email is
+    // globally unique, so Postgres refused the whole session with a 500.
+    const { app } = await getRouteHarness();
+    const registered = (
+      await app.inject({
+        method: "POST",
+        url: "/auth/register",
+        payload: { email: "template-owner@example.test", password: "correct horse battery staple", name: "Owner" },
+      })
+    ).json();
+    const authed = { authorization: `Bearer ${registered.token}` };
+    const problem = await app.inject({
+      method: "POST",
+      url: "/problems",
+      headers: authed,
+      payload: { title: "owner's seeded case", domain: "d", target: "t" },
+    });
+    expect(problem.statusCode, problem.body).toBe(201);
+
+    enableDemo(registered.tenantId as string);
+    const res = await app.inject({ method: "POST", url: "/demo/sessions", payload: {} });
+    expect(res.statusCode, res.body).toBe(201);
+    const session = res.json();
+    expect(session.problemId).toBeTruthy();
+
+    // The account itself did not travel: logging in still resolves to the
+    // ORIGINAL tenant, and there is exactly one account for that email.
+    const login = await app.inject({
+      method: "POST",
+      url: "/auth/login",
+      payload: { email: "template-owner@example.test", password: "correct horse battery staple" },
+    });
+    expect(login.statusCode).toBe(200);
+    expect(login.json().tenantId).toBe(registered.tenantId);
+    expect(login.json().tenantId).not.toBe(session.tenantId);
+  });
+});

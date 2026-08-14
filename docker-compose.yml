@@ -5,6 +5,13 @@ services:
       - "8086:8080"
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/problem_studio
+      # ADR-0019 guided demo (kiosk). Each visitor gets an isolated, expiring
+      # clone of DEMO_TEMPLATE_TENANT — no other tenant is reachable from it.
+      # Absent DEMO_MODE the /demo surface does not exist at all.
+      DEMO_MODE: ${DEMO_MODE:-}
+      DEMO_TEMPLATE_TENANT: ${DEMO_TEMPLATE_TENANT:-}
+      DEMO_SESSION_TTL_MINUTES: ${DEMO_SESSION_TTL_MINUTES:-120}
+      DEMO_MAX_ACTIVE_SESSIONS: ${DEMO_MAX_ACTIVE_SESSIONS:-25}
       # Local development credential secret. With no JWKS_URI configured, the
       # auth middleware verifies HMAC "local.<payload>.<sig>" bearer tokens
       # signed with this key. Override in any real deployment.

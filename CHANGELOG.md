@@ -14,6 +14,25 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.4.1] — 2026-08-14
+
+### Fixed
+
+- **A demo session no longer tries to clone user accounts.** `users` carries
+  `tenant_id` (it names the personal tenant, ADR-0018) and so was swept into
+  the workspace clone — but email is globally unique, so cloning any template
+  whose owner had registered failed the whole session with a 500. Found live
+  on the first real template. Identity is not workspace content; `users` joins
+  the clone exclusion list, pinned by a regression test that clones a
+  registered owner's tenant and re-logs-in afterwards.
+- **Composite foreign keys no longer destroy their natural-key half.**
+  `proposed_trials(problem_id, direction_id) → directions(problem_id,
+  direction_id)` targets a within-problem LABEL (`D-1`), not a row id, so the
+  remapper nulled a NOT NULL column and aborted the clone. A column is now
+  remappable only when its FK target column is named `id`; the pair still
+  resolves because the identity half is remapped and directions travel with
+  their labels intact. Also found live, on the first template with a trial.
+
 ## [7.4.0] — 2026-08-14
 
 ### Added ([ADR-0019](./docs/adr/0019-guided-demo-sessions.md))
