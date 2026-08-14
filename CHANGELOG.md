@@ -14,6 +14,16 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.3.1] — 2026-08-14
+
+### Fixed
+
+- **CORS preflight now admits PUT/PATCH/DELETE.** The registration used
+  @fastify/cors defaults (`GET,HEAD,POST`), so every browser-origin write
+  beyond POST — Settings saves (`PUT /tenant/model-configs/{service}`),
+  claim PATCHes — failed preflight while non-browser clients worked.
+  Field report: the Settings page in a cross-origin deployment.
+
 ## [7.3.0] — 2026-08-14
 
 ### Added ([ADR-0018](./docs/adr/0018-self-service-identity.md))

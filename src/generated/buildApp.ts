@@ -75,7 +75,12 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // Persist8: CORS policy derived from the spec's non_functional.cors.
   // Falls back to permissive { origin: true } only when the spec omits the
   // allow_origins list — an explicit empty array means "no origins allowed".
-  await app.register(cors, { origin: true });
+  await app.register(cors, {
+    origin: true,
+    // The default (GET,HEAD,POST) silently blocked every browser-origin
+    // PUT/PATCH/DELETE the API itself serves (Settings saves, claim PATCHes).
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  });
 
   // Swagger UI at /docs. `mode: "static"` feeds the same
   // `openapi` constant the /openapi.json route uses, so the rendered
