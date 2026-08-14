@@ -195,6 +195,7 @@ function entityComponentSchemas(entity: EntityDef): {
   const props: Record<string, unknown> = {
     id: { type: "string", description: "Opaque identifier (UUID)." },
     ...((create.properties as Record<string, unknown>) ?? {}),
+    ...(entity.serverReadFields ?? {}),
   };
   const readOptional = new Set(entity.readOptional ?? []);
   const required: string[] = [

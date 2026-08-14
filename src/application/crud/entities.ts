@@ -242,6 +242,14 @@ export interface EntityDef {
    */
   readOptional?: readonly string[];
   /**
+   * SERVER-SET fields returned by GET but absent from the Create/Update
+   * schemas by design (system state: quarantine, dirty flags, void stamps,
+   * conflict resolutions). Declared on the READ schema — never required,
+   * never writable — so the published contract admits what the server
+   * actually returns and schema-faithful consumers stop stripping them.
+   */
+  serverReadFields?: Readonly<Record<string, Record<string, unknown>>>;
+  /**
    * Lifecycle-transition audit (product-definition §6.2). When set, any PATCH
    * that changes `stateField` to a NEW value appends a row to `auditTable`
    * (linked via `refField` → the entity id), atomically with the update. The
@@ -347,6 +355,11 @@ export const ENTITIES: EntityDef[] = [
     dedup: { textField: "statement", scopeField: "problemId" },
     // Pre-5.0.0 rows keep NULL falsifiers (ADR-0014): required to admit, not to read.
     readOptional: ["falsifier"],
+    serverReadFields: {
+      dirty: { type: "boolean", description: "System-set (ADR-0013): a dependency was touched; the sweep clears it." },
+      dirtiedAt: { type: "string", format: "date-time" },
+      quarantined: { type: "boolean", description: "System-set (ADR-0014): held by an unresolved contradiction; unusable as a premise." },
+    },
     lifecycleAudit: { stateField: "lifecycleStatus", auditTable: claimAuditLog, refField: "claimId" },
     semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
     references: [
@@ -454,6 +467,9 @@ export const ENTITIES: EntityDef[] = [
     name: "Evidence",
     resource: "evidence",
     table: evidence,
+    serverReadFields: {
+      voidedAt: { type: "string", format: "date-time", description: "Server-stamped when lifecycle becomes voided (terminal)." },
+    },
     references: [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "claimId", target: "claims", policy: "STRICT" },
@@ -691,6 +707,10 @@ export const ENTITIES: EntityDef[] = [
     name: "ClaimRelationship",
     resource: "claim-relationships",
     table: claimRelationships,
+    serverReadFields: {
+      conflictResolution: { type: "string", enum: ["scope-repair", "supersession", "refutation"], description: "Set by resolve-conflict; an already-resolved edge refuses re-resolution." },
+      conflictResolvedAt: { type: "string", format: "date-time" },
+    },
     references: [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "fromClaimId", target: "claims", policy: "STRICT" },

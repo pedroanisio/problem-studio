@@ -14,6 +14,19 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [5.0.2] — 2026-08-14
+
+### Fixed
+
+- **Server-managed read fields are now DECLARED in the read schemas** —
+  `Claim.dirty`/`dirtiedAt`/`quarantined`, `Evidence.voidedAt`,
+  `ClaimRelationship.conflictResolution`/`conflictResolvedAt` (optional,
+  never writable). The read schemas carry `additionalProperties: false`, so
+  omitting them made the published contract deny fields the server actually
+  returns — and schema-faithful consumers (the generated SDK) stripped them:
+  a typed client could never observe quarantine. Caught by the typed-SDK
+  live smoke of the 5.0.1 train. Generic fix: `EntityDef.serverReadFields`.
+
 ## [5.0.1] — 2026-08-14
 
 ### Fixed

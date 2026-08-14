@@ -128,6 +128,29 @@ describe("OpenAPI component schemas are fully specified (no empty stubs)", () =>
     expect(schemas.Claim.properties.falsifier).toBeDefined();
   });
 
+  it("declares the server-managed read fields the VISION features depend on", () => {
+    // ADR-0013/0014: quarantine, dirty propagation, evidence voiding, and
+    // conflict resolution are all SERVER-SET — absent from Create schemas by
+    // design. But a read schema with additionalProperties:false that omits
+    // them makes the published contract deny fields the server actually
+    // returns, and schema-faithful consumers (the generated SDK) strip them:
+    // a typed client could never see quarantine. Declared, never required.
+    registerCrudRoutes(Fastify());
+    const schemas = (openapi as any).components.schemas;
+    const cases: Array<[string, string[]]> = [
+      ["Claim", ["dirty", "dirtiedAt", "quarantined"]],
+      ["Evidence", ["voidedAt"]],
+      ["ClaimRelationship", ["conflictResolution", "conflictResolvedAt"]],
+    ];
+    for (const [name, fields] of cases) {
+      for (const field of fields) {
+        expect(schemas[name].properties[field], `${name}.${field}`).toBeDefined();
+        expect(schemas[name].required, `${name}.${field} must stay optional`).not.toContain(field);
+        expect(schemas[`${name}Create`].properties[field], `${name}Create.${field} must stay server-set`).toBeUndefined();
+      }
+    }
+  });
+
   it("does not advertise the removed claim-transition endpoints (no phantom surface)", () => {
     registerCrudRoutes(Fastify());
     const paths = (openapi as any).paths;
