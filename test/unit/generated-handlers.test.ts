@@ -72,7 +72,7 @@ async function loadHandlers() {
     }),
     withRequestTenant: vi.fn(async (_request: any, fn: () => Promise<unknown>) => fn()),
   }));
-  vi.doMock("../../src/generated/middleware/rbac.js", () => ({ authorize: vi.fn() }));
+  vi.doMock("../../src/generated/middleware/rbac.js", () => ({ authorize: vi.fn(), POLICIES: {} }));
   vi.doMock("../../src/generated/config.js", () => ({ RUNTIME_CONFIG: { idempotencyTtlS: 30 } }));
   vi.doMock("../../src/generated/outbox.js", () => ({ enqueueEvent }));
   vi.doMock("../../src/generated/middleware/idempotency.js", () => ({

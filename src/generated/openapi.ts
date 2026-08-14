@@ -3,7 +3,7 @@ export const openapi = {
   "openapi": "3.1.0",
   "info": {
     "title": "Problem Studio Backend Specification",
-    "version": "7.2.0",
+    "version": "7.2.1",
     "description": "Six-axis backend spec for the Problem Studio epistemic reasoning service.",
     "x-evolution-policy": {
       "policy": "versioned-hard-cutover",
@@ -241,11 +241,6 @@ export const openapi = {
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
       }
     },
     "/studios/{id}/sessions": {
@@ -336,11 +331,6 @@ export const openapi = {
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
       }
     },
     "/claims": {
@@ -1124,11 +1114,6 @@ export const openapi = {
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
       }
     },
     "/questions/{id}/resolve": {
@@ -1230,11 +1215,6 @@ export const openapi = {
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
       }
     },
     "/problems/{id}": {
@@ -1489,11 +1469,6 @@ export const openapi = {
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
       }
     },
     "/problems/{problemId}/studios": {
@@ -1596,11 +1571,6 @@ export const openapi = {
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
       }
     }
   },

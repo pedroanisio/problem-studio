@@ -182,6 +182,35 @@ describe("OpenAPI component schemas are fully specified (no empty stubs)", () =>
     expect(ENTITIES.some((e) => e.lifecycleAudit), "the rule must cover at least Claim").toBe(true);
   });
 
+  it("data-plane ops never declare NARROWER security than the server enforces", () => {
+    // Field report (2026-08-14, frame-front): GET /problems/{problemId}/claims
+    // declared bearerAuth-only while the server answers 200 to an x-api-key —
+    // the declaration was stale, and every downstream generator consumes the
+    // declaration. Rule: outside /admin/*, an operation either inherits the
+    // root security (bearer + api-key) or declares BOTH; /admin/* control
+    // plane stays bearer-only (API keys must not drive tenant administration).
+    registerCrudRoutes(Fastify());
+    const paths = (openapi as any).paths as Record<string, Record<string, any>>;
+    const offenders: string[] = [];
+    const adminNotBearerOnly: string[] = [];
+    for (const [path, ops] of Object.entries(paths)) {
+      for (const [method, op] of Object.entries(ops)) {
+        if (typeof op !== "object" || op === null || !("responses" in op)) continue;
+        const security = (op as { security?: Array<Record<string, unknown>> }).security;
+        const schemes = (security ?? []).flatMap((s) => Object.keys(s));
+        if (path.startsWith("/admin/")) {
+          if (security && (!schemes.includes("bearerAuth") || schemes.includes("apiKeyAuth"))) {
+            adminNotBearerOnly.push(`${method.toUpperCase()} ${path}`);
+          }
+        } else if (security && !schemes.includes("apiKeyAuth")) {
+          offenders.push(`${method.toUpperCase()} ${path}`);
+        }
+      }
+    }
+    expect(offenders, "data-plane ops declaring bearer-only").toEqual([]);
+    expect(adminNotBearerOnly, "admin ops must stay bearer-only").toEqual([]);
+  });
+
   it("does not advertise the removed claim-transition endpoints (no phantom surface)", () => {
     registerCrudRoutes(Fastify());
     const paths = (openapi as any).paths;

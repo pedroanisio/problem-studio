@@ -14,6 +14,27 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.2.1] — 2026-08-14
+
+### Fixed
+
+- **The command pipeline now honors the POLICIES scheme registry** — it
+  hardcoded `authenticate(req, ["bearerAuth"])`, so `POST /studios`,
+  `POST /studios/{id}/sessions`, `POST /questions` and
+  `POST /questions/{id}/resolve` refused the tenant `x-api-key` that the
+  policy registry (and the rest of the tenant realm) grants. The F2 fix had
+  reached `routePreamble` but never the generated pipeline. Field report:
+  frame-front integration testing, relayed via frame-sdk.
+- **Six stale bearer-only `security` declarations dropped** (the four command
+  ops above plus `GET /problems/{problemId}/claims` and
+  `…/studios`) — they now inherit the root security (bearer + api-key),
+  matching enforcement. `/admin/*` stays bearer-only: API keys must not drive
+  tenant administration, and a guard test now pins BOTH directions.
+- Not reproduced (recorded for the field report): `GET /claims?limit=500`
+  returning an empty 200 — at 7.2.x an over-limit is a 422 naming `/limit`
+  on both the generic and problem-scoped lists; the silent-clamp era was
+  fixed by an earlier field report (see `listQuerySchema`).
+
 ## [7.2.0] — 2026-08-14
 
 ### Added

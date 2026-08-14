@@ -9,7 +9,8 @@
 // (persistence, outbox events, payload serialization) stays in the
 // handler's `core` callback.
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { authenticate } from "./auth.js";
+import { authenticate, APPLICATION_AUTH_SCHEMES } from "./auth.js";
+import { POLICIES } from "./rbac.js";
 import { authorize } from "./rbac.js";
 import { attachTenant, withRequestTenant } from "./tenant.js";
 import { rateLimit } from "./rateLimit.js";
@@ -80,7 +81,10 @@ export async function runCommandPipeline(
   spec: CommandPipelineSpec,
   core: (cmd: never, req: FastifyRequest) => Promise<unknown>,
 ): Promise<unknown> {
-  await authenticate(req, ["bearerAuth"]);
+  // The POLICIES registry is the law on acceptable schemes (F2: tenant-realm
+  // commands accept bearer JWT and tenant x-api-key alike); a pipeline that
+  // hardcodes a subset turns the spec's security declaration into fiction.
+  await authenticate(req, [...(POLICIES[spec.commandName]?.schemes ?? APPLICATION_AUTH_SCHEMES)]);
   // CR9: rate-limit AFTER authenticate so req.auth.subject is populated and
   // the per-tenant / per-principal bucket key actually fires. Pre-fix,
   // rateLimit ran in an onRequest hook which silently fell through to IP-keyed.

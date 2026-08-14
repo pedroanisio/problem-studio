@@ -36,6 +36,9 @@ vi.mock("../../src/generated/middleware/rbac.js", () => ({
   authorize: vi.fn((_req: unknown, command: string) => {
     calls.order.push(`authorize:${command}`);
   }),
+  // The pipeline authenticates with the op's registered schemes (F2): give the
+  // mock a registry so scheme resolution has something real to consult.
+  POLICIES: { TestCommand: { schemes: ["bearerAuth", "apiKeyAuth"], combinator: "one_of" } },
 }));
 vi.mock("../../src/generated/middleware/tenant.js", () => ({
   attachTenant: vi.fn((req: { tenant?: unknown }) => {
