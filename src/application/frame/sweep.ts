@@ -1,0 +1,309 @@
+// POST /problems/:id/sweep — the enumeration sweep (ADR-0009, FRAME-VISION
+// Enumeration / `proved_now`).
+//
+// One pass, three acts:
+//   1. RE-VERIFY: every quotation with a sourceLocator that was previously
+//      resolved is re-checked against its live source (same law as
+//      /quotations/{id}/resolve: an unreachable source records NOTHING and is
+//      reported, never silently skipped).
+//   2. DEMOTE: the depends_on DAG is traversed (planSweepDemotions) and every
+//      VRF/DRV claim whose justification reaches a refuted/superseded node is
+//      demoted to OPN. This is a SYSTEM DERIVATION, not an authored
+//      transition — the ADR-0003 matrix still forbids clients writing
+//      VRF→OPN; the precedent is recomputeProblemVerdict. Each demotion mints
+//      a GT-3 gate record (the derivation is itself evidence-gated) and a
+//      ClaimDemoted event.
+//   3. RECORD: when a frameSessionId is supplied, every demoted claim gets a
+//      contested SessionAssessment on that session (Phase 1 machinery) — the
+//      sweep reopens claims for the session, it does not bury the fact.
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+
+import { currentDb } from "../../generated/db.js";
+import {
+  claimRelationships,
+  claims,
+  frameSessions,
+  gateRecords,
+  problems,
+  quotations,
+  sessionAssessments,
+} from "../../generated/db/schema.js";
+import { enqueueEvent } from "../../generated/outbox.js";
+import { withRequestTenant, enforceTenant } from "../../generated/middleware/tenant.js";
+import { openapi } from "../../generated/openapi.js";
+import { Errors } from "../errors/factories.js";
+import { validationErrorFromZod } from "../errors/validation.js";
+import { planSweepDemotions, type SweepDemotion } from "../../domain/sweep.js";
+import { sourceLocatorSchema } from "../../domain/source-locator.js";
+import { fetchSourceSpan, quotationBodyMatchesSpan, SourceResolverError } from "../../infrastructure/source-resolver.js";
+import { ANY, WRITE_ROLES, registerPolicies, routePreamble } from "../route-helpers.js";
+
+const bodySchema = z.object({ frameSessionId: z.string().min(1).optional() }).strict();
+
+interface QuotationRecheck {
+  quotationId: string;
+  ref: string;
+  match: boolean;
+  previousMatch: boolean | null;
+  digest: string;
+  gateRecordId: string;
+}
+
+async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
+  await routePreamble(req, reply, "SweepProblem");
+  const problemId = (req.params as { id: string }).id;
+  const parsedBody = bodySchema.safeParse(req.body ?? {});
+  if (!parsedBody.success) throw validationErrorFromZod(parsedBody.error);
+  const frameSessionId = parsedBody.data.frameSessionId;
+
+  // Phase A (tenant txn): load everything the sweep reasons over.
+  const loaded = await withRequestTenant(req, async () => {
+    const db = ANY(currentDb());
+    const problemRows = await db.select().from(problems).where(eq(problems.id, problemId)).limit(1);
+    if (!problemRows.length) throw Errors.notFound(`Problem '${problemId}' not found`);
+    enforceTenant(String(problemRows[0].tenantId), req.tenant as NonNullable<typeof req.tenant>);
+    if (frameSessionId) {
+      const sessionRows = await db.select().from(frameSessions).where(eq(frameSessions.id, frameSessionId)).limit(1);
+      if (!sessionRows.length) throw Errors.notFound(`FrameSession '${frameSessionId}' not found`);
+      if (String(sessionRows[0].problemId) !== problemId) {
+        throw Errors.validationFailed("frameSessionId must belong to the swept problem", [
+          { path: "/frameSessionId", value: frameSessionId, rule: "session-problem-mismatch" },
+        ]);
+      }
+    }
+    const claimRows = await db.select().from(claims).where(eq(claims.problemId, problemId));
+    const relationshipRows = await db
+      .select()
+      .from(claimRelationships)
+      .where(eq(claimRelationships.problemId, problemId));
+    const quotationRows = await db.select().from(quotations).where(eq(quotations.problemId, problemId));
+    return {
+      tenantId: String(problemRows[0].tenantId),
+      claims: claimRows as Array<Record<string, unknown>>,
+      relationships: relationshipRows as Array<Record<string, unknown>>,
+      quotations: (quotationRows as Array<Record<string, unknown>>).filter(
+        (q) => q.sourceLocator != null && q.resolvedAt != null,
+      ),
+    };
+  });
+
+  // Phase B (no txn): re-run the resolvable verifiers. External calls never
+  // hold a transaction open; an unreachable source records nothing.
+  const rechecks: QuotationRecheck[] = [];
+  let unreachable = 0;
+  for (const quotation of loaded.quotations) {
+    const locator = sourceLocatorSchema.safeParse(quotation.sourceLocator);
+    if (!locator.success) continue; // pre-tightening rows: not re-checkable, not countable as unreachable
+    try {
+      const span = await fetchSourceSpan(locator.data);
+      rechecks.push({
+        quotationId: String(quotation.id),
+        ref: span.ref,
+        match: quotationBodyMatchesSpan(String(quotation.body), span.text),
+        previousMatch: quotation.resolvedMatch == null ? null : Boolean(quotation.resolvedMatch),
+        digest: span.digest,
+        gateRecordId: randomUUID(),
+      });
+    } catch (error) {
+      if (error instanceof SourceResolverError) {
+        unreachable += 1;
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  // Phase C (pure): plan the structural demotions.
+  const demotions: SweepDemotion[] = planSweepDemotions({
+    claims: loaded.claims.map((c) => ({
+      id: String(c.id),
+      qualityStatus: String(c.qualityStatus),
+      lifecycleStatus: c.lifecycleStatus == null ? null : String(c.lifecycleStatus),
+    })),
+    relationships: loaded.relationships.map((r) => ({
+      fromClaimId: String(r.fromClaimId),
+      toClaimId: String(r.toClaimId),
+      type: String(r.type),
+    })),
+  });
+
+  // Phase D (tenant txn): apply everything atomically.
+  const sweptAt = new Date();
+  const contested: string[] = [];
+  await withRequestTenant(req, async () => {
+    const db = ANY(currentDb());
+    for (const recheck of rechecks) {
+      await db.insert(gateRecords).values({
+        id: recheck.gateRecordId,
+        tenantId: loaded.tenantId,
+        problemId,
+        gate: "GT-4",
+        tool: "TL:STO",
+        query: `${recheck.ref} ⊇ quotation ${recheck.quotationId}? (sweep re-verification)`,
+        result: `${recheck.match ? "match" : "mismatch"} (span sha256 ${recheck.digest.slice(0, 12)}…)`,
+        producesEvidence: "E:REF",
+        createdAt: sweptAt,
+      });
+      await db
+        .update(quotations)
+        .set({ resolvedAt: sweptAt, resolvedMatch: recheck.match, resolvedDigest: recheck.digest, updatedAt: sweptAt })
+        .where(eq(quotations.id, recheck.quotationId));
+    }
+
+    for (const demotion of demotions) {
+      await db.insert(gateRecords).values({
+        id: randomUUID(),
+        tenantId: loaded.tenantId,
+        problemId,
+        gate: "GT-3",
+        tool: "TL:STO",
+        query: `depends_on path from claim ${demotion.claimId} reaches refuted/superseded {${demotion.causes.join(", ")}}?`,
+        result: `demoted ${demotion.from}→OPN (enumeration sweep, proved_now)`,
+        producesEvidence: "E:DRV",
+        createdAt: sweptAt,
+      });
+      await db
+        .update(claims)
+        .set({ qualityStatus: "OPN", updatedAt: sweptAt })
+        .where(eq(claims.id, demotion.claimId));
+      await enqueueEvent(
+        "ClaimDemoted",
+        { claimId: demotion.claimId, problemId, from: demotion.from, to: demotion.to, causes: demotion.causes },
+        loaded.tenantId,
+        db,
+      );
+      if (frameSessionId) {
+        const existing = await db
+          .select({ id: sessionAssessments.id })
+          .from(sessionAssessments)
+          .where(and(eq(sessionAssessments.frameSessionId, frameSessionId), eq(sessionAssessments.claimId, demotion.claimId)));
+        if ((existing as Array<{ id: string }>).length === 0) {
+          await db.insert(sessionAssessments).values({
+            id: randomUUID(),
+            tenantId: loaded.tenantId,
+            frameSessionId,
+            claimId: demotion.claimId,
+            disposition: "contested",
+            rationale: `enumeration sweep: justification reaches refuted/superseded {${demotion.causes.join(", ")}}`,
+            createdAt: sweptAt,
+            updatedAt: sweptAt,
+            version: 1,
+          });
+        }
+        contested.push(demotion.claimId);
+      }
+    }
+
+    await enqueueEvent(
+      "SweepCompleted",
+      {
+        problemId,
+        demotions: demotions.length,
+        quotationsRechecked: rechecks.length,
+        quotationsMismatched: rechecks.filter((r) => !r.match).length,
+        quotationsUnreachable: unreachable,
+        ...(frameSessionId ? { frameSessionId } : {}),
+      },
+      loaded.tenantId,
+      db,
+    );
+  });
+
+  reply.code(200);
+  return {
+    problemId,
+    ...(frameSessionId ? { frameSessionId } : {}),
+    demotions,
+    contested,
+    quotations: {
+      rechecked: rechecks.length + unreachable,
+      matched: rechecks.filter((r) => r.match).length,
+      mismatched: rechecks.filter((r) => !r.match).length,
+      unreachable,
+    },
+    sweptAt: sweptAt.toISOString(),
+  };
+}
+
+function injectOpenApi(): void {
+  const paths = (openapi as { paths: Record<string, unknown> }).paths;
+  const components = (openapi as { components: { schemas: Record<string, unknown> } }).components.schemas;
+  components["SweepResult"] = {
+    type: "object",
+    required: ["problemId", "demotions", "contested", "quotations", "sweptAt"],
+    properties: {
+      problemId: { type: "string" },
+      frameSessionId: { type: "string" },
+      demotions: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["claimId", "from", "to", "causes"],
+          properties: {
+            claimId: { type: "string" },
+            from: { type: "string" },
+            to: { type: "string", enum: ["OPN"] },
+            causes: { type: "array", items: { type: "string" } },
+          },
+        },
+      },
+      contested: { type: "array", items: { type: "string" } },
+      quotations: {
+        type: "object",
+        required: ["rechecked", "matched", "mismatched", "unreachable"],
+        properties: {
+          rechecked: { type: "integer" },
+          matched: { type: "integer" },
+          mismatched: { type: "integer" },
+          unreachable: { type: "integer" },
+        },
+      },
+      sweptAt: { type: "string", format: "date-time" },
+    },
+  };
+  paths["/problems/{id}/sweep"] = {
+    post: {
+      operationId: "SweepProblem",
+      summary: "Enumeration sweep: re-verify, traverse depends_on, demote what no longer holds",
+      description:
+        "ADR-0009 (FRAME-VISION Enumeration / proved_now). Re-resolves every previously resolved " +
+        "quotation against its live source (unreachable sources are reported and record nothing), " +
+        "then traverses the depends_on DAG and demotes every VRF/DRV claim whose justification " +
+        "reaches a refuted or superseded claim — a SYSTEM DERIVATION (GT-3 gate record per " +
+        "demotion + ClaimDemoted event); the authored transition matrix still forbids clients " +
+        "writing VRF→OPN. Pass frameSessionId to record every demotion as a contested " +
+        "session-assessment on that session ('the sweep reopens, it does not bury'). Idempotent " +
+        "on a healthy ledger: a second sweep reports zero demotions.",
+      tags: ["Problem"],
+      parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+      requestBody: {
+        required: false,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: { frameSessionId: { type: "string" } },
+              additionalProperties: false,
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "The sweep report",
+          content: { "application/json": { schema: { $ref: "#/components/schemas/SweepResult" } } },
+        },
+        "404": { description: "Unknown problem or frame session" },
+      },
+    },
+  };
+}
+
+export function registerSweepRoutes(app: FastifyInstance<any, any, any, any, any>): void {
+  registerPolicies("SweepProblem", WRITE_ROLES);
+  app.post("/problems/:id/sweep", sweepProblem);
+  injectOpenApi();
+}

@@ -14,6 +14,28 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [4.3.0] — 2026-08-14
+
+### Added
+
+- **ADR-0009: the enumeration sweep (ADR-0007 Phase 3 — the one-flow roadmap
+  completes)** — `POST /problems/{id}/sweep` (FRAME-VISION Enumeration /
+  `proved_now`):
+  - re-verifies every previously resolved quotation against its live source
+    (ADR-0005 law: mismatches recorded honestly, unreachable sources reported
+    and record nothing; `rechecked = matched + mismatched + unreachable`);
+  - traverses the `depends_on` DAG (`planSweepDemotions`,
+    [src/domain/sweep.ts](./src/domain/sweep.ts)) and demotes every `VRF`/`DRV`
+    claim whose justification reaches a refuted or superseded claim to `OPN`
+    — a SYSTEM DERIVATION with a GT-3 gate record per demotion and
+    `ClaimDemoted` events; the ADR-0003 authored matrix still refuses client
+    `VRF→OPN` (regression-pinned);
+  - with `frameSessionId`, records every demotion as a `contested`
+    session-assessment (clean-slate loop closes: the sweep reopens, it does
+    not bury);
+  - `SweepCompleted` event per run; named `SweepResult` component; idempotent
+    on a healthy ledger. No schema migration.
+
 ## [4.2.0] — 2026-08-13
 
 ### Added

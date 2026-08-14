@@ -30,6 +30,10 @@ export const STATIC_EVENTS: Readonly<Record<string, string>> = {
     "Domain: a problem's verdict moved (payload: problemId, previousVerdict, problemVerdict, verdictBasis, trigger ∈ clause-recompute | patch | watch).",
   QuotationResolved:
     "Domain: a quotation was checked against the source its sourceLocator cites — doc-ray or scrapper (ADR-0005; payload: quotationId, problemId, system, ref, match, digest, gateRecordId).",
+  ClaimDemoted:
+    "Enumeration sweep demoted a claim (VRF/DRV → OPN): its depends_on justification reaches a refuted or superseded claim (ADR-0009).",
+  SweepCompleted:
+    "An enumeration sweep finished: counts of demotions, quotation re-verifications (matched/mismatched/unreachable), and the recording session if one was supplied (ADR-0009).",
   ReasoningExternalAttemptFailed:
     "Reasoning: an external service call (canonical extractor / OWL reasoner) failed; payload records the service and whether a fallback was used.",
   ReasoningExternalUsageRecorded:

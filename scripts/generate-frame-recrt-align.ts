@@ -136,7 +136,7 @@ P("");
 // 6. The loop: FRAME's watch/observation/resumption ≅ RE-CRT's REPLAY discipline.
 P("# ── 6. Recomputation loop ──");
 L(`frame:WatchCondition rdfs:seeAlso ${recrt("Thm3")} .`);
-P(`frame:WatchCondition rdfs:comment "RE-CRT's REPLAY / E(v) procedures are metatheory outside its OWL layer; FRAME operationalizes the same obligation as watch conditions → observations → resumptions, and FRAME-VISION's Enumeration sweep (ADR-0007 Phase 3) closes the loop: rerun verifiers, revalidate receipts, demote downstream." .`);
+P(`frame:WatchCondition rdfs:comment "RE-CRT's REPLAY / E(v) procedures are metatheory outside its OWL layer; FRAME operationalizes the same obligation as watch conditions → observations → resumptions, and the Enumeration sweep (ADR-0009, SHIPPED: POST /problems/{id}/sweep) closes the loop — re-verify resolvable citations, traverse depends_on, demote claims whose justification reaches a refuted/superseded node (proved_now), recording reopenings as session dispositions." .`);
 P("");
 
 const rendered = out.join("\n") + "\n";
