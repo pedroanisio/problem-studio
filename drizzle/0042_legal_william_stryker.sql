@@ -1,0 +1,2 @@
+ALTER TABLE "tenant_model_configs" DROP CONSTRAINT "tenant_model_configs_service_allowed";--> statement-breakpoint
+ALTER TABLE "tenant_model_configs" ADD CONSTRAINT "tenant_model_configs_service_allowed" CHECK ("tenant_model_configs"."service" IN ('canonical_extractor', 'owl_reasoner', 'doc_ray', 'scrapper'));

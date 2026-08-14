@@ -33,6 +33,13 @@ quote must be recorded as honestly as a true one).
 | `SCRAPPER_URL` | scrapper REST base (in-network dev: `http://web:5006`) |
 
 `docker-compose.yml` passes all four through from the host-local `.env`.
+
+**Per-tenant override (7.2.0):** `PUT /admin/tenants/{id}/model-configs/doc_ray`
+(endpointUrl = the tenant's MCP surface, apiKeyEnvVar = the env var holding its
+Bearer token) and `…/model-configs/scrapper` (endpointUrl = REST base;
+apiKeyEnvVar + authHeaderName for auth) take precedence over these env hooks for
+that tenant — quotation resolve and the sweep's recheck phase consult the enabled
+tenant row first. Secrets stay in env; the API stores only the variable name.
 On a dev box running the doc-ray and scrapper compose stacks, the (gitignored)
 `docker-compose.override.yml` attaches the studio container to their networks
 so no service needs a new host port. RLS note: doc-ray scopes reads to the

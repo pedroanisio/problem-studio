@@ -99,7 +99,7 @@ const recoveryPolicyBody = z
   })
   .strict();
 
-const ModelServiceParam = z.enum(["canonical_extractor", "owl_reasoner"]);
+const ModelServiceParam = z.enum(["canonical_extractor", "owl_reasoner", "doc_ray", "scrapper"]);
 const tenantModelConfigBody = z.object({
   endpointUrl: z.string().url().max(2_000),
   apiKeyEnvVar: z.string().min(1).max(240).regex(/^[A-Za-z_][A-Za-z0-9_]*$/).optional(),
@@ -601,11 +601,11 @@ async function putTenantRecoveryPolicy(req: FastifyRequest, reply: FastifyReply)
   return effectiveRecoveryPolicy(id);
 }
 
-function serviceParam(req: FastifyRequest): "canonical_extractor" | "owl_reasoner" {
-  const service = (req.params as { service?: unknown } | undefined)?.service;
-  const parsed = ModelServiceParam.safeParse(service);
+function serviceParam(req: FastifyRequest): "canonical_extractor" | "owl_reasoner" | "doc_ray" | "scrapper" {
+  const raw = (req.params as { service?: string }).service ?? "";
+  const parsed = ModelServiceParam.safeParse(raw);
   if (!parsed.success) {
-    throw Errors.validationFailed("tenant model service must be canonical_extractor or owl_reasoner");
+    throw Errors.validationFailed("tenant model service must be canonical_extractor, owl_reasoner, doc_ray or scrapper");
   }
   return parsed.data;
 }

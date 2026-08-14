@@ -44,6 +44,7 @@ import { planSweepDemotions, type SweepDemotion } from "../../domain/sweep.js";
 import { falsifierErrors, findPotentialConflicts } from "../../domain/frame-core.js";
 import { sourceLocatorSchema } from "../../domain/source-locator.js";
 import { fetchSourceSpan, quotationBodyMatchesSpan, SourceResolverError } from "../../infrastructure/source-resolver.js";
+import { tenantSourceOptions } from "../quotations/tenant-source-config.js";
 import { ANY, WRITE_ROLES, registerPolicies, routePreamble } from "../route-helpers.js";
 
 const bodySchema = z
@@ -119,12 +120,15 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     (a, b) => new Date(String(a.resolvedAt)).getTime() - new Date(String(b.resolvedAt)).getTime(),
   );
   const toRecheck = budget === undefined ? orderedQuotations : orderedQuotations.slice(0, budget);
+  // Tenant-configured source endpoints win over the env hooks (one lookup
+  // per sweep, not per quotation).
+  const sourceOptions = toRecheck.length > 0 ? await tenantSourceOptions(loaded.tenantId) : {};
   const quotationsSkipped = orderedQuotations.length - toRecheck.length;
   for (const quotation of toRecheck) {
     const locator = sourceLocatorSchema.safeParse(quotation.sourceLocator);
     if (!locator.success) continue; // pre-tightening rows: not re-checkable, not countable as unreachable
     try {
-      const span = await fetchSourceSpan(locator.data);
+      const span = await fetchSourceSpan(locator.data, sourceOptions);
       rechecks.push({
         quotationId: String(quotation.id),
         ref: span.ref,

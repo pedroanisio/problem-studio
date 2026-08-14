@@ -47,6 +47,8 @@ export interface SourceResolverOptions {
   docRayMcpUrl?: string;
   docRayMcpToken?: string;
   scrapperUrl?: string;
+  /** Extra headers for scrapper requests (tenant-configured auth). */
+  scrapperHeaders?: Record<string, string>;
   timeoutMs?: number;
 }
 
@@ -225,7 +227,7 @@ async function fetchScrapperSpan(
 ): Promise<SourceResolution> {
   const { base, fetchImpl, timeoutMs } = endpoint("scrapper", options.scrapperUrl, "SCRAPPER_URL", options);
   const url = `${base}/api/text-content?content_id=${encodeURIComponent(locator.captureId)}&format=text`;
-  const response = await request("scrapper", fetchImpl, url, { method: "GET" }, timeoutMs);
+  const response = await request("scrapper", fetchImpl, url, { method: "GET", headers: options.scrapperHeaders ?? {} }, timeoutMs);
   if (response.status === 404) {
     throw new SourceResolverError("scrapper", "not-found", `scrapper has no capture ${locator.captureId}`);
   }

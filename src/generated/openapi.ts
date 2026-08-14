@@ -3,7 +3,7 @@ export const openapi = {
   "openapi": "3.1.0",
   "info": {
     "title": "Problem Studio Backend Specification",
-    "version": "7.1.0",
+    "version": "7.2.0",
     "description": "Six-axis backend spec for the Problem Studio epistemic reasoning service.",
     "x-evolution-policy": {
       "policy": "versioned-hard-cutover",
@@ -2681,7 +2681,15 @@ adminPaths["/admin/tenants/{id}/recovery-policy"] = {
 adminPaths["/admin/tenants/{id}/model-configs/{service}"] = {
   "put": {
     "operationId": "UpsertTenantModelConfig",
-    "summary": "Configure a tenant external reasoning endpoint",
+    "summary": "Configure a tenant external service endpoint (reasoning or citation source)",
+    "description":
+      "Stores a per-tenant endpoint for an external service. Reasoning services: canonical_extractor, " +
+      "owl_reasoner. Citation source systems (consulted by quotation resolve and the sweep's recheck " +
+      "phase BEFORE the process-wide env hooks): doc_ray — endpointUrl is the managed MCP surface, " +
+      "env[apiKeyEnvVar] its Bearer token (the DOC_RAY_MCP_* pair, per tenant); scrapper — endpointUrl " +
+      "is the REST base, and when apiKeyEnvVar is set the resolved secret travels on authHeaderName " +
+      "(default authorization, as a Bearer). The API stores the ENV VAR NAME, never the secret. A row " +
+      "with enabled=false is ignored (env fallback applies).",
     "tags": ["tenant-admin"],
     "security": [{ "bearerAuth": [] }],
     "parameters": [
@@ -2690,7 +2698,7 @@ adminPaths["/admin/tenants/{id}/model-configs/{service}"] = {
         "name": "service",
         "in": "path",
         "required": true,
-        "schema": { "type": "string", "enum": ["canonical_extractor", "owl_reasoner"] },
+        "schema": { "type": "string", "enum": ["canonical_extractor", "owl_reasoner", "doc_ray", "scrapper"] },
       },
     ],
     "requestBody": {
@@ -2722,7 +2730,7 @@ adminPaths["/admin/tenants/{id}/model-configs/{service}"] = {
               "properties": {
                 "id": { "type": "string" },
                 "tenantId": { "type": "string" },
-                "service": { "type": "string", "enum": ["canonical_extractor", "owl_reasoner"] },
+                "service": { "type": "string", "enum": ["canonical_extractor", "owl_reasoner", "doc_ray", "scrapper"] },
                 "endpointUrl": { "type": "string", "format": "uri" },
                 "authHeaderName": { "type": "string" },
                 "apiKeyConfigured": { "type": "boolean" },

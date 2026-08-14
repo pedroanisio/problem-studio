@@ -460,7 +460,7 @@ export const tenantModelConfigs = pgTable(
     byTenant: index("tenant_model_configs_tenant_idx").on(t.tenantId),
     byService: index("tenant_model_configs_service_idx").on(t.service),
     uq: uniqueIndex("tenant_model_configs_tenant_service_uq").on(t.tenantId, t.service),
-    serviceAllowed: check("tenant_model_configs_service_allowed", sql`${t.service} IN ('canonical_extractor', 'owl_reasoner')`),
+    serviceAllowed: check("tenant_model_configs_service_allowed", sql`${t.service} IN ('canonical_extractor', 'owl_reasoner', 'doc_ray', 'scrapper')`),
     authHeaderAllowed: check("tenant_model_configs_auth_header_allowed", sql`${t.authHeaderName} <> ''`),
   }),
 );

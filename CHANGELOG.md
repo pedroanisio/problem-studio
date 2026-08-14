@@ -14,6 +14,24 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.2.0] — 2026-08-14
+
+### Added
+
+- **Per-tenant citation-source config** — the tenant model-config surface
+  (`PUT /admin/tenants/{id}/model-configs/{service}`) now accepts `doc_ray`
+  and `scrapper` alongside the reasoning services. An enabled tenant row wins
+  over the process-wide env hooks in BOTH resolution paths (quotation resolve
+  and the sweep's Phase B recheck): `doc_ray.endpointUrl` maps to the managed
+  MCP surface with `env[apiKeyEnvVar]` as its Bearer token (the per-tenant
+  `DOC_RAY_MCP_*` pair); `scrapper.endpointUrl` maps to the REST base, and a
+  configured `apiKeyEnvVar` now travels on `authHeaderName` (default
+  `authorization` as a Bearer) — scrapper auth config is honored, never
+  silently ignored. Secret discipline unchanged: the API stores the env var
+  NAME, never the secret. Disabled rows fall back to env; deployments with no
+  tenant rows behave exactly as before. Migration `0042` widens the service
+  check constraint. The GraphQL self-host hook (`DOC_RAY_URL`) stays env-only.
+
 ## [7.1.0] — 2026-08-14
 
 ### Added

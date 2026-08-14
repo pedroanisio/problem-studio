@@ -29,6 +29,7 @@ import {
   quotationBodyMatchesSpan,
   SourceResolverError,
 } from "../../infrastructure/source-resolver.js";
+import { tenantSourceOptions } from "./tenant-source-config.js";
 
 async function resolveQuotation(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
   await routePreamble(req, reply, "ResolveQuotation");
@@ -63,7 +64,7 @@ async function resolveQuotation(req: FastifyRequest, reply: FastifyReply): Promi
 
   let span: Awaited<ReturnType<typeof fetchSourceSpan>>;
   try {
-    span = await fetchSourceSpan(parsed.data);
+    span = await fetchSourceSpan(parsed.data, await tenantSourceOptions(quotation.tenantId));
   } catch (error) {
     if (error instanceof SourceResolverError) {
       // Nothing was checked — record nothing (no gate record without a tool call).
