@@ -164,6 +164,24 @@ describe("OpenAPI component schemas are fully specified (no empty stubs)", () =>
     }
   });
 
+  it("lifecycle-audited entities declare the audit control fields on UPDATE only", () => {
+    // The factory peels changedByAgentId/changeReason off the PATCH body
+    // before strict validation and REQUIRES changedByAgentId for any state
+    // transition ("provenance is never inferred"). A published Update schema
+    // that omits them makes a legal transition unwritable for spec-faithful
+    // typed consumers — the frame-sdk typechecker proved it.
+    registerCrudRoutes(Fastify());
+    const schemas = (openapi as any).components.schemas;
+    for (const entity of ENTITIES.filter((e) => e.lifecycleAudit)) {
+      const update = schemas[`${entity.name}Update`];
+      expect(update.properties.changedByAgentId, `${entity.name}Update.changedByAgentId`).toBeDefined();
+      expect(update.properties.changeReason, `${entity.name}Update.changeReason`).toBeDefined();
+      expect(schemas[entity.name].properties.changedByAgentId, "never on read").toBeUndefined();
+      expect(schemas[`${entity.name}Create`].properties.changedByAgentId, "never on create").toBeUndefined();
+    }
+    expect(ENTITIES.some((e) => e.lifecycleAudit), "the rule must cover at least Claim").toBe(true);
+  });
+
   it("does not advertise the removed claim-transition endpoints (no phantom surface)", () => {
     registerCrudRoutes(Fastify());
     const paths = (openapi as any).paths;

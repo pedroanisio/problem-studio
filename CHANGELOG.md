@@ -14,6 +14,18 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.0.2] — 2026-08-14
+
+### Fixed
+
+- **`ClaimUpdate` now declares the lifecycle-audit control fields**
+  (`changedByAgentId`, optional `changeReason`). The PATCH handler peels them
+  off before strict validation and REQUIRES `changedByAgentId` for any state
+  transition ("provenance is never inferred") — yet the published schema
+  omitted them, making a legal transition unwritable for spec-faithful typed
+  consumers (the frame-sdk typechecker refused the field). Injected for every
+  lifecycle-audited entity; write-only (never on Create or read schemas).
+
 ## [7.0.1] — 2026-08-14
 
 ### Fixed

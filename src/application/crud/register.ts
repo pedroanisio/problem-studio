@@ -223,6 +223,23 @@ function entityComponentSchemas(entity: EntityDef): {
 } {
   const create = toJsonSchema(entity.create);
   const update = toJsonSchema(entity.update);
+  if (entity.lifecycleAudit) {
+    // The PATCH handler peels these off before strict validation (they feed
+    // the audit table, not the row) and REQUIRES changedByAgentId for any
+    // state transition — provenance is declared, never inferred. They must be
+    // declared here or a spec-faithful consumer cannot author a transition.
+    const updateProps = ((update.properties as Record<string, unknown>) ??= {});
+    updateProps.changedByAgentId = {
+      type: "string",
+      description:
+        "Audit provenance: the agent performing this change. REQUIRED whenever the PATCH " +
+        `transitions a lifecycle/quality state (422 without it); recorded on the ${entity.name} audit log, never stored on the row.`,
+    };
+    updateProps.changeReason = {
+      type: "string",
+      description: "Optional audit note stored alongside the transition record.",
+    };
+  }
   const colKeys = new Set(Object.keys(getTableColumns(entity.table)));
   annotatePiiProperties(create, entity.name);
   annotatePiiProperties(update, entity.name);
