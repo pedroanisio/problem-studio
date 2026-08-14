@@ -262,7 +262,7 @@ async function exportProblem(req: FastifyRequest, reply: FastifyReply): Promise<
   return withRequestTenant(req, async () => {
     const id = (req.params as { problemId: string }).problemId;
     const bundle = await buildBundle(id);
-    if (!bundle) throw Errors.notFound("problem not found");
+    if (!bundle) throw Errors.notFound({ resource: "Problem", id, path: "/problemId" });
     reply.code(200).header("Content-Type", "text/turtle; charset=utf-8");
     return toTurtle(bundle);
   });

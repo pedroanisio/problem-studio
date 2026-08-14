@@ -1,6 +1,15 @@
 // problem+json (RFC 9457) error envelope
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { defaultRemediation, DomainError, ERROR_REGISTRY, ERROR_TAXONOMY, problemTypeUri, type ErrorEnvelope } from "./errors.js";
+import {
+  defaultRemediation,
+  DomainError,
+  ERROR_REGISTRY,
+  ERROR_TAXONOMY,
+  ExternalInputRejectedError,
+  ExternalServiceError,
+  problemTypeUri,
+  type ErrorEnvelope,
+} from "./errors.js";
 import { Errors } from "../application/errors/factories.js";
 
 export function sendProblem(
@@ -39,6 +48,21 @@ export function handleError(req: FastifyRequest, reply: FastifyReply, err: unkno
       ...(retryAfter != null ? { retryAfter } : {}),
     };
     return reply.code(row.status).header("Content-Type", "application/problem+json").send(body);
+  }
+  // An upstream dependency failed. This is a 502 the caller can retry with
+  // backoff, NOT a 500 fault of ours — reporting it as `internal_error` told the
+  // agent to escalate to a human over a transient dependency blip.
+  if (err instanceof ExternalServiceError) {
+    return handleError(req, reply, Errors.externalServiceFailed(err.message));
+  }
+  // The caller's input broke an external service's contract before we called it:
+  // a 422 they can correct, not a fault of ours.
+  if (err instanceof ExternalInputRejectedError) {
+    return handleError(
+      req,
+      reply,
+      Errors.validationFailed(err.message, [{ path: err.path, rule: err.rule, expected: err.expected }]),
+    );
   }
   // Framework / client errors (e.g. Fastify's content-type and body-parser
   // errors: FST_ERR_CTP_INVALID_MEDIA_TYPE -> 415, FST_ERR_CTP_EMPTY_JSON_BODY

@@ -46,7 +46,7 @@ function registerPolicy(op: string, roles: string[]): void {
 /** Triple store unavailable → 503 (not_implemented in this error vocabulary). */
 function requireEnabled(): void {
   if (!isEnabled()) {
-    throw Errors.notImplemented("triple store is not configured (FUSEKI_URL unset)");
+    throw Errors.notImplemented("triple store is not configured (FUSEKI_URL unset)", { action: "escalate" });
   }
 }
 
@@ -63,7 +63,7 @@ async function syncProblem(req: FastifyRequest, reply: FastifyReply): Promise<un
   const id = (req.params as { problemId: string }).problemId;
   const tenantId = req.tenant!.tenantId;
   const turtle = await withRequestTenant(req, async () => serializeProblem(id));
-  if (turtle == null) throw Errors.notFound("problem not found");
+  if (turtle == null) throw Errors.notFound({ resource: "Problem", id, path: "/problemId" });
   await loadProblemGraph(tenantId, id, turtle);
   reply.code(200);
   return { synced: true, graph: problemGraphIri(tenantId, id), bytes: Buffer.byteLength(turtle, "utf8") };

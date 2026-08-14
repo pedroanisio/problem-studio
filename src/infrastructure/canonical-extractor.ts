@@ -4,6 +4,7 @@
 // The service must return the same candidate shape as the deterministic local
 // extractor. Either way, outputs remain advisory until explicitly reviewed.
 
+import { ExternalInputRejectedError, ExternalServiceError } from "../generated/errors.js";
 import {
   extractCanonicalTripleCandidates,
   CANONICAL_TRIPLE_EXTRACTION_METHOD,
@@ -91,11 +92,17 @@ async function externalExtract(
   const maxStatementChars = options.maxStatementChars ?? DEFAULT_MAX_STATEMENT_CHARS;
   if (statement.length > maxStatementChars) {
     recordExternalReasoningRequest("canonical_extractor", "input_rejected");
-    throw new Error(`canonical extractor statement exceeds ${maxStatementChars} characters`);
+    throw new ExternalInputRejectedError(
+      "canonical_extractor",
+      "/statement",
+      "max-statement-chars",
+      `at most ${maxStatementChars} characters`,
+      `statement exceeds the canonical extractor limit of ${maxStatementChars} characters`,
+    );
   }
   if (!circuitBreakerAllowsRequest(canonicalExtractorCircuitBreakers, cfg.url!, options.circuitBreaker)) {
     recordExternalReasoningRequest("canonical_extractor", "circuit_open");
-    throw new Error("canonical extractor circuit open");
+    throw new ExternalServiceError("canonical_extractor", "circuit open");
   }
   const startedAt = Date.now();
   const controller = new AbortController();
@@ -107,7 +114,7 @@ async function externalExtract(
       body: JSON.stringify({ statement }),
       signal: controller.signal,
     }).finally(() => clearTimeout(timeout));
-    if (!res.ok) throw new Error(`canonical extractor failed: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new ExternalServiceError("canonical_extractor", "request failed", res.status, await res.text());
     const body = (await res.json()) as { candidates?: unknown[] };
     const rawCandidates = Array.isArray(body.candidates) ? body.candidates : [];
     const validCandidates = rawCandidates.filter(validCandidate);
@@ -145,6 +152,7 @@ export async function extractCanonicalTriples(
           externalFailure: { service: "canonical_extractor", message, fallbackUsed: true },
         };
       }
+      if (e instanceof ExternalInputRejectedError) throw e;
       throw new ExternalReasoningServiceError(message, false);
     }
   }

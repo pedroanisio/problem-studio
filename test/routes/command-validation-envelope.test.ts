@@ -95,7 +95,7 @@ describe("CRUD validation envelopes", () => {
       violations: [
         {
           path: "/confidenceLevel",
-          rule: "domain-rule",
+          rule: "confidence-level-derived",
           expected: expect.stringContaining("confidenceLevel"),
         },
       ],

@@ -42,6 +42,29 @@ describe("use-forces-disposition (ADR-0013)", () => {
     expect(gated.body).toContain(premise.id);
   });
 
+  // ADR-0016: naming the members is the promotion to the review queue, so the
+  // refusal must hand an agent the disposition call as data — not as prose it
+  // has to parse, and not as `correct_field`, which no field edit can satisfy.
+  it("instructs the agent to dispose the named claims in the acting session", async () => {
+    const { post, problem, claim, session } = await ctx("remediation");
+    const goal = await claim("goal");
+    const premise = await claim("unreviewed premise");
+
+    const gated = await post("/justification-sets", {
+      problemId: problem.id, claimId: goal.id, members: [premise.id], frameSessionId: session.id,
+    });
+
+    const body = gated.json();
+    expect(body.law).toBe("VISION:methodic-doubt");
+    expect(body.violations[0].rule).toBe("use-forces-disposition");
+    expect(body.remediation).toEqual({
+      action: "dispose_claim",
+      claimIds: [premise.id],
+      frameSessionId: session.id,
+      disposition: "accepted",
+    });
+  });
+
   it("after accepting the members in that session, the same write succeeds — and the transient field is not stored", async () => {
     const { post, get, problem, claim, session } = await ctx("accept");
     const goal = await claim("goal");

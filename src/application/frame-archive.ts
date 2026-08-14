@@ -1,4 +1,5 @@
 import { asc, eq, inArray } from "drizzle-orm";
+import { Errors } from "./errors/factories.js";
 
 import {
   agents,
@@ -421,7 +422,7 @@ async function scopedRows(database: any, table: any, problemId: string): Promise
 
 export async function exportFrameArchive(database: any, problemId: string): Promise<FrameArchive> {
   const problemRows = await ANY(database.select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!problemRows.length) throw new Error(`problem not found: ${problemId}`);
+  if (!problemRows.length) throw Errors.notFound({ resource: "Problem", id: problemId });
   const problem = row(problemRows[0]);
   const archiveMeta = ((problem.context as Record<string, any>)?.frameArchive ?? {}) as Record<string, any>;
   const workIds = Array.isArray(archiveMeta.workIds) ? archiveMeta.workIds : [];

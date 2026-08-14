@@ -34,21 +34,21 @@ async function resolveConflict(req: FastifyRequest, reply: FastifyReply): Promis
   return withRequestTenant(req, async () => {
     const db = ANY(currentDb());
     const rows = await db.select().from(claimRelationships).where(eq(claimRelationships.id, relationshipId)).limit(1);
-    if (!rows.length) throw Errors.notFound(`ClaimRelationship '${relationshipId}' not found`);
+    if (!rows.length) throw Errors.notFound({ resource: "ClaimRelationship", id: relationshipId });
     const relationship = rows[0] as Record<string, unknown>;
     enforceTenant(String(relationship.tenantId), req.tenant as NonNullable<typeof req.tenant>);
     if (String(relationship.type) !== "contradicts") {
       throw validationErrorFromRules(
         "only a contradicts relationship carries a conflict to resolve",
         ["not a conflict edge"],
-        { path: "/id" },
+        { path: "/id", rule: "conflict-edge-required", law: "VISION:contradiction", remediation: { action: "abandon" } },
       );
     }
     if (relationship.conflictResolution != null) {
       throw validationErrorFromRules(
         `this conflict is already resolved (${String(relationship.conflictResolution)}) — a recurrence is a NEW contradicts edge`,
         ["conflict already resolved"],
-        { path: "/id" },
+        { path: "/id", rule: "conflict-already-resolved", law: "VISION:contradiction", remediation: { action: "abandon" } },
       );
     }
 

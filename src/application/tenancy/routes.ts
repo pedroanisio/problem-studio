@@ -398,7 +398,7 @@ async function suspendTenant(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const existing = await findTenant(id);
-  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!existing) throw Errors.notFound({ resource: "Tenant", id });
   if (existing.status === "offboarding") {
     throw Errors.invalidStateTransition(`tenant '${id}' is offboarding and cannot be suspended`, []);
   }
@@ -419,7 +419,7 @@ async function reactivateTenant(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const existing = await findTenant(id);
-  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!existing) throw Errors.notFound({ resource: "Tenant", id });
   if (existing.status === "offboarding") {
     throw Errors.invalidStateTransition(`tenant '${id}' is offboarding and cannot be reactivated`, ["active", "suspended"]);
   }
@@ -443,7 +443,7 @@ async function offboardTenant(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const existing = await findTenant(id);
-  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!existing) throw Errors.notFound({ resource: "Tenant", id });
 
   const problemIds = await tenantProblemIds(currentDb(), id);
   const graphDeletion = await deleteProblemGraphs(id, problemIds);
@@ -476,7 +476,7 @@ async function tenantUsage(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const existing = await findTenant(id);
-  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!existing) throw Errors.notFound({ resource: "Tenant", id });
 
   const rows = await currentDb()
     .select({ payload: eventsOutbox.payload })
@@ -552,7 +552,7 @@ async function tenantRecoveryPolicy(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const existing = await findTenant(id);
-  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!existing) throw Errors.notFound({ resource: "Tenant", id });
   return effectiveRecoveryPolicy(id);
 }
 
@@ -560,7 +560,7 @@ async function putTenantRecoveryPolicy(req: FastifyRequest, reply: FastifyReply)
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const existing = await findTenant(id);
-  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!existing) throw Errors.notFound({ resource: "Tenant", id });
 
   const raw = (req.body ?? {}) as Record<string, unknown>;
   // Recorded decision: per-tenant DR is advisory-only. "enforced" is a capability
@@ -628,7 +628,7 @@ async function upsertTenantModelConfig(req: FastifyRequest, reply: FastifyReply)
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const existing = await findTenant(id);
-  if (!existing) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!existing) throw Errors.notFound({ resource: "Tenant", id });
   const service = serviceParam(req);
   const parsed = tenantModelConfigBody.safeParse(req.body ?? {});
   if (!parsed.success) throw validationErrorFromZod(parsed.error);
@@ -698,7 +698,7 @@ async function getTenant(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const [membershipCount, activeApiKeys, modelConfigs] = await Promise.all([
     countRows(memberships, eq(memberships.tenantId, id)),
     countRows(apiKeys, and(eq(apiKeys.tenantId, id), isNull(apiKeys.revokedAt))),
@@ -716,7 +716,7 @@ async function issueApiKey(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const parsed = issueApiKeyBody.safeParse(req.body ?? {});
   if (!parsed.success) throw validationErrorFromZod(parsed.error);
 
@@ -746,7 +746,7 @@ async function listApiKeys(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const parsed = paginationQuery.safeParse(req.query ?? {});
   if (!parsed.success) throw validationErrorFromZod(parsed.error);
   const { limit, offset } = parsed.data;
@@ -765,7 +765,7 @@ async function rotateApiKey(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const keyId = keyIdParam(req);
   const parsed = rotateApiKeyBody.safeParse(req.body ?? {});
   if (!parsed.success) throw validationErrorFromZod(parsed.error);
@@ -776,8 +776,13 @@ async function rotateApiKey(req: FastifyRequest, reply: FastifyReply) {
     .where(and(eq(apiKeys.id, keyId), eq(apiKeys.tenantId, id)))
     .limit(1);
   const old = existing[0];
-  if (!old) throw Errors.notFound(`api key '${keyId}' not found for tenant '${id}'`);
-  if (old.revokedAt) throw Errors.invalidStateTransition(`api key '${keyId}' is already revoked`, ["issue a new key"]);
+  if (!old) throw Errors.notFound({ resource: "ApiKey", id: keyId, path: "/keyId", within: { resource: "Tenant", id } });
+  if (old.revokedAt) {
+    throw Errors.invalidStateTransition(
+      `api key '${keyId}' is already revoked; revocation is terminal — issue a new key instead`,
+      [],
+    );
+  }
 
   const minted = generateApiKey();
   const now = new Date();
@@ -811,7 +816,7 @@ async function revokeApiKey(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const keyId = keyIdParam(req);
   const rows = await currentDb()
     .select()
@@ -819,7 +824,7 @@ async function revokeApiKey(req: FastifyRequest, reply: FastifyReply) {
     .where(and(eq(apiKeys.id, keyId), eq(apiKeys.tenantId, id)))
     .limit(1);
   const key = rows[0];
-  if (!key) throw Errors.notFound(`api key '${keyId}' not found for tenant '${id}'`);
+  if (!key) throw Errors.notFound({ resource: "ApiKey", id: keyId, path: "/keyId", within: { resource: "Tenant", id } });
   if (key.revokedAt) return { id: keyId, revokedAt: iso(key.revokedAt) }; // idempotent
 
   const now = new Date();
@@ -836,7 +841,7 @@ async function listMemberships(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const parsed = paginationQuery.safeParse(req.query ?? {});
   if (!parsed.success) throw validationErrorFromZod(parsed.error);
   const { limit, offset } = parsed.data;
@@ -855,7 +860,7 @@ async function addMembership(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const parsed = addMembershipBody.safeParse(req.body ?? {});
   if (!parsed.success) throw validationErrorFromZod(parsed.error);
 
@@ -890,7 +895,7 @@ async function patchMembership(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const membershipId = membershipIdParam(req);
   const parsed = patchMembershipBody.safeParse(req.body ?? {});
   if (!parsed.success) throw validationErrorFromZod(parsed.error);
@@ -901,9 +906,9 @@ async function patchMembership(req: FastifyRequest, reply: FastifyReply) {
     .where(and(eq(memberships.id, membershipId), eq(memberships.tenantId, id)))
     .limit(1);
   const current = rows[0];
-  if (!current) throw Errors.notFound(`membership '${membershipId}' not found for tenant '${id}'`);
+  if (!current) throw Errors.notFound({ resource: "Membership", id: membershipId, path: "/membershipId", within: { resource: "Tenant", id } });
   if (current.role === "admin" && parsed.data.role !== "admin") {
-    await assertNotLastAdmin(id);
+    await assertNotLastAdmin(id, ["admin"]);
   }
 
   const now = new Date();
@@ -923,7 +928,7 @@ async function removeMembership(req: FastifyRequest, reply: FastifyReply) {
   await requireOpsAdmin(req, reply);
   const id = idParam(req);
   const tenant = await findTenant(id);
-  if (!tenant) throw Errors.notFound(`tenant '${id}' not found`);
+  if (!tenant) throw Errors.notFound({ resource: "Tenant", id });
   const membershipId = membershipIdParam(req);
   const rows = await currentDb()
     .select()
@@ -931,8 +936,8 @@ async function removeMembership(req: FastifyRequest, reply: FastifyReply) {
     .where(and(eq(memberships.id, membershipId), eq(memberships.tenantId, id)))
     .limit(1);
   const current = rows[0];
-  if (!current) throw Errors.notFound(`membership '${membershipId}' not found for tenant '${id}'`);
-  if (current.role === "admin") await assertNotLastAdmin(id);
+  if (!current) throw Errors.notFound({ resource: "Membership", id: membershipId, path: "/membershipId", within: { resource: "Tenant", id } });
+  if (current.role === "admin") await assertNotLastAdmin(id, []);
 
   await withCurrentTransaction(async (tx) => {
     await tx.delete(memberships).where(eq(memberships.id, membershipId));
@@ -941,10 +946,13 @@ async function removeMembership(req: FastifyRequest, reply: FastifyReply) {
   return { id: membershipId, removed: true };
 }
 
-async function assertNotLastAdmin(tenantId: string): Promise<void> {
+async function assertNotLastAdmin(tenantId: string, allowed: string[]): Promise<void> {
   const admins = await countRows(memberships, and(eq(memberships.tenantId, tenantId), eq(memberships.role, "admin")));
   if (admins <= 1) {
-    throw Errors.invalidStateTransition(`tenant '${tenantId}' must retain at least one admin`, ["keep >= 1 admin membership"]);
+    throw Errors.invalidStateTransition(
+      `tenant '${tenantId}' must retain at least one admin membership`,
+      allowed,
+    );
   }
 }
 

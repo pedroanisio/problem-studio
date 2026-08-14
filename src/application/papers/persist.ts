@@ -18,6 +18,7 @@ import {
 } from "../../generated/db/schema.js";
 import { computeDedupKey } from "../../domain/dedup.js";
 import { INGEST_AGENT_ID } from "./types.js";
+import { Errors } from "../errors/factories.js";
 import type { NewModelBundle } from "./types.js";
 
 const ANY = (x: unknown) => x as any;
@@ -114,7 +115,7 @@ export interface ImportCounts {
 export async function importBundle(problemId: string, bundle: NewModelBundle): Promise<ImportCounts> {
   const now = new Date();
   const [problem] = await ANY(currentDb().select({ tenantId: problems.tenantId }).from(problems)).where(eq(problems.id, problemId)).limit(1);
-  if (!problem) throw new Error(`problem not found: ${problemId}`);
+  if (!problem) throw Errors.notFound({ resource: "Problem", id: problemId });
   const tenantId = (problem as { tenantId?: string | null }).tenantId ?? null;
 
   if (!(await exists(agents, INGEST_AGENT_ID))) {

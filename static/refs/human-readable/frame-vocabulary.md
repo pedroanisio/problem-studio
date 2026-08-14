@@ -289,6 +289,28 @@ Added so a real attack history (e.g. H(668)) round-trips without loss.
 - **Construction** (`CONS-*`) — a reusable method template, not one attempt: `inputSpec`, `outputSpec`, `method`, `coverage` (the orders/region it covers), optional `operator` (the `SBO/GBO` it embodies), and `failureAt[]` (instance + reason + obstruction). A `Trial` references the construction it instantiates.
 - **Reduction** (`RED-*`) — a directional problem→problem map: `from`, `to`, `direction` ∈ {Sufficient, Necessary, Equivalent}. `SBO-3/4/6` typically *produce* reductions.
 - **ClaimRelationship** — the claim DAG edge: `type` ∈ {implies, depends_on, supports, contradicts, specializes, refines}. Restores acyclicity and candidate-integrity.
+  **`depends_on` is justification** (ADR-0012 derives an implicit justification
+  set from exactly these edges when a claim has no explicit ones), so a
+  `depends_on` write passes the same **premise gates** as a justification-set
+  write (ADR-0017): its `toClaimId` must not be quarantined, and — when the
+  write declares a transient `frameSessionId` — must be `accepted` in that
+  session. The other edge types carry no justification and are ungated;
+  `contradicts` in particular must stay open, because recording a contradiction
+  is how a quarantine gets resolved.
+
+### The premise gates (ADR-0017)
+
+Two rules guard every path by which a claim BECOMES a premise. They differ in
+whether the acting session matters:
+
+| gate | session-relative? | refuses when |
+|---|:--:|---|
+| **quarantine** (`VISION:contradiction`) | **no** | the premise is party to an unresolved `contradicts` edge. A quarantine is a property of the *claim*; omitting `frameSessionId` from the request does not lift it. |
+| **disposition** (`VISION:methodic-doubt`) | **yes** | the write declares `frameSessionId` and the premise is not `accepted` there. A write that declares no session is ungated — the rule is session-relative by definition (ADR-0013). |
+
+Both gates run on **justification-set writes** and on **`depends_on`
+claim-relationship writes**, on create and on update — including a PATCH that
+turns another edge type into `depends_on`, or repoints an existing one.
 - **FormalModel** — opaque attachment for the deferred `[R]` layer (presheaf, spectral-sheaf, cohomology, galois-arithmetic, variance-collapse, solution-profile). Carries `status` ∈ {Proved, Framework, Speculative} → quality {`VRF`, `DRV`, `CNJ`}, plus a verification string. Content round-trips before the full categorical layer exists.
 - **progressMetrics** (on `Trial.execution`; plural since ADR-0004) — an array of `label`, `value`, optional `unit`, optional `direction` ∈ {minimize, maximize} (absent ⇒ pure measurement), optional `target`, `isExact`, and optional `interval` (`lo`, `hi`, `confidence` ∈ [0,1]) for replicated stochastic measurements. `isExact=false` ⇒ the evidence is `E:CMP`-partial / `E:HEU`, not `E:ENM`/`E:PRF`; an interval never makes a value exact.
 - **TrialArtifact** (ADR-0004) — a first-class artifact row on a trial, converging TRAIL §9.2 (`artifactType` `AR:*`, `artifactLocation`, `artifactVerified`) with the RE-CRT 6.2 receipt discipline: inline `content` **or** external `bundlePath`, plus `manifestRoot` (Merkle root over file contents) and `bundleDigest`. Integrity gate: `verified` ⇒ `manifestRoot` ∨ (`content` ∧ `bundleDigest`). A receipt certifies integrity and completeness, not correctness.
@@ -361,12 +383,40 @@ are for the human reviewer; `code` + `law` + `remediation` are the machine contr
   an agent branches on. Stable across wording changes.
 - `retryable` — boolean: may the *same* request succeed later unchanged?
 - `retryAfter` — seconds; present for `ER:RATE` and other backoff classes.
-- `law` — the FRAME invariant violated (`C2`, `C5`, `C7`, or `reference-policy:STRICT`),
-  so the agent knows **which rule** it broke, not just that one broke.
+- `law` — the FRAME invariant violated, so the agent knows **which rule** it
+  broke, not just that one broke. Vocabulary:
+
+  | `law` | meaning |
+  |---|---|
+  | `C2` | Verification Law — evidence/verification required for the target status |
+  | `C5` | acyclic claim DAG, and acyclic justification sets |
+  | `reference-policy:STRICT` | a soft reference did not resolve |
+  | `ADR-0003:claim-state-legality` | the (qualityStatus × lifecyclePhase) pair, and the fields derived from it |
+  | `ADR-0003:claim-transition-matrix` | the explicit transition relation T:(State, Event) → State′ |
+  | `ADR-0003:transition-provenance` | a transition must name the agent that made it |
+  | `ADR-0008:grounded-obstruction-triage` | obstruction triage and bipartite defeat |
+  | `ADR-0011:falsifier-admission` | a falsifier that restates its claim is vacuous |
+  | `ADR-0011:evidence-strength` | strength tiers; `measured` must bind its environment |
+  | `ADR-0011:evidence-lifecycle` | `valid → voided` is one-way and requires a note |
+  | `VISION:contradiction` | conflict quarantine — resolve before use |
+  | `VISION:methodic-doubt` | use forces disposition — an unreviewed claim is not a premise |
+  | `VISION:merge` | merge semantics |
+  | `FRAME:problem-verdict` | the problem-verdict law |
+  | `FRAME:session-boundary` | session-boundary stability |
+
+  `law` is `null` only where no named invariant governs the rejection (a plain
+  schema failure, an auth denial).
 - `violations[]` — one per offending field: `path` (JSON Pointer into the body),
   `value` (the offending value), `rule` (the constraint/law name), `expected`
-  (the allowed set / format / **target resource** for references), and for
-  references `policy` ∈ {`STRICT`, `ADVISORY`}.
+  (the allowed set / format / **target resource** for references), `allowed[]`
+  (the legal target values when the rule defines a closed set — an **empty array
+  means the current state is terminal**), and for references `policy` ∈
+  {`STRICT`, `ADVISORY`}.
+
+  `rule` is a **stable identifier**, never prose: `claim-transition-matrix`,
+  `claim-dag-acyclic`, `falsifier-admission`, `use-forces-disposition`,
+  `evidence-void-terminal`, `min-strength-not-met`, `reference-exists`, … Branch
+  on `rule`; read `expected` only to show a human.
 - `remediation` — a **discriminated next-step** keyed by `action` (rightmost
   column). The agent performs it, then retries iff `retryable` (or once the
   precondition the action names — e.g. "referent now exists" — holds).
@@ -377,7 +427,7 @@ are for the human reviewer; `code` + `law` + `remediation` are the machine contr
 |---|---|---|:--:|---|
 | `ER:VAL` | `validation_failed` | 422 | no | `correct_field` — set each `violations[].path` to `expected`; resubmit |
 | `ER:REF` | `reference_not_found` | 422 | no\* | `create_referent` — create the entity in `violations[].expected` (resource) whose key is `violations[].value`, **then** retry (\*becomes retryable once it exists) |
-| `ER:NFD` | `not_found` | 404 | no | `create_or_fix_id` — addressed resource absent; create it or correct the path id |
+| `ER:NFD` | `not_found` | 404 | no | `create_or_fix_id` — the addressed resource is absent. `remediation.resource`/`.id` and `violations[0].path` say **which** one, so a route carrying several ids is unambiguous. An unrouted path returns `abandon` instead: there is no resource to create. |
 | `ER:VER` | `version_conflict` | 409 | yes | `reread_retry` — GET current, reapply onto the new `version`, resubmit |
 | `ER:DUP` | `duplicate_resource` | 409 | no | `use_existing` — a dedup-equal row exists (`remediation.id`); adopt it, do **not** recreate |
 | `ER:IDM` | `idempotency_conflict` | 409 | no | `new_idempotency_key` — same key, different body; mint a fresh key or reconcile the body |
@@ -390,15 +440,56 @@ are for the human reviewer; `code` + `law` + `remediation` are the machine contr
 | `ER:NIMP` | `not_implemented` | 501 | no | `abandon` — unsupported operation |
 | `ER:INT` | `internal_error` | 500 | no | `escalate` — server fault; retry at most once, then report `instance` |
 
+### Epistemic remediations (ADR-0016)
+
+A FRAME law violation is `422 ER:VAL` like any other rejection, but
+`correct_field` cannot satisfy it — there is no field edit that adds evidence
+or resolves a contradiction. Six actions name the epistemic move instead, each
+carrying the object to act on:
+
+| `remediation.action` | emitted by (`law` · `rule`) | what the agent does |
+|---|---|---|
+| `add_evidence` | `C2` · `claim-evidence-law` | POST an `/evidence` row for `claimId` whose `evidenceType` is in `acceptableEvidenceTypes`, then retry |
+| `record_verification` | `C2` · `claim-verification-record` | POST a `/verifications` row for `claimId` with `result: true`, then retry |
+| `dispose_claim` | `VISION:methodic-doubt` · `use-forces-disposition` | record `disposition` for every id in `claimIds` in `frameSessionId`, then retry |
+| `resolve_conflict` | `VISION:contradiction` · `conflict-quarantine` | resolve the `contradicts` edge for `claimIds` (scope repair first), then retry |
+| `raise_strength` | `ADR-0011:evidence-strength` · `min-strength-not-met` | add evidence at or above `minStrength` for `claimId`, then retry |
+| `supersede_instead` | `ADR-0003:claim-transition-matrix` · `claim-transition-matrix` | do not rewrite `claimId` — supersede it with a new claim (or refute it with `E:CTR`) |
+
+The two halves of C2 are reported **in order**: a claim with no evidence gets
+`add_evidence`; once evidence exists it gets `record_verification`. Following
+them in sequence reaches `VRF` deterministically.
+
+An action is published **only** if a gate emits it. `supply_certificate`,
+`read_citation` and `narrow_scope` are deliberately absent: uncertified
+negatives and unread citations are *reported* by the sweep, never refused, and
+no scope-widening gate exists. A vocabulary entry with no emitter would be
+advertised surface that does not exist.
+
 **The agent contract (one rule):** *branch on `code`, act on `remediation.action`,
 retry iff `retryable`.* `ER:REF` is the load-bearing addition — it converts the
 two failure modes the fixture load hit (an FK `500` and a silent dangling ref)
 into one instruction: *create the named referent, then retry.*
 
+**`detail` is a summary, not a payload.** It is one sentence for the human
+reviewer. It never contains serialized structure (the machine copy lives in
+`violations[]`) and never contains an upstream service's response body — an
+`ER:EXT` detail names the service and the upstream status only.
+
+**Two remediation notes.**
+- `ER:NIMP` → `abandon` means *this deployment does not implement it*. When the
+  capability is merely **unconfigured** (the triple store with `FUSEKI_URL`
+  unset) the remediation is `escalate` instead: an operator action enables it,
+  so telling an agent to abandon it would be a wrong instruction.
+- `ER:EXT` covers every upstream dependency failure (Fuseki, the canonical
+  extractor, the OWL reasoner, arXiv/PubMed) — including transport errors and an
+  open circuit breaker. These used to surface as `ER:INT`/`escalate`, which told
+  an agent to stop and page a human over a retryable dependency blip.
+
 **Canonical example** — a reference that does not resolve:
 ```json
 {
-  "type": "https://errors.example/reference_not_found",
+  "type": "/errors/reference_not_found",
   "title": "reference_not_found",
   "status": 422,
   "code": "ER:REF",
@@ -412,6 +503,48 @@ into one instruction: *create the named referent, then retry.*
   ],
   "remediation": { "action": "create_referent", "resource": "claims",
                    "businessKey": "claim:reduction", "then": "retry" }
+}
+```
+
+**Second example** — a law refusing a claim transition. ADR-0003 fixes this at
+422/`ER:VAL`; what makes it actionable is that the matrix's legal targets ride
+in `violations[].allowed`, so the agent never has to parse `detail` or make a
+second call to `GET /frame/vocabulary` to learn its next move:
+```json
+{
+  "type": "/errors/validation_failed",
+  "title": "validation_failed",
+  "status": 422,
+  "code": "ER:VAL",
+  "retryable": false,
+  "law": "ADR-0003:claim-transition-matrix",
+  "instance": "req_01J8Z…",
+  "detail": "illegal claim transition VRF -> ASR: VRF may only be refuted (E:CTR) or superseded; other demotions require supersession",
+  "violations": [
+    { "path": "/qualityStatus", "value": "ASR", "rule": "claim-transition-matrix",
+      "expected": "illegal claim transition VRF -> ASR: …", "allowed": ["VRF", "RFT"] }
+  ],
+  "remediation": { "action": "correct_field" }
+}
+```
+
+**Third example** — a rule no field correction can satisfy. A cycle has no
+offending *value*; the edge itself cannot exist, so the remediation is
+`abandon` rather than `correct_field`:
+```json
+{
+  "type": "/errors/validation_failed",
+  "title": "validation_failed",
+  "status": 422,
+  "code": "ER:VAL",
+  "retryable": false,
+  "law": "C5",
+  "detail": "cycle through claim:a -> claim:b",
+  "violations": [
+    { "path": "/claimRelationships", "value": "cycle through claim:a -> claim:b",
+      "rule": "claim-dag-acyclic", "expected": "cycle through claim:a -> claim:b" }
+  ],
+  "remediation": { "action": "abandon" }
 }
 ```
 

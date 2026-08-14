@@ -247,7 +247,7 @@ describe("local OWL-style reasoner", () => {
     });
     await expect(runOwlReasoner([], { url: "http://reasoner.local" }, fakeFetch as typeof fetch, options)).rejects.toMatchObject({
       service: "owl_reasoner",
-      message: "OWL reasoner circuit open",
+      message: "owl_reasoner: circuit open",
     });
 
     expect(calls).toBe(1);
@@ -275,9 +275,12 @@ describe("local OWL-style reasoner", () => {
         maxAxioms: 1,
       }),
     ).rejects.toMatchObject({
+      // Oversized input is the caller's mistake: ER:VAL, not a service failure.
+      name: "ExternalInputRejectedError",
       service: "owl_reasoner",
-      message: "OWL reasoner axiom count exceeds 1",
-      fallbackUsed: false,
+      path: "/axioms",
+      rule: "max-axioms",
+      message: "axiom count exceeds the OWL reasoner limit of 1",
     });
 
     const fallback = await runOwlReasoner(axioms, { url: "http://reasoner.local" }, fakeFetch as typeof fetch, {
@@ -289,7 +292,7 @@ describe("local OWL-style reasoner", () => {
     expect(metrics.counter("reasoning_external_requests_total", "").get({ service: "owl_reasoner", outcome: "input_rejected" })).toBe(2);
     expect(fallback.reasoner).toBe("external_owl_reasoner_fallback_local_owl_fragment_v1");
     expect(fallback.externalFailure).toMatchObject({
-      message: "OWL reasoner axiom count exceeds 1",
+      message: "axiom count exceeds the OWL reasoner limit of 1",
       fallbackUsed: true,
     });
   });

@@ -73,7 +73,7 @@ export function registerPaperRoutes(app: FastifyInstance<any, any, any, any, any
     return withRequestTenant(req, async () => {
       const id = (req.params as { id: string }).id;
       const bundle = await loadProblemBundle(id);
-      if (!bundle) throw Errors.notFound("Problem not found");
+      if (!bundle) throw Errors.notFound({ resource: "Problem", id });
       const { doc, dropped } = composeAcademicPaper(bundle);
       reply.code(200);
       return { paper: doc, dropped };
@@ -89,7 +89,7 @@ export function registerPaperRoutes(app: FastifyInstance<any, any, any, any, any
     }
     const { bundle, skipped } = ingestAcademicPaper(body as any);
     return withRequestTenant(req, async () => {
-      if (!(await loadProblemBundle(id))) throw Errors.notFound("Problem not found");
+      if (!(await loadProblemBundle(id))) throw Errors.notFound({ resource: "Problem", id });
       const imported = await importBundle(id, bundle);
       reply.code(201);
       return { imported, skipped };

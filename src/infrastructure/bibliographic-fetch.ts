@@ -7,6 +7,8 @@
 // raw text — it is validated by the pure parsers (src/domain/bibliographic-import)
 // before anything is persisted.
 
+import { ExternalServiceError } from "../generated/errors.js";
+
 export interface BibFetchConfig {
   arxivUrl: string;
   pubmedUrl: string;
@@ -31,7 +33,7 @@ export async function fetchArxiv(
   const n = Math.min(Math.max(Math.trunc(maxResults) || 10, 1), 100);
   const url = `${cfg.arxivUrl}?search_query=${encodeURIComponent(query)}&max_results=${n}`;
   const res = await doFetch(url, { method: "GET", headers: { accept: "application/atom+xml" } });
-  if (!res.ok) throw new Error(`arxiv fetch failed: ${res.status}`);
+  if (!res.ok) throw new ExternalServiceError("arxiv", "fetch failed", res.status);
   return res.text();
 }
 
@@ -44,6 +46,6 @@ export async function fetchPubmed(
   const idList = ids.map((s) => String(s).trim()).filter(Boolean).slice(0, 200).join(",");
   const url = `${cfg.pubmedUrl}?db=pubmed&retmode=json&id=${encodeURIComponent(idList)}`;
   const res = await doFetch(url, { method: "GET", headers: { accept: "application/json" } });
-  if (!res.ok) throw new Error(`pubmed fetch failed: ${res.status}`);
+  if (!res.ok) throw new ExternalServiceError("pubmed", "fetch failed", res.status);
   return res.text();
 }

@@ -34,7 +34,7 @@ import { Errors } from "../application/errors/factories.js";
 // public reference data, same public-read posture as GET /frame/vocabulary.
 async function handleGetErrorClass(req: { params: unknown }) {
   const { error_class } = req.params as { error_class: string };
-  if (!isErrorClass(error_class)) throw Errors.notFound("GET /errors/" + error_class);
+  if (!isErrorClass(error_class)) throw Errors.notFound({ resource: "ErrorClass", id: error_class, path: "/error_class" });
   const row = ERROR_REGISTRY[error_class];
   return {
     errorClass: error_class,

@@ -6,6 +6,7 @@
 // entity/property subsumption, mutual-subsumption equivalence, and domain/range
 // propagation through subproperties. All outputs are advisory inferences.
 
+import { ExternalInputRejectedError, ExternalServiceError } from "../generated/errors.js";
 import {
   circuitBreakerAllowsRequest,
   recordCircuitBreakerFailure,
@@ -103,11 +104,17 @@ async function externalReason(
   const maxAxioms = options.maxAxioms ?? DEFAULT_MAX_AXIOMS;
   if (axioms.length > maxAxioms) {
     recordExternalReasoningRequest("owl_reasoner", "input_rejected");
-    throw new Error(`OWL reasoner axiom count exceeds ${maxAxioms}`);
+    throw new ExternalInputRejectedError(
+      "owl_reasoner",
+      "/axioms",
+      "max-axioms",
+      `at most ${maxAxioms} axioms`,
+      `axiom count exceeds the OWL reasoner limit of ${maxAxioms}`,
+    );
   }
   if (!circuitBreakerAllowsRequest(owlReasonerCircuitBreakers, cfg.url!, options.circuitBreaker)) {
     recordExternalReasoningRequest("owl_reasoner", "circuit_open");
-    throw new Error("OWL reasoner circuit open");
+    throw new ExternalServiceError("owl_reasoner", "circuit open");
   }
   const startedAt = Date.now();
   const controller = new AbortController();
@@ -119,7 +126,7 @@ async function externalReason(
       body: JSON.stringify({ axioms }),
       signal: controller.signal,
     }).finally(() => clearTimeout(timeout));
-    if (!res.ok) throw new Error(`OWL reasoner failed: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new ExternalServiceError("owl_reasoner", "request failed", res.status, await res.text());
     const body = (await res.json()) as { inferences?: ReasoningInferenceOutput[] };
     const out = Array.isArray(body.inferences) ? body.inferences.slice(0, options.maxInferences ?? DEFAULT_MAX_INFERENCES) : [];
     recordCircuitBreakerSuccess(owlReasonerCircuitBreakers, cfg.url!);
@@ -273,6 +280,7 @@ export async function runOwlReasoner(
           externalFailure: { service: "owl_reasoner", message, fallbackUsed: true },
         };
       }
+      if (e instanceof ExternalInputRejectedError) throw e;
       throw new ExternalReasoningServiceError(message, false);
     }
   }

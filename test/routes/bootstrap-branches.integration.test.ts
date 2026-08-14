@@ -39,7 +39,7 @@ describe("generated app bootstrap branch behavior", () => {
       const missing = await app.inject({ method: "GET", url: "/definitely-not-a-route" });
       expect(missing.statusCode, missing.body).toBe(404);
       expect(missing.headers["content-type"]).toContain("application/problem+json");
-      expect(missing.json()).toMatchObject({ title: "not_found", detail: "GET /definitely-not-a-route" });
+      expect(missing.json()).toMatchObject({ title: "not_found", detail: "GET /definitely-not-a-route not found" });
 
       const ready = await app.inject({ method: "GET", url: "/readyz" });
       expect(ready.statusCode, ready.body).toBe(200);

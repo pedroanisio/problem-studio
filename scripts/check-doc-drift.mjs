@@ -345,8 +345,94 @@ export function checkDocDrift(root = ROOT) {
     }),
   );
   problems.push(...checkLineCitations({ docs: docTexts, root }));
+  problems.push(...checkErrorStatusDocs(root));
 
   return { docs, problems };
+}
+
+/**
+ * Documented HTTP status codes vs the ERROR_REGISTRY (the single source of
+ * truth). The port guard already compared documented ports against
+ * docker-compose; status codes had no such check, which is how `.env.example`
+ * and the product-tiering doc both promised 503 for an unconfigured triple
+ * store while the code returned 501.
+ *
+ * Two rules, both deliberately narrow — a status guard that cries wolf gets
+ * suppressed, and a suppressed guard is worse than none:
+ *
+ *   1. TAXONOMY ROWS ONLY. A line that names both an `ER:*` code and that
+ *      code's registry class (`ER:VAL` + `validation_failed`) is a taxonomy
+ *      row; every 4xx/5xx number on it must be that class's status. Prose that
+ *      merely mentions a code near a number ("the hard-FK path produces opaque
+ *      500s ... `ER:REF` must be a domain-layer check") is not a status claim
+ *      and is not checked here.
+ *   2. DECLARED CONTEXTS. A line matching a context pattern ("the SPARQL routes
+ *      then return NNN") must use the status of the class that context resolves
+ *      to. This is the rule that catches a doc promising a status no class
+ *      carries at all.
+ */
+export function errorStatusProblems({ file, text, registry, claimedStatusContexts = [] }) {
+  const problems = [];
+
+  for (const line of text.split("\n")) {
+    for (const [className, row] of Object.entries(registry)) {
+      if (!line.includes(row.code) || !line.includes(className)) continue;
+      for (const match of line.matchAll(/(?<![\w.])([45]\d{2})(?![\w.])/g)) {
+        const found = Number(match[1]);
+        if (found !== row.status) {
+          problems.push(
+            `${file}: documents status ${found} for ${row.code} (${className}), whose registry status is ${row.status}`,
+          );
+        }
+      }
+    }
+  }
+
+  for (const context of claimedStatusContexts) {
+    const expected = registry[context.errorClass].status;
+    for (const line of text.split("\n")) {
+      if (!context.pattern.test(line)) continue;
+      for (const match of line.matchAll(/(?:returns?|respond(?:s|ing)? with|→)\s*(?:HTTP\s*)?([1-5]\d{2})\b/gi)) {
+        const found = Number(match[1]);
+        if (found !== expected) {
+          problems.push(
+            `${file}: documents status ${found} for ${context.errorClass}, which the registry defines as ${expected}`,
+          );
+        }
+      }
+    }
+  }
+
+  return problems;
+}
+
+/** Contexts whose documented status must match a specific registry class. */
+const STATUS_CONTEXTS = [
+  { pattern: /FUSEKI_URL|triple store|SPARQL|SHACL/i, errorClass: "not_implemented" },
+];
+
+export function checkErrorStatusDocs(root) {
+  const registryText = readFileSync(path.join(root, "src/generated/errors.ts"), "utf8");
+  const registry = Object.fromEntries(
+    [...registryText.matchAll(/(\w+):\s*\{\s*code:\s*"(ER:[A-Z]+)",\s*status:\s*(\d+)/g)].map((m) => [
+      m[1],
+      { code: m[2], status: Number(m[3]) },
+    ]),
+  );
+
+  const files = [...projectDocs(root), path.join(root, ".env.example")].filter((f) => existsSync(f));
+  const problems = [];
+  for (const file of files) {
+    problems.push(
+      ...errorStatusProblems({
+        file: path.relative(root, file),
+        text: readFileSync(file, "utf8"),
+        registry,
+        claimedStatusContexts: STATUS_CONTEXTS,
+      }),
+    );
+  }
+  return problems;
 }
 
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : undefined;
@@ -358,6 +444,6 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   console.log(
-    `✓ doc-drift: ${docs.length} docs checked — migration refs, doc/source links, CRUD resource docs, package.json script targets, documented ports, source line citations, the ADR index, and the changelog/version sync all align.`,
+    `✓ doc-drift: ${docs.length} docs checked — migration refs, doc/source links, CRUD resource docs, package.json script targets, documented ports, documented error status codes, source line citations, the ADR index, and the changelog/version sync all align.`,
   );
 }

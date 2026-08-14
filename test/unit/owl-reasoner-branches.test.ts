@@ -26,17 +26,21 @@ describe("OWL reasoner branch behavior", () => {
     });
   });
 
-  it("surfaces external reasoner failures with response text", async () => {
+  it("surfaces external reasoner failures without leaking the response body", async () => {
     const doFetch = async () =>
       ({
         ok: false,
         status: 503,
-        text: async () => "offline",
+        text: async () => "offline: upstream stack trace",
       }) as Response;
 
+    // The message becomes the envelope's `detail` and is returned to the caller,
+    // so the upstream body must stay off it — it is kept on the instance for logs.
     await expect(runOwlReasoner([], { url: "http://reasoner" }, doFetch as any)).rejects.toThrow(
-      "OWL reasoner failed: 503 offline",
+      "owl_reasoner: request failed (upstream status 503)",
     );
+    const err = await runOwlReasoner([], { url: "http://reasoner" }, doFetch as any).catch((e) => e);
+    expect(err.message).not.toContain("upstream stack trace");
   });
 
   it("covers default confidence, known-equivalence suppression, and entity-equivalence output", () => {

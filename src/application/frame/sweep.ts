@@ -72,11 +72,11 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
   const loaded = await withRequestTenant(req, async () => {
     const db = ANY(currentDb());
     const problemRows = await db.select().from(problems).where(eq(problems.id, problemId)).limit(1);
-    if (!problemRows.length) throw Errors.notFound(`Problem '${problemId}' not found`);
+    if (!problemRows.length) throw Errors.notFound({ resource: "Problem", id: problemId });
     enforceTenant(String(problemRows[0].tenantId), req.tenant as NonNullable<typeof req.tenant>);
     if (frameSessionId) {
       const sessionRows = await db.select().from(frameSessions).where(eq(frameSessions.id, frameSessionId)).limit(1);
-      if (!sessionRows.length) throw Errors.notFound(`FrameSession '${frameSessionId}' not found`);
+      if (!sessionRows.length) throw Errors.notFound({ resource: "FrameSession", id: String(frameSessionId), path: "/frameSessionId" });
       if (String(sessionRows[0].problemId) !== problemId) {
         throw Errors.validationFailed("frameSessionId must belong to the swept problem", [
           { path: "/frameSessionId", value: frameSessionId, rule: "session-problem-mismatch" },

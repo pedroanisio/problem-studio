@@ -19,7 +19,7 @@ export async function handleGetSource(req: FastifyRequest, reply: FastifyReply) 
   if (!parsed.success) throw Errors.validationFailed(parsed.error?.message ?? "invalid request");
   authorize(req, "GetSource");
   const row = await getSourceById(parsed.data.id);
-  if (!row) throw Errors.notFound("Source '" + parsed.data.id + "' not found");
+  if (!row) throw Errors.notFound({ resource: "Source", id: parsed.data.id });
   return serializeRow(row as unknown as Record<string, unknown>);
   });
 }

@@ -15,6 +15,8 @@
 // deterministic RDF. It performs no inference of its own; any SPARQL result is
 // a function of the loaded triples + the query.
 
+import { ExternalServiceError } from "../generated/errors.js";
+
 /** Effective config, read lazily so tests can set/unset env per case. */
 export interface TripleStoreConfig {
   url?: string;
@@ -79,7 +81,7 @@ export async function loadProblemGraph(
     body: turtle,
   });
   if (!res.ok) {
-    throw new Error(`fuseki graph load failed: ${res.status} ${await safeText(res)}`);
+    throw new ExternalServiceError("fuseki", "graph load failed", res.status, await safeText(res));
   }
 }
 
@@ -109,7 +111,7 @@ export async function deleteProblemGraph(
     headers: authHeader(cfg),
   });
   if (!res.ok) {
-    throw new Error(`fuseki graph delete failed: ${res.status} ${await safeText(res)}`);
+    throw new ExternalServiceError("fuseki", "graph delete failed", res.status, await safeText(res));
   }
 }
 
@@ -203,7 +205,7 @@ export async function sparqlQuery(
     },
     body: query,
   });
-  if (!res.ok) throw new Error(`fuseki query failed: ${res.status} ${await safeText(res)}`);
+  if (!res.ok) throw new ExternalServiceError("fuseki", "query failed", res.status, await safeText(res));
   return (await res.json()) as SparqlResults;
 }
 

@@ -14,6 +14,250 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.0.0] — 2026-08-14
+
+**BREAKING (strictness flip).** The premise gates now cover every path by which
+a claim becomes a premise
+([ADR-0017](./docs/adr/0017-premise-gate-completeness.md)). No new error class,
+no new remediation — the existing rules simply reach the writes that were
+stepping around them.
+
+### Fixed — two bypasses, both confirmed empirically before any code changed
+
+- **Quarantine was liftable by omitting an optional field.** `enforceUseGate`
+  opened with `if (frameSessionId == null) return;` and the quarantine check sat
+  *after* that return, so a justification-set write that declared no session
+  could freely use a claim quarantined by an unresolved contradiction. ADR-0014
+  makes a quarantined claim "unusable as premises until resolved" — a statement
+  about the claim, not about the session. The gate is now split: quarantine is
+  **unconditional**, disposition stays **session-relative** (ADR-0013's contract
+  is unchanged — a session-less write is still ungated for disposition).
+- **`depends_on` was the same act through an ungated endpoint.** ADR-0012 makes
+  a `depends_on` relationship an *implicit justification set* with exactly the
+  semantics of an explicit one (`setsByClaim` in `src/domain/sweep.ts`), yet the
+  premise gates only ran on `/justification-sets`. Building on a quarantined or
+  unreviewed claim via `/claim-relationships` was unrestricted. Both gates now
+  run on `depends_on` writes, on create **and** update — including a PATCH that
+  turns another edge type into `depends_on` or repoints an existing one.
+
+A gate a caller can step around by omitting an optional field, or by choosing a
+different endpoint for the same act, is not an enforced invariant.
+
+### Added
+
+- `ClaimRelationship.frameSessionId` — **transient**, optional, never stored
+  (stripped after the gate, mirroring the ADR-0013 pattern on justification
+  sets). Declaring it opts a `depends_on` write into the session-relative
+  disposition check. Quarantine needs no declaration.
+
+### Changed — BREAKING
+
+| write | before | after | remediation |
+|---|---|---|---|
+| justification set with a quarantined member, **no** `frameSessionId` | `201` | `422` | `resolve_conflict` |
+| `depends_on` edge onto a quarantined claim | `201` | `422` | `resolve_conflict` |
+| `depends_on` edge onto an unreviewed claim, **with** `frameSessionId` | `201` | `422` | `dispose_claim` |
+
+**Migration.** No stored row is invalidated and there is no data migration —
+only new writes are constrained. Both refusals are self-describing under
+ADR-0016: perform the named remediation and replay the write. For
+`resolve_conflict`, resolve the `contradicts` edge (`POST
+/claim-relationships/{id}/resolve-conflict`, scope repair first); the quarantine
+lifts and the identical write then succeeds, which is pinned by a regression
+test that performs exactly that cycle. Callers who want the previous ungated
+behaviour for **disposition** may still omit `frameSessionId`. There is no
+opt-out for quarantine — that is the point of the change.
+
+### Unchanged, deliberately
+
+`implies`, `supports`, `contradicts`, `specializes` and `refines` carry no
+justification and stay ungated. `contradicts` is load-bearing: recording a
+contradiction is how a quarantine gets *resolved*, so gating it would make
+quarantine inescapable and deadlock the ledger on its own safety rule.
+
+### Note on the audit finding this closes
+
+The original audit finding (F7) claimed these gates were *unimplemented*. That
+was wrong — both shipped in ADR-0013/0014 and were wired to remediations in
+ADR-0016; the audit's grep had missed them. The real defect was narrower and
+more serious: the gates existed but were trivially avoidable.
+
+## [6.0.0] — 2026-08-14
+
+**BREAKING.** The remediation vocabulary becomes epistemic
+([ADR-0016](./docs/adr/0016-epistemic-remediation-vocabulary.md)), completing the
+error-envelope audit that ADR-0015 began. ADR-0015 filled the envelope's machine
+fields; this fixes the last finding it deferred — that every FRAME law violation
+told the agent `correct_field`, an instruction none of them can be satisfied by.
+An SDK remediation engine following the documented contract would correct the
+field, resubmit, and receive the identical rejection, forever.
+
+No error class changed status. Every refusal below is still `422 ER:VAL`, and
+404s are still `404 ER:NFD`. **The break is in the instruction, not the taxonomy.**
+
+### Added
+
+- **Six epistemic remediation actions**, each carrying the object to act on:
+  `add_evidence {claimId, acceptableEvidenceTypes[]}`,
+  `record_verification {claimId}`,
+  `dispose_claim {claimIds[], frameSessionId, disposition}`,
+  `resolve_conflict {claimIds[]}`,
+  `raise_strength {claimId, minStrength}`,
+  `supersede_instead {claimId}`.
+  The two halves of the C2 Verification Law are reported **in order** — a claim
+  with no evidence gets `add_evidence`, and once evidence exists it gets
+  `record_verification` — so following the instructions reaches `VRF`
+  deterministically in two steps.
+- `REMEDIATION_ACTIONS`, the exported runtime constant that is now the single
+  source for both the `Remediation` union and the published OpenAPI enum. The
+  5.1.0 enum was derived from `ERROR_REGISTRY`, which knows only the twelve
+  per-class *defaults*; it would have omitted all six epistemic actions and made
+  a spec-validating consumer reject a valid envelope.
+- `Errors.routeNotFound({method, path})` for a path that matches no route.
+
+### Changed — BREAKING
+
+| old shape | new shape | migration |
+|---|---|---|
+| `remediation.action` ∈ 12 values | ∈ 18 values | An exhaustive `switch` must handle the six new actions or add a default branch. Non-exhaustive consumers are unaffected. |
+| `{"action":"create_or_fix_id"}` | `{"action":"create_or_fix_id","resource":"FrameSession","id":"fs:missing"}` | Additive on the wire; widen a closed schema for this member. |
+| FRAME refusals carried `action:"correct_field"` | the epistemic action for that law | **The behavioural break.** An engine that auto-retried on `correct_field` stops looping. One that handles *only* `correct_field` must add the new branches or those refusals fall through as unhandled. |
+| `"detail": "Claim not found"` | `"detail": "Claim 'claim:abc' not found"` | Re-pin any assertion matching 404 `detail` strings. Matching `code`/`remediation` is unaffected. |
+| unrouted 404: `"detail":"GET /x"`, remediation `create_or_fix_id` | `"detail":"GET /x not found"`, remediation `abandon` | Re-pin. There is no resource to create for an unrouted path, so naming one was a wrong instruction. |
+
+**SDK guidance** ([frame-sdk-spec §5.2](./docs/frame-sdk-spec.md)): only
+`add_evidence`, `record_verification` and `dispose_claim` are candidates for the
+bounded auto-remediation loop. `resolve_conflict`, `raise_strength` and
+`supersede_instead` are **terminal for the engine** and must be surfaced to the
+caller — auto-resolving a contradiction or minting a superseding claim would be
+the SDK fabricating epistemic content, which is what the Verification Law exists
+to prevent.
+
+### Fixed
+
+- **404s now say which id was not found.** Twelve CRUD sites raised
+  `${entity.name} not found` with no id, no JSON Pointer and no violations,
+  while `create_or_fix_id` — alone among the field-carrying remediations —
+  carried nothing at all. On a route addressing several resources (problem +
+  session + claim) an agent could not tell which one was wrong, making "create
+  it or correct the path id" unactionable. Every 404 now carries
+  `violations[0].path`/`value`, `expected` (the resource), and a remediation
+  naming both. `within` preserves the enclosing scope for a nested resource
+  (`ApiKey 'k1' not found for Tenant 't1'`).
+- `Errors.notFound` takes a **structured input, required by the type checker**,
+  so a new 404 cannot regress to the anonymous form — the same
+  compiler-as-guard approach ADR-0015 used for `violations[].rule`. All 57 call
+  sites were converted.
+
+### Not shipped, deliberately
+
+`supply_certificate`, `read_citation` and `narrow_scope` were in the plan and
+are **absent**: no gate emits them. Uncertified negatives and unread citations
+are *reported* by the sweep, never refused, and no scope-widening gate exists.
+Publishing an action the server never emits would advertise a capability that
+does not exist — the defect this codebase calls an ungated layer.
+
+## [5.1.0] — 2026-08-14
+
+Agent-navigability of the error envelope ([ADR-0015](./docs/adr/0015-agent-navigable-error-envelope.md)),
+from an audit of all 14 error classes and all 156 throw sites. The envelope's
+*shape* was already good; its machine fields were empty, and three of its
+instructions were wrong. No error class changed status.
+
+### Added
+
+- **`law` is populated on every FRAME gate**, from a published vocabulary
+  (frame-vocabulary §12): `C2` (Verification Law), `C5` (acyclic claim DAG),
+  `ADR-0003:claim-transition-matrix`, `ADR-0011:falsifier-admission`,
+  `VISION:methodic-doubt`, … The field has been documented since ADR-0001 and
+  was populated at exactly **one** site (`reference-policy:STRICT`); every other
+  gate named its law in English inside `detail` — the one field §12 forbids an
+  agent from parsing for control flow.
+- **`violations[].allowed[]`** — the legal target values for a closed-set rule.
+  An **empty array means terminal**. The claim transition matrix now hands an
+  agent its next legal states as data (`["VRF","RFT"]`) instead of requiring a
+  second call to `GET /frame/vocabulary`. Declared in the published
+  `ProblemDetails` schema, whose violation items are `additionalProperties:
+  false` — shipping the field without the schema update would have failed closed
+  on every spec-validating consumer.
+- **`violations[].rule` is a stable identifier**, enforced by the type checker:
+  `validationErrorFromRules` now *requires* a `rule`, so a new gate cannot be
+  added without naming the constraint it enforces. The placeholder
+  `"domain-rule"` — previously returned by every domain gate in the system — is
+  gone.
+- `remediation.action` publishes an `enum` in the OpenAPI schema, derived from
+  `ERROR_REGISTRY` so the advertised vocabulary cannot drift from what the
+  server can emit.
+- **Doc-drift guard now checks documented HTTP status codes** against
+  `ERROR_REGISTRY` (`npm run check:docs`). The port guard had no status-code
+  equivalent, which is how the 501/503 drift below survived.
+
+### Fixed
+
+- **Upstream failures were reported as our own faults.** Bare `throw new Error`
+  in `src/infrastructure/**` (Fuseki ×3, arXiv, PubMed, the canonical extractor,
+  the OWL reasoner, and both circuit breakers) fell through to the terminal
+  `internal_error` branch: `ER:INT`/500/`escalate`/**not** retryable. An agent
+  was told to stop and page a human over a retryable dependency blip. These now
+  raise `ExternalServiceError` → `ER:EXT`/502/`backoff_retry`/retryable.
+- **Upstream response bodies leaked into `detail`.** The thrown messages
+  interpolated `await res.text()`, which became the envelope's `detail` and was
+  returned to the caller — forwarding another system's payload to our client.
+  The body is retained on `ExternalServiceError.upstreamBody` for server-side
+  logging only. This affected the canonical-extractor path too, which classified
+  correctly but still forwarded the body.
+- **Oversized input to an external service returned 500.** A statement over
+  `maxStatementChars` or an axiom set over `maxAxioms` is the *caller's* mistake:
+  now `ER:VAL`/422 via `ExternalInputRejectedError`. An explicitly requested
+  local fallback still engages — only the no-fallback path changed class.
+- **A cycle rejection told the agent to `correct_field`.** There is no offending
+  value to correct: the edge cannot exist. `claim-dag-acyclic`,
+  `justification-acyclic`, `evidence-void-terminal`, `self-merge` and
+  `conflict-already-resolved` now return `abandon`.
+- **An unconfigured capability told the agent to `abandon`.** With `FUSEKI_URL`
+  unset the SPARQL/sync/SHACL routes return `ER:NIMP` with remediation
+  `escalate` — an operator action enables them; `abandon` means "this will never
+  work" and was simply a wrong instruction. `Errors.notImplemented` takes an
+  optional remediation; the default remains `abandon`.
+- **`legal_transition.allowed[]` shipped prose** at three of seven sites
+  (`"issue a new key"`, `"keep >= 1 admin membership"`), breaking
+  `allowed.includes(target)` for every consumer of the envelope's only
+  machine-readable next-move field. It now carries state tokens only, with the
+  guidance moved to `detail`; a static scan of every call site guards it.
+- **Every Zod 422 shipped a JSON dump as `detail`** — `ZodError.message` is the
+  pretty-printed issue array, so the machine payload rode twice (unreadable in
+  `detail`, structured in `violations`) on the API's most frequent error class.
+  `detail` is now a one-line summary naming the failing paths.
+- **Two 404 conditions returned 500**: a missing problem in `importBundle` and in
+  `exportFrameArchive` raised a bare `Error`.
+- **501/503 documentation drift**: `.env.example` and
+  `docs/product-features-and-tiering.md` both promised 503 for an unconfigured
+  triple store while the code returned 501.
+
+### Changed
+
+- ADR-0003's 422/`ER:VAL` for a refused claim transition is **preserved**.
+  Moving it to 409/`ER:STATE` — which the `legal_transition` remediation was
+  designed for — would contradict an accepted ADR and break pinned consumers, so
+  the legal targets ride in `violations[].allowed` inside the existing contract
+  instead. The rule adopted: *fill the envelope, do not renumber it.*
+- Consumers matching the exact `detail` string of a Zod failure, an
+  infrastructure failure, or the two reclassified 404s must re-pin. Consumers
+  following the documented contract (branch on `code`, act on
+  `remediation.action`, retry iff `retryable`) are unaffected — except that
+  `ER:VAL` and `ER:NIMP` now each carry two possible actions, so an engine must
+  dispatch on `remediation.action` rather than on `code` alone
+  ([frame-sdk-spec §5.2](./docs/frame-sdk-spec.md)).
+
+### Known residual
+
+- `ER:VER` is `retryable: true` with remediation `reread_retry`, which requires
+  the request to change; under frame-vocabulary's definition of `retryable`
+  ("may the *same* request succeed later unchanged") these disagree. Both are
+  documented in ADR-0001 and acted on by consumers, so the (status, retryable,
+  remediation) triple of all 14 classes is now **pinned by a test** rather than
+  changed. Resolving it is a contract change for a superseding ADR.
+
 ## [5.0.2] — 2026-08-14
 
 ### Fixed

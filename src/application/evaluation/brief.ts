@@ -42,7 +42,7 @@ async function getBrief(req: FastifyRequest, reply: FastifyReply): Promise<unkno
   return withRequestTenant(req, async () => {
     const problemId = (req.params as { problemId: string }).problemId;
     const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-    if (!prob.length) throw Errors.notFound("problem not found");
+    if (!prob.length) throw Errors.notFound({ resource: "Problem", id: problemId, path: "/problemId" });
 
     // Claims first — their ids scope the disputes query (disputes has no problemId).
     const claimRows = await ANY(

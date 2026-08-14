@@ -91,7 +91,7 @@ async function resolve(req: FastifyRequest, reply: FastifyReply): Promise<unknow
       const found = await ANY(tx.select().from(deduplicationResults))
         .where(eq(deduplicationResults.id, id))
         .limit(1);
-      if (!found.length) throw Errors.notFound("dedup review not found");
+      if (!found.length) throw Errors.notFound({ resource: "DeduplicationResult", id });
       const dr = found[0] as Record<string, unknown>;
 
       if (dr.reviewOutcome != null) {
@@ -111,7 +111,7 @@ async function resolve(req: FastifyRequest, reply: FastifyReply): Promise<unknow
           throw Errors.validationFailed("cannot merge: this verdict has no target to supersede into");
         }
         const src = await ANY(tx.select().from(claims)).where(eq(claims.id, dr.sourceId as string)).limit(1);
-        if (!src.length) throw Errors.notFound("source claim no longer exists");
+        if (!src.length) throw Errors.notFound({ resource: "Claim", id: dr.sourceId as string, path: "/sourceId" });
         const previousState = (src[0] as Record<string, unknown>).lifecycleStatus ?? null;
 
         // Supersede the source by the target, audited (§6.2 semantics). Idempotent

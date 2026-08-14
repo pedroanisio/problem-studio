@@ -127,9 +127,9 @@ describe("triplestore requests (stubbed fetch)", () => {
 
   it("throws on a non-ok response", async () => {
     const calls: any[] = [];
-    await expect(sparqlQuery("bad", cfg(), stubFetch(calls, { ok: false, status: 400 }))).rejects.toThrow(/fuseki query failed: 400/);
+    await expect(sparqlQuery("bad", cfg(), stubFetch(calls, { ok: false, status: 400 }))).rejects.toThrow(/fuseki: query failed \(upstream status 400\)/);
     await expect(deleteProblemGraph("tenant-a", "p1", cfg(), stubFetch(calls, { ok: false, status: 500 }))).rejects.toThrow(
-      /fuseki graph delete failed: 500/,
+      /fuseki: graph delete failed \(upstream status 500\)/,
     );
   });
 });

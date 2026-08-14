@@ -28,16 +28,18 @@ describe("validation error envelope helpers", () => {
   });
 
   it("maps domain-law rule failures into one violation per rule", () => {
-    const error = validationErrorFromRules("claim state is inconsistent", [
-      "qualityStatus VRF requires lifecyclePhase ACT",
-      "confidenceLevel high is inconsistent with qualityStatus RFT",
-    ]);
+    const error = validationErrorFromRules(
+      "claim state is inconsistent",
+      ["qualityStatus VRF requires lifecyclePhase ACT", "confidenceLevel high is inconsistent with qualityStatus RFT"],
+      { rule: "claim-state-legality", law: "ADR-0003:claim-state-legality" },
+    );
 
     expect(error.errorClass).toBe("validation_failed");
     expect(error.extra.violations).toEqual([
-      { path: "/", rule: "domain-rule", expected: "qualityStatus VRF requires lifecyclePhase ACT" },
-      { path: "/", rule: "domain-rule", expected: "confidenceLevel high is inconsistent with qualityStatus RFT" },
+      { path: "/", rule: "claim-state-legality", expected: "qualityStatus VRF requires lifecyclePhase ACT" },
+      { path: "/", rule: "claim-state-legality", expected: "confidenceLevel high is inconsistent with qualityStatus RFT" },
     ]);
+    expect(error.law).toBe("ADR-0003:claim-state-legality");
   });
 
   it("uses explicit fallback violations when structured validation detail is absent", () => {

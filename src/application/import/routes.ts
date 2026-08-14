@@ -75,7 +75,7 @@ async function importWorks(req: FastifyRequest, reply: FastifyReply): Promise<un
 
   await withRequestTenant(req, async () => {
     const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-    if (!prob.length) throw Errors.notFound("problem not found");
+    if (!prob.length) throw Errors.notFound({ resource: "Problem", id: problemId, path: "/problemId" });
   });
 
   const feed = await resolveFeed(parsed.data);

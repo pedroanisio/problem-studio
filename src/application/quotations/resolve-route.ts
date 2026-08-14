@@ -48,7 +48,7 @@ async function resolveQuotation(req: FastifyRequest, reply: FastifyReply): Promi
     )
       .where(eq(quotations.id, quotationId))
       .limit(1);
-    if (!rows.length) throw Errors.notFound("Quotation not found");
+    if (!rows.length) throw Errors.notFound({ resource: "Quotation", id: quotationId });
     return rows[0] as { id: string; tenantId: string; problemId: string; body: string; sourceLocator: unknown };
   });
 

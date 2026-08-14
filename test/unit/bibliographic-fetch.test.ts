@@ -21,7 +21,7 @@ describe("fetchArxiv", () => {
     expect(calls[0].init.method).toBe("GET");
   });
   it("throws on a non-ok response", async () => {
-    await expect(fetchArxiv("x", 10, cfg, stub([], "", false))).rejects.toThrow(/arxiv fetch failed: 503/);
+    await expect(fetchArxiv("x", 10, cfg, stub([], "", false))).rejects.toThrow(/arxiv: fetch failed \(upstream status 503\)/);
   });
 });
 

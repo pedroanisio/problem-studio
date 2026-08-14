@@ -34,7 +34,7 @@ async function getGenerativeness(req: FastifyRequest, reply: FastifyReply): Prom
   return withRequestTenant(req, async () => {
     const problemId = (req.params as { problemId: string }).problemId;
     const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-    if (!prob.length) throw Errors.notFound("problem not found");
+    if (!prob.length) throw Errors.notFound({ resource: "Problem", id: problemId, path: "/problemId" });
 
     const [claimRows, relRows, findingRows, citationRows] = await Promise.all([
       ANY(currentDb().select({ id: claims.id, kind: claims.kind, lifecycleStatus: claims.lifecycleStatus }).from(claims)).where(eq(claims.problemId, problemId)),

@@ -28,7 +28,7 @@ disclaimer:
 | **Date** | 2026-06-05 |
 | **Invariant** | C7 (FRAME vocabulary §10 *Roots & enforced invariants*) |
 | **Vocabulary** | [`static/refs/human-readable/frame-vocabulary.md`](../../static/refs/human-readable/frame-vocabulary.md) §12 (`ER:*`, currently *proposed*) |
-| **Related** | [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md) (the `STRICT`/`ADVISORY` reference policy that raises `ER:REF`) |
+| **Related** | [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md) (the `STRICT`/`ADVISORY` reference policy that raises `ER:REF`); [ADR-0015](0015-agent-navigable-error-envelope.md) **refines this envelope** — it populates `law`, makes `violations[].rule` a compiler-enforced stable id, adds `violations[].allowed[]`, and fixes the classification of upstream failures. No class defined here changed status. |
 | **Scope** | Every rejected write on the FRAME CRUD/command API |
 
 ---

@@ -54,7 +54,7 @@ async function getDossier(req: FastifyRequest, reply: FastifyReply): Promise<unk
   return withRequestTenant(req, async () => {
     const problemId = (req.params as { id: string }).id;
     const probRows = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-    if (!probRows.length) throw Errors.notFound("Problem not found");
+    if (!probRows.length) throw Errors.notFound({ resource: "Problem", id: problemId });
 
     // One parallel query per problem-scoped collection.
     const scoped = problemScopedEntities();

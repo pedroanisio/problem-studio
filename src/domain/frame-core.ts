@@ -327,6 +327,18 @@ export function assertStableAtSessionBoundary(
     );
 }
 
+/**
+ * The evidence types that would satisfy the C2 evidence law for `qualityStatus`.
+ * Exported so the API can tell an agent which evidence to add rather than
+ * leaving it to parse the prose of the rejection.
+ */
+export function acceptableEvidenceTypesFor(qualityStatus: QualityStatus): EvidenceType[] {
+  if (qualityStatus === "VRF") return [...MEDIUM_OR_STRONG_EVIDENCE];
+  if (qualityStatus === "RFT") return ["E:CTR"];
+  if (qualityStatus === "DRV") return [...STRONG_OR_DERIVED_EVIDENCE];
+  return [];
+}
+
 export function assertClaimEvidenceConsistency(
   claim: { qualityStatus: QualityStatus },
   evidence: Array<{ evidenceType: EvidenceType }>,

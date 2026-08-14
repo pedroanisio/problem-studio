@@ -1,7 +1,46 @@
+/**
+ * The complete published remediation vocabulary, as a runtime constant.
+ *
+ * This exists so the OpenAPI `remediation.action` enum can be derived from the
+ * WHOLE vocabulary. Deriving it from `ERROR_REGISTRY` (as it briefly was) only
+ * captures the 12 per-class DEFAULTS and silently omits every action emitted as
+ * a per-site override — which would make a spec-validating consumer reject a
+ * perfectly valid envelope.
+ *
+ * The `Remediation` union below is built from these literals, so the type and
+ * the published enum cannot drift apart.
+ */
+export const REMEDIATION_ACTIONS = [
+  // Transport / CRUD repairs.
+  "correct_field",
+  "create_referent",
+  "create_or_fix_id",
+  "reread_retry",
+  "use_existing",
+  "new_idempotency_key",
+  "legal_transition",
+  "wait_retry",
+  "reauthenticate",
+  "escalate",
+  "backoff_retry",
+  "abandon",
+  // Epistemic moves (ADR-0016). Each one ships with a gate that emits it: a
+  // vocabulary entry with no emitter is advertised surface that does not exist.
+  "add_evidence",
+  "record_verification",
+  "dispose_claim",
+  "resolve_conflict",
+  "raise_strength",
+  "supersede_instead",
+] as const;
+
+export type RemediationAction = (typeof REMEDIATION_ACTIONS)[number];
+
 export type Remediation =
   | { action: "correct_field" }
   | { action: "create_referent"; resource: string; businessKey: string; then: "retry" }
-  | { action: "create_or_fix_id" }
+  /** `resource`/`id` say WHICH addressed resource was absent — a route may carry several. */
+  | { action: "create_or_fix_id"; resource: string; id: string }
   | { action: "reread_retry" }
   | { action: "use_existing"; id: string }
   | { action: "new_idempotency_key" }
@@ -10,13 +49,33 @@ export type Remediation =
   | { action: "reauthenticate" }
   | { action: "escalate" }
   | { action: "backoff_retry" }
-  | { action: "abandon" };
+  | { action: "abandon" }
+  // ── Epistemic moves (ADR-0016) ────────────────────────────────────────────
+  /** The claim cannot reach the requested status until qualifying evidence exists (C2). */
+  | { action: "add_evidence"; claimId: string; acceptableEvidenceTypes: string[] }
+  /** Evidence proves a claim CAN be verified; this says nobody has recorded that they DID (C2). */
+  | { action: "record_verification"; claimId: string }
+  /** Unreviewed premises must be disposed in the acting session before they can be leaned on. */
+  | { action: "dispose_claim"; claimIds: string[]; frameSessionId: string; disposition: "accepted" }
+  /** Both parties to a contradiction are quarantined until the conflict is resolved. */
+  | { action: "resolve_conflict"; claimIds: string[] }
+  /** Supporting evidence exists but is weaker than the floor the claim declares. */
+  | { action: "raise_strength"; claimId: string; minStrength: string }
+  /** Trusted knowledge falls only to counter-evidence or supersession — never a rewrite. */
+  | { action: "supersede_instead"; claimId: string };
 
 export interface Violation {
   path: string;
   value?: unknown;
   rule: string;
   expected?: string;
+  /**
+   * The legal target values, when the violated rule defines a closed set (e.g.
+   * the ADR-0003 claim transition matrix). `expected` states the constraint for
+   * the human reviewer; `allowed` is what an agent branches on, so it never has
+   * to parse prose to learn its next legal move.
+   */
+  allowed?: string[];
   policy?: "STRICT" | "ADVISORY";
 }
 
@@ -96,7 +155,7 @@ export const WIRE_TO_CODE: Record<ErrorClass, ErrorCode> = Object.fromEntries(
 ) as Record<ErrorClass, ErrorCode>;
 
 export function isErrorClass(value: string): value is ErrorClass {
-  return Object.prototype.hasOwnProperty.call(ERROR_REGISTRY, value);
+  return Object.hasOwn(ERROR_REGISTRY, value);
 }
 
 // RFC 9457 `type` for a registry class: a path-absolute URI reference
@@ -120,8 +179,61 @@ export function defaultRemediation(errorClass: ErrorClass): Remediation {
       return { action, allowed: [] };
     case "wait_retry":
       return { action, retryAfter: 0 };
+    case "create_or_fix_id":
+      return { action, resource: "unknown", id: "unknown" };
     default:
       return { action } as Remediation;
+  }
+}
+
+/**
+ * An upstream dependency failed. Thrown by `src/infrastructure/**`, which must
+ * not know about HTTP: `handleError` maps this to `external_service_failed`
+ * (ER:EXT, 502, retryable, `backoff_retry`).
+ *
+ * Before this type existed those failures were raised as bare `Error`s and fell
+ * through to the terminal `internal_error` branch — a Fuseki hiccup told the
+ * agent to stop and escalate to a human when the correct move was bounded
+ * backoff.
+ *
+ * `upstreamBody` is deliberately NOT part of `message`: the message becomes the
+ * envelope's `detail` and is returned to the caller, so echoing an upstream
+ * response body there would forward another system's payload to our client.
+ * Keep it on the instance for server-side logging only.
+ */
+export class ExternalServiceError extends Error {
+  constructor(
+    readonly service: string,
+    readonly reason: string,
+    readonly upstreamStatus?: number,
+    readonly upstreamBody?: string,
+  ) {
+    super(upstreamStatus == null ? `${service}: ${reason}` : `${service}: ${reason} (upstream status ${upstreamStatus})`);
+    this.name = "ExternalServiceError";
+  }
+}
+
+/**
+ * An external-service call was refused before it left this process because the
+ * CALLER's input broke the service's contract (an oversized statement, too many
+ * axioms). This is a 422 the client can fix, not a 500 fault of ours — it used
+ * to be a bare `Error` and therefore reported as `internal_error`.
+ *
+ * Like `ExternalServiceError` this is HTTP-agnostic on purpose: infrastructure
+ * must not construct `DomainError` (ADR-0001 keeps that behind the typed
+ * factories, pinned by test/adr-error-factory-drift.test.ts), so the mapping to
+ * an envelope happens once, in `handleError`.
+ */
+export class ExternalInputRejectedError extends Error {
+  constructor(
+    readonly service: string,
+    readonly path: string,
+    readonly rule: string,
+    readonly expected: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ExternalInputRejectedError";
   }
 }
 

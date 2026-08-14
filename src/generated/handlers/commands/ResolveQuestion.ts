@@ -16,7 +16,7 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
     // Spec effect: modify Question -> status "resolved" (op: modify).
     const questionId = (cmd as Record<string, unknown>)["questionId"] as string;
     const question = await getQuestionById(questionId);
-    if (!question) throw Errors.notFound("Question '" + questionId + "' not found");
+    if (!question) throw Errors.notFound({ resource: "Question", id: questionId });
 
     // Optional optimistic concurrency: an If-Match header pins the expected version.
     const __ifMatch = req.headers["if-match"];

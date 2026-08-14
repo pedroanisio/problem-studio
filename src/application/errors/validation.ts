@@ -1,6 +1,6 @@
 import type { ZodError } from "zod";
 
-import type { Violation } from "../../generated/errors.js";
+import type { Remediation, Violation } from "../../generated/errors.js";
 import { Errors } from "./factories.js";
 
 function escapeJsonPointerSegment(segment: string): string {
@@ -20,11 +20,27 @@ export function violationsFromZod(error: ZodError): Violation[] {
   }));
 }
 
+/**
+ * A one-line human summary of a Zod failure.
+ *
+ * `ZodError.message` is the pretty-printed JSON of the issue array. Using it as
+ * `detail` shipped the machine payload twice — once unreadable (embedded JSON
+ * with newlines, inside a JSON string) and once structured in `violations` —
+ * on the most frequent error class in the API. frame-vocabulary §12 is explicit
+ * that `detail` is for the human reviewer and that agents must never parse it
+ * for control flow, so the structure belongs in `violations` alone.
+ */
+export function summarizeZodIssues(error: ZodError): string {
+  const paths = error.issues.map((issue) => jsonPointer(issue.path));
+  const unique = [...new Set(paths)];
+  return `validation failed for ${unique.length} field${unique.length === 1 ? "" : "s"}: ${unique.join(", ")}`;
+}
+
 export function validationErrorFromZod(error: ZodError | undefined, fallback = "invalid request") {
   if (!error) {
     return Errors.validationFailed(fallback, [{ path: "/", rule: "invalid_request", expected: fallback }]);
   }
-  return Errors.validationFailed(error.message, violationsFromZod(error));
+  return Errors.validationFailed(summarizeZodIssues(error), violationsFromZod(error));
 }
 
 export function validationErrorForField(input: {
@@ -44,11 +60,41 @@ export function validationErrorForField(input: {
   ]);
 }
 
-export function validationErrorFromRules(message: string, rules: string[], options: { path?: string; rule?: string } = {}) {
-  const violations = (rules.length ? rules : [message]).map((rule) => ({
+/**
+ * Raise a FRAME law violation.
+ *
+ * `rule` is REQUIRED, and deliberately so. It used to default to the string
+ * `"domain-rule"`, which meant every gate in the system — a vacuous falsifier, a
+ * circular justification, a demotion the transition matrix forbids — reported
+ * the same non-identifier, leaving an agent no choice but to parse `detail`
+ * (the one thing frame-vocabulary §12 tells it never to do). Making the
+ * parameter required turns the type checker into the guard: a new gate cannot
+ * be added without naming the rule it enforces.
+ *
+ * `law` names the governing invariant (`C2`, `C5`, an ADR id). §12 has always
+ * documented the field; until now only `reference-policy:STRICT` populated it.
+ *
+ * `allowed` carries the legal target values when the rule defines a closed set,
+ * so the agent's next move is data rather than prose.
+ */
+export function validationErrorFromRules(
+  message: string,
+  rules: string[],
+  options: {
+    path?: string;
+    rule: string;
+    law?: string;
+    value?: unknown;
+    allowed?: string[];
+    remediation?: Remediation;
+  },
+) {
+  const violations: Violation[] = (rules.length ? rules : [message]).map((rule) => ({
     path: options.path ?? "/",
-    rule: options.rule ?? "domain-rule",
+    rule: options.rule,
     expected: rule,
+    ...(options.value !== undefined ? { value: options.value } : {}),
+    ...(options.allowed !== undefined ? { allowed: options.allowed } : {}),
   }));
-  return Errors.validationFailed(message, violations);
+  return Errors.validationFailed(message, violations, options.law, options.remediation);
 }

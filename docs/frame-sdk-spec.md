@@ -186,9 +186,70 @@ vocabulary §12 contract — *branch on `code`, act on `remediation.action`, ret
 | `ER:VER` | `reread_retry` | GET current, reapply patch onto new `version`, resubmit |
 | `ER:RATE` | `wait_retry` | sleep `retryAfter`, resubmit |
 | `ER:DUP` | `use_existing` | surface `remediation.id`; **never** auto-recreate |
-| `ER:VAL` / `ER:FBD` / `ER:NIMP` | (none) | throw typed; `retryable:false` — no auto-retry |
+| `ER:VAL` | `correct_field` | throw typed with `violations[]`; no auto-retry |
+| `ER:VAL` | `abandon` | throw typed and **do not** offer a field fix — no correction can satisfy the rule (a cycle, a terminal void) |
+| `ER:EXT` | `backoff_retry` | bounded exponential backoff; the upstream service and status are in `detail`, never its body |
+| `ER:NIMP` | `abandon` | unsupported here — stop pursuing the capability |
+| `ER:NIMP` | `escalate` | **configurable, not absent** — surface to the operator; do not treat as permanently unavailable |
+| `ER:FBD` | `escalate` | throw typed; `retryable:false` — no auto-retry |
+| `ER:NFD` | `create_or_fix_id` | `remediation.resource`/`.id` name the absent resource; create it or correct that id |
+| `ER:NFD` | `abandon` | the path matches no route — there is nothing to create |
 
-`detail`/`title` are never parsed for control flow. Determinism of this engine is itself a
+**Epistemic remediations (ADR-0016).** Six actions describe a FRAME move rather
+than a field edit. They arrive as `ER:VAL`/422, and **none can be satisfied by
+resubmitting a corrected field** — an engine that treats them as `correct_field`
+loops forever:
+
+| action | engine behavior |
+|---|---|
+| `add_evidence` | POST `/evidence` for `claimId` with an `evidenceType` from `acceptableEvidenceTypes`, then replay the original write |
+| `record_verification` | POST `/verifications` for `claimId` with `result: true`, then replay |
+| `dispose_claim` | record `disposition` for each of `claimIds` in `frameSessionId`, then replay |
+| `resolve_conflict` | surface to the caller — resolving a contradiction is a judgement (scope repair vs supersession vs refutation) and must **never** be automated |
+| `raise_strength` | surface: acquiring stronger evidence is not a mechanical retry |
+| `supersede_instead` | surface: superseding `claimId` authors a new claim; the SDK must not invent one |
+
+**Which writes can raise these (ADR-0017).** `resolve_conflict` and
+`dispose_claim` are no longer confined to `/justification-sets`: a
+`POST`/`PATCH` on `/claim-relationships` with `type: "depends_on"` passes the
+same premise gates, because ADR-0012 makes those edges an implicit justification
+set. An SDK's claim-graph helpers must therefore expect an epistemic refusal from
+relationship writes too, and may pass the transient `frameSessionId` on such a
+write to opt into the session-relative disposition check. Quarantine needs no
+such declaration — it is checked unconditionally.
+
+Only the first three are candidates for the bounded auto-remediation loop, and
+even those are opt-in. The last three are **terminal for the engine**: they are
+reported to the caller with the typed error. Auto-resolving a contradiction or
+minting a superseding claim would be the SDK fabricating epistemic content —
+precisely what the Verification Law exists to prevent.
+
+A worked two-step walk (the loop's canonical case): a `VRF` write on a bare
+claim returns `add_evidence`; after the evidence row it returns
+`record_verification`; after the verification row it succeeds. The engine
+reaches `VRF` deterministically without reading one word of `detail`.
+
+Note that `code` alone no longer determines the SDK's behaviour: `ER:VAL` now
+carries eight distinct actions and `ER:NFD` and `ER:NIMP` two each. **Dispatch on `remediation.action`,
+using `code` for the typed class** — an engine that switches on `code` will
+offer a field correction for a circular justification, which cannot be corrected.
+
+**Per-violation fields the engine must use (ADR-0015):**
+
+| field | use |
+|---|---|
+| `violations[].rule` | stable constraint id (`claim-transition-matrix`, `claim-dag-acyclic`, `falsifier-admission`, …). The branch key for rule-specific handling. Never `"domain-rule"`. |
+| `violations[].allowed[]` | the legal target values for a closed-set rule. **Empty array = terminal**: no target is reachable, so a "pick another target" retry must not be attempted. |
+| `law` | the governing FRAME invariant (`C2`, `C5`, `ADR-0003:claim-transition-matrix`, `VISION:methodic-doubt`, …). Use for diagnostics and for method-layer preflight (§5.4); the vocabulary is published in frame-vocabulary §12. |
+
+The claim transition matrix is the worked example: a refused demotion arrives as
+`ER:VAL` + `law: "ADR-0003:claim-transition-matrix"` + `violations[0].allowed:
+["VRF","RFT"]`. The engine can pick a legal target without a second call to
+`GET /frame/vocabulary` — and must treat `allowed: []` as "stop", not "retry".
+
+`detail`/`title` are never parsed for control flow. `detail` is a one-line human
+summary; it never contains serialized structure (that is `violations[]`) and never
+contains an upstream service's response body. Determinism of this engine is itself a
 quality-attribute scenario (§6.3) and a drift seam (S5).
 
 ### 5.3 Resources (CRUD) — codegen

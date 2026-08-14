@@ -29,6 +29,9 @@ async function mergeProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
   if (sourceId === targetId) {
     throw validationErrorFromRules("a problem cannot be merged into itself", ["self-merge"], {
       path: "/fromProblemId",
+      rule: "self-merge",
+      law: "VISION:merge",
+      remediation: { action: "abandon" },
     });
   }
 
@@ -36,7 +39,7 @@ async function mergeProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     const db = ANY(currentDb());
     const load = async (id: string) => {
       const rows = await db.select().from(problems).where(eq(problems.id, id)).limit(1);
-      if (!rows.length) throw Errors.notFound(`Problem '${id}' not found`);
+      if (!rows.length) throw Errors.notFound({ resource: "Problem", id });
       enforceTenant(String(rows[0].tenantId), req.tenant as NonNullable<typeof req.tenant>);
       return rows[0] as Record<string, unknown>;
     };

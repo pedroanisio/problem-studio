@@ -168,7 +168,7 @@ describe("canonical extractor integration", () => {
     ).rejects.toMatchObject({ service: "canonical_extractor" });
     await expect(
       extractCanonicalTriples("Venus is a planet.", { url: "http://extractor.local" }, fakeFetch as typeof fetch, options),
-    ).rejects.toMatchObject({ service: "canonical_extractor", message: "canonical extractor circuit open" });
+    ).rejects.toMatchObject({ service: "canonical_extractor", message: "canonical_extractor: circuit open" });
 
     expect(calls).toBe(1);
 
@@ -191,9 +191,12 @@ describe("canonical extractor integration", () => {
         maxStatementChars: 8,
       }),
     ).rejects.toMatchObject({
+      // Oversized input is the caller's mistake: ER:VAL, not a service failure.
+      name: "ExternalInputRejectedError",
       service: "canonical_extractor",
-      message: "canonical extractor statement exceeds 8 characters",
-      fallbackUsed: false,
+      path: "/statement",
+      rule: "max-statement-chars",
+      message: "statement exceeds the canonical extractor limit of 8 characters",
     });
 
     const fallback = await extractCanonicalTriples(
@@ -212,7 +215,7 @@ describe("canonical extractor integration", () => {
     ).toBe(2);
     expect(fallback.extractionMethod).toBe("external_canonical_extractor_fallback_deterministic_pattern_v1");
     expect(fallback.externalFailure).toMatchObject({
-      message: "canonical extractor statement exceeds 8 characters",
+      message: "statement exceeds the canonical extractor limit of 8 characters",
       fallbackUsed: true,
     });
   });

@@ -25,7 +25,7 @@ async function getFrontier(req: FastifyRequest, reply: FastifyReply): Promise<un
   return withRequestTenant(req, async () => {
     const problemId = (req.params as { id: string }).id;
     const found = await ANY(currentDb().select({ id: problems.id }).from(problems)).where(eq(problems.id, problemId)).limit(1);
-    if (!found.length) throw Errors.notFound("Problem not found");
+    if (!found.length) throw Errors.notFound({ resource: "Problem", id: problemId });
 
     const constructionRows = await ANY(
       currentDb().select({ id: constructions.id, name: constructions.name }).from(constructions),

@@ -28,10 +28,37 @@ async function ctx(sub: string) {
     ).json();
   const contradicts = (a: string, b: string) =>
     post("/claim-relationships", { problemId: problem.id, fromClaimId: a, toClaimId: b, type: "contradicts" });
-  return { post, get, problem, agent, claim, contradicts };
+  const session = async () =>
+    (
+      await post("/frame-sessions", {
+        problemId: problem.id, agentId: agent.id, formalizationLevel: "FL-2", startedAt: iso,
+      })
+    ).json();
+  return { post, get, problem, agent, claim, contradicts, session };
 }
 
 describe("contradiction as an event (ADR-0014)", () => {
+  // ADR-0016: quarantine is not a field the writer can correct — the conflict
+  // must be resolved first. The refusal names both parties so the agent can act.
+  it("tells an agent to resolve the conflict when a quarantined claim is used as a premise", async () => {
+    const { post, problem, claim, contradicts, session } = await ctx("quarantine-remediation");
+    const a = await claim("the bound is 42");
+    const b = await claim("the bound exceeds 100");
+    expect((await contradicts(a.id, b.id)).statusCode).toBe(201);
+    const goal = await claim("a downstream goal");
+    const fs = await session();
+
+    const gated = await post("/justification-sets", {
+      problemId: problem.id, claimId: goal.id, members: [a.id], frameSessionId: fs.id,
+    });
+
+    expect(gated.statusCode, gated.body).toBe(422);
+    const body = gated.json();
+    expect(body.law).toBe("VISION:contradiction");
+    expect(body.violations[0].rule).toBe("conflict-quarantine");
+    expect(body.remediation).toEqual({ action: "resolve_conflict", claimIds: [a.id] });
+  });
+
   it("asserting contradicts quarantines both claims and fires ClaimConflictRaised", async () => {
     const { get, claim, contradicts } = await ctx("raise");
     const a = await claim("the bound is 42");

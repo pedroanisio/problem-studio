@@ -14,7 +14,7 @@ import { getTableColumns } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
-import { ERROR_REGISTRY, type ErrorClass } from "../../generated/errors.js";
+import { ERROR_REGISTRY, type ErrorClass , REMEDIATION_ACTIONS } from "../../generated/errors.js";
 import { openapi } from "../../generated/openapi.js";
 import { APPLICATION_AUTH_SCHEMES } from "../../generated/middleware/auth.js";
 
@@ -88,22 +88,47 @@ export function buildProblemDetailsSchema(): Record<string, unknown> {
       type: { type: "string", format: "uri", description: "URI reference identifying the error class." },
       title: { type: "string", description: "Stable, human-readable error class." },
       status: { type: "integer", description: "HTTP status code." },
-      detail: { type: "string", description: "Human-readable explanation specific to this occurrence." },
+      detail: {
+        type: "string",
+        description:
+          "Human-readable explanation specific to this occurrence. For the human reviewer only — "
+          + "an agent branches on `code`, `law` and `violations[]`, never on this string.",
+      },
       instance: { type: "string", description: "Request or trace identifier." },
       code: { type: "string", enum: Object.values(ERROR_REGISTRY).map((row) => row.code) },
       retryable: { type: "boolean" },
       retryAfter: { type: "integer", minimum: 0 },
-      law: { type: ["string", "null"] },
+      law: {
+        type: ["string", "null"],
+        description:
+          "The governing FRAME invariant the write violated — an enforced-invariant id (`C2` the "
+          + "Verification Law, `C5` the acyclic claim DAG), an ADR rule id "
+          + "(`ADR-0003:claim-transition-matrix`), or `reference-policy:STRICT`. Null when the "
+          + "rejection is not governed by a named law.",
+      },
       violations: {
         type: "array",
         items: {
           type: "object",
           additionalProperties: false,
           properties: {
-            path: { type: "string" },
-            value: {},
-            rule: { type: "string" },
-            expected: { type: "string" },
+            path: { type: "string", description: "JSON Pointer into the request body." },
+            value: { description: "The offending value." },
+            rule: {
+              type: "string",
+              description:
+                "Stable identifier of the constraint that rejected the write "
+                + "(e.g. `claim-transition-matrix`, `claim-dag-acyclic`, `falsifier-admission`). "
+                + "Branch on this, not on `expected`.",
+            },
+            expected: { type: "string", description: "The constraint, stated for the human reviewer." },
+            allowed: {
+              type: "array",
+              items: { type: "string" },
+              description:
+                "The legal target values, when the rule defines a closed set. An empty array means "
+                + "the current state is terminal — no target is reachable.",
+            },
             policy: { type: "string", enum: ["STRICT", "ADVISORY"] },
           },
           required: ["path", "rule"],
@@ -112,8 +137,18 @@ export function buildProblemDetailsSchema(): Record<string, unknown> {
       remediation: {
         type: "object",
         additionalProperties: true,
+        description: "The next step, keyed by `action`. Perform it, then retry iff `retryable`.",
         properties: {
-          action: { type: "string" },
+          // The WHOLE vocabulary, not just the per-class defaults: the epistemic
+          // actions are emitted as per-site overrides, so deriving this from
+          // ERROR_REGISTRY would omit them and make a spec-validating consumer
+          // reject a valid envelope.
+          action: { type: "string", enum: [...REMEDIATION_ACTIONS] },
+          allowed: {
+            type: "array",
+            items: { type: "string" },
+            description: "For `legal_transition`: the reachable target states. Empty means terminal.",
+          },
         },
         required: ["action"],
       },

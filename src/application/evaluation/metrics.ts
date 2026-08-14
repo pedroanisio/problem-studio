@@ -31,7 +31,7 @@ async function getMetrics(req: FastifyRequest, reply: FastifyReply): Promise<unk
   return withRequestTenant(req, async () => {
     const problemId = (req.params as { problemId: string }).problemId;
     const prob = await ANY(currentDb().select().from(problems)).where(eq(problems.id, problemId)).limit(1);
-    if (!prob.length) throw Errors.notFound("problem not found");
+    if (!prob.length) throw Errors.notFound({ resource: "Problem", id: problemId, path: "/problemId" });
 
     const [claimRows, factRows, evidenceRows, limitationRows] = await Promise.all([
       ANY(currentDb().select({ id: claims.id, kind: claims.kind }).from(claims)).where(eq(claims.problemId, problemId)),

@@ -95,7 +95,7 @@ Status: **GA** = implemented & tested · **Partial** = present, incomplete/unsee
 | Capability | Status | Current gating | Evidence |
 |---|---|---|---|
 | RDF export (deterministic SQL→Turtle) | GA | always-on | `src/application/rdf/export.ts` |
-| Fuseki sync + curated SPARQL (named graph per tenant+problem) | GA | `FUSEKI_URL` (global; 503 if unset) | `src/infrastructure/triplestore.ts` `tripleStoreConfig()` |
+| Fuseki sync + curated SPARQL (named graph per tenant+problem) | GA | `FUSEKI_URL` (global; 501 if unset) | `src/infrastructure/triplestore.ts` `tripleStoreConfig()` |
 | Curated ontology layer (entity/property equivalences, axioms) | GA | always-on | `crud/entities.ts` `EntityEquivalence` entity def |
 | Bibliographic import (ArXiv/PubMed) | GA | `ARXIV_API_URL`/`PUBMED_API_URL` (default public) | `src/infrastructure/bibliographic-fetch.ts` |
 

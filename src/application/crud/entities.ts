@@ -723,6 +723,11 @@ export const ENTITIES: EntityDef[] = [
         toClaimId: reqText,
         type: enumOf(claimRelationshipType),
         rationale: optText,
+        // TRANSIENT (ADR-0017), never stored: declaring the acting session opts
+        // a `depends_on` write into the use-forces-disposition gate, exactly as
+        // it does on a justification-set write. A depends_on edge IS an implicit
+        // justification set (ADR-0012), so the same rule must reach it.
+        frameSessionId: optText,
       },
       (data, ctx) => {
         if (data.fromClaimId === data.toClaimId) {

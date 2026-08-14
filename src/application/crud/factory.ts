@@ -52,6 +52,8 @@ import {
   assertClaimEvidenceConsistency,
   assertClaimVerificationConsistency,
   assertStableAtSessionBoundary,
+  acceptableEvidenceTypesFor,
+  CLAIM_QUALITY_TRANSITIONS,
   claimStateErrors,
   claimTransitionErrors,
   defaultVerdictCritical,
@@ -369,7 +371,14 @@ function applyFrameClaimState(data: Record<string, unknown>, existing?: Record<s
     (data.lifecycleStatus != null && data.qualityStatus == null ? undefined : existing?.lifecyclePhase)) as LifecyclePhase | undefined;
   const state = normalizeClaimState({ qualityStatus, lifecyclePhase, lifecycleStatus });
   const stateErrors = claimStateErrors(state);
-  if (stateErrors.length) throw validationErrorFromRules(stateErrors.join("; "), stateErrors);
+  if (stateErrors.length) {
+    throw validationErrorFromRules(stateErrors.join("; "), stateErrors, {
+      path: "/qualityStatus",
+      rule: "claim-state-legality",
+      law: "ADR-0003:claim-state-legality",
+      value: state.qualityStatus,
+    });
+  }
 
   // The explicit transition relation T:(State, Event) → State′ (ADR-0003):
   // creation is an entry, not a transition, so the matrix applies only when an
@@ -381,7 +390,28 @@ function applyFrameClaimState(data: Record<string, unknown>, existing?: Record<s
     };
     const transitionErrors = claimTransitionErrors(from, state);
     if (transitionErrors.length) {
-      throw validationErrorFromRules(transitionErrors.join("; "), transitionErrors, { path: "/qualityStatus" });
+      // ADR-0003 §4 records this refusal as 422/ER:VAL, so the class is unchanged.
+      // What changes is that the matrix now hands the agent its legal targets as
+      // data instead of leaving them to be inferred from prose or a second call.
+      // RFT is terminal — its correction is a NEW claim, so there is no move on
+      // this row to instruct. Everything else that the matrix refuses has one
+      // lawful path out, and `supersede_instead` names it.
+      if (from.qualityStatus === "RFT") {
+        throw validationErrorFromRules(transitionErrors.join("; "), transitionErrors, {
+          path: "/qualityStatus",
+          rule: "claim-transition-matrix",
+          law: "ADR-0003:claim-transition-matrix",
+          value: state.qualityStatus,
+          allowed: [...CLAIM_QUALITY_TRANSITIONS[from.qualityStatus]],
+          remediation: { action: "abandon" },
+        });
+      }
+      throw Errors.supersessionRequired({
+        message: transitionErrors.join("; "),
+        claimId: String(existing.id),
+        allowed: [...CLAIM_QUALITY_TRANSITIONS[from.qualityStatus]],
+        value: state.qualityStatus,
+      });
     }
   }
 
@@ -389,11 +419,23 @@ function applyFrameClaimState(data: Record<string, unknown>, existing?: Record<s
   const derivedConfidence = frameConfidenceLevel(state.qualityStatus);
   if (data.lifecycleStatus != null && data.lifecycleStatus !== derivedLifecycle) {
     const message = `lifecycleStatus '${String(data.lifecycleStatus)}' is inconsistent with ${state.qualityStatus}/${state.lifecyclePhase}`;
-    throw validationErrorFromRules(message, [message], { path: "/lifecycleStatus" });
+    throw validationErrorFromRules(message, [message], {
+      path: "/lifecycleStatus",
+      rule: "lifecycle-status-derived",
+      law: "ADR-0003:claim-state-legality",
+      value: data.lifecycleStatus,
+      allowed: [derivedLifecycle],
+    });
   }
   if (data.qualityStatus != null && data.confidenceLevel != null && data.confidenceLevel !== derivedConfidence) {
     const message = `confidenceLevel '${String(data.confidenceLevel)}' is inconsistent with qualityStatus '${state.qualityStatus}'`;
-    throw validationErrorFromRules(message, [message], { path: "/confidenceLevel" });
+    throw validationErrorFromRules(message, [message], {
+      path: "/confidenceLevel",
+      rule: "confidence-level-derived",
+      law: "ADR-0003:claim-state-legality",
+      value: data.confidenceLevel,
+      allowed: [derivedConfidence],
+    });
   }
 
   data.qualityStatus = state.qualityStatus;
@@ -408,10 +450,20 @@ async function enforceClaimEvidenceLaw(
   tx: any = currentDb(),
 ): Promise<void> {
   const rows = await ANY(tx.select({ evidenceType: evidence.evidenceType }).from(evidence)).where(eq(evidence.claimId, claimId));
-  const errors = assertClaimEvidenceConsistency(
+  const evidenceErrors = assertClaimEvidenceConsistency(
     { qualityStatus },
     (rows as Array<{ evidenceType: EvidenceType }>).map((r) => ({ evidenceType: r.evidenceType })),
   );
+  // Evidence is the prerequisite: report it first, so an agent following the
+  // instructions reaches VRF in two steps instead of guessing which half failed.
+  if (evidenceErrors.length) {
+    throw Errors.addEvidenceRequired({
+      message: evidenceErrors.join("; "),
+      claimId,
+      acceptableEvidenceTypes: acceptableEvidenceTypesFor(qualityStatus),
+    });
+  }
+  const errors: string[] = [];
   // Verification-record clause (SURFACE_GAP_AUDIT §4.3): evidence proves the
   // claim CAN be verified; a passing Verification row proves someone DID.
   if (qualityStatus === "VRF") {
@@ -425,7 +477,9 @@ async function enforceClaimEvidenceLaw(
       ),
     );
   }
-  if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/qualityStatus" });
+  if (errors.length) {
+    throw Errors.verificationRecordRequired({ message: errors.join("; "), claimId });
+  }
 }
 
 /** frame-method §3.1: does an auditable GT-3 gate record exist for the problem? */
@@ -455,7 +509,16 @@ async function enforceClaimRelationshipDag(
     type: data.type as ClaimRelationshipType,
   });
   const errors = assertClaimDagAcyclic(rels);
-  if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/claimRelationships" });
+  if (errors.length) {
+    throw validationErrorFromRules(errors.join("; "), errors, {
+      path: "/claimRelationships",
+      rule: "claim-dag-acyclic",
+      law: "C5",
+      value: errors.join("; "),
+      // There is no value to correct: the edge itself cannot exist.
+      remediation: { action: "abandon" },
+    });
+  }
 }
 
 function applyClauseDefaults(data: Record<string, unknown>): void {
@@ -651,7 +714,7 @@ function enforceEvidenceDiscipline(
     throw validationErrorFromRules(
       "strength 'measured' requires an environment binding — a measurement is a fact about a host and a budget (VISION v2)",
       ["measured evidence requires environment"],
-      { path: "/environment" },
+      { path: "/environment", rule: "evidence-strength-environment", law: "ADR-0011:evidence-strength" },
     );
   }
   const wasVoided = existing?.lifecycle === "voided";
@@ -660,7 +723,7 @@ function enforceEvidenceDiscipline(
     throw validationErrorFromRules(
       "voiding is terminal: a voided harness never re-enters service — record new evidence instead",
       ["voided evidence cannot return to valid"],
-      { path: "/lifecycle" },
+      { path: "/lifecycle", rule: "evidence-void-terminal", law: "ADR-0011:evidence-lifecycle", remediation: { action: "abandon" } },
     );
   }
   if (!wasVoided && willBeVoided) {
@@ -668,7 +731,7 @@ function enforceEvidenceDiscipline(
       throw validationErrorFromRules(
         "voiding evidence requires a voidNote: what failed, when, discovered how (VISION v2 evidence lifecycle)",
         ["voidNote required to void evidence"],
-        { path: "/voidNote" },
+        { path: "/voidNote", rule: "evidence-void-note-required", law: "ADR-0011:evidence-lifecycle" },
       );
     }
     merged.voidedAt = new Date();
@@ -708,11 +771,11 @@ async function enforceMinStrength(claimId: string, minStrength: string): Promise
   );
   const required = STRENGTH_RANK[minStrength] ?? 0;
   if (best < required) {
-    throw validationErrorFromRules(
-      `this claim declares minStrength '${minStrength}' and its best valid supporting evidence does not meet it — verification refused (VISION v2: downstream consumers declare the minimum strength they require)`,
-      [`minStrength ${minStrength} not met`],
-      { path: "/qualityStatus" },
-    );
+    throw Errors.strengthFloorNotMet({
+      message: `this claim declares minStrength '${minStrength}' and its best valid supporting evidence does not meet it — verification refused (VISION v2: downstream consumers declare the minimum strength they require)`,
+      claimId,
+      minStrength,
+    });
   }
 }
 
@@ -734,11 +797,33 @@ async function raiseConflict(
   );
 }
 
-async function enforceUseGate(merged: Record<string, unknown>): Promise<void> {
-  const frameSessionId = merged.frameSessionId;
-  if (frameSessionId == null) return;
-  const members = Array.isArray(merged.members) ? (merged.members as string[]) : [];
+/**
+ * Quarantine is a property of the CLAIM, not of the acting session: ADR-0014
+ * makes a quarantined claim "unusable as premises until resolved". It therefore
+ * runs unconditionally — previously it sat behind the `frameSessionId != null`
+ * guard, so omitting one optional field from the request body lifted the
+ * quarantine entirely.
+ */
+async function enforceQuarantineGate(members: string[]): Promise<void> {
   if (members.length === 0) return;
+  const ct = ANY(claims);
+  const quarantinedRows = (await ANY(
+    currentDb().select({ id: ct.id }).from(claims),
+  ).where(and(inArray(ct.id, members), eq(ct.quarantined, true)))) as Array<{ id: string }>;
+  if (quarantinedRows.length) {
+    throw Errors.conflictQuarantined({
+      message: `these members are quarantined by an unresolved conflict and cannot serve as premises: ${quarantinedRows.map((r) => r.id).join(", ")} (resolve the conflict first — scope repair before refutation)`,
+      claimIds: quarantinedRows.map((r) => r.id),
+    });
+  }
+}
+
+/**
+ * Use forces disposition (VISION v2). Session-relative by definition: a write
+ * that declares no acting session is ungated, which is the ADR-0013 contract.
+ */
+async function enforceDispositionGate(members: string[], frameSessionId: unknown): Promise<void> {
+  if (frameSessionId == null || members.length === 0) return;
   const at = ANY(sessionAssessments);
   const rows = (await ANY(
     currentDb().select({ claimId: at.claimId, disposition: at.disposition }).from(sessionAssessments),
@@ -746,26 +831,36 @@ async function enforceUseGate(merged: Record<string, unknown>): Promise<void> {
     claimId: string;
     disposition: string;
   }>;
-  const ct = ANY(claims);
-  const quarantinedRows = (await ANY(
-    currentDb().select({ id: ct.id }).from(claims),
-  ).where(and(inArray(ct.id, members), eq(ct.quarantined, true)))) as Array<{ id: string }>;
-  if (quarantinedRows.length) {
-    throw validationErrorFromRules(
-      `these members are quarantined by an unresolved conflict and cannot serve as premises: ${quarantinedRows.map((r) => r.id).join(", ")} (resolve the conflict first — scope repair before refutation)`,
-      quarantinedRows.map((r) => `member ${r.id} quarantined`),
-      { path: "/members" },
-    );
-  }
   const accepted = new Set(rows.filter((r) => r.disposition === "accepted").map((r) => r.claimId));
   const blocked = members.filter((m) => !accepted.has(m));
   if (blocked.length) {
-    throw validationErrorFromRules(
-      `use forces disposition (VISION v2): these members are not 'accepted' in session ${String(frameSessionId)} and cannot serve as premises until reviewed: ${blocked.join(", ")}`,
-      blocked.map((m) => `member ${m} unreviewed-or-contested in the acting session`),
-      { path: "/members" },
-    );
+    throw Errors.dispositionRequired({
+      message: `use forces disposition (VISION v2): these members are not 'accepted' in session ${String(frameSessionId)} and cannot serve as premises until reviewed: ${blocked.join(", ")}`,
+      claimIds: blocked,
+      frameSessionId: String(frameSessionId),
+    });
   }
+}
+
+/** Both premise gates, in the order an agent should act on them. */
+async function enforceUseGate(merged: Record<string, unknown>): Promise<void> {
+  const members = Array.isArray(merged.members) ? (merged.members as string[]) : [];
+  await enforceQuarantineGate(members);
+  await enforceDispositionGate(members, merged.frameSessionId);
+}
+
+/**
+ * A `depends_on` edge makes `toClaimId` a premise of `fromClaimId` — ADR-0012
+ * derives an implicit justification set from exactly these edges, so the premise
+ * gates must reach them. Other relationship types carry no justification:
+ * `contradicts` in particular must stay open, since recording a contradiction
+ * is how a quarantine is resolved.
+ */
+async function enforcePremiseGateForRelationship(merged: Record<string, unknown>): Promise<void> {
+  if (merged.type !== "depends_on") return;
+  const members = [String(merged.toClaimId)];
+  await enforceQuarantineGate(members);
+  await enforceDispositionGate(members, merged.frameSessionId);
 }
 
 /**
@@ -820,7 +915,7 @@ async function enforceJustificationAcyclicity(merged: Record<string, unknown>, s
     throw validationErrorFromRules(
       "a claim cannot be a member of its own justification set",
       ["self-justification is a cycle"],
-      { path: "/members" },
+      { path: "/members", rule: "justification-acyclic", law: "C5", remediation: { action: "abandon" } },
     );
   }
   const problemId = String(merged.problemId);
@@ -855,7 +950,7 @@ async function enforceJustificationAcyclicity(merged: Record<string, unknown>, s
       throw validationErrorFromRules(
         "justification cycle detected: a member of this set transitively justifies itself through the claim (VISION v2 Order — cycles are structurally unrepresentable)",
         ["justification sets ∪ depends_on must stay acyclic"],
-        { path: "/members" },
+        { path: "/members", rule: "justification-acyclic", law: "C5", remediation: { action: "abandon" } },
       );
     }
     if (seen.has(node)) continue;
@@ -866,7 +961,12 @@ async function enforceJustificationAcyclicity(merged: Record<string, unknown>, s
 
 async function enforceObstructionTriage(merged: Record<string, unknown>): Promise<void> {
   const errors = obstructionTriageErrors(merged as Parameters<typeof obstructionTriageErrors>[0]);
-  if (errors.length) throw validationErrorFromRules(errors.join("; "), errors);
+  if (errors.length) {
+    throw validationErrorFromRules(errors.join("; "), errors, {
+      rule: "obstruction-triage",
+      law: "ADR-0008:grounded-obstruction-triage",
+    });
+  }
   const defeats = Array.isArray(merged.defeats) ? (merged.defeats as string[]) : [];
   if (defeats.length === 0) return;
   const t = ANY(obstructions);
@@ -879,7 +979,7 @@ async function enforceObstructionTriage(merged: Record<string, unknown>): Promis
     throw validationErrorFromRules(
       `defeats may only target Blocking/Partial obstructions (bipartite defeat, RE-CRT v6.1): ${detail}`,
       [`invalid defeat targets: ${detail}`],
-      { path: "/defeats" },
+      { path: "/defeats", rule: "bipartite-defeat", law: "ADR-0008:grounded-obstruction-triage" },
     );
   }
 }
@@ -899,13 +999,25 @@ async function enforceProblemVerdictLaw(
       solInvalidated: derived.solInvalidated,
       gt3Present,
     });
-    if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/problemVerdict" });
+    if (errors.length) {
+      throw validationErrorFromRules(errors.join("; "), errors, {
+        path: "/problemVerdict",
+        rule: "problem-verdict-law",
+        law: "FRAME:problem-verdict",
+      });
+    }
     return;
   }
   if (isJudgmentVerdict(verdict)) {
     const ctx = await gatherJudgmentVerdictContext(problemId, data, tx);
     const errors = problemVerdictErrors(ctx);
-    if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/problemVerdict" });
+    if (errors.length) {
+      throw validationErrorFromRules(errors.join("; "), errors, {
+        path: "/problemVerdict",
+        rule: "problem-verdict-law",
+        law: "FRAME:problem-verdict",
+      });
+    }
     return;
   }
   // V:RUV / V:UNA — always valid (EPCL RULE V-6); the gate returns no errors.
@@ -913,7 +1025,13 @@ async function enforceProblemVerdictLaw(
     problemVerdict: verdict,
     verdictConfidence: data.verdictConfidence as string | undefined,
   });
-  if (directErrors.length) throw validationErrorFromRules(directErrors.join("; "), directErrors, { path: "/problemVerdict" });
+  if (directErrors.length) {
+    throw validationErrorFromRules(directErrors.join("; "), directErrors, {
+      path: "/problemVerdict",
+      rule: "problem-verdict-law",
+      law: "FRAME:problem-verdict",
+    });
+  }
 }
 
 /**
@@ -997,7 +1115,7 @@ async function applyUpdate(
   ) {
     return withCurrentTransaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-      if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
+      if (!existing.length) throw Errors.notFound({ resource: entity.name, id });
       applyFrameClaimState(patch, existing[0] as Record<string, unknown>);
       await enforceClaimEvidenceLaw(id, patch.qualityStatus as QualityStatus, tx);
       (patch as any)[FRAME_CHECKED] = true;
@@ -1011,8 +1129,11 @@ async function applyUpdate(
   ) {
     return withCurrentTransaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-      if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
+      if (!existing.length) throw Errors.notFound({ resource: entity.name, id });
       const next = { ...(existing[0] as Record<string, unknown>), ...patch };
+      await enforcePremiseGateForRelationship(next);
+      delete next.frameSessionId;
+      delete (patch as Record<string, unknown>).frameSessionId;
       await enforceClaimRelationshipDag(next, id, tx);
       (patch as any)[DAG_CHECKED] = true;
       const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
@@ -1025,7 +1146,7 @@ async function applyUpdate(
   ) {
     return withCurrentTransaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-      if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
+      if (!existing.length) throw Errors.notFound({ resource: entity.name, id });
       await enforceProblemVerdictLaw(id, { ...(existing[0] as Record<string, unknown>), ...patch }, tx);
       const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
       const previousVerdict = (existing[0] as Record<string, unknown>).problemVerdict ?? null;
@@ -1057,7 +1178,7 @@ async function applyUpdate(
     // problem may cross it in a transient VRFxCTD state.
     return withCurrentTransaction(async (tx) => {
       const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-      if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
+      if (!existing.length) throw Errors.notFound({ resource: entity.name, id });
       await enforceSessionBoundaryLaw((existing[0] as Record<string, unknown>).problemId as string, tx);
       const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
       return updated[0];
@@ -1067,13 +1188,13 @@ async function applyUpdate(
   // No audit configured, or the PATCH does not touch the state field → plain update.
   if (!audit || patch[audit.stateField] === undefined) {
     const updated = await ANY(currentDb().update(entity.table)).set(patch).where(eq(idCol, id)).returning();
-    if (!updated.length) throw Errors.notFound(`${entity.name} not found`);
+    if (!updated.length) throw Errors.notFound({ resource: entity.name, id });
     return updated[0];
   }
 
   return withCurrentTransaction(async (tx) => {
     const existing = await ANY(tx.select().from(entity.table)).where(eq(idCol, id)).limit(1);
-    if (!existing.length) throw Errors.notFound(`${entity.name} not found`);
+    if (!existing.length) throw Errors.notFound({ resource: entity.name, id });
 
     const previousState = existing[0][audit.stateField] ?? null;
     const newState = patch[audit.stateField];
@@ -1081,7 +1202,11 @@ async function applyUpdate(
 
     if (transitions && (control.changedByAgentId == null || control.changedByAgentId === "")) {
       const message = `changing ${audit.stateField} requires an explicit changedByAgentId (state-transition provenance is not inferred)`;
-      throw validationErrorFromRules(message, [message], { path: "/changedByAgentId" });
+      throw validationErrorFromRules(message, [message], {
+        path: "/changedByAgentId",
+        rule: "transition-provenance-required",
+        law: "ADR-0003:transition-provenance",
+      });
     }
 
     const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
@@ -1127,7 +1252,13 @@ async function enforceSessionBoundaryLaw(problemId: string, tx: any = currentDb(
   const errors = assertStableAtSessionBoundary(
     rows as Array<{ id: string; qualityStatus: QualityStatus; lifecyclePhase: LifecyclePhase }>,
   );
-  if (errors.length) throw validationErrorFromRules(errors.join("; "), errors, { path: "/terminationReason" });
+  if (errors.length) {
+    throw validationErrorFromRules(errors.join("; "), errors, {
+      path: "/terminationReason",
+      rule: "session-boundary-stability",
+      law: "FRAME:session-boundary",
+    });
+  }
 }
 
 /** The applied/rejected summary an Observation create returns and the
@@ -1368,7 +1499,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Claim") applyFrameClaimState(data);
       if (entity.name === "Clause") applyClauseDefaults(data);
       if (entity.name === "Problem" && data.problemVerdict !== undefined) await enforceProblemVerdictLaw(id, data);
-      if (entity.name === "ClaimRelationship") await enforceClaimRelationshipDag(data, id);
+      if (entity.name === "ClaimRelationship") {
+        await enforcePremiseGateForRelationship(data);
+        delete data.frameSessionId;
+        await enforceClaimRelationshipDag(data, id);
+      }
       if (entity.name === "Obstruction") await enforceObstructionTriage(data);
       if (entity.name === "JustificationSet") {
         await enforceUseGate(data);
@@ -1377,7 +1512,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       if (entity.name === "Claim") {
         const fErrors = falsifierErrors(String(data.statement ?? ""), data.falsifier as string | undefined);
-        if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, { path: "/falsifier" });
+        if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, {
+          path: "/falsifier",
+          rule: "falsifier-admission",
+          law: "ADR-0011:falsifier-admission",
+        });
       }
       if (entity.name === "Evidence") enforceEvidenceDiscipline(data, undefined);
       if (entity.name === "Claim" && ["VRF", "RFT", "DRV"].includes(String(data.qualityStatus))) {
@@ -1431,7 +1570,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         } else if (entity.name === "ClauseStatusUpdate") {
           inserted = await withCurrentTransaction(async (tx) => {
             const existing = await ANY(tx.select().from(clauses)).where(eq(clauses.id, data.clauseId as string)).limit(1);
-            if (!existing.length) throw Errors.notFound("Clause not found");
+            if (!existing.length) throw Errors.notFound({ resource: "Clause", id: data.clauseId as string, path: "/clauseId" });
             data.previousStatus = (existing[0] as Record<string, unknown>).status;
             row.previousStatus = data.previousStatus;
             const rows = await ANY(tx.insert(table)).values(row).returning();
@@ -1455,7 +1594,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
             const watchRows = await ANY(tx.select().from(watchConditions))
               .where(eq(watchConditions.id, data.watchId as string))
               .limit(1);
-            if (!watchRows.length) throw Errors.notFound("WatchCondition not found");
+            if (!watchRows.length) throw Errors.notFound({ resource: "WatchCondition", id: data.watchId as string, path: "/watchId" });
             const firing = await fireWatch(watchRows[0] as Record<string, unknown>, rows[0] as Record<string, unknown>, tx);
             return { rows, firing };
           });
@@ -1580,7 +1719,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await readPreamble(req, reply, `Get${entity.name}`);
       const id = (req.params as { id: string }).id;
       const rows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
-      if (!rows.length) throw Errors.notFound(`${entity.name} not found`);
+      if (!rows.length) throw Errors.notFound({ resource: entity.name, id });
       if (cols.hasTenantId) enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
       reply.code(200);
       await recordApiCallUsage(req, entity, "Get", 200);
@@ -1635,7 +1774,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasVersion) patch.version = sql`${ANY(table).version} + 1`;
 
       const existingRows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
-      if (!existingRows.length) throw Errors.notFound(`${entity.name} not found`);
+      if (!existingRows.length) throw Errors.notFound({ resource: entity.name, id });
       if (cols.hasTenantId) enforceRowTenant(existingRows[0] as Record<string, unknown>, req.tenant);
       const mergedForChecks = { ...(existingRows[0] as Record<string, unknown>), ...patch };
       if (entity.name === "Obstruction") await enforceObstructionTriage(mergedForChecks);
@@ -1655,7 +1794,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       if (entity.name === "Claim" && patch.falsifier !== undefined) {
         const fErrors = falsifierErrors(String(mergedForChecks.statement ?? ""), patch.falsifier as string | undefined);
-        if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, { path: "/falsifier" });
+        if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, {
+          path: "/falsifier",
+          rule: "falsifier-admission",
+          law: "ADR-0011:falsifier-admission",
+        });
       }
       if (entity.name === "Evidence") {
         enforceEvidenceDiscipline(mergedForChecks, existingRows[0] as Record<string, unknown>);
@@ -1709,11 +1852,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const id = (req.params as { id: string }).id;
       if (cols.hasTenantId) {
         const rows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
-        if (!rows.length) throw Errors.notFound(`${entity.name} not found`);
+        if (!rows.length) throw Errors.notFound({ resource: entity.name, id });
         enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
       }
       const deleted = await ANY(currentDb().delete(table)).where(eq(idCol, id)).returning();
-      if (!deleted.length) throw Errors.notFound(`${entity.name} not found`);
+      if (!deleted.length) throw Errors.notFound({ resource: entity.name, id });
       if (entity.name === "Clause") await recomputeProblemVerdict(deleted[0].problemId as string);
       await enqueueEvent(`${entity.name}Deleted`, { id }, req.tenant?.tenantId ?? null);
       await recordApiCallUsage(req, entity, "Delete", 204, pre.idemScope);

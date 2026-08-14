@@ -375,7 +375,7 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
       const found = await ANY(tx.select().from(canonicalTripleCandidates))
         .where(eq(canonicalTripleCandidates.id, id))
         .limit(1);
-      if (!found.length) throw Errors.notFound("canonical triple candidate not found");
+      if (!found.length) throw Errors.notFound({ resource: "CanonicalTripleCandidate", id });
       const row = found[0] as Record<string, unknown>;
       if (row.status !== "pending") {
         throw Errors.invalidStateTransition(`canonical triple candidate ${id} is already ${String(row.status)}`, ["accepted", "rejected"]);
@@ -389,7 +389,7 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
             .limit(1);
           if (!sourceRows.length) {
             recordReasoningMaterialization("canonical_triple_candidate", "claims", "failure");
-            throw Errors.notFound("source claim not found");
+            throw Errors.notFound({ resource: "Claim", id: String(row.sourceId), path: "/sourceId" });
           }
           const source = sourceRows[0] as Record<string, unknown>;
           const expectedVersion = Number(row.version);
@@ -441,7 +441,7 @@ async function resolveTripleCandidate(req: FastifyRequest, reply: FastifyReply):
             .limit(1);
           if (!sourceRows.length) {
             recordReasoningMaterialization("canonical_triple_candidate", "facts", "failure");
-            throw Errors.notFound("source fact not found");
+            throw Errors.notFound({ resource: "Fact", id: String(row.sourceId), path: "/sourceId" });
           }
           const expectedVersion = Number(row.version);
           if (Number((sourceRows[0] as Record<string, unknown>).version) !== expectedVersion) {
@@ -620,7 +620,7 @@ async function resolveInference(req: FastifyRequest, reply: FastifyReply): Promi
       const found = await ANY(tx.select().from(reasoningInferences))
         .where(eq(reasoningInferences.id, id))
         .limit(1);
-      if (!found.length) throw Errors.notFound("reasoning inference not found");
+      if (!found.length) throw Errors.notFound({ resource: "ReasoningInference", id });
       const row = found[0] as Record<string, unknown>;
       if (row.status !== "pending") {
         throw Errors.invalidStateTransition(`reasoning inference ${id} is already ${String(row.status)}`, ["accepted", "rejected"]);

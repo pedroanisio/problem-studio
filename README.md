@@ -28,6 +28,32 @@ This work is subject to the methodological caveats and commitments described in 
   defines the `ER:*` error envelope contract for agent-repairable write failures.
 - [ADR-0002: Operator-Owned Codebase and Historical `src/generated` Namespace](./docs/adr/0002-operator-owned-codebase.md)
   codifies the fully operator-owned codebase and schema authority decision.
+- [ADR-0015: Agent-Navigable Error Envelope](./docs/adr/0015-agent-navigable-error-envelope.md)
+  refines ADR-0001's machine fields so an agent can navigate the API from its
+  errors alone. The full contract lives in
+  [frame-vocabulary §12](./static/refs/human-readable/frame-vocabulary.md).
+- [ADR-0016: Epistemic Remediation Vocabulary](./docs/adr/0016-epistemic-remediation-vocabulary.md)
+  makes the remediation an epistemic move rather than a field edit where no field
+  edit can satisfy the law.
+- [ADR-0017: Premise Gate Completeness](./docs/adr/0017-premise-gate-completeness.md)
+  closes the two ways a caller could lean on a claim the ledger says it may not:
+  quarantine is now unconditional, and `depends_on` writes pass the same premise
+  gates as justification sets.
+
+**The agent contract, in one line:** *branch on `code`, dispatch on
+`remediation.action`, retry iff `retryable` — never parse `detail`.* Every
+rejected write carries the FRAME invariant it violated in `law`, a stable
+constraint id in `violations[].rule`, and — where the rule defines a closed set —
+the legal target values in `violations[].allowed[]` (an empty array means the
+current state is terminal). `GET /errors/{error_class}` dereferences any
+envelope's `type`; `GET /frame/vocabulary` serves the live transition matrix.
+
+Where no field edit can satisfy the law, the remediation names the **epistemic
+move** instead: `add_evidence`, `record_verification`, `dispose_claim`,
+`resolve_conflict`, `raise_strength`, `supersede_instead` — each carrying the
+claim or session to act on. A `VRF` write on a bare claim returns `add_evidence`;
+after the evidence row it returns `record_verification`; after the verification
+row it succeeds, without the agent reading one word of `detail`.
 
 ## Stack
 

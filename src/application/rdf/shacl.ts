@@ -64,13 +64,13 @@ async function validate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
   attachTenant(req);
   authorize(req, "ValidateProblemShapes");
   if (!isEnabled()) {
-    throw Errors.notImplemented("triple store is not configured (FUSEKI_URL unset)");
+    throw Errors.notImplemented("triple store is not configured (FUSEKI_URL unset)", { action: "escalate" });
   }
 
   const id = (req.params as { problemId: string }).problemId;
   const tenantId = req.tenant!.tenantId;
   const turtle = await withRequestTenant(req, async () => serializeProblem(id));
-  if (turtle == null) throw Errors.notFound("problem not found");
+  if (turtle == null) throw Errors.notFound({ resource: "Problem", id, path: "/problemId" });
   await loadProblemGraph(tenantId, id, turtle); // validate current state
 
   const graph = problemGraphIri(tenantId, id);

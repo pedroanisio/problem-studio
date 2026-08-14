@@ -193,7 +193,7 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // real backend and the IR sandbox produce equivalent body shapes for
   // unknown routes (Fastify's default emits { error, message, statusCode }).
   app.setNotFoundHandler((req, reply) => {
-    return handleError(req, reply, Errors.notFound(req.method + " " + (req.url || "")));
+    return handleError(req, reply, Errors.routeNotFound({ method: req.method, path: req.url || "" }));
   });
 
   return app;

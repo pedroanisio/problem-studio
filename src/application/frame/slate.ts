@@ -25,7 +25,7 @@ async function getSlate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
   return withRequestTenant(req, async () => {
     const db = currentDb();
     const sessionRows = await ANY(db.select().from(frameSessions)).where(eq(frameSessions.id, sessionId)).limit(1);
-    if (!sessionRows.length) throw Errors.notFound(`FrameSession '${sessionId}' not found`);
+    if (!sessionRows.length) throw Errors.notFound({ resource: "FrameSession", id: sessionId });
     const session = sessionRows[0] as Record<string, unknown>;
     // enforceTenant handles the missing-context case itself (403); the
     // assertion only narrows the type.

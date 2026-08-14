@@ -175,6 +175,8 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "ClaimRelationship.toClaimId",
   "ClaimRelationship.type",
   "ClaimRelationship.rationale",
+  // Transient session declaration (ADR-0017) — an id, never stored, never PII.
+  "ClaimRelationship.frameSessionId",
   "Clause.problemId",
   "Clause.claimId",
   "Clause.type",

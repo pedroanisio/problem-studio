@@ -3,7 +3,7 @@ export const openapi = {
   "openapi": "3.1.0",
   "info": {
     "title": "Problem Studio Backend Specification",
-    "version": "5.0.2",
+    "version": "7.0.0",
     "description": "Six-axis backend spec for the Problem Studio epistemic reasoning service.",
     "x-evolution-policy": {
       "policy": "versioned-hard-cutover",
@@ -1610,41 +1610,148 @@ export const openapi = {
         "type": "object",
         "additionalProperties": true,
         "properties": {
-          "type": { "type": "string", "format": "uri", "description": "URI reference identifying the error class." },
-          "title": { "type": "string", "description": "Stable, human-readable error class." },
-          "status": { "type": "integer", "description": "HTTP status code." },
-          "detail": { "type": "string", "description": "Human-readable explanation specific to this occurrence." },
-          "instance": { "type": "string", "description": "Request or trace identifier." },
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "description": "URI reference identifying the error class."
+          },
+          "title": {
+            "type": "string",
+            "description": "Stable, human-readable error class."
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code."
+          },
+          "detail": {
+            "type": "string",
+            "description": "Human-readable explanation specific to this occurrence. For the human reviewer only — an agent branches on `code`, `law` and `violations[]`, never on this string."
+          },
+          "instance": {
+            "type": "string",
+            "description": "Request or trace identifier."
+          },
           "code": {
             "type": "string",
-            "enum": ["ER:VAL", "ER:REF", "ER:NFD", "ER:VER", "ER:DUP", "ER:IDM", "ER:PRE", "ER:STATE", "ER:RATE", "ER:AUTH", "ER:FBD", "ER:EXT", "ER:NIMP", "ER:INT"]
+            "enum": [
+              "ER:VAL",
+              "ER:REF",
+              "ER:NFD",
+              "ER:VER",
+              "ER:DUP",
+              "ER:IDM",
+              "ER:PRE",
+              "ER:STATE",
+              "ER:RATE",
+              "ER:AUTH",
+              "ER:FBD",
+              "ER:EXT",
+              "ER:NIMP",
+              "ER:INT"
+            ]
           },
-          "retryable": { "type": "boolean" },
-          "retryAfter": { "type": "integer", "minimum": 0 },
-          "law": { "type": ["string", "null"] },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retryAfter": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "law": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The governing FRAME invariant the write violated — an enforced-invariant id (`C2` the Verification Law, `C5` the acyclic claim DAG), an ADR rule id (`ADR-0003:claim-transition-matrix`), or `reference-policy:STRICT`. Null when the rejection is not governed by a named law."
+          },
           "violations": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "path": { "type": "string" },
-                "value": {},
-                "rule": { "type": "string" },
-                "expected": { "type": "string" },
-                "policy": { "type": "string", "enum": ["STRICT", "ADVISORY"] }
+                "path": {
+                  "type": "string",
+                  "description": "JSON Pointer into the request body."
+                },
+                "value": {
+                  "description": "The offending value."
+                },
+                "rule": {
+                  "type": "string",
+                  "description": "Stable identifier of the constraint that rejected the write (e.g. `claim-transition-matrix`, `claim-dag-acyclic`, `falsifier-admission`). Branch on this, not on `expected`."
+                },
+                "expected": {
+                  "type": "string",
+                  "description": "The constraint, stated for the human reviewer."
+                },
+                "allowed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The legal target values, when the rule defines a closed set. An empty array means the current state is terminal — no target is reachable."
+                },
+                "policy": {
+                  "type": "string",
+                  "enum": [
+                    "STRICT",
+                    "ADVISORY"
+                  ]
+                }
               },
-              "required": ["path", "rule"]
+              "required": [
+                "path",
+                "rule"
+              ]
             }
           },
           "remediation": {
             "type": "object",
             "additionalProperties": true,
-            "properties": { "action": { "type": "string" } },
-            "required": ["action"]
+            "description": "The next step, keyed by `action`. Perform it, then retry iff `retryable`.",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "correct_field",
+                  "create_referent",
+                  "create_or_fix_id",
+                  "reread_retry",
+                  "use_existing",
+                  "new_idempotency_key",
+                  "legal_transition",
+                  "wait_retry",
+                  "reauthenticate",
+                  "escalate",
+                  "backoff_retry",
+                  "abandon",
+                  "add_evidence",
+                  "record_verification",
+                  "dispose_claim",
+                  "resolve_conflict",
+                  "raise_strength",
+                  "supersede_instead"
+                ]
+              },
+              "allowed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "For `legal_transition`: the reachable target states. Empty means terminal."
+              }
+            },
+            "required": [
+              "action"
+            ]
           }
         },
-        "required": ["type", "title", "status"],
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
         "description": "RFC 9457 problem+json error envelope with FRAME agent-actionable extensions."
       },
       "CreateFactCommand": {

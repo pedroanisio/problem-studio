@@ -247,7 +247,7 @@ describe("FRAME DM-7 H(668) archive round-trip", () => {
     const { db } = await import("../../src/generated/db.js");
     const { problems } = await import("../../src/generated/db/schema.js");
 
-    await expect(exportFrameArchive(db, "problem:missing")).rejects.toThrow("problem not found: problem:missing");
+    await expect(exportFrameArchive(db, "problem:missing")).rejects.toThrow("Problem 'problem:missing' not found");
     await db.insert(problems).values({
       id: "problem:no-archive-meta",
       title: "No archive metadata",
