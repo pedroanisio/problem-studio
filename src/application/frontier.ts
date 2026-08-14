@@ -41,11 +41,11 @@ async function getFrontier(req: FastifyRequest, reply: FastifyReply): Promise<un
 
     const frontier = deriveFrontier({
       constructions: constructionRows as Array<{ id: string; name: string | null }>,
-      obstructions: (obstructionRows as Array<{ id: string; severity: ObstructionSeverity; blocks: unknown }>).map((row) => ({
+      obstructions: (obstructionRows as Array<{ id: string; severity: ObstructionSeverity; blocks: unknown; defeats?: unknown }>).map((row) => ({
         id: row.id,
         severity: row.severity,
         blocks: Array.isArray(row.blocks) ? row.blocks.map(String) : [],
-        defeats: Array.isArray((row as { defeats?: unknown }).defeats) ? ((row as { defeats: unknown[] }).defeats).map(String) : [],
+        defeats: Array.isArray(row.defeats) ? row.defeats.map(String) : [],
       })),
       trials: (trialRows as Array<{ id: string; outcome: string; discharges: string | null; failureMode: unknown }>).map((row) => ({
         id: row.id,
