@@ -55,6 +55,22 @@ claim or session to act on. A `VRF` write on a bare claim returns `add_evidence`
 after the evidence row it returns `record_verification`; after the verification
 row it succeeds, without the agent reading one word of `detail`.
 
+## Operating a session as an AI agent
+
+[`.claude/skills/frame-problem-solving/SKILL.md`](./.claude/skills/frame-problem-solving/SKILL.md)
+is the agent-facing operating guide: the session loop (slate → dispose → work →
+sweep → close), the canonical path to a proved claim, the full refusal table
+(`law` → `rule` → `remediation` → the move that clears it), and the rules the
+API will not let an agent break. It names only identifiers the server actually
+emits — `test/architecture/skill-frame-drift.test.ts` fails the build if it ever
+names a law, rule, action, error class, route or enum value the code does not.
+
+An MCP server for this API ships from the frame-sdk monorepo
+(`@problem-studio/mcp` — 20 tenant tools; errors render `Law`/rule/`allowed`).
+This repository itself hosts none; over HTTP, drive the API directly. The
+backend is additionally an MCP *client* of doc-ray for citation resolution
+([ADR-0005](./docs/adr/0005-resolvable-evidence.md)).
+
 ## Stack
 
 - Node.js 22, TypeScript, Fastify 5

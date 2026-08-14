@@ -14,6 +14,46 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.1.0] — 2026-08-14
+
+### Added
+
+- **Agent operating skill** —
+  [`.claude/skills/frame-problem-solving/SKILL.md`](./.claude/skills/frame-problem-solving/SKILL.md).
+  A working guide for an AI agent driving a FRAME session over the API: the
+  session loop (open → slate → dispose the review queue → work → sweep → close),
+  the four-write canonical path to a proved claim, justification sets and the
+  implicit `depends_on` form, contradiction handling with scope-repair-first
+  resolution, the complete refusal table (`law` → `violations[].rule` →
+  `remediation.action` → the move that clears it), and the hard rules the ledger
+  enforces — agent confidence is not evidence, no claim without a falsifier,
+  cited ≠ verified, a widened restatement is a new claim, demotion is normal.
+
+  Its organising idea is that the discipline does not have to be memorised: the
+  ADR-0015/0016/0017 envelope makes every refusal self-describing, so the skill
+  teaches an agent to *dispatch on `remediation.action` and never parse
+  `detail`* rather than to recite the method.
+
+- **Skill drift guard** (`test/architecture/skill-frame-drift.test.ts`). The
+  skill may name only identifiers the server actually emits — laws, rule ids,
+  remediation actions, `ER:*` classes, CRUD resources, workflow routes and
+  schema enum values are each checked against the code. A skill naming a rule
+  the code no longer emits fails silently in the worst way: it teaches an agent
+  to wait for a branch that never arrives. Verified in both directions — an
+  injected fictional law, rule and action each fail the guard.
+
+  The action check deliberately validates **every** snake_case token rather than
+  a prefix allowlist, because the identifier most likely to be wrongly
+  documented is `supply_certificate` — an action ADR-0016 explicitly did not
+  ship, since no gate emits it.
+
+### Documentation
+
+- README gains an "Operating a session as an AI agent" section, pointing MCP
+  hosts at the `@problem-studio/mcp` server (frame-sdk monorepo) and HTTP
+  callers at the API directly; the backend itself is additionally an MCP
+  *client* of doc-ray for citation resolution (ADR-0005).
+
 ## [7.0.2] — 2026-08-14
 
 ### Fixed
