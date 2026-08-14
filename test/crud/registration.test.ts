@@ -115,6 +115,19 @@ describe("OpenAPI component schemas are fully specified (no empty stubs)", () =>
     }
   });
 
+  it("Claim READ schema does not require falsifier while ClaimCreate does (ADR-0014 migration honesty)", () => {
+    // ADR-0014: pre-5.0.0 DB rows keep their NULL falsifiers (only NEW
+    // admissions are gated) and the serializer drops nulls — so a GET
+    // response may legitimately omit the field. A read schema that requires
+    // it would make the server violate its own published contract on every
+    // legacy row.
+    registerCrudRoutes(Fastify());
+    const schemas = (openapi as any).components.schemas;
+    expect(schemas.ClaimCreate.required).toContain("falsifier");
+    expect(schemas.Claim.required).not.toContain("falsifier");
+    expect(schemas.Claim.properties.falsifier).toBeDefined();
+  });
+
   it("does not advertise the removed claim-transition endpoints (no phantom surface)", () => {
     registerCrudRoutes(Fastify());
     const paths = (openapi as any).paths;

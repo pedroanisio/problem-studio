@@ -196,7 +196,11 @@ function entityComponentSchemas(entity: EntityDef): {
     id: { type: "string", description: "Opaque identifier (UUID)." },
     ...((create.properties as Record<string, unknown>) ?? {}),
   };
-  const required: string[] = ["id", ...((create.required as string[]) ?? [])];
+  const readOptional = new Set(entity.readOptional ?? []);
+  const required: string[] = [
+    "id",
+    ...((create.required as string[]) ?? []).filter((f) => !readOptional.has(f)),
+  ];
   if (colKeys.has("createdAt")) {
     props.createdAt = { type: "string", format: "date-time" };
     required.push("createdAt");

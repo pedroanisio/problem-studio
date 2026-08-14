@@ -14,6 +14,17 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [5.0.1] — 2026-08-14
+
+### Fixed
+
+- **`Claim` READ schema no longer requires `falsifier`** (`ClaimCreate` still
+  does). ADR-0014's migration rule keeps NULL falsifiers on pre-5.0.0 rows and
+  the serializer drops nulls, so a GET response may legitimately omit the
+  field — the 5.0.0 read schema made the server violate its own published
+  contract on every legacy row. Generic fix: `EntityDef.readOptional` excludes
+  admission-required-but-legacy-nullable fields from the read `required` list.
+
 ## [5.0.0] — 2026-08-14
 
 ### Added

@@ -234,6 +234,14 @@ export interface EntityDef {
    */
   uniqueBy?: readonly string[];
   /**
+   * Fields required at ADMISSION (in `<Name>Create.required`) but possibly
+   * absent on rows that predate the requirement (ADR-0014 migration rule:
+   * legacy NULLs stay, only new admissions are gated). Listed fields are
+   * excluded from the READ schema's `required` so the published contract
+   * matches what GET can actually return.
+   */
+  readOptional?: readonly string[];
+  /**
    * Lifecycle-transition audit (product-definition §6.2). When set, any PATCH
    * that changes `stateField` to a NEW value appends a row to `auditTable`
    * (linked via `refField` → the entity id), atomically with the update. The
@@ -337,6 +345,8 @@ export const ENTITIES: EntityDef[] = [
     resource: "claims",
     table: claims,
     dedup: { textField: "statement", scopeField: "problemId" },
+    // Pre-5.0.0 rows keep NULL falsifiers (ADR-0014): required to admit, not to read.
+    readOptional: ["falsifier"],
     lifecycleAudit: { stateField: "lifecycleStatus", auditTable: claimAuditLog, refField: "claimId" },
     semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
     references: [
