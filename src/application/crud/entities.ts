@@ -250,6 +250,12 @@ export interface EntityDef {
    */
   serverReadFields?: Readonly<Record<string, Record<string, unknown>>>;
   /**
+   * TRANSIENT write-only fields: accepted on create/update to parameterize a
+   * gate, stripped before storage (ADR-0013/0017 `frameSessionId`). A GET can
+   * never return them, so they are excluded from the READ schema.
+   */
+  transientFields?: readonly string[];
+  /**
    * Lifecycle-transition audit (product-definition §6.2). When set, any PATCH
    * that changes `stateField` to a NEW value appends a row to `auditTable`
    * (linked via `refField` → the entity id), atomically with the update. The
@@ -707,6 +713,7 @@ export const ENTITIES: EntityDef[] = [
     name: "ClaimRelationship",
     resource: "claim-relationships",
     table: claimRelationships,
+    transientFields: ["frameSessionId"],
     serverReadFields: {
       conflictResolution: { type: "string", enum: ["scope-repair", "supersession", "refutation"], description: "Set by resolve-conflict; an already-resolved edge refuses re-resolution." },
       conflictResolvedAt: { type: "string", format: "date-time" },
@@ -903,6 +910,7 @@ export const ENTITIES: EntityDef[] = [
     name: "JustificationSet",
     resource: "justification-sets",
     table: justificationSets,
+    transientFields: ["frameSessionId"],
     references: [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "claimId", target: "claims", policy: "STRICT" },

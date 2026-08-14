@@ -232,10 +232,12 @@ function entityComponentSchemas(entity: EntityDef): {
     ...((create.properties as Record<string, unknown>) ?? {}),
     ...(entity.serverReadFields ?? {}),
   };
+  for (const transient of entity.transientFields ?? []) delete props[transient];
   const readOptional = new Set(entity.readOptional ?? []);
+  const excludedFromRequired = new Set([...readOptional, ...(entity.transientFields ?? [])]);
   const required: string[] = [
     "id",
-    ...((create.required as string[]) ?? []).filter((f) => !readOptional.has(f)),
+    ...((create.required as string[]) ?? []).filter((f) => !excludedFromRequired.has(f)),
   ];
   if (colKeys.has("createdAt")) {
     props.createdAt = { type: "string", format: "date-time" };

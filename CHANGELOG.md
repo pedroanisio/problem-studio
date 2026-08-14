@@ -14,6 +14,17 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.0.1] — 2026-08-14
+
+### Fixed
+
+- **Transient `frameSessionId` no longer appears in read schemas**
+  (`ClaimRelationship`, `JustificationSet`). The field is stripped before
+  storage (ADR-0013/0017), so a GET can never return it — yet both read
+  schemas advertised it (`JustificationSet` since 4.7.0). Generic fix:
+  `EntityDef.transientFields` excludes write-only gate parameters from the
+  read schema. Caught by the frame-sdk 7.0.0 sync acceptance pins.
+
 ## [7.0.0] — 2026-08-14
 
 **BREAKING (strictness flip).** The premise gates now cover every path by which

@@ -151,6 +151,19 @@ describe("OpenAPI component schemas are fully specified (no empty stubs)", () =>
     }
   });
 
+  it("transient write-only fields never appear in read schemas (ADR-0013/0017 frameSessionId)", () => {
+    // frameSessionId is stripped before storage on justification-set and
+    // depends_on writes — a GET can never return it. A read schema that
+    // declares it advertises a response shape the server cannot produce.
+    registerCrudRoutes(Fastify());
+    const schemas = (openapi as any).components.schemas;
+    for (const name of ["JustificationSet", "ClaimRelationship"]) {
+      expect(schemas[`${name}Create`].properties.frameSessionId, `${name}Create keeps it`).toBeDefined();
+      expect(schemas[name].properties.frameSessionId, `${name} read schema must not carry it`).toBeUndefined();
+      expect(schemas[name].required ?? []).not.toContain("frameSessionId");
+    }
+  });
+
   it("does not advertise the removed claim-transition endpoints (no phantom surface)", () => {
     registerCrudRoutes(Fastify());
     const paths = (openapi as any).paths;
