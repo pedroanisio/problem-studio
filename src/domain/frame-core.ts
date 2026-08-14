@@ -663,6 +663,52 @@ export function deriveFrontier(input: {
  * bipartite-defeat law, minus the cross-row target check the caller performs
  * with a lookup): a SHACL-invalid obstruction can never be stored.
  */
+/** ADR-0011 (VISION v2 "Evidence has strength"): the four admissible tiers. */
+export const EVIDENCE_STRENGTHS = ["witnessed", "checked", "measured", "cited"] as const;
+export type EvidenceStrength = (typeof EVIDENCE_STRENGTHS)[number];
+
+// Default tier by evidence type. Nothing defaults to `measured` — an
+// environment binding must be authored, never assumed. E:HEU/E:NIL carry no
+// admissible strength (heuristics prioritize investigation; they do not prove).
+const STRENGTH_BY_EVIDENCE_TYPE: Readonly<Record<string, EvidenceStrength | null>> = {
+  "E:PRF": "witnessed",
+  "E:DRV": "witnessed",
+  "E:WIT": "witnessed",
+  "E:CTR": "witnessed",
+  "E:CMP": "checked",
+  "E:ENM": "checked",
+  "E:AUT": "checked",
+  "E:COD": "checked",
+  "E:REF": "cited",
+  "E:RCL": "cited",
+  "E:HEU": null,
+  "E:NIL": null,
+};
+
+export function deriveEvidenceStrength(evidenceType: string): EvidenceStrength | null {
+  return STRENGTH_BY_EVIDENCE_TYPE[evidenceType] ?? null;
+}
+
+/**
+ * ADR-0011 falsifier admission gate (syntactic half; vacuity in general is
+ * undecidable and stays a lint + contest target). Refuses a falsifier that
+ * merely restates the claim: normalized equality, or either text containing
+ * the other wholesale.
+ */
+export function falsifierErrors(statement: string, falsifier: string | null | undefined): string[] {
+  if (falsifier == null) return [];
+  const norm = (t: string) => t.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+  const s = norm(statement);
+  const f = norm(falsifier);
+  if (f.length === 0) return ["falsifier must not be empty when provided"];
+  if (f === s || f.includes(s) || s.includes(f)) {
+    return [
+      "falsifier must describe what would show the claim false — not restate the claim (VISION v2: a falsifier that restates the claim is vacuous by construction)",
+    ];
+  }
+  return [];
+}
+
 export function obstructionTriageErrors(o: {
   severity: ObstructionSeverity;
   blockingStrength?: number | string | null;

@@ -23,8 +23,10 @@ import { z } from "zod";
 
 import { currentDb } from "../../generated/db.js";
 import {
+  citations,
   claimRelationships,
   claims,
+  evidence,
   frameSessions,
   gateRecords,
   obstructions,
@@ -38,6 +40,7 @@ import { openapi } from "../../generated/openapi.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod } from "../errors/validation.js";
 import { planSweepDemotions, type SweepDemotion } from "../../domain/sweep.js";
+import { falsifierErrors } from "../../domain/frame-core.js";
 import { sourceLocatorSchema } from "../../domain/source-locator.js";
 import { fetchSourceSpan, quotationBodyMatchesSpan, SourceResolverError } from "../../infrastructure/source-resolver.js";
 import { ANY, WRITE_ROLES, registerPolicies, routePreamble } from "../route-helpers.js";
@@ -85,6 +88,8 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       .where(eq(claimRelationships.problemId, problemId));
     const quotationRows = await db.select().from(quotations).where(eq(quotations.problemId, problemId));
     const obstructionRows = await db.select().from(obstructions).where(eq(obstructions.problemId, problemId));
+    const evidenceRows = await db.select().from(evidence).where(eq(evidence.problemId, problemId));
+    const citationRows = await db.select().from(citations).where(eq(citations.problemId, problemId));
     return {
       tenantId: String(problemRows[0].tenantId),
       claims: claimRows as Array<Record<string, unknown>>,
@@ -93,6 +98,8 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
         (q) => q.sourceLocator != null && q.resolvedAt != null,
       ),
       obstructions: obstructionRows as Array<Record<string, unknown>>,
+      evidence: evidenceRows as Array<Record<string, unknown>>,
+      citations: citationRows as Array<Record<string, unknown>>,
     };
   });
 
@@ -150,6 +157,51 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     })),
   }, { weakestLink });
 
+  // ADR-0011: a claim whose every supporting evidence row is voided has no
+  // admissible support left — demote (to OPN, never RFT). Claims with zero
+  // evidence rows are left alone: absence of rows is not a voiding event.
+  const plannedIds = new Set(demotions.map((d) => d.claimId));
+  const supportByClaim = new Map<string, { valid: number; voidedIds: string[] }>();
+  for (const row of loaded.evidence) {
+    if (row.supports !== true) continue;
+    const claimId = String(row.claimId);
+    const entry = supportByClaim.get(claimId) ?? { valid: 0, voidedIds: [] };
+    if (String(row.lifecycle) === "voided") entry.voidedIds.push(String(row.id));
+    else entry.valid += 1;
+    supportByClaim.set(claimId, entry);
+  }
+  for (const claim of loaded.claims) {
+    const id = String(claim.id);
+    if (plannedIds.has(id)) continue;
+    const quality = String(claim.qualityStatus);
+    if (quality !== "VRF" && quality !== "DRV") continue;
+    const support = supportByClaim.get(id);
+    if (support && support.valid === 0 && support.voidedIds.length > 0) {
+      demotions.push({ claimId: id, from: quality, to: "OPN", causes: support.voidedIds.sort() });
+      plannedIds.add(id);
+    }
+  }
+
+  // ADR-0011 lints — reported, never mutated.
+  const falsifierLint = {
+    missing: loaded.claims.filter((c) => c.falsifier == null).length,
+    vacuous: loaded.claims
+      .filter((c) => c.falsifier != null && falsifierErrors(String(c.statement ?? ""), String(c.falsifier)).length > 0)
+      .map((c) => String(c.id))
+      .sort(),
+  };
+  const uncertifiedNegatives = loaded.evidence
+    .filter(
+      (row) =>
+        row.supports === false &&
+        String(row.lifecycle) !== "voided" &&
+        row.certificateRef == null &&
+        row.certificateManifestRoot == null,
+    )
+    .map((row) => String(row.id))
+    .sort();
+  const unreadCitations = loaded.citations.filter((c) => c.readAt == null).length;
+
   // Phase D (tenant txn): apply everything atomically.
   const sweptAt = new Date();
   const contested: string[] = [];
@@ -180,7 +232,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
         problemId,
         gate: "GT-3",
         tool: "TL:STO",
-        query: `depends_on path from claim ${demotion.claimId} reaches refuted/superseded {${demotion.causes.join(", ")}}?`,
+        query: `proved_now for claim ${demotion.claimId}? failing justification: {${demotion.causes.join(", ")}}`,
         result: `demoted ${demotion.from}→OPN (enumeration sweep, proved_now)`,
         producesEvidence: "E:DRV",
         createdAt: sweptAt,
@@ -239,6 +291,9 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     demotions,
     contested,
     staleDefeats,
+    falsifiers: falsifierLint,
+    uncertifiedNegatives,
+    unreadCitations,
     quotations: {
       rechecked: rechecks.length + unreachable,
       matched: rechecks.filter((r) => r.match).length,
@@ -254,7 +309,7 @@ function injectOpenApi(): void {
   const components = (openapi as { components: { schemas: Record<string, unknown> } }).components.schemas;
   components["SweepResult"] = {
     type: "object",
-    required: ["problemId", "demotions", "contested", "staleDefeats", "quotations", "sweptAt"],
+    required: ["problemId", "demotions", "contested", "staleDefeats", "falsifiers", "uncertifiedNegatives", "unreadCitations", "quotations", "sweptAt"],
     properties: {
       problemId: { type: "string" },
       frameSessionId: { type: "string" },
@@ -272,6 +327,21 @@ function injectOpenApi(): void {
         },
       },
       contested: { type: "array", items: { type: "string" } },
+      falsifiers: {
+        type: "object",
+        description: "ADR-0011 falsifier lint: claims without a falsifier, and falsifiers found vacuous.",
+        required: ["missing", "vacuous"],
+        properties: {
+          missing: { type: "integer" },
+          vacuous: { type: "array", items: { type: "string" } },
+        },
+      },
+      uncertifiedNegatives: {
+        type: "array",
+        description: "Valid negative evidence lacking a certificate — first candidates for backfill (ADR-0011).",
+        items: { type: "string" },
+      },
+      unreadCitations: { type: "integer", description: "Citations never marked read — pointers, not evidence (ADR-0011)." },
       staleDefeats: {
         type: "array",
         description: "Defeat edges whose target is no longer a barrier (ADR-0008 §2.5) — reported, never mutated.",

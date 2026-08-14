@@ -53,7 +53,9 @@ import {
   claimStateErrors,
   claimTransitionErrors,
   defaultVerdictCritical,
+  deriveEvidenceStrength,
   deriveProblemVerdictFromClauses,
+  falsifierErrors,
   obstructionTriageErrors,
   frameConfidenceLevel,
   frameLifecycleLabel,
@@ -628,6 +630,49 @@ async function gatherJudgmentVerdictContext(
  * a bypass; with endpoint typing enforced, defeat cycles are structurally
  * impossible — RE-CRT v6.1).
  */
+/**
+ * ADR-0011 evidence discipline at write time: default the strength tier from
+ * the evidence type; `measured` demands an environment binding; the lifecycle
+ * is born valid, voiding demands an audit note + a server-side voidedAt stamp,
+ * and voiding is terminal (a bad harness never quietly re-enters service —
+ * new evidence supersedes it).
+ */
+function enforceEvidenceDiscipline(
+  merged: Record<string, unknown>,
+  existing: Record<string, unknown> | undefined,
+): void {
+  if (merged.strength === undefined && merged.evidenceType != null) {
+    const derived = deriveEvidenceStrength(String(merged.evidenceType));
+    if (derived) merged.strength = derived;
+  }
+  if (merged.strength === "measured" && merged.environment == null) {
+    throw validationErrorFromRules(
+      "strength 'measured' requires an environment binding — a measurement is a fact about a host and a budget (VISION v2)",
+      ["measured evidence requires environment"],
+      { path: "/environment" },
+    );
+  }
+  const wasVoided = existing?.lifecycle === "voided";
+  const willBeVoided = merged.lifecycle === "voided";
+  if (wasVoided && !willBeVoided) {
+    throw validationErrorFromRules(
+      "voiding is terminal: a voided harness never re-enters service — record new evidence instead",
+      ["voided evidence cannot return to valid"],
+      { path: "/lifecycle" },
+    );
+  }
+  if (!wasVoided && willBeVoided) {
+    if (merged.voidNote == null) {
+      throw validationErrorFromRules(
+        "voiding evidence requires a voidNote: what failed, when, discovered how (VISION v2 evidence lifecycle)",
+        ["voidNote required to void evidence"],
+        { path: "/voidNote" },
+      );
+    }
+    merged.voidedAt = new Date();
+  }
+}
+
 async function enforceObstructionTriage(merged: Record<string, unknown>): Promise<void> {
   const errors = obstructionTriageErrors(merged as Parameters<typeof obstructionTriageErrors>[0]);
   if (errors.length) throw validationErrorFromRules(errors.join("; "), errors);
@@ -1134,6 +1179,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Problem" && data.problemVerdict !== undefined) await enforceProblemVerdictLaw(id, data);
       if (entity.name === "ClaimRelationship") await enforceClaimRelationshipDag(data, id);
       if (entity.name === "Obstruction") await enforceObstructionTriage(data);
+      if (entity.name === "Claim") {
+        const fErrors = falsifierErrors(String(data.statement ?? ""), data.falsifier as string | undefined);
+        if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, { path: "/falsifier" });
+      }
+      if (entity.name === "Evidence") enforceEvidenceDiscipline(data, undefined);
       if (entity.name === "Claim" && ["VRF", "RFT", "DRV"].includes(String(data.qualityStatus))) {
         await enforceClaimEvidenceLaw(id, data.qualityStatus as QualityStatus);
       }
@@ -1381,6 +1431,16 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasTenantId) enforceRowTenant(existingRows[0] as Record<string, unknown>, req.tenant);
       const mergedForChecks = { ...(existingRows[0] as Record<string, unknown>), ...patch };
       if (entity.name === "Obstruction") await enforceObstructionTriage(mergedForChecks);
+      if (entity.name === "Claim" && patch.falsifier !== undefined) {
+        const fErrors = falsifierErrors(String(mergedForChecks.statement ?? ""), patch.falsifier as string | undefined);
+        if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, { path: "/falsifier" });
+      }
+      if (entity.name === "Evidence") {
+        enforceEvidenceDiscipline(mergedForChecks, existingRows[0] as Record<string, unknown>);
+        if (mergedForChecks.voidedAt !== undefined && (existingRows[0] as Record<string, unknown>).voidedAt == null && mergedForChecks.lifecycle === "voided") {
+          (patch as Record<string, unknown>).voidedAt = mergedForChecks.voidedAt;
+        }
+      }
       const advisoryReferences = await assertReferencesExist(entity, mergedForChecks, currentDb(), ENTITIES);
 
       let updatedRow: Record<string, unknown>;

@@ -96,6 +96,9 @@ export const provenanceSourceType = pgEnum("provenance_source_type", [
   "experimental_result",
   "unknown",
 ]);
+// ADR-0011 (VISION v2): evidence strength tiers + lifecycle.
+export const evidenceStrength = pgEnum("evidence_strength", ["witnessed", "checked", "measured", "cited"]);
+export const evidenceLifecycle = pgEnum("evidence_lifecycle", ["valid", "voided"]);
 export const evidenceKind = pgEnum("evidence_kind", [
   "data",
   "derivation",
@@ -621,6 +624,8 @@ export const claims = pgTable(
     assumptions: jsonb("assumptions"),
     validFrom: timestamp("valid_from", { withTimezone: true }),
     validUntil: timestamp("valid_until", { withTimezone: true }),
+    // ADR-0011: the operational falsifier (optional until the Batch-4 flip).
+    falsifier: text("falsifier"),
     // FRAME Phase 0 deduplication (hash-only). canonicalForm is the normalized
     // statement; canonicalHashValue is its SHA-256. Both are server-computed
     // (see src/domain/dedup.ts) — never accepted from the request body.
@@ -806,6 +811,15 @@ export const evidence = pgTable(
       .references(() => agents.id),
     addedAt: timestamp("added_at", { withTimezone: true }).notNull(),
     note: text("note"),
+    // ADR-0011 (VISION v2 evidence discipline): tier, environment binding for
+    // `measured`, the valid→voided lifecycle, and negative-result certificates.
+    strength: evidenceStrength("strength"),
+    environment: jsonb("environment"),
+    lifecycle: evidenceLifecycle("lifecycle").notNull().default("valid"),
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    voidNote: text("void_note"),
+    certificateRef: text("certificate_ref"),
+    certificateManifestRoot: text("certificate_manifest_root"),
     version: integer("version").notNull().default(1),
   },
   (t) => ({
@@ -1044,6 +1058,8 @@ export const citations = pgTable(
     citedQuotationId: text("cited_quotation_id").references(() => quotations.id),
     kind: citationKind("kind").notNull(),
     rationale: text("rationale"),
+    // ADR-0011 reading receipts: the read event — unset means "pointer, not evidence".
+    readAt: timestamp("read_at", { withTimezone: true }),
     citingSection: text("citing_section"),
     citingLocator: text("citing_locator"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),

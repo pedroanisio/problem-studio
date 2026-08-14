@@ -42,6 +42,8 @@ import {
   entityEquivalences,
   evidence,
   evidenceKind,
+  evidenceLifecycle,
+  evidenceStrength,
   evidenceType,
   factKind,
   factRelationships,
@@ -370,6 +372,7 @@ export const ENTITIES: EntityDef[] = [
         assumptions: strArrayOpt,
         validFrom: tsOpt,
         validUntil: tsOpt,
+        falsifier: optText,
       },
       (data, ctx) => {
         // CHECK lifecycle_superseded_requires_replacement.
@@ -460,6 +463,14 @@ export const ENTITIES: EntityDef[] = [
         addedByAgentId: reqText,
         addedAt: tsReq,
         note: optText,
+        // ADR-0011 (VISION v2): strength tier (defaulted from evidenceType in
+        // the factory), environment binding, lifecycle, certificates.
+        strength: enumOf(evidenceStrength).optional(),
+        environment: jsonOpt,
+        lifecycle: enumOf(evidenceLifecycle).optional(),
+        voidNote: optText,
+        certificateRef: optText,
+        certificateManifestRoot: z.string().regex(/^[0-9a-f]{64}$/, "must be 64 lowercase hex (sha256)").optional(),
       },
       (data, ctx) => {
         // G1: evidence must be substantiated, but a `note` describing it is a
@@ -496,6 +507,7 @@ export const ENTITIES: EntityDef[] = [
       citedQuotationId: optText,
       kind: enumOf(citationKind),
       rationale: optText,
+      readAt: tsOpt,
       citingSection: optText,
       citingLocator: optText,
     }),

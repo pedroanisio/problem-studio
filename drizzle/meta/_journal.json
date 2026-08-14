@@ -260,6 +260,13 @@
       "when": 1786670000360,
       "tag": "0036_familiar_shiver_man",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1786671461778,
+      "tag": "0037_flowery_silhouette",
+      "breakpoints": true
     }
   ]
 }

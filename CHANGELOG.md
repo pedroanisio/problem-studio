@@ -14,6 +14,30 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [4.5.0] — 2026-08-14
+
+### Added
+
+- **ADR-0011: evidence discipline (FRAME-VISION v2 parity, Batch 1 of 4)** —
+  the vision document's v2 revision is committed with this release as the
+  requirements source:
+  - **Claim falsifiers**: optional `falsifier` field with a syntactic
+    admission gate (a falsifier that restates the claim is a 422); the sweep
+    lints coverage (`falsifiers.missing`/`.vacuous`). The hard requirement
+    flips in Batch 4.
+  - **Evidence strength tiers** `witnessed|checked|measured|cited`, defaulted
+    from evidence type at write (E:HEU/E:NIL carry none; nothing defaults to
+    `measured`); `measured` requires an `environment` binding (422 otherwise).
+  - **Evidence lifecycle** `valid → voided` (one-way): voiding requires a
+    `voidNote`, stamps `voidedAt` server-side; the sweep demotes claims whose
+    every supporting evidence row is voided — to OPN, never RFT.
+  - **Negative-result certificates**: `certificateRef` +
+    `certificateManifestRoot` (64-hex); the sweep lists valid uncertified
+    negatives for backfill.
+  - **Reading receipts**: `Citation.readAt`; the sweep counts
+    `unreadCitations` — an unopened reference is a pointer, not evidence.
+  - Migration `0037`; sweep report gains three lint fields.
+
 ## [4.4.0] — 2026-08-14
 
 ### Added
