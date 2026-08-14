@@ -47,6 +47,7 @@ import { registerBriefRoutes } from "../application/evaluation/brief.js";
 import { registerMetricsRoutes } from "../application/evaluation/metrics.js";
 import { registerImportRoutes } from "../application/import/routes.js";
 import { registerTenantAdminRoutes } from "../application/tenancy/routes.js";
+import { registerAuthRoutes } from "../application/auth/routes.js";
 
 export interface BuildAppDeps {
   log?: any;
@@ -169,6 +170,7 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerImportRoutes(app);
   // SaaS control plane: platform-operator tenant provision/suspend/offboard.
   registerTenantAdminRoutes(app);
+  registerAuthRoutes(app);
 
   // GET /frame/vocabulary — mechanized FRAME vocabulary + rules (live enums +
   // canonical docs). Public reference data; cannot drift from the enforced schema.

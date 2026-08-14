@@ -99,8 +99,8 @@ const recoveryPolicyBody = z
   })
   .strict();
 
-const ModelServiceParam = z.enum(["canonical_extractor", "owl_reasoner", "doc_ray", "scrapper"]);
-const tenantModelConfigBody = z.object({
+export const ModelServiceParam = z.enum(["canonical_extractor", "owl_reasoner", "doc_ray", "scrapper"]);
+export const tenantModelConfigBody = z.object({
   endpointUrl: z.string().url().max(2_000),
   apiKeyEnvVar: z.string().min(1).max(240).regex(/^[A-Za-z_][A-Za-z0-9_]*$/).optional(),
   authHeaderName: z.string().min(1).max(120).regex(/^[A-Za-z0-9-]+$/).default("authorization"),
@@ -121,7 +121,7 @@ function iso(value: unknown): string | null {
 }
 
 /** Serialize an api_keys row for the wire. NEVER emits `hash`; `key` (raw) only when minted. */
-function serializeApiKey(row: Record<string, unknown>, opts?: { raw?: string }): Record<string, unknown> {
+export function serializeApiKey(row: Record<string, unknown>, opts?: { raw?: string }): Record<string, unknown> {
   const expiresAt = iso(row.expiresAt);
   const expired = expiresAt != null && Date.parse(expiresAt) <= Date.now();
   const base = {
@@ -610,7 +610,7 @@ function serviceParam(req: FastifyRequest): "canonical_extractor" | "owl_reasone
   return parsed.data;
 }
 
-function serializeTenantModelConfig(row: Record<string, unknown>): Record<string, unknown> {
+export function serializeTenantModelConfig(row: Record<string, unknown>): Record<string, unknown> {
   return {
     id: row.id,
     tenantId: row.tenantId,

@@ -415,6 +415,28 @@ export const apiKeys = pgTable(
   }),
 );
 
+// Self-service identity (ADR-0018): users who registered through /auth/register.
+// GLOBAL rows (login is by email across tenants); tenantId names the personal
+// tenant provisioned at registration. Only the scrypt hash is stored.
+export const users = pgTable(
+  "users",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    name: text("name").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (t) => ({
+    emailUnique: uniqueIndex("users_email_uq").on(t.email),
+    byTenant: index("users_tenant_idx").on(t.tenantId),
+  }),
+);
+
 // Per-tenant disaster-recovery TARGETS. Control-plane (not RLS-scoped); managed
 // only by ops_admin. `enforcement` is 'advisory' until the platform differentiates
 // DR per tenant — the API records the target without manufacturing an SLA it cannot

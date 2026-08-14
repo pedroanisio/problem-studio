@@ -302,6 +302,13 @@
       "when": 1786706405879,
       "tag": "0042_legal_william_stryker",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1786715115670,
+      "tag": "0043_third_photon",
+      "breakpoints": true
     }
   ]
 }

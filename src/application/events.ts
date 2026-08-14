@@ -34,6 +34,10 @@ export const STATIC_EVENTS: Readonly<Record<string, string>> = {
     "A contradicts relationship was asserted: both claims are quarantined (unusable as premises) until the conflict is resolved (ADR-0014).",
   ClaimConflictResolved:
     "A conflict was resolved (scope-repair | supersession | refutation), recorded on the contradicts edge; quarantine lifts for claims with no other open conflict (ADR-0014).",
+  UserRegistered:
+    "A user self-registered (ADR-0018); a personal tenant was provisioned with an owner membership.",
+  TenantModelConfigChanged:
+    "A tenant admin changed one of the tenant's external service configs through the self-service surface.",
   ProblemsMerged:
     "Another problem's claims were merged in: union by content hash, provenance preserved, conflict candidates counted (ADR-0014).",
   ClaimDemoted:

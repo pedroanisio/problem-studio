@@ -14,6 +14,24 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [7.3.0] — 2026-08-14
+
+### Added ([ADR-0018](./docs/adr/0018-self-service-identity.md))
+
+- **Self-service identity**: `POST /auth/register` (user + personal tenant +
+  auto-login token; scrypt hashes only; duplicate email 409),
+  `POST /auth/login` (unknown-email and wrong-password answer identically),
+  `GET /auth/me`. Tokens are the standard local bearer the middleware already
+  verifies — the data plane accepts them immediately.
+- **Tenant self-service settings** (`/tenant/*`, bearer-only BY ENFORCEMENT —
+  an api-key principal gets 401, pinned by test): `GET/PUT
+  /tenant/model-configs[/{service}]` (same secret discipline as the ops twin)
+  and `GET/POST /tenant/api-keys` + `POST /tenant/api-keys/{keyId}/revoke`
+  (raw key shown exactly once at mint).
+- Migration `0043` (`users`; GLOBAL rows — RLS exemption recorded with
+  rationale in the architecture guard). Events: `UserRegistered`,
+  `TenantModelConfigChanged`.
+
 ## [7.2.1] — 2026-08-14
 
 ### Fixed

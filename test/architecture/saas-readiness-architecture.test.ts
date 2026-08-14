@@ -59,6 +59,11 @@ function tenantOwnedTablesFromSchema(): string[] {
     "tenant_model_configs",
     "tenant_recovery_policies",
     "events_outbox",
+    // Identity rows are GLOBAL by design (ADR-0018): login resolves an email
+    // to a user BEFORE any tenant context exists, so RLS-by-tenant on users
+    // would deny the very lookup that establishes the tenant. tenantId here
+    // names the personal tenant (FK cascade covers offboarding).
+    "users",
   ]);
   const tables: string[] = [];
   for (const value of Object.values(schema as Record<string, unknown>)) {
