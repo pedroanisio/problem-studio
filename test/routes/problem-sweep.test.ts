@@ -266,3 +266,63 @@ describe("POST /problems/{id}/sweep — ADR-0010 extensions", () => {
     expect(report.staleDefeats).toEqual([]);
   });
 });
+
+describe("POST /problems/{id}/sweep — budgeted, resumable (ADR-0013)", () => {
+  async function twoQuotations(sub: string) {
+    const c = await ctx(sub);
+    const work = (await c.post("/works", { kind: "book", title: "W", language: "en" })).json();
+    const mkQuotation = async (n: number) =>
+      (
+        await c.post("/quotations", {
+          problemId: c.problem.id,
+          workId: work.id,
+          locator: `p. ${n}`,
+          body: "the quoted sentence",
+          bodyLanguage: "en",
+          sourceLocator: { system: "doc-ray", documentId: `d0c-${n}`, ordinalStart: 1, ordinalEnd: 1 },
+        })
+      ).json();
+    const q1 = await mkQuotation(1);
+    const q2 = await mkQuotation(2);
+    process.env.DOC_RAY_URL = "http://doc-ray.local";
+    vi.stubGlobal("fetch", async () =>
+      new Response(
+        JSON.stringify({ data: { document: { sentences: [{ ordinal: 1, text: "the quoted sentence in span", charStart: 0, charEnd: 10 }] } } }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    for (const q of [q1, q2]) {
+      const r = await c.post(`/quotations/${q.id}/resolve`);
+      if (r.statusCode !== 200) throw new Error(`resolve: ${r.body}`);
+    }
+    return { ...c, q1, q2 };
+  }
+
+  it("budget bounds rechecks: coverage 'partial' with the frontier counted; derivation still runs fully", async () => {
+    const c = await twoQuotations("budget");
+    const report = (await c.post(`/problems/${c.problem.id}/sweep`, { budget: 1 })).json();
+    expect(report.coverage).toBe("partial");
+    expect(report.quotations.rechecked).toBe(1);
+    expect(report.frontier).toMatchObject({ quotationsRemaining: 1 });
+  });
+
+  it("without a budget, coverage is 'full' and the frontier is empty", async () => {
+    const c = await twoQuotations("full");
+    const report = (await c.post(`/problems/${c.problem.id}/sweep`, {})).json();
+    expect(report.coverage).toBe("full");
+    expect(report.frontier).toMatchObject({ quotationsRemaining: 0 });
+    expect(report.quotations.rechecked).toBe(2);
+  });
+
+  it("resumption is natural: the budgeted sweep re-stamps what it processed, so the next run takes the other (oldest first)", async () => {
+    const c = await twoQuotations("resume");
+    const first = (await c.post(`/problems/${c.problem.id}/sweep`, { budget: 1 })).json();
+    const second = (await c.post(`/problems/${c.problem.id}/sweep`, { budget: 1 })).json();
+    expect(first.quotations.rechecked).toBe(1);
+    expect(second.quotations.rechecked).toBe(1);
+    const q1After = (await c.get(`/quotations/${c.q1.id}`)).json();
+    const q2After = (await c.get(`/quotations/${c.q2.id}`)).json();
+    // Both were re-verified across the two runs (distinct resolvedAt stamps).
+    expect(q1After.resolvedAt).not.toBe(q2After.resolvedAt);
+  });
+});

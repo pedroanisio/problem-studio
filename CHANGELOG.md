@@ -14,6 +14,29 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [4.7.0] — 2026-08-14
+
+### Added
+
+- **ADR-0013: attention & scale (FRAME-VISION v2 parity, Batch 3 of 4)** —
+  review becomes bounded and real:
+  - **`Claim.critical`** (authored) and **`Claim.dirty`/`dirtiedAt`**
+    (system-set): evidence writes, justification-set writes, and claim
+    PATCHes mark the claim and its dependents (through sets ∪ depends_on)
+    dirty; the sweep's revalidation clears the flags.
+  - **Bounded review**: the slate gains `reviewQueue = critical ∪ dirty`.
+  - **Use forces disposition**: a justification-set write declaring its
+    acting `frameSessionId` (transient, stripped before storage) is refused
+    unless every member is `accepted` in that session — contested members
+    are quarantined; the 422 names the members. Session-less writes stay
+    ungated (the rule is session-relative).
+  - **Budgeted resumable sweeps**: `sweep({budget})` bounds external
+    rechecks (oldest-first); report gains `coverage: full|partial` +
+    `frontier.quotationsRemaining`. Structural derivation always runs
+    complete; partial is never reported as full. Resumption is natural —
+    re-stamped quotations sort last, dirty flags persist.
+  - Migration `0040`.
+
 ## [4.6.0] — 2026-08-14
 
 ### Added

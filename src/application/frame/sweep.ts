@@ -47,7 +47,7 @@ import { fetchSourceSpan, quotationBodyMatchesSpan, SourceResolverError } from "
 import { ANY, WRITE_ROLES, registerPolicies, routePreamble } from "../route-helpers.js";
 
 const bodySchema = z
-  .object({ frameSessionId: z.string().min(1).optional(), weakestLink: z.boolean().optional() })
+  .object({ frameSessionId: z.string().min(1).optional(), weakestLink: z.boolean().optional(), budget: z.number().int().min(0).optional() })
   .strict();
 
 interface QuotationRecheck {
@@ -66,6 +66,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
   if (!parsedBody.success) throw validationErrorFromZod(parsedBody.error);
   const frameSessionId = parsedBody.data.frameSessionId;
   const weakestLink = parsedBody.data.weakestLink === true;
+  const budget = parsedBody.data.budget;
 
   // Phase A (tenant txn): load everything the sweep reasons over.
   const loaded = await withRequestTenant(req, async () => {
@@ -110,7 +111,16 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
   // hold a transaction open; an unreachable source records nothing.
   const rechecks: QuotationRecheck[] = [];
   let unreachable = 0;
-  for (const quotation of loaded.quotations) {
+  // ADR-0013: rechecks run oldest-verification-first so a budgeted sweep
+  // naturally resumes — what it re-stamps sorts last next time. The budget
+  // bounds EXTERNAL verification work only; structural derivation below is
+  // always complete (partial coverage is reported, never silent).
+  const orderedQuotations = [...loaded.quotations].sort(
+    (a, b) => new Date(String(a.resolvedAt)).getTime() - new Date(String(b.resolvedAt)).getTime(),
+  );
+  const toRecheck = budget === undefined ? orderedQuotations : orderedQuotations.slice(0, budget);
+  const quotationsSkipped = orderedQuotations.length - toRecheck.length;
+  for (const quotation of toRecheck) {
     const locator = sourceLocatorSchema.safeParse(quotation.sourceLocator);
     if (!locator.success) continue; // pre-tightening rows: not re-checkable, not countable as unreachable
     try {
@@ -277,6 +287,12 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       }
     }
 
+    // ADR-0013: the sweep IS the revalidation — clear dirty across the problem.
+    await db
+      .update(claims)
+      .set({ dirty: false, dirtiedAt: null })
+      .where(eq(claims.problemId, problemId));
+
     await enqueueEvent(
       "SweepCompleted",
       {
@@ -302,6 +318,8 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     falsifiers: falsifierLint,
     uncertifiedNegatives,
     unreadCitations,
+    coverage: quotationsSkipped > 0 ? "partial" : "full",
+    frontier: { quotationsRemaining: quotationsSkipped },
     quotations: {
       rechecked: rechecks.length + unreachable,
       matched: rechecks.filter((r) => r.match).length,
@@ -317,7 +335,7 @@ function injectOpenApi(): void {
   const components = (openapi as { components: { schemas: Record<string, unknown> } }).components.schemas;
   components["SweepResult"] = {
     type: "object",
-    required: ["problemId", "demotions", "contested", "staleDefeats", "falsifiers", "uncertifiedNegatives", "unreadCitations", "quotations", "sweptAt"],
+    required: ["problemId", "demotions", "contested", "staleDefeats", "falsifiers", "uncertifiedNegatives", "unreadCitations", "coverage", "frontier", "quotations", "sweptAt"],
     properties: {
       problemId: { type: "string" },
       frameSessionId: { type: "string" },
@@ -350,6 +368,17 @@ function injectOpenApi(): void {
         items: { type: "string" },
       },
       unreadCitations: { type: "integer", description: "Citations never marked read — pointers, not evidence (ADR-0011)." },
+      coverage: {
+        type: "string",
+        enum: ["full", "partial"],
+        description: "ADR-0013: partial when the budget ended before every recheck ran — never reported as full.",
+      },
+      frontier: {
+        type: "object",
+        required: ["quotationsRemaining"],
+        properties: { quotationsRemaining: { type: "integer" } },
+        description: "What a budgeted run did not reach; the next sweep takes it first.",
+      },
       staleDefeats: {
         type: "array",
         description: "Defeat edges whose target is no longer a barrier (ADR-0008 §2.5) — reported, never mutated.",
@@ -399,6 +428,12 @@ function injectOpenApi(): void {
               type: "object",
               properties: {
                 frameSessionId: { type: "string" },
+                budget: {
+                  type: "integer",
+                  minimum: 0,
+                  description:
+                    "ADR-0013: bound the EXTERNAL re-verification work (quotation rechecks) for this run. Structural derivation always runs fully. Oldest verifications are rechecked first, so repeated budgeted sweeps naturally cover everything.",
+                },
                 weakestLink: {
                   type: "boolean",
                   description:

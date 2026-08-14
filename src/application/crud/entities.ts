@@ -374,6 +374,7 @@ export const ENTITIES: EntityDef[] = [
         validFrom: tsOpt,
         validUntil: tsOpt,
         falsifier: optText,
+        critical: z.boolean().optional(),
       },
       (data, ctx) => {
         // CHECK lifecycle_superseded_requires_replacement.
@@ -874,6 +875,9 @@ export const ENTITIES: EntityDef[] = [
       claimId: reqText,
       members: z.array(z.string().min(1)).min(1),
       note: optText,
+      // ADR-0013 use-gate: TRANSIENT — names the acting session so the write
+      // can be gated on member dispositions; stripped before storage.
+      frameSessionId: optText,
     }),
   },
   {

@@ -33,6 +33,7 @@ import {
   gateRecords,
   justificationSets,
   obstructions,
+  sessionAssessments,
   problems,
   propertyEquivalences,
   quotations,
@@ -679,6 +680,81 @@ function enforceEvidenceDiscipline(
  * combined — no claim may support itself by any chain (VISION v2 Order).
  * Self-membership is the degenerate cycle. Cheap to decide, so structural.
  */
+/**
+ * ADR-0013 "use forces disposition": when a justification-set write DECLARES
+ * its acting frame session, every member must be 'accepted' in that session —
+ * an unreviewed member cannot serve as a premise, and a contested member is
+ * quarantined. The refusal names the members (that IS the review-queue
+ * promotion). Session-less writes are ungated: the rule is session-relative.
+ */
+async function enforceUseGate(merged: Record<string, unknown>): Promise<void> {
+  const frameSessionId = merged.frameSessionId;
+  if (frameSessionId == null) return;
+  const members = Array.isArray(merged.members) ? (merged.members as string[]) : [];
+  if (members.length === 0) return;
+  const at = ANY(sessionAssessments);
+  const rows = (await ANY(
+    currentDb().select({ claimId: at.claimId, disposition: at.disposition }).from(sessionAssessments),
+  ).where(and(eq(at.frameSessionId, String(frameSessionId)), inArray(at.claimId, members)))) as Array<{
+    claimId: string;
+    disposition: string;
+  }>;
+  const accepted = new Set(rows.filter((r) => r.disposition === "accepted").map((r) => r.claimId));
+  const blocked = members.filter((m) => !accepted.has(m));
+  if (blocked.length) {
+    throw validationErrorFromRules(
+      `use forces disposition (VISION v2): these members are not 'accepted' in session ${String(frameSessionId)} and cannot serve as premises until reviewed: ${blocked.join(", ")}`,
+      blocked.map((m) => `member ${m} unreviewed-or-contested in the acting session`),
+      { path: "/members" },
+    );
+  }
+}
+
+/**
+ * ADR-0013 dirty propagation: a change to a claim's evidence, sets, or state
+ * marks the claim AND everything that justifies itself through it (reverse
+ * reachability over justification sets ∪ depends_on) dirty. The sweep's
+ * revalidation clears the flags.
+ */
+async function cascadeDirty(problemId: string, seedClaimIds: string[]): Promise<void> {
+  if (seedClaimIds.length === 0) return;
+  const jt = ANY(justificationSets);
+  const setRows = (await ANY(currentDb().select({ claimId: jt.claimId, members: jt.members }).from(justificationSets)).where(
+    eq(jt.problemId, problemId),
+  )) as Array<{ claimId: string; members: unknown }>;
+  const rt = ANY(claimRelationships);
+  const relRows = (await ANY(currentDb().select({ fromClaimId: rt.fromClaimId, toClaimId: rt.toClaimId, type: rt.type }).from(claimRelationships)).where(
+    eq(rt.problemId, problemId),
+  )) as Array<{ fromClaimId: string; toClaimId: string; type: string }>;
+
+  const dependents = new Map<string, string[]>();
+  const addEdge = (member: string, dependent: string) => {
+    const list = dependents.get(member) ?? [];
+    list.push(dependent);
+    dependents.set(member, list);
+  };
+  for (const row of setRows) {
+    for (const member of (Array.isArray(row.members) ? row.members : []) as string[]) addEdge(member, row.claimId);
+  }
+  for (const rel of relRows) if (rel.type === "depends_on") addEdge(rel.toClaimId, rel.fromClaimId);
+
+  const affected = new Set<string>(seedClaimIds);
+  const stack = [...seedClaimIds];
+  while (stack.length) {
+    const node = stack.pop()!;
+    for (const dependent of dependents.get(node) ?? []) {
+      if (!affected.has(dependent)) {
+        affected.add(dependent);
+        stack.push(dependent);
+      }
+    }
+  }
+  const now = new Date();
+  await ANY(currentDb().update(claims))
+    .set({ dirty: true, dirtiedAt: now })
+    .where(inArray(ANY(claims).id, [...affected]));
+}
+
 async function enforceJustificationAcyclicity(merged: Record<string, unknown>, setId: string): Promise<void> {
   const claimId = String(merged.claimId);
   const members = Array.isArray(merged.members) ? (merged.members as string[]) : [];
@@ -1236,7 +1312,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Problem" && data.problemVerdict !== undefined) await enforceProblemVerdictLaw(id, data);
       if (entity.name === "ClaimRelationship") await enforceClaimRelationshipDag(data, id);
       if (entity.name === "Obstruction") await enforceObstructionTriage(data);
-      if (entity.name === "JustificationSet") await enforceJustificationAcyclicity(data, id);
+      if (entity.name === "JustificationSet") {
+        await enforceUseGate(data);
+        await enforceJustificationAcyclicity(data, id);
+        delete data.frameSessionId;
+      }
       if (entity.name === "Claim") {
         const fErrors = falsifierErrors(String(data.statement ?? ""), data.falsifier as string | undefined);
         if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, { path: "/falsifier" });
@@ -1369,6 +1449,9 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
           });
         }
       }
+      if (entity.name === "Evidence" || entity.name === "JustificationSet") {
+        await cascadeDirty(String(data.problemId), [String(data.claimId)]);
+      }
       const payload = decryptEntityPiiForResponse(entity.name, serializeRow(inserted[0]));
       // The uniform row payload feeds the CRUD-grain event; the HTTP response
       // additionally carries the firing summary for Observation creates.
@@ -1489,7 +1572,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasTenantId) enforceRowTenant(existingRows[0] as Record<string, unknown>, req.tenant);
       const mergedForChecks = { ...(existingRows[0] as Record<string, unknown>), ...patch };
       if (entity.name === "Obstruction") await enforceObstructionTriage(mergedForChecks);
-      if (entity.name === "JustificationSet") await enforceJustificationAcyclicity(mergedForChecks, String((existingRows[0] as Record<string, unknown>).id));
+      if (entity.name === "JustificationSet") {
+        await enforceUseGate(mergedForChecks);
+        await enforceJustificationAcyclicity(mergedForChecks, String((existingRows[0] as Record<string, unknown>).id));
+        delete mergedForChecks.frameSessionId;
+        delete (patch as Record<string, unknown>).frameSessionId;
+      }
       if (entity.name === "Claim" && patch.falsifier !== undefined) {
         const fErrors = falsifierErrors(String(mergedForChecks.statement ?? ""), patch.falsifier as string | undefined);
         if (fErrors.length) throw validationErrorFromRules(fErrors.join("; "), fErrors, { path: "/falsifier" });
@@ -1509,6 +1597,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         rethrowPersistenceError(error);
       }
       if (entity.name === "Clause") await recomputeProblemVerdict(updatedRow.problemId as string);
+      if (entity.name === "Evidence" || entity.name === "JustificationSet") {
+        await cascadeDirty(String(updatedRow.problemId), [String(updatedRow.claimId)]);
+      } else if (entity.name === "Claim") {
+        await cascadeDirty(String(updatedRow.problemId), [String(updatedRow.id)]);
+      }
       const payload = decryptEntityPiiForResponse(entity.name, serializeRow(updatedRow));
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Updated`, payload, req.tenant?.tenantId ?? null);

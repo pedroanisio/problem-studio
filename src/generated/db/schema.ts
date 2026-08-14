@@ -626,6 +626,12 @@ export const claims = pgTable(
     validUntil: timestamp("valid_until", { withTimezone: true }),
     // ADR-0011: the operational falsifier (optional until the Batch-4 flip).
     falsifier: text("falsifier"),
+    // ADR-0013 (bounded review): criticality is authored; dirty is SYSTEM-SET
+    // (any change to evidence/sets/state marks the claim and its dependents)
+    // and cleared by the sweep's revalidation.
+    critical: boolean("critical").notNull().default(false),
+    dirty: boolean("dirty").notNull().default(false),
+    dirtiedAt: timestamp("dirtied_at", { withTimezone: true }),
     // FRAME Phase 0 deduplication (hash-only). canonicalForm is the normalized
     // statement; canonicalHashValue is its SHA-256. Both are server-computed
     // (see src/domain/dedup.ts) — never accepted from the request body.

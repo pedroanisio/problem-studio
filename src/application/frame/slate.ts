@@ -87,8 +87,15 @@ async function getSlate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
       };
     });
 
+    // ADR-0013 bounded review: the queue a session MUST look at — critical ∪
+    // dirty. Everything else loads unreviewed and is gated on use instead.
+    const reviewQueue = claimRows
+      .filter((c) => c.critical === true || c.dirty === true)
+      .map((c) => String(c.id))
+      .sort();
+
     reply.code(200);
-    return { frameSessionId: sessionId, problemId, claims: slate };
+    return { frameSessionId: sessionId, problemId, claims: slate, reviewQueue };
   });
 }
 
@@ -97,10 +104,15 @@ function injectOpenApi(): void {
   const components = (openapi as { components: { schemas: Record<string, unknown> } }).components.schemas;
   components["FrameSessionSlate"] = {
     type: "object",
-    required: ["frameSessionId", "problemId", "claims"],
+    required: ["frameSessionId", "problemId", "claims", "reviewQueue"],
     properties: {
       frameSessionId: { type: "string" },
       problemId: { type: "string" },
+      reviewQueue: {
+        type: "array",
+        items: { type: "string" },
+        description: "ADR-0013 bounded review: claim ids this session must review — critical ∪ dirty-since-last-sweep.",
+      },
       claims: {
         type: "array",
         items: {

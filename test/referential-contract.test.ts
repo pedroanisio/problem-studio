@@ -6,6 +6,9 @@ import { ENTITIES } from "../src/application/crud/entities.js";
 import { ERROR_REGISTRY } from "../src/generated/errors.js";
 
 const NON_REFERENCE_FIELDS = new Set([
+  // ADR-0013: transient use-gate field on justification-sets — names the acting
+  // session for the disposition check, stripped before storage (never a stored ref).
+  "frameSessionId",
   "addedAt",
   "basis",
   "blockedBy",
