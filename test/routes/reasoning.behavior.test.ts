@@ -32,6 +32,7 @@ async function ctx() {
         statement: "Mercury is a planet.",
         domainContext: "astronomy",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
         confidenceLevel: "high",
         ...overrides,
       })

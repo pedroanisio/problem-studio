@@ -41,6 +41,7 @@ async function ctx(sub: string) {
         statement,
         domainContext: "meta",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
         qualityStatus: "CNJ",
       })
     ).json();

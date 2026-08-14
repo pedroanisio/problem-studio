@@ -687,6 +687,53 @@ function enforceEvidenceDiscipline(
  * quarantined. The refusal names the members (that IS the review-queue
  * promotion). Session-less writes are ungated: the rule is session-relative.
  */
+/**
+ * ADR-0014: contradiction is an EVENT. Both parties are quarantined —
+ * unusable as premises until resolved (scope repair first; see
+ * /claim-relationships/{id}/resolve-conflict).
+ */
+const STRENGTH_RANK: Readonly<Record<string, number>> = { witnessed: 4, checked: 3, measured: 2, cited: 1 };
+
+/** ADR-0014: a claim's declared evidence bar gates its verification. */
+async function enforceMinStrength(claimId: string, minStrength: string): Promise<void> {
+  const et = ANY(evidence);
+  const rows = (await ANY(
+    currentDb().select({ strength: et.strength, lifecycle: et.lifecycle, supports: et.supports }).from(evidence),
+  ).where(eq(et.claimId, claimId))) as Array<{ strength: string | null; lifecycle: string; supports: boolean }>;
+  const best = Math.max(
+    0,
+    ...rows
+      .filter((r) => r.supports === true && r.lifecycle !== "voided" && r.strength != null)
+      .map((r) => STRENGTH_RANK[String(r.strength)] ?? 0),
+  );
+  const required = STRENGTH_RANK[minStrength] ?? 0;
+  if (best < required) {
+    throw validationErrorFromRules(
+      `this claim declares minStrength '${minStrength}' and its best valid supporting evidence does not meet it — verification refused (VISION v2: downstream consumers declare the minimum strength they require)`,
+      [`minStrength ${minStrength} not met`],
+      { path: "/qualityStatus" },
+    );
+  }
+}
+
+async function raiseConflict(
+  problemId: string,
+  relationshipId: string,
+  fromClaimId: string,
+  toClaimId: string,
+  tenantId: string | null,
+): Promise<void> {
+  await ANY(currentDb().update(claims))
+    .set({ quarantined: true })
+    .where(inArray(ANY(claims).id, [fromClaimId, toClaimId]));
+  await cascadeDirty(problemId, [fromClaimId, toClaimId]);
+  await enqueueEvent(
+    "ClaimConflictRaised",
+    { problemId, relationshipId, claimIds: [fromClaimId, toClaimId] },
+    tenantId,
+  );
+}
+
 async function enforceUseGate(merged: Record<string, unknown>): Promise<void> {
   const frameSessionId = merged.frameSessionId;
   if (frameSessionId == null) return;
@@ -699,6 +746,17 @@ async function enforceUseGate(merged: Record<string, unknown>): Promise<void> {
     claimId: string;
     disposition: string;
   }>;
+  const ct = ANY(claims);
+  const quarantinedRows = (await ANY(
+    currentDb().select({ id: ct.id }).from(claims),
+  ).where(and(inArray(ct.id, members), eq(ct.quarantined, true)))) as Array<{ id: string }>;
+  if (quarantinedRows.length) {
+    throw validationErrorFromRules(
+      `these members are quarantined by an unresolved conflict and cannot serve as premises: ${quarantinedRows.map((r) => r.id).join(", ")} (resolve the conflict first — scope repair before refutation)`,
+      quarantinedRows.map((r) => `member ${r.id} quarantined`),
+      { path: "/members" },
+    );
+  }
   const accepted = new Set(rows.filter((r) => r.disposition === "accepted").map((r) => r.claimId));
   const blocked = members.filter((m) => !accepted.has(m));
   if (blocked.length) {
@@ -1452,6 +1510,15 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Evidence" || entity.name === "JustificationSet") {
         await cascadeDirty(String(data.problemId), [String(data.claimId)]);
       }
+      if (entity.name === "ClaimRelationship" && data.type === "contradicts") {
+        await raiseConflict(
+          String(data.problemId),
+          String(inserted[0].id),
+          String(data.fromClaimId),
+          String(data.toClaimId),
+          req.tenant?.tenantId ?? null,
+        );
+      }
       const payload = decryptEntityPiiForResponse(entity.name, serializeRow(inserted[0]));
       // The uniform row payload feeds the CRUD-grain event; the HTTP response
       // additionally carries the firing summary for Observation creates.
@@ -1577,6 +1644,14 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         await enforceJustificationAcyclicity(mergedForChecks, String((existingRows[0] as Record<string, unknown>).id));
         delete mergedForChecks.frameSessionId;
         delete (patch as Record<string, unknown>).frameSessionId;
+      }
+      if (
+        entity.name === "Claim" &&
+        ["VRF", "DRV"].includes(String(mergedForChecks.qualityStatus)) &&
+        mergedForChecks.minStrength != null &&
+        patch.qualityStatus !== undefined
+      ) {
+        await enforceMinStrength(String((existingRows[0] as Record<string, unknown>).id), String(mergedForChecks.minStrength));
       }
       if (entity.name === "Claim" && patch.falsifier !== undefined) {
         const fErrors = falsifierErrors(String(mergedForChecks.statement ?? ""), patch.falsifier as string | undefined);

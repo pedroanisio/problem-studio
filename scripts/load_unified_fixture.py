@@ -423,6 +423,10 @@ class Loader:
         return out
 
     def _post_claim(self, row: dict[str, Any], label: str) -> None:
+        # ADR-0014 migration: pre-5.0.0 fixtures predate the falsifier flip —
+        # supply a MARKED placeholder, flagged for restatement.
+        if row.get("falsifier") is None:
+            row = {**row, "falsifier": "pre-5.0.0 fixture row: falsifier not yet stated (ADR-0014 migration; restate before contest)"}
         """Create a claim, deferring an evidence-gated quality upgrade."""
         original_status = row.get("qualityStatus")
         body = dict(row)

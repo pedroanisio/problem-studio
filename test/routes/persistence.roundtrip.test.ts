@@ -54,7 +54,7 @@ describe("data-layer persistence roundtrip", () => {
       method: "POST",
       url: "/claims",
       headers: auth(jwt),
-      payload: { problemId: problem.id, agentId: "agent-1", statement: "C1", domainContext: "dc", kind: "empirical", confidenceLevel: "low" },
+      payload: { problemId: problem.id, agentId: "agent-1", statement: "C1", domainContext: "dc", kind: "empirical", falsifier: "a concrete counterexample would refute this", confidenceLevel: "low" },
     });
     expect(claim.statusCode, claim.body).toBe(201);
     expect(claim.json().lifecycleStatus).toBe("asserted"); // frame_core default applied

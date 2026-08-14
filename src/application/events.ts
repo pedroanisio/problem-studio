@@ -30,6 +30,12 @@ export const STATIC_EVENTS: Readonly<Record<string, string>> = {
     "Domain: a problem's verdict moved (payload: problemId, previousVerdict, problemVerdict, verdictBasis, trigger ∈ clause-recompute | patch | watch).",
   QuotationResolved:
     "Domain: a quotation was checked against the source its sourceLocator cites — doc-ray or scrapper (ADR-0005; payload: quotationId, problemId, system, ref, match, digest, gateRecordId).",
+  ClaimConflictRaised:
+    "A contradicts relationship was asserted: both claims are quarantined (unusable as premises) until the conflict is resolved (ADR-0014).",
+  ClaimConflictResolved:
+    "A conflict was resolved (scope-repair | supersession | refutation), recorded on the contradicts edge; quarantine lifts for claims with no other open conflict (ADR-0014).",
+  ProblemsMerged:
+    "Another problem's claims were merged in: union by content hash, provenance preserved, conflict candidates counted (ADR-0014).",
   ClaimDemoted:
     "Enumeration sweep demoted a claim (VRF/DRV → OPN): its depends_on justification reaches a refuted or superseded claim (ADR-0009).",
   SweepCompleted:

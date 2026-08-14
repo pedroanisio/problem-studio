@@ -22,6 +22,7 @@ async function ctx(sub = "crud-factory-branches") {
         statement,
         domainContext: "dc",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
       })
     ).json();
   return { app, jwt, headers, post, patch, del, get, problem, claim };
@@ -153,6 +154,7 @@ describe("generic CRUD factory branch behavior", () => {
         statement: "Mutable statement.",
         domainContext: "dc",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
       })
     ).json();
 

@@ -28,6 +28,7 @@ const claim = (problemId: string, statement: string, subject?: string, predicate
   statement,
   domainContext: "physics",
   kind: "empirical",
+  falsifier: "a concrete counterexample would refute this",
   confidenceLevel: "high",
   ...(subject ? { subject } : {}),
   ...(predicate ? { predicate } : {}),

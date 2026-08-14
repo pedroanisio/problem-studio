@@ -41,7 +41,7 @@ import { openapi } from "../../generated/openapi.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod } from "../errors/validation.js";
 import { planSweepDemotions, type SweepDemotion } from "../../domain/sweep.js";
-import { falsifierErrors } from "../../domain/frame-core.js";
+import { falsifierErrors, findPotentialConflicts } from "../../domain/frame-core.js";
 import { sourceLocatorSchema } from "../../domain/source-locator.js";
 import { fetchSourceSpan, quotationBodyMatchesSpan, SourceResolverError } from "../../infrastructure/source-resolver.js";
 import { ANY, WRITE_ROLES, registerPolicies, routePreamble } from "../route-helpers.js";
@@ -219,6 +219,17 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     .map((row) => String(row.id))
     .sort();
   const unreadCitations = loaded.citations.filter((c) => c.readAt == null).length;
+  const potentialConflicts = findPotentialConflicts(
+    loaded.claims.map((c) => ({
+      id: String(c.id),
+      subject: c.subject == null ? null : String(c.subject),
+      predicate: c.predicate == null ? null : String(c.predicate),
+      object: c.object == null ? null : String(c.object),
+    })),
+    loaded.relationships
+      .filter((r) => String(r.type) === "contradicts")
+      .map((r) => [String(r.fromClaimId), String(r.toClaimId)] as [string, string]),
+  );
 
   // Phase D (tenant txn): apply everything atomically.
   const sweptAt = new Date();
@@ -318,6 +329,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     falsifiers: falsifierLint,
     uncertifiedNegatives,
     unreadCitations,
+    potentialConflicts,
     coverage: quotationsSkipped > 0 ? "partial" : "full",
     frontier: { quotationsRemaining: quotationsSkipped },
     quotations: {
@@ -335,7 +347,7 @@ function injectOpenApi(): void {
   const components = (openapi as { components: { schemas: Record<string, unknown> } }).components.schemas;
   components["SweepResult"] = {
     type: "object",
-    required: ["problemId", "demotions", "contested", "staleDefeats", "falsifiers", "uncertifiedNegatives", "unreadCitations", "coverage", "frontier", "quotations", "sweptAt"],
+    required: ["problemId", "demotions", "contested", "staleDefeats", "falsifiers", "uncertifiedNegatives", "unreadCitations", "potentialConflicts", "coverage", "frontier", "quotations", "sweptAt"],
     properties: {
       problemId: { type: "string" },
       frameSessionId: { type: "string" },
@@ -368,6 +380,19 @@ function injectOpenApi(): void {
         items: { type: "string" },
       },
       unreadCitations: { type: "integer", description: "Citations never marked read — pointers, not evidence (ADR-0011)." },
+      potentialConflicts: {
+        type: "array",
+        description: "ADR-0014 mechanical contradiction candidates: same subject+predicate, differing objects, not yet linked by a contradicts edge.",
+        items: {
+          type: "object",
+          required: ["claimIds", "subject", "predicate"],
+          properties: {
+            claimIds: { type: "array", items: { type: "string" } },
+            subject: { type: "string" },
+            predicate: { type: "string" },
+          },
+        },
+      },
       coverage: {
         type: "string",
         enum: ["full", "partial"],

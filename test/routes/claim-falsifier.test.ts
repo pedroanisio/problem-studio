@@ -29,7 +29,7 @@ async function ctx(sub: string) {
 }
 
 describe("claim falsifier (ADR-0011)", () => {
-  it("a concrete falsifier round-trips; absence is still legal in Batch 1", async () => {
+  it("a concrete falsifier round-trips; absence is refused since the v5.0.0 flip", async () => {
     const { claim, get } = await ctx("ok");
     const withF = await claim({
       statement: "Every H(668) candidate passes the parity screen",
@@ -39,8 +39,10 @@ describe("claim falsifier (ADR-0011)", () => {
     expect((await get(`/claims/${withF.json().id}`)).json().falsifier).toBe(
       "exhibit one candidate matrix failing the parity screen",
     );
-    const without = await claim({ statement: "claim without falsifier stays legal for now" });
-    expect(without.statusCode).toBe(201);
+    // v5.0.0 flip (ADR-0014): admission without a falsifier is now refused —
+    // the Batch-1 grace period ended as scheduled.
+    const without = await claim({ statement: "claim without falsifier is refused" });
+    expect(without.statusCode).toBe(422);
   });
 
   it("refuses a falsifier that merely restates the claim (normalized equality or containment)", async () => {
@@ -60,11 +62,11 @@ describe("claim falsifier (ADR-0011)", () => {
   it("the sweep lints falsifier coverage: missing count + vacuous ids", async () => {
     const { post, claim, problem } = await ctx("lint");
     await claim({ statement: "covered claim", falsifier: "a counterexample input under 100" });
-    await claim({ statement: "uncovered claim one" });
-    await claim({ statement: "uncovered claim two" });
+    // Post-flip, missing falsifiers can only be LEGACY rows; new admissions
+    // always carry one, so a fresh problem lints clean.
     const report = (await post(`/problems/${problem.id}/sweep`, {})).json();
     expect(report.falsifiers).toBeDefined();
-    expect(report.falsifiers.missing).toBe(2);
+    expect(report.falsifiers.missing).toBe(0);
     expect(report.falsifiers.vacuous).toEqual([]);
   });
 });

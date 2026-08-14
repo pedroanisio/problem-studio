@@ -27,7 +27,7 @@ describe("toTurtle", () => {
   it("projects a claim triple to ap:about / ap:measuredProperty and links the agent", () => {
     const ttl = toTurtle({
       ...base,
-      claims: [{ id: "c1", statement: "Light is constant.", kind: "postulate", lifecycleStatus: "asserted", subject: "light", predicate: "velocity", object: "c", agentId: "a1" }],
+      claims: [{ id: "c1", statement: "Light is constant.", kind: "postulate", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "asserted", subject: "light", predicate: "velocity", object: "c", agentId: "a1" }],
     });
     expect(ttl).toContain("<https://frame.local/claim/c1> a ap:Claim ;");
     expect(ttl).toContain("ap:about <https://frame.local/entity/light>");
@@ -48,7 +48,7 @@ describe("toTurtle", () => {
   });
 
   it("escapes string literals (quotes / newlines)", () => {
-    const ttl = toTurtle({ ...base, claims: [{ id: "c1", statement: 'He said "hi"\nthen left', kind: "empirical", lifecycleStatus: "asserted" }] });
+    const ttl = toTurtle({ ...base, claims: [{ id: "c1", statement: 'He said "hi"\nthen left', kind: "empirical", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "asserted" }] });
     expect(ttl).toContain('\\"hi\\"');
     expect(ttl).toContain("\\n");
   });
@@ -56,7 +56,7 @@ describe("toTurtle", () => {
   it("serializes facts, works, citations, evidence and findings", () => {
     const ttl = toTurtle({
       ...base,
-      facts: [{ id: "f1", statement: "Two plus two is four.", kind: "definitional", truthValue: "true", subject: "sum", predicate: "equality" }],
+      facts: [{ id: "f1", statement: "Two plus two is four.", kind: "definitional", falsifier: "a concrete counterexample would refute this", truthValue: "true", subject: "sum", predicate: "equality" }],
       works: [{ id: "w1", kind: "book", title: "Principia", year: 1687, doi: "10.1/x" }],
       citations: [{ id: "ci1", citingClaimId: "c1", citedWorkId: "w1", kind: "extends", rationale: "weak-field limit" }],
       evidence: [{ id: "e1", claimId: "c1", workId: "w1", supports: true, kind: "citation" }],
@@ -74,7 +74,7 @@ describe("toTurtle", () => {
   });
 
   it("is deterministic (same bundle → identical output)", () => {
-    const b = { ...base, claims: [{ id: "c1", statement: "A.", kind: "empirical", lifecycleStatus: "asserted" }] };
+    const b = { ...base, claims: [{ id: "c1", statement: "A.", kind: "empirical", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "asserted" }] };
     expect(toTurtle(b)).toBe(toTurtle(b));
   });
 });
@@ -105,7 +105,7 @@ describe("toTurtle — group-A defects", () => {
     const ttl = toTurtle({
       ...base,
       agents: [{ id: "a1", name: "Claude Opus 4.8", type: "ai_model" }],
-      claims: [{ id: "c1", statement: "A.", kind: "empirical", lifecycleStatus: "assumed", agentId: "a1" }],
+      claims: [{ id: "c1", statement: "A.", kind: "empirical", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "assumed", agentId: "a1" }],
     });
     expect(ttl).toContain("@prefix rdfs:");
     expect(ttl).toContain("<https://frame.local/agent/a1> a ap:Agent ;");

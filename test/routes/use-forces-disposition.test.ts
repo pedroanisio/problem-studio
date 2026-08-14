@@ -22,7 +22,7 @@ async function ctx(sub: string) {
   const agent = (await post("/agents", { name: `u-agent-${sub}`, type: "ai_model" })).json();
   const claim = async (statement: string) =>
     (
-      await post("/claims", { problemId: problem.id, agentId: agent.id, statement, domainContext: "meta", kind: "empirical" })
+      await post("/claims", { problemId: problem.id, agentId: agent.id, statement, domainContext: "meta", kind: "empirical", falsifier: "a concrete counterexample would refute this" })
     ).json();
   const session = (
     await post("/frame-sessions", { problemId: problem.id, agentId: agent.id, formalizationLevel: "FL-2", startedAt: iso })

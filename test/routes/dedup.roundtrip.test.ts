@@ -24,6 +24,7 @@ const claimPayload = (problemId: string, statement: string) => ({
   statement,
   domainContext: "physics",
   kind: "empirical",
+  falsifier: "a concrete counterexample would refute this",
   confidenceLevel: "high",
 });
 

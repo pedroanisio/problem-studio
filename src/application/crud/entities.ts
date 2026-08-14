@@ -373,8 +373,11 @@ export const ENTITIES: EntityDef[] = [
         assumptions: strArrayOpt,
         validFrom: tsOpt,
         validUntil: tsOpt,
-        falsifier: optText,
+        // ADR-0014 (v5.0.0 flip): every claim is admitted WITH its operational
+        // falsifier — an unfalsifiable claim is one the sweep can never touch.
+        falsifier: reqText,
         critical: z.boolean().optional(),
+        minStrength: enumOf(evidenceStrength).optional(),
       },
       (data, ctx) => {
         // CHECK lifecycle_superseded_requires_replacement.

@@ -21,6 +21,7 @@ async function ctx(sub = "dedup-review-branches") {
         statement,
         domainContext: "dc",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
       })
     ).json();
   const insertReview = async (fields: Record<string, unknown>) => {

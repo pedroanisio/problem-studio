@@ -10,9 +10,9 @@ import { validateAcademicPaper } from "../../../scripts/validate-academic-paper.
 const bundle: NewModelBundle = {
   problem: { id: "P1", title: "Reaction kinetics", domain: "chemistry", target: "rate law?" },
   claims: [
-    { id: "C1", statement: "Rate doubles per 10C.", kind: "hypothesis", confidenceLevel: "high", confidenceScore: "0.90" },
-    { id: "C2", statement: "Old rate model.", kind: "interpretive", confidenceLevel: "moderate", lifecycleStatus: "superseded", supersededBy: "C1" },
-    { id: "C3", statement: "Dangling supersede.", kind: "interpretive", confidenceLevel: "low", lifecycleStatus: "superseded", supersededBy: "NOPE" },
+    { id: "C1", statement: "Rate doubles per 10C.", kind: "hypothesis", falsifier: "a concrete counterexample would refute this", confidenceLevel: "high", confidenceScore: "0.90" },
+    { id: "C2", statement: "Old rate model.", kind: "interpretive", falsifier: "a concrete counterexample would refute this", confidenceLevel: "moderate", lifecycleStatus: "superseded", supersededBy: "C1" },
+    { id: "C3", statement: "Dangling supersede.", kind: "interpretive", falsifier: "a concrete counterexample would refute this", confidenceLevel: "low", lifecycleStatus: "superseded", supersededBy: "NOPE" },
   ],
   works: [{ id: "W1", kind: "journal-article", title: "Kinetics 1900", year: 1900 }],
   quotations: [{ id: "Q1", workId: "W1", locator: "p.3", body: "rate increases with temperature", bodyLanguage: "en" }],

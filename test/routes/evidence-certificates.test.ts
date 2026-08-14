@@ -18,7 +18,7 @@ async function ctx(sub: string) {
   const problem = (await post("/problems", { title: `Cert ${sub}`, domain: "meta", target: "t" })).json();
   const agent = (await post("/agents", { name: `c-agent-${sub}`, type: "ai_model" })).json();
   const claim = (
-    await post("/claims", { problemId: problem.id, agentId: agent.id, statement: `claim ${sub}`, domainContext: "meta", kind: "empirical" })
+    await post("/claims", { problemId: problem.id, agentId: agent.id, statement: `claim ${sub}`, domainContext: "meta", kind: "empirical", falsifier: "a concrete counterexample would refute this" })
   ).json();
   const evidence = (body: Record<string, unknown>) =>
     post("/evidence", {

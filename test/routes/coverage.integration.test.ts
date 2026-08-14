@@ -69,7 +69,7 @@ describe("auth + authorization failure branches", () => {
       method: "POST",
       url: "/claims",
       headers: { authorization: "Bearer " + jwt },
-      payload: { problemId: "p", agentId: "agent-1", statement: "s", domainContext: "d", kind: "empirical" },
+      payload: { problemId: "p", agentId: "agent-1", statement: "s", domainContext: "d", kind: "empirical", falsifier: "a concrete counterexample would refute this" },
     });
     expect(res.statusCode, res.body).toBe(401);
     expect(res.json()).toMatchObject({
@@ -91,7 +91,7 @@ describe("Idempotency-Key on a create (ProposeClaim)", () => {
       payload: { title: "Idempotency parent", domain: "d", target: "t" },
     });
     expect(problem.statusCode, problem.body).toBe(201);
-    const payload = { problemId: problem.json().id, agentId: "agent-1", statement: "S", domainContext: "dc", kind: "empirical", confidenceLevel: "low" };
+    const payload = { problemId: problem.json().id, agentId: "agent-1", statement: "S", domainContext: "dc", kind: "empirical", falsifier: "a concrete counterexample would refute this", confidenceLevel: "low" };
 
     const first = await app.inject({ method: "POST", url: "/claims", headers, payload });
     expect(first.statusCode, first.body).toBe(201);

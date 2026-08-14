@@ -97,6 +97,12 @@ function markSuperseded(key: string, row: Record<string, unknown>, fixture: Reco
 
 function prepareFixtureRow(key: string, row: Record<string, unknown>, fixture: Record<string, unknown>): Record<string, unknown> {
   const out = { ...markSuperseded(key, row, fixture) };
+  // ADR-0014 migration path: pre-5.0.0 fixtures predate the falsifier flip.
+  // The loader supplies a MARKED placeholder — flagged for restatement, and a
+  // standing vacuity-contest target, never silent.
+  if (key === "claims" && out.falsifier == null) {
+    out.falsifier = "pre-5.0.0 fixture row: falsifier not yet stated (ADR-0014 migration; restate before contest)";
+  }
   if (key === "problem" && typeof out.problemVerdict === "string" && judgmentVerdicts.has(out.problemVerdict)) {
     delete out.problemVerdict;
   }

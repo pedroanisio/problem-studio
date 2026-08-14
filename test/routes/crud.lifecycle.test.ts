@@ -159,7 +159,7 @@ describe("CRUD PATCH audits a claim lifecycle transition (§6.2)", () => {
       method: "POST",
       url: "/claims",
       headers: auth(jwt),
-      payload: { problemId: problem.id, agentId: "agent-1", statement: "Audit me.", domainContext: "dc", kind: "empirical", confidenceLevel: "low" },
+      payload: { problemId: problem.id, agentId: "agent-1", statement: "Audit me.", domainContext: "dc", kind: "empirical", falsifier: "a concrete counterexample would refute this", confidenceLevel: "low" },
     })).json();
   }
 
@@ -250,7 +250,7 @@ describe("CRUD PATCH re-canonicalizes a dedup entity", () => {
       method: "POST",
       url: "/claims",
       headers: auth(jwt),
-      payload: { problemId: problem.id, agentId: "agent-1", statement: "Original statement.", domainContext: "dc", kind: "empirical", confidenceLevel: "low" },
+      payload: { problemId: problem.id, agentId: "agent-1", statement: "Original statement.", domainContext: "dc", kind: "empirical", falsifier: "a concrete counterexample would refute this", confidenceLevel: "low" },
     })).json();
     const originalHash = claim.canonicalHashValue;
 
@@ -277,7 +277,7 @@ describe("FRAME invariant branches in the CRUD factory", () => {
           method: "POST",
           url: "/claims",
           headers: auth(jwt),
-          payload: { problemId: problem.id, agentId: "agent-1", statement, domainContext: "dc", kind: "empirical" },
+          payload: { problemId: problem.id, agentId: "agent-1", statement, domainContext: "dc", kind: "empirical", falsifier: "a concrete counterexample would refute this" },
         })
       ).json();
     return { problem, claimA: await makeClaim("A implies B."), claimB: await makeClaim("B depends on A.") };
@@ -299,6 +299,7 @@ describe("FRAME invariant branches in the CRUD factory", () => {
         statement: "This is verified without evidence.",
         domainContext: "dc",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
         qualityStatus: "VRF",
         lifecyclePhase: "ACT",
       },
@@ -318,7 +319,7 @@ describe("FRAME invariant branches in the CRUD factory", () => {
         method: "POST",
         url: "/claims",
         headers: auth(jwt),
-        payload: { problemId: problem.id, agentId: "agent-1", statement: "State mismatch.", domainContext: "dc", kind: "empirical" },
+        payload: { problemId: problem.id, agentId: "agent-1", statement: "State mismatch.", domainContext: "dc", kind: "empirical", falsifier: "a concrete counterexample would refute this" },
       })
     ).json();
 

@@ -184,6 +184,7 @@ describe("Claim schema — confidence + supersession invariants", () => {
     statement: "X holds",
     domainContext: "physics",
     kind: "empirical",
+    falsifier: "a concrete counterexample would refute this",
     confidenceLevel: "high",
   };
   it("accepts with confidenceLevel only", () => {

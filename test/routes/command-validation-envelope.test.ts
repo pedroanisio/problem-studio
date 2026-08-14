@@ -77,7 +77,7 @@ describe("CRUD validation envelopes", () => {
         method: "POST",
         url: "/claims",
         headers,
-        payload: { problemId: problem.id, agentId: "agent-1", statement: "State mismatch.", domainContext: "dc", kind: "empirical" },
+        payload: { problemId: problem.id, agentId: "agent-1", statement: "State mismatch.", domainContext: "dc", kind: "empirical", falsifier: "a concrete counterexample would refute this" },
       })
     ).json();
 

@@ -19,7 +19,7 @@ async function ctx() {
 }
 
 const claim = (problemId: string, statement: string, subject: string, predicate: string) => ({
-  problemId, agentId: "agent-1", statement, domainContext: "physics", kind: "empirical", confidenceLevel: "high", subject, predicate,
+  problemId, agentId: "agent-1", statement, domainContext: "physics", kind: "empirical", falsifier: "a concrete counterexample would refute this", confidenceLevel: "high", subject, predicate,
 });
 
 /** Set up a problem with a flagged claim-vs-claim semantic duplicate; return ids. */

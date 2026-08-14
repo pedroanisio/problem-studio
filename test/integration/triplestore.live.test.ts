@@ -49,7 +49,7 @@ live("Fuseki live round-trip", () => {
     const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, headers: auth(jwt), payload });
 
     const p = (await post("/problems", { title: "Relativity", domain: "physics", target: "t" })).json();
-    await post("/claims", { problemId: p.id, agentId: "agent-1", statement: "Light is constant.", domainContext: "physics", kind: "postulate", confidenceLevel: "high", subject: "light", predicate: "velocity" });
+    await post("/claims", { problemId: p.id, agentId: "agent-1", statement: "Light is constant.", domainContext: "physics", kind: "postulate", falsifier: "a concrete counterexample would refute this", confidenceLevel: "high", subject: "light", predicate: "velocity" });
 
     const synced = await post(`/problems/${p.id}/sync`);
     expect(synced.statusCode, synced.body).toBe(200);
@@ -69,14 +69,14 @@ live("Fuseki live round-trip", () => {
 
     // clean problem: a claim with a full subject·predicate triple → conforms
     const p1 = (await post("/problems", { title: "Clean", domain: "d", target: "t" })).json();
-    await post("/claims", { problemId: p1.id, agentId: "a1", statement: "Full triple.", domainContext: "d", kind: "empirical", confidenceLevel: "low", subject: "s", predicate: "p" });
+    await post("/claims", { problemId: p1.id, agentId: "a1", statement: "Full triple.", domainContext: "d", kind: "empirical", falsifier: "a concrete counterexample would refute this", confidenceLevel: "low", subject: "s", predicate: "p" });
     const v1 = await get(`/problems/${p1.id}/validate`);
     expect(v1.statusCode, v1.body).toBe(200);
     expect(v1.json().conforms).toBe(true);
 
     // half-triple: subject but no predicate → ClaimAboutRequiresProperty violation
     const p2 = (await post("/problems", { title: "Half", domain: "d", target: "t" })).json();
-    await post("/claims", { problemId: p2.id, agentId: "a1", statement: "Half triple.", domainContext: "d", kind: "empirical", confidenceLevel: "low", subject: "s" });
+    await post("/claims", { problemId: p2.id, agentId: "a1", statement: "Half triple.", domainContext: "d", kind: "empirical", falsifier: "a concrete counterexample would refute this", confidenceLevel: "low", subject: "s" });
     const v2 = await get(`/problems/${p2.id}/validate`);
     expect(v2.statusCode, v2.body).toBe(200);
     expect(v2.json().conforms).toBe(false);

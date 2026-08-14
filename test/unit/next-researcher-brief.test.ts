@@ -17,9 +17,9 @@ describe("buildProblemBrief", () => {
     const input: BriefInput = {
       ...base,
       claims: [
-        { id: "H", kind: "hypothesis", lifecycleStatus: "proven", statement: "GR explains the shift." },
-        { id: "child", kind: "hypothesis", lifecycleStatus: "asserted", statement: "Black holes exist." },
-        { id: "X", kind: "empirical", lifecycleStatus: "asserted", statement: "Mercury precesses." },
+        { id: "H", kind: "hypothesis", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "proven", statement: "GR explains the shift." },
+        { id: "child", kind: "hypothesis", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "asserted", statement: "Black holes exist." },
+        { id: "X", kind: "empirical", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "asserted", statement: "Mercury precesses." },
       ],
       relationships: [
         { fromClaimId: "child", toClaimId: "H", type: "depends_on" }, // child hypothesis of H
@@ -56,7 +56,7 @@ describe("buildProblemBrief", () => {
   it("returns an empty hypotheses list and surfaces problem-level limitations only", () => {
     const brief = buildProblemBrief({
       ...base,
-      claims: [{ id: "e", kind: "empirical", lifecycleStatus: "asserted", statement: "x" }],
+      claims: [{ id: "e", kind: "empirical", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "asserted", statement: "x" }],
       limitations: [{ id: "l", hypothesisId: null, statement: "open question", scope: null }],
     });
     expect(brief.hypothesisCount).toBe(0);
@@ -68,8 +68,8 @@ describe("buildProblemBrief", () => {
     const brief = buildProblemBrief({
       ...base,
       claims: [
-        { id: "H", kind: "hypothesis", lifecycleStatus: "asserted", statement: "h" },
-        { id: "e", kind: "empirical", lifecycleStatus: "proven", statement: "e" },
+        { id: "H", kind: "hypothesis", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "asserted", statement: "h" },
+        { id: "e", kind: "empirical", falsifier: "a concrete counterexample would refute this", lifecycleStatus: "proven", statement: "e" },
       ],
       relationships: [{ fromClaimId: "e", toClaimId: "H", type: "depends_on" }],
     });

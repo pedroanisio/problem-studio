@@ -14,6 +14,40 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [5.0.0] — 2026-08-14
+
+### Added
+
+- **ADR-0014: contradiction, merge, and the flips (FRAME-VISION v2 parity,
+  Batch 4 of 4 — the program completes)**:
+  - **Contradiction is an event**: a `contradicts` relationship quarantines
+    BOTH claims (`quarantined`, system-set; quarantine outranks session
+    acceptance in the use-gate; joins the review queue) and fires
+    `ClaimConflictRaised`. Resolution via
+    `POST /claim-relationships/{id}/resolve-conflict`
+    (`scope-repair | supersession | refutation` — refutation last) is
+    recorded on the edge (re-resolution refused; recurrence = new edge);
+    quarantine lifts per claim only with no other open conflict;
+    `ClaimConflictResolved` fires. The sweep and merge report
+    `potentialConflicts` (same subject+predicate, differing objects).
+  - **Merging maps**: `POST /problems/{id}/merge {fromProblemId}` — union by
+    canonical content hash; new claims copy with provenance and arrive dirty
+    + unreviewed (merge grants provenance, not acceptance); duplicates
+    deduplicate; conflict checks run at merge; the source is preserved.
+    `ProblemsMerged` event; `MergeResult` component.
+
+### Changed
+
+- **BREAKING: `falsifier` is required at claim admission** — the ADR-0011
+  grace period ends as scheduled. Migration: loaders supply a MARKED
+  placeholder for pre-5.0.0 fixtures; existing rows keep NULL and surface in
+  the sweep's `falsifiers.missing` lint. The anti-restatement gate now
+  applies containment only to statements ≥ 12 normalized characters.
+- **`minStrength` gates verification**: a claim declaring its evidence bar
+  cannot reach VRF/DRV on weaker valid support (422).
+- Migration `0041` (quarantined, minStrength; conflictResolution/-At on
+  claim-relationships).
+
 ## [4.7.0] — 2026-08-14
 
 ### Added

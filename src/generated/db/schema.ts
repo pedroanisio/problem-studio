@@ -632,6 +632,10 @@ export const claims = pgTable(
     critical: boolean("critical").notNull().default(false),
     dirty: boolean("dirty").notNull().default(false),
     dirtiedAt: timestamp("dirtied_at", { withTimezone: true }),
+    // ADR-0014: quarantined is SYSTEM-SET by an unresolved conflict; minStrength
+    // is the claim's declared evidence bar (gates VRF/DRV transitions).
+    quarantined: boolean("quarantined").notNull().default(false),
+    minStrength: evidenceStrength("min_strength"),
     // FRAME Phase 0 deduplication (hash-only). canonicalForm is the normalized
     // statement; canonicalHashValue is its SHA-256. Both are server-computed
     // (see src/domain/dedup.ts) — never accepted from the request body.
@@ -863,6 +867,9 @@ export const claimRelationships = pgTable(
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
     type: claimRelationshipType("type").notNull(),
+    // ADR-0014: conflict resolution, recorded on the contradicts edge itself.
+    conflictResolution: text("conflict_resolution"),
+    conflictResolvedAt: timestamp("conflict_resolved_at", { withTimezone: true }),
     rationale: text("rationale"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),

@@ -36,6 +36,7 @@ describe("GET /problems/:id/dossier", () => {
       statement: "the reduction holds",
       domainContext: "combinatorics",
       kind: "definitional",
+      falsifier: "a concrete counterexample would refute this",
     });
     await post(app, jwt, "/facts", {
       problemId: problem.id,

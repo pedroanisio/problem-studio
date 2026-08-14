@@ -20,7 +20,7 @@ describe("GET /problems/:id/export — RDF/Turtle mirror", () => {
     const { post, get } = await ctx();
     const p = (await post("/problems", { title: "Relativity", domain: "physics", target: "t" })).json();
     await post("/entity-equivalences", { problemId: p.id, entityA: "light", entityB: "speedOfLight", confidence: 0.94, assertedByAgentId: "agent-1" });
-    await post("/claims", { problemId: p.id, agentId: "agent-1", statement: "Light travels at constant velocity c.", domainContext: "physics", kind: "postulate", confidenceLevel: "high", subject: "light", predicate: "velocity" });
+    await post("/claims", { problemId: p.id, agentId: "agent-1", statement: "Light travels at constant velocity c.", domainContext: "physics", kind: "postulate", falsifier: "a concrete counterexample would refute this", confidenceLevel: "high", subject: "light", predicate: "velocity" });
 
     const res = await get(`/problems/${p.id}/export`);
     expect(res.statusCode, res.body).toBe(200);

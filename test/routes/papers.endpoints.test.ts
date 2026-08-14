@@ -18,8 +18,8 @@ async function problemWithClaims(app: any, jwt: string) {
     await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "GR", domain: "physics", target: "explain" } })
   ).json();
   for (const c of [
-    { statement: "Light bends near mass.", kind: "hypothesis", confidenceLevel: "high" },
-    { statement: "Time dilates at speed.", kind: "empirical", confidenceLevel: "moderate" },
+    { statement: "Light bends near mass.", kind: "hypothesis", falsifier: "a concrete counterexample would refute this", confidenceLevel: "high" },
+    { statement: "Time dilates at speed.", kind: "empirical", falsifier: "a concrete counterexample would refute this", confidenceLevel: "moderate" },
   ]) {
     await app.inject({ method: "POST", url: "/claims", headers: auth(jwt), payload: { problemId: problem.id, agentId: "agent-1", domainContext: "physics", ...c } });
   }
@@ -51,7 +51,7 @@ describe("paper endpoints (read/write transport)", () => {
     const problem = (await app.inject({ method: "POST", url: "/problems", headers: auth(jwt), payload: { title: "Host", domain: "physics", target: "t" } })).json();
     const doc = {
       paper: { id: "paper-src", title: "Source", keywords: ["physics"] },
-      claims: [{ id: "claim-imported-x", kind: "empirical", statement: "An imported claim.", confidence: { level: "high" } }],
+      claims: [{ id: "claim-imported-x", kind: "empirical", falsifier: "a concrete counterexample would refute this", statement: "An imported claim.", confidence: { level: "high" } }],
       works: [{ id: "work-src-x", kind: "book", title: "Src Book" }],
     };
     const res = await app.inject({ method: "POST", url: `/problems/${problem.id}/import`, headers: auth(jwt), payload: doc });

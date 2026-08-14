@@ -31,6 +31,7 @@ describe("claim validity context (ADR-0010)", () => {
       statement: "F returns 42 for X",
       domainContext: "meta",
       kind: "empirical",
+      falsifier: "a concrete counterexample would refute this",
       assumptions: ["commit abc123", "dataset v1"],
       validFrom: "2026-01-01T00:00:00.000Z",
       validUntil: "2026-06-01T00:00:00.000Z",
@@ -50,6 +51,7 @@ describe("claim validity context (ADR-0010)", () => {
       statement: "sparse validity claim",
       domainContext: "meta",
       kind: "empirical",
+      falsifier: "a concrete counterexample would refute this",
     });
     expect(created.statusCode).toBe(201);
     const fetched = (await get(`/claims/${created.json().id}`)).json();
@@ -67,6 +69,7 @@ describe("claim validity context (ADR-0010)", () => {
         statement: "closable claim",
         domainContext: "meta",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
       })
     ).json();
     const updated = await patch(`/claims/${created.id}`, {

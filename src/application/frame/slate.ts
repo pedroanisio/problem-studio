@@ -90,7 +90,7 @@ async function getSlate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
     // ADR-0013 bounded review: the queue a session MUST look at — critical ∪
     // dirty. Everything else loads unreviewed and is gated on use instead.
     const reviewQueue = claimRows
-      .filter((c) => c.critical === true || c.dirty === true)
+      .filter((c) => c.critical === true || c.dirty === true || c.quarantined === true)
       .map((c) => String(c.id))
       .sort();
 

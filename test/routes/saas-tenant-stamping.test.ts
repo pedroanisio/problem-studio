@@ -44,6 +44,7 @@ async function createClaim(app: any, jwt: string, problemId: string, agentId: st
       statement,
       domainContext: "dc",
       kind: "empirical",
+      falsifier: "a concrete counterexample would refute this",
       confidenceLevel: "low",
     },
   });
@@ -120,6 +121,7 @@ describe("SaaS tenant stamping expand phase", () => {
         statement: "Tenant-bound claim",
         domainContext: "dc",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
         confidenceLevel: "low",
       },
     });
@@ -218,6 +220,7 @@ describe("SaaS tenant stamping expand phase", () => {
         statement: `Legacy parent has no tenant ${suffix()}`,
         domainContext: "dc",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
       },
     });
     expect(childCreate.statusCode, childCreate.body).toBe(422);

@@ -288,6 +288,13 @@
       "when": 1786673291403,
       "tag": "0040_keen_madame_web",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1786674167996,
+      "tag": "0041_fresh_kid_colt",
+      "breakpoints": true
     }
   ]
 }

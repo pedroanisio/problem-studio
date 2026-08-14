@@ -13,8 +13,8 @@ describe("composeAcademicPaper branch behavior", () => {
         target: { statement: "structured target text" },
       },
       claims: [
-        { id: "H1", statement: "A hypothesis.", kind: "hypothesis", confidenceScore: 0.42, formalExpression: "H" },
-        { id: "C1", statement: "A claim with no confidence.", kind: "interpretive" },
+        { id: "H1", statement: "A hypothesis.", kind: "hypothesis", falsifier: "a concrete counterexample would refute this", confidenceScore: 0.42, formalExpression: "H" },
+        { id: "C1", statement: "A claim with no confidence.", kind: "interpretive", falsifier: "a concrete counterexample would refute this" },
       ],
       works: [
         { id: "W1", kind: "book", title: "Main work", translationOf: "W2", editionOf: "W2" },

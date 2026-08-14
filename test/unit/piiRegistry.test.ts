@@ -261,6 +261,7 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "Claim.assumptions",
   "Claim.falsifier",
   "Claim.critical",
+  "Claim.minStrength",
   "Claim.validFrom",
   "Claim.validUntil",
   "Obstruction.blockingStrength",

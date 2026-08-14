@@ -27,6 +27,7 @@ async function ctx(sub: string) {
         statement: `slate claim ${n} for ${sub}`,
         domainContext: "meta",
         kind: "empirical",
+        falsifier: "a concrete counterexample would refute this",
       })
     ).json();
   const claimA = await mkClaim(1);

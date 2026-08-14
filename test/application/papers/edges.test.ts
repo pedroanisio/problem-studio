@@ -19,8 +19,8 @@ describe("paper transform edge cases", () => {
     const doc = {
       paper: { id: "paper-x", title: "X", keywords: ["physics"] },
       claims: [
-        { id: "claim-a", kind: "empirical", statement: "A.", confidence: { level: "high" } },
-        { id: "claim-b", kind: "empirical", statement: "B.", confidence: { level: "high" } },
+        { id: "claim-a", kind: "empirical", falsifier: "a concrete counterexample would refute this", statement: "A.", confidence: { level: "high" } },
+        { id: "claim-b", kind: "empirical", falsifier: "a concrete counterexample would refute this", statement: "B.", confidence: { level: "high" } },
       ],
       works: [{ id: "work-w", kind: "book", title: "W" }],
       evidence: [

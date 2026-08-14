@@ -701,7 +701,12 @@ export function falsifierErrors(statement: string, falsifier: string | null | un
   const s = norm(statement);
   const f = norm(falsifier);
   if (f.length === 0) return ["falsifier must not be empty when provided"];
-  if (f === s || f.includes(s) || s.includes(f)) {
+  // Containment only counts when the contained text is a meaningful chunk —
+  // a two-word statement is a substring of almost any honest falsifier.
+  const MEANINGFUL = 12;
+  const contained =
+    (s.length >= MEANINGFUL && f.includes(s)) || (f.length >= MEANINGFUL && s.includes(f));
+  if (f === s || contained) {
     return [
       "falsifier must describe what would show the claim false — not restate the claim (VISION v2: a falsifier that restates the claim is vacuous by construction)",
     ];
@@ -738,6 +743,40 @@ export function obstructionTriageErrors(o: {
     errors.push("Bypass/OpenBypass obstructions never block — record the attack with defeats, not blocks");
   }
   return errors;
+}
+
+/**
+ * ADR-0014: mechanical contradiction candidates — claims sharing a subject
+ * key (subject + predicate, both authored) whose objects differ. Detection
+ * cannot be complete (contradiction is undecidable in general); this is the
+ * decidable slice, run at admission-adjacent points: merge and sweep.
+ */
+export function findPotentialConflicts(
+  claims: Array<{ id: string; subject?: string | null; predicate?: string | null; object?: string | null }>,
+  alreadyLinked: Array<[string, string]> = [],
+): Array<{ claimIds: [string, string]; subject: string; predicate: string }> {
+  const linked = new Set(alreadyLinked.map(([a, b]) => [a, b].sort().join("|")));
+  const byKey = new Map<string, Array<{ id: string; object: string }>>();
+  for (const claim of claims) {
+    if (claim.subject == null || claim.predicate == null) continue;
+    const key = `${claim.subject}\u0000${claim.predicate}`;
+    const list = byKey.get(key) ?? [];
+    list.push({ id: claim.id, object: String(claim.object ?? "") });
+    byKey.set(key, list);
+  }
+  const conflicts: Array<{ claimIds: [string, string]; subject: string; predicate: string }> = [];
+  for (const [key, list] of byKey) {
+    const [subject, predicate] = key.split("\u0000");
+    for (let i = 0; i < list.length; i++) {
+      for (let k = i + 1; k < list.length; k++) {
+        if (list[i].object === list[k].object) continue;
+        const pair = [list[i].id, list[k].id].sort().join("|");
+        if (linked.has(pair)) continue;
+        conflicts.push({ claimIds: [list[i].id, list[k].id], subject: subject!, predicate: predicate! });
+      }
+    }
+  }
+  return conflicts;
 }
 
 export function trialToFrontierStatus(outcome: string, failureModeCode?: string | null): FrontierStatus {

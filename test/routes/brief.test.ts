@@ -13,7 +13,7 @@ async function ctx() {
   const get = (url: string) => app.inject({ method: "GET", url, headers: auth(jwt) });
   const newProblem = async () => (await post("/problems", { title: "P", domain: "d", target: "t" })).json();
   const claim = async (problemId: string, statement: string, kind: string) =>
-    (await post("/claims", { problemId, agentId: "agent-1", statement, domainContext: "physics", kind, confidenceLevel: "high" })).json();
+    (await post("/claims", { problemId, agentId: "agent-1", statement, domainContext: "physics", kind, falsifier: "a concrete counterexample would refute this", confidenceLevel: "high" })).json();
   return { post, get, newProblem, claim };
 }
 
