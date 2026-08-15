@@ -116,7 +116,9 @@ describe("the FRAME skill names only identifiers the server emits", () => {
     const called = new Set(
       [...skill.matchAll(/(?:POST|GET|PATCH)\s+\/([a-z-]+)/g)].map((m) => m[1]),
     );
-    const NON_CRUD = new Set(["problems", "errors", "frame", "openapi", "healthz", "docs", "redoc"]);
+    // `leases` is a frame SERVICE route (ADR-0023), not a CRUD entity: acquire,
+    // renew and release carry contention semantics a uniform PATCH cannot express.
+    const NON_CRUD = new Set(["problems", "errors", "frame", "openapi", "healthz", "docs", "redoc", "leases"]);
 
     const unknown = [...called].filter((r) => !resources.has(r) && !NON_CRUD.has(r));
     expect(unknown, `not a CRUD resource or known route: ${unknown.join(", ")}`).toEqual([]);

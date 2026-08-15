@@ -20,6 +20,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 import { currentDb, withCurrentTransaction } from "../../generated/db.js";
+import { ensureMatch, readIfMatch, writeETag } from "../../generated/middleware/concurrency.js";
 import {
   clauses,
   claims,
@@ -135,9 +136,134 @@ export function toReferenceNotFoundError(error: unknown): DomainError | null {
   });
 }
 
-function rethrowPersistenceError(error: unknown): never {
-  throw toReferenceNotFoundError(error) ?? error;
+/**
+ * ADR-0021: Postgres serialization outcomes are a CONCURRENCY verdict, not a
+ * server fault. `40001` (serialization_failure) and `40P01` (deadlock_detected)
+ * mean "another transaction won; re-read and try again" — exactly the existing
+ * `version_conflict` contract (`retryable: true`, remediation `reread_retry`).
+ *
+ * Without this they surfaced as 500s, which tells an agent to give up on a
+ * request that would succeed on the next attempt.
+ */
+const SERIALIZATION_CODES = new Set(["40001", "40P01"]);
+
+function toSerializationConflict(error: unknown): DomainError | null {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (typeof code !== "string" || !SERIALIZATION_CODES.has(code)) return null;
+  return Errors.versionConflict(
+    "this write lost a concurrency race inside the database (Postgres " + code + ") — "
+      + "no change was applied; re-read the affected rows and retry",
+  );
 }
+
+function rethrowPersistenceError(error: unknown): never {
+  throw toSerializationConflict(error) ?? toReferenceNotFoundError(error) ?? error;
+}
+
+/**
+ * ADR-0021: the FRAME gates are read-then-write, and every request already runs
+ * inside ONE transaction (`withTenant` → `db.transaction`). What was missing is
+ * mutual exclusion: two transactions on the same problem each read the graph,
+ * each find themselves legal, and each commit. The writes touch DIFFERENT rows,
+ * so ADR-0020's row-level OCC cannot see it.
+ *
+ * Taking a row lock on the PROBLEM before the gate reads materializes the
+ * conflict. The serialization domain is the problem because that is where the
+ * invariants live (claim DAG, justification acyclicity, premise gates) — so
+ * concurrent work on different problems is unaffected.
+ *
+ * Deliberately a lock rather than SERIALIZABLE isolation: this is deterministic
+ * (the loser waits, then sees the truth and is refused on the merits) instead of
+ * probabilistic (the loser is aborted and must retry). An epistemic ledger
+ * should refuse for a reason it can name.
+ */
+async function lockProblemForGate(problemId: unknown): Promise<void> {
+  if (typeof problemId !== "string" || problemId.length === 0) return;
+  await currentDb().execute(sql`SELECT "id" FROM "problems" WHERE "id" = ${problemId} FOR UPDATE`);
+}
+
+/**
+ * ADR-0022 (S6): the agent assertion counters, DERIVED from the claims the
+ * agent authored rather than accepted as input.
+ *
+ * They were writable columns that nothing ever computed — a hand-typed number
+ * standing where PURPOSE.md requires a derived one ("anything a person would be
+ * tempted to type by hand is derived from the records beneath it, so it cannot
+ * drift"). Under one agent nobody notices; under N, differential agent trust is
+ * the entire point.
+ *
+ * The state sets are taken from the laws already in this file, not invented:
+ * `VRF`/`DRV` are the evidence-backed positive states the Verification Law
+ * gates (enforceClaimEvidenceLaw / enforceMinStrength); `RFT` is refuted;
+ * quarantine is ADR-0014's mark for a claim held by an unresolved contradiction.
+ *
+ * `trustScore` is deliberately NOT derived here — see the entity's
+ * serverReadFields. A score needs a weighting policy, and inventing one would
+ * be the very defect this removes.
+ */
+const CONFIRMED_STATUSES = ["VRF", "DRV"] as const;
+
+interface AgentCounters {
+  totalAssertions: number;
+  confirmedAssertions: number;
+  refutedAssertions: number;
+  disputedAssertions: number;
+}
+
+/** One grouped pass over the page's agents — never a query per row. */
+async function deriveAgentCounters(agentIds: string[]): Promise<Map<string, AgentCounters>> {
+  const counters = new Map<string, AgentCounters>();
+  for (const id of agentIds) {
+    counters.set(id, { totalAssertions: 0, confirmedAssertions: 0, refutedAssertions: 0, disputedAssertions: 0 });
+  }
+  if (agentIds.length === 0) return counters;
+
+  const ct = ANY(claims);
+  const rows = (await ANY(
+    currentDb()
+      .select({ agentId: ct.agentId, qualityStatus: ct.qualityStatus, quarantined: ct.quarantined })
+      .from(claims),
+  ).where(inArray(ct.agentId, agentIds))) as Array<{
+    agentId: string;
+    qualityStatus: string | null;
+    quarantined: boolean | null;
+  }>;
+
+  for (const row of rows) {
+    const entry = counters.get(String(row.agentId));
+    if (!entry) continue;
+    entry.totalAssertions += 1;
+    if (CONFIRMED_STATUSES.includes(String(row.qualityStatus) as (typeof CONFIRMED_STATUSES)[number])) {
+      entry.confirmedAssertions += 1;
+    }
+    if (String(row.qualityStatus) === "RFT") entry.refutedAssertions += 1;
+    if (row.quarantined === true) entry.disputedAssertions += 1;
+  }
+  return counters;
+}
+
+/** Overlay the derived counters onto serialized Agent payloads. */
+async function withAgentCounters(payloads: Record<string, unknown>[]): Promise<void> {
+  const counters = await deriveAgentCounters(payloads.map((p) => String(p.id)));
+  for (const payload of payloads) {
+    const derived = counters.get(String(payload.id));
+    if (!derived) continue;
+    Object.assign(payload, derived);
+    // Absent, not fabricated: the score needs a policy nobody has set.
+    payload.trustScore = null;
+  }
+}
+
+/**
+ * Entities whose writes run a problem-scoped gate. Locking every write would
+ * serialize a whole problem for invariants that write does not touch.
+ */
+const GATE_BEARING_ENTITIES: ReadonlySet<string> = new Set([
+  "Claim",
+  "ClaimRelationship",
+  "JustificationSet",
+  "Evidence",
+]);
 
 interface ColumnInfo {
   keys: Set<string>;
@@ -819,11 +945,28 @@ async function enforceQuarantineGate(members: string[]): Promise<void> {
 }
 
 /**
- * Use forces disposition (VISION v2). Session-relative by definition: a write
- * that declares no acting session is ungated, which is the ADR-0013 contract.
+ * Use forces disposition (VISION v2), ADR-0021.
+ *
+ * This gate used to open with `if (frameSessionId == null) return` — session-
+ * relative by definition, so a premise-bearing write that declared no session
+ * was simply ungated. Under one operator that is self-discipline. With N agents
+ * it is a hole: ONE agent omitting an optional field lifted the guarantee for
+ * everyone, because the premise it leaned on had been disposed by nobody.
+ *
+ * A premise-bearing write must now name the session doing the leaning.
  */
 async function enforceDispositionGate(members: string[], frameSessionId: unknown): Promise<void> {
-  if (frameSessionId == null || members.length === 0) return;
+  if (members.length === 0) return;
+  if (frameSessionId == null || String(frameSessionId).length === 0) {
+    throw Errors.sessionRequired({
+      message:
+        "use forces disposition (VISION v2): a write that leans on a claim must declare the acting "
+        + "session in `frameSessionId`, and every premise must be 'accepted' in it — an undeclared "
+        + "session is an undisposed premise",
+      path: "/frameSessionId",
+      claimIds: members,
+    });
+  }
   const at = ANY(sessionAssessments);
   const rows = (await ANY(
     currentDb().select({ claimId: at.claimId, disposition: at.disposition }).from(sessionAssessments),
@@ -1132,8 +1275,11 @@ async function applyUpdate(
       if (!existing.length) throw Errors.notFound({ resource: entity.name, id });
       const next = { ...(existing[0] as Record<string, unknown>), ...patch };
       await enforcePremiseGateForRelationship(next);
-      delete next.frameSessionId;
-      delete (patch as Record<string, unknown>).frameSessionId;
+      // ADR-0021: recorded on depends_on, never on contradicts (see the create path).
+      if (next.type !== "depends_on") {
+        delete next.frameSessionId;
+        delete (patch as Record<string, unknown>).frameSessionId;
+      }
       await enforceClaimRelationshipDag(next, id, tx);
       (patch as any)[DAG_CHECKED] = true;
       const updated = await ANY(tx.update(entity.table)).set(patch).where(eq(idCol, id)).returning();
@@ -1470,6 +1616,32 @@ export interface CrudHandlers {
   remove: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>;
 }
 
+/**
+ * RFC 7232 precondition for a row-versioned resource.
+ *
+ *   absent      → undefined; an unconditional write stays legitimate, which is
+ *                 the documented contract of readIfMatch and the reason this
+ *                 change does not break callers that never sent the header.
+ *   malformed   → 412 from readIfMatch (never silently ignored).
+ *   versionless → 412 here. A precondition the server cannot evaluate must not
+ *                 pass by default; passing it would be the same silent bypass
+ *                 this whole step exists to remove.
+ */
+function readPrecondition(req: FastifyRequest, hasVersion: boolean): number | undefined {
+  const ifMatch = readIfMatch(req);
+  if (ifMatch !== undefined && !hasVersion) {
+    throw Errors.preconditionFailed(
+      "If-Match was supplied but this resource carries no row version, so the precondition cannot be evaluated. Retry without If-Match.",
+    );
+  }
+  return ifMatch;
+}
+
+/** Row version as a number, for ETag emission and If-Match comparison. */
+function rowVersion(row: Record<string, unknown>): number {
+  return Number(row.version);
+}
+
 export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
   const cols = columnInfo(entity);
   const table = entity.table;
@@ -1499,16 +1671,21 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Claim") applyFrameClaimState(data);
       if (entity.name === "Clause") applyClauseDefaults(data);
       if (entity.name === "Problem" && data.problemVerdict !== undefined) await enforceProblemVerdictLaw(id, data);
+      // ADR-0021: hold the problem before any gate READS it, so a concurrent
+      // writer cannot slip a conflicting row in between the check and the write.
+      if (GATE_BEARING_ENTITIES.has(entity.name)) await lockProblemForGate(data.problemId);
       if (entity.name === "ClaimRelationship") {
         await enforcePremiseGateForRelationship(data);
-        delete data.frameSessionId;
+        // ADR-0021: the acting session is now RECORDED on a depends_on edge.
+        // `contradicts` is ungated by design and carries no premise, so it
+        // stores none — a session there would imply a review that never happened.
+        if (data.type !== "depends_on") delete data.frameSessionId;
         await enforceClaimRelationshipDag(data, id);
       }
       if (entity.name === "Obstruction") await enforceObstructionTriage(data);
       if (entity.name === "JustificationSet") {
         await enforceUseGate(data);
         await enforceJustificationAcyclicity(data, id);
-        delete data.frameSessionId;
       }
       if (entity.name === "Claim") {
         const fErrors = falsifierErrors(String(data.statement ?? ""), data.falsifier as string | undefined);
@@ -1664,6 +1841,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const responseBody = watchFiring ? { ...payload, firing: watchFiring } : payload;
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Created`, payload, req.tenant?.tenantId ?? null);
+      if (cols.hasVersion) writeETag(reply, rowVersion(inserted[0] as Record<string, unknown>));
       reply.code(201);
       await recordApiCallUsage(req, entity, "Create", 201, pre.idemScope);
       if (pre.idem) {
@@ -1707,6 +1885,9 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const items = (rows as Record<string, unknown>[]).map((row) =>
         decryptEntityPiiForResponse(entity.name, serializeRow(row)),
       );
+      // ADR-0022: the list view must carry the same derived values as the item
+      // view, or a caller sees two different truths for one agent.
+      if (entity.name === "Agent") await withAgentCounters(items);
       reply.code(200);
       await recordApiCallUsage(req, entity, "List", 200);
       return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
@@ -1721,9 +1902,13 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const rows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
       if (!rows.length) throw Errors.notFound({ resource: entity.name, id });
       if (cols.hasTenantId) enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
+      // The ETag a conditional write will echo back in If-Match.
+      if (cols.hasVersion) writeETag(reply, rowVersion(rows[0] as Record<string, unknown>));
       reply.code(200);
       await recordApiCallUsage(req, entity, "Get", 200);
-      return decryptEntityPiiForResponse(entity.name, serializeRow(rows[0]));
+      const payload = decryptEntityPiiForResponse(entity.name, serializeRow(rows[0]));
+      if (entity.name === "Agent") await withAgentCounters([payload]);
+      return payload;
       });
     },
 
@@ -1737,6 +1922,10 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
 
       const id = (req.params as { id: string }).id;
+      // Read the precondition AFTER the idempotency replay short-circuit above:
+      // a replayed outcome is the earlier write's result, not a new one, so it
+      // must not be re-gated on a version the caller has since moved past.
+      const ifMatch = readPrecondition(req, cols.hasVersion);
 
       // Lifecycle-audit control fields (changedByAgentId, changeReason) are not
       // entity columns; peel them off before schema validation (the update
@@ -1776,13 +1965,19 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const existingRows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
       if (!existingRows.length) throw Errors.notFound({ resource: entity.name, id });
       if (cols.hasTenantId) enforceRowTenant(existingRows[0] as Record<string, unknown>, req.tenant);
+      // Adjudicate the precondition before any gate runs or any row is touched:
+      // a stale writer must cost nothing and change nothing.
+      if (cols.hasVersion) ensureMatch(ifMatch, rowVersion(existingRows[0] as Record<string, unknown>));
+      // ADR-0021: same lock as the create path. The row itself is guarded by
+      // OCC; this guards the problem-scoped GRAPH the gates are about to read.
+      if (GATE_BEARING_ENTITIES.has(entity.name)) {
+        await lockProblemForGate((existingRows[0] as Record<string, unknown>).problemId);
+      }
       const mergedForChecks = { ...(existingRows[0] as Record<string, unknown>), ...patch };
       if (entity.name === "Obstruction") await enforceObstructionTriage(mergedForChecks);
       if (entity.name === "JustificationSet") {
         await enforceUseGate(mergedForChecks);
         await enforceJustificationAcyclicity(mergedForChecks, String((existingRows[0] as Record<string, unknown>).id));
-        delete mergedForChecks.frameSessionId;
-        delete (patch as Record<string, unknown>).frameSessionId;
       }
       if (
         entity.name === "Claim" &&
@@ -1823,6 +2018,8 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const payload = decryptEntityPiiForResponse(entity.name, serializeRow(updatedRow));
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Updated`, payload, req.tenant?.tenantId ?? null);
+      // The NEW version — the ETag the caller must hold for its next write.
+      if (cols.hasVersion) writeETag(reply, rowVersion(updatedRow));
       reply.code(200);
       await recordApiCallUsage(req, entity, "Update", 200, pre.idemScope);
       if (pre.idem) {
@@ -1850,10 +2047,15 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
 
       const id = (req.params as { id: string }).id;
-      if (cols.hasTenantId) {
+      const ifMatch = readPrecondition(req, cols.hasVersion);
+      // A lost DELETE is as destructive as a lost UPDATE, so the same
+      // precondition guards it. The row is now read whenever tenancy OR a
+      // supplied If-Match needs it — not for tenancy alone.
+      if (cols.hasTenantId || ifMatch !== undefined) {
         const rows = await ANY(currentDb().select().from(table)).where(eq(idCol, id)).limit(1);
         if (!rows.length) throw Errors.notFound({ resource: entity.name, id });
-        enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
+        if (cols.hasTenantId) enforceRowTenant(rows[0] as Record<string, unknown>, req.tenant);
+        if (cols.hasVersion) ensureMatch(ifMatch, rowVersion(rows[0] as Record<string, unknown>));
       }
       const deleted = await ANY(currentDb().delete(table)).where(eq(idCol, id)).returning();
       if (!deleted.length) throw Errors.notFound({ resource: entity.name, id });

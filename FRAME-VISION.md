@@ -116,8 +116,10 @@ A ledger of one hundred claims cannot be individually disposed every morning; a 
 "Relevant" is therefore mechanical, not rhetorical. The session-start review presents:
 
 * every claim marked `critical`;
-* every claim dirtied since the last session (its evidence, scope, or any supporting claim changed);
+* every claim dirtied since **this session** last revalidated — its evidence, scope, or any supporting claim changed;
 * every claim the session's declared task touches.
+
+The second line is deliberately per-session. "Since the last session" was written when there was one mind; with several it is ambiguous in the worst way, because the natural implementation — one flag on the claim, cleared by whoever sweeps — lets one agent's revalidation discharge an obligation another agent never met. Each session carries its own watermark, and only its own sweep moves it.
 
 Everything else loads as `unreviewed` — and one rule keeps that honest:
 
@@ -454,10 +456,19 @@ SessionAssessment
     contested
   rationale?
 
+Session
+  revalidated_at?    # this session's own watermark; only its own sweep moves it
+
 ConflictEvent
   claim_ids
   raised_by
   resolution?        # scope repair / supersession / refutation
+
+WorkAnnouncement     # advisory; blocks nothing, expires on its own
+  subject            # a claim, or a direction
+  held_by_session
+  expires_at
+  note?              # what is being attempted, for whoever asks next
 ```
 
 ## Epistemic Lifecycle
@@ -524,6 +535,128 @@ Merge is **union by content**:
 
 A merge that silently rewrites history is a fork pretending to be a memory.
 
+## Working the Same Map at the Same Time
+
+Merging is the asynchronous case: two maps drawn apart, combined afterward. The
+harder case is two hands on one map at once.
+
+Concurrency is not a transport concern here. Every failure it introduces is an
+**epistemic** failure, because the artifact being raced is a record of what is
+known. A dropped HTTP request is an outage; a dropped *write* is a ledger that
+reports a history which never happened, and reports it confidently.
+
+Four things **break** when a second agent arrives — each needs an answer at the
+level of the method, not of the plumbing. Two more things become **necessary**
+that a single mind never needed at all.
+
+### A write that is lost must be refused, not forgotten
+
+Two agents read a claim, both edit it, both succeed. One edit is gone. Nothing
+anywhere says so — the row version even advanced, so the audit trail looks
+intact.
+
+The record's version **is** its identity at that moment. A writer may state the
+version it believes it is editing, and a write against a version that has moved
+is refused rather than applied. Refusal is recoverable: re-read, re-apply, write
+again. Silent loss is not recoverable, because nothing knows it happened.
+
+Stating the version stays optional — a lone writer needs no ceremony. But
+omitting it when another mind may be writing is not a shortcut; it is choosing
+the one failure that cannot be detected afterward.
+
+### An invariant satisfied by timing is not an invariant
+
+Acyclicity, premise gates, evidence floors — each is checked by reading the graph
+and then writing. Two agents can each read a legal graph, each write a legal
+edge, and jointly close a cycle that neither of them created alone. Both writes
+touch different records, so nothing about either one looks wrong.
+
+A rule that holds only because two agents happened not to overlap is not a rule.
+The check and the write it authorizes must be **one indivisible act** for the
+scope the rule is about — and that scope is the problem, because that is where
+these invariants live. Work on different problems stays parallel; it shares no
+invariant to break.
+
+The loser of such a race should **wait and then be refused on the merits** —
+told that its edge would close a cycle — rather than aborted with "you lost a
+race." An epistemic ledger should refuse for a reason it can state.
+
+### Use forces disposition — but *whose* use?
+
+The rule already stands: no claim may serve as a premise while `unreviewed`.
+With one mind, "the acting session" is obvious. With several, a rule that infers
+it will infer wrongly, and a rule that lets a write *omit* it is not a rule at
+all — one agent that declines to name its session lifts the guarantee for every
+other agent, because the premise it leaned on was reviewed by nobody.
+
+So a premise-bearing write **names the session doing the leaning**, and that
+session must have disposed the premise. The name is recorded, not consumed: the
+ledger can afterwards say which session leaned on which claim, which is the
+provenance question this whole document exists to answer.
+
+### Trust between agents must be derived, like everything else
+
+With one agent, its track record is decoration. With several, differential trust
+is the entire point — and it is exactly the field a person is most tempted to
+type by hand.
+
+An agent's record is therefore computed from the claims it authored and what
+became of them: how many, how many now rest on evidence, how many were refuted,
+how many are held by an unresolved contradiction. Those are counts, and counts
+are derivable.
+
+A *score* is not. Weighing a refutation against a confirmation is a policy about
+epistemics, not an arithmetic over rows. Inventing one would be an asserted value
+wearing the costume of a derived one — the precise defect the rest of this
+document forbids. Until the policy is declared, the score is reported **absent**,
+and the counts stand on their own.
+
+Those four are repairs. The two that follow are additions: nothing was broken
+without them, because with one mind there was nothing to coordinate with and
+nothing that could move the ground underfoot.
+
+### Coordination is not authorization
+
+Two agents can waste each other's time without ever conflicting: each spending an
+hour on the same search, neither aware of the other.
+
+A session may therefore **announce** that it is working on something. Another
+session attempting the same is told who holds it and until when — enough to
+decide whether to wait, work elsewhere, or ask.
+
+It is told, and nothing more. An announcement **never blocks a write**. The
+moment it could, a forgotten announcement by a process that died would strand
+part of the map until a human intervened — and the slide from "advisory" to
+"permission" is gradual, with every step looking reasonable. Announcements
+therefore expire on their own, are reclaimable by anyone once expired, and are
+enforced by no gate.
+
+The distinction is worth stating plainly, because it is the one most likely to
+erode:
+
+```text
+the gates are the safety property
+coordination is courtesy
+```
+
+An agent that ignores every announcement is rude, not dangerous. An agent that
+skips a gate is stopped.
+
+### Knowing that the ground moved
+
+A session disposes a claim `accepted` and builds on it. Later, someone else adds
+evidence, raises a contradiction, or has it demoted by a sweep. The disposition
+is now older than the claim, and the session has no reason to suspect it.
+
+A session must be able to ask **what happened to the things I accepted** — a
+short, scoped answer it can act on, not a re-reading of the whole map. Anything
+larger gets skipped, and a check that gets skipped is not a check.
+
+This is a pull, not a promise: the ledger does not chase anyone. An agent that
+never asks learns nothing, and the gates still hold — which is exactly the right
+division. Asking is how a session stays current; the gates are what stop it being
+wrong.
+
 ## No Ungated Layers
 
 Every layer of the system is subject to the admission rule. All of it.
@@ -573,6 +706,18 @@ Methodic Doubt
     -> prior truth status and current acceptance are separate dimensions
     -> use forces disposition
     -> no ungated layers
+
+More Than One Mind
+    -> a write states the version it believes it is editing;
+       a write against a moved version is refused, never silently dropped
+    -> check and write are one act, over the scope the invariant lives in
+    -> a premise-bearing write NAMES its session, and the name is recorded
+    -> review is per-session: each carries its own revalidation watermark
+    -> agent track record is derived from claims; the score is withheld
+       until its weighting policy is declared, and reported absent meanwhile
+    -> work announcements are advisory: they expire, they are reclaimable,
+       and they gate nothing
+    -> a session can ask what changed under the claims it accepted
 ```
 
 ## General Purpose
@@ -593,6 +738,8 @@ The map remembers not only where we arrived, but:
 * which prior conclusions the current session accepts;
 * which ones it contests;
 * which ones contradict each other, and how that was resolved;
+* which session leaned on which premise, and when it reviewed it;
+* who is working on what right now, and what changed under a session while it worked;
 * what remains unresolved;
 * what should be attempted next.
 
@@ -604,7 +751,81 @@ The system preserves memory without preserving dogma.
 
 ## Revision Record
 
-This document supersedes its first version. The first version is preserved, was never refuted, and remains true of the system it described; the changes below are supersessions driven by use, which is the discipline applied to itself.
+This is the third version. Each prior version is preserved, none was refuted, and each remains true of the system it described; the changes are supersessions driven by use, which is the discipline applied to itself.
+
+### Third version — more than one mind
+
+The second version described a single mind keeping a disciplined record. Every rule in it survived contact with a second agent. What did not survive was the assumption that "the session", "the last sweep" and "the acting reviewer" each had one obvious referent.
+
+```text
+added    concurrent operation as an EPISTEMIC concern, not a
+         transport one: a dropped write is a ledger reporting a
+         history that never happened
+         (two agents patching one claim both succeeded, and the
+          version counter advanced, so the audit trail looked intact
+          while one edit was gone)
+
+added    a write may state the version it believes it is editing;
+         a write against a moved version is refused, not applied
+
+added    check-and-write as one indivisible act over the scope the
+         invariant belongs to — the problem
+         (two justification sets, each acyclic alone, were submitted
+          concurrently against a real database: both returned success
+          and the ledger held the cycle neither writer created)
+
+changed  the loser of such a race WAITS and is then refused on the
+         merits, rather than being aborted with a serialization
+         failure — an epistemic ledger should refuse for a reason it
+         can state, and a retry loop is not a reason
+
+changed  use-forces-disposition now requires the write to NAME its
+         acting session, and records the name
+         (the rule returned early when no session was declared, so
+          omitting one optional field lifted it for everyone; and the
+          field was consumed for gating and then discarded, so the
+          ledger could not say who had leaned on what)
+
+changed  bounded review is per-session: "dirtied since the last
+         session" became "dirtied since THIS session last
+         revalidated", each carrying its own watermark
+         (one flag on the claim, cleared by whoever swept, let one
+          agent's revalidation discharge another agent's obligation
+          with nothing reporting it)
+
+added    agent track record derived from the claims it authored —
+         asserted counters removed from the write surface
+         (they were writable fields that nothing ever computed)
+
+added    work announcements: advisory, expiring, reclaimable, and
+         gating nothing — so two agents do not spend an hour each on
+         the same search
+         (sequential handoff was recorded; simultaneous work was not)
+
+added    a session may ask what changed under the claims it accepted,
+         as a pull it can act on rather than a re-reading of the map
+
+kept     every rule of the second version, unchanged. Concurrency
+         exposed where they were UNDER-SPECIFIED, never where they
+         were wrong: each fix names a referent the single-mind
+         reading left implicit
+
+rejected serializable isolation as the mechanism for the check-write
+         race: it aborts the loser and pushes a retry loop onto every
+         caller, buying a general guarantee for invariants that are
+         all problem-scoped
+
+rejected a default weighting for the agent trust score. A count is a
+         computation; a score is a policy. Shipping a plausible
+         formula would be an asserted value dressed as a derived one —
+         the defect this document exists to prevent. The score is
+         reported absent until its policy is declared
+
+open     whether announcements should ever be visible as an
+         obligation rather than a courtesy. Today they are courtesy,
+         and the asymmetry is deliberate: an ignored announcement
+         wastes time, an enforceable one can strand the map
+```
 
 ```text
 added    falsifier admission: syntactic gate + vacuity lint

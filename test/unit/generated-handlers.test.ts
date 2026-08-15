@@ -33,8 +33,16 @@ function req(overrides: Record<string, unknown> = {}): any {
 function reply(): any {
   return {
     status: undefined as number | undefined,
+    // A real FastifyReply always carries header(); the double must too, or a
+    // handler that sets one (e.g. the ETag ResolveQuestion emits) fails here
+    // for a reason that has nothing to do with the behavior under test.
+    headers: {} as Record<string, unknown>,
     code(value: number) {
       this.status = value;
+      return this;
+    },
+    header(name: string, value: unknown) {
+      this.headers[name.toLowerCase()] = value;
       return this;
     },
   };

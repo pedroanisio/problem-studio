@@ -2,8 +2,12 @@
 // serve as a premise in NEW work while unreviewed in the acting session:
 // a justification-set write that declares its frameSessionId is gated on
 // every member being 'accepted' there — the refusal names the members, which
-// IS the promotion to the review queue. Without a declared session the write
-// is ungated (the rule is session-relative by definition).
+// IS the promotion to the review queue.
+//
+// ADR-0021 (S4) closed the escape hatch this file used to assert: a write that
+// declared NO session used to be ungated, so omitting one optional field
+// skipped the rule entirely. The acting session is now REQUIRED on a
+// premise-bearing write, and PERSISTED rather than consumed.
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
@@ -65,7 +69,7 @@ describe("use-forces-disposition (ADR-0013)", () => {
     });
   });
 
-  it("after accepting the members in that session, the same write succeeds — and the transient field is not stored", async () => {
+  it("after accepting the members in that session, the same write succeeds — and the session is RECORDED", async () => {
     const { post, get, problem, claim, session } = await ctx("accept");
     const goal = await claim("goal");
     const premise = await claim("reviewed premise");
@@ -75,7 +79,9 @@ describe("use-forces-disposition (ADR-0013)", () => {
     });
     expect(ok.statusCode, ok.body).toBe(201);
     const fetched = (await get(`/justification-sets/${ok.json().id}`)).json();
-    expect("frameSessionId" in fetched).toBe(false);
+    // ADR-0021: was transient and dropped, so the ledger could not say which
+    // session had leaned on this premise. It is now part of the record.
+    expect(fetched.frameSessionId).toBe(session.id);
   });
 
   it("a contested member is quarantined — building on it is refused too", async () => {
@@ -89,12 +95,24 @@ describe("use-forces-disposition (ADR-0013)", () => {
     expect(gated.statusCode, gated.body).toBe(422);
   });
 
-  it("without a declared session the write stays ungated (legacy behavior)", async () => {
+  // ADR-0021 (S4) INVERTS the former "legacy behavior" assertion. A session-less
+  // premise-bearing write used to succeed; that was the hole — one agent
+  // omitting an optional field lifted "use forces disposition" for every other
+  // agent on the ledger, because the premise it leaned on was disposed by nobody.
+  it("without a declared session the write is REFUSED — the rule is no longer opt-in", async () => {
     const { post, problem, claim } = await ctx("ungated");
     const goal = await claim("goal");
     const premise = await claim("premise");
-    expect(
-      (await post("/justification-sets", { problemId: problem.id, claimId: goal.id, members: [premise.id] })).statusCode,
-    ).toBe(201);
+
+    const res = await post("/justification-sets", {
+      problemId: problem.id, claimId: goal.id, members: [premise.id],
+    });
+
+    expect(res.statusCode, res.body).toBe(422);
+    const body = res.json();
+    expect(body.law).toBe("VISION:methodic-doubt");
+    expect(body.violations[0].rule).toBe("session-required");
+    expect(body.violations[0].path).toBe("/frameSessionId");
+    expect(body.remediation.action).toBe("dispose_claim");
   });
 });

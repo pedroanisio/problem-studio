@@ -5,6 +5,7 @@
 // read back through a subsequent request rather than trusted from its own reply.
 import { describe, it, expect, beforeEach } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 // Each test shares one process-wide token bucket (test JWTs carry no `sub`, so
@@ -346,11 +347,16 @@ describe("FRAME invariant branches in the CRUD factory", () => {
     const { app, jwt } = await ctx();
     const { problem, claimA, claimB } = await problemAndClaims(app, jwt);
 
+    // ADR-0021: depends_on is premise-bearing. The subject here is the DAG law.
+    const post = (url: string, payload?: unknown) =>
+      app.inject({ method: "POST", url, headers: auth(jwt), payload });
+    const frameSessionId = await premiseSession(post as never, problem.id, "agent-1").accept(claimA.id, claimB.id);
+
     const aToB = await app.inject({
       method: "POST",
       url: "/claim-relationships",
       headers: auth(jwt),
-      payload: { problemId: problem.id, fromClaimId: claimA.id, toClaimId: claimB.id, type: "depends_on" },
+      payload: { problemId: problem.id, fromClaimId: claimA.id, toClaimId: claimB.id, type: "depends_on", frameSessionId },
     });
     expect(aToB.statusCode, aToB.body).toBe(201);
 
@@ -358,7 +364,7 @@ describe("FRAME invariant branches in the CRUD factory", () => {
       method: "POST",
       url: "/claim-relationships",
       headers: auth(jwt),
-      payload: { problemId: problem.id, fromClaimId: claimB.id, toClaimId: claimA.id, type: "depends_on" },
+      payload: { problemId: problem.id, fromClaimId: claimB.id, toClaimId: claimA.id, type: "depends_on", frameSessionId },
     });
     expect(cycle.statusCode, cycle.body).toBe(422);
     expect(cycle.json().detail).toContain("cycle");
@@ -376,7 +382,7 @@ describe("FRAME invariant branches in the CRUD factory", () => {
       method: "PATCH",
       url: `/claim-relationships/${supports.id}`,
       headers: auth(jwt),
-      payload: { type: "depends_on" },
+      payload: { type: "depends_on", frameSessionId },
     });
     expect(updateCycle.statusCode, updateCycle.body).toBe(422);
     expect(updateCycle.json().detail).toContain("cycle");

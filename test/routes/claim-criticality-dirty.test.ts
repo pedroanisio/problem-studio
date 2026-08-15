@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 const iso = "2026-01-01T00:00:00.000Z";
@@ -41,11 +42,15 @@ describe("criticality + dirty propagation (ADR-0013)", () => {
   });
 
   it("adding evidence dirties the claim AND its dependents through justification sets", async () => {
-    const { post, get, problem, claim, evidence } = await ctx("cascade");
+    const { post, get, problem, agent, claim, evidence } = await ctx("cascade");
     const premise = await claim("the premise");
     const goal = await claim("the goal");
     const bystander = await claim("unrelated");
-    await post("/justification-sets", { problemId: problem.id, claimId: goal.id, members: [premise.id] });
+    const premises = premiseSession(post, problem.id, agent.id);
+    await post("/justification-sets", {
+      problemId: problem.id, claimId: goal.id, members: [premise.id],
+      frameSessionId: await premises.accept(premise.id),
+    });
 
     await evidence(premise.id);
     expect((await get(`/claims/${premise.id}`)).json().dirty).toBe(true);
@@ -57,7 +62,11 @@ describe("criticality + dirty propagation (ADR-0013)", () => {
     const { post, patch, get, problem, agent, claim } = await ctx("patch");
     const dep = await claim("dependency");
     const main = await claim("dependent");
-    await post("/claim-relationships", { problemId: problem.id, fromClaimId: main.id, toClaimId: dep.id, type: "depends_on" });
+    const premises = premiseSession(post, problem.id, agent.id);
+    await post("/claim-relationships", {
+      problemId: problem.id, fromClaimId: main.id, toClaimId: dep.id, type: "depends_on",
+      frameSessionId: await premises.accept(dep.id),
+    });
     await patch(`/claims/${dep.id}`, { qualityStatus: "CNJ", changedByAgentId: agent.id });
     expect((await get(`/claims/${main.id}`)).json().dirty).toBe(true);
   });

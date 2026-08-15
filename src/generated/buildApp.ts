@@ -41,6 +41,8 @@ import { registerDossierRoutes } from "../application/frame/dossier.js";
 import { registerSlateRoutes } from "../application/frame/slate.js";
 import { registerSweepRoutes } from "../application/frame/sweep.js";
 import { registerConflictRoutes } from "../application/frame/conflicts.js";
+import { registerLeaseRoutes } from "../application/frame/leases.js";
+import { registerSessionFeedRoutes } from "../application/frame/session-feed.js";
 import { registerMergeRoutes } from "../application/frame/merge.js";
 import { registerEvaluationRoutes } from "../application/evaluation/generativeness.js";
 import { registerBriefRoutes } from "../application/evaluation/brief.js";
@@ -195,6 +197,8 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   registerSlateRoutes(app);
   registerSweepRoutes(app);
   registerConflictRoutes(app);
+  registerLeaseRoutes(app);
+  registerSessionFeedRoutes(app);
   registerMergeRoutes(app);
 
   app.setErrorHandler((err, req, reply) => handleError(req, reply, err));

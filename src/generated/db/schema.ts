@@ -892,6 +892,11 @@ export const claimRelationships = pgTable(
     // ADR-0014: conflict resolution, recorded on the contradicts edge itself.
     conflictResolution: text("conflict_resolution"),
     conflictResolvedAt: timestamp("conflict_resolved_at", { withTimezone: true }),
+    // ADR-0021: the acting session, recorded on `depends_on` edges — the edge
+    // type ADR-0012 treats as justification. Null on `contradicts`, which is
+    // deliberately ungated (recording a contradiction is how a quarantine is
+    // resolved) and on rows predating the requirement.
+    frameSessionId: text("frame_session_id"),
     rationale: text("rationale"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
@@ -899,6 +904,7 @@ export const claimRelationships = pgTable(
   },
   (t) => ({
     byTenant: index("claim_relationships_tenant_idx").on(t.tenantId),
+    bySession: index("claim_relationships_frame_session_idx").on(t.frameSessionId),
     byProblem: index("claim_relationships_problem_idx").on(t.problemId),
     byFrom: index("claim_relationships_from_idx").on(t.fromClaimId),
     byTo: index("claim_relationships_to_idx").on(t.toClaimId),
@@ -1470,6 +1476,12 @@ export const frameSessions = pgTable(
     verdict: problemVerdict("verdict"),
     confidence: numeric("confidence", { precision: 3, scale: 2 }),
     changeCondition: text("change_condition"),
+    // ADR-0022 (S5): this session's revalidation watermark. A claim is "dirty
+    // for me" when it changed after I last revalidated — so one session's sweep
+    // cannot shrink another's review queue. Null until this session sweeps;
+    // `startedAt` is the fallback, which makes a fresh session's queue the
+    // changes made since it opened.
+    revalidatedAt: timestamp("revalidated_at", { withTimezone: true }),
     terminationReason: terminationReason("termination_reason"),
     resumptionId: text("resumption_id").references(() => resumptions.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
@@ -1532,6 +1544,11 @@ export const justificationSets = pgTable(
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
     members: text("members").array().notNull(),
+    // ADR-0021: the session that leaned on these premises. Nullable for rows
+    // written before the requirement existed — new writes are refused without
+    // it, so the column records WHO disposed what rather than leaving the
+    // ledger unable to say.
+    frameSessionId: text("frame_session_id").references(() => frameSessions.id, { onDelete: "set null" }),
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
@@ -1541,6 +1558,7 @@ export const justificationSets = pgTable(
     byTenant: index("justification_sets_tenant_idx").on(t.tenantId),
     byProblem: index("justification_sets_problem_idx").on(t.problemId),
     byClaim: index("justification_sets_claim_idx").on(t.claimId),
+    bySession: index("justification_sets_frame_session_idx").on(t.frameSessionId),
   }),
 );
 
@@ -2304,6 +2322,50 @@ export const questions = pgTable(
   (t) => ({
     byTenant: index("questions_tenant_idx").on(t.tenantId),
     byProblem: index("questions_problemId_idx").on(t.problemId),
+  }),
+);
+
+// ADR-0023 (S7): advisory work leases.
+//
+// A lease says "a session is working on this", so two agents do not spend an
+// hour each on the same SAT search. It is NEVER an authorization boundary: no
+// write path consults it, because a lease that could block a write would let a
+// dead agent's forgotten lease strand the ledger.
+//
+// One row per subject, reused on takeover — so a subject has a stable lease id
+// and a re-acquire by the holder is idempotent rather than a second row.
+export const leaseSubjectType = pgEnum("lease_subject_type", ["claim", "direction"]);
+
+export const leases = pgTable(
+  "leases",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    subjectType: leaseSubjectType("subject_type").notNull(),
+    subjectId: text("subject_id").notNull(),
+    /** The holder. A lease belongs to a SESSION, not an agent: an agent may run
+     *  several sessions, and it is the session that is doing the work. */
+    frameSessionId: text("frame_session_id")
+      .notNull()
+      .references(() => frameSessions.id, { onDelete: "cascade" }),
+    acquiredAt: timestamp("acquired_at", { withTimezone: true }).notNull(),
+    /** Expiry is evaluated on read, so no background reaper is needed — and a
+     *  lease cannot outlive the process that forgot to release it. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    releasedAt: timestamp("released_at", { withTimezone: true }),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byTenant: index("leases_tenant_idx").on(t.tenantId),
+    byProblem: index("leases_problem_idx").on(t.problemId),
+    bySession: index("leases_frame_session_idx").on(t.frameSessionId),
+    oneLeasePerSubject: uniqueIndex("leases_subject_uq").on(t.subjectType, t.subjectId),
   }),
 );
 

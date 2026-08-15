@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { ResolveQuestionCommandSchema, ResolveQuestionResponseSchema, type ResolveQuestionCommand } from "../../types.js";
 import { runCommandPipeline } from "../../middleware/commandPipeline.js";
 import { Errors } from "../../../application/errors/factories.js";
+import { ensureMatch, readIfMatch, writeETag } from "../../middleware/concurrency.js";
 import { getQuestionById, updateQuestion, serializeRow } from "../../repos/index.js";
 
 export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyReply) {
@@ -18,14 +19,12 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
     const question = await getQuestionById(questionId);
     if (!question) throw Errors.notFound({ resource: "Question", id: questionId });
 
-    // Optional optimistic concurrency: an If-Match header pins the expected version.
-    const __ifMatch = req.headers["if-match"];
-    if (typeof __ifMatch === "string" && __ifMatch.length > 0) {
-      const expected = Number(__ifMatch.replace(/^W\//, "").replace(/"/g, "").trim());
-      if (Number.isInteger(expected) && expected !== question.version) {
-        throw Errors.versionConflict("If-Match version " + expected + " does not match current version " + question.version);
-      }
-    }
+    // Optional optimistic concurrency, via the single shared implementation of
+    // the If-Match grammar. The former inline parse used
+    // `Number.isInteger(Number(raw))` as its guard, so a MALFORMED header
+    // produced NaN, failed the guard, and fell through to the write unchecked —
+    // the bypass readIfMatch exists to close (RFC 7232 §3.1 requires 412).
+    ensureMatch(readIfMatch(req), question.version);
 
     const updated = await updateQuestion(questionId, question.version, {
       status: "resolved",
@@ -33,6 +32,8 @@ export async function handleResolveQuestion(req: FastifyRequest, reply: FastifyR
       version: question.version + 1,
     });
     if (!updated) throw Errors.versionConflict("question '" + questionId + "' was modified concurrently");
-    return serializeRow(updated as unknown as Record<string, unknown>);
+    const row = serializeRow(updated as unknown as Record<string, unknown>);
+    writeETag(reply, Number((row as Record<string, unknown>).version));
+    return row;
   });
 }

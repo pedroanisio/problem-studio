@@ -176,6 +176,56 @@ export const Errors = {
     });
   },
 
+  /**
+   * ADR-0021: a premise-bearing write must name the session doing the leaning.
+   * Before this, `enforceDispositionGate` returned early on a null session, so
+   * omitting one optional field skipped "use forces disposition" entirely — one
+   * agent could lift the guarantee for every other agent on the ledger.
+   */
+  sessionRequired(input: { message: string; path: string; claimIds: string[] }) {
+    return new DomainError("validation_failed", input.message, {
+      law: "VISION:methodic-doubt",
+      violations: [
+        { path: input.path, value: input.claimIds, rule: "session-required", expected: input.message },
+      ],
+      remediation: {
+        action: "dispose_claim",
+        claimIds: input.claimIds,
+        disposition: "accepted",
+      },
+    });
+  },
+
+  /**
+   * ADR-0023: the subject is leased by another session. The refusal must name
+   * WHO and UNTIL WHEN — a conflict that does not say who holds it leaves the
+   * agent with no move except blind retry.
+   *
+   * This refuses the LEASE only. Leases are advisory: the underlying claim
+   * remains writable by anyone, which is what stops a forgotten lease from
+   * stranding work.
+   */
+  leaseHeld(input: { subjectType: string; subjectId: string; frameSessionId: string; expiresAt: Date }) {
+    const retryAfter = Math.max(1, Math.ceil((input.expiresAt.getTime() - Date.now()) / 1000));
+    return new DomainError(
+      "lease_held",
+      `${input.subjectType} '${input.subjectId}' is leased by session '${input.frameSessionId}' until `
+        + `${input.expiresAt.toISOString()} — leases are advisory, so you may still write to it; this `
+        + `refuses only the duplicate claim of work`,
+      {
+        violations: [
+          {
+            path: "/subjectId",
+            value: input.subjectId,
+            rule: "lease-held",
+            expected: `held by frameSessionId '${input.frameSessionId}' until ${input.expiresAt.toISOString()}`,
+          },
+        ],
+        remediation: { action: "wait_retry", retryAfter },
+      },
+    );
+  },
+
   /** Contradiction quarantine: resolve the conflict (scope repair first) before using either party. */
   conflictQuarantined(input: { message: string; claimIds: string[] }) {
     return new DomainError("validation_failed", input.message, {

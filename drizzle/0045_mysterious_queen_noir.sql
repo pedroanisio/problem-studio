@@ -1,0 +1,1 @@
+ALTER TABLE "frame_sessions" ADD COLUMN "revalidated_at" timestamp with time zone;

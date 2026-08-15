@@ -137,7 +137,7 @@ settled by any one of them.
 
 ```
 POST /justification-sets
-  { "problemId", "claimId", "members": ["<claimId>", …], "frameSessionId": "<optional>" }
+  { "problemId", "claimId", "members": ["<claimId>", …], "frameSessionId": "<REQUIRED>" }
 ```
 
 `depends_on` claim-relationships are an **implicit** justification set and carry
@@ -146,11 +146,13 @@ the same gates:
 ```
 POST /claim-relationships
   { "problemId", "fromClaimId", "toClaimId", "type": "depends_on",
-    "frameSessionId": "<optional, transient — never stored>" }
+    "frameSessionId": "<REQUIRED — recorded on the row>" }
 ```
 
-Declaring `frameSessionId` opts the write into the disposition check. Omitting it
-does **not** lift a quarantine — that is unconditional.
+`frameSessionId` is **required** on both, and every member must be `accepted` in
+that session (see "Leaning on a claim" below). It is stored, not consumed: the
+ledger can say which session leaned on which premise. Omitting it does not lift
+a quarantine either — that gate is unconditional and fires first.
 
 Cycles are structurally rejected. There is no field to correct: the edge cannot
 exist, so the remediation is `abandon`. Restructure the proof.
@@ -186,12 +188,86 @@ rule of the method stopped you.
 | `ADR-0011:evidence-strength` | `evidence-strength-environment` | `correct_field` | `measured` evidence must bind its `environment` |
 | `ADR-0011:evidence-lifecycle` | `evidence-void-terminal` | `abandon` | A voided harness never returns. Record new evidence. |
 | `VISION:contradiction` | `conflict-quarantine` | `resolve_conflict` | Resolve the `contradicts` edge, then replay |
-| `VISION:methodic-doubt` | `use-forces-disposition` | `dispose_claim` | POST session-assessments for `claimIds`, then replay |
+| `VISION:methodic-doubt` | `use-forces-disposition` | `dispose_claim` | POST session-assessments for `claimIds` in the named `frameSessionId`, then replay |
+| — | `lease-held` (`ER:LSE`, 409) | `wait_retry` | Another session is already working on this subject. The envelope names the holder and `retryAfter`. Wait, work elsewhere — or proceed anyway: **a lease blocks nothing** |
+| `VISION:methodic-doubt` | `session-required` | `dispose_claim` | Your write named NO session. Declare your own, dispose `claimIds` in it, resend with `frameSessionId` |
 | `reference-policy:STRICT` | `reference-exists` | `create_referent` | Create the named referent, then retry |
 
 `violations[].allowed[]` carries the legal target values when a rule defines a
 closed set. **An empty `allowed[]` means terminal** — no target is reachable, so
 do not retry with a different value.
+
+### Two refusals that are about the write, not the epistemics
+
+| `code` | `remediation.action` | `retryable` | Your move |
+|---|---|---|---|
+| `ER:VER` | `reread_retry` | yes | Another writer moved the row. Re-read it, re-apply your change on top of what is there now, retry with the new `ETag`. |
+| `ER:PRE` | `reread_retry` | **no** | Your `If-Match` was malformed, or you sent one for a row that has no version. Retrying sends the same bad header — fix the call. |
+
+## Writing safely when you are not alone
+
+**The row's `version` is its `ETag`.** Every read and every successful write
+returns `ETag: "<version>"`. Echo it in `If-Match` and your write applies only
+while the row is still where you left it.
+
+```text
+GET  /claims/{id}                 → 200, ETag: "7"
+PATCH /claims/{id}  If-Match: "7" → 200, ETag: "8"   (applied)
+PATCH /claims/{id}  If-Match: "7" → 409 ER:VER       (someone else got there)
+```
+
+Omitting `If-Match` writes unconditionally. That is legal, and for a lone
+operator it is harmless. **If another agent may touch the same row, omitting it
+is the difference between a refusal and a silent loss** — the lost write still
+returns `200`, still increments `version`, and leaves an audit trail that looks
+intact. Nothing downstream will ever tell you.
+
+Send the header. Handle `ER:VER` by re-reading, not by retrying the same body
+against a row you have not looked at.
+
+**It guards one row, not an invariant.** A problem's graph is guarded separately:
+a gated write locks its problem before reading, so two concurrent writes can no
+longer jointly close a cycle neither closes alone. The loser waits and is then
+refused on the merits (`justification-acyclic`), not aborted. Writes to different
+problems still run concurrently.
+
+## Leaning on a claim: declare your session
+
+**A write that leans on a claim must name the session doing the leaning, and that
+session must have reviewed the claim.**
+
+| Write | Needs `frameSessionId` |
+|---|---|
+| `POST`/`PATCH /justification-sets` | **yes** |
+| `POST`/`PATCH /claim-relationships` with `type: depends_on` | **yes** |
+| `contradicts` · `implies` · `supports` | no — and none is stored |
+| `POST /claims` · `/evidence` · `/verifications` | no |
+
+The order is always: **open a session → dispose each premise `accepted` → write.**
+
+```text
+POST /frame-sessions                                    → fs-7
+POST /session-assessments {frameSessionId: fs-7,
+                           claimId: C, disposition: accepted}
+POST /justification-sets  {claimId: GOAL, members: [C],
+                           frameSessionId: fs-7}         → 201
+```
+
+Two refusals, both `dispose_claim`, distinguished by whether a session came back:
+
+- **`frameSessionId` present** (`use-forces-disposition`) — dispose those claims
+  in that session, replay the identical write.
+- **`frameSessionId` ABSENT** (`session-required`) — you named no session at all.
+  Declare your own, dispose the claims there, resend with the field.
+
+`accepted` is not a formality. It means *this session accepts the existing
+evidence and proof path without reopening it*. A claim can be `proved` and still
+`unreviewed` by you — inheriting the record is not inheriting belief.
+
+The session is recorded on the row, so the ledger can answer which session leaned
+on which claim. `contradicts` records none: it is ungated because recording a
+contradiction is how a quarantine gets resolved, and a session there would imply
+a review that never happened.
 
 ## Hard rules
 
@@ -218,11 +294,87 @@ These are not style preferences. Violating them corrupts the ledger.
 - **Never report partial coverage as full.** If a sweep returns
   `coverage: "partial"`, say so and resume from the frontier.
 
+## Your review queue is yours
+
+`GET /frame-sessions/{id}/slate` returns `reviewQueue` = **critical ∪ quarantined
+∪ changed-since-I-last-revalidated**. Sweeping *as your session* advances only
+your watermark:
+
+```text
+POST /problems/{id}/sweep {frameSessionId: fs-7}   → fs-7.revalidatedAt moves
+```
+
+Another agent's sweep does NOT empty your queue. A sweep with no
+`frameSessionId` settles the problem-level flag but counts as nobody's review —
+if you are sweeping as part of a session, say so.
+
+**The queue is a priority hint, not the safety net.** Claims changed before your
+session opened are not in it; they load `unreviewed`, and the premise gate is
+what actually stops you leaning on them. Never treat "not in my queue" as
+"reviewed".
+
+## An agent's record is derived
+
+`totalAssertions` · `confirmedAssertions` (VRF/DRV) · `refutedAssertions` (RFT) ·
+`disputedAssertions` (quarantined) are **computed from the claims** and refused
+on write (422). They are states, not totals — resolving a conflict lowers
+`disputedAssertions`.
+
+`trustScore` is **always null**. A score needs a weighting policy, which is an
+operator decision; inventing one would be exactly the asserted-not-derived
+failure this system exists to prevent. Do not report it as a number, and do not
+compute your own and present it as the ledger's.
+
+## Not duplicating another agent's work
+
+**Before an expensive job, take a lease. It stops nobody — that is the point.**
+
+```text
+POST /leases {problemId, subjectType: "claim", subjectId: C,
+              frameSessionId: fs-7, ttlSeconds: 2400,
+              note: "running heesch-sat to level 7"}
+  → 201  you have announced it
+  → 409 ER:LSE  someone else is on it: the envelope names the holder and
+                retryAfter (seconds until it frees)
+```
+
+`POST /leases/{id}/renew` · `POST /leases/{id}/release` (holder only) ·
+`GET /problems/{id}/leases` (who is on what, live only).
+
+**A lease is advisory and authorizes nothing.** The claim stays writable by
+anyone, including you after a 409. Expired leases are freely reclaimable, so a
+dead agent can never strand a subject. Never plan around a lease keeping someone
+out — it will not, and the day it did, a forgotten lease would freeze the ledger.
+Re-acquiring your own lease is idempotent; renewing an EXPIRED one is refused
+(re-acquire instead).
+
+## Learning that your premises moved
+
+**Poll your feed instead of re-reading the slate.**
+
+```text
+GET /frame-sessions/{id}/feed[?after=<cursor>&limit=50]
+→ { watchedClaims, cursor, hasMore,
+    events: [{ id, eventName, occurredAt, claimIds }] }
+```
+
+It returns only events touching claims **you disposed** — evidence, verifications,
+justification sets, edges, conflicts, sweep demotions, and `LeaseAcquired` on a
+claim you are watching. `watchedClaims: 0` means you have disposed nothing, so an
+empty feed is correct, not broken.
+
+Pass the returned `cursor` back as `after` to poll. An empty page does NOT
+advance the cursor, so idling cannot skip an event. An unknown cursor is a 422 —
+never guess one.
+
+When an event names a claim you accepted, **re-review it before leaning on it
+again**: your disposition is now older than the claim.
+
 ## Reading the ledger
 
 | Need | Call |
 |---|---|
-| Session slate + review queue | `GET /frame-sessions/{id}/slate` |
+| Session slate + review queue (YOURS — see below) | `GET /frame-sessions/{id}/slate` |
 | Everything about a problem | `GET /problems/{id}/dossier` |
 | What to attempt next | `GET /problems/{id}/frontier` |
 | Next-researcher handoff | `GET /problems/{problemId}/brief` |

@@ -9,6 +9,7 @@ const tenantOwnedTables = [
   "problems",
   "session_assessments",
   "justification_sets",
+  "leases",
   "agents",
   "works",
   "claims",
@@ -327,6 +328,37 @@ async function seedOneTenant(client: Pool, tenantId: "tenant_a" | "tenant_b", su
       VALUES ($1, $2, $3, $4, 'FL-1', now(), now(), now())
     `,
     [frameSessionId, tenantId, problemId, agentId],
+  );
+  // session_assessments was listed as tenant-owned but NEVER seeded, so its
+  // isolation case asserted against a row that did not exist and the suite
+  // failed before reaching the tables after it. The policy was fine; the proof
+  // was missing. (Found while adding `leases`, which had the same gap.)
+  await client.query(
+    `
+      INSERT INTO session_assessments (id, tenant_id, frame_session_id, claim_id, disposition, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, 'accepted', now(), now())
+    `,
+    [rowId("session_assessments", suffix), tenantId, frameSessionId, claimId],
+  );
+  // justification_sets was the third table listed-but-never-seeded. ADR-0021
+  // made frame_session_id a real column on it, so the seed records the acting
+  // session the same way a real write would.
+  await client.query(
+    `
+      INSERT INTO justification_sets (id, tenant_id, problem_id, claim_id, members, frame_session_id, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, ARRAY[$5]::text[], $6, now(), now())
+    `,
+    [rowId("justification_sets", suffix), tenantId, problemId, claimId, relatedClaimId, frameSessionId],
+  );
+  // ADR-0023: a lease is advisory, but it still names which tenant's session is
+  // working on which subject — so it carries the same isolation proof as every
+  // other problem-scoped table.
+  await client.query(
+    `
+      INSERT INTO leases (id, tenant_id, problem_id, subject_type, subject_id, frame_session_id, acquired_at, expires_at, created_at, updated_at)
+      VALUES ($1, $2, $3, 'claim', $4, $5, now(), now() + interval '1 hour', now(), now())
+    `,
+    [rowId("leases", suffix), tenantId, problemId, claimId, frameSessionId],
   );
   await client.query(
     `

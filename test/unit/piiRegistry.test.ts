@@ -38,11 +38,10 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "Agent.systemPrompt",
   "Agent.temperature",
   "Agent.maxTokens",
-  "Agent.trustScore",
-  "Agent.totalAssertions",
-  "Agent.confirmedAssertions",
-  "Agent.refutedAssertions",
-  "Agent.disputedAssertions",
+  // ADR-0022 (S6): trustScore and the assertion counters left the CREATE surface
+  // — they are derived on read now, never accepted as input. The guard below
+  // fails the build on a stale allowlist entry, which is exactly what these
+  // became, so they are removed rather than carried as dead strings.
   "Agent.firstSeen",
   "Agent.lastSeen",
   "Agent.retiredAt",

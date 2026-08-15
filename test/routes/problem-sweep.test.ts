@@ -9,6 +9,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 const iso = "2026-01-01T00:00:00.000Z";
@@ -92,8 +93,13 @@ async function ctx(sub: string) {
     if (r.statusCode !== 200) throw new Error(`makeRft failed: ${r.body}`);
   };
 
-  const dependsOn = (from: { id: string }, to: { id: string }) =>
-    post("/claim-relationships", { problemId: problem.id, fromClaimId: from.id, toClaimId: to.id, type: "depends_on" });
+  // ADR-0021: depends_on is a premise-bearing write. Fixture, not subject.
+  const premises = premiseSession(post, problem.id, agent.id);
+  const dependsOn = async (from: { id: string }, to: { id: string }) =>
+    post("/claim-relationships", {
+      problemId: problem.id, fromClaimId: from.id, toClaimId: to.id, type: "depends_on",
+      frameSessionId: await premises.accept(to.id),
+    });
 
   return { post, patch, get, problem, agent, claim, makeVrf, makeRft, dependsOn };
 }

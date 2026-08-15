@@ -55,8 +55,18 @@ export type Remediation =
   | { action: "add_evidence"; claimId: string; acceptableEvidenceTypes: string[] }
   /** Evidence proves a claim CAN be verified; this says nobody has recorded that they DID (C2). */
   | { action: "record_verification"; claimId: string }
-  /** Unreviewed premises must be disposed in the acting session before they can be leaned on. */
-  | { action: "dispose_claim"; claimIds: string[]; frameSessionId: string; disposition: "accepted" }
+  /**
+   * Unreviewed premises must be disposed in the acting session before they can
+   * be leaned on.
+   *
+   * ADR-0021: `frameSessionId` is OPTIONAL, and its ABSENCE is itself the
+   * instruction. Present → dispose these claims in that session and replay.
+   * Absent → the write named no session at all, so the agent must declare one
+   * (its own open session) and dispose them there. The dispatch is unchanged
+   * either way: an agent already branching on `dispose_claim` needs no new
+   * branch, only to notice which case it is in.
+   */
+  | { action: "dispose_claim"; claimIds: string[]; frameSessionId?: string; disposition: "accepted" }
   /** Both parties to a contradiction are quarantined until the conflict is resolved. */
   | { action: "resolve_conflict"; claimIds: string[] }
   /** Supporting evidence exists but is weaker than the floor the claim declares. */
@@ -136,6 +146,13 @@ export const ERROR_REGISTRY = {
     law: null,
   },
   rate_limited: { code: "ER:RATE", status: 429, retryable: true, remediation: "wait_retry", law: null },
+  /**
+   * ADR-0023: another session holds an advisory lease on this subject. Retryable
+   * BY WAITING — the envelope carries `retryAfter` (seconds until the lease
+   * expires) and names the holder, so the agent can decide to wait, work
+   * elsewhere, or ask. It refuses the LEASE, never the underlying write.
+   */
+  lease_held: { code: "ER:LSE", status: 409, retryable: true, remediation: "wait_retry", law: null },
   unauthorized: { code: "ER:AUTH", status: 401, retryable: false, remediation: "reauthenticate", law: null },
   forbidden: { code: "ER:FBD", status: 403, retryable: false, remediation: "escalate", law: null },
   external_service_failed: { code: "ER:EXT", status: 502, retryable: true, remediation: "backoff_retry", law: null },

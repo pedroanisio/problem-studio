@@ -30,6 +30,10 @@ export const STATIC_EVENTS: Readonly<Record<string, string>> = {
     "Domain: a problem's verdict moved (payload: problemId, previousVerdict, problemVerdict, verdictBasis, trigger ∈ clause-recompute | patch | watch).",
   QuotationResolved:
     "Domain: a quotation was checked against the source its sourceLocator cites — doc-ray or scrapper (ADR-0005; payload: quotationId, problemId, system, ref, match, digest, gateRecordId).",
+  LeaseAcquired:
+    "Coordination: a session took (or extended) an ADVISORY work lease on a claim or direction so two agents do not duplicate an expensive search (ADR-0023). It authorizes nothing — the subject stays writable by anyone.",
+  LeaseReleased:
+    "Coordination: a session released its advisory lease, freeing the subject before expiry (ADR-0023).",
   ClaimConflictRaised:
     "A contradicts relationship was asserted: both claims are quarantined (unusable as premises) until the conflict is resolved (ADR-0014).",
   ClaimConflictResolved:

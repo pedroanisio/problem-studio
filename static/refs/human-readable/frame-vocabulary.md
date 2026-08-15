@@ -434,6 +434,7 @@ are for the human reviewer; `code` + `law` + `remediation` are the machine contr
 | `ER:PRE` | `precondition_failed` | 412 | no | `reread_retry` — refetch, re-send with the current precondition |
 | `ER:STATE` | `invalid_state_transition` | 409 | no | `legal_transition` — read current state; choose one of `remediation.allowed[]` |
 | `ER:RATE` | `rate_limited` | 429 | yes | `wait_retry` — sleep `retryAfter` s; resubmit |
+| `ER:LSE` | `lease_held` | 409 | yes | `wait_retry` — another session holds an ADVISORY lease on this subject; `retryAfter` is the seconds until it expires and `violations[0].expected` names the holder. Wait, work elsewhere, or ask. The subject stays writable: this refuses the duplicate claim of WORK, never the write (ADR-0023). |
 | `ER:AUTH` | `unauthorized` | 401 | no | `reauthenticate` — refresh/correct credentials |
 | `ER:FBD` | `forbidden` | 403 | no | `escalate` — insufficient role; do not retry as-is |
 | `ER:EXT` | `external_service_failed` | 502 | yes | `backoff_retry` — exponential backoff |

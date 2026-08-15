@@ -14,6 +14,243 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [9.1.0] — 2026-08-15
+
+Completes S1–S8 of the multi-agent readiness plan. Purely additive.
+
+### Added
+
+- **Advisory work leases.** `POST /leases` lets a session announce that it is
+  working on a claim or direction, so two agents do not each spend an hour on the
+  same search. A second acquirer gets `409 lease_held` (`ER:LSE`, new) naming the
+  **holder and the expiry**, `retryable: true`, remediation `wait_retry` with
+  `retryAfter` = seconds until it frees — so the agent can wait, work elsewhere,
+  or proceed anyway. Also `POST /leases/{id}/renew`, `POST /leases/{id}/release`
+  (holder only), and `GET /problems/{id}/leases` (live leases only).
+  Guide: [docs/coordinating-agents.md](./docs/coordinating-agents.md).
+- **A session-scoped event feed.** `GET /frame-sessions/{id}/feed` is a pull feed
+  over the **existing** outbox, scoped to the claims that session has disposed —
+  so an agent learns that a premise it accepted moved without re-reading a whole
+  slate. Keyset cursor on `(occurredAt, id)`; an empty poll does not advance it;
+  an unknown cursor is a `422` rather than a silent restart. `watchedClaims`
+  makes an empty feed legible instead of suspicious.
+- **`LeaseAcquired` / `LeaseReleased` events**, catalogued and served at
+  `GET /frame/vocabulary`. A lease on a claim you are watching reaches your feed:
+  "somebody just started work on your premise".
+
+### Fixed
+
+- **Three tenant-owned tables were in the RLS proof but never seeded.**
+  `session_assessments`, `justification_sets` and (as added) `leases` were listed
+  as tenant-owned, so the suite asserted against rows that did not exist and
+  failed on the first of them — leaving every table after it unexercised. The
+  real-Postgres RLS suite now passes in full.
+  **Correction:** an earlier note in this project described that failure as a
+  policy too restrictive to let a tenant read its own rows. That was wrong. The
+  policies were correct; the proof was missing. The finding is "isolation was
+  unproven for three tables", not "isolation was broken for one".
+- **`String(dateObject)` drops milliseconds**, and that coercion was duplicated
+  across four modules after ADR-0022. It now lives in `src/domain/time.ts` with
+  both arms unit-tested, so the mistake has one place to be made and is already
+  made correctly there.
+
+### Notes
+
+- **A lease authorizes nothing.** No write path consults one; a leased claim is
+  writable by anyone, including a session holding no lease. If a lease could
+  block a write, a dead agent's forgotten lease would strand the ledger until a
+  human intervened — expiry exists so nothing needs rescuing. Because that
+  invariant is negative (and so rots silently),
+  `test/architecture/leases-are-advisory.test.ts` fails the build if any module
+  but `frame/leases.ts` touches the table, and its patterns were verified against
+  a simulated consultation.
+- **Do not design around a lease keeping someone out.** It will not.
+- Leases carry the same RLS contract as every other problem-scoped table
+  (`drizzle/0047_leases_rls.sql`). Coordination data still names which tenant is
+  working on what.
+- **Still open, and unrelated to concurrency:** `trustScore` awaits the operator's
+  weighting policy (decision D5), and D4 (gate ordering) is undecided. See
+  [docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+
+## [9.0.0] — 2026-08-15
+
+### BREAKING
+
+- **The agent assertion counters and `trustScore` are no longer writable.**
+  `POST`/`PATCH /agents` now refuse `trustScore`, `totalAssertions`,
+  `confirmedAssertions`, `refutedAssertions` and `disputedAssertions` with `422`.
+  They were writable inputs that **nothing in the codebase ever computed** —
+  outside the schema their only occurrence was the optional input validator — so
+  any value they held was whatever someone last typed. Migration:
+  [docs/derived-agent-trust.md](./docs/derived-agent-trust.md).
+- **`trustScore` now reads `null`, always.** A count is a computation; a score is
+  a *policy* (how much does a refutation weigh against a confirmation?). That is
+  an operator decision, and inventing a weighting here would re-create the exact
+  defect this release removes — an asserted number dressed as a derived one. It
+  is reported absent, with the reason, per "gaps are surfaced, not hidden". **The
+  four counters it would be built from are complete and correct today.**
+
+### Added
+
+- **The four assertion counters are derived on read** from the agent's own
+  claims: `totalAssertions` (authored), `confirmedAssertions` (`VRF`/`DRV` — the
+  pair the Verification Law already gates), `refutedAssertions` (`RFT`),
+  `disputedAssertions` (quarantined by an unresolved contradiction, ADR-0014).
+  They are states, not running totals: resolving a conflict lowers
+  `disputedAssertions`, and refuting a verified claim moves it between counters.
+  One grouped query per page — the list and item views agree.
+- **`frame_sessions.revalidatedAt`** — a per-session revalidation watermark,
+  advanced only by that session's own sweep, and returned on the session.
+
+### Fixed
+
+- **One session's sweep emptied every other session's review queue.** The sweep
+  cleared `dirty`/`dirtiedAt` across the whole problem, and the slate's bounded
+  review queue reads that flag — so agent A sweeping silently removed claims from
+  agent B's queue, and nothing told B. Safety survived (B's dispositions stayed
+  `unreviewed`, and the use gate still refused premise use), but ADR-0013's
+  promise degraded from "every claim dirtied since **your** last revalidation" to
+  "since **anyone's**". The queue is now session-relative: `critical ∪
+  quarantined ∪ (dirtiedAt >= my watermark)`.
+- **`claims.dirtiedAt` is no longer nulled by a sweep.** It is "when the claim
+  last changed" — the monotonic marker every session compares its watermark
+  against. Clearing it erased the evidence other sessions needed.
+  `claims.dirty` keeps its existing meaning ("unsettled since the problem's last
+  sweep"), so no reader outside the slate had to change.
+
+### Notes
+
+- **Decision D1 resolved: a watermark, not per-session dirty rows.** Rows cost
+  O(sessions × claims) to store what one timestamp comparison already answers.
+- **The watermark is placed one millisecond past the newest change the sweep
+  revalidated**, and the comparison is `>=`. Millisecond resolution makes a
+  same-instant change ambiguous, and the two errors are not symmetric:
+  re-showing a revalidated claim costs a look, hiding a changed one is the bug.
+- **A session's queue is the changes since it opened.** A claim changed before
+  the session started is not queued for it. Deliberate, and safe because the
+  queue is a priority hint — the premise gate is the safety property.
+- **Upgrade note:** sessions predating this release have a null watermark and
+  fall back to `startedAt`, so a long-running session's first slate may list more
+  claims than before. That is the over-report direction, and it settles on that
+  session's first sweep.
+- **Still open:** S7 (claim leases) and S8 (agent-facing event feed). See
+  [docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+
+## [8.0.0] — 2026-08-14
+
+### BREAKING
+
+- **A premise-bearing write must declare its acting session.** `POST`/`PATCH
+  /justification-sets`, and `POST`/`PATCH /claim-relationships` with
+  `type: depends_on`, now require `frameSessionId` **and** require every premise
+  to be `accepted` in that session. Omitting it is `422` with
+  `violations[].rule: "session-required"` and `remediation.action: "dispose_claim"`.
+  Previously `enforceDispositionGate` returned early on a null session, so
+  omitting one optional field skipped "use forces disposition" entirely — with N
+  agents on one ledger, one agent doing that lifted the guarantee for all of
+  them. `contradicts` / `implies` / `supports` stay ungated (gating `contradicts`
+  would make quarantine inescapable — ADR-0017).
+  Migration: [docs/premise-sessions.md](./docs/premise-sessions.md).
+- **`frameSessionId` is persisted, not consumed.** It was accepted for gating
+  then dropped, so the ledger could not say which session had leaned on what. It
+  is now a column on `justification_sets` and `claim_relationships` and appears
+  in both read schemas (optional: null on `contradicts` and on pre-8.0.0 rows).
+- **`Remediation.dispose_claim.frameSessionId` is now optional.** Its absence is
+  the instruction: the write named no session, so declare one and dispose the
+  claims there. No new remediation action was added — an agent already branching
+  on `dispose_claim` needs no new branch.
+
+### Fixed
+
+- **Two concurrent writes could jointly break an invariant neither breaks alone.**
+  The FRAME gates read-then-write, and while every request already runs in one
+  transaction, nothing made same-problem writes mutually exclusive. Two
+  justification sets — `A ← B` and `B ← A` — submitted concurrently both returned
+  `201` and left a cycle the ledger refuses from any single writer. **Reproduced
+  against real Postgres before the fix.** A gated write now takes
+  `SELECT id FROM problems WHERE id = $1 FOR UPDATE` **before** the gate reads,
+  so the second writer waits and is then refused on the merits
+  (`justification-acyclic`, `law: C5`). Writes to *different* problems still run
+  concurrently — the serialization domain is the problem, because that is where
+  the invariants live.
+- **Postgres serialization failures were 500s.** `40001` (serialization_failure)
+  and `40P01` (deadlock_detected) now map to `version_conflict` — `retryable:
+  true`, remediation `reread_retry` — so an agent is told to re-read and retry
+  instead of being told the server broke.
+
+### Notes
+
+- **Chose a per-problem row lock over `SERIALIZABLE` isolation**, departing from
+  the plan's wording. Serializable aborts the loser (40001) and pushes a retry
+  loop onto every caller; the lock makes the loser wait and then receive a
+  refusal that names the actual problem. An epistemic ledger should refuse for a
+  reason it can state. Recorded in
+  [ADR-0021 §2](./docs/adr/0021-gate-serialization-and-mandatory-session.md).
+- **Migration is additive and nullable, with no backfill and no tightening.** The
+  plan called for add → backfill → `NOT NULL`; the tightening was dropped
+  deliberately, because a `NOT NULL` would require inventing a session for every
+  pre-8.0.0 row — fabricating provenance is the failure this system exists to
+  prevent. The requirement lives in the gate (all new writes), not the constraint
+  (all rows, including history).
+- **Known cost, not fixed here:** the premise gate still runs before the
+  structural DAG check, so a session-less write that would *also* close a cycle
+  reports `session-required` first and the cycle only after a retry. Reordering
+  so terminal refusals outrank remediable ones is a separate decision
+  ([ADR-0021 §4](./docs/adr/0021-gate-serialization-and-mandatory-session.md)).
+- **Not fixed, still open:** per-session `dirty` (S5) — a sweep still clears
+  revalidation state problem-wide, so one session's sweep shrinks another's
+  review queue. See [docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+
+## [7.5.0] — 2026-08-14
+
+### Added
+
+- **Conditional writes on every versioned resource — the row's `version` IS its
+  `ETag`.** `GET`, `POST` and every successful write now return
+  `ETag: "<version>"`; `PATCH` and `DELETE` accept `If-Match` and apply only
+  while the row is still at that version. Stale → `409 version_conflict`
+  (`retryable`, remediation `reread_retry`); malformed → `412
+  precondition_failed`. **Omitting the header is unchanged behaviour** — an
+  unconditional write, exactly as before. `POST /questions/{id}/resolve` takes
+  the same contract. OpenAPI declares the parameter, the response header, and
+  both refusal codes; `ClaimAuditLog` carries no `version` and so advertises no
+  `If-Match` it could not honour. ([ADR-0020](./docs/adr/0020-optimistic-concurrency-contract.md),
+  usage: [docs/optimistic-concurrency.md](./docs/optimistic-concurrency.md))
+
+### Fixed
+
+- **The optimistic-concurrency helpers were dead code, and the CRUD surface
+  could not fail on concurrency.** `readIfMatch` / `ensureMatch` / `writeETag`
+  had full unit coverage and **zero call sites**. The generic `PATCH` bumped
+  `version` unconditionally, so two agents patching one row got two `200`s and
+  one lost write — with the version still incrementing, so the audit trail
+  looked intact. The helpers are now wired into create/get/update/delete;
+  `concurrency.ts` coverage is 100 %.
+- **A malformed `If-Match` bypassed the check on `POST /questions/{id}/resolve`.**
+  The handler parsed the header itself and guarded on
+  `Number.isInteger(Number(raw))` — `Number("not-an-etag")` is `NaN`, the guard
+  was `false`, and the write proceeded unchecked. A caller that believed it was
+  writing conditionally was writing unconditionally. That parser is deleted; the
+  route uses the shared helper, and
+  `test/architecture/occ-single-implementation.test.ts` fails the build if any
+  source file outside `concurrency.ts` reads `If-Match`, hand-rolls the ETag
+  grammar, or writes the `ETag` header directly.
+- **`DELETE` is now guarded too.** A lost delete is at least as destructive as a
+  lost update. The delete path reads the row whenever tenancy *or* a supplied
+  `If-Match` requires it, rather than for tenancy alone.
+
+### Notes
+
+- **Not fixed, and deliberately out of scope:** the read-then-write races inside
+  the FRAME gates themselves. Two concurrent justification-set writes can each be
+  acyclic alone and jointly form a cycle — they touch different rows, so no ETag
+  is stale and both succeed. Row-level OCC cannot see that. Serializable gate
+  transactions are step S3 of
+  [docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+- **No schema change, no migration.** Callers that never sent `If-Match` are
+  unaffected. The one behaviour change is that a *malformed* header now fails
+  loudly instead of being ignored.
+
 ## [7.4.1] — 2026-08-14
 
 ### Fixed

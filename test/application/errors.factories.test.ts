@@ -13,6 +13,7 @@ const FACTORY_BY_CLASS: Record<ErrorClass, keyof typeof Errors> = {
   precondition_failed: "preconditionFailed",
   invalid_state_transition: "invalidStateTransition",
   rate_limited: "rateLimited",
+  lease_held: "leaseHeld",
   unauthorized: "unauthorized",
   forbidden: "forbidden",
   external_service_failed: "externalServiceFailed",

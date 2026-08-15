@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 const iso = "2026-01-01T00:00:00.000Z";
@@ -22,8 +23,16 @@ async function ctx(sub: string) {
     (
       await post("/claims", { problemId: problem.id, agentId: agent.id, statement, domainContext: "meta", kind: "empirical", falsifier: "a concrete counterexample would refute this", ...extra })
     ).json();
-  const jset = (claimId: string, members: string[]) =>
-    post("/justification-sets", { problemId: problem.id, claimId, members });
+  // ADR-0021: these suites use sets as fixtures, so the session gate is
+  // satisfied here rather than exercised (see test/routes/session-required.test.ts).
+  const premises = premiseSession(post, problem.id, agent.id);
+  const jset = async (claimId: string, members: string[]) =>
+    post("/justification-sets", {
+      problemId: problem.id,
+      claimId,
+      members,
+      frameSessionId: await premises.accept(...members),
+    });
   const makeVrf = async (c: { id: string }) => {
     await post("/evidence", {
       problemId: problem.id, claimId: c.id, supports: true, kind: "derivation", evidenceType: "E:PRF",
@@ -48,19 +57,23 @@ async function ctx(sub: string) {
     const r = await patch(`/claims/${c.id}`, { qualityStatus: "RFT", lifecyclePhase: "SUP", lifecycleStatus: "refuted", changedByAgentId: agent.id });
     if (r.statusCode !== 200) throw new Error(`makeRft: ${r.body}`);
   };
-  return { post, patch, get, problem, agent, claim, jset, makeVrf, makeRft };
+  return { post, patch, get, problem, agent, claim, jset, premises, makeVrf, makeRft };
 }
 
 describe("justification-set resource (ADR-0012)", () => {
   it("creates and round-trips a set; unknown members are refused (STRICT refs)", async () => {
-    const { claim, jset, get } = await ctx("crud");
+    const { post, problem, claim, jset, get, premises } = await ctx("crud");
     const a = await claim("goal");
     const b = await claim("route one premise");
     const created = await jset(a.id, [b.id]);
     expect(created.statusCode, created.body).toBe(201);
     expect((await get(`/justification-sets/${created.json().id}`)).json().members).toEqual([b.id]);
 
-    const dangling = await jset(a.id, ["nope"]);
+    // Straight to the endpoint: pre-disposing "nope" is impossible by design
+    // (it resolves to no claim), and the refusal under test is the set write's.
+    const dangling = await post("/justification-sets", {
+      problemId: problem.id, claimId: a.id, members: ["nope"], frameSessionId: await premises.id(),
+    });
     expect([404, 422]).toContain(dangling.statusCode);
   });
 
@@ -77,11 +90,11 @@ describe("justification-set resource (ADR-0012)", () => {
   });
 
   it("refuses a cycle formed jointly with depends_on edges", async () => {
-    const { post, problem, claim, jset } = await ctx("joint");
+    const { post, problem, claim, jset, premises } = await ctx("joint");
     const a = await claim("A");
     const b = await claim("B");
     expect(
-      (await post("/claim-relationships", { problemId: problem.id, fromClaimId: a.id, toClaimId: b.id, type: "depends_on" })).statusCode,
+      (await post("/claim-relationships", { problemId: problem.id, fromClaimId: a.id, toClaimId: b.id, type: "depends_on", frameSessionId: await premises.accept(b.id) })).statusCode,
     ).toBe(201);
     const cycle = await jset(b.id, [a.id]);
     expect(cycle.statusCode, cycle.body).toBe(422);

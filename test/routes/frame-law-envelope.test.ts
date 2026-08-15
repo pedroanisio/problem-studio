@@ -12,6 +12,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 const iso = "2026-01-01T00:00:00.000Z";
@@ -42,7 +43,10 @@ async function ctx(sub: string) {
         qualityStatus: "CNJ",
       })
     ).json();
-  return { post, patch, problem, claim };
+  // ADR-0021: depends_on is premise-bearing. The subject here is the DAG law,
+  // so the session gate is satisfied rather than exercised.
+  const premises = premiseSession(post, problem.id, "agent-1");
+  return { post, patch, problem, claim, premises };
 }
 
 describe("B4 — acyclic claim DAG (C5) refuses with its law, not with a field hint", () => {
@@ -76,14 +80,16 @@ describe("B4 — acyclic claim DAG (C5) refuses with its law, not with a field h
   });
 
   it("reports the offending cycle path as data, not only as prose", async () => {
-    const { post, problem, claim } = await ctx("law-dag-path");
+    const { post, problem, claim, premises } = await ctx("law-dag-path");
     const a = await claim("P depends on Q.");
     const b = await claim("Q depends on P.");
+    const frameSessionId = await premises.accept(a.id, b.id);
     await post("/claim-relationships", {
       problemId: problem.id,
       fromClaimId: a.id,
       toClaimId: b.id,
       type: "depends_on",
+      frameSessionId,
     });
 
     const cycle = await post("/claim-relationships", {
@@ -91,6 +97,7 @@ describe("B4 — acyclic claim DAG (C5) refuses with its law, not with a field h
       fromClaimId: b.id,
       toClaimId: a.id,
       type: "depends_on",
+      frameSessionId,
     });
 
     const violation = cycle.json().violations[0];

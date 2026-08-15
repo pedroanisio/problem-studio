@@ -15,6 +15,7 @@ import { withRequestTenant, enforceTenant } from "../../generated/middleware/ten
 import { openapi } from "../../generated/openapi.js";
 import { Errors } from "../errors/factories.js";
 import { deriveClaimStrengths } from "../../domain/claim-strength.js";
+import { millis } from "../../domain/time.js";
 import { ANY, READ_ROLES, numericKeysOf, registerPolicies, routePreamble, serializeRow } from "../route-helpers.js";
 
 const CLAIM_NUMERIC_KEYS = numericKeysOf(claims);
@@ -88,9 +89,26 @@ async function getSlate(req: FastifyRequest, reply: FastifyReply): Promise<unkno
     });
 
     // ADR-0013 bounded review: the queue a session MUST look at — critical ∪
-    // dirty. Everything else loads unreviewed and is gated on use instead.
+    // dirty ∪ quarantined. Everything else loads unreviewed and is gated on use.
+    //
+    // ADR-0022 (S5): the DIRTY term is now session-relative. A claim is dirty
+    // FOR THIS SESSION when it changed after this session last revalidated;
+    // the watermark falls back to `startedAt`, so a fresh session's queue is
+    // the changes made since it opened. `critical` and `quarantined` stay
+    // unconditional — they are properties of the claim, not of who is looking.
+    //
+    // Previously this read the problem-wide `dirty` flag, which any session's
+    // sweep could clear for everyone.
+    const watermark = millis(session.revalidatedAt ?? session.startedAt);
+    // `>=`, not `>`: the sweep places its watermark one millisecond PAST the
+    // newest change it revalidated, so everything it covered is strictly below
+    // this line and anything later is at or above it.
+    const dirtyForThisSession = (claim: Record<string, unknown>): boolean => {
+      if (claim.dirtiedAt == null) return false;
+      return millis(claim.dirtiedAt) >= watermark;
+    };
     const reviewQueue = claimRows
-      .filter((c) => c.critical === true || c.dirty === true || c.quarantined === true)
+      .filter((c) => c.critical === true || c.quarantined === true || dirtyForThisSession(c))
       .map((c) => String(c.id))
       .sort();
 

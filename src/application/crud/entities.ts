@@ -324,6 +324,21 @@ export const ENTITIES: EntityDef[] = [
     name: "Agent",
     resource: "agents",
     table: agents,
+    // ADR-0022: derived on read from the agent's own claims — never asserted.
+    serverReadFields: {
+      totalAssertions: { type: "integer", minimum: 0, description: "DERIVED: claims this agent authored." },
+      confirmedAssertions: { type: "integer", minimum: 0, description: "DERIVED: those claims now in an evidence-backed positive state (VRF or DRV)." },
+      refutedAssertions: { type: "integer", minimum: 0, description: "DERIVED: those claims now refuted (RFT)." },
+      disputedAssertions: { type: "integer", minimum: 0, description: "DERIVED: those claims quarantined by an unresolved contradiction (ADR-0014)." },
+      trustScore: {
+        type: ["number", "null"],
+        description:
+          "NOT YET DERIVED, and never asserted. A score requires a POLICY — how a refutation weighs "
+          + "against a confirmation — which is an operator decision, not a computation. Inventing one "
+          + "here would re-create the defect ADR-0022 removes, so it is reported absent (null) until "
+          + "the policy is set. Use the four counters, which are unambiguous.",
+      },
+    },
     ...schemas({
       type: enumOf(agentType),
       name: reqText,
@@ -341,11 +356,10 @@ export const ENTITIES: EntityDef[] = [
       systemPrompt: optText,
       temperature: z.coerce.number().min(0).max(2).transform((n) => n.toString()).optional(),
       maxTokens: z.coerce.number().int().positive().optional(),
-      trustScore: score01.optional(),
-      totalAssertions: intOpt,
-      confirmedAssertions: intOpt,
-      refutedAssertions: intOpt,
-      disputedAssertions: intOpt,
+      // ADR-0022 (S6): trustScore and the assertion counters are NOT writable.
+      // They were accepted as input and computed by nothing — a hand-typed
+      // number where PURPOSE.md requires a derived one. They now live in
+      // serverReadFields and are computed from the claims themselves.
       // G3: activity timestamps optional — an agent can be registered from
       // identity alone (name + model).
       firstSeen: tsOpt,
@@ -713,7 +727,6 @@ export const ENTITIES: EntityDef[] = [
     name: "ClaimRelationship",
     resource: "claim-relationships",
     table: claimRelationships,
-    transientFields: ["frameSessionId"],
     serverReadFields: {
       conflictResolution: { type: "string", enum: ["scope-repair", "supersession", "refutation"], description: "Set by resolve-conflict; an already-resolved edge refuses re-resolution." },
       conflictResolvedAt: { type: "string", format: "date-time" },
@@ -730,10 +743,10 @@ export const ENTITIES: EntityDef[] = [
         toClaimId: reqText,
         type: enumOf(claimRelationshipType),
         rationale: optText,
-        // TRANSIENT (ADR-0017), never stored: declaring the acting session opts
-        // a `depends_on` write into the use-forces-disposition gate, exactly as
-        // it does on a justification-set write. A depends_on edge IS an implicit
-        // justification set (ADR-0012), so the same rule must reach it.
+        // ADR-0021: PERSISTED. Required on a `depends_on` write (that edge IS an
+        // implicit justification set, ADR-0012) and refused there when absent;
+        // left null on `contradicts`, which stays ungated by design because
+        // recording a contradiction is how a quarantine gets resolved.
         frameSessionId: optText,
       },
       (data, ctx) => {
@@ -910,19 +923,22 @@ export const ENTITIES: EntityDef[] = [
     name: "JustificationSet",
     resource: "justification-sets",
     table: justificationSets,
-    transientFields: ["frameSessionId"],
     references: [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "claimId", target: "claims", policy: "STRICT" },
       { field: "members", target: "claims", cardinality: "array", policy: "STRICT" },
+      { field: "frameSessionId", target: "frame-sessions", policy: "STRICT" },
     ],
     ...schemas({
       problemId: reqText,
       claimId: reqText,
       members: z.array(z.string().min(1)).min(1),
       note: optText,
-      // ADR-0013 use-gate: TRANSIENT — names the acting session so the write
-      // can be gated on member dispositions; stripped before storage.
+      // ADR-0021: the acting session, now REQUIRED and PERSISTED. It gates the
+      // write on member dispositions (ADR-0013) and records who leaned on what.
+      // Optional in the shape so the refusal is the FRAME `session-required`
+      // envelope (law + remediation an agent can dispatch on) rather than a
+      // bare Zod "field missing".
       frameSessionId: optText,
     }),
   },

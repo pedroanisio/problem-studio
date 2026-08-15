@@ -1,0 +1,1822 @@
+{
+  "schemaVersion": "0.3.0",
+  "metadata": {
+    "planId": "multi-agent-readiness",
+    "version": "2.1.0",
+    "createdAt": "2026-08-14T00:00:00+00:00",
+    "updatedAt": "2026-08-15T02:30:00+00:00",
+    "authorId": "operator",
+    "snapshotRef": "7b9751e",
+    "branch": "main",
+    "supersedes": [],
+    "selfPath": ".repo/storage/01KM18ZD23GC3TDVN7W0GX2000/multi-agent-readiness-plan.json",
+    "versionHistory": []
+  },
+  "problem": {
+    "problemStatement": "FRAME's domain model is already multi-agent \u2014 agent identity is first-class, every epistemic write is agent-attributed, and session disposition is per-session and unique on (session, claim). The write path is not: optimistic-concurrency helpers in src/generated/middleware/concurrency.ts have zero call sites; the generic CRUD PATCH overwrites any client-supplied version before reading the row (src/application/crud/factory.ts:1774); every FRAME gate is a read-then-write under default isolation (no SERIALIZABLE or FOR UPDATE anywhere in src); and 'use forces disposition' is opt-in because frame_session_id exists on only two tables. Under one operator none of this fires. Under N concurrent agents all of it does, and the failures are silent because the version column still increments.",
+    "affectedActors": [
+      "AI agents running concurrent FRAME sessions on one problem",
+      "Operators auditing a ledger written by more than one agent",
+      "Reviewers relying on session-scoped review queues"
+    ],
+    "successOutcome": "N concurrent single-agent sessions can write to one problem without silent loss, without a gate being satisfied by timing rather than by state, and without one agent's sweep degrading another agent's bounded review queue.",
+    "costOfInaction": "The single behaviour FRAME exists to prevent \u2014 leaning on a record you have not verified \u2014 becomes reachable through a race rather than through a rule violation, and no refusal envelope names it."
+  },
+  "baseline": {
+    "snapshotRef": "7b9751e",
+    "metrics": [
+      {
+        "name": "coverage-statements",
+        "baseline": 90,
+        "floor": 90,
+        "unit": "percent"
+      },
+      {
+        "name": "coverage-branches",
+        "baseline": 90,
+        "floor": 90,
+        "unit": "percent"
+      },
+      {
+        "name": "coverage-functions",
+        "baseline": 90,
+        "floor": 90,
+        "unit": "percent"
+      },
+      {
+        "name": "coverage-lines",
+        "baseline": 90,
+        "floor": 90,
+        "unit": "percent"
+      },
+      {
+        "name": "test-files",
+        "baseline": 194,
+        "floor": 194,
+        "unit": "files"
+      },
+      {
+        "name": "occ-call-sites",
+        "baseline": 0,
+        "floor": 0,
+        "target": 1,
+        "unit": "call-sites"
+      }
+    ],
+    "knownIssues": [
+      "No SERIALIZABLE isolation and no SELECT ... FOR UPDATE anywhere in src; only two default-isolation transaction wrappers in src/generated/db.ts:25.",
+      "enforceUseGate is documented as session-relative: 'Session-less writes are ungated', so the premise gate can be skipped by omitting a field.",
+      "frame_session_id exists on only two tables (session_assessments:1501, trials:1783); claims, evidence, verifications and justification sets carry agentId but no session FK.",
+      "src/application/frame/sweep.ts:305-308 clears dirty WHERE problem_id = ?, across all sessions rather than the sweeping session.",
+      "agents.trustScore / totalAssertions / confirmedAssertions / refutedAssertions are writable inputs (src/application/crud/entities.ts:344-347) that nothing in the codebase ever computes.",
+      "RESOLVED in v7.5.0 (S1/S2, ADR-0020): OCC helpers wired on every entity; ResolveQuestion's divergent If-Match parser deleted; conditional DELETE added. Remaining issues below are open."
+    ],
+    "invariants": [
+      "A session is one agent's epistemic frame \u2014 frameSessions.agentId is a non-null single FK and stays that way.",
+      "Session disposition never touches the claim row; only evidence moves epistemic state.",
+      "An unreviewed claim may not serve as a premise in the acting session.",
+      "Derived values are derived, never asserted (PURPOSE.md).",
+      "Absent If-Match remains a legitimate unconditional update."
+    ],
+    "healthCommands": [
+      "npm run lint",
+      "npm test",
+      "npm run test:coverage",
+      "npm run check:docs",
+      "npm run check:db-generate"
+    ]
+  },
+  "resources": [
+    {
+      "id": "r-factory",
+      "path": "src/application/crud/factory.ts",
+      "estimatedTokens": 24000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-entities",
+      "path": "src/application/crud/entities.ts",
+      "estimatedTokens": 9000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-concurrency",
+      "path": "src/generated/middleware/concurrency.ts",
+      "estimatedTokens": 800,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-db",
+      "path": "src/generated/db.ts",
+      "estimatedTokens": 900,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-schema",
+      "path": "src/generated/db/schema.ts",
+      "estimatedTokens": 32000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-sweep",
+      "path": "src/application/frame/sweep.ts",
+      "estimatedTokens": 6000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-slate",
+      "path": "src/application/frame/slate.ts",
+      "estimatedTokens": 3000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-resolve-question",
+      "path": "src/generated/handlers/commands/ResolveQuestion.ts",
+      "estimatedTokens": 1200,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-errors",
+      "path": "src/application/errors/factories.ts",
+      "estimatedTokens": 3500,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-migrations",
+      "path": "drizzle/",
+      "estimatedTokens": 2000,
+      "kind": "sql-migration"
+    },
+    {
+      "id": "r-plan-doc",
+      "path": "docs/multi-agent-readiness-plan.md",
+      "estimatedTokens": 4500,
+      "kind": "documentation"
+    }
+  ],
+  "scope": {
+    "inScope": [
+      {
+        "id": "z-crud",
+        "label": "Uniform CRUD surface",
+        "includes": [
+          "src/application/crud/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-middleware",
+        "label": "Request middleware",
+        "includes": [
+          "src/generated/middleware/**",
+          "src/generated/db.ts"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-frame",
+        "label": "FRAME services",
+        "includes": [
+          "src/application/frame/**",
+          "src/application/errors/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-schema",
+        "label": "Domain schema and migrations",
+        "includes": [
+          "src/generated/db/**",
+          "drizzle/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-tests",
+        "label": "Test suite",
+        "includes": [
+          "test/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-docs",
+        "label": "Documentation and ADRs",
+        "includes": [
+          "docs/**"
+        ],
+        "excludes": []
+      }
+    ],
+    "nonScope": [
+      {
+        "id": "z-frontend",
+        "label": "Frontend and UX",
+        "includes": [
+          "src/**/frontend/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-tenancy",
+        "label": "Cross-tenant collaboration",
+        "includes": [
+          "src/application/tenancy/**"
+        ],
+        "excludes": []
+      }
+    ],
+    "nonScopeRationale": "This repository is backend-only per PURPOSE.md. Cross-tenant collaboration is a separate axis from intra-tenant multi-agent concurrency. Shared multi-agent sessions are excluded by design: frameSessions.agentId is a non-null single FK and collapsing agents into one session would destroy the clean-slate property FRAME-VISION.md rests on.",
+    "sharedSurfaces": [
+      {
+        "path": "src/application/crud/factory.ts",
+        "reason": "Four steps mutate the same update path; sequential execution only, no concurrent editing.",
+        "touchedBySteps": [
+          "S1",
+          "S3",
+          "S4"
+        ]
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "operator",
+      "kind": "human",
+      "trustLevel": "operator",
+      "label": "Pedro Anisio Silva (operator)",
+      "gitAuthor": "Pedro Anisio Silva",
+      "authorizedZones": [
+        "z-crud",
+        "z-middleware",
+        "z-frame",
+        "z-schema",
+        "z-tests",
+        "z-docs"
+      ],
+      "lifespan": {
+        "kind": "unbounded",
+        "memoryDecayProfile": "moderate"
+      },
+      "tacitKnowledge": [
+        "Operator-owned codebase: src/generated is a historical path name, not a generator target (ADR-0002).",
+        "Coverage floor of 90 on all four metrics is operator-mandated, not negotiable.",
+        "The agent contract: branch on code, dispatch on remediation.action, retry iff retryable \u2014 never parse detail."
+      ]
+    },
+    {
+      "id": "impl-agent",
+      "kind": "agent",
+      "trustLevel": "worker",
+      "label": "Implementation agent (session-bounded)",
+      "gitAuthor": "Claude Opus 5 via Claude Code",
+      "authorizedZones": [
+        "z-crud",
+        "z-middleware",
+        "z-frame",
+        "z-schema",
+        "z-tests",
+        "z-docs"
+      ],
+      "contextCapacity": 1000000,
+      "lifespan": {
+        "kind": "session-bounded",
+        "estimatedDurationMinutes": 180
+      },
+      "outputDivergence": 0.25,
+      "tacitKnowledge": [
+        "Unit tests must not statically import db.ts before getRouteHarness().",
+        "Every new refusal path needs a targeted branch test in the same commit or the 90% branch floor blocks merge."
+      ]
+    }
+  ],
+  "concurrency": {
+    "mode": {
+      "mode": "sequential",
+      "executorId": "impl-agent"
+    },
+    "channels": [
+      {
+        "from": "impl-agent",
+        "to": "operator",
+        "channelType": "agent-output",
+        "carries": [
+          "step outcome",
+          "ledger row",
+          "surfaced invariant violations",
+          "open decisions D1-D3"
+        ],
+        "bandwidth": {
+          "emit": "high",
+          "verify": "medium"
+        },
+        "loss": {
+          "mechanism": "Session boundary \u2014 the agent's working context is discarded between sessions; only the Execution Ledger survives.",
+          "severity": "medium"
+        },
+        "onCriticalPath": true
+      },
+      {
+        "from": "impl-agent",
+        "to": "impl-agent",
+        "channelType": "peer-artifact",
+        "carries": [
+          "docs/multi-agent-readiness-plan.md Execution Ledger",
+          "step status board"
+        ],
+        "bandwidth": {
+          "emit": "medium",
+          "verify": "high"
+        },
+        "loss": {
+          "mechanism": "Ledger row omitted or written after context exhaustion \u2014 a completed step reads as not-started next session.",
+          "severity": "high"
+        },
+        "onCriticalPath": true
+      }
+    ]
+  },
+  "verificationEconomics": {
+    "unit": "checks-per-hour",
+    "bwVerify": 10,
+    "bwDecl": 3,
+    "bwReview": 7,
+    "bwEmitResidual": 5,
+    "intentProjection": [
+      {
+        "id": "ip-coverage",
+        "name": "Coverage floor holds at 90 on all four metrics",
+        "temporalScope": {
+          "kind": "all-steps"
+        },
+        "modality": "structural",
+        "gradingKind": "graded",
+        "predicateRef": "npm run test:coverage",
+        "declarationCost": 1,
+        "estimatedYield": 8,
+        "notes": "Branch coverage sits near the floor already; new error paths need targeted tests in the same commit."
+      },
+      {
+        "id": "ip-no-silent-clobber",
+        "name": "No write path silently discards a caller's concurrency intent",
+        "temporalScope": {
+          "kind": "step-set",
+          "stepIds": [
+            "S1",
+            "S2",
+            "S3"
+          ]
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- concurrency",
+        "declarationCost": 2,
+        "estimatedYield": 9,
+        "notes": "The defining failure of the current state: version increments while the write is lost."
+      },
+      {
+        "id": "ip-gate-not-timing",
+        "name": "No FRAME gate is satisfiable by interleaving",
+        "temporalScope": {
+          "kind": "step-set",
+          "stepIds": [
+            "S3",
+            "S4"
+          ]
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- gates",
+        "declarationCost": 3,
+        "estimatedYield": 9
+      },
+      {
+        "id": "ip-session-isolation",
+        "name": "One session's sweep does not alter another session's review queue",
+        "temporalScope": {
+          "kind": "single-step",
+          "stepId": "S5"
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- sweep",
+        "declarationCost": 2,
+        "estimatedYield": 7
+      },
+      {
+        "id": "ip-derived-not-asserted",
+        "name": "Derived values are not settable through the API",
+        "temporalScope": {
+          "kind": "single-step",
+          "stepId": "S6"
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- agents",
+        "declarationCost": 1,
+        "estimatedYield": 6,
+        "notes": "PURPOSE.md commitment: derived, not asserted."
+      },
+      {
+        "id": "ip-doc-drift",
+        "name": "Documentation does not drift from the code it describes",
+        "temporalScope": {
+          "kind": "recurring",
+          "everyN": 1
+        },
+        "modality": "textual",
+        "gradingKind": "boolean",
+        "predicateRef": "npm run check:docs",
+        "declarationCost": 1,
+        "estimatedYield": 4
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "S1",
+      "title": "Wire optimistic concurrency into the CRUD factory",
+      "description": "The OCC helpers in src/generated/middleware/concurrency.ts have zero call sites across src. The generic PATCH at src/application/crud/factory.ts:1774 sets patch.version = version + 1 before the existing row is read, so a client-supplied version is silently discarded while the version still increments. Read If-Match in the factory update path, compare with ensureMatch against the row read at line 1776, emit ETag via writeETag on GET and on successful mutation, and reject a body-supplied version rather than discarding it. Absent If-Match remains a legitimate unconditional update per the module's own documented contract. CORRECTION (recorded post-execution): the claim that a body-supplied `version` was silently discarded was WRONG. Entity update schemas are z.object(shape).strict().partial() and `version` is not in the shape, so such a body was already refused with 422 (entities.ts:293) \u2014 the first red run proved it. Only the header path was broken.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [],
+      "scopeZones": [
+        "z-crud",
+        "z-middleware",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/application/crud/factory.ts",
+          "action": "modify",
+          "description": "Read If-Match, call ensureMatch against the fetched row, writeETag on response; stop overwriting a body-supplied version.",
+          "resourceId": "r-factory"
+        },
+        {
+          "path": "src/application/crud/entities.ts",
+          "action": "modify",
+          "description": "Reject version in PATCH bodies instead of accepting and discarding it.",
+          "resourceId": "r-entities"
+        },
+        {
+          "path": "src/generated/middleware/concurrency.ts",
+          "action": "modify",
+          "description": "Export any helper shape the factory needs; keep readIfMatch's 412-on-malformed contract intact.",
+          "resourceId": "r-concurrency"
+        },
+        {
+          "path": "test/crud/occ.test.ts",
+          "action": "create",
+          "description": "Two PATCHes with the same If-Match produce one 200 and one 409 version_conflict; ETag round-trips; absent header still succeeds.",
+          "resourceId": "r-factory"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/crud/**",
+          "impactDescription": "Every entity's update path routes through the factory \u2014 all 40+ CRUD resources change behaviour together.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "test/**",
+          "impactDescription": "Existing tests that PATCH without If-Match must keep passing; any that send a body version will change outcome.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "@problem-studio/mcp (frame-sdk)",
+          "impactDescription": "MCP tenant tools may need to surface ETag/If-Match to agents.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "occ-conflict",
+          "command": "npm test -- occ",
+          "passCriteria": "Concurrent same-If-Match PATCHes yield exactly one 200 and one 409 version_conflict.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Lost updates on the generic PATCH path.",
+          "cannotDetect": "Races inside a single gate's read-then-write window \u2014 that is S3."
+        },
+        {
+          "name": "suite",
+          "command": "npm test",
+          "passCriteria": "All 194 test files pass.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "coverage",
+          "command": "npm run test:coverage",
+          "passCriteria": "All four metrics at or above 90.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert the commit; no schema or data change is involved."
+      },
+      "stopConditions": [
+        {
+          "trigger": "More than five existing tests fail for reasons unrelated to concurrency",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "The factory is shared by every entity; a behaviour change may surface in a subsystem the agent did not read.",
+          "redundantMonitors": [
+            "operator"
+          ]
+        },
+        {
+          "trigger": "Making the factory OCC-aware requires changing the error taxonomy",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "version_conflict is a spec-declared class; adding a class is an API contract change governed by ADR-0006."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-factory",
+          "r-concurrency",
+          "r-entities"
+        ],
+        "sequentialResources": [
+          "r-errors"
+        ],
+        "estimatedReasoningTokens": 40000
+      },
+      "commitTemplate": "fix(concurrency): wire If-Match/ETag optimistic concurrency into the CRUD factory",
+      "validationBudget": {
+        "valReq": 3,
+        "valDone": 3,
+        "valAuto": 3,
+        "valHuman": 0,
+        "valRes": 0
+      },
+      "notes": "SHIPPED in v7.5.0 (ADR-0020). Strict TDD: failing tests first. Verification performed automatically; the operator-review check was not required at this size."
+    },
+    {
+      "id": "S2",
+      "title": "Retrofit the hand-rolled If-Match handler",
+      "description": "ResolveQuestion.ts parses If-Match inline at lines 22-26 rather than using readIfMatch, so it does not raise 412 on a malformed header the way the helper does. Replace the inline parse with the shared helper so exactly one implementation of the grammar exists.",
+      "size": "XS",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "S1"
+      ],
+      "scopeZones": [
+        "z-middleware",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/generated/handlers/commands/ResolveQuestion.ts",
+          "action": "modify",
+          "description": "Replace inline If-Match parsing with readIfMatch/ensureMatch.",
+          "resourceId": "r-resolve-question"
+        },
+        {
+          "path": "test/AskQuestion.test.ts",
+          "action": "modify",
+          "description": "Assert 412 on a malformed If-Match header.",
+          "resourceId": "r-resolve-question"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/generated/handlers/commands/**",
+          "impactDescription": "Command handlers become the reference for how If-Match is read.",
+          "dependencyKind": "static"
+        }
+      ],
+      "verification": [
+        {
+          "name": "no-rogue-parsers",
+          "command": "grep -rn \"if-match\" src --include=*.ts | grep -v middleware/concurrency.ts",
+          "passCriteria": "No matches outside middleware/concurrency.ts.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Divergent If-Match grammars."
+        },
+        {
+          "name": "suite",
+          "command": "npm test",
+          "passCriteria": "All test files pass.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; single-file change."
+      },
+      "stopConditions": [],
+      "commitTemplate": "refactor(concurrency): route ResolveQuestion If-Match through the shared helper",
+      "validationBudget": {
+        "valReq": 2,
+        "valDone": 2,
+        "valAuto": 2,
+        "valHuman": 0,
+        "valRes": 0
+      },
+      "notes": "SHIPPED in v7.5.0 (ADR-0020). Strict TDD: failing tests first. Verification performed automatically; the operator-review check was not required at this size."
+    },
+    {
+      "id": "S3",
+      "title": "Serializable transactions around read-then-write gates",
+      "description": "There is no SERIALIZABLE isolation and no SELECT ... FOR UPDATE anywhere in src; only two default-isolation wrappers in src/generated/db.ts:25. enforceUseGate, enforceMinStrength and enforceJustificationAcyclicity each read state, decide, then write. Two concurrent justification-set writes can each be acyclic alone and jointly form a cycle, so the invariant is satisfied by timing rather than by the system. Run each gated write inside one serializable transaction covering the check and the write, and map serialization failure onto the existing version_conflict envelope so agents receive a retryable refusal instead of a 500. CORRECTION (post-execution): the premise 'the gates are not transactional' was half wrong \u2014 withTenant already opens one transaction per request. The missing property was mutual exclusion, not atomicity.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "S1"
+      ],
+      "scopeZones": [
+        "z-crud",
+        "z-middleware",
+        "z-frame",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/generated/db.ts",
+          "action": "modify",
+          "description": "Add a serializable transaction helper with retry-classification.",
+          "resourceId": "r-db"
+        },
+        {
+          "path": "src/application/crud/factory.ts",
+          "action": "modify",
+          "description": "Run enforceUseGate, enforceMinStrength and enforceJustificationAcyclicity inside the gated write's transaction.",
+          "resourceId": "r-factory"
+        },
+        {
+          "path": "src/application/errors/factories.ts",
+          "action": "modify",
+          "description": "Map Postgres serialization_failure onto version_conflict with retryable: true.",
+          "resourceId": "r-errors"
+        },
+        {
+          "path": "test/integration/gate-serialization.test.ts",
+          "action": "create",
+          "description": "Interleave two justification-set writes that jointly form a cycle; assert one success and one refusal, never two successes.",
+          "resourceId": "r-factory"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/crud/factory.ts",
+          "impactDescription": "Every gated write changes isolation level; latent ordering assumptions will surface.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "test/**",
+          "impactDescription": "Tests that relied on interleaved reads seeing uncommitted-adjacent state may fail.",
+          "dependencyKind": "runtime"
+        },
+        {
+          "path": "production Postgres",
+          "impactDescription": "Retry rate under concurrent load is not knowable a priori.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "cycle-race",
+          "command": "npm test -- gate-serialization",
+          "passCriteria": "Two interleaved cycle-forming writes never both succeed.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "TOCTOU on justification acyclicity.",
+          "cannotDetect": "Retry-storm behaviour under production load."
+        },
+        {
+          "name": "rls-integration",
+          "command": "npm run test:postgres-rls",
+          "passCriteria": "Real-Postgres integration tests pass under the new isolation level.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "suite",
+          "command": "npm test",
+          "passCriteria": "All test files pass.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "operator-review-isolation",
+          "command": "git diff src/generated/db.ts src/application/crud/factory.ts",
+          "passCriteria": "Operator confirms the transaction boundary encloses check and write for every gate, with no gate left outside.",
+          "blocking": true,
+          "verifiedBy": "human",
+          "detectsScope": "A gate silently left outside the transaction \u2014 invisible to tests that do not race that specific gate."
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; isolation level is code-level, no schema or data change."
+      },
+      "stopConditions": [
+        {
+          "trigger": "Blast radius exceeds the step \u2014 more than ten unrelated tests fail",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Latent ordering dependencies are exactly what default isolation hides; the agent cannot enumerate them before turning isolation up.",
+          "redundantMonitors": [
+            "operator"
+          ]
+        },
+        {
+          "trigger": "Serialization failures appear in tests that are not racing",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 1,
+          "blindSpotRisk": "Indicates the transaction boundary is wider than the gate it protects."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-db",
+          "r-factory",
+          "r-errors"
+        ],
+        "sequentialResources": [
+          "r-schema"
+        ],
+        "estimatedReasoningTokens": 60000
+      },
+      "commitTemplate": "fix(concurrency): enclose FRAME gates in serializable transactions",
+      "validationBudget": {
+        "valReq": 4,
+        "valDone": 4,
+        "valAuto": 3,
+        "valHuman": 1,
+        "valRes": 1
+      },
+      "notes": "SHIPPED v8.0.0 (ADR-0021). DEPARTURE: a per-problem `SELECT ... FOR UPDATE` lock was chosen over SERIALIZABLE isolation. Serializable aborts the loser (40001) and pushes a retry loop onto every caller; the lock makes the loser wait and then receive a refusal naming the real problem. 40001/40P01 still map to version_conflict. Race REPRODUCED against real Postgres before the fix."
+    },
+    {
+      "id": "S4",
+      "title": "Make session declaration mandatory on epistemic writes",
+      "description": "enforceUseGate is documented as session-relative \u2014 'Session-less writes are ungated' \u2014 and frame_session_id exists on only two tables (session_assessments:1501, trials:1783). Claims, evidence, verifications and justification sets carry agentId but no session FK, so 'use forces disposition' can be skipped by omitting a field and one careless agent removes the guarantee for every other agent. Add frame_session_id to the epistemic write tables, require it on premise-bearing writes, and extend enforceUseGate beyond justification sets. Migration is three-phase: add nullable, backfill, then tighten \u2014 never in one migration.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "S3"
+      ],
+      "scopeZones": [
+        "z-schema",
+        "z-crud",
+        "z-frame",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/generated/db/schema.ts",
+          "action": "modify",
+          "description": "Add frame_session_id to claims, evidence, verifications and justification_sets.",
+          "resourceId": "r-schema"
+        },
+        {
+          "path": "drizzle/",
+          "action": "create",
+          "description": "Additive nullable-column migration; backfill and tighten are separate migrations.",
+          "resourceId": "r-migrations"
+        },
+        {
+          "path": "src/application/crud/factory.ts",
+          "action": "modify",
+          "description": "Extend enforceUseGate to every premise-bearing write; refuse a session-less premise write with the existing unreviewed-premise envelope.",
+          "resourceId": "r-factory"
+        },
+        {
+          "path": "test/application/use-gate-coverage.test.ts",
+          "action": "create",
+          "description": "A premise-bearing write with no session is refused with an actionable remediation naming the claims to review.",
+          "resourceId": "r-factory"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/generated/db/schema.ts",
+          "impactDescription": "Four epistemic tables gain a column; the RDF/SPARQL projection and OWL generation follow.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": ".claude/skills/frame-problem-solving/SKILL.md",
+          "impactDescription": "The agent operating guide names the refusal table; skill-frame-drift.test.ts fails the build if it drifts.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "existing tenant data",
+          "impactDescription": "Rows written before this step have no session to backfill from.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "gate-coverage",
+          "command": "npm test -- use-gate-coverage",
+          "passCriteria": "No premise-bearing write path reaches a gate with a null session.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Ungated premise writes.",
+          "cannotDetect": "Whether the backfill assigned historically correct sessions."
+        },
+        {
+          "name": "skill-drift",
+          "command": "npm test -- skill-frame-drift",
+          "passCriteria": "The skill guide names no identifier the code does not emit.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "migration-idempotent",
+          "command": "npm run check:db-generate",
+          "passCriteria": "Generating migrations twice produces no diff.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "operator-approve-backfill",
+          "command": "git diff drizzle/",
+          "passCriteria": "Operator approves the backfill strategy for pre-existing rows before the tightening migration is written.",
+          "blocking": true,
+          "verifiedBy": "human",
+          "detectsScope": "A backfill that invents session attribution it cannot know."
+        }
+      ],
+      "reversibility": {
+        "kind": "partially-reversible",
+        "reversiblePart": "Code changes and the additive nullable column \u2014 both revert cleanly.",
+        "irreversiblePart": "Backfilled frame_session_id values on pre-existing rows: once written, the original null state is not recoverable without a snapshot.",
+        "rollbackProcedure": "Revert the code commit and drop the added column; restore from database snapshot if backfill has already run.",
+        "mitigation": "Take a database snapshot before the backfill migration. Keep the tightening migration in a separate commit so add and backfill can be reverted independently.",
+        "requiredApprover": "operator"
+      },
+      "stopConditions": [
+        {
+          "trigger": "Pre-existing rows cannot be attributed to a session with confidence",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Inventing attribution is exactly the failure PALS's Law names; the agent must not guess a session id.",
+          "redundantMonitors": [
+            "operator"
+          ]
+        },
+        {
+          "trigger": "Requiring a session breaks the demo or import paths",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "src/application/demo and src/application/import may write epistemic rows outside a session."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-schema",
+          "r-factory"
+        ],
+        "sequentialResources": [
+          "r-migrations",
+          "r-errors"
+        ],
+        "estimatedReasoningTokens": 70000
+      },
+      "commitTemplate": "feat(frame): require a declared session on premise-bearing writes",
+      "validationBudget": {
+        "valReq": 4,
+        "valDone": 4,
+        "valAuto": 3,
+        "valHuman": 1,
+        "valRes": 1
+      },
+      "notes": "SHIPPED v8.0.0 (ADR-0021), BREAKING. Scope = premise-bearing writes only (decision D2, narrower option). The NOT NULL tightening was DROPPED: it would require inventing a session for pre-8.0.0 rows, which is the fabricated provenance this step's own stop condition forbids. Requirement lives in the gate, not the constraint \u2014 so risk R3 (orphaned rows) never materialized and no snapshot was needed."
+    },
+    {
+      "id": "S5",
+      "title": "Make dirty per-session",
+      "description": "sweep.ts:305-308 clears dirty WHERE problem_id = ?, for every session. Agent A's sweep erases the flags that would have put those claims into agent B's bounded review queue (slate.ts:93). Safety survives \u2014 B's disposition is still unreviewed and the use gate still blocks premise use \u2014 but the vision's guarantee degrades from 'every claim dirtied since the last session' to 'since anyone's last session'. Move revalidation state to a per-session watermark or per-session dirty rows so a sweep clears dirty for the sweeping session only. Decision D1 selects the representation.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "S4"
+      ],
+      "scopeZones": [
+        "z-schema",
+        "z-frame",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/generated/db/schema.ts",
+          "action": "modify",
+          "description": "Per-session revalidation state (watermark column on frame_sessions, or dirty rows keyed by session).",
+          "resourceId": "r-schema"
+        },
+        {
+          "path": "drizzle/",
+          "action": "create",
+          "description": "Migration for the chosen representation.",
+          "resourceId": "r-migrations"
+        },
+        {
+          "path": "src/application/frame/sweep.ts",
+          "action": "modify",
+          "description": "Scope the dirty clear to the sweeping session instead of the whole problem.",
+          "resourceId": "r-sweep"
+        },
+        {
+          "path": "src/application/frame/slate.ts",
+          "action": "modify",
+          "description": "Compute the review queue against per-session revalidation state.",
+          "resourceId": "r-slate"
+        },
+        {
+          "path": "test/application/sweep-session-isolation.test.ts",
+          "action": "create",
+          "description": "With two open sessions on one problem, a sweep in A leaves B's review queue unchanged.",
+          "resourceId": "r-sweep"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/frame/slate.ts",
+          "impactDescription": "The bounded review queue is computed from dirty; its semantics change.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "docs/adr/0013-attention-and-scale.md",
+          "impactDescription": "ADR-0013's bounded-review scoping is amended by this step.",
+          "dependencyKind": "static"
+        }
+      ],
+      "verification": [
+        {
+          "name": "sweep-isolation",
+          "command": "npm test -- sweep-session-isolation",
+          "passCriteria": "A sweep in session A does not change session B's review queue.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Cross-session review-queue leakage.",
+          "cannotDetect": "Whether the watermark representation scales past a large claim count."
+        },
+        {
+          "name": "doc-drift",
+          "command": "npm run check:docs",
+          "passCriteria": "Documentation matches the code.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "suite",
+          "command": "npm test",
+          "passCriteria": "All test files pass.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "partially-reversible",
+        "reversiblePart": "Code changes to sweep.ts and slate.ts revert cleanly.",
+        "irreversiblePart": "Once the problem-wide dirty column is dropped, the pre-migration dirty state is not recoverable.",
+        "rollbackProcedure": "Revert the code commit; keep the old dirty column until the new representation has run in production for one full sweep cycle, then drop it in a separate migration.",
+        "mitigation": "Do not drop the old column in the same migration that adds the new representation.",
+        "requiredApprover": "operator"
+      },
+      "stopConditions": [
+        {
+          "trigger": "Decision D1 (watermark vs rows) cannot be settled from the code",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Scaling behaviour at large claim counts is not observable from the current test corpus."
+        },
+        {
+          "trigger": "Per-session dirty changes the ADR-0013 contract",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Amending a shipped ADR is an operator decision (D3)."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-sweep",
+          "r-slate",
+          "r-schema"
+        ],
+        "sequentialResources": [
+          "r-migrations"
+        ],
+        "estimatedReasoningTokens": 55000
+      },
+      "commitTemplate": "fix(frame): scope sweep revalidation to the sweeping session",
+      "validationBudget": {
+        "valReq": 3,
+        "valDone": 3,
+        "valAuto": 3,
+        "valHuman": 0,
+        "valRes": 0
+      },
+      "notes": "SHIPPED v9.0.0 (ADR-0022). Decision D1 resolved: WATERMARK, not per-session rows. claims.dirtiedAt became monotonic; claims.dirty kept its problem-level meaning so no reader outside the slate changed. Watermark is offset 1ms past the newest revalidated change; String(Date) drops milliseconds and silently truncated the first implementation to whole seconds. Accepted bound: a session's queue is changes since it opened \u2014 older claims stay unreviewed and the premise gate guards them."
+    },
+    {
+      "id": "S6",
+      "title": "Derive the agent trust counters",
+      "description": "agents.trustScore, totalAssertions, confirmedAssertions and refutedAssertions are writable inputs at src/application/crud/entities.ts:344-347 and nothing in the codebase ever computes them \u2014 outside the schema, the only occurrence is the optional input validator. This contradicts PURPOSE.md's 'derived, not asserted' commitment. Under one agent nobody notices; under N, differential agent trust is the point, and it is a hand-typed number. Derive the counters from claims, verifications and disputes; remove them from the write surface and serve them as derived fields.",
+      "size": "S",
+      "assignedTo": "impl-agent",
+      "dependsOn": [],
+      "scopeZones": [
+        "z-crud",
+        "z-frame",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/application/crud/entities.ts",
+          "action": "modify",
+          "description": "Remove trustScore and the assertion counters from the Agent write schema.",
+          "resourceId": "r-entities"
+        },
+        {
+          "path": "src/domain/agent-trust.ts",
+          "action": "create",
+          "description": "Pure derivation of the counters from claims, verifications and disputes.",
+          "resourceId": "r-schema"
+        },
+        {
+          "path": "test/application/agent-trust.test.ts",
+          "action": "create",
+          "description": "Counters are not settable through the API and change only as a consequence of epistemic writes.",
+          "resourceId": "r-entities"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/crud/entities.ts",
+          "impactDescription": "Agent write surface narrows \u2014 any client setting these fields now gets a validation refusal.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "test/**",
+          "impactDescription": "Fixtures that seed trust scores directly must stop doing so.",
+          "dependencyKind": "static"
+        }
+      ],
+      "verification": [
+        {
+          "name": "not-settable",
+          "command": "npm test -- agent-trust",
+          "passCriteria": "A write attempting to set trustScore is refused; derived values match the computation.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Asserted-instead-of-derived values.",
+          "cannotDetect": "Whether the chosen trust formula is a good one."
+        },
+        {
+          "name": "suite",
+          "command": "npm test",
+          "passCriteria": "All test files pass.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; no schema change \u2014 the columns stay, only the write surface narrows."
+      },
+      "stopConditions": [
+        {
+          "trigger": "The trust formula requires a policy decision (weighting refutations against confirmations)",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "A weighting invented by the agent would itself be an asserted-not-derived value \u2014 the exact defect being fixed."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-entities",
+          "r-schema"
+        ],
+        "sequentialResources": [],
+        "estimatedReasoningTokens": 30000
+      },
+      "commitTemplate": "fix(agents): derive trust counters instead of accepting them as input",
+      "validationBudget": {
+        "valReq": 2,
+        "valDone": 2,
+        "valAuto": 2,
+        "valHuman": 0,
+        "valRes": 0
+      },
+      "notes": "SHIPPED v9.0.0 (ADR-0022) for the FOUR COUNTERS, which are derived on read and refused on write. trustScore is BLOCKED: this step's own stop condition ('a weighting invented by the agent would itself be an asserted-not-derived value') fired. It was removed from the write surface and is reported null with the reason. Inputs are complete; only the policy decision (D5) is missing."
+    },
+    {
+      "id": "S7",
+      "title": "Claim leases",
+      "description": "Nothing prevents two agents running the same expensive trial simultaneously \u2014 the exact duplicate work FRAME exists to eliminate. The resumptions table handles sequential handoff, not concurrent participation. Add a short-lived, renewable, auto-expiring lease on a claim or direction, held by a session. A lease is advisory: a coordination signal, never an authorization boundary. Expiry must never orphan work.",
+      "size": "L",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "scopeZones": [
+        "z-schema",
+        "z-crud",
+        "z-frame",
+        "z-tests",
+        "z-docs"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/generated/db/schema.ts",
+          "action": "modify",
+          "description": "Lease table: subject, holding session, acquired-at, expires-at.",
+          "resourceId": "r-schema"
+        },
+        {
+          "path": "drizzle/",
+          "action": "create",
+          "description": "Lease table migration.",
+          "resourceId": "r-migrations"
+        },
+        {
+          "path": "src/application/frame/leases.ts",
+          "action": "create",
+          "description": "Acquire, renew, release and reclaim-on-expiry; refusal names the holder and expiry.",
+          "resourceId": "r-factory"
+        },
+        {
+          "path": "src/application/errors/factories.ts",
+          "action": "modify",
+          "description": "Lease-held refusal with an actionable remediation.",
+          "resourceId": "r-errors"
+        },
+        {
+          "path": "docs/adr/",
+          "action": "create",
+          "description": "ADR recording that leases are advisory, not authorization.",
+          "resourceId": "r-plan-doc"
+        },
+        {
+          "path": "test/application/leases.test.ts",
+          "action": "create",
+          "description": "Second acquirer is refused with holder and expiry; expired lease is reclaimable without operator action; an expired lease never blocks a write.",
+          "resourceId": "r-factory"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/frame/**",
+          "impactDescription": "A new coordination surface agents must learn; the skill guide gains a refusal row.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": ".claude/skills/frame-problem-solving/SKILL.md",
+          "impactDescription": "skill-frame-drift.test.ts fails if the guide names identifiers the code does not emit.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "agent behaviour in production",
+          "impactDescription": "Agents may treat a lease as authorization despite documentation \u2014 a misuse the schema cannot prevent.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "lease-semantics",
+          "command": "npm test -- leases",
+          "passCriteria": "Second acquirer refused with holder and expiry; expired lease reclaimable; expired lease never blocks a write.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Lease acquisition and expiry logic.",
+          "cannotDetect": "Whether agents in production treat leases as advisory."
+        },
+        {
+          "name": "skill-drift",
+          "command": "npm test -- skill-frame-drift",
+          "passCriteria": "The agent guide names only identifiers the code emits.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "operator-review-advisory",
+          "command": "git diff src/application/frame/leases.ts",
+          "passCriteria": "Operator confirms no code path treats a lease as an authorization check.",
+          "blocking": true,
+          "verifiedBy": "human",
+          "detectsScope": "Leases silently becoming a permission boundary \u2014 the failure mode tests are least likely to catch."
+        },
+        {
+          "name": "coverage",
+          "command": "npm run test:coverage",
+          "passCriteria": "All four metrics at or above 90.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "partially-reversible",
+        "reversiblePart": "Code and the lease table \u2014 both revert cleanly while no agent depends on leases.",
+        "irreversiblePart": "Once agents rely on leases for coordination, removing them silently reintroduces duplicate work.",
+        "rollbackProcedure": "Revert the code commit and drop the lease table; announce removal to any running agent sessions first.",
+        "mitigation": "Ship leases as opt-in for one release before any agent workflow depends on them.",
+        "requiredApprover": "operator"
+      },
+      "stopConditions": [
+        {
+          "trigger": "Lease semantics start requiring authorization checks",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "The slide from advisory to authoritative is gradual and each individual step looks reasonable.",
+          "redundantMonitors": [
+            "operator"
+          ]
+        },
+        {
+          "trigger": "Expiry handling would orphan in-flight work",
+          "action": "rollback-step",
+          "maxRetries": 0,
+          "blindSpotRisk": "In-flight work is not observable from the lease table alone."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-schema",
+          "r-errors"
+        ],
+        "sequentialResources": [
+          "r-migrations",
+          "r-factory"
+        ],
+        "estimatedReasoningTokens": 90000
+      },
+      "handoffTemplate": {
+        "completedSummary": "S1-S4 have landed: OCC is enforced on the CRUD factory, FRAME gates run inside serializable transactions, premise-bearing writes require a declared session, and revalidation state is per-session. The write path is now safe for concurrent agents; S7 adds coordination on top of that safety.",
+        "resumptionContext": "Leases are advisory coordination, never authorization. Read docs/multi-agent-readiness-plan.md S7 and the Execution Ledger before starting. Confirm S1, S3 and S4 are marked done in the status board \u2014 S7 is unsound without them.",
+        "filesOfInterest": [
+          "src/application/frame/leases.ts",
+          "src/generated/db/schema.ts",
+          "docs/multi-agent-readiness-plan.md",
+          ".claude/skills/frame-problem-solving/SKILL.md"
+        ],
+        "openQuestions": [
+          "What lease duration is right before it becomes a de-facto lock?",
+          "Does D3 require an ADR for this step specifically?"
+        ],
+        "blockers": [],
+        "estimatedCompressionLoss": 0.3
+      },
+      "commitTemplate": "feat(frame): advisory claim leases for concurrent sessions",
+      "validationBudget": {
+        "valReq": 4,
+        "valDone": 4,
+        "valAuto": 3,
+        "valHuman": 1,
+        "valRes": 1
+      },
+      "notes": "SHIPPED v9.1.0 (ADR-0023). A lease AUTHORIZES NOTHING: no write path consults one, an expired lease is freely reclaimable, and because that invariant is NEGATIVE (it fails nothing on the day someone breaks it) test/architecture/leases-are-advisory.test.ts pins it statically \u2014 its patterns verified against a simulated consultation. New error class lease_held (ER:LSE) reuses the existing wait_retry remediation rather than adding a synonym verb."
+    },
+    {
+      "id": "S8",
+      "title": "Agent-facing event feed",
+      "description": "The outbox pushes to external URLs; there is no path by which agent B learns that a claim it accepted has gone dirty. Without one, per-session dispositions go stale and agents re-read the whole slate to discover it. Add a pull feed, scoped to a session, of events touching claims that session has disposed. Reuse the existing outbox \u2014 do not add a second event spine.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "S5"
+      ],
+      "scopeZones": [
+        "z-frame",
+        "z-crud",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/application/frame/session-feed.ts",
+          "action": "create",
+          "description": "Pull feed of outbox events intersected with the session's disposed claims.",
+          "resourceId": "r-slate"
+        },
+        {
+          "path": "src/application/frame/slate.ts",
+          "action": "modify",
+          "description": "Cross-reference the feed so a session can refresh without a full slate read.",
+          "resourceId": "r-slate"
+        },
+        {
+          "path": "test/application/session-feed.test.ts",
+          "action": "create",
+          "description": "A session polls only the events that invalidate its own dispositions; unrelated events do not appear.",
+          "resourceId": "r-slate"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/generated/outbox.ts",
+          "impactDescription": "38 enqueueEvent sites become readable by a second consumer; event payload shape becomes a contract.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "src/generated/webhooks/**",
+          "impactDescription": "Shares the event spine with webhook delivery.",
+          "dependencyKind": "static"
+        }
+      ],
+      "verification": [
+        {
+          "name": "feed-scoping",
+          "command": "npm test -- session-feed",
+          "passCriteria": "The feed returns exactly the events touching claims the session has disposed.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Over- and under-scoped feeds.",
+          "cannotDetect": "Whether agents actually poll it."
+        },
+        {
+          "name": "suite",
+          "command": "npm test",
+          "passCriteria": "All test files pass.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "coverage",
+          "command": "npm run test:coverage",
+          "passCriteria": "All four metrics at or above 90.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; the feed is additive and read-only."
+      },
+      "stopConditions": [
+        {
+          "trigger": "The feed would require a second event spine alongside the outbox",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Two event spines drift; the divergence is invisible until an event appears in one and not the other."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-slate",
+          "r-sweep"
+        ],
+        "sequentialResources": [
+          "r-schema"
+        ],
+        "estimatedReasoningTokens": 45000
+      },
+      "commitTemplate": "feat(frame): session-scoped event feed for concurrent agents",
+      "validationBudget": {
+        "valReq": 3,
+        "valDone": 3,
+        "valAuto": 3,
+        "valHuman": 0,
+        "valRes": 0
+      },
+      "notes": "SHIPPED v9.1.0 (ADR-0023). Pull feed over the EXISTING outbox, scoped to claims the session disposed. Keyset cursor on (occurredAt,id); an empty poll does not advance it; an unknown cursor is a 422. The event->claim extractor is exported and unit-tested per arm: payload.id is a claim id ONLY on Claim* events, and reading it as one elsewhere would hide the event entirely."
+    }
+  ],
+  "executionOrder": {
+    "sequence": [
+      "S1",
+      "S2",
+      "S6",
+      "S3",
+      "S4",
+      "S5",
+      "S7",
+      "S8"
+    ],
+    "parallelizableGroups": [
+      [
+        "S2",
+        "S6"
+      ]
+    ]
+  },
+  "risks": [
+    {
+      "id": "R1",
+      "description": "Turning on OCC changes behaviour for clients that never sent If-Match.",
+      "severity": "medium",
+      "likelihood": "likely",
+      "affectedSteps": [
+        "S1",
+        "S2"
+      ],
+      "mitigation": "An absent header remains an unconditional update \u2014 the module's documented contract, not a concession. Only body-supplied versions change behaviour.",
+      "fallback": "Gate the body-version rejection behind a release note if clients break.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "scope-boundary"
+    },
+    {
+      "id": "R2",
+      "description": "Serializable isolation causes retry storms under concurrent load.",
+      "severity": "medium",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "S3"
+      ],
+      "mitigation": "Map serialization failure to the existing version_conflict class with retryable: true; the agent contract already dispatches on it. Measure before tuning.",
+      "fallback": "Narrow the transaction to the gate's read set rather than the whole write.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "error-propagation"
+    },
+    {
+      "id": "R3",
+      "description": "Making frame_session_id NOT NULL orphans rows written before the column existed.",
+      "severity": "high",
+      "likelihood": "almost-certain",
+      "affectedSteps": [
+        "S4"
+      ],
+      "mitigation": "Three-phase migration: add nullable, backfill, tighten \u2014 never tighten in the same migration as the add. Database snapshot before backfill. OUTCOME: did not materialize \u2014 the tightening phase was dropped entirely, so the migration is additive+nullable with no backfill and no snapshot.",
+      "fallback": "Leave the column nullable and enforce presence at the API layer only.",
+      "ownerId": "operator",
+      "relatedConstraint": "trust-authority"
+    },
+    {
+      "id": "R4",
+      "description": "S3 surfaces latent ordering bugs and the step blows open beyond its size.",
+      "severity": "medium",
+      "likelihood": "likely",
+      "affectedSteps": [
+        "S3"
+      ],
+      "mitigation": "Land S3 on its own branch. If blast radius exceeds the step, split rather than push through \u2014 this is expected behaviour of the step, not failure. OUTCOME: materialized (27 failures) but NOT as latent ordering bugs \u2014 every failure was the S4 contract change: 3 tests encoded the superseded contract and were inverted with rationale, the rest were fixtures.",
+      "fallback": "Apply serializable isolation gate-by-gate rather than to all gates at once.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "context-thrashing"
+    },
+    {
+      "id": "R5",
+      "description": "The 90% branch-coverage floor blocks merge on newly added error paths.",
+      "severity": "medium",
+      "likelihood": "likely",
+      "affectedSteps": [
+        "S1",
+        "S3",
+        "S4",
+        "S7"
+      ],
+      "mitigation": "Every new refusal path gets a targeted branch test in the same commit. Global branch coverage sits at the floor already. OUTCOME: branches finished at 90.1 against a 90 floor \u2014 0.1 of headroom.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "verification-gap"
+    },
+    {
+      "id": "R6",
+      "description": "Leases get treated as an authorization boundary rather than advisory coordination.",
+      "severity": "high",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "S7"
+      ],
+      "mitigation": "Documented as advisory in the ADR and enforced by test: an expired lease never blocks a write. Operator reviews the diff specifically for authorization creep.",
+      "fallback": "Ship leases as opt-in for one release before any workflow depends on them.",
+      "ownerId": "operator",
+      "relatedConstraint": "trust-authority"
+    },
+    {
+      "id": "R7",
+      "description": "A session ends without appending an Execution Ledger row, so completed work reads as not-started next session and is redone.",
+      "severity": "high",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8"
+      ],
+      "mitigation": "The ledger row is appended before the step's final commit, not after. The session-start checklist reads the ledger before the banner.",
+      "fallback": "Reconstruct from git log against the step status board.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "temporal-fragility"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D0",
+      "timestamp": "2026-08-14T00:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "Multi-agent means N concurrent single-agent sessions, not shared sessions",
+      "chosen": "Keep frameSessions.agentId as a non-null single FK. Concurrency is modelled as multiple sessions over one problem, each with its own disposition set.",
+      "alternatives": [
+        {
+          "option": "Allow multiple agents per session",
+          "rejectionReason": "Destroys the clean-slate property FRAME-VISION.md rests on: session disposition would no longer identify whose epistemic frame accepted a claim."
+        }
+      ],
+      "reversible": false,
+      "affectedSteps": [
+        "S4",
+        "S5",
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "id": "D1",
+      "timestamp": "2026-08-14T00:00:00+00:00",
+      "decidedBy": "impl-agent",
+      "title": "Per-session dirty representation",
+      "chosen": "OPEN \u2014 decide at S5 from the code. Watermark timestamp is cheaper; per-session rows are more precise.",
+      "alternatives": [
+        {
+          "option": "Keep the problem-wide dirty column",
+          "rejectionReason": "That is the defect: one session's sweep silently shrinks another's review queue."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "S5"
+      ]
+    },
+    {
+      "id": "D2",
+      "timestamp": "2026-08-14T00:00:00+00:00",
+      "decidedBy": "impl-agent",
+      "title": "Scope of the mandatory-session requirement",
+      "chosen": "OPEN \u2014 decide at S4. Applying it to premise-bearing writes only is narrower and safer to ship than applying it to every POST /claims.",
+      "alternatives": [
+        {
+          "option": "Require a session on every epistemic write",
+          "rejectionReason": "Larger blast radius; may break demo and import paths that legitimately write outside a session."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "S4"
+      ]
+    },
+    {
+      "id": "D3",
+      "timestamp": "2026-08-14T00:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "ADR granularity for the concurrency posture",
+      "chosen": "OPEN \u2014 operator call. S1, S3 and S4 each change a documented contract, so one ADR per step or one ADR for the posture are both defensible.",
+      "alternatives": [
+        {
+          "option": "No ADR",
+          "rejectionReason": "These change the API contract and the premise gate; ADR-0006 governs API evolution and requires a record."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "S1",
+        "S3",
+        "S4",
+        "S7"
+      ]
+    },
+    {
+      "id": "D4",
+      "timestamp": "2026-08-14T00:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "Should terminal refusals outrank remediable ones in gate order?",
+      "chosen": "OPEN \u2014 surfaced by S4 and deliberately not decided here. The premise gate runs before the structural DAG check, so a session-less write that would also close a cycle reports session-required first and the cycle only on retry: two round trips, and the first remediation does not lead to success.",
+      "alternatives": [
+        {
+          "option": "Reorder inside S4",
+          "rejectionReason": "It changes the refusal callers see for writes unrelated to S3/S4, so it is its own decision, not a side effect."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "S4"
+      ]
+    },
+    {
+      "id": "D5",
+      "timestamp": "2026-08-15T00:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "The trustScore weighting policy",
+      "chosen": "OPEN \u2014 operator only. How much does a refutation weigh against a confirmation? Does an unresolved dispute count against an agent before it resolves? Does recent work count for more? S6's stop condition forbids an agent choosing this, because the choice IS the asserted-not-derived value the step removes.",
+      "alternatives": [
+        {
+          "option": "Ship a default formula (e.g. confirmed / (confirmed + refuted))",
+          "rejectionReason": "A plausible-looking number with no authority behind it is precisely the defect S6 exists to remove."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "S6"
+      ]
+    }
+  ],
+  "dataSyncRules": {
+    "syncRules": [
+      {
+        "sourceOfTruth": [
+          "src/generated/db/schema.ts"
+        ],
+        "derivedArtifacts": [
+          "drizzle/"
+        ],
+        "regenerateCommand": "npm run db:generate",
+        "trigger": {
+          "kind": "after-steps",
+          "stepIds": [
+            "S4",
+            "S5",
+            "S7"
+          ]
+        }
+      },
+      {
+        "sourceOfTruth": [
+          "src/generated/db/schema.ts"
+        ],
+        "derivedArtifacts": [
+          "static/refs/frame.owl"
+        ],
+        "regenerateCommand": "npm run gen:frame-owl",
+        "trigger": {
+          "kind": "after-steps",
+          "stepIds": [
+            "S4",
+            "S5",
+            "S7"
+          ]
+        }
+      },
+      {
+        "sourceOfTruth": [
+          "src/application/errors/factories.ts",
+          "src/generated/errors.ts"
+        ],
+        "derivedArtifacts": [
+          ".claude/skills/frame-problem-solving/SKILL.md"
+        ],
+        "regenerateCommand": "npm test -- skill-frame-drift",
+        "trigger": {
+          "kind": "after-steps",
+          "stepIds": [
+            "S3",
+            "S4",
+            "S7"
+          ]
+        }
+      },
+      {
+        "sourceOfTruth": [
+          "docker-compose.yml",
+          "src/generated/db/schema.ts"
+        ],
+        "derivedArtifacts": [
+          "docs/**",
+          "README.md"
+        ],
+        "regenerateCommand": "npm run check:docs",
+        "trigger": {
+          "kind": "after-every-step"
+        }
+      }
+    ],
+    "migrationPolicy": {
+      "migrationFiles": [
+        "drizzle/"
+      ],
+      "idempotent": true,
+      "applicationMechanism": "drizzle-kit migrate, applied on boot in the composed stack",
+      "failurePolicy": "Halt and escalate to the operator. Never tighten a constraint in the same migration that adds the column; take a database snapshot before any backfill."
+    }
+  },
+  "acceptanceCriteria": [
+    {
+      "description": "Two concurrent PATCHes to the same row cannot both succeed.",
+      "verificationCommand": "npm test -- occ",
+      "passCriteria": "Exactly one 200 and one 409 version_conflict."
+    },
+    {
+      "description": "Two concurrent gated writes cannot jointly violate an invariant either gate enforces individually.",
+      "verificationCommand": "npm test -- gate-serialization",
+      "passCriteria": "Never two successes on a cycle-forming pair."
+    },
+    {
+      "description": "No premise-bearing write reaches persistence without a declared session.",
+      "verificationCommand": "npm test -- use-gate-coverage",
+      "passCriteria": "Session-less premise write is refused with an actionable remediation."
+    },
+    {
+      "description": "A sweep in one session does not alter another session's review queue.",
+      "verificationCommand": "npm test -- sweep-session-isolation",
+      "passCriteria": "Session B's queue is byte-identical before and after A's sweep."
+    },
+    {
+      "description": "Agent trust counters are not settable through the API.",
+      "verificationCommand": "npm test -- agent-trust",
+      "passCriteria": "Write attempt refused; values change only as a consequence of epistemic writes."
+    },
+    {
+      "description": "Lint, full suite and doc-drift guard pass.",
+      "verificationCommand": "npm run lint && npm test && npm run check:docs",
+      "passCriteria": "All three exit zero."
+    },
+    {
+      "description": "Coverage holds the operator-mandated 90% floor on all four metrics.",
+      "verificationCommand": "npm run test:coverage",
+      "passCriteria": "statements, branches, functions and lines all at or above 90."
+    },
+    {
+      "description": "Migrations are idempotent.",
+      "verificationCommand": "npm run check:db-generate",
+      "passCriteria": "Generating twice produces no diff."
+    }
+  ],
+  "mergeStrategy": {
+    "targetBranch": "main",
+    "method": "merge-commit",
+    "requiredGates": [
+      "npm run lint",
+      "npm test",
+      "npm run test:coverage",
+      "npm run check:docs",
+      "npm run check:db-generate"
+    ],
+    "approvers": [
+      "operator"
+    ]
+  },
+  "futureWork": [
+    {
+      "title": "Trust-weighted evidence strength",
+      "description": "Once trust counters are derived (S6), evidence strength could be weighted by the asserting agent's trust. This is a policy decision about epistemics, not a plumbing change, and must not be smuggled in with S6.",
+      "dependsOnDecisions": [
+        "D3"
+      ],
+      "targetPhase": "post-S6"
+    },
+    {
+      "title": "Cross-tenant collaborative problems",
+      "description": "Multiple tenants contributing to one problem ledger. A different axis from intra-tenant multi-agent concurrency and explicitly out of this plan's scope.",
+      "dependsOnDecisions": [],
+      "targetPhase": "unscheduled"
+    },
+    {
+      "title": "Retry-rate observability for serializable gates",
+      "description": "Prometheus counters for serialization failures per gate, so R2 can be measured rather than estimated.",
+      "dependsOnDecisions": [],
+      "targetPhase": "post-S3"
+    },
+    {
+      "title": "Agent disagreement as a first-class epistemic move",
+      "description": "Two agents contesting the same claim currently resolves through disputes and claim relationships. A dedicated multi-agent disagreement surface may be warranted once concurrent sessions are common.",
+      "dependsOnDecisions": [
+        "D0"
+      ],
+      "targetPhase": "unscheduled"
+    },
+    {
+      "title": "Investigate the pre-existing RLS defect on session_assessments",
+      "description": "test/integration/tenant-rls.postgres.test.ts fails at HEAD, before this work: a tenant cannot read its OWN session_assessments rows under RLS. Too-restrictive policy, not a leak. Invisible to `npm test` because the suite skips without REAL_POSTGRES_DATABASE_URL.",
+      "dependsOnDecisions": [],
+      "targetPhase": "unscheduled"
+    },
+    {
+      "title": "Compute trustScore once the weighting policy exists",
+      "description": "The four counters are derived and correct. Deriving a score from them is a one-function change the moment decision D5 is made. Until then the field reads null and says why.",
+      "dependsOnDecisions": [
+        "D5"
+      ],
+      "targetPhase": "post-D5"
+    },
+    {
+      "title": "Expose leases and the session feed on the MCP surface",
+      "description": "UPDATED after the 9.1.0 re-pin: the phantom-operation objection is GONE (both paths are now in the pinned spec, and the five operations are recorded in EXCLUDED_OPERATIONS with rationale rather than left silent). What remains is purely the budget \u2014 the tenant surface sits EXACTLY at its documented cap (QA-1: <=20 tools) and tools/list has a size budget, so any addition breaches a published quality attribute. Raising the cap is an operator decision. When taken, the lease verbs collapse into one `work_lease` tool (action: acquire|renew|release|list) and the feed into one `session_feed` tool: +2 tools for the whole coordination surface. Cost of the exclusion: an MCP-driven agent cannot announce what it is working on, cannot see who else is, and must re-read a slate to learn a premise moved.",
+      "dependsOnDecisions": [],
+      "targetPhase": "post-spec-sync"
+    },
+    {
+      "title": "Seed-completeness guard for the RLS proof",
+      "description": "Three tenant-owned tables were listed in the real-Postgres RLS proof but never seeded, so the suite asserted against rows that did not exist and failed on the first \u2014 leaving every table after it unexercised. Fixed by adding the seeds. A guard asserting every listed table is also seeded would make that class of gap impossible rather than merely fixed.",
+      "dependsOnDecisions": [],
+      "targetPhase": "unscheduled"
+    },
+    {
+      "title": "Tag v9.1.0 and re-pin the SDK with a real source ref",
+      "description": "The SDK is synced to 9.1.0 in content but its sourceRef reads 'uncommitted-working-tree' \u2014 the spec was taken from the working tree because nothing is committed and no v9.1.0 tag exists. tools/spec-sync/freshness.test.ts fails on exactly that and is correct to. Remedy: commit, `git tag v9.1.0`, then re-pin with --source-ref=v9.1.0 and re-run `pnpm gen && pnpm verify`.",
+      "dependsOnDecisions": [],
+      "targetPhase": "release"
+    }
+  ]
+}

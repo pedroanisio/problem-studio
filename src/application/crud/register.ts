@@ -49,8 +49,18 @@ const ERROR_SCOPE: Record<ErrorResponseScope, ErrorClass[]> = {
   write: ["unauthorized", "forbidden", "idempotency_conflict", "duplicate_resource", "reference_not_found", "validation_failed"],
   read: ["unauthorized", "forbidden"],
   get: ["unauthorized", "forbidden", "not_found"],
-  update: ["unauthorized", "forbidden", "not_found", "version_conflict", "reference_not_found", "validation_failed"],
-  delete: ["unauthorized", "forbidden", "not_found"],
+  // precondition_failed (412) rides every conditional write: a malformed
+  // If-Match, or one supplied for a resource that carries no row version.
+  update: [
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "version_conflict",
+    "precondition_failed",
+    "reference_not_found",
+    "validation_failed",
+  ],
+  delete: ["unauthorized", "forbidden", "not_found", "version_conflict", "precondition_failed"],
   commandWrite: ["unauthorized", "forbidden", "rate_limited", "idempotency_conflict", "validation_failed"],
   commandReferenceWrite: [
     "unauthorized",
@@ -60,7 +70,16 @@ const ERROR_SCOPE: Record<ErrorResponseScope, ErrorClass[]> = {
     "reference_not_found",
     "validation_failed",
   ],
-  commandResolve: ["unauthorized", "forbidden", "rate_limited", "idempotency_conflict", "not_found", "version_conflict", "validation_failed"],
+  commandResolve: [
+    "unauthorized",
+    "forbidden",
+    "rate_limited",
+    "idempotency_conflict",
+    "not_found",
+    "version_conflict",
+    "precondition_failed",
+    "validation_failed",
+  ],
 };
 
 export function errorResponsesFor(scope: ErrorResponseScope): Record<string, unknown> {
@@ -181,7 +200,56 @@ export function projectOpenApiErrorResponses(doc: {
       Object.entries(operation.responses ?? {}).filter(([status]) => status.startsWith("2")),
     );
     operation.responses = { ...successResponses, ...errorResponsesFor(scope) };
+
+    // Commands that mutate a versioned row take the same conditional-write
+    // contract as the CRUD surface — one contract, documented once, wherever
+    // the row version is what makes the write safe.
+    if (scope === "commandResolve") {
+      const op = operation as Record<string, unknown>;
+      const parameters = Array.isArray(op.parameters) ? op.parameters : [];
+      if (!parameters.some((p) => (p as { name?: string }).name === "If-Match")) {
+        op.parameters = [...parameters, IF_MATCH_PARAM];
+      }
+      for (const response of Object.values(successResponses)) {
+        (response as Record<string, unknown>).headers = {
+          ...((response as { headers?: Record<string, unknown> }).headers ?? {}),
+          ...ETAG_HEADER,
+        };
+      }
+      operation.responses = { ...successResponses, ...errorResponsesFor(scope) };
+    }
   }
+}
+
+// ── OPTIMISTIC CONCURRENCY (RFC 7232) ────────────────────────────────────────
+// The row's `version` IS its entity tag. Every read and every successful write
+// returns it as an `ETag`; a write may echo it back in `If-Match` to make the
+// write conditional. Declared here so the served document describes exactly
+// what src/generated/middleware/concurrency.ts enforces.
+
+const IF_MATCH_PARAM = {
+  name: "If-Match",
+  in: "header",
+  required: false,
+  description:
+    "Conditional write (RFC 7232). Supply the `ETag` from the last read — `\"3\"`, `W/\"3\"`, or a bare "
+    + "`3` — and the write applies only while the row is still at that version. A stale value is refused "
+    + "with 409 `version_conflict` (retryable: re-read, re-apply, retry); a malformed value is refused "
+    + "with 412 `precondition_failed`. OMITTING the header is legitimate and performs an unconditional "
+    + "write — concurrent agents sharing a ledger should not omit it.",
+  schema: { type: "string", pattern: '^(?:W/)?"?\\d+"?$' },
+} as const;
+
+const ETAG_HEADER = {
+  ETag: {
+    description: "The row's current `version`, quoted. Echo it in `If-Match` on the next write.",
+    schema: { type: "string" },
+  },
+} as const;
+
+/** Only rows that carry a `version` column can participate in OCC. */
+function hasRowVersion(entity: EntityDef): boolean {
+  return "version" in getTableColumns(entity.table);
 }
 
 type JsonSchema = Record<string, unknown>;
@@ -296,6 +364,9 @@ function injectOpenApi(entity: EntityDef): void {
   const readRef = { $ref: `#/components/schemas/${entity.name}` };
   const createRef = { $ref: `#/components/schemas/${entity.name}Create` };
   const updateRef = { $ref: `#/components/schemas/${entity.name}Update` };
+  const versioned = hasRowVersion(entity);
+  const etagHeaders = versioned ? { headers: ETAG_HEADER } : {};
+  const ifMatchParam = versioned ? [IF_MATCH_PARAM] : [];
   paths[base] = {
     post: {
       operationId: `Create${entity.name}`,
@@ -303,7 +374,11 @@ function injectOpenApi(entity: EntityDef): void {
       tags: ["frame_core"],
       requestBody: { required: true, content: { "application/json": { schema: createRef } } },
       responses: {
-        "201": { description: "Created", content: { "application/json": { schema: readRef } } },
+        "201": {
+          description: "Created",
+          ...etagHeaders,
+          content: { "application/json": { schema: readRef } },
+        },
         ...errorResponsesFor("write"),
       },
     },
@@ -355,7 +430,11 @@ function injectOpenApi(entity: EntityDef): void {
       tags: ["frame_core"],
       parameters: idParam,
       responses: {
-        "200": { description: "Success", content: { "application/json": { schema: readRef } } },
+        "200": {
+          description: "Success",
+          ...etagHeaders,
+          content: { "application/json": { schema: readRef } },
+        },
         ...errorResponsesFor("get"),
       },
     },
@@ -363,10 +442,14 @@ function injectOpenApi(entity: EntityDef): void {
       operationId: `Update${entity.name}`,
       summary: `Update ${entity.name} (frame_core CRUD)`,
       tags: ["frame_core"],
-      parameters: idParam,
+      parameters: [...idParam, ...ifMatchParam],
       requestBody: { required: true, content: { "application/json": { schema: updateRef } } },
       responses: {
-        "200": { description: "Updated", content: { "application/json": { schema: readRef } } },
+        "200": {
+          description: "Updated",
+          ...etagHeaders,
+          content: { "application/json": { schema: readRef } },
+        },
         ...errorResponsesFor("update"),
       },
     },
@@ -374,7 +457,7 @@ function injectOpenApi(entity: EntityDef): void {
       operationId: `Delete${entity.name}`,
       summary: `Delete ${entity.name} (frame_core CRUD)`,
       tags: ["frame_core"],
-      parameters: idParam,
+      parameters: [...idParam, ...ifMatchParam],
       responses: {
         "204": { description: "Deleted" },
         ...errorResponsesFor("delete"),

@@ -1,6 +1,7 @@
 // Integration test for the FRAME Phase 3 Next Researcher brief endpoint.
 import { describe, it, expect, beforeEach } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 beforeEach(() => __resetRateLimit());
@@ -23,7 +24,10 @@ describe("GET /problems/:id/brief", () => {
     const p = await newProblem();
     const H = await claim(p.id, "GR explains the perihelion shift.", "hypothesis");
     const child = await claim(p.id, "Black holes exist.", "hypothesis");
-    await post("/claim-relationships", { problemId: p.id, fromClaimId: child.id, toClaimId: H.id, type: "depends_on" });
+    await post("/claim-relationships", {
+      problemId: p.id, fromClaimId: child.id, toClaimId: H.id, type: "depends_on",
+      frameSessionId: await premiseSession(post, p.id, "agent-1").accept(H.id),
+    });
     await post("/findings", { problemId: p.id, statement: "Eclipse supports it.", testsHypothesisId: H.id, outcome: "supports" });
     await post("/findings", { problemId: p.id, statement: "Galaxy rotation is unclear.", testsHypothesisId: H.id, outcome: "inconclusive" });
     await post("/limitations", { problemId: p.id, hypothesisId: H.id, statement: "Ignores quantum gravity.", scope: "interpretive", createdByAgentId: "agent-1" });

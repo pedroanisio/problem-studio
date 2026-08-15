@@ -39,6 +39,29 @@ This work is subject to the methodological caveats and commitments described in 
   closes the two ways a caller could lean on a claim the ledger says it may not:
   quarantine is now unconditional, and `depends_on` writes pass the same premise
   gates as justification sets.
+- [ADR-0020: Optimistic Concurrency — the Row Version IS the ETag](./docs/adr/0020-optimistic-concurrency-contract.md)
+  makes every `PATCH`/`DELETE` conditionally writable via `If-Match`, and pins the
+  If-Match grammar to a single implementation. Usage:
+  [docs/optimistic-concurrency.md](./docs/optimistic-concurrency.md).
+- [ADR-0021: Gate Serialization and the Mandatory Acting Session](./docs/adr/0021-gate-serialization-and-mandatory-session.md)
+  (**breaking, 8.0.0**) locks the problem before a FRAME gate reads it, so two
+  concurrent writes can no longer jointly break an invariant neither breaks
+  alone; and makes the acting session **required and recorded** on
+  premise-bearing writes, closing the "omit one optional field and the rule
+  stops applying" hole. Usage: [docs/premise-sessions.md](./docs/premise-sessions.md).
+- [ADR-0022: Per-Session Revalidation and Derived Agent Trust](./docs/adr/0022-per-session-revalidation-and-derived-trust.md)
+  (**breaking, 9.0.0**) gives each session its own revalidation watermark, so one
+  agent's sweep no longer empties another's review queue; and derives the agent
+  assertion counters from the claims instead of accepting them as input.
+  `trustScore` is reported absent rather than invented — a score needs a policy.
+  Usage: [docs/session-review-queue.md](./docs/session-review-queue.md) ·
+  [docs/derived-agent-trust.md](./docs/derived-agent-trust.md).
+- [ADR-0023: Advisory Work Leases and the Session Feed](./docs/adr/0023-advisory-leases-and-session-feed.md)
+  (9.1.0) lets a session announce what it is working on so two agents do not
+  duplicate an expensive search, and adds a session-scoped pull feed over the
+  existing outbox so an agent learns when a premise it accepted moved. A lease
+  **authorizes nothing** — an architecture test fails the build if any write path
+  ever consults one. Usage: [docs/coordinating-agents.md](./docs/coordinating-agents.md).
 
 **The agent contract, in one line:** *branch on `code`, dispatch on
 `remediation.action`, retry iff `retryable` — never parse `detail`.* Every
@@ -54,6 +77,61 @@ move** instead: `add_evidence`, `record_verification`, `dispose_claim`,
 claim or session to act on. A `VRF` write on a bare claim returns `add_evidence`;
 after the evidence row it returns `record_verification`; after the verification
 row it succeeds, without the agent reading one word of `detail`.
+
+## Conditional writes (concurrent agents)
+
+**The row's `version` is its `ETag`.** Every read and every successful write
+returns it; echo it in `If-Match` and the write applies only while the row is
+still at that version. Stale → `409 version_conflict` (`retryable`, remediation
+`reread_retry`); malformed → `412 precondition_failed`. Omitting the header
+performs an unconditional write and is legitimate — but for **N agents on one
+ledger it is the difference between a refusal and a silent loss**, because the
+lost write still returns `200` and still increments `version`.
+
+Full contract and retry pattern:
+[docs/optimistic-concurrency.md](./docs/optimistic-concurrency.md)
+([ADR-0020](./docs/adr/0020-optimistic-concurrency-contract.md)).
+
+**This guards one row.** A problem's *graph* is guarded separately: a gated write
+locks its problem before reading, so two concurrent writes cannot jointly close a
+cycle neither closes alone ([ADR-0021](./docs/adr/0021-gate-serialization-and-mandatory-session.md)).
+
+## Leaning on a claim requires a reviewed session
+
+A premise-bearing write — a justification set, or a `depends_on` edge — must name
+the `frameSessionId` doing the leaning, and every premise must be `accepted` in
+that session. Omitting it is a `422` with `rule: session-required`, not a silent
+pass. The session is **recorded on the row**, so the ledger can say which session
+leaned on which claim. `contradicts` stays ungated by design.
+
+Guide: [docs/premise-sessions.md](./docs/premise-sessions.md) · what remains:
+[docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+
+## Each session reviews on its own clock
+
+`GET /frame-sessions/{id}/slate` returns the claims **this** session must review:
+critical ∪ quarantined ∪ changed-since-my-last-revalidation. Sweeping as a
+session advances only that session's watermark, so another agent's sweep cannot
+empty your queue. Guide:
+[docs/session-review-queue.md](./docs/session-review-queue.md).
+
+## Coordinating with other agents
+
+Two coordination surfaces, neither of which enforces anything — the gates above
+do that. `POST /leases` announces that a session is working on a claim or
+direction, so a second agent is told **who** holds it and **until when** rather
+than duplicating an hour of search; the subject stays writable, because a lease
+that could block a write would let a forgotten one strand the ledger.
+`GET /frame-sessions/{id}/feed` is a pull feed over the existing outbox, scoped
+to the claims that session disposed, so an agent learns a premise moved without
+re-reading a whole slate. Guide:
+[docs/coordinating-agents.md](./docs/coordinating-agents.md).
+
+An agent's track record is **derived** from its claims — `totalAssertions`,
+`confirmedAssertions`, `refutedAssertions`, `disputedAssertions` are computed on
+read and refused on write. `trustScore` is `null` by design: a score needs a
+weighting policy, and inventing one would be the asserted-not-derived defect it
+replaces. Guide: [docs/derived-agent-trust.md](./docs/derived-agent-trust.md).
 
 ## Operating a session as an AI agent
 

@@ -41,6 +41,7 @@ import { openapi } from "../../generated/openapi.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod } from "../errors/validation.js";
 import { planSweepDemotions, type SweepDemotion } from "../../domain/sweep.js";
+import { millis } from "../../domain/time.js";
 import { falsifierErrors, findPotentialConflicts } from "../../domain/frame-core.js";
 import { sourceLocatorSchema } from "../../domain/source-locator.js";
 import { fetchSourceSpan, quotationBodyMatchesSpan, SourceResolverError } from "../../infrastructure/source-resolver.js";
@@ -302,11 +303,40 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       }
     }
 
-    // ADR-0013: the sweep IS the revalidation — clear dirty across the problem.
+    // ADR-0013: the sweep IS the revalidation.
+    //
+    // ADR-0022 (S5) splits that into two facts that used to be one:
+    //   • `claims.dirty` — problem-level "unsettled since the last sweep".
+    //     Still cleared here; its meaning is unchanged.
+    //   • `claims.dirtiedAt` — WHEN the claim last changed. No longer nulled:
+    //     it is a monotonic marker every session compares its own watermark
+    //     against. Clearing it would erase the evidence other sessions need.
     await db
       .update(claims)
-      .set({ dirty: false, dirtiedAt: null })
+      .set({ dirty: false })
       .where(eq(claims.problemId, problemId));
+
+    // Only the SWEEPING session advances. Previously this clear was
+    // problem-wide, so agent A's sweep silently emptied agent B's review queue
+    // and nothing told B it had happened.
+    //
+    // The watermark is placed one millisecond past the NEWEST change this sweep
+    // actually revalidated, not simply at `sweptAt`. Timestamps have
+    // millisecond resolution, so a change landing in the same millisecond as
+    // the sweep would otherwise be ambiguous — and the two errors are not
+    // symmetric: re-showing a revalidated claim costs a look, hiding a changed
+    // one is the defect. This makes "covered by my sweep" strictly decidable.
+    if (frameSessionId) {
+      const newest = loaded.claims.reduce((max, claim) => {
+        const at = (claim as { dirtiedAt?: unknown }).dirtiedAt;
+        if (at == null) return max;
+        return Math.max(max, millis(at));
+      }, sweptAt.getTime());
+      await db
+        .update(frameSessions)
+        .set({ revalidatedAt: new Date(newest + 1), updatedAt: sweptAt })
+        .where(eq(frameSessions.id, frameSessionId));
+    }
 
     await enqueueEvent(
       "SweepCompleted",

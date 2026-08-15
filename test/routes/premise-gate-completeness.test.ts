@@ -75,7 +75,17 @@ async function ctx(sub: string) {
     expect((await get(`/claims/${a.id}`)).json().quarantined).toBe(true);
     return Object.assign(a, { conflictId: rel.json().id });
   };
-  return { app, post, patch, get, problem, agent, claim, contradicts, relate, session, quarantined };
+  /** ADR-0021: a premise-bearing write must name a session in which the
+   *  premise is 'accepted'. Fixtures that build a CLEAN edge now say so. */
+  const acceptedSession = async (...claimIds: string[]) => {
+    const fs = await session();
+    for (const claimId of claimIds) {
+      const res = await post("/session-assessments", { frameSessionId: fs.id, claimId, disposition: "accepted" });
+      expect(res.statusCode, res.body).toBe(201);
+    }
+    return fs;
+  };
+  return { app, post, patch, get, problem, agent, claim, contradicts, relate, session, acceptedSession, quarantined };
 }
 
 describe("E1 — quarantine does not depend on declaring a session", () => {
@@ -99,7 +109,12 @@ describe("E1 — quarantine does not depend on declaring a session", () => {
     expect(body.remediation).toEqual({ action: "resolve_conflict", claimIds: [bad.id] });
   });
 
-  it("still allows a session-less write over clean members (the rule did not become session-less)", async () => {
+  // INVERTED by ADR-0021 (S4): a session-less premise-bearing write used to
+  // succeed over clean members. That was the hole. What matters now is that the
+  // two refusals stay DISTINGUISHABLE — a clean-but-undeclared premise is a
+  // `session-required`, never a quarantine, so the agent is not sent to resolve
+  // a conflict that does not exist.
+  it("refuses a session-less write over clean members as session-required, NOT as quarantine", async () => {
     const { post, problem, claim } = await ctx("e1-clean");
     const goal = await claim("goal");
     const premise = await claim("an unreviewed but unconflicted premise");
@@ -110,7 +125,26 @@ describe("E1 — quarantine does not depend on declaring a session", () => {
       members: [premise.id],
     });
 
-    // Unreviewed is fine without a declared session — disposition IS session-relative.
+    expect(res.statusCode, res.body).toBe(422);
+    const body = res.json();
+    expect(body.law).toBe("VISION:methodic-doubt");
+    expect(body.violations[0].rule).toBe("session-required");
+    expect(body.remediation.action).toBe("dispose_claim");
+  });
+
+  it("and once the session is declared and the premise accepted, the same write lands", async () => {
+    const { post, problem, claim, acceptedSession } = await ctx("e1-clean-ok");
+    const goal = await claim("goal");
+    const premise = await claim("an unreviewed but unconflicted premise");
+    const fs = await acceptedSession(premise.id);
+
+    const res = await post("/justification-sets", {
+      problemId: problem.id,
+      claimId: goal.id,
+      members: [premise.id],
+      frameSessionId: fs.id,
+    });
+
     expect(res.statusCode, res.body).toBe(201);
   });
 });
@@ -164,18 +198,31 @@ describe("E2 — depends_on is justification, so it carries the same gate", () =
     expect(res.statusCode, res.body).toBe(201);
   });
 
-  it("does not store the transient frameSessionId on the relationship row", async () => {
-    const { post, get, relate, claim, session } = await ctx("e2-transient");
+  // INVERTED by ADR-0021 (S4): the session used to be consumed for gating and
+  // dropped, so the ledger could not say which session had leaned on what. A
+  // depends_on edge now RECORDS it.
+  it("records the acting session on the depends_on relationship row", async () => {
+    const { get, relate, claim, acceptedSession } = await ctx("e2-transient");
     const premise = await claim("premise");
     const dependent = await claim("dependent");
-    const fs = await session();
-    await post("/session-assessments", { frameSessionId: fs.id, claimId: premise.id, disposition: "accepted" });
+    const fs = await acceptedSession(premise.id);
 
     const created = await relate(dependent.id, premise.id, "depends_on", { frameSessionId: fs.id });
     expect(created.statusCode, created.body).toBe(201);
 
     const row = (await get(`/claim-relationships/${created.json().id}`)).json();
-    expect(row.frameSessionId).toBeUndefined();
+    expect(row.frameSessionId).toBe(fs.id);
+  });
+
+  it("but a contradicts edge records NO session — it is ungated, so a session there would imply a review that never happened", async () => {
+    const { get, contradicts, claim } = await ctx("e2-contradicts-session");
+    const a = await claim("one view");
+    const b = await claim("the opposing view");
+
+    const created = await contradicts(a.id, b.id);
+    expect(created.statusCode, created.body).toBe(201);
+
+    expect((await get(`/claim-relationships/${created.json().id}`)).json().frameSessionId).toBeUndefined();
   });
 });
 
@@ -215,11 +262,12 @@ describe("E — the update path is gated too, and the instruction is followable"
   });
 
   it("refuses a PATCH that repoints an existing depends_on edge at a quarantined claim", async () => {
-    const { patch, relate, claim, quarantined } = await ctx("e-update-target");
+    const { patch, relate, claim, acceptedSession, quarantined } = await ctx("e-update-target");
     const bad = await quarantined();
     const clean = await claim("a clean premise");
     const dependent = await claim("a dependent claim");
-    const created = await relate(dependent.id, clean.id, "depends_on");
+    const fs = await acceptedSession(clean.id);
+    const created = await relate(dependent.id, clean.id, "depends_on", { frameSessionId: fs.id });
     expect(created.statusCode, created.body).toBe(201);
 
     const patched = await patch(`/claim-relationships/${created.json().id}`, { toClaimId: bad.id });
@@ -229,11 +277,14 @@ describe("E — the update path is gated too, and the instruction is followable"
   });
 
   it("accepts the same depends_on write once the conflict is resolved — the remediation works", async () => {
-    const { post, relate, claim, quarantined } = await ctx("e-followable");
+    const { post, relate, claim, acceptedSession, quarantined } = await ctx("e-followable");
     const bad = await quarantined();
     const dependent = await claim("a dependent claim");
+    // The quarantine must win over the session rule: a conflicted premise is
+    // refused with resolve_conflict even though a session IS declared.
+    const fs = await acceptedSession(bad.id);
 
-    const refused = await relate(dependent.id, bad.id, "depends_on");
+    const refused = await relate(dependent.id, bad.id, "depends_on", { frameSessionId: fs.id });
     expect(refused.statusCode).toBe(422);
     expect(refused.json().remediation.action).toBe("resolve_conflict");
 
@@ -244,16 +295,19 @@ describe("E — the update path is gated too, and the instruction is followable"
     });
     expect(resolved.statusCode, resolved.body).toBe(200);
 
-    const retried = await relate(dependent.id, bad.id, "depends_on");
+    const retried = await relate(dependent.id, bad.id, "depends_on", { frameSessionId: fs.id });
     expect(retried.statusCode, retried.body).toBe(201);
   });
 
   it("gates a justification-set UPDATE on quarantine with no session declared", async () => {
-    const { post, patch, problem, claim, quarantined } = await ctx("e-set-update");
+    const { post, patch, problem, claim, acceptedSession, quarantined } = await ctx("e-set-update");
     const bad = await quarantined();
     const goal = await claim("goal");
     const clean = await claim("a clean premise");
-    const set = await post("/justification-sets", { problemId: problem.id, claimId: goal.id, members: [clean.id] });
+    const fs = await acceptedSession(clean.id);
+    const set = await post("/justification-sets", {
+      problemId: problem.id, claimId: goal.id, members: [clean.id], frameSessionId: fs.id,
+    });
     expect(set.statusCode, set.body).toBe(201);
 
     const patched = await patch(`/justification-sets/${set.json().id}`, { members: [bad.id] });

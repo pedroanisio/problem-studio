@@ -120,6 +120,10 @@ describe("B6 — retryable and remediation agree, and the pairing is pinned", ()
       precondition_failed: [412, false, "reread_retry"],
       invalid_state_transition: [409, false, "legal_transition"],
       rate_limited: [429, true, "wait_retry"],
+      // ADR-0023: another session holds an advisory lease. Retryable BY WAITING —
+      // `retryAfter` carries the seconds until it expires, so the agent can decide
+      // to wait, work elsewhere, or ask. It refuses the lease, never the write.
+      lease_held: [409, true, "wait_retry"],
       unauthorized: [401, false, "reauthenticate"],
       forbidden: [403, false, "escalate"],
       external_service_failed: [502, true, "backoff_retry"],

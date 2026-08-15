@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 const auth = (jwt: string) => ({ "x-tenant": "tenant-A", authorization: "Bearer " + jwt });
@@ -324,11 +325,17 @@ describe("SaaS tenant stamping expand phase", () => {
     expect(claimRelationship.statusCode, claimRelationship.body).toBe(201);
     expect(claimRelationship.json().tenantId).toBe("test-tenant_id");
 
+    // ADR-0021: promoting an edge INTO depends_on is a premise-bearing write.
+    const post3 = (url: string, payload?: unknown) =>
+      app.inject({ method: "POST", url, headers: auth(jwt3), payload });
     const updatedRelationship = await app.inject({
       method: "PATCH",
       url: `/claim-relationships/${claimRelationship.json().id}`,
       headers: auth(jwt3),
-      payload: { type: "depends_on" },
+      payload: {
+        type: "depends_on",
+        frameSessionId: await premiseSession(post3 as never, problem.id, claimA.agentId ?? "agent-1").accept(claimB.id),
+      },
     });
     expect(updatedRelationship.statusCode, updatedRelationship.body).toBe(200);
     expect(updatedRelationship.json().type).toBe("depends_on");

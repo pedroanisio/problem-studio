@@ -1,6 +1,7 @@
 // Integration test for the FRAME Phase 3 generativeness scorecard endpoint.
 import { describe, it, expect, beforeEach } from "vitest";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
+import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 beforeEach(() => __resetRateLimit());
@@ -14,8 +15,17 @@ async function ctx() {
   const newProblem = async () => (await post("/problems", { title: "P", domain: "d", target: "t" })).json();
   const claim = async (problemId: string, statement: string, kind: string) =>
     (await post("/claims", { problemId, agentId: "agent-1", statement, domainContext: "physics", kind, falsifier: "a concrete counterexample would refute this", confidenceLevel: "high" })).json();
-  const rel = (problemId: string, fromClaimId: string, toClaimId: string, type: string) =>
-    post("/claim-relationships", { problemId, fromClaimId, toClaimId, type });
+  // ADR-0021: only depends_on is premise-bearing, so only it declares a session.
+  const rel = async (problemId: string, fromClaimId: string, toClaimId: string, type: string) =>
+    post("/claim-relationships", {
+      problemId,
+      fromClaimId,
+      toClaimId,
+      type,
+      ...(type === "depends_on"
+        ? { frameSessionId: await premiseSession(post, problemId, "agent-1").accept(toClaimId) }
+        : {}),
+    });
   return { post, get, newProblem, claim, rel };
 }
 
