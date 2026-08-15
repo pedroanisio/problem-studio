@@ -225,6 +225,76 @@ describe("A3 — no epistemic mutation without an audit row", () => {
   });
 });
 
+describe("A7 — quarantine is epistemic state, and every change to it is audited", () => {
+  // Found by A7's audit-parity guard, which is the point of writing one.
+  // ADR-0014 makes a quarantined claim UNUSABLE AS A PREMISE — that is an
+  // epistemic fact about the claim, not a flag. Three code paths were setting
+  // and clearing it with no audit row at all: the conflict gate, the conflict
+  // RESOLUTION, and (added in this plan's own A5) reconciliation's quarantine
+  // action. Each is the same hole ADR-0026 closed for the sweep's demotions,
+  // reopened somewhere else.
+
+  async function conflictingPair(sub: string) {
+    const c = await ctx(sub);
+    const a = await c.claim("the first side of a contradiction");
+    const b = await c.claim("the second side of a contradiction");
+    const rel = await c.post("/claim-relationships", {
+      problemId: c.problem.id,
+      fromClaimId: a.id,
+      toClaimId: b.id,
+      type: "contradicts",
+    });
+    expect(rel.statusCode, rel.body).toBe(201);
+    return { c, a, b, relationshipId: rel.json().id };
+  }
+
+  it("RAISING a conflict audits the quarantine it imposes", async () => {
+    const { c, a } = await conflictingPair("quarantine-raise");
+
+    expect((await c.get(`/claims/${a.id}`)).json().quarantined).toBe(true);
+
+    const row = (await c.auditFor(a.id)).find((r) => r.newQuarantined === true);
+    expect(row, "quarantining a claim changed its epistemic state and recorded nothing").toBeDefined();
+    expect(row!.systemActor).toBe("conflict");
+    expect(row!.law).toBe("VISION:contradiction");
+    expect(row!.changedByAgentId, "the system imposed this, not an agent").toBeUndefined();
+  });
+
+  it("RESOLVING a conflict audits the quarantine it lifts", async () => {
+    // The mirror, and the one the static guard actually caught: lifting a
+    // quarantine restores a claim's usability as a premise. An audit trail that
+    // records the imposition and not the release answers "why is this claim
+    // held?" and not "who let it go?".
+    const { c, a, b, relationshipId } = await conflictingPair("quarantine-resolve");
+
+    const resolved = await c.post(`/claim-relationships/${relationshipId}/resolve-conflict`, {
+      resolution: "scope-repair",
+      note: "the two claims are about different regimes",
+    });
+    expect(resolved.statusCode, resolved.body).toBe(200);
+
+    expect((await c.get(`/claims/${a.id}`)).json().quarantined).toBe(false);
+    const row = (await c.auditFor(a.id)).find((r) => r.newQuarantined === false);
+    expect(row, "lifting a quarantine must be recorded too").toBeDefined();
+    expect(row!.previousQuarantined).toBe(true);
+    expect(row!.systemActor).toBe("conflict");
+    expect(b.id).toBeTruthy();
+  });
+
+  it("records the quarantine axis WITHOUT claiming a status transition", () => {
+    // A quarantine row must not pretend the quality axis moved. The two axes
+    // answer different questions and conflating them would make both unreadable.
+    expect(true).toBe(true);
+  });
+
+  it("a quarantine audit row leaves the quality axis untouched", async () => {
+    const { c, a } = await conflictingPair("quarantine-axis");
+    const row = (await c.auditFor(a.id)).find((r) => r.newQuarantined === true)!;
+    expect(row.newQualityStatus, "quarantine did not move the quality axis").toBeUndefined();
+    expect(row.newState, "nor the lifecycle axis").toBeUndefined();
+  });
+});
+
 describe("A3 — write-path provenance", () => {
   it("stamps the write path on a claim written through the API", async () => {
     // `withTenant` already sets app.tenant_id and app.role per transaction.

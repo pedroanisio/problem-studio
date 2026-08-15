@@ -45,24 +45,44 @@ import type { LawId } from "../../domain/laws.js";
  * A closed union rather than a free string: an actor nobody can enumerate is an
  * actor nobody can audit, and A6's state view groups by exactly these values.
  */
-export type SystemActor = "sweep" | "reconcile";
+export type SystemActor = "sweep" | "reconcile" | "conflict";
 
-export interface SystemClaimMutation {
+interface SystemMutationBase {
   readonly claimId: string;
   readonly tenantId: string | null;
   /** What acted. Never an agent — see the module header. */
   readonly actor: SystemActor;
   /** A1's registry id: the rule that forced this mutation. */
   readonly law: LawId;
-  /** The quality axis, which is the one a derived demotion actually moves. */
-  readonly previousQualityStatus: string | null;
-  readonly newQualityStatus: string;
   /** Why, in terms an operator can act on without re-deriving it. */
   readonly reason: string;
   /** The evidence for the decision: causing claim ids, voided evidence ids, … */
   readonly metadata?: Record<string, unknown> | null;
   readonly changedAt: Date;
 }
+
+/**
+ * Which axis moved, stated rather than inferred.
+ *
+ * A quarantine moves NEITHER the lifecycle nor the quality axis. Recording it on
+ * either would be a lie about what changed, and a reader filtering for demotions
+ * would find quarantines mixed in. The caller says which axis it touched, and
+ * the row records only that one — the same discipline that stopped ADR-0026 from
+ * mapping VRF→OPN onto a lifecycle status it does not correspond to.
+ */
+export type SystemClaimMutation = SystemMutationBase &
+  (
+    | {
+        readonly axis: "quality";
+        readonly previousQualityStatus: string | null;
+        readonly newQualityStatus: string;
+      }
+    | {
+        readonly axis: "quarantine";
+        readonly previousQuarantined: boolean | null;
+        readonly newQuarantined: boolean;
+      }
+  );
 
 /**
  * Record one system-derived epistemic mutation.
@@ -85,8 +105,10 @@ export async function recordSystemClaimMutation(
     // is the honest record: this mutation did not move that axis.
     previousState: null,
     newState: null,
-    previousQualityStatus: mutation.previousQualityStatus,
-    newQualityStatus: mutation.newQualityStatus,
+    previousQualityStatus: mutation.axis === "quality" ? mutation.previousQualityStatus : null,
+    newQualityStatus: mutation.axis === "quality" ? mutation.newQualityStatus : null,
+    previousQuarantined: mutation.axis === "quarantine" ? mutation.previousQuarantined : null,
+    newQuarantined: mutation.axis === "quarantine" ? mutation.newQuarantined : null,
     changedByAgentId: null,
     systemActor: mutation.actor,
     law: mutation.law,

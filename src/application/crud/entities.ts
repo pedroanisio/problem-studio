@@ -1428,6 +1428,14 @@ export const ENTITIES: EntityDef[] = [
         type: "string",
         description: "Quality axis after a system-derived mutation, e.g. the sweep's VRF→OPN demotion (ADR-0026).",
       },
+      previousQuarantined: {
+        type: "boolean",
+        description: "Quarantine axis before a system-derived change (ADR-0028). ADR-0014 makes a quarantined claim unusable as a premise.",
+      },
+      newQuarantined: {
+        type: "boolean",
+        description: "Quarantine axis after a system-derived change, e.g. a contradiction raised or resolved (ADR-0028).",
+      },
       systemActor: {
         type: "string",
         description:

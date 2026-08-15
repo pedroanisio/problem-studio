@@ -215,10 +215,18 @@ alone would read as more coverage than exists.
 | **Log event** | `conformance.finding` |
 | **Audit rows** | `claim-audit-log`, `systemActor: "reconcile"` |
 
-The plan recommends leaving enforcement **off** until A8's adversarial suite has
-proved the detector against real bypasses. Turning it on earlier is possible and
-is the operator's call; the flag exists so that it is a decision rather than a
-default.
+**A8 has now run** (v9.5.0). The detector is tested against eleven illegal states
+written with raw SQL against real Postgres — around every gate, including several
+states no request can produce — and a legally-built problem stays silent. So
+enabling enforcement is now a defensible operator decision rather than a leap.
+
+Two things to weigh before turning it on:
+
+- It acts only on the **six** laws the derivation decides. The other nine are
+  reported as unchecked and are unaffected either way.
+- It still **detects after the fact**. A9's database backstops are what will make
+  some of these states unstorable in the first place; until then enforcement
+  repairs rather than prevents.
 
 A useful rate, once reconciliation runs on a schedule:
 

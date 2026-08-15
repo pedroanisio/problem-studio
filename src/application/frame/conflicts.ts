@@ -14,6 +14,7 @@ import { claimRelationships, claims } from "../../generated/db/schema.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { withRequestTenant, enforceTenant } from "../../generated/middleware/tenant.js";
 import { openapi } from "../../generated/openapi.js";
+import { recordSystemClaimMutation } from "../audit/system-audit.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod, validationErrorFromRules } from "../errors/validation.js";
 import { ANY, WRITE_ROLES, registerPolicies, routePreamble, serializeRow } from "../route-helpers.js";
@@ -75,6 +76,31 @@ async function resolveConflict(req: FastifyRequest, reply: FastifyReply): Promis
         );
       if ((others as unknown[]).length === 0) {
         await db.update(claims).set({ quarantined: false }).where(eq(claims.id, claimId));
+        // ADR-0028 (A7): the mirror of raising it. An audit trail that records
+        // the imposition and not the release answers "why is this claim held?"
+        // and not "who let it go?" — and the second question is the one asked
+        // when a claim turns out to have been usable all along.
+        await recordSystemClaimMutation(
+          {
+            claimId,
+            tenantId: String(relationship.tenantId),
+            actor: "conflict",
+            axis: "quarantine",
+            law: "VISION:contradiction",
+            previousQuarantined: true,
+            newQuarantined: false,
+            reason:
+              `contradiction resolved (${parsed.data.resolution}) on ${relationshipId}: no other `
+              + `unresolved conflict holds this claim, so it is usable as a premise again`,
+            metadata: {
+              problemId: String(relationship.problemId),
+              relationshipId,
+              resolution: parsed.data.resolution,
+            },
+            changedAt: new Date(),
+          },
+          db as never,
+        );
       }
     }
 

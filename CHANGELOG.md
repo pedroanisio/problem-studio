@@ -14,6 +14,80 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [9.5.0] — 2026-08-15
+
+Ledger-integrity plan steps A7–A8: the "prove it" pair. A7 makes a half-wired law
+a build failure; A8 tests the detector against the adversary it was built for.
+**A7 found three unaudited mutations, one of which this plan introduced two
+releases ago.**
+
+### Fixed
+
+- **Quarantine was epistemic state that nobody audited.** ADR-0014 makes a
+  quarantined claim *unusable as a premise* — a fact about its standing, not a
+  flag — and three paths were setting or clearing it with no audit row: the
+  conflict gate imposing it, conflict resolution lifting it, and **9.4.0's own
+  reconciliation quarantine action**, added three steps after ADR-0026 closed the
+  identical hole for the sweep. No human review caught that; the build-time guard
+  did.
+
+  Quarantine now has its own audit axis rather than being squeezed onto the
+  lifecycle or quality columns — recording it on an axis it did not move would
+  be a lie about what changed and would put quarantines in the results of anyone
+  filtering for demotions.
+
+### Added
+
+- **The three-way parity guard.** Every law must have a gate, a
+  detector-or-declared-exclusion, and a usable metric; every file that mutates
+  epistemic state must route through the audit helper. Both are **pure functions**
+  over their input, and the suite runs them against **ten deliberately broken
+  registries to prove each rule bites** before trusting the one that says the real
+  registry is sound — a static check that cannot fail is the characteristic
+  failure mode of static checks.
+
+  The nine undetected laws are **declared with reasons**, checked in both
+  directions so a stale exclusion cannot mask the next real gap. That reverse
+  check immediately caught an over-broad exemption written during this very step.
+
+- **The adversarial bypass suite** — eleven illegal states written with **raw
+  SQL** against real Postgres, one per divergence class, several of which **no
+  request can produce** (the write gate refuses a cycle outright, which is exactly
+  why a detector for it exists). Each is asserted visible in the persisted
+  finding, the state view, the counter, and the audit row. Plus the negative: a
+  legally-built problem reports zero — while still reporting the nine laws it
+  cannot check.
+
+### Changed
+
+- **`SystemClaimMutation` requires an `axis` discriminator** (`"quality"` or
+  `"quarantine"`). A compile-time break for out-of-tree callers, which is the
+  intent: a caller must say which axis moved rather than leaving it inferred.
+- `claim-audit-log` rows expose `previousQuarantined` / `newQuarantined`.
+
+### Migration
+
+`drizzle/0050_graceful_mach_iv.sql`. Two nullable boolean columns and a widened
+`claim_audit_log_records_a_transition` CHECK so a quarantine-only row is
+admissible. `NOT VALID` again: the new predicate is strictly weaker than the one
+it replaces, so every existing row satisfies it by construction.
+
+### Notes
+
+- **The audit scan is file-level, and that is stated rather than glossed.** A file
+  that mutates state somewhere and calls the helper somewhere passes — which is
+  exactly how the reconciliation hole slipped past it. The static guard catches
+  "this file never audits at all"; behavioural tests catch "this mutation does not
+  audit". Both exist, and neither is presented as the other.
+- **A vitest trap worth knowing:** an errored `beforeAll` reports its tests as
+  *skipped*, not failed. The bypass suite first read `12 passed | 11 skipped` with
+  nothing appearing wrong, because two of three sections were building databases
+  the app singleton never connected to.
+- **What this does not do:** it adds no enforcement. These states are still
+  detected after the fact, not prevented — A9's backstops are what make some of
+  them unstorable. What A8 does establish is that enabling A5's enforcement is now
+  a defensible operator decision rather than a leap.
+
 ## [9.4.0] — 2026-08-15
 
 Ledger-integrity plan steps A5–A6. Additive: the detector built in 9.3.0 can now

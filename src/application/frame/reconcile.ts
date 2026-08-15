@@ -172,6 +172,7 @@ async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promi
 
   // ── Act 4: record, and act ──────────────────────────────────────────────
   const statusByClaim = new Map(loaded.claims.map((c) => [String(c.id), String(c.qualityStatus)]));
+  const quarantinedByClaim = new Map(loaded.claims.map((c) => [String(c.id), c.quarantined === true]));
   const key = (a: { law: string; rule: string; subjectType: string; subjectId: string }) =>
     `${a.law} ${a.rule} ${a.subjectType} ${a.subjectId}`;
   const openByKey = new Map(
@@ -241,6 +242,7 @@ async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promi
             claimId: action.affectedClaimId,
             tenantId: loaded.tenantId,
             actor: "reconcile",
+            axis: "quality",
             law: action.law,
             previousQualityStatus: from,
             newQualityStatus: "OPN",
@@ -260,10 +262,31 @@ async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promi
       }
 
       if (action.action === "quarantined" && action.affectedClaimId !== null) {
+        const wasQuarantined = quarantinedByClaim.get(action.affectedClaimId) ?? null;
         await db
           .update(claims)
           .set({ quarantined: true, updatedAt: now })
           .where(eq(claims.id, action.affectedClaimId));
+        // A7: this branch shipped in A5 with no audit row — the same hole
+        // ADR-0026 closed for the sweep, reopened three steps later by the very
+        // plan that closed it. The file-level parity scan could not see it
+        // (the demotion branch above calls the helper, so the file passes);
+        // the behavioural test is what pins it.
+        await recordSystemClaimMutation(
+          {
+            claimId: action.affectedClaimId,
+            tenantId: loaded.tenantId,
+            actor: "reconcile",
+            axis: "quarantine",
+            law: action.law,
+            previousQuarantined: wasQuarantined,
+            newQuarantined: true,
+            reason: `reconciliation (${action.rule}): ${action.detail}`,
+            metadata: { problemId, subjectType: action.subjectType, subjectId: action.subjectId, trigger: "reconcile" },
+            changedAt: now,
+          },
+          db as never,
+        );
         acted += 1;
       }
     }

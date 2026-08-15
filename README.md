@@ -95,6 +95,16 @@ This work is subject to the methodological caveats and commitments described in 
   in one call, and publishes **which laws are not checked at all** beside the
   counts — so zero findings is never mistaken for a clean ledger.
 
+- [ADR-0028: The Three-Way Parity Guard and the Adversarial Bypass Suite](./docs/adr/0028-parity-guard-and-adversarial-bypass.md)
+  (9.5.0) makes a half-wired law a **build failure** — every law needs a gate, a
+  detector or a declared exclusion, and a metric — and proves the guard can fail
+  by running it against ten broken registries. It found three epistemic mutations
+  nobody audited, including one this plan had introduced two releases earlier.
+  And it finally tests the detector against the adversary it was built for:
+  **eleven illegal states written in raw SQL**, around every gate, against real
+  Postgres, each asserted visible in all four instruments — with a lawful problem
+  staying silent.
+
 **The agent contract, in one line:** *branch on `code`, dispatch on
 `remediation.action`, retry iff `retryable` — never parse `detail`.* Every
 rejected write carries the FRAME invariant it violated in `law`, a stable

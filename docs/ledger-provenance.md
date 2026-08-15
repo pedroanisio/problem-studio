@@ -74,6 +74,32 @@ The system moved the claim; the **quality** axis carries the change.
 > has no `systemActor` key; a derived row has no `changedByAgentId` key. That
 > absence is the answer, not a missing field.
 
+### A quarantine change (ADR-0028)
+
+Quarantine is a THIRD axis. ADR-0014 makes a quarantined claim *unusable as a
+premise*, which is a fact about its epistemic standing, so a change to it is
+recorded — on its own columns, not squeezed onto the others:
+
+```jsonc
+{
+  "claimId": "…",
+  "previousQuarantined": false,
+  "newQuarantined": true,
+  "systemActor": "conflict",              // or "reconcile"
+  "law": "VISION:contradiction",
+  "reason": "contradiction raised (…): both parties are unusable as premises until it is resolved"
+}
+```
+
+Recording this on the lifecycle or quality axis would be a lie about what
+changed, and would put quarantines in the results of anyone filtering for
+demotions. Note what is *absent*: no `newQualityStatus`, no `newState`.
+
+> Three paths were changing quarantine silently until v9.5.0 — the conflict gate,
+> conflict resolution, and reconciliation's own quarantine action. The last was
+> introduced by this plan two releases after it closed the identical hole for the
+> sweep, and was found by a build-time guard rather than by review.
+
 ### The invariant you can rely on
 
 **Exactly one actor is named.** Never both, never neither — held by the

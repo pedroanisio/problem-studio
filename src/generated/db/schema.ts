@@ -1456,6 +1456,13 @@ export const claimAuditLog = pgTable(
     // ADR-0026 (A3): the quality axis, which is what the sweep actually moves.
     previousQualityStatus: qualityStatus("previous_quality_status"),
     newQualityStatus: qualityStatus("new_quality_status"),
+    // ADR-0028 (A7): the QUARANTINE axis. ADR-0014 makes a quarantined claim
+    // unusable as a premise, which is an epistemic fact about the claim and not
+    // a flag — but it moves neither the lifecycle nor the quality axis, so
+    // recording it on either would be a lie about what changed. Found by the
+    // audit-parity guard: three paths were setting and clearing it silently.
+    previousQuarantined: boolean("previous_quarantined"),
+    newQuarantined: boolean("new_quarantined"),
     // ADR-0026 (A3): NULLABLE. A system-derived mutation has no author, and
     // minting a sentinel agent row would let it masquerade as an authored one.
     // Provenance is declared, never inferred (ADR-0003).

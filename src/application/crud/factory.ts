@@ -96,6 +96,7 @@ import { attachTenant, enforceTenant, withRequestTenant, type TenantContext } fr
 import { RUNTIME_CONFIG } from "../../generated/config.js";
 import { decryptEntityPiiForResponse, encryptEntityPiiForStorage } from "../compliance/piiEncryption.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
+import { recordSystemClaimMutation } from "../audit/system-audit.js";
 import { assertReferencesExist } from "./references.js";
 import type { DanglingAdvisoryReference } from "./references.js";
 
@@ -933,9 +934,32 @@ async function raiseConflict(
   toClaimId: string,
   tenantId: string | null,
 ): Promise<void> {
+  const ct = ANY(claims);
+  const before = (await ANY(currentDb().select({ id: ct.id, quarantined: ct.quarantined }).from(claims)).where(
+    inArray(ct.id, [fromClaimId, toClaimId]),
+  )) as Array<{ id: string; quarantined: boolean | null }>;
   await ANY(currentDb().update(claims))
     .set({ quarantined: true })
     .where(inArray(ANY(claims).id, [fromClaimId, toClaimId]));
+  // ADR-0028 (A7): quarantine is epistemic state, and until now the system
+  // imposed it silently. "Why is this claim held?" was unanswerable from the
+  // audit log — the same hole ADR-0026 closed for the sweep's demotions.
+  const raisedAt = new Date();
+  for (const row of before) {
+    if (row.quarantined) continue; // already held; nothing moved
+    await recordSystemClaimMutation({
+      claimId: String(row.id),
+      tenantId,
+      actor: "conflict",
+      axis: "quarantine",
+      law: "VISION:contradiction",
+      previousQuarantined: row.quarantined ?? false,
+      newQuarantined: true,
+      reason: `contradiction raised (${relationshipId}): both parties are unusable as premises until it is resolved`,
+      metadata: { problemId, relationshipId, counterparty: String(row.id) === fromClaimId ? toClaimId : fromClaimId },
+      changedAt: raisedAt,
+    });
+  }
   await cascadeDirty(problemId, [fromClaimId, toClaimId]);
   await enqueueEvent(
     "ClaimConflictRaised",

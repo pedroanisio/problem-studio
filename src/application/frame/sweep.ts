@@ -295,6 +295,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
           claimId: demotion.claimId,
           tenantId: loaded.tenantId,
           actor: "sweep",
+          axis: "quality",
           law: byVoidedSupport ? "ADR-0011:evidence-lifecycle" : "C2",
           previousQualityStatus: demotion.from,
           newQualityStatus: "OPN",
