@@ -885,6 +885,26 @@ function enforceEvidenceDiscipline(
 const STRENGTH_RANK: Readonly<Record<string, number>> = { witnessed: 4, checked: 3, measured: 2, cited: 1 };
 
 /** ADR-0014: a claim's declared evidence bar gates its verification. */
+
+/**
+ * ADR-0026 (A3): stamp how this row reached the database.
+ *
+ * The AUTHORITATIVE stamp is the `claims_stamp_write_path` trigger, which
+ * overwrites this value from the transaction's `app.write_path` — an
+ * application-level stamp alone would be advisory, since a writer that sets its
+ * own provenance provides none.
+ *
+ * This exists because the trigger cannot: the pg-mem harness the unit suite runs
+ * on supports neither triggers nor `current_setting`, so without it every test
+ * would read `writePath` as null and the column's contract would be exercised
+ * only by the Postgres integration suite. The two agree by construction on the
+ * value ('api'), and in real Postgres the trigger wins on every row.
+ */
+function stampWritePath(entity: EntityDef, row: Record<string, unknown>): void {
+  if (entity.name !== "Claim") return;
+  row.writePath = "api";
+}
+
 async function enforceMinStrength(claimId: string, minStrength: string): Promise<void> {
   const et = ANY(evidence);
   const rows = (await ANY(
@@ -1740,6 +1760,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (cols.hasUpdatedAt && row.updatedAt === undefined) row.updatedAt = now;
       if (cols.hasVersion && row.version === undefined) row.version = 1;
       if (cols.hasTenantId) await stampTenant(entity, row, req.tenant);
+      stampWritePath(entity, row);
 
       let inserted: Array<Record<string, unknown>>;
       let watchFiring: WatchFiring | null = null;
@@ -1952,6 +1973,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       const patch: Record<string, unknown> = { ...(parsed.data as Record<string, unknown>) };
       delete patch.id; // identity is immutable (Rule 24)
+      stampWritePath(entity, patch);
       if (entity.name === "Clause" && patch.type !== undefined && patch.verdictCritical === undefined) {
         patch.verdictCritical = defaultVerdictCritical(patch.type as ClauseType);
       }

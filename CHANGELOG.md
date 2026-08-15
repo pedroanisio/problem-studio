@@ -14,6 +14,92 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [9.3.0] — 2026-08-15
+
+Ledger-integrity plan steps A3–A4. Additive. Closes a hole that existed in every
+prior release, and **corrects a false statement shipped in 9.2.0**.
+
+### Fixed
+
+- **THE HOLE: the sweep changed epistemic state and wrote nothing to the audit
+  log.** `claimAuditLog` recorded only *authored* transitions. The sweep demotes
+  a claim from `VRF` to `OPN` — trusted knowledge losing its standing, the most
+  consequential mutation this system performs — and wrote a gate record and an
+  event and **nothing** in the one table that answers "who changed this claim".
+  The trail was complete for every change an agent made and empty for every
+  change the system made to itself.
+
+  Part of it was structural: the table was born on the **lifecycle** axis and the
+  sweep moves the **quality** axis, so `VRF→OPN` was literally inexpressible.
+  `claimAuditLog` now carries both axes, and every system-derived demotion routes
+  through one helper that records the actor, the causing **law**, the prior
+  value, and why.
+
+### Added
+
+- **`claims.writePath`** — how a row reached the database. Stamped by a database
+  **trigger** from the transaction's `app.write_path` (which `withTenant` now
+  sets alongside tenant and role), so a row written on a raw connection reads
+  `'direct'` and a direct writer **cannot launder it** by supplying `'api'`.
+  Proved against real Postgres, including an outside `UPDATE` re-stamping a row
+  that had arrived legitimately. Read-only: a client-supplied value is refused,
+  because a writer that can set its own provenance provides none.
+
+  This is **diagnosis, not prevention**. It does not stop a direct write; it
+  turns "this row is wrong" into "this row is wrong *and* did not come through
+  the API".
+
+- **The conformance derivation** (`src/domain/conformance.ts`). Every law was
+  enforced on the way *in*; nothing asked the opposite question — *given what is
+  stored right now, does the record still support what the rows claim?* Pure
+  function, no I/O, keyed by ADR-0024's law ids. Decides six laws across seven
+  divergence classes, and **calls the write gates' own predicates** rather than
+  restating them: a detector that disagrees with its gate is worse than no
+  detector. `DETECTED_LAWS` is exported so the nine laws it does *not* decide are
+  enumerable rather than implied.
+
+- **Two CHECK constraints** on `claimAuditLog`: an audit row must record a
+  transition on at least one axis, and must name **exactly one** actor — never
+  both an agent and a system actor, never neither.
+
+### Changed
+
+- **`Law.backstop` is `{ constraint, scope, note } | null`** (was `boolean`), and
+  `GET /frame/laws` reports `fullBackstops` beside `withBackstop`.
+
+  **9.2.0 published `backstop: false` for all fifteen laws and `withBackstop: 0`.
+  That was false.** Writing this release's migration surfaced 42 named CHECK
+  constraints already in `drizzle/`, three of which hold FRAME laws —
+  `claims_legal_frame_state` (a logically exact translation of
+  `isLegalClaimState`), `claim_relationships_no_self_ref`, and
+  `problems_solved_requires_full_confidence`. Claiming a gap that is partly
+  closed is the same defect as claiming coverage that does not exist.
+
+  A boolean also could not carry the fact that matters most: **each constraint
+  holds part of its law and none holds all of it.** So `backstop` names its
+  constraint and states what it does *not* hold, `fullBackstops` is **0**, and a
+  test fails the build if a named constraint is absent from `drizzle/`.
+
+- `ClaimAuditLog`'s write surface: `newState` and `changedByAgentId` are now
+  optional; `previousQualityStatus`, `newQualityStatus`, `systemActor` and `law`
+  are server-set read-only fields.
+
+### Migration
+
+`drizzle/0048_soft_unus.sql`. Additive: adds columns, relaxes two `NOT NULL`s,
+adds two `NOT VALID` CHECKs (no table scan — every historical row satisfies
+both), and installs the `claims_stamp_write_path` trigger. Existing rows keep
+their lifecycle-axis values and `writePath` stays null until first written.
+Nothing previously legal is rejected.
+
+### Notes
+
+- **What this does not do:** it enforces nothing new on the write path and acts
+  on no divergence — `deriveConformance` has no route in front of it yet. A5
+  executes it and records findings, A6 reports system state, A7 makes the
+  gate↔detector pairing a build-time guarantee, A9 adds real backstops. A3/A4
+  make divergence **derivable and attributable**.
+
 ## [9.2.0] — 2026-08-15
 
 Opens the ledger-integrity plan (steps A1–A2). Purely additive: it makes the

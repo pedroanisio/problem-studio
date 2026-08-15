@@ -658,6 +658,12 @@ export const claims = pgTable(
     // is the claim's declared evidence bar (gates VRF/DRV transitions).
     quarantined: boolean("quarantined").notNull().default(false),
     minStrength: evidenceStrength("min_strength"),
+    // ADR-0026 (A3): write-path provenance. `withTenant` sets `app.write_path`
+    // per transaction and a trigger stamps it here, so a row written by
+    // something other than the API reads 'direct' rather than blending in.
+    // Server-derived: the API refuses a client-supplied value, because a writer
+    // that can set its own provenance provides no provenance at all.
+    writePath: text("write_path"),
     // FRAME Phase 0 deduplication (hash-only). canonicalForm is the normalized
     // statement; canonicalHashValue is its SHA-256. Both are server-computed
     // (see src/domain/dedup.ts) — never accepted from the request body.
@@ -1441,10 +1447,23 @@ export const claimAuditLog = pgTable(
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
     previousState: claimLifecycleStatus("previous_state"),
-    newState: claimLifecycleStatus("new_state").notNull(),
-    changedByAgentId: text("changed_by_agent_id")
-      .notNull()
-      .references(() => agents.id),
+    // ADR-0026 (A3): NULLABLE. The table was born on the lifecycle axis, and a
+    // system-derived demotion moves the QUALITY axis instead — a transition
+    // that was literally inexpressible here, which is very likely why the sweep
+    // never recorded one. At least one axis must be present; the CHECK
+    // constraint in 0048 holds that, not the type.
+    newState: claimLifecycleStatus("new_state"),
+    // ADR-0026 (A3): the quality axis, which is what the sweep actually moves.
+    previousQualityStatus: qualityStatus("previous_quality_status"),
+    newQualityStatus: qualityStatus("new_quality_status"),
+    // ADR-0026 (A3): NULLABLE. A system-derived mutation has no author, and
+    // minting a sentinel agent row would let it masquerade as an authored one.
+    // Provenance is declared, never inferred (ADR-0003).
+    changedByAgentId: text("changed_by_agent_id").references(() => agents.id),
+    /** What acted, when nobody authored it: 'sweep', 'reconcile', … */
+    systemActor: text("system_actor"),
+    /** A1's LawId — the rule that caused a system-derived mutation. */
+    law: text("law"),
     changedAt: timestamp("changed_at", { withTimezone: true }).notNull(),
     reason: text("reason"),
     metadata: jsonb("metadata"),
@@ -1454,6 +1473,7 @@ export const claimAuditLog = pgTable(
     byClaim: index("claim_audit_log_claim_id_idx").on(t.claimId),
     byChangedAt: index("claim_audit_log_changed_at_idx").on(t.changedAt),
     byAgent: index("claim_audit_log_changed_by_agent_id_idx").on(t.changedByAgentId),
+    bySystemActor: index("claim_audit_log_system_actor_idx").on(t.systemActor),
   }),
 );
 

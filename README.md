@@ -73,6 +73,18 @@ This work is subject to the methodological caveats and commitments described in 
   and `frame_gated_writes_total` make enforcement countable: previously a 422 said
   something was refused and never which law fired.
 
+- [ADR-0026: Audit Completeness and the Conformance Derivation](./docs/adr/0026-audit-completeness-and-conformance-derivation.md)
+  (9.3.0) closes the hole where the **sweep changed a claim's epistemic state and
+  wrote nothing to the audit log** — the trail was complete for every change an
+  agent made and empty for every change the system made to itself. A system actor
+  is now a distinct column, never a sentinel agent, so a derived demotion can
+  never be mistaken for an authored one. `claims.writePath` is stamped by a
+  database trigger, so a row that did not come through this API says so and
+  cannot claim otherwise. And `deriveConformance` finally reads the ledger
+  **back**: given what is stored, does the record still support it? It shares the
+  write gates' own predicates, because a detector that disagrees with its gate is
+  worse than no detector.
+
 **The agent contract, in one line:** *branch on `code`, dispatch on
 `remediation.action`, retry iff `retryable` — never parse `detail`.* Every
 rejected write carries the FRAME invariant it violated in `law`, a stable
@@ -419,6 +431,7 @@ Beyond the CRUD surface above, these routes are registered from
 | RDF / triple store (Phase 1) | `POST /sparql`, `POST /problems/{id}/sync`, `POST /problems/{id}/rdf/query`, `GET /problems/{id}/export`, `GET /problems/{id}/validate` | [rdf/](./src/application/rdf/) |
 | Evaluation | `GET /problems/{id}/metrics`, `GET /problems/{id}/brief`, `GET /problems/{id}/generativeness` | [evaluation/](./src/application/evaluation/) |
 | FRAME | `GET /frame/vocabulary`, `GET /frame/laws`, `GET /problems/{id}/dossier`, `GET /problems/{id}/frontier` | [frame/](./src/application/frame/) |
+| Provenance (ADR-0026) | `GET /claim-audit-log` — authored **and** system-derived mutations; `claims.writePath` says whether a row came through this API | [audit/](./src/application/audit/), [conformance.ts](./src/domain/conformance.ts) |
 | Resolvable evidence (ADR-0005) | `POST /quotations/{id}/resolve` — check a quotation against the doc-ray/scrapper span its `sourceLocator` cites; mints a GT-4 gate record (`DOC_RAY_URL`/`SCRAPPER_URL` hooks) | [quotations/](./src/application/quotations/) |
 | Dedup review | `GET /dedup-reviews`, `POST /dedup-reviews/{id}/resolve` | [dedup-review.ts](./src/application/dedup-review.ts) |
 | Papers / import | `GET /problems/{id}/paper`, `POST /problems/{id}/import`, `POST /problems/{id}/bibliography/import` | [papers/](./src/application/papers/), [import/](./src/application/import/) |

@@ -267,11 +267,19 @@ function injectOpenApi(): void {
  * ADR-0024: the enforced law set, served from the SAME registry the gates are
  * typed against — so it cannot drift from what the API actually refuses.
  *
- * `detector` and `backstop` are reported honestly: today every law answers "no
- * detector, no backstop", which is the gap the ledger-integrity plan exists to
- * close. A view that omitted those fields would imply a coverage the system
- * does not have, and "no divergence found" over an unchecked law is the same
- * lie this project exists to remove.
+ * `detector` and `backstop` are reported honestly, and the honest answer moved
+ * once already. At ADR-0024 every law read "no detector, no backstop". A4 gave
+ * six laws a detector, and writing A3's migration turned up THREE database
+ * constraints that had been there all along — so the original `backstop: false`
+ * was itself a false statement about the system, in the direction of claiming a
+ * gap that was partly closed.
+ *
+ * Hence `backstop` names its constraint and states what it does NOT hold, and
+ * `coverage` publishes `fullBackstops` beside `withBackstop`: three laws have a
+ * constraint and not one of them is held completely, so the bare count would
+ * read as more coverage than exists. A view that omitted any of this would
+ * imply a coverage the system does not have, and "no divergence found" over an
+ * unchecked law is the same lie this project exists to remove.
  */
 export function buildFrameLaws(): Record<string, unknown> {
   return {

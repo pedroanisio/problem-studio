@@ -97,6 +97,7 @@ describe("the FRAME skill names only identifiers the server emits", () => {
       "multi-tenant",
       "kebab-case",
       "x-tenant", // an HTTP header, not a rule id
+      "claim-audit-log", // a CRUD resource path (ADR-0026), not a rule id
     ]);
     const unknown = ruleish.filter((t) => !emitted.has(t) && !PROSE.has(t));
     expect(unknown, `no gate emits rule: ${unknown.join(", ")}`).toEqual([]);

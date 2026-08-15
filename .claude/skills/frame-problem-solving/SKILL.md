@@ -182,10 +182,11 @@ rule of the method stopped you. The table below is the common set; `GET
 /frame/laws` is the complete, authoritative one, so resolve an unfamiliar `law`
 there rather than guessing from its name.
 
-That route also reports `coverage`. Today it reads `withDetector: 0,
-withBackstop: 0` — **nothing catches a violation written around a gate, and no
-database constraint holds one.** Read that as *unchecked*, never as *clean*: the
-laws below are enforced on the HTTP write path and nowhere else.
+That route also reports `coverage`. Read `undetected` as **unchecked, never
+clean**: those laws are enforced on the HTTP write path and nowhere else, so a
+row that got in another way is not reported by anything. `fullBackstops` is
+**0** — three laws have a database constraint and not one of them is fully held
+by it, so do not read `withBackstop` as protection.
 
 | `law` | `violations[].rule` | `remediation.action` | Your move |
 |---|---|---|---|
@@ -392,8 +393,32 @@ again**: your disposition is now older than the claim.
 | Metrics / generativeness | `GET /problems/{problemId}/metrics` · `/generativeness` |
 | Live enums + transition matrix | `GET /frame/vocabulary` |
 | Every enforced law + coverage gap | `GET /frame/laws` |
+| Who changed a claim (and whether it was the system) | `GET /claim-audit-log?limit=200` |
 | Error class reference | `GET /errors/{error_class}` |
 | RDF projection / SPARQL | `GET /problems/{problemId}/export` · `POST /problems/{problemId}/rdf/query` |
+
+## When the system changes a claim underneath you
+
+Not every change to your claims has an author. The sweep demotes a claim from
+`VRF` to `OPN` when its support collapses, and that is recorded — since v9.3.0 —
+in `claim-audit-log` as a row with **no `changedByAgentId`**:
+
+```jsonc
+{ "previousQualityStatus": "VRF", "newQualityStatus": "OPN",
+  "systemActor": "sweep", "law": "ADR-0011:evidence-lifecycle",
+  "reason": "…", "metadata": { "causes": ["<the voided evidence ids>"] } }
+```
+
+Branch on `systemActor` being present. There is nobody to ask, so resolve `law`
+at `GET /frame/laws` to learn which rule forced it and read `metadata.causes` for
+the rows responsible. Exactly one actor is ever named — never both, never neither
+— and a database constraint holds that, not just application code.
+
+Claims also carry `writePath`: `'api'` if the row came through this service,
+`'direct'` if it did not, `null` if it predates v9.3.0. A `'direct'` row on a
+ledger you are reasoning over means something wrote around the gates, and none
+of the laws below were checked for it. Guide:
+[docs/ledger-provenance.md](../../../docs/ledger-provenance.md).
 
 ## Transport
 

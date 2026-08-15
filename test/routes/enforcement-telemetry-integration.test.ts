@@ -11,6 +11,7 @@ import { premiseSession } from "../_helpers/premiseSession.js";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 import { log, metrics } from "../../src/generated/middleware/observability.js";
 import { LAW_IDS, LAW_REGISTRY, lawById, lawCoverage } from "../../src/domain/laws.js";
+import { DETECTED_LAWS } from "../../src/domain/conformance.js";
 
 const iso = "2026-01-01T00:00:00.000Z";
 beforeEach(() => __resetRateLimit());
@@ -182,14 +183,30 @@ describe("A1 integration — the registry is the vocabulary of the refusal", () 
     expect(lawById(law)!.rules).toContain(res.json().violations[0].rule);
   });
 
-  it("the served coverage is honest about the gap this plan exists to close", async () => {
-    // Today: nothing detects a violation written around a gate, and no database
-    // constraint holds one. The registry says so rather than leaving it to be
-    // inferred from silence.
+  it("the served coverage is derived from the registry, not restated beside it", async () => {
+    // Pinned to the DERIVATION rather than to counts, so it cannot rot into a
+    // stale number that reads like a fact. A4 moved withDetector from 0 to 6 and
+    // A9 will move the backstops; what must stay true is that the published
+    // coverage is exactly what the registry and the detector agree on.
     const coverage = lawCoverage();
     expect(coverage.total).toBe(LAW_IDS.length);
-    expect(coverage.undetected.length).toBe(LAW_IDS.length);
-    expect(coverage.withBackstop).toBe(0);
+    expect(coverage.withDetector).toBe(DETECTED_LAWS.length);
+    expect([...coverage.undetected].sort()).toEqual(
+      LAW_IDS.filter((id) => !DETECTED_LAWS.includes(id)).sort(),
+    );
+    expect(coverage.withDetector + coverage.undetected.length).toBe(LAW_IDS.length);
+    expect(coverage.withBackstop + coverage.unbacked.length).toBe(LAW_IDS.length);
+  });
+
+  it("NO law is fully held by the database — the headline number stays honest", async () => {
+    // Three laws have a constraint, and not one of them is held completely. A
+    // bare `withBackstop: 3` would read as more coverage than exists, so the
+    // registry publishes `fullBackstops` beside it. This is the assertion that
+    // fails the day someone claims a full backstop without checking the gate
+    // clause by clause.
+    const coverage = lawCoverage();
+    expect(coverage.fullBackstops).toBe(0);
+    expect(coverage.withBackstop).toBeGreaterThan(0);
   });
 
   it("every registry metric label is a legal Prometheus label value", async () => {

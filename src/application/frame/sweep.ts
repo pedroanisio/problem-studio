@@ -41,6 +41,7 @@ import { openapi } from "../../generated/openapi.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod } from "../errors/validation.js";
 import { planSweepDemotions, type SweepDemotion } from "../../domain/sweep.js";
+import { recordSystemClaimMutation } from "../audit/system-audit.js";
 import { millis } from "../../domain/time.js";
 import { falsifierErrors, findPotentialConflicts } from "../../domain/frame-core.js";
 import { sourceLocatorSchema } from "../../domain/source-locator.js";
@@ -180,6 +181,8 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     })),
   }, { weakestLink });
 
+  const voidedSupportDemotions = new Set<string>();
+
   // ADR-0011: a claim whose every supporting evidence row is voided has no
   // admissible support left — demote (to OPN, never RFT). Claims with zero
   // evidence rows are left alone: absence of rows is not a voiding event.
@@ -201,6 +204,12 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     const support = supportByClaim.get(id);
     if (support && support.valid === 0 && support.voidedIds.length > 0) {
       demotions.push({ claimId: id, from: quality, to: "OPN", causes: support.voidedIds.sort() });
+      // ADR-0026 (A3): the audit row names the law that forced the demotion,
+      // and the two causes are different laws — a collapsed justification is
+      // the verification law recomputed, a voided support is the evidence
+      // lifecycle. Recording one label for both would make the audit trail
+      // unqueryable by cause, which is the only question worth asking of it.
+      voidedSupportDemotions.add(id);
       plannedIds.add(id);
     }
   }
@@ -275,6 +284,28 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
         .update(claims)
         .set({ qualityStatus: "OPN", updatedAt: sweptAt })
         .where(eq(claims.id, demotion.claimId));
+      // ADR-0026 (A3): the hole this closes. Until now this demotion wrote a
+      // gate record and an event and left NOTHING in the audit log — the one
+      // table that answers "who changed this claim". A system-derived mutation
+      // with no audit row is an audit trail with a hole exactly where the
+      // system acts.
+      const byVoidedSupport = voidedSupportDemotions.has(demotion.claimId);
+      await recordSystemClaimMutation(
+        {
+          claimId: demotion.claimId,
+          tenantId: loaded.tenantId,
+          actor: "sweep",
+          law: byVoidedSupport ? "ADR-0011:evidence-lifecycle" : "C2",
+          previousQualityStatus: demotion.from,
+          newQualityStatus: "OPN",
+          reason: byVoidedSupport
+            ? `enumeration sweep: every supporting evidence row is voided {${demotion.causes.join(", ")}} — no admissible support remains`
+            : `enumeration sweep: justification reaches refuted/superseded {${demotion.causes.join(", ")}}`,
+          metadata: { causes: demotion.causes, problemId, trigger: "sweep" },
+          changedAt: sweptAt,
+        },
+        db as never,
+      );
       await enqueueEvent(
         "ClaimDemoted",
         { claimId: demotion.claimId, problemId, from: demotion.from, to: demotion.to, causes: demotion.causes },

@@ -75,15 +75,45 @@ describe("A1 — the law registry", () => {
     expect(undeclarable, "declared on a law but emitted by no gate").toEqual([]);
   });
 
-  it("marks which laws are enforced by a gate and which are not yet detected", () => {
-    // Forward-looking fields the later steps fill. They are declared now, and
-    // honestly empty, so A4's detectors and A9's backstops have somewhere to
-    // land — and so the gap is visible before it is closed.
+  it("marks which laws are enforced by a gate, detected on read, and held by the database", () => {
     for (const id of LAW_IDS) {
       const law = LAW_REGISTRY[id];
       expect(typeof law.enforcedBy, `${id}.enforcedBy`).toBe("string");
       expect(law.detector === null || typeof law.detector === "string", `${id}.detector`).toBe(true);
-      expect(typeof law.backstop, `${id}.backstop`).toBe("boolean");
+      expect(law.backstop === null || typeof law.backstop === "object", `${id}.backstop`).toBe(true);
+    }
+  });
+
+  it("a declared backstop NAMES its constraint and says what it does not hold", () => {
+    // `backstop` began as a boolean reading `false` for all fifteen laws. That
+    // was wrong: three constraints already existed in `drizzle/`. Publishing a
+    // gap that is partly closed is the same defect as publishing coverage that
+    // does not exist — both make the registry a worse guide than reading the
+    // source. A boolean also could not carry the fact that matters most here:
+    // every one of these constraints holds SOME of its law and none holds all.
+    for (const id of LAW_IDS) {
+      const backstop = LAW_REGISTRY[id].backstop;
+      if (backstop === null) continue;
+      expect(backstop.constraint, `${id}.backstop.constraint`).toMatch(/^[a-z_0-9]+$/);
+      expect(["full", "partial"]).toContain(backstop.scope);
+      expect(backstop.note.length, `${id} must state what its backstop does NOT hold`).toBeGreaterThan(40);
+    }
+  });
+
+  it("every named backstop constraint actually exists in the migrations", () => {
+    // The direction that catches an invented reassurance. A registry claiming a
+    // constraint the database does not have is worse than claiming none: it
+    // says a law is held when nothing holds it.
+    const sql = readdirSync("drizzle")
+      .filter((f) => f.endsWith(".sql"))
+      .map((f) => readFileSync(join("drizzle", f), "utf8"))
+      .join("\n");
+    for (const id of LAW_IDS) {
+      const backstop = LAW_REGISTRY[id].backstop;
+      if (backstop === null) continue;
+      expect(sql, `${id} names constraint '${backstop.constraint}', absent from drizzle/`).toContain(
+        backstop.constraint,
+      );
     }
   });
 

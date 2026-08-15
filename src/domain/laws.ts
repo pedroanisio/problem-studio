@@ -27,6 +27,19 @@
 // these. Declaring the gap is the point — a registry that implied coverage it
 // does not have would be the defect this whole plan exists to remove.
 
+export interface LawBackstop {
+  /** The constraint or trigger name, as it appears in `drizzle/` and in psql. */
+  readonly constraint: string;
+  /**
+   * `full` — the constraint is a logically exact translation of the gate.
+   * `partial` — it holds a proper subset. Never optimistic: a law is `partial`
+   * unless the equivalence has actually been checked clause by clause.
+   */
+  readonly scope: "full" | "partial";
+  /** What it holds and, explicitly, what it does not. */
+  readonly note: string;
+}
+
 export interface Law {
   /** Human title. What the rule is, in one line. */
   readonly title: string;
@@ -38,8 +51,19 @@ export interface Law {
   readonly enforcedBy: string;
   /** The conformance check that detects a violation written AROUND the gate. */
   readonly detector: string | null;
-  /** Whether a database constraint holds it independently of the application. */
-  readonly backstop: boolean;
+  /**
+   * The database constraint that holds this law independently of the
+   * application, or `null` when nothing does.
+   *
+   * This was a `boolean` and it was WRONG — it read `false` for all fifteen
+   * laws, and A3's migration work found three that already had constraints in
+   * `drizzle/`. Publishing a gap that is partly closed is the same failure as
+   * publishing coverage that does not exist; both make the registry a worse
+   * guide than reading the source. A boolean also could not express the thing
+   * that actually matters here, which is that every one of these constraints
+   * holds SOME of its law and none holds all of it.
+   */
+  readonly backstop: LawBackstop | null;
   /** Prometheus label value — sanitized, stable, unique. */
   readonly metric: string;
 }
@@ -50,8 +74,8 @@ export const LAW_REGISTRY = {
     source: "FRAME-VISION §Admission Rule (Evidence); enforced invariant C2",
     rules: ["claim-evidence-law", "claim-verification-record"],
     enforcedBy: "enforceClaimEvidenceLaw",
-    detector: null,
-    backstop: false,
+    detector: "deriveConformance (claim-evidence-law, claim-verification-record)",
+    backstop: null,
     metric: "c2_verification",
   },
   C5: {
@@ -59,8 +83,15 @@ export const LAW_REGISTRY = {
     source: "FRAME-VISION §Admission Rule (Order); enforced invariant C5",
     rules: ["claim-dag-acyclic", "justification-acyclic"],
     enforcedBy: "enforceClaimRelationshipDag, enforceJustificationAcyclicity",
-    detector: null,
-    backstop: false,
+    detector: "deriveConformance (claim-dag-acyclic, justification-acyclic)",
+    backstop: {
+      constraint: "claim_relationships_no_self_ref",
+      scope: "partial",
+      note:
+        "Blocks a claim relationship pointing at itself — the length-1 cycle, and only that. "
+        + "A two-hop cycle, and every cycle formed through justification SETS rather than "
+        + "relationship rows, is unconstrained by the database.",
+    },
     metric: "c5_acyclic",
   },
   "VISION:methodic-doubt": {
@@ -68,8 +99,8 @@ export const LAW_REGISTRY = {
     source: "FRAME-VISION §Review Must Be Bounded to Be Real; ADR-0013, ADR-0021",
     rules: ["use-forces-disposition", "session-required"],
     enforcedBy: "enforceDispositionGate",
-    detector: null,
-    backstop: false,
+    detector: "deriveConformance (session-required, use-forces-disposition)",
+    backstop: null,
     metric: "methodic_doubt",
   },
   "VISION:contradiction": {
@@ -77,8 +108,8 @@ export const LAW_REGISTRY = {
     source: "FRAME-VISION §Contradiction Is an Event; ADR-0014",
     rules: ["conflict-quarantine", "conflict-already-resolved", "conflict-edge-required"],
     enforcedBy: "enforceQuarantineGate, raiseConflict",
-    detector: null,
-    backstop: false,
+    detector: "deriveConformance (conflict-quarantine)",
+    backstop: null,
     metric: "contradiction",
   },
   "VISION:merge": {
@@ -87,7 +118,7 @@ export const LAW_REGISTRY = {
     rules: ["self-merge"],
     enforcedBy: "mergeProblem",
     detector: null,
-    backstop: false,
+    backstop: null,
     metric: "merge",
   },
   "ADR-0003:claim-transition-matrix": {
@@ -96,7 +127,7 @@ export const LAW_REGISTRY = {
     rules: ["claim-transition-matrix"],
     enforcedBy: "claimTransitionErrors",
     detector: null,
-    backstop: false,
+    backstop: null,
     metric: "claim_transition_matrix",
   },
   "ADR-0003:claim-state-legality": {
@@ -105,7 +136,14 @@ export const LAW_REGISTRY = {
     rules: ["claim-state-legality", "confidence-level-derived", "lifecycle-status-derived"],
     enforcedBy: "claimStateErrors",
     detector: null,
-    backstop: false,
+    backstop: {
+      constraint: "claims_legal_frame_state",
+      scope: "partial",
+      note:
+        "A logically exact translation of `isLegalClaimState` (UNK→ACT, OPN→ACT|SUP, RFT→SUP), so "
+        + "the `claim-state-legality` rule IS fully held in the database. The law's other two rules "
+        + "— confidence-level-derived and lifecycle-status-derived — are not held at all.",
+    },
     metric: "claim_state_legality",
   },
   "ADR-0003:transition-provenance": {
@@ -114,7 +152,7 @@ export const LAW_REGISTRY = {
     rules: ["transition-provenance-required"],
     enforcedBy: "applyUpdate (lifecycleAudit)",
     detector: null,
-    backstop: false,
+    backstop: null,
     metric: "transition_provenance",
   },
   "ADR-0008:grounded-obstruction-triage": {
@@ -123,7 +161,7 @@ export const LAW_REGISTRY = {
     rules: ["bipartite-defeat", "obstruction-triage"],
     enforcedBy: "enforceObstructionTriage",
     detector: null,
-    backstop: false,
+    backstop: null,
     metric: "obstruction_triage",
   },
   "ADR-0011:evidence-lifecycle": {
@@ -131,8 +169,8 @@ export const LAW_REGISTRY = {
     source: "ADR-0011 §evidence lifecycle; FRAME-VISION §Epistemic Lifecycle",
     rules: ["evidence-void-note-required", "evidence-void-terminal"],
     enforcedBy: "enforceEvidenceDiscipline",
-    detector: null,
-    backstop: false,
+    detector: "deriveConformance (evidence-void-terminal)",
+    backstop: null,
     metric: "evidence_lifecycle",
   },
   "ADR-0011:evidence-strength": {
@@ -140,8 +178,8 @@ export const LAW_REGISTRY = {
     source: "ADR-0011 §evidence strength; FRAME-VISION §Evidence has strength",
     rules: ["evidence-strength-environment", "min-strength-not-met"],
     enforcedBy: "enforceMinStrength, enforceEvidenceDiscipline",
-    detector: null,
-    backstop: false,
+    detector: "deriveConformance (min-strength-not-met)",
+    backstop: null,
     metric: "evidence_strength",
   },
   "ADR-0011:falsifier-admission": {
@@ -150,7 +188,7 @@ export const LAW_REGISTRY = {
     rules: ["falsifier-admission"],
     enforcedBy: "falsifierErrors",
     detector: null,
-    backstop: false,
+    backstop: null,
     metric: "falsifier_admission",
   },
   "FRAME:problem-verdict": {
@@ -159,7 +197,14 @@ export const LAW_REGISTRY = {
     rules: ["problem-verdict-law"],
     enforcedBy: "enforceProblemVerdictLaw",
     detector: null,
-    backstop: false,
+    backstop: {
+      constraint: "problems_solved_requires_full_confidence",
+      scope: "partial",
+      note:
+        "Holds ONE clause of ONE verdict: V:SOL requires verdictConfidence 1. V:SOL's other two "
+        + "clauses (no violated verdict-critical clause; a GT-3 gate record must exist) and every "
+        + "V:OPN / V:IMP / V:ENC requirement are unheld.",
+    },
     metric: "problem_verdict",
   },
   "FRAME:session-boundary": {
@@ -168,7 +213,7 @@ export const LAW_REGISTRY = {
     rules: ["session-boundary-stability"],
     enforcedBy: "enforceSessionBoundaryLaw",
     detector: null,
-    backstop: false,
+    backstop: null,
     metric: "session_boundary",
   },
   "reference-policy:STRICT": {
@@ -177,7 +222,7 @@ export const LAW_REGISTRY = {
     rules: ["reference-exists"],
     enforcedBy: "assertReferencesExist",
     detector: null,
-    backstop: false,
+    backstop: null,
     metric: "reference_policy",
   },
 } as const satisfies Record<string, Law>;
@@ -206,12 +251,30 @@ export function lawById(id: string): Law | undefined {
  * exists to remove, in a nicer format — so the counts are published next to the
  * laws themselves.
  */
-export function lawCoverage(): { total: number; withDetector: number; withBackstop: number; undetected: LawId[] } {
+export function lawCoverage(): {
+  total: number;
+  withDetector: number;
+  withBackstop: number;
+  fullBackstops: number;
+  undetected: LawId[];
+  unbacked: LawId[];
+} {
   const undetected = LAW_IDS.filter((id) => LAW_REGISTRY[id].detector === null);
+  const unbacked = LAW_IDS.filter((id) => LAW_REGISTRY[id].backstop === null);
   return {
     total: LAW_IDS.length,
     withDetector: LAW_IDS.length - undetected.length,
-    withBackstop: LAW_IDS.filter((id) => LAW_REGISTRY[id].backstop).length,
+    withBackstop: LAW_IDS.length - unbacked.length,
+    // Counted separately because it is the honest number. Three laws have a
+    // constraint; NONE of the three is fully held by it, so a bare
+    // `withBackstop: 3` would read as more coverage than exists.
+    // The cast widens a literal type, it hides nothing: `as const` narrows every
+    // scope to "partial", so tsc can PROVE this count is 0 today and rejects the
+    // comparison outright. It is written this way so the number stays correct
+    // when A9 adds the first full backstop, rather than being hard-coded to 0.
+    fullBackstops: LAW_IDS.filter((id) => (LAW_REGISTRY[id].backstop as LawBackstop | null)?.scope === "full")
+      .length,
     undetected,
+    unbacked,
   };
 }

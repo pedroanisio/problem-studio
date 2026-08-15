@@ -702,6 +702,87 @@ export function deriveEvidenceStrength(evidenceType: string): EvidenceStrength |
 }
 
 /**
+ * ADR-0011 evidence strength, as an order.
+ *
+ * Shared by the WRITE gate (`enforceMinStrength`) and the READ derivation
+ * (`deriveConformance`). Two copies of this ladder would eventually disagree,
+ * and a detector that disagrees with its gate is worse than no detector: it
+ * either cries wolf on legal rows or blesses illegal ones. A7's parity guard
+ * exists to keep that from happening silently; sharing the predicate is how it
+ * is prevented in the first place.
+ */
+export const EVIDENCE_STRENGTH_RANK: Readonly<Record<string, number>> = {
+  witnessed: 4,
+  checked: 3,
+  measured: 2,
+  cited: 1,
+};
+
+/** Evidence that can hold a claim up: supporting, and not voided. */
+export function isAdmissibleSupport(row: {
+  supports?: boolean | null;
+  lifecycle?: string | null;
+}): boolean {
+  return row.supports === true && row.lifecycle !== "voided";
+}
+
+/**
+ * The rank of the best ADMISSIBLE supporting evidence, or 0 when there is none.
+ * A voided row and a contradicting row prop nothing up.
+ */
+export function bestSupportingStrength(
+  evidence: Array<{ strength?: string | null; lifecycle?: string | null; supports?: boolean | null }>,
+): number {
+  return Math.max(
+    0,
+    ...evidence
+      .filter((row) => isAdmissibleSupport(row) && row.strength != null)
+      .map((row) => EVIDENCE_STRENGTH_RANK[String(row.strength)] ?? 0),
+  );
+}
+
+/** ADR-0011: does this claim's support meet the floor it declares? */
+export function meetsMinStrength(
+  evidence: Array<{ strength?: string | null; lifecycle?: string | null; supports?: boolean | null }>,
+  minStrength: string | null | undefined,
+): boolean {
+  if (minStrength == null || minStrength === "") return true;
+  return bestSupportingStrength(evidence) >= (EVIDENCE_STRENGTH_RANK[minStrength] ?? 0);
+}
+
+/**
+ * ADR-0014: the members that are quarantined by an unresolved conflict and
+ * therefore cannot serve as premises.
+ */
+export function quarantinedMembers(
+  members: readonly string[],
+  claims: readonly { id: string; quarantined?: boolean | null }[],
+): string[] {
+  const quarantined = new Set(claims.filter((c) => c.quarantined === true).map((c) => c.id));
+  return members.filter((m) => quarantined.has(m));
+}
+
+/**
+ * ADR-0021 / VISION v2 (use forces disposition): the members the ACTING session
+ * has not accepted. Disposition is session-relative by definition — an
+ * acceptance recorded in another session says nothing about this one, and
+ * treating it as global would restore exactly the hole ADR-0021 closed.
+ */
+export function undisposedMembers(
+  members: readonly string[],
+  frameSessionId: string | null | undefined,
+  assessments: readonly { frameSessionId: string; claimId: string; disposition: string }[],
+): string[] {
+  if (frameSessionId == null || String(frameSessionId).length === 0) return [...members];
+  const accepted = new Set(
+    assessments
+      .filter((a) => a.frameSessionId === frameSessionId && a.disposition === "accepted")
+      .map((a) => a.claimId),
+  );
+  return members.filter((m) => !accepted.has(m));
+}
+
+/**
  * ADR-0011 falsifier admission gate (syntactic half; vacuity in general is
  * undecidable and stays a lint + contest target). Refuses a falsifier that
  * merely restates the claim: normalized equality, or either text containing

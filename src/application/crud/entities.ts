@@ -379,6 +379,14 @@ export const ENTITIES: EntityDef[] = [
       dirty: { type: "boolean", description: "System-set (ADR-0013): a dependency was touched; the sweep clears it." },
       dirtiedAt: { type: "string", format: "date-time" },
       quarantined: { type: "boolean", description: "System-set (ADR-0014): held by an unresolved contradiction; unusable as a premise." },
+      writePath: {
+        type: "string",
+        description:
+          "System-set (ADR-0026): how this row reached the database. 'api' means it came through "
+          + "this service; 'direct' means it did not. Stamped by a database trigger from the "
+          + "transaction's `app.write_path`, so a client-supplied value is refused — a writer that "
+          + "can set its own provenance provides none. Diagnosis, not prevention.",
+      },
     },
     lifecycleAudit: { stateField: "lifecycleStatus", auditTable: claimAuditLog, refField: "claimId" },
     semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
@@ -1408,11 +1416,38 @@ export const ENTITIES: EntityDef[] = [
       { field: "claimId", target: "claims", policy: "STRICT" },
       { field: "changedByAgentId", target: "agents", policy: "STRICT" },
     ],
+    // ADR-0026 (A3): the quality axis and the system-actor columns are written
+    // by the SYSTEM, never by a client — a caller that could author its own
+    // audit row could author a false one. They are read-only surface.
+    serverReadFields: {
+      previousQualityStatus: {
+        type: "string",
+        description: "Quality axis before a system-derived mutation (ADR-0026). Null for authored lifecycle transitions.",
+      },
+      newQualityStatus: {
+        type: "string",
+        description: "Quality axis after a system-derived mutation, e.g. the sweep's VRF→OPN demotion (ADR-0026).",
+      },
+      systemActor: {
+        type: "string",
+        description:
+          "What acted when nobody authored the change: 'sweep', 'reconcile', … Exactly one of "
+          + "`systemActor` and `changedByAgentId` is set — provenance is declared, never inferred.",
+      },
+      law: {
+        type: "string",
+        description: "The law that caused a system-derived mutation, resolvable at GET /frame/laws (ADR-0024).",
+      },
+    },
     ...schemas({
       claimId: reqText,
       previousState: enumOf(claimLifecycleStatus).optional(),
-      newState: enumOf(claimLifecycleStatus),
-      changedByAgentId: reqText,
+      // ADR-0026: optional on the write surface because a system-derived
+      // mutation records the QUALITY axis instead. The database CHECK
+      // (`claim_audit_log_records_a_transition`) holds that at least one axis
+      // is present.
+      newState: enumOf(claimLifecycleStatus).optional(),
+      changedByAgentId: optText,
       changedAt: tsReq,
       reason: optText,
       metadata: jsonOpt,

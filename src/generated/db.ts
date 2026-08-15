@@ -34,10 +34,19 @@ export async function withTenant<T>(
     if (shouldSetAppRole) {
       await tx.execute(sql.raw("SET LOCAL ROLE problem_studio_app"));
     }
+    // ADR-0026 (A3): `app.write_path` joins tenant_id and role as transaction-
+    // local session state. A trigger on `claims` stamps it onto every row, so a
+    // connection that never set it — psql, a migration, an ETL job, a
+    // compromised credential — writes rows stamped 'direct' by construction.
+    //
+    // This is DIAGNOSIS, not prevention. It does not stop a direct write; it
+    // makes one identifiable afterwards, which turns "this row is wrong" into
+    // "this row is wrong AND did not come through the API".
     await tx.execute(sql`
       SELECT
         set_config('app.tenant_id', ${tenantId}, true),
-        set_config('app.role', ${role ?? ""}, true)
+        set_config('app.role', ${role ?? ""}, true),
+        set_config('app.write_path', 'api', true)
     `);
     return txStore.run(tx as unknown as Database, fn);
   });

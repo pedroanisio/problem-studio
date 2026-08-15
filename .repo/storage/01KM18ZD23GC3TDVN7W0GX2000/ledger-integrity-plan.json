@@ -2,7 +2,7 @@
   "schemaVersion": "0.3.0",
   "metadata": {
     "planId": "ledger-integrity",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "createdAt": "2026-08-15T03:00:00+00:00",
     "updatedAt": "2026-08-15T04:00:00+00:00",
     "authorId": "operator",
@@ -921,7 +921,7 @@
       "commitTemplate": "feat(integrity): audit system-derived mutations and stamp the write path",
       "validationBudget": {
         "valReq": 3,
-        "valDone": 0
+        "valDone": 3
       },
       "resourceRequirements": {
         "simultaneousResources": [
@@ -1042,7 +1042,7 @@
       "commitTemplate": "feat(integrity): pure conformance derivation over the epistemic laws",
       "validationBudget": {
         "valReq": 3,
-        "valDone": 0
+        "valDone": 3
       }
     },
     {
