@@ -1,0 +1,2237 @@
+{
+  "schemaVersion": "0.3.0",
+  "metadata": {
+    "planId": "ledger-integrity",
+    "version": "2.0.0",
+    "createdAt": "2026-08-15T03:00:00+00:00",
+    "updatedAt": "2026-08-15T04:00:00+00:00",
+    "authorId": "operator",
+    "snapshotRef": "7b9751e",
+    "branch": "main",
+    "supersedes": [],
+    "selfPath": ".repo/storage/01KM18ZD23GC3TDVN7W0GX2000/ledger-integrity-plan.json",
+    "versionHistory": []
+  },
+  "problem": {
+    "problemStatement": "Every epistemic law is enforced exactly once, in the HTTP write path: the 13 enforce* functions in src/application/crud/factory.ts. Anything else holding a database connection can write states no gate would allow, and nothing detects it afterwards. The asymmetry is measurable \u2014 tenancy is defended three times (application check, 50 *_stamp_tenant_id triggers, ENABLE+FORCE RLS on 53 tables) while epistemics is defended once; ZERO of the 50 triggers enforce a FRAME law. Concretely: UPDATE claims SET quality_status='VRF' on a claim with no evidence succeeds, persists, and is indistinguishable from an earned VRF. The enumeration sweep will not catch it, because planSweepDemotions traverses justification for refuted/superseded nodes and a hand-set status with no dependencies is unreachable by that traversal. AND the system cannot show its own behaviour. Three verified observability gaps: the rules are not enumerable (13 gates and 7 laws exist as functions and scattered `law:` string literals, with nothing serving 'here is every rule this system enforces'); refusals are invisible BY LAW (observability.ts:151 counts http_requests_total by route and status, so a 422 says something was refused but never which law fired); and system-derived mutations are UNAUDITED \u2014 claimAuditLog records only authored transitions through the factory's lifecycleAudit, while the sweep demotes VRF claims to OPN with a direct .set() and writes no audit row. That third gap is a hole TODAY, independent of this plan.",
+    "affectedActors": [
+      "Any consumer trusting a claim's stored qualityStatus",
+      "Operators running migrations, backfills or scripts against the database",
+      "AI agents reasoning from the ledger's derived state",
+      "Future services given a connection string"
+    ],
+    "successOutcome": "A write that bypasses the gates becomes visible: prevented where a database constraint can honestly express the law, detected where it cannot, and in both cases counted, audited, and readable as state. Observability is structural \u2014 a single law registry drives enforcement, detection, telemetry, audit, documentation and the parity guard, so instrumentation cannot drift from the rules it describes.",
+    "costOfInaction": "The ledger's entire claim is that truth status is derived from evidence rather than asserted. A stored status no derivation supports is an assertion wearing the costume of a derivation \u2014 the exact defect FRAME-VISION.md exists to prevent, arriving through the one door nobody is watching. Adding detection without observability would repeat the mistake one level up: machinery whose own behaviour nobody can see is what this project calls theatre."
+  },
+  "baseline": {
+    "snapshotRef": "7b9751e",
+    "metrics": [
+      {
+        "name": "coverage-statements",
+        "baseline": 98,
+        "floor": 90,
+        "unit": "percent"
+      },
+      {
+        "name": "coverage-branches",
+        "baseline": 90,
+        "floor": 90,
+        "unit": "percent"
+      },
+      {
+        "name": "coverage-functions",
+        "baseline": 98,
+        "floor": 90,
+        "unit": "percent"
+      },
+      {
+        "name": "coverage-lines",
+        "baseline": 98,
+        "floor": 90,
+        "unit": "percent"
+      },
+      {
+        "name": "epistemic-laws-with-a-detector",
+        "baseline": 0,
+        "floor": 0,
+        "target": 13,
+        "unit": "laws"
+      },
+      {
+        "name": "triggers-enforcing-a-frame-law",
+        "baseline": 0,
+        "floor": 0,
+        "target": 2,
+        "unit": "triggers"
+      },
+      {
+        "name": "tests",
+        "baseline": 1420,
+        "floor": 1420,
+        "unit": "tests"
+      },
+      {
+        "name": "laws-served-by-the-api",
+        "baseline": 0,
+        "floor": 0,
+        "target": 13,
+        "unit": "laws"
+      },
+      {
+        "name": "laws-with-a-metric",
+        "baseline": 0,
+        "floor": 0,
+        "target": 13,
+        "unit": "laws"
+      },
+      {
+        "name": "mutation-paths-writing-an-audit-row",
+        "baseline": 1,
+        "floor": 1,
+        "target": 3,
+        "unit": "paths"
+      }
+    ],
+    "knownIssues": [
+      "All 13 enforce* gates live in the HTTP write path (src/application/crud/factory.ts); a direct SQL writer bypasses every one.",
+      "All 50 database triggers are *_stamp_tenant_id; none enforces an epistemic law.",
+      "A hand-set qualityStatus='VRF' with no evidence is not reachable by planSweepDemotions, so the sweep never demotes it.",
+      "There is no autonomous execution: both the sweep and any future reconciliation are endpoints, so FRAME-VISION's 'periodically revalidates broadly' is not true of the software.",
+      "The only background worker (src/generated/webhooks/worker.ts) relays outbox events and enforces nothing.",
+      "No table is a natural home for ledger-integrity findings: gateRecords is clause/trial-scoped, findings means an empirical finding about the problem.",
+      "The rules are not enumerable at runtime: no registry serves the enforced law set; GET /frame/vocabulary serves enums and the transition matrix, not the laws.",
+      "Refusals are invisible by law: observability.ts counts http_requests_total by (tenant, method, route, status) only.",
+      "System-derived mutations bypass claimAuditLog: the sweep demotes claims with a direct .set() and no audit row, so the ledger changes where the audit is silent.",
+      "There is no state-of-the-ledger read model: claims by status, quarantined, dirty and divergent counts are not served anywhere."
+    ],
+    "invariants": [
+      "Refusals must keep carrying law, violations[].rule and an actionable remediation (ADR-0015/0016) \u2014 this is why the laws cannot simply move into the database.",
+      "One implementation of a grammar (ADR-0020): a database check that duplicates an application gate must be strictly weaker and documented as a backstop.",
+      "Voiding support demotes a claim to open, NEVER to refuted (FRAME-VISION): unsupported is not false.",
+      "Derived, not asserted (PURPOSE.md).",
+      "Lints report and never mutate; system derivations (the sweep) may demote.",
+      "One source drives many consumers (TOOL_REGISTRY idiom): a law list maintained separately from the gates would drift, exactly as the RLS proof once listed three tables it never seeded.",
+      "No ungated layers (FRAME-VISION) applies to instrumentation too: analytical views are DERIVED, never authored.",
+      "Instrumentation you have to remember is instrumentation that will be forgotten \u2014 hooks live at the choke point, not at call sites."
+    ],
+    "healthCommands": [
+      "npm run lint",
+      "npm test",
+      "npm run test:coverage",
+      "npm run check:docs",
+      "npm run check:db-generate"
+    ]
+  },
+  "resources": [
+    {
+      "id": "r-factory",
+      "path": "src/application/crud/factory.ts",
+      "estimatedTokens": 26000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-sweep-domain",
+      "path": "src/domain/sweep.ts",
+      "estimatedTokens": 4000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-sweep-route",
+      "path": "src/application/frame/sweep.ts",
+      "estimatedTokens": 7000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-frame-core",
+      "path": "src/domain/frame-core.ts",
+      "estimatedTokens": 12000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-conformance",
+      "path": "src/domain/conformance.ts",
+      "estimatedTokens": 6000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-reconcile",
+      "path": "src/application/frame/reconcile.ts",
+      "estimatedTokens": 6000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-schema",
+      "path": "src/generated/db/schema.ts",
+      "estimatedTokens": 34000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-db",
+      "path": "src/generated/db.ts",
+      "estimatedTokens": 900,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-worker",
+      "path": "src/generated/webhooks/worker.ts",
+      "estimatedTokens": 2500,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-buildapp",
+      "path": "src/generated/buildApp.ts",
+      "estimatedTokens": 3000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-migrations",
+      "path": "drizzle/",
+      "estimatedTokens": 3000,
+      "kind": "sql-migration"
+    },
+    {
+      "id": "r-rls-suite",
+      "path": "test/integration/tenant-rls.postgres.test.ts",
+      "estimatedTokens": 9000,
+      "kind": "test-file"
+    },
+    {
+      "id": "r-plan-doc",
+      "path": "docs/ledger-integrity-plan.md",
+      "estimatedTokens": 5000,
+      "kind": "documentation"
+    },
+    {
+      "id": "r-laws",
+      "path": "src/domain/laws.ts",
+      "estimatedTokens": 4000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-observability",
+      "path": "src/generated/middleware/observability.ts",
+      "estimatedTokens": 5000,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-error-factories",
+      "path": "src/application/errors/factories.ts",
+      "estimatedTokens": 4500,
+      "kind": "source-file"
+    },
+    {
+      "id": "r-state-view",
+      "path": "src/application/frame/system-state.ts",
+      "estimatedTokens": 6000,
+      "kind": "source-file"
+    }
+  ],
+  "scope": {
+    "inScope": [
+      {
+        "id": "z-domain",
+        "label": "Pure domain logic",
+        "includes": [
+          "src/domain/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-frame",
+        "label": "FRAME services",
+        "includes": [
+          "src/application/frame/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-schema",
+        "label": "Schema and migrations",
+        "includes": [
+          "src/generated/db/**",
+          "drizzle/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-tests",
+        "label": "Test suite",
+        "includes": [
+          "test/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-docs",
+        "label": "Documentation and ADRs",
+        "includes": [
+          "docs/**",
+          "FRAME-VISION.md"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-infra",
+        "label": "Instrumentation, workers and connection wiring",
+        "includes": [
+          "src/generated/middleware/observability.ts",
+          "src/generated/webhooks/**",
+          "src/generated/db.ts",
+          "src/generated/buildApp.ts",
+          "src/application/errors/**"
+        ],
+        "excludes": []
+      }
+    ],
+    "nonScope": [
+      {
+        "id": "z-crud-gates",
+        "label": "Rewriting the application gates",
+        "includes": [
+          "src/application/crud/**"
+        ],
+        "excludes": []
+      },
+      {
+        "id": "z-access",
+        "label": "Access-layer hardening",
+        "includes": [
+          "src/generated/middleware/auth.ts"
+        ],
+        "excludes": []
+      }
+    ],
+    "nonScopeRationale": "Moving the laws wholesale into the database is disqualified, not merely deprioritised: the agent contract (ADR-0015/0016) requires every refusal to carry law, violations[].rule and an actionable remediation, and a raw constraint violation carries none of that \u2014 the refusal quality IS the product. Prevention for graph-reachability rules (acyclicity, justification traversal) would need recursive CTEs in triggers, creating a second implementation of a grammar the application owns, which ADR-0020 established as a defect. Access-layer hardening (revoking DML, connection auditing) reduces WHO can bypass rather than making a bypass visible \u2014 a different problem. A NEW METRICS STACK is also out of scope: observability.ts already implements Prometheus counters, histograms and a registry mounted at /metrics, so this plan uses it. Introducing OpenTelemetry, a TSDB or a dashboard product is a separate decision with separate operational cost (decision I4).",
+    "sharedSurfaces": [
+      {
+        "path": "src/domain/laws.ts",
+        "reason": "A1 authors it; A2, A4, A6, A7 and A9 all read it. It is the plan's spine \u2014 sequential execution only.",
+        "touchedBySteps": [
+          "A1",
+          "A2",
+          "A4",
+          "A6",
+          "A7",
+          "A9"
+        ]
+      },
+      {
+        "path": "src/application/errors/factories.ts",
+        "reason": "A2 puts the telemetry hook where the DomainError carrying `law` is constructed; A5 adds finding-related refusals.",
+        "touchedBySteps": [
+          "A2",
+          "A5"
+        ]
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "operator",
+      "kind": "human",
+      "trustLevel": "operator",
+      "label": "Pedro Anisio Silva (operator)",
+      "gitAuthor": "Pedro Anisio Silva",
+      "authorizedZones": [
+        "z-domain",
+        "z-frame",
+        "z-schema",
+        "z-infra",
+        "z-tests",
+        "z-docs"
+      ],
+      "lifespan": {
+        "kind": "unbounded",
+        "memoryDecayProfile": "moderate"
+      },
+      "tacitKnowledge": [
+        "Operator-owned codebase: src/generated is a historical path name, not a generator target (ADR-0002).",
+        "The 90% coverage floor on all four metrics is not negotiable.",
+        "pg-mem models no triggers, no RLS and no constraint behaviour \u2014 anything about those must be proved on real Postgres."
+      ]
+    },
+    {
+      "id": "impl-agent",
+      "kind": "agent",
+      "trustLevel": "worker",
+      "label": "Implementation agent (session-bounded)",
+      "gitAuthor": "Claude Opus 5 via Claude Code",
+      "authorizedZones": [
+        "z-domain",
+        "z-frame",
+        "z-schema",
+        "z-infra",
+        "z-tests",
+        "z-docs"
+      ],
+      "contextCapacity": 1000000,
+      "lifespan": {
+        "kind": "session-bounded",
+        "estimatedDurationMinutes": 180
+      },
+      "outputDivergence": 0.25,
+      "tacitKnowledge": [
+        "Every new refusal path needs a targeted branch test in the same commit or the 90% branch floor blocks merge.",
+        "Registry drift guards fire on any new error class, event, or tenant-owned table \u2014 register, never suppress.",
+        "String(dateObject) drops milliseconds; use src/domain/time.ts."
+      ]
+    }
+  ],
+  "concurrency": {
+    "mode": {
+      "mode": "sequential",
+      "executorId": "impl-agent"
+    },
+    "channels": [
+      {
+        "from": "impl-agent",
+        "to": "operator",
+        "channelType": "agent-output",
+        "carries": [
+          "step outcome",
+          "ledger row",
+          "false-positive findings from R2/R3",
+          "open decisions I1-I3"
+        ],
+        "bandwidth": {
+          "emit": "high",
+          "verify": "medium"
+        },
+        "loss": {
+          "mechanism": "Session boundary \u2014 the agent's working context is discarded; only the Execution Ledger survives.",
+          "severity": "medium"
+        },
+        "onCriticalPath": true
+      }
+    ]
+  },
+  "verificationEconomics": {
+    "unit": "checks-per-hour",
+    "bwVerify": 10,
+    "bwDecl": 3,
+    "bwReview": 7,
+    "bwEmitResidual": 5,
+    "intentProjection": [
+      {
+        "id": "ip-bypass-detected",
+        "name": "An illegal state written by raw SQL is detected",
+        "temporalScope": {
+          "kind": "step-set",
+          "stepIds": [
+            "A5",
+            "A8"
+          ]
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/conformance-bypass.postgres.test.ts",
+        "declarationCost": 3,
+        "estimatedYield": 10,
+        "notes": "The only honest test of a bypass detector is a bypass. pg-mem cannot prove this."
+      },
+      {
+        "id": "ip-no-false-positives",
+        "name": "A legally-built problem produces zero findings",
+        "temporalScope": {
+          "kind": "step-set",
+          "stepIds": [
+            "A5",
+            "A8"
+          ]
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- conformance",
+        "declarationCost": 2,
+        "estimatedYield": 9,
+        "notes": "A detector that alarms on everything is as useless as one that alarms on nothing, and more expensive."
+      },
+      {
+        "id": "ip-gate-detector-parity",
+        "name": "Every gate has a detector or a declared exclusion",
+        "temporalScope": {
+          "kind": "all-steps"
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- gate-detector-parity",
+        "declarationCost": 2,
+        "estimatedYield": 9,
+        "notes": "The step that stops the rest from rotting: coverage becomes mechanical instead of aspirational."
+      },
+      {
+        "id": "ip-coverage",
+        "name": "Coverage floor holds at 90 on all four metrics",
+        "temporalScope": {
+          "kind": "all-steps"
+        },
+        "modality": "structural",
+        "gradingKind": "graded",
+        "predicateRef": "npm run test:coverage",
+        "declarationCost": 1,
+        "estimatedYield": 7
+      },
+      {
+        "id": "ip-migrations-survive",
+        "name": "Backstop triggers never block a legitimate migration or clone",
+        "temporalScope": {
+          "kind": "single-step",
+          "stepId": "A9"
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm run check:db-generate && REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/",
+        "declarationCost": 2,
+        "estimatedYield": 8,
+        "notes": "A trigger that blocks a migration is worse than the hole it closes."
+      },
+      {
+        "id": "ip-doc-truth",
+        "name": "Documentation does not drift from the enforcement it describes",
+        "temporalScope": {
+          "kind": "recurring",
+          "everyN": 1
+        },
+        "modality": "textual",
+        "gradingKind": "boolean",
+        "predicateRef": "npm run check:docs",
+        "declarationCost": 1,
+        "estimatedYield": 5
+      },
+      {
+        "id": "ip-rules-enumerable",
+        "name": "Every enforced law is served, and served from the enforcing constants",
+        "temporalScope": {
+          "kind": "all-steps"
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- laws",
+        "declarationCost": 1,
+        "estimatedYield": 8,
+        "notes": "A rule you cannot enumerate is a rule nobody can audit. Served from the same constants the gates use, so it cannot drift."
+      },
+      {
+        "id": "ip-decisions-counted",
+        "name": "Every gate decision is counted by law, refusals and allowances alike",
+        "temporalScope": {
+          "kind": "step-set",
+          "stepIds": [
+            "A2",
+            "A7"
+          ]
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- enforcement-telemetry",
+        "declarationCost": 2,
+        "estimatedYield": 9,
+        "notes": "A refusal count without a denominator cannot distinguish a load-bearing gate from a vestigial one."
+      },
+      {
+        "id": "ip-no-silent-mutation",
+        "name": "No epistemic mutation happens without an audit row",
+        "temporalScope": {
+          "kind": "all-steps"
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- system-audit && npm test -- law-parity",
+        "declarationCost": 3,
+        "estimatedYield": 10,
+        "notes": "Closes a hole that exists today: the sweep demotes claims and writes no audit row."
+      },
+      {
+        "id": "ip-coverage-is-stated",
+        "name": "Unchecked laws are reported as unchecked, never implied clean",
+        "temporalScope": {
+          "kind": "single-step",
+          "stepId": "A6"
+        },
+        "modality": "textual",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- system-state",
+        "declarationCost": 2,
+        "estimatedYield": 9,
+        "notes": "'No divergence found' over a partially-checked law set is the same lie this plan exists to remove, in a nicer format."
+      },
+      {
+        "id": "ip-telemetry-never-faults",
+        "name": "Instrumentation observes the contract and never shapes it",
+        "temporalScope": {
+          "kind": "single-step",
+          "stepId": "A2"
+        },
+        "modality": "structural",
+        "gradingKind": "boolean",
+        "predicateRef": "npm test -- enforcement-telemetry",
+        "declarationCost": 1,
+        "estimatedYield": 7,
+        "notes": "A failing metrics registry must never turn a 422 refusal into a 500."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "A1",
+      "title": "The law registry \u2014 one source for six consumers",
+      "description": "src/domain/laws.ts: one entry per enforced epistemic law \u2014 id, the ADR that introduced it, the gate that enforces it, the detector that reconciles it, the metric label, whether a database backstop exists, and severity. Served at GET /frame/laws alongside the existing GET /frame/vocabulary, read from the same constants the write path uses so it cannot drift from what the API does. This is the codebase's own idiom, not an invention: TOOL_REGISTRY is documented as 'data, not code. One source drives three consumers', and ERROR_REGISTRY drives the taxonomy, the OpenAPI enum and the factories. A law list maintained separately from the gates would lie the way a tool list maintained separately from the spec would.",
+      "size": "S",
+      "assignedTo": "impl-agent",
+      "dependsOn": [],
+      "scopeZones": [
+        "z-domain",
+        "z-frame",
+        "z-tests",
+        "z-docs"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/domain/laws.ts",
+          "action": "create",
+          "description": "LAW_REGISTRY: id, adr, gate, detector, metric, backstop, severity. Exported for enforcement, detection, telemetry, docs and the parity guard.",
+          "resourceId": "r-laws"
+        },
+        {
+          "path": "src/application/crud/factory.ts",
+          "action": "modify",
+          "description": "Gates reference their law id from the registry instead of inline string literals.",
+          "resourceId": "r-factory"
+        },
+        {
+          "path": "src/application/frame/vocabulary.ts",
+          "action": "modify",
+          "description": "Serve GET /frame/laws from the registry."
+        },
+        {
+          "path": "test/unit/laws.test.ts",
+          "action": "create",
+          "description": "Every law id used by a gate exists in the registry; the served list equals the enforced set.",
+          "resourceId": "r-laws"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/crud/factory.ts",
+          "impactDescription": "Every gate's `law` literal is replaced by a registry reference; a typo becomes a compile error rather than a silent mismatch.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "static/refs/human-readable/frame-vocabulary.md",
+          "impactDescription": "The vocabulary doc and the served laws must agree; the doc-drift guard covers it.",
+          "dependencyKind": "static"
+        }
+      ],
+      "verification": [
+        {
+          "name": "registry-matches-gates",
+          "command": "npm test -- laws",
+          "passCriteria": "Every law referenced by a gate is in the registry and vice versa.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "A law enforced but unpublished, or published but unenforced.",
+          "cannotDetect": "Whether the law is CORRECTLY enforced \u2014 that is the gates' own tests."
+        },
+        {
+          "name": "doc-drift",
+          "command": "npm run check:docs",
+          "passCriteria": "Vocabulary and served laws agree.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; a new module plus reference substitutions."
+      },
+      "stopConditions": [
+        {
+          "trigger": "A gate's law cannot be named without splitting or merging existing law ids",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Renaming a law id changes the `law` field of a published error envelope, which agents branch on \u2014 an API contract change governed by ADR-0006."
+        }
+      ],
+      "commitTemplate": "feat(integrity): law registry as the single source for enforcement, detection and telemetry",
+      "validationBudget": {
+        "valReq": 2,
+        "valDone": 0
+      },
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-laws",
+          "r-factory"
+        ],
+        "sequentialResources": [
+          "r-frame-core"
+        ],
+        "estimatedReasoningTokens": 40000
+      }
+    },
+    {
+      "id": "A2",
+      "title": "Enforcement telemetry, at the error boundary",
+      "description": "Every gate decision becomes a labelled signal: refusals counted by law and rule, AND allowed gated writes counted too \u2014 a refusal count with no denominator cannot answer whether a gate is load-bearing or vestigial. The hook lives where the DomainError carrying `law` is CONSTRUCTED (src/application/errors/factories.ts), not at the thirteen call sites: that placement is the point, because a future gate cannot be un-instrumented without deliberately bypassing the error factory. Instrumentation you have to remember is instrumentation that will be forgotten. Also one structured log line per refusal carrying law, rule, remediation, tenant and the request id already on the envelope's `instance`, so a refusal in the logs joins to the request that caused it. Uses the existing Prometheus registry in observability.ts \u2014 no new metrics stack (decision I4).",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A1"
+      ],
+      "scopeZones": [
+        "z-infra",
+        "z-domain",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/application/errors/factories.ts",
+          "action": "modify",
+          "description": "Increment a law-labelled counter and emit the structured refusal log where the DomainError is built.",
+          "resourceId": "r-error-factories"
+        },
+        {
+          "path": "src/generated/middleware/observability.ts",
+          "action": "modify",
+          "description": "Register frame_law_refusals_total and frame_gated_writes_total.",
+          "resourceId": "r-observability"
+        },
+        {
+          "path": "src/application/crud/factory.ts",
+          "action": "modify",
+          "description": "Count the allowed side of each gated write, so the refusal rate has a denominator.",
+          "resourceId": "r-factory"
+        },
+        {
+          "path": "test/unit/enforcement-telemetry.test.ts",
+          "action": "create",
+          "description": "A refusal increments exactly its law's counter; an allowed write increments the denominator; the log line carries law, rule and request id.",
+          "resourceId": "r-observability"
+        },
+        {
+          "path": "test/routes/metrics-laws.test.ts",
+          "action": "create",
+          "description": "/metrics exposes one series per registry law after traffic.",
+          "resourceId": "r-observability"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/errors/factories.ts",
+          "impactDescription": "Every refusal in the system passes through here \u2014 a throw in the hook would convert a 422 into a 500.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "/metrics",
+          "impactDescription": "New series; cardinality is bounded to the law registry and outcome by construction.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "log volume",
+          "impactDescription": "One line per refusal; a misbehaving client could make that loud.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "counted-by-law",
+          "command": "npm test -- enforcement-telemetry",
+          "passCriteria": "Each law's refusal increments only its own counter, and allowed writes are counted.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "A gate whose refusals are invisible.",
+          "cannotDetect": "Whether the counter is SCRAPED \u2014 that is deployment."
+        },
+        {
+          "name": "hook-cannot-throw",
+          "command": "npm test -- enforcement-telemetry",
+          "passCriteria": "A failing metrics registry never turns a refusal into a 500.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "The instrumentation becoming a fault path \u2014 the classic observability own-goal."
+        },
+        {
+          "name": "suite",
+          "command": "npm test",
+          "passCriteria": "All tests pass.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; counters and a log line, no schema or data change."
+      },
+      "stopConditions": [
+        {
+          "trigger": "Instrumenting the error factory would change any existing envelope field",
+          "action": "rollback-step",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "The envelope is the agent contract (ADR-0015); telemetry must observe it, never shape it."
+        },
+        {
+          "trigger": "Label cardinality would exceed the law registry (e.g. a per-claim label is proposed)",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Unbounded label cardinality is the standard way a metrics endpoint becomes an outage; per-claim detail belongs in findings and the audit log, which are queryable."
+        }
+      ],
+      "commitTemplate": "feat(integrity): count every gate decision by law, at the error boundary",
+      "validationBudget": {
+        "valReq": 3,
+        "valDone": 0
+      },
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-error-factories",
+          "r-observability",
+          "r-laws"
+        ],
+        "sequentialResources": [
+          "r-factory"
+        ],
+        "estimatedReasoningTokens": 55000
+      }
+    },
+    {
+      "id": "A3",
+      "title": "Audit completeness for system-derived mutations, and write-path provenance",
+      "description": "CLOSES A HOLE THAT EXISTS TODAY. claimAuditLog records previousState -> newState with changedByAgentId, but only for AUTHORED transitions through the factory's lifecycleAudit. The sweep demotes VRF claims to OPN with a direct .set() and writes NO audit row, so the ledger changes exactly where the audit trail is silent. One helper for system-derived mutations writes claimAuditLog with a system actor, the law that caused it and the prior value; the sweep's demotions and merge's dirty-marking are retrofitted through it. Same step because it is the same trigger work: write-path provenance. withTenant already sets app.tenant_id and app.role via set_config (db.ts:39); adding app.write_path and stamping it turns 'this row is wrong' into 'this row is wrong and did not come through the API' \u2014 the difference between a mystery and a diagnosis.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A1"
+      ],
+      "scopeZones": [
+        "z-frame",
+        "z-schema",
+        "z-infra",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/application/frame/system-mutation.ts",
+          "action": "create",
+          "description": "One helper for system-derived epistemic mutations: applies the change and writes the audit row with actor, law and prior value."
+        },
+        {
+          "path": "src/application/frame/sweep.ts",
+          "action": "modify",
+          "description": "Route demotions through the helper.",
+          "resourceId": "r-sweep-route"
+        },
+        {
+          "path": "src/application/frame/merge.ts",
+          "action": "modify",
+          "description": "Route dirty-marking through the helper."
+        },
+        {
+          "path": "src/generated/db/schema.ts",
+          "action": "modify",
+          "description": "written_by_path on claims, evidence, claim_relationships, justification_sets.",
+          "resourceId": "r-schema"
+        },
+        {
+          "path": "src/generated/db.ts",
+          "action": "modify",
+          "description": "set_config('app.write_path','api',true) alongside the tenant/role GUCs.",
+          "resourceId": "r-db"
+        },
+        {
+          "path": "drizzle/",
+          "action": "create",
+          "description": "Provenance columns and their stamping trigger.",
+          "resourceId": "r-migrations"
+        },
+        {
+          "path": "test/routes/system-audit.test.ts",
+          "action": "create",
+          "description": "A sweep demotion writes an audit row naming the law and prior status; an API write is stamped `api`.",
+          "resourceId": "r-sweep-route"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/frame/sweep.ts",
+          "impactDescription": "Its demotion path changes; the existing sweep tests must pass unchanged.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "src/generated/db/schema.ts",
+          "impactDescription": "Four tables gain a column; the RLS proof and saas-readiness guard follow.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "claim_audit_log growth",
+          "impactDescription": "System mutations now write rows where they previously wrote none; volume rises with sweep frequency (decision I5).",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "system-mutations-audited",
+          "command": "npm test -- system-audit",
+          "passCriteria": "No path mutates a claim's epistemic state without an audit row.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "The hole this step closes.",
+          "cannotDetect": "Historical mutations, which left no record and cannot be reconstructed."
+        },
+        {
+          "name": "provenance",
+          "command": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/",
+          "passCriteria": "A row written outside the API is identifiable; the RLS proof passes unchanged.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "migration-idempotent",
+          "command": "npm run check:db-generate",
+          "passCriteria": "Generating twice produces no diff.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "partially-reversible",
+        "reversiblePart": "The helper, the GUC and the retrofits revert cleanly.",
+        "irreversiblePart": "Audit rows already written, and the fact that rows predating provenance carry a null path that cannot be reconstructed.",
+        "rollbackProcedure": "Revert the code; drop the columns in a separate migration. A null write_path is honest about being unknown, so the columns may simply stay.",
+        "mitigation": "Additive columns, nullable, no backfill \u2014 a null path means unknown, never 'API'.",
+        "requiredApprover": "operator"
+      },
+      "stopConditions": [
+        {
+          "trigger": "Auditing a system mutation would require bypassing the ADR-0003 transition matrix",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "The sweep has a sanctioned system-derivation path; a second bypass would widen it."
+        },
+        {
+          "trigger": "Audit volume under a scheduled worker looks unbounded",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Retention is decision I5 and must be settled BEFORE A10 ships, not after the table is large."
+        }
+      ],
+      "commitTemplate": "feat(integrity): audit system-derived mutations and stamp the write path",
+      "validationBudget": {
+        "valReq": 3,
+        "valDone": 0
+      },
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-sweep-route",
+          "r-schema",
+          "r-db"
+        ],
+        "sequentialResources": [
+          "r-migrations"
+        ],
+        "estimatedReasoningTokens": 65000
+      }
+    },
+    {
+      "id": "A4",
+      "title": "The conformance derivation (pure), keyed by law",
+      "description": "A pure function in src/domain/conformance.ts: given a problem's claims, evidence, verifications, relationships and justification sets, return every place where STORED state disagrees with what the record supports. No I/O, no HTTP, no mutation \u2014 shaped like src/domain/sweep.ts's planSweepDemotions, which is already a pure planner the route layer executes. Covers the laws whose violation is decidable from the record: VRF/DRV with no qualifying evidence (C2); VRF/DRV below declared minStrength; RFT with no contrary evidence; a justification set or depends_on chain closing a cycle (C5); a premise-bearing row with no acting session (ADR-0021); a quarantined claim serving as a premise (ADR-0014); voided evidence still counted as support. Each divergence is keyed by A1's law id, so detection, telemetry and documentation all speak one vocabulary.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A1"
+      ],
+      "scopeZones": [
+        "z-domain",
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/domain/conformance.ts",
+          "action": "create",
+          "description": "Pure divergence derivation; one named detector per law, exported for the parity guard.",
+          "resourceId": "r-conformance"
+        },
+        {
+          "path": "test/unit/conformance.test.ts",
+          "action": "create",
+          "description": "One case per divergence class, built from hand-written records with no database.",
+          "resourceId": "r-conformance"
+        },
+        {
+          "path": "test/unit/conformance-clean.test.ts",
+          "action": "create",
+          "description": "A legally-formed record produces zero findings \u2014 the false-positive floor.",
+          "resourceId": "r-conformance"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/domain/**",
+          "impactDescription": "New pure module; nothing imports it until R2.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "src/application/crud/factory.ts",
+          "impactDescription": "Its gate semantics are the specification this derivation must mirror; divergence between them is R-2.",
+          "dependencyKind": "static"
+        }
+      ],
+      "verification": [
+        {
+          "name": "per-class",
+          "command": "npm test -- conformance",
+          "passCriteria": "Every divergence class is produced from a hand-built record.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Missing or wrong divergence logic.",
+          "cannotDetect": "Whether the derivation agrees with the live gate \u2014 that is R4."
+        },
+        {
+          "name": "clean-is-silent",
+          "command": "npm test -- conformance-clean",
+          "passCriteria": "A legally-formed record yields zero findings.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "coverage",
+          "command": "npm run test:coverage",
+          "passCriteria": "All four metrics at or above 90.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; a new pure module with no callers."
+      },
+      "stopConditions": [
+        {
+          "trigger": "A law's violation turns out not to be decidable from the record alone",
+          "action": "skip-and-document",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Some gates read request context (acting session, headers) that the stored row does not retain; those cannot be reconstructed after the fact.",
+          "redundantMonitors": [
+            "operator"
+          ]
+        },
+        {
+          "trigger": "The derivation would need to re-run a verifier or fetch a source",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "That is the sweep's job, not this one; conflating them makes both expensive."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-conformance",
+          "r-factory",
+          "r-sweep-domain"
+        ],
+        "sequentialResources": [
+          "r-frame-core"
+        ],
+        "estimatedReasoningTokens": 60000
+      },
+      "commitTemplate": "feat(integrity): pure conformance derivation over the epistemic laws",
+      "validationBudget": {
+        "valReq": 3,
+        "valDone": 0
+      }
+    },
+    {
+      "id": "A5",
+      "title": "The reconciliation run",
+      "description": "POST /problems/{id}/reconcile executes R1's derivation and records the result. Findings get their own table: gateRecords is clause/trial-scoped and `findings` means an empirical finding about the problem, so recording 'this row's stored status is unsupported' in either is a category error. Where the derivation is authoritative (the evidence law) the claim is demoted to `open` \u2014 never to `refuted`, because unsupported is not false; where it is ambiguous the claim is quarantined and reported. Both are system derivations, not authored transitions, following the precedent the sweep already sets by demoting VRF claims and minting a gate record. Ships REPORT-ONLY by default (decision I1). Findings carry the law id from A1; every action goes through A3's audit helper and A2's counters, so a reconciliation action is as visible as a refusal.",
+      "size": "L",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A3",
+        "A4"
+      ],
+      "scopeZones": [
+        "z-frame",
+        "z-schema",
+        "z-tests",
+        "z-docs"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/generated/db/schema.ts",
+          "action": "modify",
+          "description": "conformance_findings table: claim, law, divergence kind, observed-at, resolution.",
+          "resourceId": "r-schema"
+        },
+        {
+          "path": "drizzle/",
+          "action": "create",
+          "description": "Migration for conformance_findings, with the tenancy trigger and RLS contract every problem-scoped table carries.",
+          "resourceId": "r-migrations"
+        },
+        {
+          "path": "src/application/frame/reconcile.ts",
+          "action": "create",
+          "description": "Route, report shape, OpenAPI injection, demote/quarantine application, event emission.",
+          "resourceId": "r-reconcile"
+        },
+        {
+          "path": "src/generated/buildApp.ts",
+          "action": "modify",
+          "description": "Register the reconcile route.",
+          "resourceId": "r-buildapp"
+        },
+        {
+          "path": "src/application/events.ts",
+          "action": "modify",
+          "description": "Catalogue ConformanceDivergenceFound / ConformanceClaimDemoted.",
+          "resourceId": "r-reconcile"
+        },
+        {
+          "path": "test/routes/reconcile.test.ts",
+          "action": "create",
+          "description": "Report shape, demotion path, quarantine path, clean problem is silent, report-only flag honoured.",
+          "resourceId": "r-reconcile"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/generated/db/schema.ts",
+          "impactDescription": "New tenant-owned table: the RLS proof list, the tenancy trigger and the saas-readiness guard all follow.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "src/application/events.ts",
+          "impactDescription": "New events must be catalogued or the event-catalog drift guard fails.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "the ledger itself",
+          "impactDescription": "In mutating mode this demotes claims. A false positive damages real epistemic state.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "detect-and-act",
+          "command": "npm test -- reconcile",
+          "passCriteria": "An illegal state is reported; in mutating mode it is demoted or quarantined; a clean problem reports nothing.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Route wiring, finding shape, demotion policy.",
+          "cannotDetect": "Whether it catches states written OUTSIDE the app \u2014 that is R3."
+        },
+        {
+          "name": "registry-drift",
+          "command": "npm test -- architecture",
+          "passCriteria": "Events catalogued, RLS list updated, doc guards green.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "migration-idempotent",
+          "command": "npm run check:db-generate",
+          "passCriteria": "Generating twice produces no diff.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "operator-review-demotion-policy",
+          "command": "git diff src/application/frame/reconcile.ts",
+          "passCriteria": "Operator confirms demote-vs-quarantine matches intent, and that report-only is the shipped default.",
+          "blocking": true,
+          "verifiedBy": "human",
+          "detectsScope": "A policy that damages the ledger on a false positive \u2014 invisible to tests that only use deliberately-illegal fixtures."
+        }
+      ],
+      "reversibility": {
+        "kind": "partially-reversible",
+        "reversiblePart": "Route, table and code all revert cleanly.",
+        "irreversiblePart": "Any demotion already applied to real claims: the prior qualityStatus is recoverable only from the finding row or a snapshot.",
+        "rollbackProcedure": "Revert the code; restore demoted claims from their conformance_findings rows, which record the prior status by design.",
+        "mitigation": "Ship report-only. Every demotion writes a finding naming the law and the prior value BEFORE mutating, so the action is auditable and undoable.",
+        "requiredApprover": "operator"
+      },
+      "stopConditions": [
+        {
+          "trigger": "Reconciliation reports findings on a problem believed to be clean",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "A false positive here is indistinguishable from a real find without reading the record by hand; shipping mutation on top of it would damage the ledger.",
+          "redundantMonitors": [
+            "operator"
+          ]
+        },
+        {
+          "trigger": "Demoting requires bypassing the ADR-0003 transition matrix",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "The sweep has a sanctioned system-derivation path; a second bypass would widen it."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-conformance",
+          "r-reconcile",
+          "r-schema"
+        ],
+        "sequentialResources": [
+          "r-migrations",
+          "r-sweep-route"
+        ],
+        "estimatedReasoningTokens": 80000
+      },
+      "commitTemplate": "feat(integrity): reconciliation run over the conformance derivation",
+      "validationBudget": {
+        "valReq": 4,
+        "valDone": 0
+      }
+    },
+    {
+      "id": "A6",
+      "title": "The system-state read model",
+      "description": "One view answering 'what is the state of this system, and of its rules?': the RULES (every law, whether it has a gate, a detector, a backstop, and how often it fired); the LEDGER (claims by qualityStatus, quarantined, dirty, unreviewed per open session); the DIVERGENCE (open conformance findings by law, and their age); and the COVERAGE \u2014 which laws are NOT checked at all, stated rather than implied clean. That last field is what keeps this honest: a report saying 'no divergence found' while silently omitting three unchecked laws is the same lie in a nicer format. The rule list is derived from A1, never restated \u2014 FRAME-VISION's 'No Ungated Layers' applies to instrumentation as much as to claims.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A1",
+        "A5"
+      ],
+      "scopeZones": [
+        "z-frame",
+        "z-tests",
+        "z-docs"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/application/frame/system-state.ts",
+          "action": "create",
+          "description": "Read model: rules, ledger composition, divergence, and explicit coverage. Derived only.",
+          "resourceId": "r-state-view"
+        },
+        {
+          "path": "src/generated/buildApp.ts",
+          "action": "modify",
+          "description": "Register the route.",
+          "resourceId": "r-buildapp"
+        },
+        {
+          "path": "test/routes/system-state.test.ts",
+          "action": "create",
+          "description": "Rules derive from the registry; an unchecked law is reported as unchecked, never as clean.",
+          "resourceId": "r-state-view"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/domain/laws.ts",
+          "impactDescription": "The view is a projection of the registry; a law added there appears here automatically.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "read cost",
+          "impactDescription": "Aggregates over claims and findings per problem; on a large ledger this is not free.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "coverage-is-explicit",
+          "command": "npm test -- system-state",
+          "passCriteria": "'No divergence found' and 'not checked' are distinguishable in the response.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "The report implying completeness it does not have.",
+          "cannotDetect": "Whether an operator READS it."
+        },
+        {
+          "name": "derived-not-authored",
+          "command": "npm test -- system-state",
+          "passCriteria": "Adding a law to the registry changes the view with no edit to the view.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "A second, hand-maintained list of rules \u2014 the drift this plan's spine exists to prevent."
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; a read-only projection with no writes."
+      },
+      "stopConditions": [
+        {
+          "trigger": "The view would need to store or cache a derived aggregate to be affordable",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "A stored aggregate is a new ungated layer and can desync \u2014 the exact defect class this plan addresses."
+        }
+      ],
+      "commitTemplate": "feat(integrity): one view of the rules, the ledger and what is not checked",
+      "validationBudget": {
+        "valReq": 3,
+        "valDone": 0
+      },
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-state-view",
+          "r-laws"
+        ],
+        "sequentialResources": [
+          "r-conformance"
+        ],
+        "estimatedReasoningTokens": 55000
+      }
+    },
+    {
+      "id": "A7",
+      "title": "The three-way parity guard: gate, detector, metric \u2014 and audit",
+      "description": "An architecture test asserting that EVERY law in A1's registry has a gate, a detector-or-declared-exclusion, AND a metric \u2014 so adding a law or a gate without detection or without instrumentation fails the build. Extends to audit: every code path that mutates epistemic state must route through A3's helper. This is the step that keeps the rest from rotting: coverage is otherwise an aspiration nobody re-checks. Deliberate exclusions (tenancy, defended three ways already; idempotency, not an epistemic law) live in an explicit map with rationales, exactly as EXCLUDED_OPERATIONS does on the MCP surface \u2014 the exclusion list is as much the deliverable as the check, because a silent gap and a declared one are different artifacts. The guard must itself be proven able to fail against a simulated unregistered law: a static check that cannot fail is the failure mode of static checks.",
+      "size": "S",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "scopeZones": [
+        "z-tests",
+        "z-docs"
+      ],
+      "fileChanges": [
+        {
+          "path": "test/architecture/law-parity.test.ts",
+          "action": "create",
+          "description": "Three-way parity over the registry: gate, detector-or-exclusion, metric. Plus: every epistemic mutation path routes through the audit helper. Matcher verified against a simulated unregistered law.",
+          "resourceId": "r-laws"
+        },
+        {
+          "path": "src/domain/laws.ts",
+          "action": "modify",
+          "description": "Export the exclusion map with rationales.",
+          "resourceId": "r-laws"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/application/crud/factory.ts",
+          "impactDescription": "Any future enforce* function now carries an obligation: a detector or a declared exclusion.",
+          "dependencyKind": "static"
+        }
+      ],
+      "verification": [
+        {
+          "name": "three-way-parity",
+          "command": "npm test -- law-parity",
+          "passCriteria": "Every law maps to a gate, a detector or exclusion, and a metric.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "A law shipped without detection or without instrumentation.",
+          "cannotDetect": "Whether the detector is CORRECT \u2014 A4 and A8 own that."
+        },
+        {
+          "name": "audit-parity",
+          "command": "npm test -- law-parity",
+          "passCriteria": "No epistemic mutation path bypasses the audit helper.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "A second silent mutation path, which is the hole A3 just closed."
+        },
+        {
+          "name": "the-guard-can-fail",
+          "command": "npm test -- law-parity",
+          "passCriteria": "The matcher reports a simulated unregistered law.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "A guard that cannot fail."
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; test plus one exported map."
+      },
+      "stopConditions": [],
+      "commitTemplate": "test(integrity): fail the build when a gate has no detector",
+      "validationBudget": {
+        "valReq": 2,
+        "valDone": 0
+      }
+    },
+    {
+      "id": "A8",
+      "title": "The adversarial bypass suite \u2014 detected AND visible",
+      "description": "The only honest test of a bypass detector is a bypass. These tests write illegal states with RAW SQL \u2014 around every gate \u2014 and assert reconciliation catches each one. Real Postgres, not pg-mem: pg-mem models no triggers, no RLS and no constraint behaviour, so a pg-mem proof here would be theatre of exactly the kind this plan exists to remove. One test per divergence class, each shaped: write the illegal state directly, run reconciliation, assert it is found, classified and acted on. Plus the negative \u2014 a legally-built problem produces zero findings \u2014 so the detector is not simply alarming on everything. Extended by this refinement: a bypass must also be OBSERVABLE. Each case asserts the finding AND that the state view (A6) reports it, the counter (A2) moved, and the audit row (A3) exists. Detection nobody can see is detection nobody acts on.",
+      "size": "L",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A5",
+        "A6"
+      ],
+      "scopeZones": [
+        "z-tests"
+      ],
+      "fileChanges": [
+        {
+          "path": "test/integration/conformance-bypass.postgres.test.ts",
+          "action": "create",
+          "description": "Per divergence class: raw-SQL illegal write, reconcile, assert detection and classification. Skipped without REAL_POSTGRES_DATABASE_URL, with an explicit skip test saying why.",
+          "resourceId": "r-rls-suite"
+        },
+        {
+          "path": "test/integration/conformance-clean.postgres.test.ts",
+          "action": "create",
+          "description": "A problem built entirely through the API yields zero findings \u2014 the false-positive proof on real infrastructure.",
+          "resourceId": "r-rls-suite"
+        },
+        {
+          "path": "test/_helpers/realPostgres.ts",
+          "action": "create",
+          "description": "Extracted create-migrate-drop harness shared with the RLS suite, so a third suite does not copy it a third time.",
+          "resourceId": "r-rls-suite"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "test/integration/tenant-rls.postgres.test.ts",
+          "impactDescription": "Adopts the extracted harness; its behaviour must not change.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "CI",
+          "impactDescription": "These suites need a real Postgres; without the env var they skip, which must be visible rather than silent.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "bypass-detected",
+          "command": "REAL_POSTGRES_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npx vitest run test/integration/conformance-bypass.postgres.test.ts",
+          "passCriteria": "Every divergence class written by raw SQL is detected and classified.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "The actual threat model \u2014 a writer that is not the application.",
+          "cannotDetect": "Divergence classes R1 does not model at all; R4 is what makes that gap visible."
+        },
+        {
+          "name": "clean-is-silent",
+          "command": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/conformance-clean.postgres.test.ts",
+          "passCriteria": "Zero findings on an API-built problem.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "rls-suite-unchanged",
+          "command": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/tenant-rls.postgres.test.ts",
+          "passCriteria": "The existing RLS proof still passes after the harness extraction.",
+          "blocking": true,
+          "verifiedBy": "automated"
+        },
+        {
+          "name": "operator-review-realism",
+          "command": "git diff test/integration/conformance-bypass.postgres.test.ts",
+          "passCriteria": "Operator confirms the raw-SQL writes represent states a real bypassing writer would produce, not states contrived to be easy to detect.",
+          "blocking": true,
+          "verifiedBy": "human",
+          "detectsScope": "A suite that proves the detector against its own assumptions \u2014 the failure mode a test author cannot see in their own work."
+        },
+        {
+          "name": "bypass-is-visible",
+          "command": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/conformance-bypass.postgres.test.ts",
+          "passCriteria": "Each detected bypass also appears in the state view, the counters and the audit log.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Detection that exists only in a test assertion and nowhere an operator would look."
+        }
+      ],
+      "reversibility": {
+        "kind": "reversible",
+        "rollbackProcedure": "git revert; test-only, and each suite creates and drops its own database."
+      },
+      "stopConditions": [
+        {
+          "trigger": "A divergence class cannot be manufactured via raw SQL because a database constraint already forbids it",
+          "action": "skip-and-document",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "That is good news and must be RECORDED as prevention rather than quietly dropped from the suite."
+        },
+        {
+          "trigger": "No real Postgres is available in the execution environment",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Substituting pg-mem here would produce a green suite that proves nothing \u2014 the precise defect this plan addresses."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-rls-suite",
+          "r-conformance"
+        ],
+        "sequentialResources": [
+          "r-reconcile"
+        ],
+        "estimatedReasoningTokens": 70000
+      },
+      "commitTemplate": "test(integrity): prove bypass detection with real out-of-band writes",
+      "validationBudget": {
+        "valReq": 4,
+        "valDone": 0
+      }
+    },
+    {
+      "id": "A9",
+      "title": "Database backstops where a law is locally expressible",
+      "description": "Constraint triggers for the rules a database can hold WITHOUT duplicating a grammar the application owns: quality_status IN ('VRF','DRV') requires at least one non-voided supporting evidence row; quality_status = 'RFT' requires at least one contrary row. These are strictly WEAKER than the application gate \u2014 existence, not type, strength or verification record \u2014 and must be documented as backstops, never as the enforcement. Precedent: claims_problem_canonical_hash_uniq is a partial unique index the factory describes as 'the backstop in real Postgres' while the application does the richer check. Write-path provenance moved to A3, where it belongs with the audit story.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A1"
+      ],
+      "scopeZones": [
+        "z-schema",
+        "z-infra",
+        "z-tests",
+        "z-docs"
+      ],
+      "fileChanges": [
+        {
+          "path": "drizzle/",
+          "action": "create",
+          "description": "Backstop constraint triggers on claims; write-path stamping trigger on the four epistemic tables.",
+          "resourceId": "r-migrations"
+        },
+        {
+          "path": "test/integration/backstops.postgres.test.ts",
+          "action": "create",
+          "description": "Raw SQL insert of an unsupported VRF is refused BY THE DATABASE; a row written outside the app is identifiable; migrations and the demo clone still run.",
+          "resourceId": "r-rls-suite"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "drizzle/",
+          "impactDescription": "Triggers fire on every claim write, including migrations, backfills and the demo tenant cloner.",
+          "dependencyKind": "runtime"
+        },
+        {
+          "path": "src/application/demo/**",
+          "impactDescription": "The workspace cloner writes claims directly; a naive trigger would break guided demos.",
+          "dependencyKind": "runtime"
+        },
+        {
+          "path": "test/integration/tenant-rls.postgres.test.ts",
+          "impactDescription": "Seeds claims directly; must keep passing unchanged.",
+          "dependencyKind": "static"
+        }
+      ],
+      "verification": [
+        {
+          "name": "backstop-refuses",
+          "command": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/backstops.postgres.test.ts",
+          "passCriteria": "A raw-SQL unsupported VRF is refused by Postgres itself; a foreign write is identifiable.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Prevention for the locally-expressible laws.",
+          "cannotDetect": "Graph-reachability laws, which remain detection-only by design."
+        },
+        {
+          "name": "nothing-legitimate-blocked",
+          "command": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/ && npm run check:db-generate",
+          "passCriteria": "Every migration, the RLS seeds and the demo clone still succeed.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "The R-1 risk: a trigger that blocks a legitimate path."
+        },
+        {
+          "name": "operator-approve-triggers",
+          "command": "git diff drizzle/",
+          "passCriteria": "Operator approves shipping enforcement triggers to existing deployments, having decided I2 (reconcile-and-clear before enabling).",
+          "blocking": true,
+          "verifiedBy": "human",
+          "detectsScope": "Existing data that already violates the backstop, which would make the trigger block the very corrections needed."
+        }
+      ],
+      "reversibility": {
+        "kind": "partially-reversible",
+        "reversiblePart": "Triggers and columns drop cleanly; the GUC is one line.",
+        "irreversiblePart": "Writes rejected by a backstop during the window it was live are simply not there; and once provenance stamping starts, rows written before it carry a null path that cannot be reconstructed.",
+        "rollbackProcedure": "DROP TRIGGER in a separate migration; the columns may stay, since a null path is honest about being unknown.",
+        "mitigation": "Run reconciliation and clear findings BEFORE enabling the trigger (decision I2), so no existing row is trapped.",
+        "requiredApprover": "operator"
+      },
+      "stopConditions": [
+        {
+          "trigger": "A backstop trigger blocks a migration, the demo cloner, or the RLS seeds",
+          "action": "rollback-step",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Legitimate direct writers are exactly the writers this plan is otherwise treating as suspect; the difference is intent and it is not visible to a trigger.",
+          "redundantMonitors": [
+            "operator"
+          ]
+        },
+        {
+          "trigger": "Existing production data already violates a backstop",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "Enabling the trigger would then prevent the corrections themselves."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-schema",
+          "r-db",
+          "r-migrations"
+        ],
+        "sequentialResources": [
+          "r-conformance",
+          "r-rls-suite"
+        ],
+        "estimatedReasoningTokens": 70000
+      },
+      "commitTemplate": "feat(integrity): database backstops for the locally-expressible laws",
+      "validationBudget": {
+        "valReq": 4,
+        "valDone": 0
+      }
+    },
+    {
+      "id": "A10",
+      "title": "Make \"periodically\" true",
+      "description": "FRAME-VISION says the system 'periodically revalidates broadly'. Today both the sweep and reconciliation are endpoints: nobody runs unless a caller asks. That is a gap between the document and the software, and it is why detection alone would still leave an unbounded window. A scheduled worker runs reconciliation per problem on an interval, under the budget-and-frontier discipline the sweep already implements. src/generated/webhooks/worker.ts is the in-repo precedent for a setInterval worker. Off by default; interval, budget and enable flag are configuration, not constants. The worker emits its own telemetry \u2014 runs, duration, findings \u2014 so an unattended process is not an unobservable one.",
+      "size": "M",
+      "assignedTo": "impl-agent",
+      "dependsOn": [
+        "A5"
+      ],
+      "scopeZones": [
+        "z-infra",
+        "z-frame",
+        "z-tests",
+        "z-docs"
+      ],
+      "fileChanges": [
+        {
+          "path": "src/generated/webhooks/worker.ts",
+          "action": "modify",
+          "description": "Extract the interval-worker lifecycle so a second worker does not copy it.",
+          "resourceId": "r-worker"
+        },
+        {
+          "path": "src/application/frame/reconcile-worker.ts",
+          "action": "create",
+          "description": "Scheduled reconciliation: budgeted, resumable, off by default, emits per-run events.",
+          "resourceId": "r-reconcile"
+        },
+        {
+          "path": "src/generated/buildApp.ts",
+          "action": "modify",
+          "description": "Start the worker when configured.",
+          "resourceId": "r-buildapp"
+        },
+        {
+          "path": "test/unit/reconcile-worker.test.ts",
+          "action": "create",
+          "description": "Runs on the interval, honours the budget, records a frontier, is a no-op when disabled.",
+          "resourceId": "r-reconcile"
+        }
+      ],
+      "blastRadius": [
+        {
+          "path": "src/generated/webhooks/worker.ts",
+          "impactDescription": "The interval-worker lifecycle is extracted and shared, so the webhook relay's start/stop path changes with it.",
+          "dependencyKind": "static"
+        },
+        {
+          "path": "src/generated/buildApp.ts",
+          "impactDescription": "Every process that builds the app would start the worker if enabled \u2014 including test harnesses.",
+          "dependencyKind": "runtime"
+        },
+        {
+          "path": "the ledger itself",
+          "impactDescription": "In mutating mode this changes epistemic state with no operator in the loop.",
+          "dependencyKind": "runtime"
+        }
+      ],
+      "verification": [
+        {
+          "name": "runs-unattended",
+          "command": "npm test -- reconcile-worker",
+          "passCriteria": "An illegal state is found with no endpoint call; disabled means zero runs.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "Scheduling, budget, enable flag.",
+          "cannotDetect": "Long-horizon behaviour under production load."
+        },
+        {
+          "name": "no-worker-in-tests",
+          "command": "npm test",
+          "passCriteria": "The suite does not start a background worker implicitly.",
+          "blocking": true,
+          "verifiedBy": "automated",
+          "detectsScope": "A worker leaking into every harness and mutating fixtures."
+        },
+        {
+          "name": "operator-approve-unattended-mutation",
+          "command": "git diff src/application/frame/reconcile-worker.ts",
+          "passCriteria": "Operator approves the default posture (off; report-only when on) before this ships.",
+          "blocking": true,
+          "verifiedBy": "human",
+          "detectsScope": "Unattended mutation of epistemic state \u2014 the R-6 risk, which no test can consent to on the operator's behalf."
+        }
+      ],
+      "reversibility": {
+        "kind": "partially-reversible",
+        "reversiblePart": "The worker is off by default and revert is a config change.",
+        "irreversiblePart": "Any demotion it applied while running unattended.",
+        "rollbackProcedure": "Disable the flag; restore from conformance_findings, which record the prior status.",
+        "mitigation": "Ships off. Report-only when first enabled. Every run emits an event so the operator can see it happened at all.",
+        "requiredApprover": "operator"
+      },
+      "stopConditions": [
+        {
+          "trigger": "The worker starts inside the test harness or the demo tenant",
+          "action": "rollback-step",
+          "escalateTo": "operator",
+          "maxRetries": 0,
+          "blindSpotRisk": "A background mutator inside a test run produces failures that look like flakes and are diagnosed as flakes."
+        },
+        {
+          "trigger": "A scheduled run exceeds its budget without recording a frontier",
+          "action": "halt-and-escalate",
+          "escalateTo": "operator",
+          "maxRetries": 1,
+          "blindSpotRisk": "Silent truncation reported as full coverage is the exact thing the sweep discipline forbids."
+        }
+      ],
+      "resourceRequirements": {
+        "simultaneousResources": [
+          "r-worker",
+          "r-reconcile",
+          "r-buildapp"
+        ],
+        "sequentialResources": [
+          "r-sweep-route"
+        ],
+        "estimatedReasoningTokens": 60000
+      },
+      "handoffTemplate": {
+        "completedSummary": "A1-A9 have landed: the laws are enumerable and served, every gate decision is counted, every system mutation is audited, divergence is derivable and detectable, proved against real out-of-band writes and visible in all three instruments, guarded against drift, and prevented at the database for the locally-expressible laws.",
+        "resumptionContext": "R6 makes detection unattended. Read docs/ledger-integrity-plan.md and decision I1 before starting: whether the run MUTATES is an operator decision, and this step must ship with the posture the operator chose, off by default either way.",
+        "filesOfInterest": [
+          "src/application/frame/reconcile-worker.ts",
+          "src/generated/webhooks/worker.ts",
+          "docs/ledger-integrity-plan.md"
+        ],
+        "openQuestions": [
+          "What interval is defensible per problem size?",
+          "Should the worker also drive the enumeration sweep, or stay narrow?"
+        ],
+        "blockers": [],
+        "estimatedCompressionLoss": 0.3
+      },
+      "commitTemplate": "feat(integrity): scheduled reconciliation so \"periodically\" is true",
+      "validationBudget": {
+        "valReq": 3,
+        "valDone": 0
+      }
+    }
+  ],
+  "executionOrder": {
+    "sequence": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "A8",
+      "A9",
+      "A10"
+    ],
+    "parallelizableGroups": [
+      [
+        "A2",
+        "A3",
+        "A4"
+      ]
+    ]
+  },
+  "risks": [
+    {
+      "id": "R-1",
+      "description": "Backstop triggers reject legitimate writes \u2014 migrations, backfills, the demo tenant cloner \u2014 and break deploys.",
+      "severity": "high",
+      "likelihood": "likely",
+      "affectedSteps": [
+        "A9"
+      ],
+      "mitigation": "Scope the triggers to the epistemic columns and test every legitimate write path before shipping. A trigger that blocks a migration is worse than the hole it closes.",
+      "fallback": "Ship detection only (R2/R3) and leave prevention unshipped.",
+      "ownerId": "operator",
+      "relatedConstraint": "error-propagation"
+    },
+    {
+      "id": "R-2",
+      "description": "The detector disagrees with the gate, so the same state is legal on write and illegal on read.",
+      "severity": "high",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "A4",
+        "A7"
+      ],
+      "mitigation": "R4's parity guard names the pairing; each detector test asserts against the SAME fixture as the gate test. Disagreement becomes a build failure rather than a runtime surprise.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "semantic-residual"
+    },
+    {
+      "id": "R-3",
+      "description": "Reconciliation demotes a legitimately-earned claim and damages the ledger.",
+      "severity": "critical",
+      "likelihood": "unlikely",
+      "affectedSteps": [
+        "A5",
+        "A10"
+      ],
+      "mitigation": "Demote only where the derivation is authoritative; quarantine elsewhere. Write the finding, including the prior status, BEFORE mutating. Ship report-only (decision I1).",
+      "fallback": "Restore from conformance_findings; disable mutation.",
+      "ownerId": "operator",
+      "relatedConstraint": "trust-authority"
+    },
+    {
+      "id": "R-4",
+      "description": "Reconciliation re-derives whole problems and is too expensive to run often enough to matter.",
+      "severity": "medium",
+      "likelihood": "likely",
+      "affectedSteps": [
+        "A5",
+        "A10"
+      ],
+      "mitigation": "Reuse the sweep's budget-and-frontier discipline rather than inventing one; report partial coverage, never truncate silently.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "context-capacity"
+    },
+    {
+      "id": "R-5",
+      "description": "Provenance stamping interferes with the tenancy triggers or RLS and weakens isolation.",
+      "severity": "high",
+      "likelihood": "unlikely",
+      "affectedSteps": [
+        "A9"
+      ],
+      "mitigation": "Separate column, separate trigger, and the existing real-Postgres RLS proof must pass unchanged.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "scope-boundary"
+    },
+    {
+      "id": "R-6",
+      "description": "The scheduled worker mutates epistemic state unattended and surprises an operator.",
+      "severity": "high",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "A10"
+      ],
+      "mitigation": "Off by default; report-only when first enabled; every run emits an event; the default posture requires explicit operator approval before shipping.",
+      "ownerId": "operator",
+      "relatedConstraint": "trust-authority"
+    },
+    {
+      "id": "R-7",
+      "description": "The bypass suite proves the detector against its own assumptions \u2014 illegal states contrived to be easy to detect rather than states a real bypassing writer would produce.",
+      "severity": "high",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "A8"
+      ],
+      "mitigation": "Operator reviews the raw-SQL writes for realism; every state is written by a path a human or script would plausibly take (an UPDATE of one column, a straight INSERT), never by constructing the detector's expected input.",
+      "ownerId": "operator",
+      "relatedConstraint": "verification-gap"
+    },
+    {
+      "id": "R-8",
+      "description": "Detection covers only what R1 models, and an unmodelled law reads as 'clean' rather than 'unchecked'.",
+      "severity": "medium",
+      "likelihood": "almost-certain",
+      "affectedSteps": [
+        "A4",
+        "A7"
+      ],
+      "mitigation": "R4 makes the uncovered set explicit and declared. The report must distinguish 'no divergence found' from 'this law is not checked' \u2014 silence about an unchecked law is the same lie this plan exists to remove.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "verification-gap"
+    },
+    {
+      "id": "R-9",
+      "description": "Metric cardinality explodes \u2014 labelling by law is safe, labelling by claim or tenant is not.",
+      "severity": "medium",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "A2"
+      ],
+      "mitigation": "Labels are bounded to the law registry and the outcome, by construction. Per-claim detail belongs in conformance findings and the audit log, which are queryable; a counter is not a database.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "context-capacity"
+    },
+    {
+      "id": "R-10",
+      "description": "Telemetry becomes the new ungated layer \u2014 a view nobody validates, drifting from the gates it claims to describe.",
+      "severity": "medium",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "A2",
+        "A6"
+      ],
+      "mitigation": "A1's registry is the single source and A7 enforces three-way parity. FRAME-VISION's 'No Ungated Layers' applies to instrumentation as much as to claims: these views are derived, never authored.",
+      "fallback": "If a view must be hand-maintained, it is documentation and must be labelled as such, not served as state.",
+      "ownerId": "operator",
+      "relatedConstraint": "semantic-residual"
+    },
+    {
+      "id": "R-11",
+      "description": "Audit rows for system mutations balloon the table under a scheduled worker.",
+      "severity": "medium",
+      "likelihood": "possible",
+      "affectedSteps": [
+        "A3",
+        "A10"
+      ],
+      "mitigation": "The worker is budgeted and a reconciliation that changes nothing writes nothing. Retention is decision I5, settled BEFORE A10 ships.",
+      "ownerId": "operator",
+      "relatedConstraint": "constraint-debt"
+    },
+    {
+      "id": "R-12",
+      "description": "The instrumentation hook becomes a fault path: a failure inside the telemetry turns a clean 422 refusal into a 500.",
+      "severity": "high",
+      "likelihood": "unlikely",
+      "affectedSteps": [
+        "A2"
+      ],
+      "mitigation": "The hook sits in the error factory and must never throw; a dedicated test drives it with a failing registry and asserts the envelope is unchanged. Telemetry observes the contract, never shapes it.",
+      "ownerId": "impl-agent",
+      "relatedConstraint": "error-propagation"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "I0",
+      "timestamp": "2026-08-15T03:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "The laws stay in the application; the database gets weaker backstops",
+      "chosen": "Keep the 13 gates as the primary enforcement and add strictly-weaker database backstops only where a law is locally expressible, documented as backstops.",
+      "alternatives": [
+        {
+          "option": "Move the laws into the database",
+          "rejectionReason": "The agent contract (ADR-0015/0016) requires every refusal to carry law, violations[].rule and an actionable remediation. A raw constraint violation carries none of that, and the refusal quality is the product."
+        },
+        {
+          "option": "Duplicate the graph rules as recursive-CTE triggers",
+          "rejectionReason": "A second implementation of a grammar the application owns \u2014 the defect ADR-0020 established."
+        }
+      ],
+      "reversible": false,
+      "affectedSteps": [
+        "A4",
+        "A9"
+      ]
+    },
+    {
+      "id": "I1",
+      "timestamp": "2026-08-15T03:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "Does reconciliation mutate, or only report?",
+      "chosen": "OPEN \u2014 operator. Recommendation: ship report-only in R2 and enable mutation behind a flag only after R3 proves the detector against real bypasses.",
+      "alternatives": [
+        {
+          "option": "Mutate from the start",
+          "rejectionReason": "A false positive demotes a legitimately-earned claim, and the detector is unproven against real bypasses until R3."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "A5",
+        "A10"
+      ]
+    },
+    {
+      "id": "I2",
+      "timestamp": "2026-08-15T03:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "Do backstop triggers ship to existing deployments?",
+      "chosen": "OPEN \u2014 operator. Recommendation: run reconciliation first, clear the findings, then enable the trigger.",
+      "alternatives": [
+        {
+          "option": "Enable immediately",
+          "rejectionReason": "Existing data may already violate the backstop, in which case the trigger blocks the very corrections needed to satisfy it."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "A9"
+      ]
+    },
+    {
+      "id": "I3",
+      "timestamp": "2026-08-15T03:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "Should qualityStatus eventually be derived on read, like the S6 counters?",
+      "chosen": "OPEN. The strongest possible answer to this whole plan \u2014 you cannot desync a value that is never stored \u2014 and likely prohibitive for graph-reachable state. Worth a spike, not a commitment.",
+      "alternatives": [
+        {
+          "option": "Commit to it now",
+          "rejectionReason": "Deriving proved_now per read means graph traversal per claim read; the cost is unknown and probably prohibitive."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": []
+    },
+    {
+      "id": "I4",
+      "timestamp": "2026-08-15T04:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "Does the analytical layer stay in-process, or export?",
+      "chosen": "OPEN \u2014 operator. In-process (/metrics plus the A6 read model) adds no dependency and no new failure mode. Exporting to a TSDB or an OTel collector buys history and alerting at the cost of an operational surface. A1-A3 are useful either way; this decides A6's ambition.",
+      "alternatives": [
+        {
+          "option": "Adopt OpenTelemetry now",
+          "rejectionReason": "observability.ts already implements the counters, histograms and registry this plan needs; a new stack is operational cost bought before the value is demonstrated."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "A6"
+      ]
+    },
+    {
+      "id": "I5",
+      "timestamp": "2026-08-15T04:00:00+00:00",
+      "decidedBy": "operator",
+      "title": "Audit and finding retention",
+      "chosen": "OPEN \u2014 operator. A scheduled worker writing audit rows indefinitely needs a policy. Must be settled BEFORE A10 ships, not after the table is large.",
+      "alternatives": [
+        {
+          "option": "Defer until it hurts",
+          "rejectionReason": "Retention decided under pressure on a large table is a migration, not a setting."
+        }
+      ],
+      "reversible": true,
+      "affectedSteps": [
+        "A3",
+        "A10"
+      ]
+    }
+  ],
+  "dataSyncRules": {
+    "syncRules": [
+      {
+        "sourceOfTruth": [
+          "src/domain/laws.ts"
+        ],
+        "derivedArtifacts": [
+          "GET /frame/laws",
+          "src/application/frame/system-state.ts",
+          "test/architecture/law-parity.test.ts",
+          "static/refs/human-readable/frame-vocabulary.md"
+        ],
+        "regenerateCommand": "npm test -- law-parity && npm run check:docs",
+        "trigger": {
+          "kind": "after-every-step"
+        }
+      },
+      {
+        "sourceOfTruth": [
+          "src/generated/db/schema.ts"
+        ],
+        "derivedArtifacts": [
+          "drizzle/"
+        ],
+        "regenerateCommand": "npm run db:generate",
+        "trigger": {
+          "kind": "after-steps",
+          "stepIds": [
+            "R2",
+            "R5"
+          ]
+        }
+      },
+      {
+        "sourceOfTruth": [
+          "src/application/events.ts"
+        ],
+        "derivedArtifacts": [
+          "GET /frame/vocabulary"
+        ],
+        "regenerateCommand": "npm test -- event-catalog",
+        "trigger": {
+          "kind": "after-steps",
+          "stepIds": [
+            "R2",
+            "R6"
+          ]
+        }
+      },
+      {
+        "sourceOfTruth": [
+          "src/application/crud/factory.ts",
+          "src/domain/conformance.ts"
+        ],
+        "derivedArtifacts": [
+          "test/architecture/gate-detector-parity.test.ts"
+        ],
+        "regenerateCommand": "npm test -- gate-detector-parity",
+        "trigger": {
+          "kind": "after-every-step"
+        }
+      },
+      {
+        "sourceOfTruth": [
+          "src/generated/db/schema.ts"
+        ],
+        "derivedArtifacts": [
+          "docs/**",
+          "README.md",
+          "FRAME-VISION.md"
+        ],
+        "regenerateCommand": "npm run check:docs",
+        "trigger": {
+          "kind": "after-every-step"
+        }
+      }
+    ],
+    "migrationPolicy": {
+      "migrationFiles": [
+        "drizzle/"
+      ],
+      "idempotent": true,
+      "applicationMechanism": "drizzle-kit migrate, applied on boot in the composed stack",
+      "failurePolicy": "Halt and escalate. Enforcement triggers ship only after reconciliation has run and its findings are cleared (decision I2); a trigger that blocks the correction of pre-existing data is worse than the data."
+    }
+  },
+  "acceptanceCriteria": [
+    {
+      "description": "Every enforced law is served by GET /frame/laws, derived from the same constants the gates use.",
+      "verificationCommand": "npm test -- laws",
+      "passCriteria": "Served set equals enforced set."
+    },
+    {
+      "description": "/metrics answers how often each law fired, against a denominator of allowed gated writes.",
+      "verificationCommand": "npm test -- metrics-laws",
+      "passCriteria": "One series per registry law, plus the denominator."
+    },
+    {
+      "description": "No path mutates a claim's epistemic state without an audit row \u2014 including the sweep.",
+      "verificationCommand": "npm test -- system-audit",
+      "passCriteria": "Every mutation path writes actor, law and prior value."
+    },
+    {
+      "description": "A row written outside the API is identifiable as such.",
+      "verificationCommand": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/",
+      "passCriteria": "written_by_path distinguishes API writes from foreign ones."
+    },
+    {
+      "description": "Every divergence class is produced by a pure function with no database, keyed by law id.",
+      "verificationCommand": "npm test -- conformance",
+      "passCriteria": "One passing case per class."
+    },
+    {
+      "description": "A hand-written illegal state is detected, classified, audited, counted, and acted on per posture.",
+      "verificationCommand": "npm test -- reconcile",
+      "passCriteria": "Finding, audit row and counter all move."
+    },
+    {
+      "description": "Detection is proved through a REAL bypass, and the bypass is visible in the state view, the counters and the audit log.",
+      "verificationCommand": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/conformance-bypass.postgres.test.ts",
+      "passCriteria": "Every class caught and visible in all three instruments."
+    },
+    {
+      "description": "A legally-built problem produces zero findings in all three instruments.",
+      "verificationCommand": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/conformance-clean.postgres.test.ts",
+      "passCriteria": "Silent everywhere."
+    },
+    {
+      "description": "The state view distinguishes 'no divergence found' from 'this law is not checked'.",
+      "verificationCommand": "npm test -- system-state",
+      "passCriteria": "Unchecked laws enumerated, never implied clean."
+    },
+    {
+      "description": "Adding a law or gate without a detector, a metric, or an audit path fails the build.",
+      "verificationCommand": "npm test -- law-parity",
+      "passCriteria": "Guard proven to fail against a simulated unregistered law."
+    },
+    {
+      "description": "An unsupported VRF is refused by the database itself, independent of the application.",
+      "verificationCommand": "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/backstops.postgres.test.ts",
+      "passCriteria": "Raw-SQL insert rejected by Postgres."
+    },
+    {
+      "description": "With the worker enabled, detection happens with no caller and the run is observable.",
+      "verificationCommand": "npm test -- reconcile-worker",
+      "passCriteria": "Finding appears with no endpoint call; run emits telemetry."
+    },
+    {
+      "description": "Lint, suite, doc guard and migration idempotency pass; coverage holds the 90% floor.",
+      "verificationCommand": "npm run lint && npm test && npm run check:docs && npm run check:db-generate && npm run test:coverage",
+      "passCriteria": "All exit zero."
+    }
+  ],
+  "mergeStrategy": {
+    "targetBranch": "main",
+    "method": "merge-commit",
+    "requiredGates": [
+      "npm run lint",
+      "npm test",
+      "npm run test:coverage",
+      "npm run check:docs",
+      "npm run check:db-generate",
+      "REAL_POSTGRES_DATABASE_URL=\u2026 npx vitest run test/integration/"
+    ],
+    "approvers": [
+      "operator"
+    ]
+  },
+  "futureWork": [
+    {
+      "title": "Spike: derive qualityStatus on read",
+      "description": "The S6 counters prove that derive-on-read is immune to an untrusted writer, because there is nothing stored to desync. Measure what it would cost to answer proved_now per claim read over a real problem graph before committing to or discarding it.",
+      "dependsOnDecisions": [
+        "I3"
+      ],
+      "targetPhase": "post-R6"
+    },
+    {
+      "title": "Access-layer hardening",
+      "description": "Revoke direct DML from every role but the application and migrations; audit connections. Reduces WHO can bypass rather than making a bypass visible \u2014 complementary to this plan, not a substitute.",
+      "dependsOnDecisions": [],
+      "targetPhase": "unscheduled"
+    },
+    {
+      "title": "Extend conformance to the RDF/SPARQL projection",
+      "description": "The triplestore is a derived view of the same claims. If it can drift from Postgres, it is another ungated layer, and the same detector shape applies.",
+      "dependsOnDecisions": [],
+      "targetPhase": "unscheduled"
+    },
+    {
+      "title": "Seed-completeness guard for every proof suite",
+      "description": "Three tenant-owned tables were once listed in the RLS proof but never seeded, so the suite proved nothing for those tables. A guard asserting every listed table is also seeded would make that class of gap impossible rather than merely fixed \u2014 and the bypass suite has the same shape of risk.",
+      "dependsOnDecisions": [],
+      "targetPhase": "unscheduled"
+    },
+    {
+      "title": "Export the analytical layer, if decision I4 goes that way",
+      "description": "In-process /metrics plus the A6 read model give a point-in-time view with no new dependency. History, alerting and cross-problem trend analysis need an exporter. Worth doing only once A1-A6 have demonstrated that the signals are the right ones \u2014 an exporter for the wrong signals is cost without insight.",
+      "dependsOnDecisions": [
+        "I4"
+      ],
+      "targetPhase": "post-A6"
+    }
+  ]
+}
