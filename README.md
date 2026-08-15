@@ -202,7 +202,19 @@ so a bare `docker compose up` starts all three; there is no API-only variant.
 > doc-drift guard (`npm run check:docs`) checks documented ports against
 > `docker-compose.yml`.
 
-Health probes: `GET /healthz`, `GET /readyz`. Prometheus metrics: `GET /metrics`.
+Health probes: `GET /healthz`, `GET /readyz`. Prometheus metrics: `GET /metrics`
+— including `frame_law_refusals_total{law, rule}` and
+`frame_gated_writes_total{entity, outcome}` (ADR-0024), which together make
+enforcement a **rate** rather than an anecdote:
+
+```promql
+sum by (entity) (rate(frame_gated_writes_total{outcome="refused"}[1h]))
+  / sum by (entity) (rate(frame_gated_writes_total[1h]))
+```
+
+A gate whose refusal rate is flat zero over a long window is either genuinely
+unreachable or vestigial. Until conformance detectors exist, this is the only
+signal that tells those apart.
 
 API documentation:
 
@@ -406,11 +418,11 @@ Beyond the CRUD surface above, these routes are registered from
 | Admin control plane (19, `ops_admin` only) | `GET/POST /admin/tenants`, `GET /admin/tenants/{id}`, `GET /admin/usage`, and per-tenant `suspend` · `reactivate` · `offboard` · `usage` · `recovery-policy` · `model-configs/{service}` · `api-keys` (+ `rotate`, `revoke`) · `memberships` | [tenancy/routes.ts](./src/application/tenancy/routes.ts) |
 | RDF / triple store (Phase 1) | `POST /sparql`, `POST /problems/{id}/sync`, `POST /problems/{id}/rdf/query`, `GET /problems/{id}/export`, `GET /problems/{id}/validate` | [rdf/](./src/application/rdf/) |
 | Evaluation | `GET /problems/{id}/metrics`, `GET /problems/{id}/brief`, `GET /problems/{id}/generativeness` | [evaluation/](./src/application/evaluation/) |
-| FRAME | `GET /frame/vocabulary`, `GET /problems/{id}/dossier`, `GET /problems/{id}/frontier` | [frame/](./src/application/frame/) |
+| FRAME | `GET /frame/vocabulary`, `GET /frame/laws`, `GET /problems/{id}/dossier`, `GET /problems/{id}/frontier` | [frame/](./src/application/frame/) |
 | Resolvable evidence (ADR-0005) | `POST /quotations/{id}/resolve` — check a quotation against the doc-ray/scrapper span its `sourceLocator` cites; mints a GT-4 gate record (`DOC_RAY_URL`/`SCRAPPER_URL` hooks) | [quotations/](./src/application/quotations/) |
 | Dedup review | `GET /dedup-reviews`, `POST /dedup-reviews/{id}/resolve` | [dedup-review.ts](./src/application/dedup-review.ts) |
 | Papers / import | `GET /problems/{id}/paper`, `POST /problems/{id}/import`, `POST /problems/{id}/bibliography/import` | [papers/](./src/application/papers/), [import/](./src/application/import/) |
-| Observability | `GET /metrics` (Prometheus) | [buildApp.ts](./src/generated/buildApp.ts) |
+| Observability | `GET /metrics` (Prometheus) — HTTP series plus per-law enforcement counters (ADR-0024) | [observability.ts](./src/generated/middleware/observability.ts) |
 
 > **Removed:** the spec claim-lifecycle transition commands
 > (`POST /claims/{id}/{submit,verify,contest,refute,supersede,retract}`). Their

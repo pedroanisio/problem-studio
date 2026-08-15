@@ -50,6 +50,10 @@ Every rejected write returns RFC 9457 `application/problem+json`:
 `GET /frame/vocabulary` serves the live enums, the claim transition matrix and
 the event catalogue — read from the same constants the write path enforces, so
 it cannot drift from what the API actually does.
+`GET /frame/laws` dereferences the `law` field: every rule the API enforces,
+with its title, the ADR or vision section that introduced it, and the
+`violations[].rule` values it can emit. Both routes are public, so a refusal is
+resolvable before you authenticate.
 
 ## The session loop
 
@@ -174,7 +178,14 @@ for it first is the most common modelling error in this system.
 ## The refusals you will meet
 
 Each row is a real gate. Dispatch on `remediation.action`; `law` tells you which
-rule of the method stopped you.
+rule of the method stopped you. The table below is the common set; `GET
+/frame/laws` is the complete, authoritative one, so resolve an unfamiliar `law`
+there rather than guessing from its name.
+
+That route also reports `coverage`. Today it reads `withDetector: 0,
+withBackstop: 0` — **nothing catches a violation written around a gate, and no
+database constraint holds one.** Read that as *unchecked*, never as *clean*: the
+laws below are enforced on the HTTP write path and nowhere else.
 
 | `law` | `violations[].rule` | `remediation.action` | Your move |
 |---|---|---|---|
@@ -380,6 +391,7 @@ again**: your disposition is now older than the claim.
 | Next-researcher handoff | `GET /problems/{problemId}/brief` |
 | Metrics / generativeness | `GET /problems/{problemId}/metrics` · `/generativeness` |
 | Live enums + transition matrix | `GET /frame/vocabulary` |
+| Every enforced law + coverage gap | `GET /frame/laws` |
 | Error class reference | `GET /errors/{error_class}` |
 | RDF projection / SPARQL | `GET /problems/{problemId}/export` · `POST /problems/{problemId}/rdf/query` |
 
