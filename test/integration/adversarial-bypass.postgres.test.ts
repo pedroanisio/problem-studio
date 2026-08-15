@@ -283,6 +283,67 @@ suite("A8 — the adversarial bypass suite", () => {
     return id;
   }
 
+  /**
+   * A claim and its evidence in ONE transaction — the only way a gated status
+   * can be written raw since ADR-0029's deferred backstop.
+   *
+   * That the helper has to exist at all is the result A9 was after: three of the
+   * bypasses below stopped being writable and became `rejects.toThrow`.
+   */
+  async function rawClaimWithEvidence(
+    t: keyof typeof T,
+    problemId: string,
+    claimOver: Parameters<typeof rawClaim>[2],
+    evidenceOver: Parameters<typeof rawEvidence>[3],
+  ): Promise<string> {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const claimId = randomUUID();
+      await client.query(
+        `INSERT INTO "claims" ("id","tenant_id","problem_id","agent_id","statement","domain_context","kind",
+           "quality_status","lifecycle_phase","lifecycle_status","confidence_level","falsifier","quarantined",
+           "min_strength","created_at","updated_at","version")
+         VALUES ($1,$2,$3,$4,$5,'adv','empirical',$6,$7,$8,'moderate',$9,false,$10,now(),now(),1)`,
+        [
+          claimId,
+          T[t].tenant,
+          problemId,
+          T[t].agentId,
+          `raw claim ${claimId.slice(0, 8)}`,
+          claimOver?.qualityStatus ?? "ASR",
+          claimOver?.lifecyclePhase ?? "ACT",
+          claimOver?.lifecycleStatus ?? "asserted",
+          "a concrete counterexample would refute this",
+          claimOver?.minStrength ?? null,
+        ],
+      );
+      await client.query(
+        `INSERT INTO "evidence" ("id","tenant_id","problem_id","claim_id","kind","evidence_type","strength",
+           "lifecycle","supports","note","added_by_agent_id","added_at","version")
+         VALUES ($1,$2,$3,$4,'derivation',$5,$6,$7,$8,'raw',$9,now(),1)`,
+        [
+          randomUUID(),
+          T[t].tenant,
+          problemId,
+          claimId,
+          evidenceOver?.evidenceType ?? "E:PRF",
+          evidenceOver?.strength ?? "checked",
+          evidenceOver?.lifecycle ?? "valid",
+          evidenceOver?.supports ?? true,
+          T[t].agentId,
+        ],
+      );
+      await client.query("COMMIT");
+      return claimId;
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
   const reconcile = async (t: keyof typeof T, problemId: string, posture?: "report" | "enforce") => {
     const res = await post(t, `/problems/${problemId}/reconcile`, posture ? { posture } : {});
     expect(res.statusCode, res.body).toBe(200);
@@ -292,24 +353,56 @@ suite("A8 — the adversarial bypass suite", () => {
   // ── 1. every gate, bypassed ──────────────────────────────────────────────
 
   describe("a bypass written around every gate is detected", () => {
-    it("C2 · a VRF claim with NO evidence at all", async () => {
-      // The gate refuses this outright (`add_evidence`). Raw SQL does not care.
+    // ── what A9's backstop now makes IMPOSSIBLE, not merely detectable ────
+    //
+    // These three were writable when this suite was first written, and each
+    // produced a finding. ADR-0029's deferred constraint trigger closed them:
+    // Postgres itself refuses the write. The tests stay — inverted — because a
+    // bypass that stopped being possible is the most valuable thing this file
+    // can record, and because a regression that reopened one would otherwise
+    // look like a passing detector test.
+
+    it("PREVENTED · a VRF claim with NO evidence at all", async () => {
       const p = await problem("bypass", "c2-none");
-      const claim = await rawClaim("bypass", p, { qualityStatus: "VRF", lifecycleStatus: "proven" });
-
-      const run = await reconcile("bypass", p);
-
-      const finding = run.findings.find((f: any) => f.affectedClaimId === claim);
-      expect(finding, "a VRF claim with no evidence must be caught").toBeDefined();
-      expect(finding.law).toBe("C2");
-      expect(finding.rule).toBe("claim-evidence-law");
-      expect(finding.observed).toBe("VRF");
+      await expect(
+        rawClaim("bypass", p, { qualityStatus: "VRF", lifecycleStatus: "proven" }),
+      ).rejects.toThrow(/claim_requires_supporting_evidence/);
     });
 
-    it("C2 · a VRF claim with qualifying evidence but NO verification record", async () => {
+    it("PREVENTED · an RFT claim with no counter-evidence", async () => {
+      const p = await problem("bypass", "c2-rft");
+      await expect(
+        rawClaim("bypass", p, { qualityStatus: "RFT", lifecyclePhase: "SUP", lifecycleStatus: "refuted" }),
+      ).rejects.toThrow(/claim_requires_contrary_evidence/);
+    });
+
+    it("PREVENTED · a proved claim whose only support is voided", async () => {
+      const p = await problem("bypass", "void");
+      await expect(
+        rawClaimWithEvidence(
+          "bypass",
+          p,
+          { qualityStatus: "VRF", lifecycleStatus: "proven" },
+          { evidenceType: "E:PRF", lifecycle: "voided" },
+        ),
+      ).rejects.toThrow(/claim_requires_supporting_evidence/);
+    });
+
+    // ── what remains DETECT-ONLY, and why ─────────────────────────────────
+    //
+    // The backstop checks EXISTENCE, never grade, strength or the verification
+    // record — duplicating that grammar in PL/pgSQL would put a second authority
+    // on evidence where the drift is invisible. So these three are still
+    // writable, and reconciliation is the only thing that catches them.
+
+    it("DETECT-ONLY · a VRF claim with qualifying evidence but NO verification record", async () => {
       const p = await problem("bypass", "c2-verif");
-      const claim = await rawClaim("bypass", p, { qualityStatus: "VRF", lifecycleStatus: "proven" });
-      await rawEvidence("bypass", p, claim, { evidenceType: "E:PRF" });
+      const claim = await rawClaimWithEvidence(
+        "bypass",
+        p,
+        { qualityStatus: "VRF", lifecycleStatus: "proven" },
+        { evidenceType: "E:PRF" },
+      );
 
       const run = await reconcile("bypass", p);
 
@@ -318,50 +411,30 @@ suite("A8 — the adversarial bypass suite", () => {
       );
     });
 
-    it("C2 · a DRV claim whose evidence is too weak to derive from", async () => {
+    it("DETECT-ONLY · a DRV claim whose evidence is too WEAK to derive from", async () => {
+      // E:HEU is real supporting evidence, so the trigger admits it. Only the
+      // application knows E:HEU cannot carry a DRV.
       const p = await problem("bypass", "c2-drv");
-      const claim = await rawClaim("bypass", p, { qualityStatus: "DRV" });
-      await rawEvidence("bypass", p, claim, { evidenceType: "E:HEU" });
+      const claim = await rawClaimWithEvidence(
+        "bypass",
+        p,
+        { qualityStatus: "DRV" },
+        { evidenceType: "E:HEU" },
+      );
 
       const run = await reconcile("bypass", p);
 
       expect(run.findings.find((f: any) => f.affectedClaimId === claim).law).toBe("C2");
     });
 
-    it("C2 · an RFT claim with no counter-evidence", async () => {
-      const p = await problem("bypass", "c2-rft");
-      const claim = await rawClaim("bypass", p, {
-        qualityStatus: "RFT",
-        lifecyclePhase: "SUP",
-        lifecycleStatus: "refuted",
-      });
-
-      const run = await reconcile("bypass", p);
-
-      expect(run.findings.find((f: any) => f.affectedClaimId === claim).law).toBe("C2");
-    });
-
-    it("ADR-0011 · a proved claim whose only support is voided", async () => {
-      const p = await problem("bypass", "void");
-      const claim = await rawClaim("bypass", p, { qualityStatus: "VRF", lifecycleStatus: "proven" });
-      await rawEvidence("bypass", p, claim, { evidenceType: "E:PRF", lifecycle: "voided" });
-      await rawVerification("bypass", claim);
-
-      const run = await reconcile("bypass", p);
-
-      const finding = run.findings.find((f: any) => f.affectedClaimId === claim);
-      expect(finding.law).toBe("ADR-0011:evidence-lifecycle");
-      expect(finding.rule).toBe("evidence-void-terminal");
-    });
-
-    it("ADR-0011 · support below the claim's own declared strength floor", async () => {
+    it("DETECT-ONLY · support below the claim's own declared strength floor", async () => {
       const p = await problem("bypass", "strength");
-      const claim = await rawClaim("bypass", p, {
-        qualityStatus: "VRF",
-        lifecycleStatus: "proven",
-        minStrength: "witnessed",
-      });
-      await rawEvidence("bypass", p, claim, { evidenceType: "E:PRF", strength: "cited" });
+      const claim = await rawClaimWithEvidence(
+        "bypass",
+        p,
+        { qualityStatus: "VRF", lifecycleStatus: "proven", minStrength: "witnessed" },
+        { evidenceType: "E:PRF", strength: "cited" },
+      );
       await rawVerification("bypass", claim);
 
       const run = await reconcile("bypass", p);
@@ -473,11 +546,19 @@ suite("A8 — the adversarial bypass suite", () => {
 
     beforeAll(async () => {
       problemId = await problem("visible", "visible");
-      // One unambiguous bypass: a VRF claim with nothing behind it.
-      claimId = await rawClaim("visible", problemId, {
-        qualityStatus: "VRF",
-        lifecycleStatus: "proven",
-      });
+      // A VRF claim with real evidence and NO verification record.
+      //
+      // It used to be a VRF claim with nothing behind it — until A9's backstop
+      // made that unwritable. The observability contract needs a bypass that is
+      // still POSSIBLE, and this is the cleanest of the three that remain: the
+      // trigger admits it (evidence exists) and only the application knows that
+      // evidence alone never becomes trusted knowledge.
+      claimId = await rawClaimWithEvidence(
+        "visible",
+        problemId,
+        { qualityStatus: "VRF", lifecycleStatus: "proven" },
+        { evidenceType: "E:PRF" },
+      );
     }, 60_000);
 
     it("the bypassing row is stamped 'direct', so its provenance is legible", async () => {
@@ -514,7 +595,7 @@ suite("A8 — the adversarial bypass suite", () => {
       expect(
         metrics
           .counter("frame_conformance_findings_total", "")
-          .get({ law: "c2_verification", rule: "claim-evidence-law", action: "reported" }),
+          .get({ law: "c2_verification", rule: "claim-verification-record", action: "reported" }),
       ).toBeGreaterThan(0);
     });
 

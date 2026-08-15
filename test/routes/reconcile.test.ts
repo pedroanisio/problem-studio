@@ -287,6 +287,50 @@ describe("A5 — the reconciliation run", () => {
     expect(after[0].observedAt, "age must survive the action changing").toBe(first.observedAt);
   });
 
+  it("a depends_on edge WITH an accepted session produces no finding", async () => {
+    // The ADR-0026 loader passes the edge's session column through explicitly,
+    // so a legitimately-disposed edge must be silent — otherwise every lawful
+    // premise in the ledger would be reported.
+    const c = await ctx("edge-clean");
+    const holder = await c.claim("a dependent claim");
+    const premise = await c.claim("its premise");
+    const sessionId = await c.premises.accept(premise.id);
+    expect(
+      (
+        await c.post("/claim-relationships", {
+          problemId: c.problem.id,
+          fromClaimId: holder.id,
+          toClaimId: premise.id,
+          type: "depends_on",
+          frameSessionId: sessionId,
+        })
+      ).statusCode,
+    ).toBe(201);
+
+    const body = (await c.reconcile()).json();
+
+    expect(body.findings.filter((f: any) => f.law === "VISION:methodic-doubt")).toEqual([]);
+  });
+
+  it("a broken metrics backend cannot turn a run into a fault", async () => {
+    // A2's discipline, applied to the derivation side: telemetry observes the
+    // contract, it never shapes it.
+    const c = await ctx("telemetry-safe");
+    await provedThenVoided(c);
+    const counter = metrics.counter("frame_conformance_findings_total", "");
+    const saved = counter.inc.bind(counter);
+    (counter as any).inc = () => {
+      throw new Error("metrics backend exploded");
+    };
+    try {
+      const res = await c.reconcile();
+      expect(res.statusCode, "a broken counter must not change the response").toBe(200);
+      expect(res.json().divergent).toBeGreaterThan(0);
+    } finally {
+      (counter as any).inc = saved;
+    }
+  });
+
   it("refuses to reconcile a problem in another tenant", async () => {
     const c = await ctx("tenant-a");
     const { app, signTestJwt } = await getRouteHarness();

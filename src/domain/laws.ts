@@ -75,7 +75,17 @@ export const LAW_REGISTRY = {
     rules: ["claim-evidence-law", "claim-verification-record"],
     enforcedBy: "enforceClaimEvidenceLaw",
     detector: "deriveConformance (claim-evidence-law, claim-verification-record)",
-    backstop: null,
+    backstop: {
+      constraint: "claims_evidence_backstop",
+      scope: "partial",
+      note:
+        "A deferred constraint trigger (ADR-0029) holds the EXISTENCE half, raising "
+        + "claim_requires_supporting_evidence or claim_requires_contrary_evidence: VRF/DRV needs at least "
+        + "one non-voided supporting evidence row, RFT needs a contrary one. It does NOT hold the "
+        + "evidence GRADE (E:HEU passes the trigger and fails the gate), the strength floor, or the "
+        + "verification-record clause — reimplementing that grammar in PL/pgSQL would create a "
+        + "second authority on evidence that drifts invisibly from the first.",
+    },
     metric: "c2_verification",
   },
   C5: {

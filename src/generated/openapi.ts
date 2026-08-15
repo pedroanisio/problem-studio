@@ -3,7 +3,7 @@ export const openapi = {
   "openapi": "3.1.0",
   "info": {
     "title": "Problem Studio Backend Specification",
-    "version": "9.5.0",
+    "version": "9.6.0",
     "description": "Six-axis backend spec for the Problem Studio epistemic reasoning service.",
     "x-evolution-policy": {
       "policy": "versioned-hard-cutover",

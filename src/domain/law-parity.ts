@@ -21,7 +21,7 @@
 // argued with. This is the `EXCLUDED_OPERATIONS` idiom from the MCP surface,
 // applied to the laws.
 
-import { LAW_REGISTRY, type Law, type LawId } from "./laws.js";
+import type { Law, LawId } from "./laws.js";
 
 /**
  * Laws no detector decides, each with the reason it cannot be decided from the
@@ -132,7 +132,7 @@ export function lawParityViolations(
       violations.push(`${id}: declares no rule ids, so a refusal under it cannot be branched on.`);
     }
 
-    if (!METRIC_LABEL.test(law.metric ?? "")) {
+    if (!METRIC_LABEL.test(law.metric)) {
       violations.push(
         `${id}: no usable metric — '${law.metric}' is not a safe Prometheus label value, so refusals `
           + `under this law cannot be counted.`,
@@ -202,9 +202,4 @@ export function auditParityViolations(files: ReadonlyArray<{ path: string; text:
   }
 
   return violations.sort();
-}
-
-/** The real registry's verdict, for callers that do not want to pass it in. */
-export function currentLawParityViolations(): string[] {
-  return lawParityViolations(LAW_REGISTRY, UNDETECTED_LAWS as Record<string, string>);
 }

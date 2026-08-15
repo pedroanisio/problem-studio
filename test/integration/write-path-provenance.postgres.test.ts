@@ -164,7 +164,9 @@ describe.runIf(realPostgresUrl)("A3 — a row written outside the API is identif
          "quality_status","lifecycle_phase","lifecycle_status","confidence_level","falsifier","created_at","updated_at","version")
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
       [id, "t-wpath", problemId, agentId, "written around the API", "prov", "empirical",
-       "VRF", "ACT", "proven", "verified", "a concrete counterexample would refute this", now, now, 1],
+       // ASR, not VRF: A9's backstop refuses an unsupported VRF, and this test
+       // is about write-path provenance, not about the evidence law.
+       "ASR", "ACT", "asserted", "moderate", "a concrete counterexample would refute this", now, now, 1],
     );
 
     expect(await writePathOf(id)).toBe("direct");
@@ -194,7 +196,10 @@ describe.runIf(realPostgresUrl)("A3 — a row written outside the API is identif
     const claim = await createClaim("legitimate, then tampered with");
     expect(await writePathOf(claim.id)).toBe("api");
 
-    await pool.query('UPDATE "claims" SET "quality_status" = $1 WHERE "id" = $2', ["VRF", claim.id]);
+    // Any outside write re-stamps; `dirty` is used rather than a status change
+    // because A9's backstop would refuse an unsupported promotion, and the
+    // subject here is provenance.
+    await pool.query('UPDATE "claims" SET "dirty" = true WHERE "id" = $1', [claim.id]);
 
     expect(await writePathOf(claim.id)).toBe("direct");
   });

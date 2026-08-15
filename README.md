@@ -105,6 +105,14 @@ This work is subject to the methodological caveats and commitments described in 
   Postgres, each asserted visible in all four instruments — with a lawful problem
   staying silent.
 
+- [ADR-0029: Database Backstops and Scheduled Reconciliation](./docs/adr/0029-database-backstops-and-scheduled-reconciliation.md)
+  (9.6.0) completes the ledger-integrity plan. **Postgres itself** now refuses a
+  proved claim with nothing supporting it — three of the adversarial suite's
+  eleven bypasses stopped being writable, and those tests were inverted to prove
+  it. And a scheduled worker finally makes *"periodically revalidates broadly"*
+  true: off by default, bounded, observable, and unable to enforce where a
+  request could not.
+
 **The agent contract, in one line:** *branch on `code`, dispatch on
 `remediation.action`, retry iff `retryable` — never parse `detail`.* Every
 rejected write carries the FRAME invariant it violated in `law`, a stable
@@ -451,6 +459,7 @@ Beyond the CRUD surface above, these routes are registered from
 | RDF / triple store (Phase 1) | `POST /sparql`, `POST /problems/{id}/sync`, `POST /problems/{id}/rdf/query`, `GET /problems/{id}/export`, `GET /problems/{id}/validate` | [rdf/](./src/application/rdf/) |
 | Evaluation | `GET /problems/{id}/metrics`, `GET /problems/{id}/brief`, `GET /problems/{id}/generativeness` | [evaluation/](./src/application/evaluation/) |
 | FRAME | `GET /frame/vocabulary`, `GET /frame/laws`, `GET /problems/{id}/dossier`, `GET /problems/{id}/frontier` | [frame/](./src/application/frame/) |
+| Scheduled reconciliation (ADR-0029) | `RECONCILE_WORKER_ENABLED` — off by default; a bounded, observable tick that cannot enforce where a request could not | [frame/reconcile-worker.ts](./src/application/frame/reconcile-worker.ts) |
 | Reconciliation (ADR-0027) | `POST /problems/{id}/reconcile`, `GET /problems/{id}/conformance-findings`, `GET /system/state` — run the detector, read what it found, and see which laws nothing checks | [frame/reconcile.ts](./src/application/frame/reconcile.ts), [frame/system-state.ts](./src/application/frame/system-state.ts) |
 | Provenance (ADR-0026) | `GET /claim-audit-log` — authored **and** system-derived mutations; `claims.writePath` says whether a row came through this API | [audit/](./src/application/audit/), [conformance.ts](./src/domain/conformance.ts) |
 | Resolvable evidence (ADR-0005) | `POST /quotations/{id}/resolve` — check a quotation against the doc-ray/scrapper span its `sourceLocator` cites; mints a GT-4 gate record (`DOC_RAY_URL`/`SCRAPPER_URL` hooks) | [quotations/](./src/application/quotations/) |

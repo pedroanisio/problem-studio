@@ -440,6 +440,14 @@ than quietly downgraded, so a 200 always means what it says.
 those means *unchecked*, not *clean*. Nine of the fifteen laws are in that list
 today.
 
+Since v9.6.0 the database itself refuses a proved claim with nothing supporting
+it, so some illegal states can no longer be written at all — but only the
+EXISTENCE of evidence is held there. Wrong grade, insufficient strength, a
+missing verification record, cycles and undisposed premises are still
+detect-only. A deployment may also run reconciliation on a schedule, so a claim
+you left in a divergent state can be demoted between your sessions; the audit row
+(`systemActor: "reconcile"`) is how you find out why.
+
 ## Transport
 
 HTTP + JSON. Auth is `Authorization: Bearer <jwt>`; multi-tenant deployments also

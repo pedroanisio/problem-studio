@@ -7,6 +7,7 @@ import { db } from "./db.js";
 import { log } from "./middleware/observability.js";
 import { seedWebhookSubscriptions } from "./webhooks/seed.js";
 import { startWebhookWorker } from "./webhooks/worker.js";
+import { startReconcileWorker } from "../application/frame/reconcile-worker.js";
 
 // Apply pending migrations before anything touches the schema. Uses the
 // drizzle-orm migrator (a production dependency) — NOT drizzle-kit, which is a
@@ -25,6 +26,10 @@ const app = await buildApp({ log });
 // outbox-draining delivery loop. Both run after migrations so their tables exist.
 await seedWebhookSubscriptions();
 await startWebhookWorker();
+// ADR-0030 (A10): "periodically revalidates broadly" made true. OFF unless the
+// operator sets RECONCILE_WORKER_ENABLED — a background process that can mutate
+// a ledger is not something a deployment should acquire by upgrading.
+await startReconcileWorker();
 
 const port = Number(process.env.PORT || 8080);
 app.listen({ host: "0.0.0.0", port }).then(() => {

@@ -206,11 +206,81 @@ alone would read as more coverage than exists.
 
 ---
 
-## 5. Operating it
+## 5. Running it on a schedule (ADR-0029)
+
+Until v9.6.0 reconciliation only ran when a caller asked, so the window between a
+bypass being written and anyone noticing was unbounded. The worker closes that:
+
+```bash
+RECONCILE_WORKER_ENABLED=1          # off by default
+RECONCILE_WORKER_INTERVAL_MS=900000 # every 15 minutes
+RECONCILE_WORKER_BUDGET=10          # problems per tick
+```
+
+Four things it will not do:
+
+- **It will not enforce because it is a scheduler.** It reads
+  `RECONCILE_ENFORCE_ENABLED` exactly as the route does. With that unset, an
+  enabled worker reports and mutates nothing.
+- **It will not run unbounded.** Each tick takes at most `BUDGET` problems and
+  reports `skipped` — a silent cap would read as full coverage.
+- **It will not starve a problem.** A round-robin cursor rotates over problems
+  and wraps, so a budget smaller than the problem count still reaches everything
+  over successive ticks. *The cursor is in memory: a restart resumes from the
+  beginning of the cycle rather than mid-cycle.*
+- **It will not die quietly.** A failing tick increments
+  `frame_reconcile_worker_runs_total{outcome="error"}` and is logged; one failing
+  problem does not abort the pass.
+
+A tick is also callable directly, for a one-off pass without enabling the loop:
+
+```ts
+import { reconcileTick } from "./src/application/frame/reconcile-worker.js";
+const summary = await reconcileTick({ budget: 50 });
+```
+
+---
+
+## 6. What the database now refuses outright (ADR-0029)
+
+Reconciliation *detects*. For the evidence-existence half of C2, Postgres now
+*prevents*: a deferred constraint trigger refuses a `VRF`/`DRV` claim with no
+non-voided supporting evidence, and an `RFT` claim with nothing contrary.
+
+It is **strictly weaker than the application gate** and is documented as a
+backstop, never as the enforcement. It checks existence — never the evidence
+grade, the strength floor, or the verification record — because a second
+authority on what counts as evidence, written in PL/pgSQL, would drift from the
+first in a way TypeScript could never see.
+
+So these remain **detect-only**, and reconciliation is still the only thing that
+finds them:
+
+- a `VRF` claim with no verification record
+- a `DRV` claim resting on `E:HEU` (real evidence, wrong grade)
+- support below the claim's declared `minStrength`
+- cycles, undisposed premises, quarantined premises
+
+**If you write rows out of band** — fixtures, imports, ad-hoc scripts — insert
+the claim and its evidence **in the same transaction**. The trigger is deferred
+to commit precisely so that order works; it is a claim inserted *alone* at a
+proved status that is refused.
+
+**Existing deployments are not held hostage.** The check fires only when
+`quality_status` is *becoming* gated, so legacy unsupported rows stay writable
+and a correction (`→ OPN`) is never blocked.
+
+---
+
+## 7. Operating it
 
 | | |
 |---|---|
 | **Enable enforcement** | `RECONCILE_ENFORCE_ENABLED=1` (default: off) |
+| **Enable the scheduled worker** | `RECONCILE_WORKER_ENABLED=1` (default: off) |
+| **Tick interval / budget** | `RECONCILE_WORKER_INTERVAL_MS=900000`, `RECONCILE_WORKER_BUDGET=10` |
+| **Worker metrics** | `frame_reconcile_worker_runs_total{outcome}`, `frame_reconcile_worker_duration_seconds` |
+| **Worker log event** | `reconcile.tick` (problems, skipped, findings, acted, durationMs) |
 | **Metrics** | `frame_conformance_findings_total{law, rule, action}` |
 | **Log event** | `conformance.finding` |
 | **Audit rows** | `claim-audit-log`, `systemActor: "reconcile"` |

@@ -2,7 +2,7 @@
   "schemaVersion": "0.3.0",
   "metadata": {
     "planId": "ledger-integrity",
-    "version": "2.4.0",
+    "version": "3.0.0",
     "createdAt": "2026-08-15T03:00:00+00:00",
     "updatedAt": "2026-08-15T04:00:00+00:00",
     "authorId": "operator",
@@ -1600,7 +1600,7 @@
       "commitTemplate": "feat(integrity): database backstops for the locally-expressible laws",
       "validationBudget": {
         "valReq": 4,
-        "valDone": 0
+        "valDone": 4
       }
     },
     {
@@ -1741,7 +1741,7 @@
       "commitTemplate": "feat(integrity): scheduled reconciliation so \"periodically\" is true",
       "validationBudget": {
         "valReq": 3,
-        "valDone": 0
+        "valDone": 3
       }
     }
   ],

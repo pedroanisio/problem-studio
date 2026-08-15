@@ -54,9 +54,40 @@ const bodySchema = z
   .strict();
 
 /** Enforcement is an OPERATOR switch, never a request parameter alone. */
-function enforcementEnabled(): boolean {
+export function enforcementEnabled(): boolean {
   const raw = process.env.RECONCILE_ENFORCE_ENABLED;
   return raw === "1" || raw === "true";
+}
+
+/**
+ * The run itself, independent of HTTP.
+ *
+ * Extracted so the scheduled worker (ADR-0030) executes EXACTLY this and not a
+ * parallel implementation. A second copy would drift, and the drift would be
+ * between what a caller sees and what runs unattended — the worst place for it.
+ *
+ * The caller establishes the tenant transaction context; this uses the ambient
+ * one. Load, derive, plan and write all happen inside it, so the derivation sees
+ * a consistent snapshot and its findings commit atomically with the actions they
+ * describe.
+ */
+export interface ReconcileRunSummary {
+  readonly problemId: string;
+  readonly posture: ReconcilePosture;
+  readonly ranAt: string;
+  readonly checked: number;
+  readonly divergent: number;
+  readonly acted: number;
+  readonly resolved: number;
+  readonly findings: ReadonlyArray<Record<string, unknown>>;
+}
+
+export async function runReconciliation(
+  problemId: string,
+  tenantIdHint: string | null = null,
+  posture: ReconcilePosture = "report",
+): Promise<ReconcileRunSummary> {
+  return runReconciliationCore(problemId, tenantIdHint, posture);
 }
 
 async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promise<unknown> {
@@ -80,13 +111,30 @@ async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promi
     });
   }
 
+  const summary = await withRequestTenant(req, () =>
+    runReconciliationCore(
+      problemId,
+      (req.tenant as { tenantId?: string } | undefined)?.tenantId ?? null,
+      posture,
+    ),
+  );
+  return reply.code(200).send(summary);
+}
+
+async function runReconciliationCore(
+  problemId: string,
+  assertTenantId: string | null,
+  posture: ReconcilePosture,
+): Promise<ReconcileRunSummary> {
   const now = new Date();
 
-  const loaded = await withRequestTenant(req, async () => {
+  const loaded = await (async () => {
     const db = ANY(currentDb());
     const problemRows = await db.select().from(problems).where(eq(problems.id, problemId)).limit(1);
     if (!problemRows.length) throw Errors.notFound({ resource: "Problem", id: problemId });
-    enforceTenant(String(problemRows[0].tenantId), req.tenant as NonNullable<typeof req.tenant>);
+    if (assertTenantId !== null && String(problemRows[0].tenantId) !== assertTenantId) {
+      throw Errors.notFound({ resource: "Problem", id: problemId });
+    }
 
     const claimRows = await db.select().from(claims).where(eq(claims.problemId, problemId));
     const claimIds = new Set((claimRows as Array<Record<string, unknown>>).map((c) => String(c.id)));
@@ -120,7 +168,7 @@ async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promi
       sessionAssessments: assessmentRows.filter((a) => claimIds.has(String(a.claimId))),
       openFindings: openFindings as Array<Record<string, unknown>>,
     };
-  });
+  })();
 
   // ── Act 2: derive (pure) ────────────────────────────────────────────────
   const record: ConformanceRecord = {
@@ -191,7 +239,7 @@ async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promi
   const recorded: Array<Record<string, unknown>> = [];
   let acted = 0;
 
-  await withRequestTenant(req, async () => {
+  await (async () => {
     const db = ANY(currentDb());
 
     for (const action of plan) {
@@ -301,9 +349,10 @@ async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promi
         .set({ resolvedAt: now, updatedAt: now })
         .where(eq(conformanceFindings.id, String(row.id)));
     }
-  });
+  })();
 
-  return reply.code(200).send({
+  return {
+
     problemId,
     posture,
     ranAt: now.toISOString(),
@@ -321,8 +370,9 @@ async function reconcileProblem(req: FastifyRequest, reply: FastifyReply): Promi
       observed: a.observed,
       action: a.action,
     })),
-  });
+  };
 }
+
 
 /**
  * A2's idiom, for the derivation side: a finding is as countable as a refusal.
@@ -391,9 +441,9 @@ async function listFindings(req: FastifyRequest, reply: FastifyReply): Promise<u
       rule: String(r.rule),
       subjectType: String(r.subjectType),
       subjectId: String(r.subjectId),
-      affectedClaimId: r.affectedClaimId == null ? null : String(r.affectedClaimId),
+      affectedClaimId: (r.affectedClaimId ?? null) as string | null,
       detail: String(r.detail),
-      observed: r.observed == null ? null : String(r.observed),
+      observed: (r.observed ?? null) as string | null,
       action: String(r.action),
       observedAt: new Date(r.observedAt as string).toISOString(),
       resolvedAt: r.resolvedAt == null ? null : new Date(r.resolvedAt as string).toISOString(),
@@ -559,4 +609,4 @@ export function registerReconcileRoutes(app: FastifyInstance<any, any, any, any,
   injectOpenApi();
 }
 
-export { enforcementEnabled, type LawId };
+export { type LawId };

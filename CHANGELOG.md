@@ -14,6 +14,90 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [9.6.0] — 2026-08-15
+
+Ledger-integrity plan steps A9–A10 — **the last two**. Catching becomes
+preventing for the rules a database can hold, and "periodically revalidates
+broadly" stops being aspirational.
+
+### Added
+
+- **A database backstop for the evidence-existence half of C2.** A deferred
+  constraint trigger refuses a `VRF`/`DRV` claim with no non-voided supporting
+  evidence, and an `RFT` claim with nothing contrary. Postgres itself now rejects
+  three of the eleven bypasses A8 manufactures.
+
+  **Strictly weaker than the application gate, deliberately.** It checks
+  existence, never grade, strength or the verification record — reimplementing
+  that grammar in PL/pgSQL would create a second authority on evidence whose
+  drift from the first would be invisible to TypeScript.
+
+  **`DEFERRABLE INITIALLY DEFERRED`**, because every legitimate writer creates
+  the claim before its evidence — the demo cloner by FK order, the API across
+  requests. Deferred to commit it sees the transaction's final state, which is
+  also what the law is actually about.
+
+- **A scheduled reconciliation worker.** Both the sweep and reconciliation were
+  endpoints: nobody ran unless a caller asked, so the window between a bypass
+  being written and anyone noticing was unbounded.
+
+  **Off by default** (`RECONCILE_WORKER_ENABLED`), **bounded** by a per-tick
+  budget that reports what it skipped, **observable** via
+  `frame_reconcile_worker_runs_total`, a duration histogram and a
+  `reconcile.tick` record, and **unable to escalate**: it reads
+  `RECONCILE_ENFORCE_ENABLED` exactly as the route does. It never throws — a
+  worker that dies inside `setInterval` stops checking the ledger while the
+  metrics keep reporting whatever they last reported.
+
+  `runReconciliation` was extracted from the route so the worker executes exactly
+  what a caller does; a parallel implementation would drift between what a caller
+  sees and what runs unattended.
+
+### Configuration
+
+`RECONCILE_WORKER_ENABLED` (off), `RECONCILE_WORKER_INTERVAL_MS` (900000),
+`RECONCILE_WORKER_BUDGET` (10). Documented in `.env.example`.
+
+### Migration
+
+`drizzle/0051_claim_evidence_backstops.sql`. Adds a function and a deferred
+constraint trigger; touches no data and validates no existing row.
+
+**Decision I2 is resolved without an operator toggle.** The check fires only when
+`quality_status` is *becoming* gated — on insert, or on an update that changes
+it. So a deployment holding legacy unsupported rows can still touch them, a
+correction (`→ OPN`) is never blocked, and nothing can newly become unsupported.
+Reconcile-then-enable is still good operational advice; it is no longer a
+precondition.
+
+### Changed
+
+- **A raw `INSERT` of an unsupported `VRF`/`DRV`/`RFT` claim now FAILS.** That is
+  the point, but any out-of-band tooling that seeds such rows — fixtures,
+  imports, ad-hoc scripts — must now insert the evidence in the same transaction.
+- Three of A8's bypasses were **inverted rather than deleted**: they now assert
+  prevention. A bypass that stopped being possible is the most valuable thing
+  that suite can record, and a regression reopening one would otherwise look like
+  a passing detector test.
+
+### Notes
+
+- **Worker rotation is in memory, and the cost is stated.** A
+  `problems.reconciled_at` column was built for this and removed: it bought a
+  migration, a public server-set field and a pg-mem/Postgres divergence for what
+  a round-robin cursor answers exactly. **A restart resumes from the beginning of
+  the cycle** — coverage over successive ticks is still complete, it is simply
+  not resumed mid-cycle.
+- **Decision I5 (retention), partly answered by design:** findings do not
+  accumulate per run — the partial unique index means a report-only tick over an
+  unchanged ledger writes nothing — and audit rows appear only when state
+  actually changes. Retention of *resolved* findings and of the audit log over
+  years remains a policy question, recorded as open rather than declared solved.
+- **What the completed plan does not claim.** Eleven of fifteen laws still have
+  no detector and are reported as unchecked, not clean. Four have a partial
+  backstop and **none is fully held** — `fullBackstops` is still `0`. Enforcement
+  and the worker are both off by default.
+
 ## [9.5.0] — 2026-08-15
 
 Ledger-integrity plan steps A7–A8: the "prove it" pair. A7 makes a half-wired law
