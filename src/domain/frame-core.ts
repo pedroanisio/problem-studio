@@ -59,7 +59,15 @@ export const FORMAL_MODEL_TYPES = [
   "other",
 ] as const;
 export const FORMAL_MODEL_STATUSES = ["Proved", "Framework", "Speculative"] as const;
-export const FRONTIER_STATUSES = ["FR:UNT", "FR:VIA", "FR:PRM", "FR:DED", "FR:BLK", "FR:RTY"] as const;
+// TRAIL v0.1.0 §10.2 freezes six statuses. FR:SOL is FRAME's seventh and its
+// only extension to that family (ADR-0030): TRAIL has no member for a direction
+// a trial has DISCHARGED, because a TO:SOL trial terminates its analysis with
+// EPCL verdict V:SOL and the frontier stops being the interesting object. FRAME
+// keeps the frontier readable after a solve, so the state needs a name — and
+// without one it fell through to FR:UNT, reporting a solved route as never
+// attempted. The extension is declared, never backported into trail.ttl:
+// `npm run gen:frame-trail-align` emits it as `# FRAME-only: FR:SOL`.
+export const FRONTIER_STATUSES = ["FR:UNT", "FR:VIA", "FR:PRM", "FR:DED", "FR:BLK", "FR:RTY", "FR:SOL"] as const;
 export const STRATEGY_TYPES = [
   "ST:CON",
   "ST:RED",
@@ -610,6 +618,14 @@ export interface FrontierEntry {
 export function deriveFrontier(input: {
   obstructions: Array<{ id: string; severity: ObstructionSeverity; blocks: string[]; defeats?: string[] }>;
   constructions: Array<{ id: string; name?: string | null }>;
+  /**
+   * ADR-0030: `trials.discharges` is a STRICT FK to `directions(directionId)`
+   * (ADR RI-4), but this frontier is keyed by CONSTRUCTION id. Passing the
+   * directions closes that gap — a trial reaches its construction through the
+   * direction it discharged. Omitting them keeps the legacy behaviour, where
+   * the two only met when an author gave a direction its construction's id.
+   */
+  directions?: Array<{ directionId: string; constructionId?: string | null }>;
   trials?: Array<{ id: string; outcome: string; discharges?: string | null; failureModeCode?: string | null }>;
 }): FrontierEntry[] {
   const frontier = new Map<string, FrontierEntry>();
@@ -658,17 +674,122 @@ export function deriveFrontier(input: {
     }
   }
 
+  // ADR-0030: trial → direction → construction. A trial names a DIRECTION; the
+  // direction names the construction it attacks. The direct id match is kept as
+  // a fallback for instances (the H(668) fixture included) authored before the
+  // link existed, where a direction carries its construction's id verbatim.
+  const constructionByDirection = new Map<string, string>();
+  for (const direction of input.directions ?? []) {
+    if (direction.constructionId) constructionByDirection.set(direction.directionId, direction.constructionId);
+  }
+
   for (const trial of input.trials ?? []) {
-    if (!trial.discharges || !frontier.has(trial.discharges)) continue;
-    const entry = frontier.get(trial.discharges)!;
-    const next = trialToFrontierStatus(trial.outcome, trial.failureModeCode);
-    if (next === "FR:DED") entry.status = "FR:DED";
-    else if (entry.status !== "FR:DED" && next !== "FR:UNT") entry.status = next;
+    if (!trial.discharges) continue;
+    const constructionId = constructionByDirection.get(trial.discharges) ?? trial.discharges;
+    const entry = frontier.get(constructionId);
+    if (!entry) continue;
     entry.basis.push(trial.id);
+    const next = trialToFrontierStatus(trial.outcome, trial.failureModeCode);
+    // `null` moves nothing, but the trial still joins the basis: the path is
+    // preserved even where it changed no conclusion.
+    if (next === null) continue;
+    // FR:SOL is absorbing and dominates FR:DED. TO:SOL requires EPCL V:SOL on
+    // every targeted clause (RULE TO-1) while TO:EXC only claims the strategy
+    // inapplicable — a constructed, verified solution is the counterexample to
+    // its own exclusion. Both ids stay in `basis`, so a reviewer sees the
+    // disagreement instead of inheriting the winner (FRAME-VISION: "a
+    // contradiction held silently is a bug in the method").
+    if (entry.status === "FR:SOL") continue;
+    if (next === "FR:SOL" || next === "FR:DED") entry.status = next;
+    else if (entry.status !== "FR:DED") entry.status = next;
   }
 
   return [...frontier.values()];
 }
+
+export interface DirectionFrontierEntry {
+  directionId: string;
+  /** Derived from the trials that discharged this direction. The authority. */
+  status: FrontierStatus;
+  /** The `directions.status` column, reported for comparison — never trusted. */
+  storedStatus: FrontierStatus;
+  /** True when the two disagree. The divergence IS the finding, so it is named. */
+  drift: boolean;
+  basis: string[];
+  label: string;
+}
+
+/**
+ * How executed trials move the DIRECTION frontier (ADR-0030).
+ *
+ * `directions.status` is an authored column that only the watch-delta path ever
+ * moves, so it shadows a value the records already imply — the ungated mirror
+ * layer FRAME-VISION forbids ("If a lightweight layer must exist, its entries
+ * are views of gated claims, derived and disposable — never claims themselves").
+ * This derivation is the authority. The stored column is reported beside it and
+ * any disagreement is flagged rather than silently resolved, which is the same
+ * treatment FRAME gives an agent's hand-written frontier: when they match that
+ * is evidence the record is sound; when they diverge, the divergence is the
+ * finding.
+ *
+ * A direction no trial has touched keeps its authored status: a plan-time guess
+ * is the only information available, and overwriting it with FR:UNT would claim
+ * knowledge the ledger does not have.
+ */
+export function deriveDirectionFrontier(input: {
+  directions: Array<{ directionId: string; status: FrontierStatus; label?: string | null }>;
+  trials?: Array<{ id: string; outcome: string; discharges?: string | null; failureModeCode?: string | null }>;
+}): DirectionFrontierEntry[] {
+  const entries = new Map<string, DirectionFrontierEntry>();
+  for (const direction of input.directions) {
+    entries.set(direction.directionId, {
+      directionId: direction.directionId,
+      status: direction.status,
+      storedStatus: direction.status,
+      drift: false,
+      basis: [],
+      label: direction.label ?? "",
+    });
+  }
+
+  // Most-decisive wins, so the result does not depend on trial arrival order.
+  const moved = new Set<string>();
+  for (const trial of input.trials ?? []) {
+    if (!trial.discharges) continue;
+    const entry = entries.get(trial.discharges);
+    if (!entry) continue;
+    // The trial joins the basis whatever it implies: the path is preserved even
+    // where it moved nothing.
+    entry.basis.push(trial.id);
+    const next = trialToFrontierStatus(trial.outcome, trial.failureModeCode);
+    if (next === null) continue;
+    // The FIRST real outcome always displaces the authored guess, however
+    // decisive that guess claimed to be — evidence outranks a plan-time label.
+    // After that, decisiveness decides.
+    if (!moved.has(entry.directionId) || FRONTIER_DECISIVENESS[next] >= FRONTIER_DECISIVENESS[entry.status]) {
+      entry.status = next;
+    }
+    moved.add(entry.directionId);
+  }
+
+  for (const entry of entries.values()) entry.drift = entry.status !== entry.storedStatus;
+  return [...entries.values()];
+}
+
+/**
+ * The pursue order inverted into a decisiveness order (TRAIL §10.2 priorityRank
+ * runs the other way: FR:PRM=1 is pursued first). FR:SOL is the most decisive —
+ * a direction whose trial constructed and verified a solution is settled.
+ */
+const FRONTIER_DECISIVENESS: Readonly<Record<FrontierStatus, number>> = {
+  "FR:UNT": 0,
+  "FR:VIA": 1,
+  "FR:RTY": 2,
+  "FR:PRM": 3,
+  "FR:BLK": 4,
+  "FR:DED": 5,
+  "FR:SOL": 6,
+};
 
 /**
  * ADR-0008 write-time invariants (the RE-CRT type↔β invariant and v6.1
@@ -872,7 +993,24 @@ export function findPotentialConflicts(
   return conflicts;
 }
 
-export function trialToFrontierStatus(outcome: string, failureModeCode?: string | null): FrontierStatus {
+/**
+ * How ONE executed trial moves the frontier of the direction it discharged.
+ *
+ * `null` means "this outcome moves nothing" — a distinct fact from FR:UNT
+ * ("never attempted"), and keeping them distinct is the point of ADR-0030. The
+ * previous fallthrough returned FR:UNT for every outcome it had no case for, so
+ * a solved trial and an unattempted direction were indistinguishable in the
+ * read model: the ledger reported a history that never happened.
+ *
+ * Every member of TRIAL_OUTCOMES now has an explicit case. Adding a seventh
+ * outcome without one is a decision the author has to make, not a default they
+ * inherit silently.
+ */
+export function trialToFrontierStatus(outcome: string, failureModeCode?: string | null): FrontierStatus | null {
+  // Solved first: a trial that constructed and verified a solution (TRAIL RULE
+  // TO-1 — every targeted clause at CS:SAT) is decisive, and must not be
+  // re-read as blocked or expensive because it also recorded a failure mode.
+  if (outcome === "TO:SOL") return "FR:SOL";
   if (outcome === "TO:EXC") return "FR:DED";
   if (failureModeCode === "FM:SUN" || failureModeCode === "FM:SIN") return "FR:DED";
   if (failureModeCode === "FM:KNG" || failureModeCode === "FM:PRE") return "FR:BLK";
@@ -880,7 +1018,13 @@ export function trialToFrontierStatus(outcome: string, failureModeCode?: string 
   if (failureModeCode === "FM:EXE" || failureModeCode === "FM:EXI") return "FR:RTY";
   if (outcome === "TO:PAR") return "FR:PRM";
   if (outcome === "TO:FAL") return "FR:RTY";
-  return "FR:UNT";
+  // TRAIL RULE TO-5: "TO:DEF preserves the strategy as VIABLE on the frontier".
+  // Spec-mandated, and silently violated while it fell through to FR:UNT.
+  if (outcome === "TO:DEF") return "FR:VIA";
+  // TO:SUP is governed by the trial that superseded it; it moves nothing of its
+  // own. Unknown codes move nothing either — an unrecognised outcome must never
+  // be laundered into a confident "untried".
+  return null;
 }
 
 export function trialHistoryErrors(trial: {

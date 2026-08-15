@@ -25,6 +25,15 @@ The cost is not merely mess. It is **re-work and false novelty**: effort spent r
 
 We believe the cure is to stop keeping the important parts in people's heads and in prose. **Make the invisible visible** — hidden assumptions become explicit, duplicate thinking is detected and traced to the original, vague status becomes a recorded state, scattered evidence becomes linked, and what an approach did *not* solve is written down rather than quietly dropped. A record built this way can be picked up by the next worker without having to trust anyone.
 
+This document states the **belief**. [FRAME-VISION.md](./FRAME-VISION.md) states the
+**target state** that belief commits us to — a map drawn while escaping the maze, a
+disciplined bookkeeper, a ledger that preserves the path and not merely the
+conclusion. Where the two touch, the vision is the more specific standard and wins:
+the principles below are its consequences, not independent commitments. What has
+been built toward it so far is in [CHANGELOG.md](./CHANGELOG.md), decision by
+decision, and the decisions themselves are indexed at
+[docs/README.md](./docs/README.md).
+
 ---
 
 ## How We Approach This

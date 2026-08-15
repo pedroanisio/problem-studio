@@ -1,0 +1,924 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1618" height="6032" viewBox="0 0 1618 6032" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.12"/></filter><marker id="arrow-gate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/></marker><marker id="arrow-db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/></marker><marker id="arrow-system" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/></marker><marker id="arrow-derived" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0d9488"/></marker><marker id="arrow-documented" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker></defs>
+<rect width="1618" height="6032" fill="#f8fafc"/>
+<text x="32" y="46" font-size="26" font-weight="800" fill="#0f172a">FRAME protocol — complete state diagram</text>
+<text x="32" y="68" font-size="11.5" fill="#64748b">14 state machines · 87 transitions · 2 transition relations · every edge carries its guard, its enforcement lane and its citation</text>
+<text x="32" y="85" font-size="10" fill="#94a3b8">state sets and the claim / frontier transition relations extracted from src/domain/frame-core.ts and src/generated/db/schema.ts · lanes: db 5, gate 25, system 13, derived 24, documented 20</text>
+<text x="32" y="104" font-size="10.5" font-weight="700" fill="#64748b">ENFORCEMENT LANE — how each transition is actually held</text>
+<line x1="32" y1="118" x2="62" y2="118" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-db)"/>
+<text x="68" y="122" font-size="10" font-weight="700" fill="#1d4ed8">db</text>
+<text x="89" y="122" font-size="9.5" fill="#64748b">— database constraint or trigger holds it independently of the API</text>
+<line x1="32" y1="133" x2="62" y2="133" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<text x="68" y="136" font-size="10" font-weight="700" fill="#0f172a">gate</text>
+<text x="102" y="136" font-size="9.5" fill="#64748b">— write-path gate refuses the illegal move</text>
+<line x1="32" y1="148" x2="62" y2="148" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<text x="68" y="152" font-size="10" font-weight="700" fill="#b45309">system</text>
+<text x="114" y="152" font-size="9.5" fill="#64748b">— performed by a system mutation that bypasses the authored write path</text>
+<line x1="826" y1="118" x2="856" y2="118" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<text x="862" y="122" font-size="10" font-weight="700" fill="#0d9488">derived</text>
+<text x="915" y="122" font-size="9.5" fill="#64748b">— recomputed by a read model; no row stores the result</text>
+<line x1="826" y1="133" x2="856" y2="133" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<text x="862" y="136" font-size="10" font-weight="700" fill="#94a3b8">documented</text>
+<text x="934" y="136" font-size="9.5" fill="#64748b">— specified, but nothing in the system enforces it</text>
+<g transform="translate(32.0,202.0)">
+<rect x="0" y="0" width="760" height="299.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Claim state legality — quality × lifecycle</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b">the product state (qualityStatus, lifecyclePhase)</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts isLegalClaimState · schema.ts claims_legal_state · static/refs/human-readable/frame-vocabulary.md §1.2</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">A claim&#x27;s state is the PAIR. The public five-name lifecycle (asserted / assumed / proven / refuted / superseded) and the confidence</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">band are DERIVED views over it, never stored as the source of truth. `transient` marks VRF×CTD: legal to hold inside a session,</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">refused at the session boundary — verified and contested at once is not a state a successor may inherit. This matrix is one of the</text>
+<text x="18" y="107.0" font-size="10" fill="#475569">few FRAME rules with a real database backstop: the CHECK constraint `claims_legal_state` holds all three reachability rules</text>
+<text x="18" y="119.5" font-size="10" fill="#475569">independently of the API.</text>
+<text x="18.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">quality \ phase</text>
+<text x="124.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">ACT</text>
+<text x="182.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">CTD</text>
+<text x="252.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">SUP</text>
+<text x="310.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">VAC</text>
+<line x1="18" y1="139.5" x2="742" y2="139.5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="18.0" y="154.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">VRF</text>
+<text x="124.0" y="154.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="182.0" y="154.5" font-size="9.5" fill="#b45309" font-weight="700" font-family="ui-monospace, monospace">transient</text>
+<text x="252.0" y="154.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="310.0" y="154.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="18.0" y="169.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">RCL</text>
+<text x="124.0" y="169.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="182.0" y="169.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="252.0" y="169.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="310.0" y="169.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="18.0" y="184.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">ASR</text>
+<text x="124.0" y="184.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="182.0" y="184.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="252.0" y="184.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="310.0" y="184.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="18.0" y="199.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">DRV</text>
+<text x="124.0" y="199.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="182.0" y="199.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="252.0" y="199.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="310.0" y="199.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="18.0" y="214.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">CNJ</text>
+<text x="124.0" y="214.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="182.0" y="214.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="252.0" y="214.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="310.0" y="214.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="18.0" y="229.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">UNK</text>
+<text x="124.0" y="229.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="182.0" y="229.5" font-size="9.5" fill="#b91c1c" font-weight="700" font-family="ui-monospace, monospace">ILLEGAL</text>
+<text x="252.0" y="229.5" font-size="9.5" fill="#b91c1c" font-weight="700" font-family="ui-monospace, monospace">ILLEGAL</text>
+<text x="310.0" y="229.5" font-size="9.5" fill="#b91c1c" font-weight="700" font-family="ui-monospace, monospace">ILLEGAL</text>
+<text x="18.0" y="244.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">OPN</text>
+<text x="124.0" y="244.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="182.0" y="244.5" font-size="9.5" fill="#b91c1c" font-weight="700" font-family="ui-monospace, monospace">ILLEGAL</text>
+<text x="252.0" y="244.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="310.0" y="244.5" font-size="9.5" fill="#b91c1c" font-weight="700" font-family="ui-monospace, monospace">ILLEGAL</text>
+<text x="18.0" y="259.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">RFT</text>
+<text x="124.0" y="259.5" font-size="9.5" fill="#b91c1c" font-weight="700" font-family="ui-monospace, monospace">ILLEGAL</text>
+<text x="182.0" y="259.5" font-size="9.5" fill="#b91c1c" font-weight="700" font-family="ui-monospace, monospace">ILLEGAL</text>
+<text x="252.0" y="259.5" font-size="9.5" fill="#047857" font-weight="400" font-family="ui-monospace, monospace">legal</text>
+<text x="310.0" y="259.5" font-size="9.5" fill="#b91c1c" font-weight="700" font-family="ui-monospace, monospace">ILLEGAL</text>
+</g>
+<g transform="translate(826.0,202.0)">
+<rect x="0" y="0" width="760" height="329.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Trial outcome × failure mode → frontier status</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b">one executed trial, applied to the direction it discharged</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts trialToFrontierStatus (extracted, in evaluation order)</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">ORDER IS SEMANTIC: the function returns on the first match. TO:SOL is tested before any failure mode, so a trial that solved the</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">problem is not re-read as blocked or expensive merely because it also recorded one. Returning `null` — &#x27;this outcome moves nothing&#x27;</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">— is a distinct fact from FR:UNT, &#x27;never attempted&#x27;. The previous fallthrough returned FR:UNT for every unhandled outcome, so a</text>
+<text x="18" y="107.0" font-size="10" fill="#475569">solved trial and an unattempted direction were indistinguishable in the read model: the ledger reported a history that never</text>
+<text x="18" y="119.5" font-size="10" fill="#475569">happened (ADR-0030).</text>
+<text x="18.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">#</text>
+<text x="70.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">field</text>
+<text x="176.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">code</text>
+<text x="318.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">→ frontier</text>
+<text x="394.0" y="135.5" font-size="9.5" font-weight="700" fill="#64748b">note</text>
+<line x1="18" y1="139.5" x2="742" y2="139.5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="18.0" y="154.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">1</text>
+<text x="70.0" y="154.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">outcome</text>
+<text x="176.0" y="154.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">TO:SOL</text>
+<text x="318.0" y="154.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:SOL</text>
+<text x="394.0" y="154.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">first match wins</text>
+<text x="18.0" y="169.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">2</text>
+<text x="70.0" y="169.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">outcome</text>
+<text x="176.0" y="169.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">TO:EXC</text>
+<text x="318.0" y="169.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:DED</text>
+<text x="394.0" y="169.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace"></text>
+<text x="18.0" y="184.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">3</text>
+<text x="70.0" y="184.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">failureModeCode</text>
+<text x="176.0" y="184.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FM:SUN | FM:SIN</text>
+<text x="318.0" y="184.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:DED</text>
+<text x="394.0" y="184.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace"></text>
+<text x="18.0" y="199.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">4</text>
+<text x="70.0" y="199.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">failureModeCode</text>
+<text x="176.0" y="199.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FM:KNG | FM:PRE</text>
+<text x="318.0" y="199.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:BLK</text>
+<text x="394.0" y="199.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace"></text>
+<text x="18.0" y="214.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">5</text>
+<text x="70.0" y="214.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">failureModeCode</text>
+<text x="176.0" y="214.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FM:CPX</text>
+<text x="318.0" y="214.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:VIA</text>
+<text x="394.0" y="214.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace"></text>
+<text x="18.0" y="229.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">6</text>
+<text x="70.0" y="229.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">failureModeCode</text>
+<text x="176.0" y="229.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FM:EXE | FM:EXI</text>
+<text x="318.0" y="229.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:RTY</text>
+<text x="394.0" y="229.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace"></text>
+<text x="18.0" y="244.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">7</text>
+<text x="70.0" y="244.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">outcome</text>
+<text x="176.0" y="244.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">TO:PAR</text>
+<text x="318.0" y="244.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:PRM</text>
+<text x="394.0" y="244.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace"></text>
+<text x="18.0" y="259.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">8</text>
+<text x="70.0" y="259.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">outcome</text>
+<text x="176.0" y="259.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">TO:FAL</text>
+<text x="318.0" y="259.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:RTY</text>
+<text x="394.0" y="259.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace"></text>
+<text x="18.0" y="274.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">9</text>
+<text x="70.0" y="274.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">outcome</text>
+<text x="176.0" y="274.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">TO:DEF</text>
+<text x="318.0" y="274.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">FR:VIA</text>
+<text x="394.0" y="274.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace"></text>
+<text x="18.0" y="289.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">10</text>
+<text x="70.0" y="289.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">outcome</text>
+<text x="176.0" y="289.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">TO:SUP | unrecognised</text>
+<text x="318.0" y="289.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">(no move)</text>
+<text x="394.0" y="289.5" font-size="9.5" fill="#0f172a" font-weight="400" font-family="ui-monospace, monospace">moves nothing — distinct from FR:UNT</text>
+</g>
+<g transform="translate(32.0,535.5)">
+<rect x="0" y="0" width="760" height="847.0" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Claim — quality axis (`qualityStatus`)</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">claims.quality_status</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts CLAIM_QUALITY_TRANSITIONS · ADR-0003 · static/refs/human-readable/frame-vocabulary.md §1.1</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">Evidential strength, ordered UNK ≺ OPN ≺ CNJ ≺ DRV ≺ ASR ≺ RCL ≺ VRF, with RFT a separate terminal. ADR-0003 constrains exactly two</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">statuses: VRF exits only by refutation or supersession, and RFT never changes status again. The other six are declared OPEN nodes —</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">the ontology enumerates the states but legislates no transitions between them, and over-constraining here would be fabrication. They</text>
+<text x="18" y="107.0" font-size="10" fill="#475569">are drawn as one cluster; the JSON output expands it to all 48 concrete pairs.</text>
+<g transform="translate(90.4,117.0)">
+<g stroke-linecap="round">
+<path d="M 183.6 125.0 C 173.6 91.0, 225.6 91.0, 215.6 125.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="199.6" cy="100.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="199.6" y="103.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">1</text>
+<path d="M 359.2 148.0 C 407.2 148.0, 407.2 75.0, 455.2 75.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="407.2" cy="107.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="407.2" y="110.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">2</text>
+<path d="M 174.6 125.0 C 164.6 71.0, 234.6 71.0, 224.6 125.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="199.6" cy="86.1" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="199.6" y="89.3" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">3</text>
+<path d="M 359.2 148.0 C 407.2 148.0, 407.2 181.0, 455.2 181.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="407.2" cy="160.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="407.2" y="163.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">4</text>
+<path d="M 481.2 58.0 C 471.2 24.0, 523.2 24.0, 513.2 58.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="497.2" cy="33.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="497.2" y="36.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">5</text>
+<path d="M 539.2 75.0 C 585.2 75.0, 585.2 181.0, 539.2 181.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="572.3" cy="128.0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="572.3" y="131.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">6</text>
+<path d="M 497.2 92.0 C 497.2 134.0, 199.6 213.0, 199.6 171.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="348.4" cy="202.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="348.4" y="205.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">7</text>
+<path d="M 497.2 92.0 C 497.2 158.0, 199.6 237.0, 199.6 171.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="348.4" cy="220.5" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="348.4" y="223.7" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">8</text>
+<path d="M 165.6 125.0 C 155.6 51.0, 243.6 51.0, 233.6 125.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="199.6" cy="71.7" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="199.6" y="74.9" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">9</text>
+<path d="M 481.2 164.0 C 471.2 130.0, 523.2 130.0, 513.2 164.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="497.2" cy="139.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="497.2" y="142.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">10</text>
+</g>
+<circle cx="18.0" cy="148.0" r="5" fill="#0f172a"/><line x1="23.0" y1="148.0" x2="37.0" y2="148.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="125.0" width="319.2" height="46.0" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+<text x="199.6" y="143.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">RCL · ASR · DRV · CNJ · UNK · OPN</text><text x="199.6" y="158.0" font-size="9" text-anchor="middle" fill="#64748b">open nodes — any → any</text>
+<rect x="455.2" y="58.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="497.2" y="79.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">VRF</text>
+<rect x="452.2" y="161.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="455.2" y="164.0" width="84.0" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="497.2" y="185.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">RFT</text>
+</g>
+<line x1="18" y1="379.0" x2="742" y2="379.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="400.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. OPEN* → OPEN*   [any → any]   ·gate·</text>
+<text x="34" y="412.0" font-size="9.5" fill="#475569">no transition constraint beyond legality (ADR-0003 open node)</text>
+<text x="34" y="425.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts claimTransitionErrors</text>
+<text x="18" y="440.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. OPEN* → VRF   [verify]   ·gate·</text>
+<text x="34" y="452.0" font-size="9.5" fill="#475569">evidence of strength ≥ medium {E:PRF,E:CMP,E:ENM,E:REF,E:DRV,E:WIT} AND ≥1 Verification row with result=true AND the claim&#x27;s declared</text>
+<text x="34" y="464.0" font-size="9.5" fill="#475569">minStrength floor is met</text>
+<text x="34" y="477.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts assertClaimEvidenceConsistency + assertClaimVerificationConsistency</text>
+<text x="18" y="492.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. OPEN* → DRV   [derive]   ·gate·</text>
+<text x="34" y="504.0" font-size="9.5" fill="#475569">derivation evidence E:DRV or stronger {E:PRF,E:CMP,E:ENM,E:DRV}</text>
+<text x="34" y="517.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts assertClaimEvidenceConsistency</text>
+<text x="18" y="532.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. OPEN* → RFT   [refute]   ·gate·</text>
+<text x="34" y="544.0" font-size="9.5" fill="#475569">counter-evidence E:CTR present; target phase must be SUP</text>
+<text x="34" y="557.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts assertClaimEvidenceConsistency + isLegalClaimState</text>
+<text x="18" y="572.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">5. VRF → VRF   [re-verify]   ·gate·</text>
+<text x="34" y="584.0" font-size="9.5" fill="#475569">the only self-transition the matrix keeps for VRF</text>
+<text x="34" y="597.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts CLAIM_QUALITY_TRANSITIONS</text>
+<text x="18" y="612.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">6. VRF → RFT   [refute]   ·gate·</text>
+<text x="34" y="624.0" font-size="9.5" fill="#475569">counter-evidence E:CTR — trusted knowledge falls only to counter-evidence</text>
+<text x="34" y="637.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts claimTransitionErrors</text>
+<text x="18" y="652.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">7. VRF → OPEN*   [supersede]   ·gate·</text>
+<text x="34" y="664.0" font-size="9.5" fill="#475569">ONLY via lifecyclePhase → SUP; any other demotion is a correction, and corrections are new claims (append-only)</text>
+<text x="34" y="677.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts claimTransitionErrors (supersession escape hatch)</text>
+<text x="18" y="692.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">8. VRF → OPN   [sweep demotion]   ·system·</text>
+<text x="34" y="704.0" font-size="9.5" fill="#475569">a depends_on / justification-set path reaches a claim that is RFT or lifecycle refuted|superseded — proved_now fails, so the claim is</text>
+<text x="34" y="716.0" font-size="9.5" fill="#475569">demoted with its invalid roots</text>
+<text x="34" y="729.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/sweep.ts:310 · src/domain/sweep.ts · ADR-0009</text>
+<text x="18" y="744.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">9. DRV → OPN   [sweep demotion]   ·system·</text>
+<text x="34" y="756.0" font-size="9.5" fill="#475569">same rule: {VRF, DRV} are the demotable set</text>
+<text x="34" y="769.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/sweep.ts DEMOTABLE · ADR-0009</text>
+<text x="18" y="784.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">10. RFT → RFT   [terminal]   ·gate·</text>
+<text x="34" y="796.0" font-size="9.5" fill="#475569">RFT is terminal even under supersession; its correction is a NEW claim</text>
+<text x="34" y="809.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts claimTransitionErrors</text>
+</g>
+<g transform="translate(826.0,565.5)">
+<rect x="0" y="0" width="760" height="798.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Claim — lifecycle axis (`lifecyclePhase`)</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">claims.lifecycle_phase</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts LIFECYCLE_PHASES · static/refs/human-readable/frame-vocabulary.md §1.2</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">Orthogonal to the quality axis: this one says whether the claim is in play, not how well it is supported. Only the SUP boundary is</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">enforced — the write path treats phase → SUP as the escape hatch that admits any status. The remaining edges are documented</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">terminality with nothing holding them.</text>
+<g transform="translate(208.0,104.5)">
+<g stroke-linecap="round">
+<path d="M 124.0 143.0 C 172.0 143.0, 172.0 37.0, 220.0 37.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="172.0" cy="86.0" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="172.0" y="89.2" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">1</text>
+<path d="M 262.0 54.0 C 262.0 96.0, 82.0 202.0, 82.0 160.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="191.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="194.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">2</text>
+<path d="M 124.0 143.0 C 172.0 143.0, 172.0 143.0, 220.0 143.0" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-db)"/>
+<circle cx="172.0" cy="139.0" r="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/><text x="172.0" y="142.2" font-size="9" font-weight="700" text-anchor="middle" fill="#1d4ed8">3</text>
+<path d="M 304.0 37.0 C 350.0 37.0, 350.0 143.0, 304.0 143.0" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-db)"/>
+<circle cx="337.1" cy="90.0" r="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/><text x="337.1" y="93.2" font-size="9" font-weight="700" text-anchor="middle" fill="#1d4ed8">4</text>
+<path d="M 124.0 143.0 C 172.0 143.0, 172.0 249.0, 220.0 249.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="172.0" cy="192.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="172.0" y="195.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">5</text>
+<path d="M 304.0 37.0 C 350.0 37.0, 350.0 249.0, 304.0 249.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="337.1" cy="143.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="337.1" y="146.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">6</text>
+<path d="M 246.0 126.0 C 236.0 92.0, 288.0 92.0, 278.0 126.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="262.0" cy="101.5" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="262.0" y="104.7" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">7</text>
+<path d="M 246.0 232.0 C 236.0 198.0, 288.0 198.0, 278.0 232.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="262.0" cy="207.5" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="262.0" y="210.7" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">8</text>
+</g>
+<circle cx="18.0" cy="143.0" r="5" fill="#0f172a"/><line x1="23.0" y1="143.0" x2="37.0" y2="143.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="126.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="147.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">ACT</text>
+<rect x="220.0" y="20.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="41.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">CTD</text>
+<rect x="217.0" y="123.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="126.0" width="84.0" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="262.0" y="147.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">SUP</text>
+<rect x="217.0" y="229.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="232.0" width="84.0" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="262.0" y="253.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">VAC</text>
+</g>
+<line x1="18" y1="434.5" x2="742" y2="434.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="455.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. ACT → CTD   [contradiction raised]   ·system·</text>
+<text x="34" y="467.5" font-size="9.5" fill="#475569">a contradicts ClaimRelationship names this claim</text>
+<text x="34" y="480.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/crud/factory.ts raiseConflict · ADR-0014</text>
+<text x="18" y="495.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. CTD → ACT   [conflict resolved]   ·gate·</text>
+<text x="34" y="507.5" font-size="9.5" fill="#475569">the contradicts edge carries a resolution AND this claim has no OTHER unresolved conflict</text>
+<text x="34" y="520.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/conflicts.ts · ADR-0014</text>
+<text x="18" y="535.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. ACT → SUP   [supersede]   ·db·</text>
+<text x="34" y="547.5" font-size="9.5" fill="#475569">supersededBy must be set (DB CHECK); admits any quality status</text>
+<text x="34" y="560.5" font-size="8.5" fill="#94a3b8" font-style="italic">schema.ts lifecycle_superseded_requires_replacement</text>
+<text x="18" y="575.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. CTD → SUP   [supersede]   ·db·</text>
+<text x="34" y="587.5" font-size="9.5" fill="#475569">same; a contested claim may be retired rather than resolved</text>
+<text x="34" y="600.5" font-size="8.5" fill="#94a3b8" font-style="italic">schema.ts lifecycle_superseded_requires_replacement</text>
+<text x="18" y="615.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">5. ACT → VAC   [vacate]   ·documented·</text>
+<text x="34" y="627.5" font-size="9.5" fill="#475569">preconditions shown unsatisfiable, so the claim is trivially true</text>
+<text x="34" y="640.5" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §1.2 — no gate, no constraint</text>
+<text x="18" y="655.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">6. CTD → VAC   [vacate]   ·documented·</text>
+<text x="34" y="667.5" font-size="9.5" fill="#475569">same</text>
+<text x="34" y="680.5" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §1.2 — no gate, no constraint</text>
+<text x="18" y="695.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">7. SUP → SUP   [terminal]   ·documented·</text>
+<text x="34" y="707.5" font-size="9.5" fill="#475569">documented terminal; nothing refuses a write out of SUP</text>
+<text x="34" y="720.5" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §1.2</text>
+<text x="18" y="735.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">8. VAC → VAC   [terminal]   ·documented·</text>
+<text x="34" y="747.5" font-size="9.5" fill="#475569">documented terminal; nothing refuses a write out of VAC</text>
+<text x="34" y="760.5" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §1.2</text>
+</g>
+<g transform="translate(826.0,1398.0)">
+<rect x="0" y="0" width="760" height="412.0" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Claim — quarantine (`quarantined`)</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">claims.quarantined</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">ADR-0014 · FRAME-VISION §Contradiction Is an Event</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">System-set, never authored. A quarantined claim cannot serve as a premise: it is held, not judged, and its epistemic state is</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">untouched. Both parties to the contradiction are held — FRAME does not guess which side is wrong.</text>
+<g transform="translate(208.0,92.0)">
+<g stroke-linecap="round">
+<path d="M 124.0 56.0 C 172.0 56.0, 172.0 75.0, 220.0 75.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="172.0" cy="61.5" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="172.0" y="64.7" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">1</text>
+<path d="M 262.0 92.0 C 262.0 134.0, 82.0 115.0, 82.0 73.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="172.0" cy="123.5" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="172.0" y="126.7" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">2</text>
+<path d="M 246.0 58.0 C 236.0 24.0, 288.0 24.0, 278.0 58.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="262.0" cy="33.5" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="262.0" y="36.7" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">3</text>
+</g>
+<circle cx="18.0" cy="56.0" r="5" fill="#0f172a"/><line x1="23.0" y1="56.0" x2="37.0" y2="56.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="39.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="60.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">free</text>
+<rect x="220.0" y="58.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="79.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">held</text>
+</g>
+<line x1="18" y1="248.0" x2="742" y2="248.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="269.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. free → held   [conflict raised]   ·system·</text>
+<text x="34" y="281.0" font-size="9.5" fill="#475569">a contradicts edge is written; BOTH endpoints are set quarantined and the mutation is audited with actor=conflict, axis=quarantine</text>
+<text x="34" y="294.0" font-size="8.5" fill="#94a3b8" font-style="italic">factory.ts raiseConflict</text>
+<text x="18" y="309.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. held → free   [last conflict resolved]   ·system·</text>
+<text x="34" y="321.0" font-size="9.5" fill="#475569">the resolving edge is stamped AND the claim participates in no other unresolved contradicts edge</text>
+<text x="34" y="334.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/conflicts.ts</text>
+<text x="18" y="349.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. held → held   [still held]   ·system·</text>
+<text x="34" y="361.0" font-size="9.5" fill="#475569">another unresolved conflict remains</text>
+<text x="34" y="374.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/conflicts.ts</text>
+</g>
+<g transform="translate(32.0,1416.5)">
+<rect x="0" y="0" width="760" height="436.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Claim — bounded review (`dirty`)</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">claims.dirty / claims.dirtied_at</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">ADR-0013 · ADR-0022</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">The mechanism that makes review bounded rather than total. Dirt cascades along the dependents edge, so changing one claim marks</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">everything that leans on it. Cleanliness is per-session: `dirtied_at` is compared against the acting session&#x27;s revalidation</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">watermark, so one session&#x27;s sweep cannot shrink another session&#x27;s queue.</text>
+<g transform="translate(208.0,104.5)">
+<g stroke-linecap="round">
+<path d="M 124.0 75.0 C 172.0 75.0, 172.0 56.0, 220.0 56.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="172.0" cy="61.5" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="172.0" y="64.7" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">1</text>
+<path d="M 262.0 73.0 C 262.0 115.0, 82.0 134.0, 82.0 92.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="172.0" cy="123.5" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="172.0" y="126.7" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">2</text>
+<path d="M 66.0 58.0 C 56.0 24.0, 108.0 24.0, 98.0 58.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="82.0" cy="33.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="82.0" y="36.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">3</text>
+</g>
+<circle cx="18.0" cy="75.0" r="5" fill="#0f172a"/><line x1="23.0" y1="75.0" x2="37.0" y2="75.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="58.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="79.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">clean</text>
+<rect x="220.0" y="39.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="60.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">dirty</text>
+</g>
+<line x1="18" y1="260.5" x2="742" y2="260.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="281.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. clean → dirty   [cascadeDirty]   ·system·</text>
+<text x="34" y="293.5" font-size="9.5" fill="#475569">the claim, its evidence, its justification sets or its state changed — the transitive closure over dependents is marked, not just the</text>
+<text x="34" y="305.5" font-size="9.5" fill="#475569">touched row</text>
+<text x="34" y="318.5" font-size="8.5" fill="#94a3b8" font-style="italic">factory.ts cascadeDirty · src/application/frame/merge.ts</text>
+<text x="18" y="333.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. dirty → clean   [sweep revalidation]   ·system·</text>
+<text x="34" y="345.5" font-size="9.5" fill="#475569">the sweep clears `dirty` but KEEPS `dirtied_at`, so &#x27;how long has this been wrong&#x27; survives the clear</text>
+<text x="34" y="358.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/sweep.ts:373</text>
+<text x="18" y="373.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. clean → clean   [still dirty for you]   ·derived·</text>
+<text x="34" y="385.5" font-size="9.5" fill="#475569">dirtied_at ≥ another session&#x27;s watermark: cleared globally, queued locally</text>
+<text x="34" y="398.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/slate.ts · ADR-0022</text>
+</g>
+<g transform="translate(826.0,1844.0)">
+<rect x="0" y="0" width="760" height="494.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Session disposition toward a claim</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">session_assessments.disposition</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">ADR-0007 · ADR-0021 · law VISION:methodic-doubt</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">One row per (session, claim). Orthogonal to the claim&#x27;s own state, which only evidence may move. Disposition is session-relative BY</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">DEFINITION — an acceptance recorded in another session says nothing about this one, and treating it as global would reopen exactly</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">the hole ADR-0021 closed.</text>
+<g transform="translate(205.0,104.5)">
+<g stroke-linecap="round">
+<path d="M 130.0 71.0 C 178.0 71.0, 178.0 37.0, 226.0 37.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="178.0" cy="50.0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="178.0" y="53.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">1</text>
+<path d="M 130.0 71.0 C 178.0 71.0, 178.0 105.0, 226.0 105.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="178.0" cy="84.0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="178.0" y="87.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">2</text>
+<path d="M 310.0 37.0 C 356.0 37.0, 356.0 105.0, 310.0 105.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="343.1" cy="71.0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="343.1" y="74.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">3</text>
+<path d="M 310.0 105.0 C 356.0 105.0, 356.0 37.0, 310.0 37.0" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-db)"/>
+<circle cx="343.1" cy="71.0" r="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/><text x="343.1" y="74.2" font-size="9" font-weight="700" text-anchor="middle" fill="#1d4ed8">4</text>
+</g>
+<circle cx="18.0" cy="71.0" r="5" fill="#0f172a"/><line x1="23.0" y1="71.0" x2="37.0" y2="71.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="54.0" width="90.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="85.0" y="75.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">unreviewed</text>
+<rect x="226.0" y="20.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="268.0" y="41.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">accepted</text>
+<rect x="226.0" y="88.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="268.0" y="109.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">contested</text>
+</g>
+<line x1="18" y1="290.5" x2="742" y2="290.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="311.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. unreviewed → accepted   [accept]   ·gate·</text>
+<text x="34" y="323.5" font-size="9.5" fill="#475569">recorded by the acting session; required before this session may use the claim as a premise (use forces disposition)</text>
+<text x="34" y="336.5" font-size="8.5" fill="#94a3b8" font-style="italic">enforceDispositionGate</text>
+<text x="18" y="351.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. unreviewed → contested   [contest]   ·gate·</text>
+<text x="34" y="363.5" font-size="9.5" fill="#475569">recorded by the acting session with a rationale</text>
+<text x="34" y="376.5" font-size="8.5" fill="#94a3b8" font-style="italic">enforceDispositionGate</text>
+<text x="18" y="391.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. accepted → contested   [revoke]   ·gate·</text>
+<text x="34" y="403.5" font-size="9.5" fill="#475569">a session may withdraw its own acceptance</text>
+<text x="34" y="416.5" font-size="8.5" fill="#94a3b8" font-style="italic">CRUD PATCH /session-assessments</text>
+<text x="18" y="431.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. contested → accepted   [re-accept]   ·db·</text>
+<text x="34" y="443.5" font-size="9.5" fill="#475569">same row, updated; one row per (session, claim) is held by a unique index</text>
+<text x="34" y="456.5" font-size="8.5" fill="#94a3b8" font-style="italic">schema.ts session_assessments_session_claim_uq</text>
+</g>
+<g transform="translate(32.0,1887.0)">
+<rect x="0" y="0" width="760" height="600.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Contradiction — the conflict edge</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">claim_relationships[type=contradicts].conflict_resolution</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">ADR-0014 · law VISION:contradiction</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">Resolution order is prescribed, not free: scope repair first (one side was true of its own source, time or environment),</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">supersession next, refutation last — reserved for claims false within their own stated scope. The resolution is stamped on the edge</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">itself so the conflict cannot silently recur; a recurrence is a NEW edge.</text>
+<g transform="translate(198.6,104.5)">
+<g stroke-linecap="round">
+<path d="M 124.0 124.0 C 172.0 124.0, 172.0 75.0, 220.0 75.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="95.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="98.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">1</text>
+<path d="M 124.0 124.0 C 172.0 124.0, 172.0 143.0, 220.0 143.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="129.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="132.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">2</text>
+<path d="M 124.0 124.0 C 172.0 124.0, 172.0 211.0, 220.0 211.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="163.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="166.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">3</text>
+<path d="M 255.4 58.0 C 245.4 24.0, 297.4 24.0, 287.4 58.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="271.4" cy="33.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="271.4" y="36.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">4</text>
+</g>
+<circle cx="18.0" cy="124.0" r="5" fill="#0f172a"/><line x1="23.0" y1="124.0" x2="37.0" y2="124.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="107.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="128.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">open</text>
+<rect x="217.0" y="55.0" width="108.8" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="58.0" width="102.8" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="271.4" y="79.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">scope-repair</text>
+<rect x="217.0" y="123.0" width="108.8" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="126.0" width="102.8" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="271.4" y="147.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">supersession</text>
+<rect x="217.0" y="191.0" width="96.0" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="194.0" width="90.0" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="265.0" y="215.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">refutation</text>
+</g>
+<line x1="18" y1="396.5" x2="742" y2="396.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="417.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. open → scope-repair   [resolve]   ·gate·</text>
+<text x="34" y="429.5" font-size="9.5" fill="#475569">preferred: repair the validity context of one side</text>
+<text x="34" y="442.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/conflicts.ts</text>
+<text x="18" y="457.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. open → supersession   [resolve]   ·gate·</text>
+<text x="34" y="469.5" font-size="9.5" fill="#475569">second choice: one claim replaces the other</text>
+<text x="34" y="482.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/conflicts.ts</text>
+<text x="18" y="497.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. open → refutation   [resolve]   ·gate·</text>
+<text x="34" y="509.5" font-size="9.5" fill="#475569">last resort: drives the loser&#x27;s quality status to RFT</text>
+<text x="34" y="522.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/conflicts.ts</text>
+<text x="18" y="537.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. scope-repair → scope-repair   [terminal]   ·gate·</text>
+<text x="34" y="549.5" font-size="9.5" fill="#475569">re-resolving is refused (rule conflict-already-resolved); a recurrence is a new edge</text>
+<text x="34" y="562.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/conflicts.ts</text>
+</g>
+<g transform="translate(826.0,2372.5)">
+<rect x="0" y="0" width="760" height="372.0" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Evidence — admissibility lifecycle</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">evidence.lifecycle</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">ADR-0011 · FRAME-VISION v2 (Evidence has strength)</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">Evidence is never deleted, only voided — a retracted paper must stay visible as the reason a claim once stood. Admissible support</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">requires supports=true AND lifecycle≠voided, so voiding a row can demote every claim resting on it.</text>
+<g transform="translate(208.0,92.0)">
+<g stroke-linecap="round">
+<path d="M 124.0 56.0 C 172.0 56.0, 172.0 75.0, 220.0 75.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="61.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="64.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">1</text>
+<path d="M 246.0 58.0 C 236.0 24.0, 288.0 24.0, 278.0 58.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="262.0" cy="33.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="262.0" y="36.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">2</text>
+</g>
+<circle cx="18.0" cy="56.0" r="5" fill="#0f172a"/><line x1="23.0" y1="56.0" x2="37.0" y2="56.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="39.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="60.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">valid</text>
+<rect x="217.0" y="55.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="58.0" width="84.0" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="262.0" y="79.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">voided</text>
+</g>
+<line x1="18" y1="248.0" x2="742" y2="248.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="269.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. valid → voided   [void]   ·gate·</text>
+<text x="34" y="281.0" font-size="9.5" fill="#475569">the source was retracted, the computation was wrong, or the witness failed to reproduce</text>
+<text x="34" y="294.0" font-size="8.5" fill="#94a3b8" font-style="italic">CRUD PATCH /evidence</text>
+<text x="18" y="309.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. voided → voided   [terminal]   ·derived·</text>
+<text x="34" y="321.0" font-size="9.5" fill="#475569">kept for the record; isAdmissibleSupport already excludes it</text>
+<text x="34" y="334.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts isAdmissibleSupport</text>
+</g>
+<g transform="translate(32.0,2521.5)">
+<rect x="0" y="0" width="760" height="655.0" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Clause — check status (`clauseStatus`)</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">clauses.status</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts CLAUSE_STATUSES · static/refs/human-readable/frame-vocabulary.md §4.2</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">The unit the problem verdict is computed from. Verdict-critical types are CL:UNV, CL:EXT and CL:POST; confidence = satisfied /</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">critical over exactly those. Note what is NOT here: FRAME enumerates these four statuses and enforces NO transition relation between</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">them — any status may be written over any other. Every edge below is therefore `documented`, and that is a real gap, not a rendering</text>
+<text x="18" y="107.0" font-size="10" fill="#475569">choice.</text>
+<g transform="translate(208.0,117.0)">
+<g stroke-linecap="round">
+<path d="M 124.0 105.0 C 172.0 105.0, 172.0 105.0, 220.0 105.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="172.0" cy="101.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="172.0" y="104.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">1</text>
+<path d="M 124.0 105.0 C 172.0 105.0, 172.0 173.0, 220.0 173.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="172.0" cy="135.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="172.0" y="138.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">2</text>
+<path d="M 124.0 105.0 C 172.0 105.0, 172.0 37.0, 220.0 37.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="172.0" cy="67.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="172.0" y="70.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">3</text>
+<path d="M 304.0 105.0 C 350.0 105.0, 350.0 173.0, 304.0 173.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="337.1" cy="139.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="337.1" y="142.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">4</text>
+<path d="M 304.0 173.0 C 350.0 173.0, 350.0 105.0, 304.0 105.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="337.1" cy="139.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="337.1" y="142.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">5</text>
+<path d="M 304.0 37.0 C 350.0 37.0, 350.0 105.0, 304.0 105.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="337.1" cy="71.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="337.1" y="74.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">6</text>
+</g>
+<circle cx="18.0" cy="105.0" r="5" fill="#0f172a"/><line x1="23.0" y1="105.0" x2="37.0" y2="105.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="88.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="109.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">CS:UCK</text>
+<rect x="220.0" y="88.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="109.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">CS:SAT</text>
+<rect x="220.0" y="156.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="177.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">CS:VIO</text>
+<rect x="220.0" y="20.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="41.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">CS:UPV</text>
+</g>
+<line x1="18" y1="371.0" x2="742" y2="371.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="392.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. CS:UCK → CS:SAT   [check passes]   ·documented·</text>
+<text x="34" y="404.0" font-size="9.5" fill="#475569">a verification act satisfied the clause</text>
+<text x="34" y="417.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists</text>
+<text x="18" y="432.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. CS:UCK → CS:VIO   [check fails]   ·documented·</text>
+<text x="34" y="444.0" font-size="9.5" fill="#475569">a verification act violated the clause</text>
+<text x="34" y="457.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists</text>
+<text x="18" y="472.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. CS:UCK → CS:UPV   [undecidable]   ·documented·</text>
+<text x="34" y="484.0" font-size="9.5" fill="#475569">shown unprovable by the available means</text>
+<text x="34" y="497.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists</text>
+<text x="18" y="512.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. CS:SAT → CS:VIO   [re-check fails]   ·documented·</text>
+<text x="34" y="524.0" font-size="9.5" fill="#475569">a later check overturns the satisfaction</text>
+<text x="34" y="537.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists</text>
+<text x="18" y="552.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">5. CS:VIO → CS:SAT   [repaired]   ·documented·</text>
+<text x="34" y="564.0" font-size="9.5" fill="#475569">the construction was fixed and re-checked</text>
+<text x="34" y="577.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists</text>
+<text x="18" y="592.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">6. CS:UPV → CS:SAT   [new method]   ·documented·</text>
+<text x="34" y="604.0" font-size="9.5" fill="#475569">a stronger tool decided what was unprovable before</text>
+<text x="34" y="617.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists</text>
+</g>
+<g transform="translate(826.0,2778.5)">
+<rect x="0" y="0" width="760" height="1053.0" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Problem — verdict (`problemVerdict`)</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">problems.problem_verdict</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts deriveProblemVerdictFromClauses + problemVerdictErrors · EPCL §5.2 · static/refs/human-readable/frame-vocabulary.md §3.1</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">Two families that behave differently under recompute. V:SOL / V:RUV / V:UNA are DERIVED from verdict-critical clause satisfaction.</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">V:IMP / V:ENC / V:OPN are JUDGMENT verdicts — asserted determinations about a problem for which no solution object is constructed,</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">which clause progress does not speak to, so the recompute PRESERVES them rather than clobbering them to V:UNA. Only a full verified</text>
+<text x="18" y="107.0" font-size="10" fill="#475569">solution dominates a judgment verdict. Every judgment verdict carries a write gate that no amount of clause progress can satisfy.</text>
+<g transform="translate(208.0,117.0)">
+<g stroke-linecap="round">
+<path d="M 124.0 192.0 C 172.0 192.0, 172.0 37.0, 220.0 37.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="110.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="113.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">1</text>
+<path d="M 304.0 37.0 C 350.0 37.0, 350.0 347.0, 304.0 347.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="337.1" cy="192.0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="337.1" y="195.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">2</text>
+<path d="M 262.0 54.0 C 262.0 96.0, 82.0 251.0, 82.0 209.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="240.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="243.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">3</text>
+<path d="M 262.0 364.0 C 262.0 406.0, 82.0 251.0, 82.0 209.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="395.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="398.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">4</text>
+<path d="M 124.0 192.0 C 172.0 192.0, 172.0 143.0, 220.0 143.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="163.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="166.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">5</text>
+<path d="M 124.0 192.0 C 172.0 192.0, 172.0 211.0, 220.0 211.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="197.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="200.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">6</text>
+<path d="M 124.0 192.0 C 172.0 192.0, 172.0 279.0, 220.0 279.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="231.5" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="234.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">7</text>
+<path d="M 246.0 126.0 C 236.0 92.0, 288.0 92.0, 278.0 126.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="262.0" cy="101.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="262.0" y="104.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">8</text>
+<path d="M 304.0 279.0 C 350.0 279.0, 350.0 347.0, 304.0 347.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="337.1" cy="313.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="337.1" y="316.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">9</text>
+<path d="M 304.0 143.0 C 350.0 143.0, 350.0 347.0, 304.0 347.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="337.1" cy="245.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="337.1" y="248.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">10</text>
+<path d="M 124.0 192.0 C 172.0 192.0, 172.0 347.0, 220.0 347.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="265.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="268.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">11</text>
+</g>
+<circle cx="18.0" cy="192.0" r="5" fill="#0f172a"/><line x1="23.0" y1="192.0" x2="37.0" y2="192.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="175.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="196.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">V:UNA</text>
+<rect x="220.0" y="20.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="41.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">V:RUV</text>
+<rect x="217.0" y="327.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#1d4ed8" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="330.0" width="84.0" height="34.0" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="262.0" y="351.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">V:SOL</text>
+<rect x="220.0" y="126.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="147.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">V:IMP</text>
+<rect x="220.0" y="194.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="215.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">V:ENC</text>
+<rect x="220.0" y="262.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="283.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">V:OPN</text>
+</g>
+<line x1="18" y1="545.0" x2="742" y2="545.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="566.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. V:UNA → V:RUV   [clauses appear]   ·derived·</text>
+<text x="34" y="578.0" font-size="9.5" fill="#475569">critical &gt; 0 and not every critical clause is CS:SAT</text>
+<text x="34" y="591.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts deriveProblemVerdictFromClauses</text>
+<text x="18" y="606.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. V:RUV → V:SOL   [GT-3 fires]   ·gate·</text>
+<text x="34" y="618.0" font-size="9.5" fill="#475569">confidence = 1.0 AND no critical clause is CS:VIO AND ≥1 GT-3 GateRecord exists for the problem — full clause satisfaction WITHOUT the</text>
+<text x="34" y="630.0" font-size="9.5" fill="#475569">gate derives V:RUV, naming the missing gate</text>
+<text x="34" y="643.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts problemVerdictErrors (frame-method §3.1)</text>
+<text x="18" y="658.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. V:RUV → V:UNA   [clause violated]   ·derived·</text>
+<text x="34" y="670.0" font-size="9.5" fill="#475569">any verdict-critical clause goes CS:VIO</text>
+<text x="34" y="683.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts deriveProblemVerdictFromClauses</text>
+<text x="18" y="698.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. V:SOL → V:UNA   [solution invalidated]   ·gate·</text>
+<text x="34" y="710.0" font-size="9.5" fill="#475569">a verdict-critical clause goes CS:VIO — solInvalidated makes V:SOL unwritable</text>
+<text x="34" y="723.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts problemVerdictErrors</text>
+<text x="18" y="738.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">5. V:UNA → V:IMP   [assert impossible]   ·gate·</text>
+<text x="34" y="750.0" font-size="9.5" fill="#475569">a cited impossibility theorem WITH authors, year and a formal statement (EPCL RULE V-3/P-1, E-4)</text>
+<text x="34" y="763.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts problemVerdictErrors</text>
+<text x="18" y="778.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">6. V:UNA → V:ENC   [assert existence]   ·gate·</text>
+<text x="34" y="790.0" font-size="9.5" fill="#475569">a Proved existence proof, its parameterRange, the problem&#x27;s parameterRange, an EXPLICIT coversParameterRange assertion (keyword presence</text>
+<text x="34" y="802.0" font-size="9.5" fill="#475569">is not entailment) and proofVerified</text>
+<text x="34" y="815.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts problemVerdictErrors (EPCL AX-7/VU-2)</text>
+<text x="18" y="830.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">7. V:UNA → V:OPN   [assert open]   ·gate·</text>
+<text x="34" y="842.0" font-size="9.5" fill="#475569">≥1 reference establishing the problem is open in the field</text>
+<text x="34" y="855.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts problemVerdictErrors (EPCL RULE V-7)</text>
+<text x="18" y="870.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">8. V:IMP → V:IMP   [preserved]   ·derived·</text>
+<text x="34" y="882.0" font-size="9.5" fill="#475569">the clause-driven recompute may not clobber a judgment verdict</text>
+<text x="34" y="895.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts isJudgmentVerdict</text>
+<text x="18" y="910.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">9. V:OPN → V:SOL   [solved anyway]   ·derived·</text>
+<text x="34" y="922.0" font-size="9.5" fill="#475569">a complete, non-invalidated, GT-3-gated solution dominates any asserted judgment</text>
+<text x="34" y="935.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts deriveProblemVerdictFromClauses (fullSolution)</text>
+<text x="18" y="950.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">10. V:IMP → V:SOL   [solved anyway]   ·derived·</text>
+<text x="34" y="962.0" font-size="9.5" fill="#475569">same domination rule — the construction refutes the judgment</text>
+<text x="34" y="975.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts deriveProblemVerdictFromClauses (fullSolution)</text>
+<text x="18" y="990.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">11. V:UNA → V:SOL   [watch fires]   ·derived·</text>
+<text x="34" y="1002.0" font-size="9.5" fill="#475569">a monitor watch with effect=solves-problem produces a V:SOL delta — still subject to the GT-3 gate on write</text>
+<text x="34" y="1015.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts monitorWatches</text>
+</g>
+<g transform="translate(32.0,3210.5)">
+<rect x="0" y="0" width="760" height="1318.0" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Direction — frontier status (`frontierStatus`)</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">directions.status (stored) vs. deriveDirectionFrontier (authority)</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts deriveDirectionFrontier + trialToFrontierStatus · ADR-0030 · TRAIL §10.2</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">The stored column is NOT the authority. `directions.status` is authored at plan time and only the watch-delta path ever moves it, so</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">it shadows a value the trial records already imply — the ungated mirror layer FRAME-VISION forbids. The derivation is the authority;</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">the stored value is reported beside it and any disagreement is FLAGGED as drift rather than silently resolved. The first real trial</text>
+<text x="18" y="107.0" font-size="10" fill="#475569">outcome always displaces the authored guess, however decisive that guess claimed to be; after that, decisiveness decides: FR:UNT ≺</text>
+<text x="18" y="119.5" font-size="10" fill="#475569">FR:VIA ≺ FR:RTY ≺ FR:PRM ≺ FR:BLK ≺ FR:DED ≺ FR:SOL. FR:SOL is FRAME&#x27;s only extension to the frozen TRAIL value set — TRAIL has no</text>
+<text x="18" y="132.0" font-size="10" fill="#475569">member for a direction a trial has DISCHARGED, and without one a solved route reported as FR:UNT, never attempted.</text>
+<g transform="translate(208.0,142.0)">
+<g stroke-linecap="round">
+<path d="M 124.0 245.0 C 172.0 245.0, 172.0 211.0, 220.0 211.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="224.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="227.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">1</text>
+<path d="M 124.0 245.0 C 172.0 245.0, 172.0 415.0, 220.0 415.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="326.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="329.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">2</text>
+<path d="M 124.0 245.0 C 172.0 245.0, 172.0 347.0, 220.0 347.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="292.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="295.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">3</text>
+<path d="M 124.0 245.0 C 172.0 245.0, 172.0 37.0, 220.0 37.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="137.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="140.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">4</text>
+<path d="M 124.0 245.0 C 172.0 245.0, 172.0 105.0, 220.0 105.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="171.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="174.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">5</text>
+<path d="M 124.0 245.0 C 172.0 245.0, 172.0 279.0, 220.0 279.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="258.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="261.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">6</text>
+<path d="M 66.0 228.0 C 56.0 194.0, 108.0 194.0, 98.0 228.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="82.0" cy="203.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="82.0" y="206.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">7</text>
+<path d="M 304.0 37.0 C 350.0 37.0, 350.0 279.0, 304.0 279.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="337.1" cy="158.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="337.1" y="161.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">8</text>
+<path d="M 304.0 105.0 C 350.0 105.0, 350.0 415.0, 304.0 415.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="337.1" cy="260.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="337.1" y="263.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">9</text>
+<path d="M 304.0 279.0 C 350.0 279.0, 350.0 347.0, 304.0 347.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="337.1" cy="313.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="337.1" y="316.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">10</text>
+<path d="M 304.0 415.0 C 350.0 415.0, 350.0 211.0, 304.0 211.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="337.1" cy="313.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="337.1" y="316.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">11</text>
+<path d="M 304.0 415.0 C 350.0 415.0, 350.0 105.0, 304.0 105.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="337.1" cy="260.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="337.1" y="263.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">12</text>
+<path d="M 304.0 347.0 C 350.0 347.0, 350.0 279.0, 304.0 279.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="337.1" cy="313.0" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="337.1" y="316.2" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">13</text>
+<path d="M 304.0 37.0 C 350.0 37.0, 350.0 415.0, 304.0 415.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="337.1" cy="226.0" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="337.1" y="229.2" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">14</text>
+<path d="M 246.0 194.0 C 236.0 160.0, 288.0 160.0, 278.0 194.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="262.0" cy="169.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="262.0" y="172.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">15</text>
+</g>
+<circle cx="18.0" cy="245.0" r="5" fill="#0f172a"/><line x1="23.0" y1="245.0" x2="37.0" y2="245.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="228.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="249.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">FR:UNT</text>
+<rect x="220.0" y="20.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="41.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">FR:VIA</text>
+<rect x="220.0" y="88.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="109.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">FR:RTY</text>
+<rect x="220.0" y="262.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="283.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">FR:PRM</text>
+<rect x="220.0" y="330.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="351.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">FR:BLK</text>
+<rect x="220.0" y="398.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="419.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">FR:DED</text>
+<rect x="217.0" y="191.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#1d4ed8" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="194.0" width="84.0" height="34.0" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="262.0" y="215.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">FR:SOL</text>
+</g>
+<line x1="18" y1="638.0" x2="742" y2="638.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="659.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. FR:UNT → FR:SOL   [TO:SOL]   ·derived·</text>
+<text x="34" y="671.0" font-size="9.5" fill="#475569">the trial constructed and verified a solution — every targeted clause at CS:SAT (TRAIL RULE TO-1)</text>
+<text x="34" y="684.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts trialToFrontierStatus</text>
+<text x="18" y="699.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. FR:UNT → FR:DED   [TO:EXC / FM:SUN / FM:SIN]   ·derived·</text>
+<text x="34" y="711.0" font-size="9.5" fill="#475569">the strategy is excluded, unsound, or provably incomplete for this target</text>
+<text x="34" y="724.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts trialToFrontierStatus</text>
+<text x="18" y="739.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. FR:UNT → FR:BLK   [FM:KNG / FM:PRE]   ·derived·</text>
+<text x="34" y="751.0" font-size="9.5" fill="#475569">a knowledge gap or a false prerequisite blocks it</text>
+<text x="34" y="764.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts trialToFrontierStatus</text>
+<text x="18" y="779.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. FR:UNT → FR:VIA   [TO:DEF / FM:CPX]   ·derived·</text>
+<text x="34" y="791.0" font-size="9.5" fill="#475569">deferred (TRAIL RULE TO-5 preserves it as viable) or stopped at a complexity barrier</text>
+<text x="34" y="804.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts trialToFrontierStatus</text>
+<text x="18" y="819.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">5. FR:UNT → FR:RTY   [TO:FAL / FM:EXE / FM:EXI]   ·derived·</text>
+<text x="34" y="831.0" font-size="9.5" fill="#475569">failed with an execution fault — the strategy was never actually tested</text>
+<text x="34" y="844.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts trialToFrontierStatus</text>
+<text x="18" y="859.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">6. FR:UNT → FR:PRM   [TO:PAR]   ·derived·</text>
+<text x="34" y="871.0" font-size="9.5" fill="#475569">a partial result; the direction is worth pursuing first</text>
+<text x="34" y="884.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts trialToFrontierStatus</text>
+<text x="18" y="899.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">7. FR:UNT → FR:UNT   [TO:SUP / unknown]   ·derived·</text>
+<text x="34" y="911.0" font-size="9.5" fill="#475569">moves NOTHING. TO:SUP is governed by the trial that superseded it, and an unrecognised code must never be laundered into a confident</text>
+<text x="34" y="923.0" font-size="9.5" fill="#475569">&#x27;untried&#x27;</text>
+<text x="34" y="936.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts trialToFrontierStatus returns null</text>
+<text x="18" y="951.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">8. FR:VIA → FR:PRM   [more decisive]   ·derived·</text>
+<text x="34" y="963.0" font-size="9.5" fill="#475569">a later, more decisive outcome overwrites a weaker one</text>
+<text x="34" y="976.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts FRONTIER_DECISIVENESS</text>
+<text x="18" y="991.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">9. FR:RTY → FR:DED   [more decisive]   ·derived·</text>
+<text x="34" y="1003.0" font-size="9.5" fill="#475569">same rule, so the result does not depend on trial order</text>
+<text x="34" y="1016.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts FRONTIER_DECISIVENESS</text>
+<text x="18" y="1031.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">10. FR:PRM → FR:BLK   [more decisive]   ·derived·</text>
+<text x="34" y="1043.0" font-size="9.5" fill="#475569">same rule</text>
+<text x="34" y="1056.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts FRONTIER_DECISIVENESS</text>
+<text x="18" y="1071.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">11. FR:DED → FR:SOL   [TO:SOL overrides]   ·derived·</text>
+<text x="34" y="1083.0" font-size="9.5" fill="#475569">FR:SOL is absorbing and dominates FR:DED — a constructed, verified solution is the counterexample to its own exclusion. BOTH ids stay in</text>
+<text x="34" y="1095.0" font-size="9.5" fill="#475569">`basis`, so the reviewer sees the disagreement instead of inheriting the winner</text>
+<text x="34" y="1108.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts deriveFrontier</text>
+<text x="18" y="1123.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">12. FR:DED → FR:RTY   [barrier defeated]   ·derived·</text>
+<text x="34" y="1135.0" font-size="9.5" fill="#475569">a VALIDATED Bypass (β=0) defeats the barrier — grounded reinstatement, written only over FR:UNT/FR:RTY so it is order-independent, and</text>
+<text x="34" y="1147.0" font-size="9.5" fill="#475569">any undefeated barrier still governs</text>
+<text x="34" y="1160.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts deriveFrontier · ADR-0008 (Dung/Caminada grounded labelling)</text>
+<text x="18" y="1175.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">13. FR:BLK → FR:PRM   [watch fires]   ·system·</text>
+<text x="34" y="1187.0" font-size="9.5" fill="#475569">a monitor watch with effect=unblocks-direction / advances-frontier writes resultingStatus ?? FR:PRM</text>
+<text x="34" y="1200.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts monitorWatches</text>
+<text x="18" y="1215.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">14. FR:VIA → FR:DED   [watch excludes]   ·system·</text>
+<text x="34" y="1227.0" font-size="9.5" fill="#475569">effect=excludes-direction writes FR:DED</text>
+<text x="34" y="1240.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts monitorWatches</text>
+<text x="18" y="1255.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">15. FR:SOL → FR:SOL   [absorbing]   ·derived·</text>
+<text x="34" y="1267.0" font-size="9.5" fill="#475569">no later trial moves a solved direction</text>
+<text x="34" y="1280.0" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts deriveFrontier</text>
+</g>
+<g transform="translate(826.0,3865.5)">
+<rect x="0" y="0" width="760" height="634.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">FrameSession — the reasoning run</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">frame_sessions.verdict / .termination_reason / .revalidated_at</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">ADR-0022 · SPARC §11 · frame-vocabulary §1.2 (session-boundary rule)</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">A session is the unit that makes review bounded and re-entrant. Closing one is a gated act, not a timestamp: a session that records</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">a verdict or a termination reason is REFUSED (422) while any claim of its problem sits in the transient VRF×CTD state — verified and</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">contested at once is a state no successor may inherit. TM-1 additionally requires GT-3 to have passed, with no exceptions.</text>
+<g transform="translate(208.0,104.5)">
+<g stroke-linecap="round">
+<path d="M 124.0 109.0 C 172.0 109.0, 172.0 75.0, 220.0 75.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="172.0" cy="88.0" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="172.0" y="91.2" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">1</text>
+<path d="M 246.0 58.0 C 236.0 24.0, 288.0 24.0, 278.0 58.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="262.0" cy="33.5" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="262.0" y="36.7" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">2</text>
+<path d="M 124.0 109.0 C 172.0 109.0, 172.0 181.0, 220.0 181.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="141.0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="144.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">3</text>
+<path d="M 304.0 75.0 C 350.0 75.0, 350.0 181.0, 304.0 181.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="337.1" cy="128.0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="337.1" y="131.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">4</text>
+<path d="M 246.0 164.0 C 236.0 130.0, 288.0 130.0, 278.0 164.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="262.0" cy="139.5" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="262.0" y="142.7" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">5</text>
+</g>
+<circle cx="18.0" cy="109.0" r="5" fill="#0f172a"/><line x1="23.0" y1="109.0" x2="37.0" y2="109.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="92.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="113.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">open</text>
+<rect x="220.0" y="58.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="79.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">swept</text>
+<rect x="217.0" y="161.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="164.0" width="84.0" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="262.0" y="185.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">closed</text>
+</g>
+<line x1="18" y1="366.5" x2="742" y2="366.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="387.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. open → swept   [sweep]   ·system·</text>
+<text x="34" y="399.5" font-size="9.5" fill="#475569">the enumeration sweep runs and stamps this session&#x27;s watermark; before it, `started_at` is the fallback, which makes a fresh session&#x27;s</text>
+<text x="34" y="411.5" font-size="9.5" fill="#475569">queue the changes made since it opened</text>
+<text x="34" y="424.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/sweep.ts · ADR-0022</text>
+<text x="18" y="439.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. swept → swept   [re-sweep]   ·system·</text>
+<text x="34" y="451.5" font-size="9.5" fill="#475569">watermarks are per-session, so one sweep cannot shrink another session&#x27;s queue</text>
+<text x="34" y="464.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/sweep.ts</text>
+<text x="18" y="479.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. open → closed   [close]   ·gate·</text>
+<text x="34" y="491.5" font-size="9.5" fill="#475569">TM-1 solved+verified (requires GT-3) · TM-2 impossibility proved · TM-3 frontier exhausted · TM-4 resource limit · TM-5 user interrupt ·</text>
+<text x="34" y="503.5" font-size="9.5" fill="#475569">TM-6 recognized open. REFUSED while any claim of the problem is VRF×CTD</text>
+<text x="34" y="516.5" font-size="8.5" fill="#94a3b8" font-style="italic">factory.ts:1437 assertStableAtSessionBoundary</text>
+<text x="18" y="531.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. swept → closed   [close]   ·gate·</text>
+<text x="34" y="543.5" font-size="9.5" fill="#475569">same gate</text>
+<text x="34" y="556.5" font-size="8.5" fill="#94a3b8" font-style="italic">factory.ts:1437</text>
+<text x="18" y="571.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">5. closed → closed   [terminal]   ·documented·</text>
+<text x="34" y="583.5" font-size="9.5" fill="#475569">a closed session is a historical record; the successor session is a new row that inherits nothing unreviewed</text>
+<text x="34" y="596.5" font-size="8.5" fill="#94a3b8" font-style="italic">FRAME-VISION §clean-slate rule</text>
+</g>
+<g transform="translate(826.0,4534.0)">
+<rect x="0" y="0" width="760" height="532.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Monitor watch — the deferred trigger</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">watches.status</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts monitorWatches · WATCH_STATUSES</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">A watch is how FRAME records &#x27;this conclusion is contingent on something that has not happened yet&#x27;. It fires only on evidence that</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">carries admissible strength: an observation tagged E:HEU or E:NIL is discarded and the watch stays pending, because a heuristic</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">prioritizes investigation and does not prove.</text>
+<g transform="translate(208.0,104.5)">
+<g stroke-linecap="round">
+<path d="M 124.0 109.0 C 172.0 109.0, 172.0 37.0, 220.0 37.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="172.0" cy="69.0" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="172.0" y="72.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">1</text>
+<path d="M 66.0 92.0 C 56.0 58.0, 108.0 58.0, 98.0 92.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="82.0" cy="67.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="82.0" y="70.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">2</text>
+<path d="M 124.0 109.0 C 172.0 109.0, 172.0 143.0, 220.0 143.0" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<circle cx="172.0" cy="122.0" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/><text x="172.0" y="125.2" font-size="9" font-weight="700" text-anchor="middle" fill="#0f172a">3</text>
+<path d="M 246.0 126.0 C 236.0 92.0, 288.0 92.0, 278.0 126.0" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow-derived)"/>
+<circle cx="262.0" cy="101.5" r="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.1"/><text x="262.0" y="104.7" font-size="9" font-weight="700" text-anchor="middle" fill="#0d9488">4</text>
+</g>
+<circle cx="18.0" cy="109.0" r="5" fill="#0f172a"/><line x1="23.0" y1="109.0" x2="37.0" y2="109.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="92.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="113.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">pending</text>
+<rect x="220.0" y="20.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="262.0" y="41.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">triggered</text>
+<rect x="217.0" y="123.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="126.0" width="84.0" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="262.0" y="147.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">dismissed</text>
+</g>
+<line x1="18" y1="328.5" x2="742" y2="328.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="349.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. pending → triggered   [usable observation]   ·derived·</text>
+<text x="34" y="361.5" font-size="9.5" fill="#475569">≥1 observation whose evidenceType is NOT in {E:HEU, E:NIL}</text>
+<text x="34" y="374.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts monitorWatches</text>
+<text x="18" y="389.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. pending → pending   [weak observation only]   ·derived·</text>
+<text x="34" y="401.5" font-size="9.5" fill="#475569">every observation is E:HEU or E:NIL — the watch stays pending</text>
+<text x="34" y="414.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts WEAK_MONITOR_EVIDENCE</text>
+<text x="18" y="429.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. pending → dismissed   [dismiss]   ·gate·</text>
+<text x="34" y="441.5" font-size="9.5" fill="#475569">an operator judges the trigger no longer relevant</text>
+<text x="34" y="454.5" font-size="8.5" fill="#94a3b8" font-style="italic">CRUD PATCH /watches</text>
+<text x="18" y="469.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. dismissed → dismissed   [terminal]   ·derived·</text>
+<text x="34" y="481.5" font-size="9.5" fill="#475569">a dismissed watch is skipped before its observations are even read</text>
+<text x="34" y="494.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/domain/frame-core.ts monitorWatches</text>
+</g>
+<g transform="translate(32.0,4562.5)">
+<rect x="0" y="0" width="760" height="424.5" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Conformance finding — the self-audit row</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">conformance_findings.resolved_at</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">ADR-0027 · src/domain/conformance.ts</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">&#x27;This row&#x27;s stored state is not supported by the record.&#x27; Written only by the reconciliation run — deliberately NOT a CRUD entity,</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">because a client able to delete a conformance finding could erase the evidence of its own divergence. `observed_at` is never bumped</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">on re-observation: &#x27;how long has this been wrong&#x27; is the question that separates a fresh bug from rot.</text>
+<g transform="translate(208.0,104.5)">
+<g stroke-linecap="round">
+<path d="M 66.0 58.0 C 56.0 24.0, 108.0 24.0, 98.0 58.0" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-db)"/>
+<circle cx="82.0" cy="33.5" r="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/><text x="82.0" y="36.7" font-size="9" font-weight="700" text-anchor="middle" fill="#1d4ed8">1</text>
+<path d="M 124.0 75.0 C 172.0 75.0, 172.0 75.0, 220.0 75.0" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow-system)"/>
+<circle cx="172.0" cy="71.0" r="8" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/><text x="172.0" y="74.2" font-size="9" font-weight="700" text-anchor="middle" fill="#b45309">2</text>
+<path d="M 246.0 58.0 C 236.0 24.0, 288.0 24.0, 278.0 58.0" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-db)"/>
+<circle cx="262.0" cy="33.5" r="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/><text x="262.0" y="36.7" font-size="9" font-weight="700" text-anchor="middle" fill="#1d4ed8">3</text>
+</g>
+<circle cx="18.0" cy="75.0" r="5" fill="#0f172a"/><line x1="23.0" y1="75.0" x2="37.0" y2="75.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="58.0" width="84.0" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="82.0" y="79.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">open</text>
+<rect x="217.0" y="55.0" width="90.0" height="40.0" rx="10" fill="none" stroke="#b91c1c" stroke-width="1" opacity="0.55"/>
+<rect x="220.0" y="58.0" width="84.0" height="34.0" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="262.0" y="79.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">resolved</text>
+</g>
+<line x1="18" y1="260.5" x2="742" y2="260.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="281.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. open → open   [re-observed]   ·db·</text>
+<text x="34" y="293.5" font-size="9.5" fill="#475569">a later run derives it again — the row is NOT duplicated and its age is NOT reset</text>
+<text x="34" y="306.5" font-size="8.5" fill="#94a3b8" font-style="italic">schema.ts conformance_findings_open_uq (partial, resolved_at IS NULL)</text>
+<text x="18" y="321.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. open → resolved   [no longer derived]   ·system·</text>
+<text x="34" y="333.5" font-size="9.5" fill="#475569">a later reconciliation run does not reproduce the finding</text>
+<text x="34" y="346.5" font-size="8.5" fill="#94a3b8" font-style="italic">src/application/frame/reconcile.ts</text>
+<text x="18" y="361.5" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. resolved → resolved   [terminal]   ·db·</text>
+<text x="34" y="373.5" font-size="9.5" fill="#475569">the same divergence recurring later is a NEW row with its own age, not a resurrection</text>
+<text x="34" y="386.5" font-size="8.5" fill="#94a3b8" font-style="italic">schema.ts conformance_findings_open_uq</text>
+</g>
+<g transform="translate(32.0,5021.0)">
+<rect x="0" y="0" width="760" height="979.0" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#sh)"/>
+<text x="18" y="30.0" font-size="14.5" font-weight="700" fill="#0f172a">Reason-DAG node verdict (`nodeVerdict`)</text>
+<text x="18" y="44.0" font-size="9.5" fill="#64748b" font-family="ui-monospace, monospace">reason DAG node resolution, inside one attempt</text>
+<text x="18" y="57.0" font-size="9" fill="#94a3b8">src/domain/frame-core.ts NODE_VERDICTS · static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="69.5" font-size="10" fill="#475569">Per-node resolution inside an attempt — do not conflate with the problem verdict. Roll-up rule: all verdict-critical leaves PROVED ⇒</text>
+<text x="18" y="82.0" font-size="10" fill="#475569">problem V:SOL. FRAME enumerates these seven and enforces NO transition relation between them, so every edge here is `documented`.</text>
+<text x="18" y="94.5" font-size="10" fill="#475569">The set is drawn as the reachability it actually has: UNDETERMINED is the entry, everything else is an outcome of resolving the</text>
+<text x="18" y="107.0" font-size="10" fill="#475569">node.</text>
+<g transform="translate(192.4,117.0)">
+<g stroke-linecap="round">
+<path d="M 142.8 207.0 C 190.8 207.0, 190.8 377.0, 238.8 377.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="190.8" cy="288.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="190.8" y="291.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">1</text>
+<path d="M 142.8 207.0 C 190.8 207.0, 190.8 241.0, 238.8 241.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="190.8" cy="220.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="190.8" y="223.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">2</text>
+<path d="M 142.8 207.0 C 190.8 207.0, 190.8 37.0, 238.8 37.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="190.8" cy="118.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="190.8" y="121.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">3</text>
+<path d="M 142.8 207.0 C 190.8 207.0, 190.8 105.0, 238.8 105.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="190.8" cy="152.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="190.8" y="155.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">4</text>
+<path d="M 142.8 207.0 C 190.8 207.0, 190.8 309.0, 238.8 309.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="190.8" cy="254.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="190.8" y="257.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">5</text>
+<path d="M 142.8 207.0 C 190.8 207.0, 190.8 173.0, 238.8 173.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="190.8" cy="186.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="190.8" y="189.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">6</text>
+<path d="M 322.8 37.0 C 368.8 37.0, 368.8 241.0, 322.8 241.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="355.9" cy="139.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="355.9" y="142.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">7</text>
+<path d="M 322.8 241.0 C 368.8 241.0, 368.8 377.0, 322.8 377.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="355.9" cy="309.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="355.9" y="312.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">8</text>
+<path d="M 322.8 37.0 C 368.8 37.0, 368.8 309.0, 322.8 309.0" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 4" marker-end="url(#arrow-documented)"/>
+<circle cx="355.9" cy="173.0" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><text x="355.9" y="176.2" font-size="9" font-weight="700" text-anchor="middle" fill="#94a3b8">9</text>
+</g>
+<circle cx="18.0" cy="207.0" r="5" fill="#0f172a"/><line x1="23.0" y1="207.0" x2="37.0" y2="207.0" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-gate)"/>
+<rect x="40.0" y="190.0" width="102.8" height="34.0" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="91.4" y="211.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">UNDETERMINED</text>
+<rect x="238.8" y="360.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="280.8" y="381.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">PROVED</text>
+<rect x="238.8" y="224.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="280.8" y="245.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">CONFIRMED</text>
+<rect x="238.8" y="20.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="280.8" y="41.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">PLAUSIBLE</text>
+<rect x="238.8" y="88.0" width="96.4" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="287.0" y="109.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">IMPLAUSIBLE</text>
+<rect x="238.8" y="292.0" width="84.0" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="280.8" y="313.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">REFUTED</text>
+<rect x="238.8" y="156.0" width="96.4" height="34.0" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<text x="287.0" y="177.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace">UNREACHABLE</text>
+</g>
+<line x1="18" y1="575.0" x2="742" y2="575.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="18" y="596.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">1. UNDETERMINED → PROVED   [resolve]   ·documented·</text>
+<text x="34" y="608.0" font-size="9.5" fill="#475569">formally established</text>
+<text x="34" y="621.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="636.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">2. UNDETERMINED → CONFIRMED   [resolve]   ·documented·</text>
+<text x="34" y="648.0" font-size="9.5" fill="#475569">checked, short of proof</text>
+<text x="34" y="661.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="676.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">3. UNDETERMINED → PLAUSIBLE   [resolve]   ·documented·</text>
+<text x="34" y="688.0" font-size="9.5" fill="#475569">supported, not checked</text>
+<text x="34" y="701.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="716.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">4. UNDETERMINED → IMPLAUSIBLE   [resolve]   ·documented·</text>
+<text x="34" y="728.0" font-size="9.5" fill="#475569">evidence leans against it</text>
+<text x="34" y="741.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="756.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">5. UNDETERMINED → REFUTED   [resolve]   ·documented·</text>
+<text x="34" y="768.0" font-size="9.5" fill="#475569">shown false</text>
+<text x="34" y="781.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="796.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">6. UNDETERMINED → UNREACHABLE   [prune]   ·documented·</text>
+<text x="34" y="808.0" font-size="9.5" fill="#475569">the DAG no longer reaches this node</text>
+<text x="34" y="821.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="836.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">7. PLAUSIBLE → CONFIRMED   [strengthen]   ·documented·</text>
+<text x="34" y="848.0" font-size="9.5" fill="#475569">a check landed</text>
+<text x="34" y="861.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="876.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">8. CONFIRMED → PROVED   [strengthen]   ·documented·</text>
+<text x="34" y="888.0" font-size="9.5" fill="#475569">a proof landed</text>
+<text x="34" y="901.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+<text x="18" y="916.0" font-size="10" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">9. PLAUSIBLE → REFUTED   [overturn]   ·documented·</text>
+<text x="34" y="928.0" font-size="9.5" fill="#475569">counter-evidence landed</text>
+<text x="34" y="941.0" font-size="8.5" fill="#94a3b8" font-style="italic">static/refs/human-readable/frame-vocabulary.md §3.2</text>
+</g>
+<text x="32" y="6020" font-size="9.5" fill="#94a3b8">● initial state · double border = terminal / absorbing · numbered badge indexes the transition table below each graph · generated by scripts/generate_state_diagram.py</text>
+</svg>

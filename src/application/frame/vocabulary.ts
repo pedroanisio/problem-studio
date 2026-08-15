@@ -244,13 +244,27 @@ function injectOpenApi(): void {
                   },
                   coverage: {
                     type: "object",
-                    required: ["total", "withDetector", "withBackstop", "undetected"],
+                    required: ["total", "withDetector", "withBackstop", "fullBackstops", "undetected", "unbacked"],
                     description: "Stated rather than implied, so 'not checked' is never mistaken for 'clean'.",
                     properties: {
                       total: { type: "integer" },
                       withDetector: { type: "integer" },
                       withBackstop: { type: "integer" },
+                      // ADR-0034: served since ADR-0024 and declared by nobody, so
+                      // a schema-faithful consumer dropped exactly the two numbers
+                      // that say how thin the coverage is. `withBackstop: 3` alone
+                      // reads as more than exists — `fullBackstops` is the honest
+                      // count and `unbacked` names the laws no constraint holds.
+                      fullBackstops: {
+                        type: "integer",
+                        description: "Laws whose database constraint holds the WHOLE rule, not part of it.",
+                      },
                       undetected: { type: "array", items: { type: "string" } },
+                      unbacked: {
+                        type: "array",
+                        items: { type: "string" },
+                        description: "Laws with no database backstop at all — the application gate is the only thing holding them.",
+                      },
                     },
                   },
                 },

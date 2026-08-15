@@ -99,6 +99,24 @@ disclaimer:
         adicionais de proveniência estarão presentes em seus metadados.
 ---
 
+# Methodological Caveats · Ressalvas Metodológicas
+
+These commitments apply to **every** artifact in this repository — code, documents,
+schemas, and generated output alike. The full bilingual text follows below.
+
+> No statement or premise not backed by a real logical definition or verifiable
+> reference should be taken for granted.
+>
+> Nenhuma afirmação ou premissa não respaldada por uma definição lógica real ou
+> referência verificável deve ser tomada como garantida.
+
+**Related · Documentos relacionados** — [PURPOSE.md](./PURPOSE.md) (why the project
+exists · por que o projeto existe) · [FRAME-VISION.md](./FRAME-VISION.md) (what the
+system must become · o que o sistema deve se tornar) · [CLAUDE.md](./CLAUDE.md) (how
+to build it · como construí-lo) · [README.md](./README.md) (what it does · o que ele
+faz) · [CHANGELOG.md](./CHANGELOG.md) (what changed · o que mudou) ·
+[docs/README.md](./docs/README.md) (documentation index · índice da documentação).
+
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                        RESSALVAS METODOLÓGICAS                             ║

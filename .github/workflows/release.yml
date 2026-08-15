@@ -1,0 +1,79 @@
+name: release
+
+# Publishes the contract the SDK pins against — ADR-0032.
+#
+# `frame-sdk/sdk-spec/spec.meta.json` names a problem-studio release tag and a
+# sha256 of the spec at that tag. Until now nothing here produced either: a
+# backend release was a manual prompt to go and re-pin, and the SDK's own
+# freshness tripwire SKIPPED in its CI because it looked for a sibling checkout
+# that does not exist there.
+#
+# A tagged release now publishes `openapi.json` and a `spec.meta.json` in the
+# SDK's exact shape, so the SDK's CI can read the latest release over the
+# network and the tripwire runs everywhere instead of only where a human is
+# already looking.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish-spec:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: problem_studio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d problem_studio"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      # The served document, not the static module: application modules inject
+      # their path entries at registration time, so only a running server can
+      # say what the contract IS. This is the same origin the SDK pins from
+      # (`sync.ts --origin=<server>/openapi.json`), which is why the published
+      # sha256 is verifiable rather than merely asserted.
+      - name: Capture the served spec
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/problem_studio
+          AUTH_ACCESS_TOKEN_SECRET: release-spec-capture
+        run: |
+          npm run db:migrate
+          npm start &
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/healthz && break || sleep 1; done
+          curl -sf http://localhost:8080/openapi.json -o openapi.json
+      - name: Emit the spec release artifact
+        run: node scripts/emit-spec-release.mjs --spec=openapi.json --ref=${{ github.ref_name }} --out=dist/spec-release
+      - name: Publish the release with the spec attached
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/spec-release/openapi.json
+            dist/spec-release/spec.meta.json
+          body: |
+            Contract for `${{ github.ref_name }}`.
+
+            The SDK re-pins against this release:
+
+            ```
+            node tools/spec-sync/sync.ts --origin=<server>/openapi.json --source-ref=${{ github.ref_name }}
+            pnpm gen && pnpm verify
+            ```

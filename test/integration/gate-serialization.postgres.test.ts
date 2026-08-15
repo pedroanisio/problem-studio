@@ -21,7 +21,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
-const realPostgresUrl = process.env.REAL_POSTGRES_DATABASE_URL;
+import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+
 const TEST_AUTH_SECRET = "problem-studio-route-harness-secret";
 
 function databaseUrlFor(url: string, database: string): string {
@@ -42,7 +43,7 @@ function signLocalBearer(payload: Record<string, unknown>): string {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-describe.runIf(realPostgresUrl)("S3 — concurrent gated writes cannot both pass", () => {
+describeRealPostgres("S3 — concurrent gated writes cannot both pass", () => {
   const baseUrl = realPostgresUrl as string;
   const databaseName = `problem_studio_gates_${randomUUID().replaceAll("-", "")}`;
   let databaseUrl: string;

@@ -360,12 +360,15 @@ a latent contradiction.
 natural language-team owner) are owned by the `frame-contract` CI pipeline — the concern §2
 flagged as ownerless. S1/S7 are owned by release engineering. S5/S6/S8 by each SDK's CI.
 
-> **Server-side CI gap to inherit-around (drift-risk-map #3).** Two server guards that the
-> SDK's contract freshness leans on — `check:db-generate` (schema ↔ migration idempotency)
-> and `test:postgres-rls` (tenant isolation) — exist but are **not wired into `ci.yml`**
-> (which runs only `build` + `test:coverage` + `check:docs`). Until they are, S1's "snapshot
-> is faithful to the server" assumption rests on guards that can be green-on-stale. M0 should
-> wire them in, or the SDK pins a snapshot the server's own CI never fully verified.
+> **Server-side CI gap — CLOSED.** Two server guards that the SDK's contract freshness leans
+> on — `check:db-generate` (schema ↔ migration idempotency) and the real-Postgres tenant
+> isolation proof — were once absent from `ci.yml`. Both now run there: `check:db-generate`
+> as its own step, and the isolation proof inside `npm run test:postgres`, which executes
+> **every** `test/integration/*.postgres.test.ts` against the workflow's Postgres service.
+> The narrower predecessor (`test:postgres-rls`, one file) is why 55 assertions reported as
+> *skipped* rather than run; `test/architecture/postgres-proofs-run-in-ci.test.ts` now fails
+> if that step stops selecting any proof file. S1's "snapshot is faithful to the server"
+> assumption no longer rests on guards that can be green-on-stale.
 
 ---
 

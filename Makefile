@@ -72,11 +72,12 @@ PRUNE := -path ./.git -prune -o -path ./node_modules -prune -o \
 DEL       ?= rm -rf
 DEL_LABEL ?= removed
 
-.PHONY: help install dev build start lint verify test test-coverage test-postgres-rls \
-        test-phase2 check doctor check-docs check-nlp check-db-generate check-frame \
+.PHONY: help install dev build start lint verify test test-coverage test-postgres test-postgres-rls \
+        test-phase2 check doctor check-docs check-doc-graph check-nlp check-db-generate check-frame \
         gen-frame db-generate db-migrate seed-hadamard validate-paper \
         changelog-draft \
         docker-build docker-up docker-down docker-logs \
+        check-tunnel-safety tunnel-up tunnel-down tunnel-logs \
         clean clean-dry clean-reports clean-audit distclean _rm
 
 ## help: list available targets
@@ -125,7 +126,11 @@ test:
 test-coverage:
 	$(NPM) run test:coverage
 
-## test-postgres-rls: prove tenant RLS against a real Postgres
+## test-postgres: run every real-Postgres proof (RLS, gates, backstops, bypasses)
+test-postgres:
+	$(NPM) run test:postgres
+
+## test-postgres-rls: prove tenant RLS alone against a real Postgres (subset of test-postgres)
 test-postgres-rls:
 	$(NPM) run test:postgres-rls
 
@@ -139,11 +144,11 @@ test-phase2:
 
 ## verify: run every CI gate locally, in CI order
 verify: doctor build lint test-coverage check-db-generate check-nlp \
-        test-postgres-rls check-docs check-frame
+        test-postgres check-docs check-doc-graph check-frame
 	@echo "==> all CI gates passed"
 
 ## check: run the guards only (no build, no Postgres) — fast pre-commit sweep
-check: doctor check-docs check-nlp check-db-generate check-frame
+check: doctor check-docs check-doc-graph check-nlp check-db-generate check-frame
 
 ## doctor: assert the environment and repo wiring are sound (preflight for verify)
 # Proves what `verify` assumes: Node major agrees across engines/Dockerfile/CI,
@@ -156,6 +161,14 @@ doctor:
 ## check-docs: doc-drift guard over README.md and docs/**
 check-docs:
 	$(NPM) run check:docs
+
+## check-doc-graph: assert the governing documents still reference each other
+# Complements check-docs, which can only validate links that EXIST. This one
+# catches the link that was never written: a core document with no inbound edge
+# is unreachable by a reader following references, however valid every other
+# link in the repo is.
+check-doc-graph:
+	$(NPM) run check:doc-graph
 
 ## check-nlp: NLP/LLM architecture guard
 check-nlp:
@@ -226,6 +239,27 @@ docker-down:
 ## docker-logs: follow application logs
 docker-logs:
 	$(COMPOSE) logs -f problem_studio
+
+# ---------------------------------------------------------------------------
+# Cloudflare Tunnel (see docker-compose.cloudflared.yml)
+# ---------------------------------------------------------------------------
+TUNNEL_COMPOSE = $(COMPOSE) -f docker-compose.cloudflared.yml
+
+## check-tunnel-safety: report whether this stack is safe to expose publicly
+check-tunnel-safety:
+	node scripts/check-tunnel-safety.mjs
+
+## tunnel-up: publish the API through Cloudflare (refuses if unsafe)
+tunnel-up: check-tunnel-safety
+	$(TUNNEL_COMPOSE) up -d cloudflared
+
+## tunnel-down: stop the tunnel, leaving the stack running
+tunnel-down:
+	$(TUNNEL_COMPOSE) stop cloudflared && $(TUNNEL_COMPOSE) rm -f cloudflared
+
+## tunnel-logs: follow tunnel logs
+tunnel-logs:
+	$(TUNNEL_COMPOSE) logs -f cloudflared
 
 # ---------------------------------------------------------------------------
 # Cleanup

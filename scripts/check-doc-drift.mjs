@@ -35,6 +35,19 @@ function mdFiles(dir) {
   return out;
 }
 
+/** Recursively collect every .ts under a dir (skips hidden + node_modules). */
+function tsFiles(dir) {
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name.startsWith(".") || e.name === "node_modules") continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...tsFiles(p));
+    else if (e.name.endsWith(".ts")) out.push(p);
+  }
+  return out;
+}
+
 /** Recursively collect every README.md under a dir (skips hidden + node_modules). */
 function readmeFiles(dir) {
   const out = [];
@@ -263,15 +276,94 @@ export function checkCrudResourceDocs({ readmeText, reconciliationText, resource
 }
 
 /**
- * Every ADR file must have a link row in the docs index (doc-hygiene rec #4):
- * a new ADR that ships unindexed is invisible to readers of docs/README.md.
+ * The ADR registry, checked four ways (ADR-0034).
+ *
+ * It used to check ONE: that every ADR file has a link row in the docs index.
+ * Indexed-ness is not identity, and an ADR number is an identity — it is how
+ * every code comment, CHANGELOG entry and sibling ADR cites a decision. So the
+ * three silent failures the index check cannot see are:
+ *
+ *   - TWO ADRs claiming the same NNNN. Nothing in the toolchain compared them,
+ *     and it nearly shipped: two concurrent sessions both wrote an "ADR-0031",
+ *     one about CI guards and one about execution provenance. Every existing
+ *     citation of ADR-0031 would then have named two different decisions.
+ *   - A file whose `title:` frontmatter names a DIFFERENT number than its
+ *     filename. The filename is what a link resolves; the title is what a reader
+ *     believes.
+ *   - A citation — `ADR-0033` in a comment, a doc, a changelog line — pointing
+ *     at a number no ADR file carries. A dangling reference to a decision that
+ *     does not exist reads exactly like a reference to one that does.
+ *
+ * `citations` is optional so the rule stays usable on a subset of the corpus.
  */
-export function checkAdrIndex({ adrFiles, indexText }) {
+export function checkAdrIndex({ adrFiles, indexText, citations = [] }) {
   const problems = [];
+  const byNumber = new Map();
+
   for (const file of adrFiles) {
     const base = path.basename(file);
     if (!indexText.includes(`(./adr/${base})`)) {
       problems.push(`docs/README.md: ADR '${base}' is not indexed (expected a link './adr/${base}')`);
+    }
+    const numbered = /^(\d{4})-/.exec(base);
+    if (!numbered) {
+      problems.push(`docs/adr/${base}: filename does not start with a 4-digit ADR number`);
+      continue;
+    }
+    byNumber.set(numbered[1], [...(byNumber.get(numbered[1]) ?? []), base]);
+  }
+
+  for (const [number, files] of [...byNumber.entries()].sort()) {
+    if (files.length > 1) {
+      problems.push(
+        `docs/adr: ADR-${number} is claimed by ${files.length} files (${files.sort().join(", ")}) — ` +
+          `an ADR number is how every citation names a decision, so two of them name the same thing.`,
+      );
+    }
+  }
+
+  const known = new Set(byNumber.keys());
+  const seen = new Set();
+  for (const { file, text } of citations) {
+    for (const match of text.matchAll(/\bADR-(\d{4})\b/g)) {
+      const number = match[1];
+      seen.add(number);
+      if (!known.has(number)) {
+        problems.push(`${file}: cites ADR-${number}, which no file in docs/adr/ carries`);
+        break;
+      }
+    }
+  }
+
+  return problems;
+}
+
+/**
+ * An ADR's `title:` frontmatter must name the number in its own filename.
+ * Separate from the index check because it reads the ADR bodies, which the
+ * caller may not want to load.
+ */
+export function checkAdrTitles(adrs) {
+  const problems = [];
+  for (const { file, text } of adrs) {
+    const base = path.basename(file);
+    const numbered = /^(\d{4})-/.exec(base);
+    if (!numbered) continue;
+    const title = /^title:\s*["']?(.*?)["']?\s*$/m.exec(text)?.[1];
+    if (title === undefined) {
+      problems.push(`docs/adr/${base}: no 'title:' frontmatter, so its number is stated only by its filename`);
+      continue;
+    }
+    const claimed = /\bADR-(\d{4})\b/.exec(title)?.[1];
+    if (claimed === undefined) {
+      problems.push(`docs/adr/${base}: title "${title}" names no ADR number`);
+      continue;
+    }
+    if (claimed !== numbered[1]) {
+      problems.push(
+        `docs/adr/${base}: the filename says ADR-${numbered[1]} and the title says ADR-${claimed} — ` +
+          `a link resolves the first and a reader believes the second.`,
+      );
     }
   }
   return problems;
@@ -330,7 +422,13 @@ export function checkDocDrift(root = ROOT) {
     ...checkAdrIndex({
       adrFiles: mdFiles(path.join(root, "docs/adr")),
       indexText: readFileSync(path.join(root, "docs/README.md"), "utf8"),
+      citations: [...docTexts, ...tsFiles(path.join(root, "src")).map((file) => ({ file: path.relative(root, file), text: readFileSync(file, "utf8") }))],
     }),
+  );
+  problems.push(
+    ...checkAdrTitles(
+      mdFiles(path.join(root, "docs/adr")).map((file) => ({ file, text: readFileSync(file, "utf8") })),
+    ),
   );
   const changelogPath = path.join(root, "CHANGELOG.md");
   if (existsSync(changelogPath)) {
@@ -346,8 +444,52 @@ export function checkDocDrift(root = ROOT) {
   );
   problems.push(...checkLineCitations({ docs: docTexts, root }));
   problems.push(...checkErrorStatusDocs(root));
+  problems.push(...checkQuarantineTombstones(root));
 
   return { docs, problems };
+}
+
+/**
+ * A quarantined doc must not also exist at the path it was retired from.
+ *
+ * `.doc-quarantine/` is written once, by a hygiene run, and then nothing ever
+ * re-reads it. That is fine until a retirement is REVERSED: the 2026-08-13 run
+ * retired `drift-risk-map.{md,svg}` as stale, the operator regenerated and
+ * committed both at the root two days later, and the quarantine copies sat
+ * there shadowing live tracked files with superseded content. Every other doc
+ * guard passed throughout, because each individual file was internally fine.
+ *
+ * The rule is deliberately one-directional: a tombstone whose original is gone
+ * is a correct retirement and says nothing. Only a tombstone whose original is
+ * BACK is a contradiction, and that is what this reports.
+ */
+export function checkQuarantineTombstones(root = ROOT, quarantineDir = ".doc-quarantine") {
+  const problems = [];
+  const base = path.join(root, quarantineDir);
+  if (!existsSync(base)) return problems;
+
+  // Layout is `.doc-quarantine/<bucket>/<original path>`, so the original is
+  // the path with the first two segments stripped.
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      const relative = path.relative(base, full).split(path.sep);
+      if (relative.length < 2) continue; // loose file in the bucket root
+      const original = relative.slice(1).join("/");
+      if (existsSync(path.join(root, original))) {
+        problems.push(
+          `${quarantineDir}/${relative.join("/")}: quarantined copy shadows '${original}', which exists again — ` +
+            `the retirement was reversed, so delete the tombstone (see quarantine-summaries.md)`,
+        );
+      }
+    }
+  };
+  walk(base);
+  return problems;
 }
 
 /**
@@ -444,6 +586,6 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   console.log(
-    `✓ doc-drift: ${docs.length} docs checked — migration refs, doc/source links, CRUD resource docs, package.json script targets, documented ports, documented error status codes, source line citations, the ADR index, and the changelog/version sync all align.`,
+    `✓ doc-drift: ${docs.length} docs checked — migration refs, doc/source links, CRUD resource docs, package.json script targets, documented ports, documented error status codes, source line citations, the ADR registry (index, number uniqueness, titles, citations), and the changelog/version sync all align.`,
   );
 }

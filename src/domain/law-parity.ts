@@ -77,20 +77,53 @@ export const UNDETECTED_LAWS: Readonly<Partial<Record<LawId, string>>> = {
  * mutation added to it.
  */
 export const AUDIT_EXEMPT_MUTATORS: Readonly<Record<string, string>> = {
-  "src/application/crud/factory.ts":
-    "The AUTHORED path. `applyUpdate` writes its own claimAuditLog row on the lifecycle axis with a "
-    + "real changedByAgentId, which is the agent-authored equivalent of the system helper — routing "
-    + "it through `recordSystemClaimMutation` would stamp a systemActor on a change a person made, "
-    + "the exact confusion ADR-0026 rejected a sentinel agent to avoid.",
-  // NOTE ON THIS LIST'S SIZE: it is two entries, and it shrank during A7.
-  // `src/application/reasoning/routes.ts` was exempted on the assumption that it
-  // mutated claim state; it writes canonical-triple fields (subject/predicate/
-  // object) and nothing epistemic, so the exemption was a claim about the system
-  // that was never true. The reverse-direction check is what found it.
+  // NOTE ON THIS LIST'S SIZE: it is ONE entry, and it has shrunk twice.
+  //
+  // `src/application/reasoning/routes.ts` was exempted during A7 on the
+  // assumption that it mutated claim state; it writes canonical-triple fields
+  // (subject/predicate/object) and nothing epistemic, so the exemption was a
+  // claim about the system that was never true.
+  //
+  // `src/application/crud/factory.ts` was removed in ADR-0034 for a different
+  // reason: it was INERT. The rule skips any file that mentions the helper, and
+  // factory.ts calls it in `raiseConflict` — so the file was never a candidate
+  // for the violation its exemption claimed to license. The reasoning it carried
+  // is still true and still worth having, so it is kept here as prose rather
+  // than as a rule that does nothing: `applyUpdate` is the AUTHORED path. It
+  // writes its own claimAuditLog row on the lifecycle axis with a real
+  // changedByAgentId, which is the agent-authored equivalent of the system
+  // helper — routing it through `recordSystemClaimMutation` would stamp a
+  // systemActor on a change a person made, the exact confusion ADR-0026
+  // rejected a sentinel agent to avoid. Its branches are covered by
+  // AUDIT_EXEMPT_BLOCKS' rule instead, which does not skip whole files.
+  //
+  // Both removals came from a reverse-direction check. An exclusion list is only
+  // worth having while every entry is still true.
   "src/application/dedup-review.ts":
     "Authored supersession: a reviewer resolves a duplicate and the row records reviewedByAgentId. "
     + "It writes claimAuditLog directly on the lifecycle axis, so the mutation is audited — just not "
     + "through the system helper, which is for changes with no author.",
+};
+
+/**
+ * Block-level audit-parity exemptions — ADR-0032.
+ *
+ * The list above answers "does this FILE ever audit?". That question let A5's
+ * quarantine action ship UNAUDITED, because the demotion branch in the same file
+ * called the helper (ADR-0028 §2.4). The block-level rule
+ * (`test/_helpers/audit-parity-ast.ts`) asks it per enclosing block instead, so
+ * a sibling branch no longer excuses a silent one.
+ *
+ * Keyed `path#function` rather than `path:line`, so an edit above the write does
+ * not silently retarget an exemption at a different mutation. Checked in both
+ * directions: an entry whose write now audits is a stale claim about the system.
+ */
+export const AUDIT_EXEMPT_BLOCKS: Readonly<Record<string, string>> = {
+  "src/application/dedup-review.ts#resolve":
+    "The same authored-supersession path already exempted file-wide above, named precisely: `resolve` "
+    + "writes `lifecycleStatus: 'superseded'` and its own claimAuditLog row carrying reviewedByAgentId. "
+    + "The system helper is for changes with NO author; stamping a systemActor here would attribute a "
+    + "reviewer's decision to the system, which is the confusion ADR-0026 rejected a sentinel agent to avoid.",
 };
 
 /**

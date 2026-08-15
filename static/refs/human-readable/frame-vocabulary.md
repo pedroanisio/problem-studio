@@ -266,7 +266,7 @@ Source: BCP-VOCAB v1.0.0 (companion to BCP v1.2; compatible with EPCL v1.1.0, TR
 - **Outcome** `outcome`: `TO:SOL` solved · `TO:PAR` partial · `TO:FAL` failed · `TO:EXC` excluded · `TO:DEF` deferred · `TO:SUP` superseded.
 - **Failure mode** `failureMode` (with **fault** ∈ Strategy/Execution/Neither/Unknown): `FM:SUN` strategy unsound · `FM:SIN` strategy incomplete · `FM:PRE` prerequisite false · `FM:EXE` execution error · `FM:EXI` execution incomplete · `FM:CPX` complexity barrier · `FM:KNG` knowledge gap · `FM:UND` undetermined.
 - **Halt reason** `haltReason`: `HR:CMP CTR CPX DEP ERR INF ABN EXT`.
-- **Frontier status** `frontierStatus`: `FR:UNT` untried · `FR:VIA` viable · `FR:PRM` promising · `FR:DED` dead · `FR:BLK` blocked · `FR:RTY` retry. (`FR:BLK` derives from `HR:DEP`/`FM:KNG`.)
+- **Frontier status** `frontierStatus`: `FR:UNT` untried · `FR:VIA` viable · `FR:PRM` promising · `FR:DED` dead · `FR:BLK` blocked · `FR:RTY` retry · `FR:SOL` solved — the terminal status of a direction a trial has discharged. (`FR:BLK` derives from `HR:DEP`/`FM:KNG`. `FR:SOL` is FRAME's extension to the frozen TRAIL value set, kept last so the enum's ordinal order stays stable for existing rows.)
 - **Insight type** `insightType`: `IN:EXC CST RED BND STR TOL NEG BRG`.
 - **Insight scope** `insightScope`: `IS:LOC FAM UNI TRN`.
 - **Artifact type** `artifactType`: `AR:PSL CMP PRF COD RED DAT FRM`.

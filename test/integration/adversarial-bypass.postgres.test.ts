@@ -38,7 +38,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 import { DETECTED_LAWS } from "../../src/domain/conformance.js";
 
-const realPostgresUrl = process.env.REAL_POSTGRES_DATABASE_URL;
+import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+
 const TEST_AUTH_SECRET = "problem-studio-route-harness-secret";
 
 function databaseUrlFor(url: string, database: string): string {
@@ -53,8 +54,6 @@ function signLocalBearer(payload: Record<string, unknown>): string {
   const signature = createHmac("sha256", TEST_AUTH_SECRET).update(`local.${body}`).digest("hex");
   return `local.${body}.${signature}`;
 }
-
-const suite = realPostgresUrl ? describe : describe.skip;
 
 /**
  * ONE database, ONE app, three tenants — not three databases.
@@ -74,7 +73,7 @@ const suite = realPostgresUrl ? describe : describe.skip;
  * boundary anyway: the visibility and clean-case sections assert tenant-scoped
  * counts, so a tenant boundary is exactly what they need.
  */
-suite("A8 — the adversarial bypass suite", () => {
+describeRealPostgres("A8 — the adversarial bypass suite", () => {
   const baseUrl = realPostgresUrl as string;
   const databaseName = `problem_studio_bypass_${randomUUID().replaceAll("-", "")}`;
   let pool: Pool;

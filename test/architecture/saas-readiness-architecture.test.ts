@@ -1,9 +1,14 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { getTableColumns, getTableName, is } from "drizzle-orm";
-import { PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 
-import * as schema from "../../src/generated/db/schema.js";
+// ADR-0031: the tenant-owned list is DERIVED from drizzle metadata in one place
+// and the exemptions are declared there too. This file used to scrape the
+// literal array out of the proof file with a regex and re-derive the schema side
+// against its own copy of the exemption set — a second hand-mirror of the same
+// facts, and it missed `idempotency_keys` and `tenant_deletion_certificates`
+// because it filtered on the drizzle PROPERTY name (`tenantId`) rather than the
+// DB COLUMN name. The completeness rules now live in tenant-rls-completeness.test.ts.
+import { tenantOwnedTables } from "../_helpers/tenant-owned-tables.js";
 
 const SAAS_1_DB_MODULES = [
   "src/application/crud/factory.ts",
@@ -44,37 +49,6 @@ const TENANT_BOUND_REQUEST_MODULES = [
   "src/generated/handlers/queries/ListSourcesForProblem.ts",
   "src/generated/handlers/queries/ListStudiosForProblem.ts",
 ] as const;
-
-function tenantOwnedTablesFromPostgresProof(): string[] {
-  const source = readFileSync("test/integration/tenant-rls.postgres.test.ts", "utf8");
-  const match = source.match(/const tenantOwnedTables = \[([\s\S]*?)\] as const;/);
-  if (!match) throw new Error("tenantOwnedTables list not found in real Postgres proof");
-  return [...match[1].matchAll(/"([^"]+)"/g)].map((table) => table[1]);
-}
-
-function tenantOwnedTablesFromSchema(): string[] {
-  const controlAndInfraTables = new Set([
-    "memberships",
-    "api_keys",
-    "tenant_model_configs",
-    "tenant_recovery_policies",
-    "events_outbox",
-    // Identity rows are GLOBAL by design (ADR-0018): login resolves an email
-    // to a user BEFORE any tenant context exists, so RLS-by-tenant on users
-    // would deny the very lookup that establishes the tenant. tenantId here
-    // names the personal tenant (FK cascade covers offboarding).
-    "users",
-  ]);
-  const tables: string[] = [];
-  for (const value of Object.values(schema as Record<string, unknown>)) {
-    if (!is(value, PgTable)) continue;
-    const tableName = getTableName(value);
-    if (controlAndInfraTables.has(tableName)) continue;
-    const columns = getTableColumns(value);
-    if ("tenantId" in columns) tables.push(tableName);
-  }
-  return tables.sort();
-}
 
 const PROBLEM_SCOPED_TENANT_STAMPS = [
   ["claims", "problem_id"],
@@ -381,8 +355,6 @@ describe("SaaS readiness architecture", () => {
       .sort()
       .map((f) => readFileSync(`drizzle/${f}`, "utf8"))
       .join("\n");
-    const tenantOwnedTables = tenantOwnedTablesFromPostgresProof();
-
     expect(tenantOwnedTables.length).toBeGreaterThan(40);
     expect(migration).toContain("CREATE ROLE problem_studio_app NOLOGIN");
     expect(migration).toContain("GRANT USAGE ON SCHEMA public TO problem_studio_app");
@@ -416,9 +388,10 @@ describe("SaaS readiness architecture", () => {
     }
   });
 
-  it("derives the tenant-owned RLS proof table list from schema tenantId columns", () => {
-    expect(tenantOwnedTablesFromPostgresProof().sort()).toEqual(tenantOwnedTablesFromSchema());
-  });
+  // The proof-list ↔ schema derivation, its exemption list and the both-directions
+  // staleness rules moved to test/architecture/tenant-rls-completeness.test.ts
+  // (ADR-0031 §2.3). Restating them here would rebuild the hand-mirror that
+  // finding #2 of the drift audit was about.
 
   it("installs DB trigger backstops for Appendix A.2 tenant stamp invariants", () => {
     const migration = readFileSync("drizzle/0022_tenant_rls_enforce.sql", "utf8");

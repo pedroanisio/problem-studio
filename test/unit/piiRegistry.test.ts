@@ -109,6 +109,8 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "Evidence.addedByAgentId",
   "Evidence.addedAt",
   "Evidence.note",
+  // ADR-0033: an opaque trial id. It names an execution, not a person.
+  "Evidence.trialId",
   "Citation.problemId",
   "Citation.citingClaimId",
   "Citation.citedWorkId",
@@ -295,6 +297,8 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "Direction.problemId",
   "Direction.directionId",
   "Direction.status",
+  // ADR-0030: an internal construction id, like every other FRAME reference.
+  "Direction.constructionId",
   "Direction.label",
   "Direction.basis",
   "Direction.proposed",
@@ -344,6 +348,10 @@ const NON_PII_ENTITY_FIELDS = new Set([
   "Trial.strategy",
   "Trial.execution",
   "Trial.outcome",
+  // ADR-0033: canary names describe inputs to a verifier ("rejects the classic
+  // wrong answer"), not people. Kept non-PII deliberately — redacting them would
+  // make the battery lint unreadable in logs, which is where it is read.
+  "Trial.canaries",
   "Trial.failureMode",
   "Trial.insights",
   "Trial.residue",

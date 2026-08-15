@@ -34,6 +34,7 @@ import {
   problems,
   quotations,
   sessionAssessments,
+  trials,
 } from "../../generated/db/schema.js";
 import { enqueueEvent } from "../../generated/outbox.js";
 import { withRequestTenant, enforceTenant } from "../../generated/middleware/tenant.js";
@@ -43,6 +44,7 @@ import { validationErrorFromZod } from "../errors/validation.js";
 import { planSweepDemotions, type SweepDemotion } from "../../domain/sweep.js";
 import { recordSystemClaimMutation } from "../audit/system-audit.js";
 import { millis } from "../../domain/time.js";
+import { canaryLint, unlinkedExecutionEvidence } from "../../domain/execution-provenance.js";
 import { falsifierErrors, findPotentialConflicts } from "../../domain/frame-core.js";
 import { sourceLocatorSchema } from "../../domain/source-locator.js";
 import { fetchSourceSpan, quotationBodyMatchesSpan, SourceResolverError } from "../../infrastructure/source-resolver.js";
@@ -96,6 +98,8 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     const evidenceRows = await db.select().from(evidence).where(eq(evidence.problemId, problemId));
     const citationRows = await db.select().from(citations).where(eq(citations.problemId, problemId));
     const justificationRows = await db.select().from(justificationSets).where(eq(justificationSets.problemId, problemId));
+    // ADR-0033: the sweep reports on verifiers, so it has to read them.
+    const trialRows = await db.select().from(trials).where(eq(trials.problemId, problemId));
     return {
       tenantId: String(problemRows[0].tenantId),
       claims: claimRows as Array<Record<string, unknown>>,
@@ -107,6 +111,7 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
       evidence: evidenceRows as Array<Record<string, unknown>>,
       citations: citationRows as Array<Record<string, unknown>>,
       justificationSets: justificationRows as Array<Record<string, unknown>>,
+      trials: trialRows as Array<Record<string, unknown>>,
     };
   });
 
@@ -233,6 +238,26 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     .map((row) => String(row.id))
     .sort();
   const unreadCitations = loaded.citations.filter((c) => c.readAt == null).length;
+
+  // ADR-0033 lints — reported, never mutated, exactly like the ADR-0011 pair
+  // above. FRAME-VISION preserves "the PATH that produced the conclusion"; these
+  // are the two places that path can be broken without anything noticing.
+  //
+  // Neither gates. Back-dated evidence, imports and citations legitimately have
+  // no execution, and making a battery-less verifier demote everything it proved
+  // would retroactively unsupport every trial ever recorded. Record, measure,
+  // then decide — the vision's own rule for what it cannot make unrepresentable.
+  const unlinkedExecution = unlinkedExecutionEvidence(
+    loaded.evidence.map((row) => ({
+      id: String(row.id),
+      evidenceType: row.evidenceType == null ? null : String(row.evidenceType),
+      trialId: row.trialId == null ? null : String(row.trialId),
+      lifecycle: row.lifecycle == null ? null : String(row.lifecycle),
+    })),
+  );
+  const canaryBatteries = canaryLint(
+    loaded.trials.map((row) => ({ id: String(row.id), canaries: row.canaries })),
+  );
   const potentialConflicts = findPotentialConflicts(
     loaded.claims.map((c) => ({
       id: String(c.id),
@@ -395,6 +420,8 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
     falsifiers: falsifierLint,
     uncertifiedNegatives,
     unreadCitations,
+    unlinkedExecutionEvidence: unlinkedExecution,
+    canaryBatteries,
     potentialConflicts,
     coverage: quotationsSkipped > 0 ? "partial" : "full",
     frontier: { quotationsRemaining: quotationsSkipped },

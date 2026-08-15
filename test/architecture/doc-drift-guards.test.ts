@@ -182,6 +182,90 @@ describe("ADR index drift (doc-hygiene rec #4)", () => {
   });
 });
 
+// Coupling #11 of the drift-risk map: the index check asserted indexed-NESS and
+// nothing else. An ADR number is an IDENTITY — it is how every code comment,
+// changelog line and sibling ADR cites a decision — and identity was unchecked.
+describe("ADR number identity (ADR-0034)", () => {
+  const indexed = (files: string[]) => files.map((f) => `| [x](./adr/${f}) |`).join("\n");
+
+  it("FLAGS THE COLLISION: two files claiming the same ADR number", async () => {
+    // This nearly shipped. Two concurrent sessions each wrote an "ADR-0031" —
+    // one about CI guards, one about execution provenance — and every existing
+    // citation of ADR-0031 would then have named two different decisions.
+    const { checkAdrIndex } = await import("../../scripts/check-doc-drift.mjs");
+    const files = ["0031-guards-that-run.md", "0031-execution-provenance.md"];
+    const problems = checkAdrIndex({ adrFiles: files.map((f) => `docs/adr/${f}`), indexText: indexed(files) });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("ADR-0031 is claimed by 2 files");
+  });
+
+  it("flags a citation of an ADR number no file carries", async () => {
+    const { checkAdrIndex } = await import("../../scripts/check-doc-drift.mjs");
+    const problems = checkAdrIndex({
+      adrFiles: ["docs/adr/0001-a.md"],
+      indexText: indexed(["0001-a.md"]),
+      citations: [{ file: "src/x.ts", text: "// implements ADR-0099." }],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("cites ADR-0099, which no file in docs/adr/ carries");
+  });
+
+  it("accepts a citation that resolves", async () => {
+    const { checkAdrIndex } = await import("../../scripts/check-doc-drift.mjs");
+    expect(
+      checkAdrIndex({
+        adrFiles: ["docs/adr/0001-a.md"],
+        indexText: indexed(["0001-a.md"]),
+        citations: [{ file: "src/x.ts", text: "// implements ADR-0001." }],
+      }),
+    ).toEqual([]);
+  });
+
+  it("flags a filename that carries no ADR number at all", async () => {
+    const { checkAdrIndex } = await import("../../scripts/check-doc-drift.mjs");
+    const problems = checkAdrIndex({ adrFiles: ["docs/adr/notes.md"], indexText: "| [x](./adr/notes.md) |" });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("does not start with a 4-digit ADR number");
+  });
+
+  it("flags a title whose number disagrees with its filename", async () => {
+    // A link resolves the filename; a reader believes the title.
+    const { checkAdrTitles } = await import("../../scripts/check-doc-drift.mjs");
+    const problems = checkAdrTitles([
+      { file: "docs/adr/0031-guards-that-run.md", text: 'title: "ADR-0030: Guards That Run"\n' },
+    ]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("the filename says ADR-0031 and the title says ADR-0030");
+  });
+
+  it("accepts a title that agrees, and flags one that names no number", async () => {
+    const { checkAdrTitles } = await import("../../scripts/check-doc-drift.mjs");
+    expect(
+      checkAdrTitles([{ file: "docs/adr/0031-x.md", text: 'title: "ADR-0031: Guards That Run (v9.8.0)"\n' }]),
+    ).toEqual([]);
+    expect(checkAdrTitles([{ file: "docs/adr/0031-x.md", text: 'title: "Guards That Run"\n' }])[0]).toContain(
+      "names no ADR number",
+    );
+  });
+
+  it("flags an ADR with no title frontmatter", async () => {
+    const { checkAdrTitles } = await import("../../scripts/check-doc-drift.mjs");
+    expect(checkAdrTitles([{ file: "docs/adr/0031-x.md", text: "# ADR-0031\n" }])[0]).toContain(
+      "no 'title:' frontmatter",
+    );
+  });
+
+  it("holds against the real ADR registry", async () => {
+    const { checkAdrTitles } = await import("../../scripts/check-doc-drift.mjs");
+    const { readdirSync } = await import("node:fs");
+    const adrs = readdirSync("docs/adr")
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => ({ file: `docs/adr/${f}`, text: readFileSync(`docs/adr/${f}`, "utf8") }));
+    expect(adrs.length).toBeGreaterThanOrEqual(30);
+    expect(checkAdrTitles(adrs)).toEqual([]);
+  });
+});
+
 describe("changelog/version sync (Keep-a-Changelog 3a; doc-hygiene rec #2)", () => {
   it("passes when the package version has a matching entry heading", async () => {
     const { checkChangelogVersion } = await import("../../scripts/check-doc-drift.mjs");

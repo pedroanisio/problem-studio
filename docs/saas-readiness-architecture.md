@@ -45,10 +45,19 @@ status: critical-path-implemented
 > (`:606`), transaction-scoped `app.tenant_id` under concurrency on a
 > **one-connection pool** — the pool-bleed probe (`:643`) — and an explicit
 > `ops_admin` *policy predicate* rather than `BYPASSRLS` (`:584`/`:602`). CI runs
-> it as the "Real Postgres RLS proof" step
-> ([`.github/workflows/ci.yml:46`](../.github/workflows/ci.yml), `npm run
-> test:postgres-rls`). pg-mem still cannot prove RLS — that is why this suite is
-> a separate real-Postgres job, not why the boundary is unproven.
+> it in the "Real Postgres proofs" step
+> ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml), `npm run
+> test:postgres`), together with every other `*.postgres.test.ts` suite — that
+> step used to run this file alone, which left 55 assertions reporting as
+> *skipped* in the pipeline. pg-mem still cannot prove RLS — that is why this
+> suite is a separate real-Postgres job, not why the boundary is unproven.
+>
+> The table list is **derived** from `schema.ts`
+> ([`test/_helpers/tenant-owned-tables.ts`](../test/_helpers/tenant-owned-tables.ts)),
+> not hand-written: "every tenant-owned table" once meant "every entry in the
+> array above" and missed eight. Tables outside the proof are declared with a
+> reason and checked in both directions by
+> [`test/architecture/tenant-rls-completeness.test.ts`](../test/architecture/tenant-rls-completeness.test.ts).
 >
 > **Still open (§10):** step 4 (Fuseki) and step 6 (compliance/ops) are partial,
 > and **step 5 (metering & quotas) is mostly — not fully — done**: usage events,

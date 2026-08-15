@@ -1,0 +1,3247 @@
+{
+  "generatedBy": "scripts/generate_state_diagram.py",
+  "lanes": {
+    "db": "database constraint or trigger holds it independently of the API",
+    "gate": "write-path gate refuses the illegal move",
+    "system": "performed by a system mutation that bypasses the authored write path",
+    "derived": "recomputed by a read model; no row stores the result",
+    "documented": "specified, but nothing in the system enforces it"
+  },
+  "extracted": {
+    "enums": {
+      "QUALITY_STATUSES": [
+        "VRF",
+        "RCL",
+        "ASR",
+        "DRV",
+        "CNJ",
+        "UNK",
+        "OPN",
+        "RFT"
+      ],
+      "LIFECYCLE_PHASES": [
+        "ACT",
+        "CTD",
+        "SUP",
+        "VAC"
+      ],
+      "FRAME_LIFECYCLE_LABELS": [
+        "asserted",
+        "assumed",
+        "proven",
+        "refuted",
+        "superseded"
+      ],
+      "FRAME_CONFIDENCE_LEVELS": [
+        "speculative",
+        "low",
+        "moderate",
+        "high",
+        "verified"
+      ],
+      "EVIDENCE_TYPES": [
+        "E:PRF",
+        "E:CMP",
+        "E:ENM",
+        "E:REF",
+        "E:DRV",
+        "E:WIT",
+        "E:RCL",
+        "E:HEU",
+        "E:AUT",
+        "E:CTR",
+        "E:NIL",
+        "E:COD"
+      ],
+      "CLAIM_RELATIONSHIP_TYPES": [
+        "implies",
+        "depends_on",
+        "supports",
+        "contradicts",
+        "specializes",
+        "refines"
+      ],
+      "CLAUSE_TYPES": [
+        "CL:UNV",
+        "CL:EXT",
+        "CL:POST",
+        "CL:INV",
+        "CL:PRE"
+      ],
+      "CLAUSE_STATUSES": [
+        "CS:SAT",
+        "CS:VIO",
+        "CS:UCK",
+        "CS:UPV"
+      ],
+      "PROBLEM_VERDICTS": [
+        "V:SOL",
+        "V:RUV",
+        "V:IMP",
+        "V:ENC",
+        "V:OPN",
+        "V:UNA"
+      ],
+      "NODE_VERDICTS": [
+        "PROVED",
+        "CONFIRMED",
+        "PLAUSIBLE",
+        "IMPLAUSIBLE",
+        "REFUTED",
+        "UNDETERMINED",
+        "UNREACHABLE"
+      ],
+      "OBSTRUCTION_KINDS": [
+        "Algebraic",
+        "NumberTheoretic",
+        "Combinatorial",
+        "Computational",
+        "Cohomological",
+        "Spectral"
+      ],
+      "OBSTRUCTION_SEVERITIES": [
+        "Blocking",
+        "Partial",
+        "Bypass",
+        "OpenBypass"
+      ],
+      "REDUCTION_DIRECTIONS": [
+        "Sufficient",
+        "Necessary",
+        "Equivalent"
+      ],
+      "FORMAL_MODEL_TYPES": [
+        "presheaf",
+        "spectral-sheaf",
+        "cohomology",
+        "galois-arithmetic",
+        "variance-collapse",
+        "solution-profile",
+        "other"
+      ],
+      "FORMAL_MODEL_STATUSES": [
+        "Proved",
+        "Framework",
+        "Speculative"
+      ],
+      "FRONTIER_STATUSES": [
+        "FR:UNT",
+        "FR:VIA",
+        "FR:PRM",
+        "FR:DED",
+        "FR:BLK",
+        "FR:RTY",
+        "FR:SOL"
+      ],
+      "STRATEGY_TYPES": [
+        "ST:CON",
+        "ST:RED",
+        "ST:DEC",
+        "ST:SEA",
+        "ST:PRB",
+        "ST:ALG",
+        "ST:OBS",
+        "ST:BND",
+        "ST:ANA",
+        "ST:DEL",
+        "ST:VER"
+      ],
+      "BREAKTHROUGH_OPERATORS": [
+        "SBO-1",
+        "SBO-2",
+        "SBO-3",
+        "SBO-4",
+        "SBO-5",
+        "SBO-6",
+        "SBO-7",
+        "GBO-1",
+        "GBO-2"
+      ],
+      "DECOMPOSITION_RULES": [
+        "LDR-1",
+        "LDR-2",
+        "LDR-3",
+        "LDR-4",
+        "LDR-5",
+        "LDR-6",
+        "LDR-7",
+        "GEN-1",
+        "GEN-2"
+      ],
+      "STRUCTURAL_OPERATORS": [
+        "SBO-1",
+        "SBO-2",
+        "SBO-3",
+        "SBO-4",
+        "SBO-5",
+        "SBO-6",
+        "SBO-7"
+      ],
+      "GENERATIVE_OPERATORS": [
+        "GBO-1",
+        "GBO-2"
+      ],
+      "S_LAYERS": [
+        "S:O",
+        "S:A",
+        "S:R",
+        "S:C",
+        "S:I",
+        "S:M"
+      ],
+      "ASSIGNMENT_STATUSES": [
+        "VRF",
+        "DRV",
+        "CNJ",
+        "DISPUTED"
+      ],
+      "CLASSIFICATION_LABELS": [
+        "CL:PRI",
+        "CL:SEC",
+        "CL:GEN",
+        "CL:UNC",
+        "CL:DIS"
+      ],
+      "MBC_CONDITIONS": [
+        "MBC-1",
+        "MBC-2",
+        "MBC-3",
+        "MBC-4"
+      ],
+      "NQ_CODES": [
+        "NQ:WFR",
+        "NQ:CNF",
+        "NQ:ENG",
+        "NQ:REF"
+      ],
+      "TRIAL_OUTCOMES": [
+        "TO:SOL",
+        "TO:PAR",
+        "TO:FAL",
+        "TO:EXC",
+        "TO:DEF",
+        "TO:SUP"
+      ],
+      "FAILURE_MODE_CODES": [
+        "FM:SUN",
+        "FM:SIN",
+        "FM:PRE",
+        "FM:EXE",
+        "FM:EXI",
+        "FM:CPX",
+        "FM:KNG",
+        "FM:UND"
+      ],
+      "FAULT_TYPES": [
+        "Strategy",
+        "Execution",
+        "Neither",
+        "Unknown"
+      ],
+      "HALT_REASONS": [
+        "HR:CMP",
+        "HR:CTR",
+        "HR:CPX",
+        "HR:DEP",
+        "HR:ERR",
+        "HR:INF",
+        "HR:ABN",
+        "HR:EXT"
+      ],
+      "NOVELTY_CODES": [
+        "NV:NEW",
+        "NV:VAR",
+        "NV:RTY",
+        "NV:ISO"
+      ],
+      "INSIGHT_TYPES": [
+        "IN:EXC",
+        "IN:CST",
+        "IN:RED",
+        "IN:BND",
+        "IN:STR",
+        "IN:TOL",
+        "IN:NEG",
+        "IN:BRG"
+      ],
+      "INSIGHT_SCOPES": [
+        "IS:LOC",
+        "IS:FAM",
+        "IS:UNI",
+        "IS:TRN"
+      ],
+      "ARTIFACT_TYPES": [
+        "AR:PSL",
+        "AR:CMP",
+        "AR:PRF",
+        "AR:COD",
+        "AR:RED",
+        "AR:DAT",
+        "AR:FRM"
+      ],
+      "TOOL_CLASSES": [
+        "TL:CAS",
+        "TL:FV",
+        "TL:LIT",
+        "TL:SAT",
+        "TL:STO"
+      ],
+      "GATE_CODES": [
+        "GT-1",
+        "GT-2",
+        "GT-3",
+        "GT-4",
+        "GT-5"
+      ],
+      "FORMALIZATION_LEVELS": [
+        "FL-0",
+        "FL-1",
+        "FL-2",
+        "FL-3",
+        "FL-4"
+      ],
+      "TERMINATION_REASONS": [
+        "TM-1",
+        "TM-2",
+        "TM-3",
+        "TM-4",
+        "TM-5",
+        "TM-6"
+      ],
+      "COMPOSITION_PATTERNS": [
+        "CP-1",
+        "CP-2",
+        "CP-3",
+        "CP-4",
+        "CP-5",
+        "CP-6"
+      ],
+      "RANKS": [
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ],
+      "FACT_KINDS": [
+        "given",
+        "definitional",
+        "constraint",
+        "derived"
+      ],
+      "PEER_REVIEW_STATUSES": [
+        "peer-reviewed",
+        "preprint",
+        "unpublished",
+        "database",
+        "synthesis"
+      ],
+      "WATCH_TRIGGER_KINDS": [
+        "object-found",
+        "object-excluded",
+        "frontier-advance",
+        "peer-review",
+        "new-construction",
+        "other"
+      ],
+      "WATCH_EFFECTS": [
+        "solves-problem",
+        "unblocks-direction",
+        "excludes-direction",
+        "advances-frontier",
+        "confirms-fact",
+        "refutes-fact"
+      ],
+      "WATCH_STATUSES": [
+        "pending",
+        "triggered",
+        "dismissed"
+      ],
+      "EVIDENCE_STRENGTHS": [
+        "witnessed",
+        "checked",
+        "measured",
+        "cited"
+      ]
+    },
+    "pgEnums": {
+      "agent_type": [
+        "human",
+        "ai_model",
+        "tool",
+        "system"
+      ],
+      "agent_status": [
+        "active",
+        "inactive",
+        "retired",
+        "suspended"
+      ],
+      "claim_kind": [
+        "descriptive",
+        "interpretive",
+        "normative",
+        "methodological",
+        "empirical",
+        "definitional",
+        "postulate",
+        "hypothesis"
+      ],
+      "claim_lifecycle_status": [
+        "asserted",
+        "assumed",
+        "proven",
+        "refuted",
+        "superseded"
+      ],
+      "confidence_level": [
+        "speculative",
+        "low",
+        "moderate",
+        "high",
+        "verified"
+      ],
+      "quality_status": [
+        "VRF",
+        "RCL",
+        "ASR",
+        "DRV",
+        "CNJ",
+        "UNK",
+        "OPN",
+        "RFT"
+      ],
+      "lifecycle_phase": [
+        "ACT",
+        "CTD",
+        "SUP",
+        "VAC"
+      ],
+      "evidence_type": [
+        "E:PRF",
+        "E:CMP",
+        "E:ENM",
+        "E:REF",
+        "E:DRV",
+        "E:WIT",
+        "E:RCL",
+        "E:HEU",
+        "E:AUT",
+        "E:CTR",
+        "E:NIL",
+        "E:COD"
+      ],
+      "provenance_source_type": [
+        "primary_text",
+        "secondary_literature",
+        "archival_record",
+        "dataset",
+        "interview",
+        "observation",
+        "derivation",
+        "model_output",
+        "personal_communication",
+        "experimental_result",
+        "unknown"
+      ],
+      "evidence_strength": [
+        "witnessed",
+        "checked",
+        "measured",
+        "cited"
+      ],
+      "evidence_lifecycle": [
+        "valid",
+        "voided"
+      ],
+      "evidence_kind": [
+        "data",
+        "derivation",
+        "citation",
+        "observation",
+        "exemplar",
+        "textual-passage",
+        "thought-experiment",
+        "experiment",
+        "expert-opinion",
+        "computation",
+        "enumeration",
+        "witness"
+      ],
+      "finding_outcome": [
+        "supports",
+        "refutes",
+        "inconclusive",
+        "partial"
+      ],
+      "fact_truth_value": [
+        "true",
+        "false",
+        "unknown",
+        "partially_true"
+      ],
+      "fact_kind": [
+        "given",
+        "definitional",
+        "constraint",
+        "derived"
+      ],
+      "peer_review_status": [
+        "peer-reviewed",
+        "preprint",
+        "unpublished",
+        "database",
+        "synthesis"
+      ],
+      "fact_relationship_type": [
+        "supports",
+        "contradicts",
+        "implies",
+        "depends_on",
+        "specializes",
+        "refines"
+      ],
+      "claim_relationship_type": [
+        "implies",
+        "depends_on",
+        "supports",
+        "contradicts",
+        "specializes",
+        "refines"
+      ],
+      "clause_type": [
+        "CL:UNV",
+        "CL:EXT",
+        "CL:POST",
+        "CL:INV",
+        "CL:PRE"
+      ],
+      "clause_status": [
+        "CS:SAT",
+        "CS:VIO",
+        "CS:UCK",
+        "CS:UPV"
+      ],
+      "problem_verdict": [
+        "V:SOL",
+        "V:RUV",
+        "V:IMP",
+        "V:ENC",
+        "V:OPN",
+        "V:UNA"
+      ],
+      "node_verdict": [
+        "PROVED",
+        "CONFIRMED",
+        "PLAUSIBLE",
+        "IMPLAUSIBLE",
+        "REFUTED",
+        "UNDETERMINED",
+        "UNREACHABLE"
+      ],
+      "obstruction_kind": [
+        "Algebraic",
+        "NumberTheoretic",
+        "Combinatorial",
+        "Computational",
+        "Cohomological",
+        "Spectral"
+      ],
+      "obstruction_severity": [
+        "Blocking",
+        "Partial",
+        "Bypass",
+        "OpenBypass"
+      ],
+      "reduction_direction": [
+        "Sufficient",
+        "Necessary",
+        "Equivalent"
+      ],
+      "formal_model_type": [
+        "presheaf",
+        "spectral-sheaf",
+        "cohomology",
+        "galois-arithmetic",
+        "variance-collapse",
+        "solution-profile",
+        "simulation",
+        "other"
+      ],
+      "artifact_kind": [
+        "AR:PSL",
+        "AR:CMP",
+        "AR:PRF",
+        "AR:COD",
+        "AR:RED",
+        "AR:DAT",
+        "AR:FRM"
+      ],
+      "formal_model_status": [
+        "Proved",
+        "Framework",
+        "Speculative"
+      ],
+      "strategy_type": [
+        "ST:CON",
+        "ST:RED",
+        "ST:DEC",
+        "ST:SEA",
+        "ST:PRB",
+        "ST:ALG",
+        "ST:OBS",
+        "ST:BND",
+        "ST:ANA",
+        "ST:DEL",
+        "ST:VER"
+      ],
+      "trial_outcome": [
+        "TO:SOL",
+        "TO:PAR",
+        "TO:FAL",
+        "TO:EXC",
+        "TO:DEF",
+        "TO:SUP"
+      ],
+      "novelty_code": [
+        "NV:NEW",
+        "NV:VAR",
+        "NV:RTY",
+        "NV:ISO"
+      ],
+      "frontier_status": [
+        "FR:UNT",
+        "FR:VIA",
+        "FR:PRM",
+        "FR:DED",
+        "FR:BLK",
+        "FR:RTY",
+        "FR:SOL"
+      ],
+      "tool_class": [
+        "TL:CAS",
+        "TL:FV",
+        "TL:LIT",
+        "TL:SAT",
+        "TL:STO"
+      ],
+      "gate_code": [
+        "GT-1",
+        "GT-2",
+        "GT-3",
+        "GT-4",
+        "GT-5"
+      ],
+      "formalization_level": [
+        "FL-0",
+        "FL-1",
+        "FL-2",
+        "FL-3",
+        "FL-4"
+      ],
+      "termination_reason": [
+        "TM-1",
+        "TM-2",
+        "TM-3",
+        "TM-4",
+        "TM-5",
+        "TM-6"
+      ],
+      "composition_pattern": [
+        "CP-1",
+        "CP-2",
+        "CP-3",
+        "CP-4",
+        "CP-5",
+        "CP-6"
+      ],
+      "watch_trigger_kind": [
+        "object-found",
+        "object-excluded",
+        "frontier-advance",
+        "peer-review",
+        "new-construction",
+        "other"
+      ],
+      "watch_effect": [
+        "solves-problem",
+        "unblocks-direction",
+        "excludes-direction",
+        "advances-frontier",
+        "confirms-fact",
+        "refutes-fact"
+      ],
+      "watch_status": [
+        "pending",
+        "triggered",
+        "dismissed"
+      ],
+      "work_kind": [
+        "journal-article",
+        "book",
+        "book-chapter",
+        "thesis",
+        "report",
+        "preprint",
+        "conference-paper",
+        "newspaper-article",
+        "archival-document",
+        "film",
+        "audio-recording",
+        "website",
+        "dataset",
+        "software",
+        "code-repository",
+        "database",
+        "unpublished",
+        "synthesis",
+        "web",
+        "source-note",
+        "other"
+      ],
+      "citation_kind": [
+        "extends",
+        "improves",
+        "unifies",
+        "disagrees-with",
+        "agrees-with",
+        "confirms",
+        "refutes",
+        "uses-method-of",
+        "uses-data-of",
+        "obtains-background-from",
+        "obtains-support-from",
+        "uses-conclusions-from",
+        "qualifies",
+        "reviews",
+        "critiques",
+        "compiles",
+        "supports",
+        "cites-as-authority",
+        "cites-as-data-source",
+        "cites-as-evidence",
+        "cites-as-related",
+        "cites-for-information",
+        "replies-to",
+        "updates",
+        "retracts"
+      ],
+      "correction_kind": [
+        "correction",
+        "erratum",
+        "retraction",
+        "expression-of-concern",
+        "addendum"
+      ],
+      "dispute_outcome": [
+        "open",
+        "resolved",
+        "partially_resolved",
+        "inconclusive"
+      ],
+      "dedup_match_type": [
+        "no_match",
+        "exact_hash",
+        "entity_equivalence"
+      ],
+      "dedup_review_outcome": [
+        "merged",
+        "kept_distinct"
+      ],
+      "review_status": [
+        "pending",
+        "accepted",
+        "rejected"
+      ],
+      "ontology_axiom_type": [
+        "entity_equivalence",
+        "property_equivalence",
+        "entity_subsumption",
+        "property_subsumption",
+        "domain",
+        "range",
+        "disjoint_with"
+      ],
+      "reasoning_inference_type": [
+        "entity_equivalence",
+        "property_equivalence",
+        "entity_subsumption",
+        "property_subsumption",
+        "domain",
+        "range",
+        "shacl_violation"
+      ],
+      "tenant_status": [
+        "active",
+        "suspended",
+        "offboarding"
+      ],
+      "session_disposition": [
+        "unreviewed",
+        "accepted",
+        "contested"
+      ],
+      "lease_subject_type": [
+        "claim",
+        "direction"
+      ],
+      "outbox_status": [
+        "pending",
+        "published",
+        "failed"
+      ]
+    },
+    "claimQualityTransitions": {
+      "VRF": [
+        "VRF",
+        "RFT"
+      ],
+      "RFT": [
+        "RFT"
+      ],
+      "RCL": [
+        "VRF",
+        "RCL",
+        "ASR",
+        "DRV",
+        "CNJ",
+        "UNK",
+        "OPN",
+        "RFT"
+      ],
+      "ASR": [
+        "VRF",
+        "RCL",
+        "ASR",
+        "DRV",
+        "CNJ",
+        "UNK",
+        "OPN",
+        "RFT"
+      ],
+      "DRV": [
+        "VRF",
+        "RCL",
+        "ASR",
+        "DRV",
+        "CNJ",
+        "UNK",
+        "OPN",
+        "RFT"
+      ],
+      "CNJ": [
+        "VRF",
+        "RCL",
+        "ASR",
+        "DRV",
+        "CNJ",
+        "UNK",
+        "OPN",
+        "RFT"
+      ],
+      "UNK": [
+        "VRF",
+        "RCL",
+        "ASR",
+        "DRV",
+        "CNJ",
+        "UNK",
+        "OPN",
+        "RFT"
+      ],
+      "OPN": [
+        "VRF",
+        "RCL",
+        "ASR",
+        "DRV",
+        "CNJ",
+        "UNK",
+        "OPN",
+        "RFT"
+      ]
+    },
+    "trialToFrontierRules": [
+      {
+        "field": "outcome",
+        "codes": "TO:SOL",
+        "frontier": "FR:SOL"
+      },
+      {
+        "field": "outcome",
+        "codes": "TO:EXC",
+        "frontier": "FR:DED"
+      },
+      {
+        "field": "failureModeCode",
+        "codes": "FM:SUN | FM:SIN",
+        "frontier": "FR:DED"
+      },
+      {
+        "field": "failureModeCode",
+        "codes": "FM:KNG | FM:PRE",
+        "frontier": "FR:BLK"
+      },
+      {
+        "field": "failureModeCode",
+        "codes": "FM:CPX",
+        "frontier": "FR:VIA"
+      },
+      {
+        "field": "failureModeCode",
+        "codes": "FM:EXE | FM:EXI",
+        "frontier": "FR:RTY"
+      },
+      {
+        "field": "outcome",
+        "codes": "TO:PAR",
+        "frontier": "FR:PRM"
+      },
+      {
+        "field": "outcome",
+        "codes": "TO:FAL",
+        "frontier": "FR:RTY"
+      },
+      {
+        "field": "outcome",
+        "codes": "TO:DEF",
+        "frontier": "FR:VIA"
+      }
+    ],
+    "frontierDecisiveness": {
+      "FR:UNT": 0,
+      "FR:VIA": 1,
+      "FR:RTY": 2,
+      "FR:PRM": 3,
+      "FR:BLK": 4,
+      "FR:DED": 5,
+      "FR:SOL": 6
+    }
+  },
+  "machines": [
+    {
+      "id": "claim-quality",
+      "title": "Claim — quality axis (`qualityStatus`)",
+      "subject": "claims.quality_status",
+      "source": "src/domain/frame-core.ts CLAIM_QUALITY_TRANSITIONS · ADR-0003 · static/refs/human-readable/frame-vocabulary.md §1.1",
+      "note": "Evidential strength, ordered UNK ≺ OPN ≺ CNJ ≺ DRV ≺ ASR ≺ RCL ≺ VRF, with RFT a separate terminal. ADR-0003 constrains exactly two statuses: VRF exits only by refutation or supersession, and RFT never changes status again. The other six are declared OPEN nodes — the ontology enumerates the states but legislates no transitions between them, and over-constraining here would be fabrication. They are drawn as one cluster; the JSON output expands it to all 48 concrete pairs.",
+      "enum_binding": "QUALITY_STATUSES",
+      "states": [
+        {
+          "id": "OPEN*",
+          "name": "open quality nodes",
+          "kind": "cluster",
+          "note": "any → any; unconstrained beyond state legality. A new claim enters here at ASR — the claims.quality_status default — NOT at UNK; UNK is the vocabulary's 'no evidence either way' value, which the write path never assigns on its own",
+          "members": [
+            "RCL",
+            "ASR",
+            "DRV",
+            "CNJ",
+            "UNK",
+            "OPN"
+          ],
+          "entry": true
+        },
+        {
+          "id": "VRF",
+          "name": "Verified",
+          "kind": "normal",
+          "note": "proof object or verification trace",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "RFT",
+          "name": "Refuted",
+          "kind": "terminal",
+          "note": "terminal on the quality axis",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "OPEN*",
+          "dst": "OPEN*",
+          "event": "any → any",
+          "guard": "no transition constraint beyond legality (ADR-0003 open node)",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts claimTransitionErrors"
+        },
+        {
+          "src": "OPEN*",
+          "dst": "VRF",
+          "event": "verify",
+          "guard": "evidence of strength ≥ medium {E:PRF,E:CMP,E:ENM,E:REF,E:DRV,E:WIT} AND ≥1 Verification row with result=true AND the claim's declared minStrength floor is met",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts assertClaimEvidenceConsistency + assertClaimVerificationConsistency"
+        },
+        {
+          "src": "OPEN*",
+          "dst": "DRV",
+          "event": "derive",
+          "guard": "derivation evidence E:DRV or stronger {E:PRF,E:CMP,E:ENM,E:DRV}",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts assertClaimEvidenceConsistency"
+        },
+        {
+          "src": "OPEN*",
+          "dst": "RFT",
+          "event": "refute",
+          "guard": "counter-evidence E:CTR present; target phase must be SUP",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts assertClaimEvidenceConsistency + isLegalClaimState"
+        },
+        {
+          "src": "VRF",
+          "dst": "VRF",
+          "event": "re-verify",
+          "guard": "the only self-transition the matrix keeps for VRF",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts CLAIM_QUALITY_TRANSITIONS"
+        },
+        {
+          "src": "VRF",
+          "dst": "RFT",
+          "event": "refute",
+          "guard": "counter-evidence E:CTR — trusted knowledge falls only to counter-evidence",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts claimTransitionErrors"
+        },
+        {
+          "src": "VRF",
+          "dst": "OPEN*",
+          "event": "supersede",
+          "guard": "ONLY via lifecyclePhase → SUP; any other demotion is a correction, and corrections are new claims (append-only)",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts claimTransitionErrors (supersession escape hatch)"
+        },
+        {
+          "src": "VRF",
+          "dst": "OPN",
+          "event": "sweep demotion",
+          "guard": "a depends_on / justification-set path reaches a claim that is RFT or lifecycle refuted|superseded — proved_now fails, so the claim is demoted with its invalid roots",
+          "lane": "system",
+          "source": "src/application/frame/sweep.ts:310 · src/domain/sweep.ts · ADR-0009"
+        },
+        {
+          "src": "DRV",
+          "dst": "OPN",
+          "event": "sweep demotion",
+          "guard": "same rule: {VRF, DRV} are the demotable set",
+          "lane": "system",
+          "source": "src/domain/sweep.ts DEMOTABLE · ADR-0009"
+        },
+        {
+          "src": "RFT",
+          "dst": "RFT",
+          "event": "terminal",
+          "guard": "RFT is terminal even under supersession; its correction is a NEW claim",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts claimTransitionErrors"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "RCL",
+          "to": "RCL",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "RCL",
+          "to": "ASR",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "RCL",
+          "to": "DRV",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "RCL",
+          "to": "CNJ",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "RCL",
+          "to": "UNK",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "RCL",
+          "to": "OPN",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "RCL",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "ASR",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "DRV",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "CNJ",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "UNK",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "OPN",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "RCL",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "ASR",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "DRV",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "CNJ",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "UNK",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "OPN",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "RCL",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "ASR",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "DRV",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "CNJ",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "UNK",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "OPN",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "RCL",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "ASR",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "DRV",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "CNJ",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "UNK",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "OPN",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "RCL",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "ASR",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "DRV",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "CNJ",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "UNK",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "OPN",
+          "event": "any → any",
+          "lane": "gate"
+        },
+        {
+          "from": "RCL",
+          "to": "VRF",
+          "event": "verify",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "VRF",
+          "event": "verify",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "VRF",
+          "event": "verify",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "VRF",
+          "event": "verify",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "VRF",
+          "event": "verify",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "VRF",
+          "event": "verify",
+          "lane": "gate"
+        },
+        {
+          "from": "RCL",
+          "to": "DRV",
+          "event": "derive",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "DRV",
+          "event": "derive",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "DRV",
+          "event": "derive",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "DRV",
+          "event": "derive",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "DRV",
+          "event": "derive",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "DRV",
+          "event": "derive",
+          "lane": "gate"
+        },
+        {
+          "from": "RCL",
+          "to": "RFT",
+          "event": "refute",
+          "lane": "gate"
+        },
+        {
+          "from": "ASR",
+          "to": "RFT",
+          "event": "refute",
+          "lane": "gate"
+        },
+        {
+          "from": "DRV",
+          "to": "RFT",
+          "event": "refute",
+          "lane": "gate"
+        },
+        {
+          "from": "CNJ",
+          "to": "RFT",
+          "event": "refute",
+          "lane": "gate"
+        },
+        {
+          "from": "UNK",
+          "to": "RFT",
+          "event": "refute",
+          "lane": "gate"
+        },
+        {
+          "from": "OPN",
+          "to": "RFT",
+          "event": "refute",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "VRF",
+          "event": "re-verify",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "RFT",
+          "event": "refute",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "RCL",
+          "event": "supersede",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "ASR",
+          "event": "supersede",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "DRV",
+          "event": "supersede",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "CNJ",
+          "event": "supersede",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "UNK",
+          "event": "supersede",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "OPN",
+          "event": "supersede",
+          "lane": "gate"
+        },
+        {
+          "from": "VRF",
+          "to": "OPN",
+          "event": "sweep demotion",
+          "lane": "system"
+        },
+        {
+          "from": "DRV",
+          "to": "OPN",
+          "event": "sweep demotion",
+          "lane": "system"
+        },
+        {
+          "from": "RFT",
+          "to": "RFT",
+          "event": "terminal",
+          "lane": "gate"
+        }
+      ]
+    },
+    {
+      "id": "claim-phase",
+      "title": "Claim — lifecycle axis (`lifecyclePhase`)",
+      "subject": "claims.lifecycle_phase",
+      "source": "src/domain/frame-core.ts LIFECYCLE_PHASES · static/refs/human-readable/frame-vocabulary.md §1.2",
+      "note": "Orthogonal to the quality axis: this one says whether the claim is in play, not how well it is supported. Only the SUP boundary is enforced — the write path treats phase → SUP as the escape hatch that admits any status. The remaining edges are documented terminality with nothing holding them.",
+      "enum_binding": "LIFECYCLE_PHASES",
+      "states": [
+        {
+          "id": "ACT",
+          "name": "Active",
+          "kind": "initial",
+          "note": "current and under consideration (DB default)",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "CTD",
+          "name": "Contested",
+          "kind": "normal",
+          "note": "a contradicting claim exists; resolution pending",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "SUP",
+          "name": "Superseded",
+          "kind": "terminal",
+          "note": "replaced by a stronger claim",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "VAC",
+          "name": "Vacuous",
+          "kind": "terminal",
+          "note": "preconditions unsatisfiable; trivially true",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "ACT",
+          "dst": "CTD",
+          "event": "contradiction raised",
+          "guard": "a contradicts ClaimRelationship names this claim",
+          "lane": "system",
+          "source": "src/application/crud/factory.ts raiseConflict · ADR-0014"
+        },
+        {
+          "src": "CTD",
+          "dst": "ACT",
+          "event": "conflict resolved",
+          "guard": "the contradicts edge carries a resolution AND this claim has no OTHER unresolved conflict",
+          "lane": "gate",
+          "source": "src/application/frame/conflicts.ts · ADR-0014"
+        },
+        {
+          "src": "ACT",
+          "dst": "SUP",
+          "event": "supersede",
+          "guard": "supersededBy must be set (DB CHECK); admits any quality status",
+          "lane": "db",
+          "source": "schema.ts lifecycle_superseded_requires_replacement"
+        },
+        {
+          "src": "CTD",
+          "dst": "SUP",
+          "event": "supersede",
+          "guard": "same; a contested claim may be retired rather than resolved",
+          "lane": "db",
+          "source": "schema.ts lifecycle_superseded_requires_replacement"
+        },
+        {
+          "src": "ACT",
+          "dst": "VAC",
+          "event": "vacate",
+          "guard": "preconditions shown unsatisfiable, so the claim is trivially true",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §1.2 — no gate, no constraint"
+        },
+        {
+          "src": "CTD",
+          "dst": "VAC",
+          "event": "vacate",
+          "guard": "same",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §1.2 — no gate, no constraint"
+        },
+        {
+          "src": "SUP",
+          "dst": "SUP",
+          "event": "terminal",
+          "guard": "documented terminal; nothing refuses a write out of SUP",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §1.2"
+        },
+        {
+          "src": "VAC",
+          "dst": "VAC",
+          "event": "terminal",
+          "guard": "documented terminal; nothing refuses a write out of VAC",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §1.2"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "ACT",
+          "to": "CTD",
+          "event": "contradiction raised",
+          "lane": "system"
+        },
+        {
+          "from": "CTD",
+          "to": "ACT",
+          "event": "conflict resolved",
+          "lane": "gate"
+        },
+        {
+          "from": "ACT",
+          "to": "SUP",
+          "event": "supersede",
+          "lane": "db"
+        },
+        {
+          "from": "CTD",
+          "to": "SUP",
+          "event": "supersede",
+          "lane": "db"
+        },
+        {
+          "from": "ACT",
+          "to": "VAC",
+          "event": "vacate",
+          "lane": "documented"
+        },
+        {
+          "from": "CTD",
+          "to": "VAC",
+          "event": "vacate",
+          "lane": "documented"
+        },
+        {
+          "from": "SUP",
+          "to": "SUP",
+          "event": "terminal",
+          "lane": "documented"
+        },
+        {
+          "from": "VAC",
+          "to": "VAC",
+          "event": "terminal",
+          "lane": "documented"
+        }
+      ]
+    },
+    {
+      "id": "quarantine",
+      "title": "Claim — quarantine (`quarantined`)",
+      "subject": "claims.quarantined",
+      "source": "ADR-0014 · FRAME-VISION §Contradiction Is an Event",
+      "note": "System-set, never authored. A quarantined claim cannot serve as a premise: it is held, not judged, and its epistemic state is untouched. Both parties to the contradiction are held — FRAME does not guess which side is wrong.",
+      "enum_binding": null,
+      "states": [
+        {
+          "id": "free",
+          "name": "Usable as a premise",
+          "kind": "initial",
+          "note": "",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "held",
+          "name": "Quarantined",
+          "kind": "normal",
+          "note": "unusable as a premise until every conflict naming it is resolved",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "free",
+          "dst": "held",
+          "event": "conflict raised",
+          "guard": "a contradicts edge is written; BOTH endpoints are set quarantined and the mutation is audited with actor=conflict, axis=quarantine",
+          "lane": "system",
+          "source": "factory.ts raiseConflict"
+        },
+        {
+          "src": "held",
+          "dst": "free",
+          "event": "last conflict resolved",
+          "guard": "the resolving edge is stamped AND the claim participates in no other unresolved contradicts edge",
+          "lane": "system",
+          "source": "src/application/frame/conflicts.ts"
+        },
+        {
+          "src": "held",
+          "dst": "held",
+          "event": "still held",
+          "guard": "another unresolved conflict remains",
+          "lane": "system",
+          "source": "src/application/frame/conflicts.ts"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "free",
+          "to": "held",
+          "event": "conflict raised",
+          "lane": "system"
+        },
+        {
+          "from": "held",
+          "to": "free",
+          "event": "last conflict resolved",
+          "lane": "system"
+        },
+        {
+          "from": "held",
+          "to": "held",
+          "event": "still held",
+          "lane": "system"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Claim — bounded review (`dirty`)",
+      "subject": "claims.dirty / claims.dirtied_at",
+      "source": "ADR-0013 · ADR-0022",
+      "note": "The mechanism that makes review bounded rather than total. Dirt cascades along the dependents edge, so changing one claim marks everything that leans on it. Cleanliness is per-session: `dirtied_at` is compared against the acting session's revalidation watermark, so one session's sweep cannot shrink another session's queue.",
+      "enum_binding": null,
+      "states": [
+        {
+          "id": "clean",
+          "name": "Revalidated",
+          "kind": "initial",
+          "note": "not in this session's review queue",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "dirty",
+          "name": "Dirty",
+          "kind": "normal",
+          "note": "changed since this session last revalidated",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "clean",
+          "dst": "dirty",
+          "event": "cascadeDirty",
+          "guard": "the claim, its evidence, its justification sets or its state changed — the transitive closure over dependents is marked, not just the touched row",
+          "lane": "system",
+          "source": "factory.ts cascadeDirty · src/application/frame/merge.ts"
+        },
+        {
+          "src": "dirty",
+          "dst": "clean",
+          "event": "sweep revalidation",
+          "guard": "the sweep clears `dirty` but KEEPS `dirtied_at`, so 'how long has this been wrong' survives the clear",
+          "lane": "system",
+          "source": "src/application/frame/sweep.ts:373"
+        },
+        {
+          "src": "clean",
+          "dst": "clean",
+          "event": "still dirty for you",
+          "guard": "dirtied_at ≥ another session's watermark: cleared globally, queued locally",
+          "lane": "derived",
+          "source": "src/application/frame/slate.ts · ADR-0022"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "clean",
+          "to": "dirty",
+          "event": "cascadeDirty",
+          "lane": "system"
+        },
+        {
+          "from": "dirty",
+          "to": "clean",
+          "event": "sweep revalidation",
+          "lane": "system"
+        },
+        {
+          "from": "clean",
+          "to": "clean",
+          "event": "still dirty for you",
+          "lane": "derived"
+        }
+      ]
+    },
+    {
+      "id": "session-disposition",
+      "title": "Session disposition toward a claim",
+      "subject": "session_assessments.disposition",
+      "source": "ADR-0007 · ADR-0021 · law VISION:methodic-doubt",
+      "note": "One row per (session, claim). Orthogonal to the claim's own state, which only evidence may move. Disposition is session-relative BY DEFINITION — an acceptance recorded in another session says nothing about this one, and treating it as global would reopen exactly the hole ADR-0021 closed.",
+      "enum_binding": null,
+      "states": [
+        {
+          "id": "unreviewed",
+          "name": "Unreviewed",
+          "kind": "initial",
+          "note": "what a fresh session inherits for every claim",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "accepted",
+          "name": "Accepted",
+          "kind": "normal",
+          "note": "the only disposition that admits the claim as a premise",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "contested",
+          "name": "Contested",
+          "kind": "normal",
+          "note": "reviewed and rejected by this session",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "unreviewed",
+          "dst": "accepted",
+          "event": "accept",
+          "guard": "recorded by the acting session; required before this session may use the claim as a premise (use forces disposition)",
+          "lane": "gate",
+          "source": "enforceDispositionGate"
+        },
+        {
+          "src": "unreviewed",
+          "dst": "contested",
+          "event": "contest",
+          "guard": "recorded by the acting session with a rationale",
+          "lane": "gate",
+          "source": "enforceDispositionGate"
+        },
+        {
+          "src": "accepted",
+          "dst": "contested",
+          "event": "revoke",
+          "guard": "a session may withdraw its own acceptance",
+          "lane": "gate",
+          "source": "CRUD PATCH /session-assessments"
+        },
+        {
+          "src": "contested",
+          "dst": "accepted",
+          "event": "re-accept",
+          "guard": "same row, updated; one row per (session, claim) is held by a unique index",
+          "lane": "db",
+          "source": "schema.ts session_assessments_session_claim_uq"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "unreviewed",
+          "to": "accepted",
+          "event": "accept",
+          "lane": "gate"
+        },
+        {
+          "from": "unreviewed",
+          "to": "contested",
+          "event": "contest",
+          "lane": "gate"
+        },
+        {
+          "from": "accepted",
+          "to": "contested",
+          "event": "revoke",
+          "lane": "gate"
+        },
+        {
+          "from": "contested",
+          "to": "accepted",
+          "event": "re-accept",
+          "lane": "db"
+        }
+      ]
+    },
+    {
+      "id": "conflict",
+      "title": "Contradiction — the conflict edge",
+      "subject": "claim_relationships[type=contradicts].conflict_resolution",
+      "source": "ADR-0014 · law VISION:contradiction",
+      "note": "Resolution order is prescribed, not free: scope repair first (one side was true of its own source, time or environment), supersession next, refutation last — reserved for claims false within their own stated scope. The resolution is stamped on the edge itself so the conflict cannot silently recur; a recurrence is a NEW edge.",
+      "enum_binding": null,
+      "states": [
+        {
+          "id": "open",
+          "name": "Unresolved",
+          "kind": "initial",
+          "note": "conflict_resolution IS NULL; both endpoints quarantined",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "scope-repair",
+          "name": "Resolved — scope repair",
+          "kind": "terminal",
+          "note": "each side was true of its own validity context",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "supersession",
+          "name": "Resolved — supersession",
+          "kind": "terminal",
+          "note": "one side replaced the other",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "refutation",
+          "name": "Resolved — refutation",
+          "kind": "terminal",
+          "note": "one side is false within its own stated scope",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "open",
+          "dst": "scope-repair",
+          "event": "resolve",
+          "guard": "preferred: repair the validity context of one side",
+          "lane": "gate",
+          "source": "src/application/frame/conflicts.ts"
+        },
+        {
+          "src": "open",
+          "dst": "supersession",
+          "event": "resolve",
+          "guard": "second choice: one claim replaces the other",
+          "lane": "gate",
+          "source": "src/application/frame/conflicts.ts"
+        },
+        {
+          "src": "open",
+          "dst": "refutation",
+          "event": "resolve",
+          "guard": "last resort: drives the loser's quality status to RFT",
+          "lane": "gate",
+          "source": "src/application/frame/conflicts.ts"
+        },
+        {
+          "src": "scope-repair",
+          "dst": "scope-repair",
+          "event": "terminal",
+          "guard": "re-resolving is refused (rule conflict-already-resolved); a recurrence is a new edge",
+          "lane": "gate",
+          "source": "src/application/frame/conflicts.ts"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "open",
+          "to": "scope-repair",
+          "event": "resolve",
+          "lane": "gate"
+        },
+        {
+          "from": "open",
+          "to": "supersession",
+          "event": "resolve",
+          "lane": "gate"
+        },
+        {
+          "from": "open",
+          "to": "refutation",
+          "event": "resolve",
+          "lane": "gate"
+        },
+        {
+          "from": "scope-repair",
+          "to": "scope-repair",
+          "event": "terminal",
+          "lane": "gate"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "Evidence — admissibility lifecycle",
+      "subject": "evidence.lifecycle",
+      "source": "ADR-0011 · FRAME-VISION v2 (Evidence has strength)",
+      "note": "Evidence is never deleted, only voided — a retracted paper must stay visible as the reason a claim once stood. Admissible support requires supports=true AND lifecycle≠voided, so voiding a row can demote every claim resting on it.",
+      "enum_binding": null,
+      "states": [
+        {
+          "id": "valid",
+          "name": "Valid",
+          "kind": "initial",
+          "note": "counts toward the strength floor while it supports",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "voided",
+          "name": "Voided",
+          "kind": "terminal",
+          "note": "retained for the audit trail; props nothing up",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "valid",
+          "dst": "voided",
+          "event": "void",
+          "guard": "the source was retracted, the computation was wrong, or the witness failed to reproduce",
+          "lane": "gate",
+          "source": "CRUD PATCH /evidence"
+        },
+        {
+          "src": "voided",
+          "dst": "voided",
+          "event": "terminal",
+          "guard": "kept for the record; isAdmissibleSupport already excludes it",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts isAdmissibleSupport"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "valid",
+          "to": "voided",
+          "event": "void",
+          "lane": "gate"
+        },
+        {
+          "from": "voided",
+          "to": "voided",
+          "event": "terminal",
+          "lane": "derived"
+        }
+      ]
+    },
+    {
+      "id": "clause",
+      "title": "Clause — check status (`clauseStatus`)",
+      "subject": "clauses.status",
+      "source": "src/domain/frame-core.ts CLAUSE_STATUSES · static/refs/human-readable/frame-vocabulary.md §4.2",
+      "note": "The unit the problem verdict is computed from. Verdict-critical types are CL:UNV, CL:EXT and CL:POST; confidence = satisfied / critical over exactly those. Note what is NOT here: FRAME enumerates these four statuses and enforces NO transition relation between them — any status may be written over any other. Every edge below is therefore `documented`, and that is a real gap, not a rendering choice.",
+      "enum_binding": "CLAUSE_STATUSES",
+      "states": [
+        {
+          "id": "CS:UCK",
+          "name": "Unchecked",
+          "kind": "initial",
+          "note": "no verification act has touched this clause",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "CS:SAT",
+          "name": "Satisfied",
+          "kind": "normal",
+          "note": "counts toward verdict confidence",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "CS:VIO",
+          "name": "Violated",
+          "kind": "normal",
+          "note": "any verdict-critical CS:VIO invalidates V:SOL outright",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "CS:UPV",
+          "name": "Unprovable",
+          "kind": "normal",
+          "note": "checked, and shown not decidable by the available means",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "CS:UCK",
+          "dst": "CS:SAT",
+          "event": "check passes",
+          "guard": "a verification act satisfied the clause",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists"
+        },
+        {
+          "src": "CS:UCK",
+          "dst": "CS:VIO",
+          "event": "check fails",
+          "guard": "a verification act violated the clause",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists"
+        },
+        {
+          "src": "CS:UCK",
+          "dst": "CS:UPV",
+          "event": "undecidable",
+          "guard": "shown unprovable by the available means",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists"
+        },
+        {
+          "src": "CS:SAT",
+          "dst": "CS:VIO",
+          "event": "re-check fails",
+          "guard": "a later check overturns the satisfaction",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists"
+        },
+        {
+          "src": "CS:VIO",
+          "dst": "CS:SAT",
+          "event": "repaired",
+          "guard": "the construction was fixed and re-checked",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists"
+        },
+        {
+          "src": "CS:UPV",
+          "dst": "CS:SAT",
+          "event": "new method",
+          "guard": "a stronger tool decided what was unprovable before",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §4.2 — no transition gate exists"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "CS:UCK",
+          "to": "CS:SAT",
+          "event": "check passes",
+          "lane": "documented"
+        },
+        {
+          "from": "CS:UCK",
+          "to": "CS:VIO",
+          "event": "check fails",
+          "lane": "documented"
+        },
+        {
+          "from": "CS:UCK",
+          "to": "CS:UPV",
+          "event": "undecidable",
+          "lane": "documented"
+        },
+        {
+          "from": "CS:SAT",
+          "to": "CS:VIO",
+          "event": "re-check fails",
+          "lane": "documented"
+        },
+        {
+          "from": "CS:VIO",
+          "to": "CS:SAT",
+          "event": "repaired",
+          "lane": "documented"
+        },
+        {
+          "from": "CS:UPV",
+          "to": "CS:SAT",
+          "event": "new method",
+          "lane": "documented"
+        }
+      ]
+    },
+    {
+      "id": "problem-verdict",
+      "title": "Problem — verdict (`problemVerdict`)",
+      "subject": "problems.problem_verdict",
+      "source": "src/domain/frame-core.ts deriveProblemVerdictFromClauses + problemVerdictErrors · EPCL §5.2 · static/refs/human-readable/frame-vocabulary.md §3.1",
+      "note": "Two families that behave differently under recompute. V:SOL / V:RUV / V:UNA are DERIVED from verdict-critical clause satisfaction. V:IMP / V:ENC / V:OPN are JUDGMENT verdicts — asserted determinations about a problem for which no solution object is constructed, which clause progress does not speak to, so the recompute PRESERVES them rather than clobbering them to V:UNA. Only a full verified solution dominates a judgment verdict. Every judgment verdict carries a write gate that no amount of clause progress can satisfy.",
+      "enum_binding": "PROBLEM_VERDICTS",
+      "states": [
+        {
+          "id": "V:UNA",
+          "name": "Unable to determine",
+          "kind": "initial",
+          "note": "also the honest floor: no critical clauses, or a critical CS:VIO",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "V:RUV",
+          "name": "Recalled — unverified",
+          "kind": "normal",
+          "note": "≥1 verdict-critical clause unchecked, or GT-3 never fired",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "V:SOL",
+          "name": "Solved",
+          "kind": "absorbing",
+          "note": "dominates every judgment verdict",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "V:IMP",
+          "name": "Impossible",
+          "kind": "normal",
+          "note": "judgment verdict; preserved under recompute",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "V:ENC",
+          "name": "Exists, no construction",
+          "kind": "normal",
+          "note": "judgment verdict; preserved under recompute",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "V:OPN",
+          "name": "Open in the field",
+          "kind": "normal",
+          "note": "judgment verdict; preserved under recompute",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "V:UNA",
+          "dst": "V:RUV",
+          "event": "clauses appear",
+          "guard": "critical > 0 and not every critical clause is CS:SAT",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts deriveProblemVerdictFromClauses"
+        },
+        {
+          "src": "V:RUV",
+          "dst": "V:SOL",
+          "event": "GT-3 fires",
+          "guard": "confidence = 1.0 AND no critical clause is CS:VIO AND ≥1 GT-3 GateRecord exists for the problem — full clause satisfaction WITHOUT the gate derives V:RUV, naming the missing gate",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts problemVerdictErrors (frame-method §3.1)"
+        },
+        {
+          "src": "V:RUV",
+          "dst": "V:UNA",
+          "event": "clause violated",
+          "guard": "any verdict-critical clause goes CS:VIO",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts deriveProblemVerdictFromClauses"
+        },
+        {
+          "src": "V:SOL",
+          "dst": "V:UNA",
+          "event": "solution invalidated",
+          "guard": "a verdict-critical clause goes CS:VIO — solInvalidated makes V:SOL unwritable",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts problemVerdictErrors"
+        },
+        {
+          "src": "V:UNA",
+          "dst": "V:IMP",
+          "event": "assert impossible",
+          "guard": "a cited impossibility theorem WITH authors, year and a formal statement (EPCL RULE V-3/P-1, E-4)",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts problemVerdictErrors"
+        },
+        {
+          "src": "V:UNA",
+          "dst": "V:ENC",
+          "event": "assert existence",
+          "guard": "a Proved existence proof, its parameterRange, the problem's parameterRange, an EXPLICIT coversParameterRange assertion (keyword presence is not entailment) and proofVerified",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts problemVerdictErrors (EPCL AX-7/VU-2)"
+        },
+        {
+          "src": "V:UNA",
+          "dst": "V:OPN",
+          "event": "assert open",
+          "guard": "≥1 reference establishing the problem is open in the field",
+          "lane": "gate",
+          "source": "src/domain/frame-core.ts problemVerdictErrors (EPCL RULE V-7)"
+        },
+        {
+          "src": "V:IMP",
+          "dst": "V:IMP",
+          "event": "preserved",
+          "guard": "the clause-driven recompute may not clobber a judgment verdict",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts isJudgmentVerdict"
+        },
+        {
+          "src": "V:OPN",
+          "dst": "V:SOL",
+          "event": "solved anyway",
+          "guard": "a complete, non-invalidated, GT-3-gated solution dominates any asserted judgment",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts deriveProblemVerdictFromClauses (fullSolution)"
+        },
+        {
+          "src": "V:IMP",
+          "dst": "V:SOL",
+          "event": "solved anyway",
+          "guard": "same domination rule — the construction refutes the judgment",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts deriveProblemVerdictFromClauses (fullSolution)"
+        },
+        {
+          "src": "V:UNA",
+          "dst": "V:SOL",
+          "event": "watch fires",
+          "guard": "a monitor watch with effect=solves-problem produces a V:SOL delta — still subject to the GT-3 gate on write",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts monitorWatches"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "V:UNA",
+          "to": "V:RUV",
+          "event": "clauses appear",
+          "lane": "derived"
+        },
+        {
+          "from": "V:RUV",
+          "to": "V:SOL",
+          "event": "GT-3 fires",
+          "lane": "gate"
+        },
+        {
+          "from": "V:RUV",
+          "to": "V:UNA",
+          "event": "clause violated",
+          "lane": "derived"
+        },
+        {
+          "from": "V:SOL",
+          "to": "V:UNA",
+          "event": "solution invalidated",
+          "lane": "gate"
+        },
+        {
+          "from": "V:UNA",
+          "to": "V:IMP",
+          "event": "assert impossible",
+          "lane": "gate"
+        },
+        {
+          "from": "V:UNA",
+          "to": "V:ENC",
+          "event": "assert existence",
+          "lane": "gate"
+        },
+        {
+          "from": "V:UNA",
+          "to": "V:OPN",
+          "event": "assert open",
+          "lane": "gate"
+        },
+        {
+          "from": "V:IMP",
+          "to": "V:IMP",
+          "event": "preserved",
+          "lane": "derived"
+        },
+        {
+          "from": "V:OPN",
+          "to": "V:SOL",
+          "event": "solved anyway",
+          "lane": "derived"
+        },
+        {
+          "from": "V:IMP",
+          "to": "V:SOL",
+          "event": "solved anyway",
+          "lane": "derived"
+        },
+        {
+          "from": "V:UNA",
+          "to": "V:SOL",
+          "event": "watch fires",
+          "lane": "derived"
+        }
+      ]
+    },
+    {
+      "id": "frontier",
+      "title": "Direction — frontier status (`frontierStatus`)",
+      "subject": "directions.status (stored) vs. deriveDirectionFrontier (authority)",
+      "source": "src/domain/frame-core.ts deriveDirectionFrontier + trialToFrontierStatus · ADR-0030 · TRAIL §10.2",
+      "note": "The stored column is NOT the authority. `directions.status` is authored at plan time and only the watch-delta path ever moves it, so it shadows a value the trial records already imply — the ungated mirror layer FRAME-VISION forbids. The derivation is the authority; the stored value is reported beside it and any disagreement is FLAGGED as drift rather than silently resolved. The first real trial outcome always displaces the authored guess, however decisive that guess claimed to be; after that, decisiveness decides: FR:UNT ≺ FR:VIA ≺ FR:RTY ≺ FR:PRM ≺ FR:BLK ≺ FR:DED ≺ FR:SOL. FR:SOL is FRAME's only extension to the frozen TRAIL value set — TRAIL has no member for a direction a trial has DISCHARGED, and without one a solved route reported as FR:UNT, never attempted.",
+      "enum_binding": "FRONTIER_STATUSES",
+      "states": [
+        {
+          "id": "FR:UNT",
+          "name": "Untried",
+          "kind": "initial",
+          "note": "never attempted — distinct from 'attempted, moved nothing'",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "FR:VIA",
+          "name": "Viable",
+          "kind": "normal",
+          "note": "still open; a deferral or a complexity barrier preserves it",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "FR:RTY",
+          "name": "Retry",
+          "kind": "normal",
+          "note": "reinstatement candidate, or an execution fault worth re-running",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "FR:PRM",
+          "name": "Promising",
+          "kind": "normal",
+          "note": "a partial result landed",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "FR:BLK",
+          "name": "Blocked",
+          "kind": "normal",
+          "note": "a conditional barrier or a knowledge gap stands in the way",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "FR:DED",
+          "name": "Dead",
+          "kind": "normal",
+          "note": "excluded, or a Blocking barrier holds; sticky against demotion",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "FR:SOL",
+          "name": "Solved",
+          "kind": "absorbing",
+          "note": "a trial constructed AND verified a solution",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "FR:UNT",
+          "dst": "FR:SOL",
+          "event": "TO:SOL",
+          "guard": "the trial constructed and verified a solution — every targeted clause at CS:SAT (TRAIL RULE TO-1)",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts trialToFrontierStatus"
+        },
+        {
+          "src": "FR:UNT",
+          "dst": "FR:DED",
+          "event": "TO:EXC / FM:SUN / FM:SIN",
+          "guard": "the strategy is excluded, unsound, or provably incomplete for this target",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts trialToFrontierStatus"
+        },
+        {
+          "src": "FR:UNT",
+          "dst": "FR:BLK",
+          "event": "FM:KNG / FM:PRE",
+          "guard": "a knowledge gap or a false prerequisite blocks it",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts trialToFrontierStatus"
+        },
+        {
+          "src": "FR:UNT",
+          "dst": "FR:VIA",
+          "event": "TO:DEF / FM:CPX",
+          "guard": "deferred (TRAIL RULE TO-5 preserves it as viable) or stopped at a complexity barrier",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts trialToFrontierStatus"
+        },
+        {
+          "src": "FR:UNT",
+          "dst": "FR:RTY",
+          "event": "TO:FAL / FM:EXE / FM:EXI",
+          "guard": "failed with an execution fault — the strategy was never actually tested",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts trialToFrontierStatus"
+        },
+        {
+          "src": "FR:UNT",
+          "dst": "FR:PRM",
+          "event": "TO:PAR",
+          "guard": "a partial result; the direction is worth pursuing first",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts trialToFrontierStatus"
+        },
+        {
+          "src": "FR:UNT",
+          "dst": "FR:UNT",
+          "event": "TO:SUP / unknown",
+          "guard": "moves NOTHING. TO:SUP is governed by the trial that superseded it, and an unrecognised code must never be laundered into a confident 'untried'",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts trialToFrontierStatus returns null"
+        },
+        {
+          "src": "FR:VIA",
+          "dst": "FR:PRM",
+          "event": "more decisive",
+          "guard": "a later, more decisive outcome overwrites a weaker one",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts FRONTIER_DECISIVENESS"
+        },
+        {
+          "src": "FR:RTY",
+          "dst": "FR:DED",
+          "event": "more decisive",
+          "guard": "same rule, so the result does not depend on trial order",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts FRONTIER_DECISIVENESS"
+        },
+        {
+          "src": "FR:PRM",
+          "dst": "FR:BLK",
+          "event": "more decisive",
+          "guard": "same rule",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts FRONTIER_DECISIVENESS"
+        },
+        {
+          "src": "FR:DED",
+          "dst": "FR:SOL",
+          "event": "TO:SOL overrides",
+          "guard": "FR:SOL is absorbing and dominates FR:DED — a constructed, verified solution is the counterexample to its own exclusion. BOTH ids stay in `basis`, so the reviewer sees the disagreement instead of inheriting the winner",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts deriveFrontier"
+        },
+        {
+          "src": "FR:DED",
+          "dst": "FR:RTY",
+          "event": "barrier defeated",
+          "guard": "a VALIDATED Bypass (β=0) defeats the barrier — grounded reinstatement, written only over FR:UNT/FR:RTY so it is order-independent, and any undefeated barrier still governs",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts deriveFrontier · ADR-0008 (Dung/Caminada grounded labelling)"
+        },
+        {
+          "src": "FR:BLK",
+          "dst": "FR:PRM",
+          "event": "watch fires",
+          "guard": "a monitor watch with effect=unblocks-direction / advances-frontier writes resultingStatus ?? FR:PRM",
+          "lane": "system",
+          "source": "src/domain/frame-core.ts monitorWatches"
+        },
+        {
+          "src": "FR:VIA",
+          "dst": "FR:DED",
+          "event": "watch excludes",
+          "guard": "effect=excludes-direction writes FR:DED",
+          "lane": "system",
+          "source": "src/domain/frame-core.ts monitorWatches"
+        },
+        {
+          "src": "FR:SOL",
+          "dst": "FR:SOL",
+          "event": "absorbing",
+          "guard": "no later trial moves a solved direction",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts deriveFrontier"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "FR:UNT",
+          "to": "FR:SOL",
+          "event": "TO:SOL",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:UNT",
+          "to": "FR:DED",
+          "event": "TO:EXC / FM:SUN / FM:SIN",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:UNT",
+          "to": "FR:BLK",
+          "event": "FM:KNG / FM:PRE",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:UNT",
+          "to": "FR:VIA",
+          "event": "TO:DEF / FM:CPX",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:UNT",
+          "to": "FR:RTY",
+          "event": "TO:FAL / FM:EXE / FM:EXI",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:UNT",
+          "to": "FR:PRM",
+          "event": "TO:PAR",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:UNT",
+          "to": "FR:UNT",
+          "event": "TO:SUP / unknown",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:VIA",
+          "to": "FR:PRM",
+          "event": "more decisive",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:RTY",
+          "to": "FR:DED",
+          "event": "more decisive",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:PRM",
+          "to": "FR:BLK",
+          "event": "more decisive",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:DED",
+          "to": "FR:SOL",
+          "event": "TO:SOL overrides",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:DED",
+          "to": "FR:RTY",
+          "event": "barrier defeated",
+          "lane": "derived"
+        },
+        {
+          "from": "FR:BLK",
+          "to": "FR:PRM",
+          "event": "watch fires",
+          "lane": "system"
+        },
+        {
+          "from": "FR:VIA",
+          "to": "FR:DED",
+          "event": "watch excludes",
+          "lane": "system"
+        },
+        {
+          "from": "FR:SOL",
+          "to": "FR:SOL",
+          "event": "absorbing",
+          "lane": "derived"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "title": "FrameSession — the reasoning run",
+      "subject": "frame_sessions.verdict / .termination_reason / .revalidated_at",
+      "source": "ADR-0022 · SPARC §11 · frame-vocabulary §1.2 (session-boundary rule)",
+      "note": "A session is the unit that makes review bounded and re-entrant. Closing one is a gated act, not a timestamp: a session that records a verdict or a termination reason is REFUSED (422) while any claim of its problem sits in the transient VRF×CTD state — verified and contested at once is a state no successor may inherit. TM-1 additionally requires GT-3 to have passed, with no exceptions.",
+      "enum_binding": null,
+      "states": [
+        {
+          "id": "open",
+          "name": "Open",
+          "kind": "initial",
+          "note": "started_at set; verdict and termination_reason both null",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "swept",
+          "name": "Revalidated",
+          "kind": "normal",
+          "note": "revalidated_at set — this session's review watermark has moved",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "closed",
+          "name": "Closed",
+          "kind": "terminal",
+          "note": "verdict and/or termination_reason recorded",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "open",
+          "dst": "swept",
+          "event": "sweep",
+          "guard": "the enumeration sweep runs and stamps this session's watermark; before it, `started_at` is the fallback, which makes a fresh session's queue the changes made since it opened",
+          "lane": "system",
+          "source": "src/application/frame/sweep.ts · ADR-0022"
+        },
+        {
+          "src": "swept",
+          "dst": "swept",
+          "event": "re-sweep",
+          "guard": "watermarks are per-session, so one sweep cannot shrink another session's queue",
+          "lane": "system",
+          "source": "src/application/frame/sweep.ts"
+        },
+        {
+          "src": "open",
+          "dst": "closed",
+          "event": "close",
+          "guard": "TM-1 solved+verified (requires GT-3) · TM-2 impossibility proved · TM-3 frontier exhausted · TM-4 resource limit · TM-5 user interrupt · TM-6 recognized open. REFUSED while any claim of the problem is VRF×CTD",
+          "lane": "gate",
+          "source": "factory.ts:1437 assertStableAtSessionBoundary"
+        },
+        {
+          "src": "swept",
+          "dst": "closed",
+          "event": "close",
+          "guard": "same gate",
+          "lane": "gate",
+          "source": "factory.ts:1437"
+        },
+        {
+          "src": "closed",
+          "dst": "closed",
+          "event": "terminal",
+          "guard": "a closed session is a historical record; the successor session is a new row that inherits nothing unreviewed",
+          "lane": "documented",
+          "source": "FRAME-VISION §clean-slate rule"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "open",
+          "to": "swept",
+          "event": "sweep",
+          "lane": "system"
+        },
+        {
+          "from": "swept",
+          "to": "swept",
+          "event": "re-sweep",
+          "lane": "system"
+        },
+        {
+          "from": "open",
+          "to": "closed",
+          "event": "close",
+          "lane": "gate"
+        },
+        {
+          "from": "swept",
+          "to": "closed",
+          "event": "close",
+          "lane": "gate"
+        },
+        {
+          "from": "closed",
+          "to": "closed",
+          "event": "terminal",
+          "lane": "documented"
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "title": "Monitor watch — the deferred trigger",
+      "subject": "watches.status",
+      "source": "src/domain/frame-core.ts monitorWatches · WATCH_STATUSES",
+      "note": "A watch is how FRAME records 'this conclusion is contingent on something that has not happened yet'. It fires only on evidence that carries admissible strength: an observation tagged E:HEU or E:NIL is discarded and the watch stays pending, because a heuristic prioritizes investigation and does not prove.",
+      "enum_binding": null,
+      "states": [
+        {
+          "id": "pending",
+          "name": "Pending",
+          "kind": "initial",
+          "note": "no usable observation yet",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "triggered",
+          "name": "Triggered",
+          "kind": "normal",
+          "note": "emits a frontier / verdict / fact delta",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "dismissed",
+          "name": "Dismissed",
+          "kind": "terminal",
+          "note": "skipped outright by the monitor",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "pending",
+          "dst": "triggered",
+          "event": "usable observation",
+          "guard": "≥1 observation whose evidenceType is NOT in {E:HEU, E:NIL}",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts monitorWatches"
+        },
+        {
+          "src": "pending",
+          "dst": "pending",
+          "event": "weak observation only",
+          "guard": "every observation is E:HEU or E:NIL — the watch stays pending",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts WEAK_MONITOR_EVIDENCE"
+        },
+        {
+          "src": "pending",
+          "dst": "dismissed",
+          "event": "dismiss",
+          "guard": "an operator judges the trigger no longer relevant",
+          "lane": "gate",
+          "source": "CRUD PATCH /watches"
+        },
+        {
+          "src": "dismissed",
+          "dst": "dismissed",
+          "event": "terminal",
+          "guard": "a dismissed watch is skipped before its observations are even read",
+          "lane": "derived",
+          "source": "src/domain/frame-core.ts monitorWatches"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "pending",
+          "to": "triggered",
+          "event": "usable observation",
+          "lane": "derived"
+        },
+        {
+          "from": "pending",
+          "to": "pending",
+          "event": "weak observation only",
+          "lane": "derived"
+        },
+        {
+          "from": "pending",
+          "to": "dismissed",
+          "event": "dismiss",
+          "lane": "gate"
+        },
+        {
+          "from": "dismissed",
+          "to": "dismissed",
+          "event": "terminal",
+          "lane": "derived"
+        }
+      ]
+    },
+    {
+      "id": "conformance",
+      "title": "Conformance finding — the self-audit row",
+      "subject": "conformance_findings.resolved_at",
+      "source": "ADR-0027 · src/domain/conformance.ts",
+      "note": "'This row's stored state is not supported by the record.' Written only by the reconciliation run — deliberately NOT a CRUD entity, because a client able to delete a conformance finding could erase the evidence of its own divergence. `observed_at` is never bumped on re-observation: 'how long has this been wrong' is the question that separates a fresh bug from rot.",
+      "enum_binding": null,
+      "states": [
+        {
+          "id": "open",
+          "name": "Open",
+          "kind": "initial",
+          "note": "one open row per (problem, law, rule, subject)",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "resolved",
+          "name": "Resolved",
+          "kind": "terminal",
+          "note": "closed, never deleted",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "open",
+          "dst": "open",
+          "event": "re-observed",
+          "guard": "a later run derives it again — the row is NOT duplicated and its age is NOT reset",
+          "lane": "db",
+          "source": "schema.ts conformance_findings_open_uq (partial, resolved_at IS NULL)"
+        },
+        {
+          "src": "open",
+          "dst": "resolved",
+          "event": "no longer derived",
+          "guard": "a later reconciliation run does not reproduce the finding",
+          "lane": "system",
+          "source": "src/application/frame/reconcile.ts"
+        },
+        {
+          "src": "resolved",
+          "dst": "resolved",
+          "event": "terminal",
+          "guard": "the same divergence recurring later is a NEW row with its own age, not a resurrection",
+          "lane": "db",
+          "source": "schema.ts conformance_findings_open_uq"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "open",
+          "to": "open",
+          "event": "re-observed",
+          "lane": "db"
+        },
+        {
+          "from": "open",
+          "to": "resolved",
+          "event": "no longer derived",
+          "lane": "system"
+        },
+        {
+          "from": "resolved",
+          "to": "resolved",
+          "event": "terminal",
+          "lane": "db"
+        }
+      ]
+    },
+    {
+      "id": "node-verdict",
+      "title": "Reason-DAG node verdict (`nodeVerdict`)",
+      "subject": "reason DAG node resolution, inside one attempt",
+      "source": "src/domain/frame-core.ts NODE_VERDICTS · static/refs/human-readable/frame-vocabulary.md §3.2",
+      "note": "Per-node resolution inside an attempt — do not conflate with the problem verdict. Roll-up rule: all verdict-critical leaves PROVED ⇒ problem V:SOL. FRAME enumerates these seven and enforces NO transition relation between them, so every edge here is `documented`. The set is drawn as the reachability it actually has: UNDETERMINED is the entry, everything else is an outcome of resolving the node.",
+      "enum_binding": "NODE_VERDICTS",
+      "states": [
+        {
+          "id": "UNDETERMINED",
+          "name": "Undetermined",
+          "kind": "initial",
+          "note": "not yet resolved",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "PROVED",
+          "name": "Proved",
+          "kind": "normal",
+          "note": "the only verdict that feeds the V:SOL roll-up",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "CONFIRMED",
+          "name": "Confirmed",
+          "kind": "normal",
+          "note": "",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "PLAUSIBLE",
+          "name": "Plausible",
+          "kind": "normal",
+          "note": "",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "IMPLAUSIBLE",
+          "name": "Implausible",
+          "kind": "normal",
+          "note": "",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "REFUTED",
+          "name": "Refuted",
+          "kind": "normal",
+          "note": "",
+          "members": [],
+          "entry": false
+        },
+        {
+          "id": "UNREACHABLE",
+          "name": "Unreachable",
+          "kind": "normal",
+          "note": "no path in the DAG reaches this node",
+          "members": [],
+          "entry": false
+        }
+      ],
+      "transitions": [
+        {
+          "src": "UNDETERMINED",
+          "dst": "PROVED",
+          "event": "resolve",
+          "guard": "formally established",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        },
+        {
+          "src": "UNDETERMINED",
+          "dst": "CONFIRMED",
+          "event": "resolve",
+          "guard": "checked, short of proof",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        },
+        {
+          "src": "UNDETERMINED",
+          "dst": "PLAUSIBLE",
+          "event": "resolve",
+          "guard": "supported, not checked",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        },
+        {
+          "src": "UNDETERMINED",
+          "dst": "IMPLAUSIBLE",
+          "event": "resolve",
+          "guard": "evidence leans against it",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        },
+        {
+          "src": "UNDETERMINED",
+          "dst": "REFUTED",
+          "event": "resolve",
+          "guard": "shown false",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        },
+        {
+          "src": "UNDETERMINED",
+          "dst": "UNREACHABLE",
+          "event": "prune",
+          "guard": "the DAG no longer reaches this node",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        },
+        {
+          "src": "PLAUSIBLE",
+          "dst": "CONFIRMED",
+          "event": "strengthen",
+          "guard": "a check landed",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        },
+        {
+          "src": "CONFIRMED",
+          "dst": "PROVED",
+          "event": "strengthen",
+          "guard": "a proof landed",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        },
+        {
+          "src": "PLAUSIBLE",
+          "dst": "REFUTED",
+          "event": "overturn",
+          "guard": "counter-evidence landed",
+          "lane": "documented",
+          "source": "static/refs/human-readable/frame-vocabulary.md §3.2"
+        }
+      ],
+      "expandedTransitions": [
+        {
+          "from": "UNDETERMINED",
+          "to": "PROVED",
+          "event": "resolve",
+          "lane": "documented"
+        },
+        {
+          "from": "UNDETERMINED",
+          "to": "CONFIRMED",
+          "event": "resolve",
+          "lane": "documented"
+        },
+        {
+          "from": "UNDETERMINED",
+          "to": "PLAUSIBLE",
+          "event": "resolve",
+          "lane": "documented"
+        },
+        {
+          "from": "UNDETERMINED",
+          "to": "IMPLAUSIBLE",
+          "event": "resolve",
+          "lane": "documented"
+        },
+        {
+          "from": "UNDETERMINED",
+          "to": "REFUTED",
+          "event": "resolve",
+          "lane": "documented"
+        },
+        {
+          "from": "UNDETERMINED",
+          "to": "UNREACHABLE",
+          "event": "prune",
+          "lane": "documented"
+        },
+        {
+          "from": "PLAUSIBLE",
+          "to": "CONFIRMED",
+          "event": "strengthen",
+          "lane": "documented"
+        },
+        {
+          "from": "CONFIRMED",
+          "to": "PROVED",
+          "event": "strengthen",
+          "lane": "documented"
+        },
+        {
+          "from": "PLAUSIBLE",
+          "to": "REFUTED",
+          "event": "overturn",
+          "lane": "documented"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "claim-legality",
+      "title": "Claim state legality — quality × lifecycle",
+      "subject": "the product state (qualityStatus, lifecyclePhase)",
+      "source": "src/domain/frame-core.ts isLegalClaimState · schema.ts claims_legal_state · static/refs/human-readable/frame-vocabulary.md §1.2",
+      "headers": [
+        "quality \\ phase",
+        "ACT",
+        "CTD",
+        "SUP",
+        "VAC"
+      ],
+      "rows": [
+        [
+          "VRF",
+          "legal",
+          "transient",
+          "legal",
+          "legal"
+        ],
+        [
+          "RCL",
+          "legal",
+          "legal",
+          "legal",
+          "legal"
+        ],
+        [
+          "ASR",
+          "legal",
+          "legal",
+          "legal",
+          "legal"
+        ],
+        [
+          "DRV",
+          "legal",
+          "legal",
+          "legal",
+          "legal"
+        ],
+        [
+          "CNJ",
+          "legal",
+          "legal",
+          "legal",
+          "legal"
+        ],
+        [
+          "UNK",
+          "legal",
+          "ILLEGAL",
+          "ILLEGAL",
+          "ILLEGAL"
+        ],
+        [
+          "OPN",
+          "legal",
+          "ILLEGAL",
+          "legal",
+          "ILLEGAL"
+        ],
+        [
+          "RFT",
+          "ILLEGAL",
+          "ILLEGAL",
+          "legal",
+          "ILLEGAL"
+        ]
+      ],
+      "note": "A claim's state is the PAIR. The public five-name lifecycle (asserted / assumed / proven / refuted / superseded) and the confidence band are DERIVED views over it, never stored as the source of truth. `transient` marks VRF×CTD: legal to hold inside a session, refused at the session boundary — verified and contested at once is not a state a successor may inherit. This matrix is one of the few FRAME rules with a real database backstop: the CHECK constraint `claims_legal_state` holds all three reachability rules independently of the API."
+    },
+    {
+      "id": "trial-to-frontier",
+      "title": "Trial outcome × failure mode → frontier status",
+      "subject": "one executed trial, applied to the direction it discharged",
+      "source": "src/domain/frame-core.ts trialToFrontierStatus (extracted, in evaluation order)",
+      "headers": [
+        "#",
+        "field",
+        "code",
+        "→ frontier",
+        "note"
+      ],
+      "rows": [
+        [
+          "1",
+          "outcome",
+          "TO:SOL",
+          "FR:SOL",
+          "first match wins"
+        ],
+        [
+          "2",
+          "outcome",
+          "TO:EXC",
+          "FR:DED",
+          ""
+        ],
+        [
+          "3",
+          "failureModeCode",
+          "FM:SUN | FM:SIN",
+          "FR:DED",
+          ""
+        ],
+        [
+          "4",
+          "failureModeCode",
+          "FM:KNG | FM:PRE",
+          "FR:BLK",
+          ""
+        ],
+        [
+          "5",
+          "failureModeCode",
+          "FM:CPX",
+          "FR:VIA",
+          ""
+        ],
+        [
+          "6",
+          "failureModeCode",
+          "FM:EXE | FM:EXI",
+          "FR:RTY",
+          ""
+        ],
+        [
+          "7",
+          "outcome",
+          "TO:PAR",
+          "FR:PRM",
+          ""
+        ],
+        [
+          "8",
+          "outcome",
+          "TO:FAL",
+          "FR:RTY",
+          ""
+        ],
+        [
+          "9",
+          "outcome",
+          "TO:DEF",
+          "FR:VIA",
+          ""
+        ],
+        [
+          "10",
+          "outcome",
+          "TO:SUP | unrecognised",
+          "(no move)",
+          "moves nothing — distinct from FR:UNT"
+        ]
+      ],
+      "note": "ORDER IS SEMANTIC: the function returns on the first match. TO:SOL is tested before any failure mode, so a trial that solved the problem is not re-read as blocked or expensive merely because it also recorded one. Returning `null` — 'this outcome moves nothing' — is a distinct fact from FR:UNT, 'never attempted'. The previous fallthrough returned FR:UNT for every unhandled outcome, so a solved trial and an unattempted direction were indistinguishable in the read model: the ledger reported a history that never happened (ADR-0030)."
+    }
+  ]
+}

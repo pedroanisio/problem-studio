@@ -213,7 +213,10 @@ export const strategyType = pgEnum("strategy_type", [
 ]);
 export const trialOutcome = pgEnum("trial_outcome", ["TO:SOL", "TO:PAR", "TO:FAL", "TO:EXC", "TO:DEF", "TO:SUP"]);
 export const noveltyCode = pgEnum("novelty_code", ["NV:NEW", "NV:VAR", "NV:RTY", "NV:ISO"]);
-export const frontierStatus = pgEnum("frontier_status", ["FR:UNT", "FR:VIA", "FR:PRM", "FR:DED", "FR:BLK", "FR:RTY"]);
+// FR:SOL is FRAME's extension to the frozen TRAIL value set (ADR-0030): the
+// terminal status of a direction a trial has discharged. Kept last so the
+// enum's ordinal order stays stable for existing rows.
+export const frontierStatus = pgEnum("frontier_status", ["FR:UNT", "FR:VIA", "FR:PRM", "FR:DED", "FR:BLK", "FR:RTY", "FR:SOL"]);
 export const toolClass = pgEnum("tool_class", ["TL:CAS", "TL:FV", "TL:LIT", "TL:SAT", "TL:STO"]);
 // Verification phase-checkpoint (frame-vocabulary §B3), orthogonal to `tool`:
 // GT-1 literature · GT-2 computation · GT-3 verification (pre-V:SOL) ·
@@ -658,7 +661,7 @@ export const claims = pgTable(
     // is the claim's declared evidence bar (gates VRF/DRV transitions).
     quarantined: boolean("quarantined").notNull().default(false),
     minStrength: evidenceStrength("min_strength"),
-    // ADR-0026 (A3): write-path provenance. `withTenant` sets `app.write_path`
+    // ADR-0030 (A3): write-path provenance. `withTenant` sets `app.write_path`
     // per transaction and a trigger stamps it here, so a row written by
     // something other than the API reads 'direct' rather than blending in.
     // Server-derived: the API refuses a client-supplied value, because a writer
@@ -844,6 +847,20 @@ export const evidence = pgTable(
     kind: evidenceKind("kind").notNull(),
     evidenceType: evidenceType("evidence_type").notNull().default("E:HEU"),
     extractedText: text("extracted_text"),
+    /**
+     * ADR-0033: the execution that produced this evidence.
+     *
+     * FRAME-VISION preserves "the PATH that produced the conclusion", and this
+     * was the one missing joint: `trial_artifacts` bound an execution to its
+     * outputs and claims bound to evidence, but nothing bound evidence to a run.
+     *
+     * NULLABLE by design — a hand derivation, an import or a pinned citation
+     * legitimately has no execution. SET NULL rather than CASCADE: evidence is
+     * the record that something was believed on a basis, and deleting the basis
+     * must not erase the belief. The sweep then reports the row as unlinked,
+     * which is the truth.
+     */
+    trialId: text("trial_id").references(() => trials.id, { onDelete: "set null" }),
     addedByAgentId: text("added_by_agent_id")
       .notNull()
       .references(() => agents.id),
@@ -1447,13 +1464,13 @@ export const claimAuditLog = pgTable(
       .notNull()
       .references(() => claims.id, { onDelete: "cascade" }),
     previousState: claimLifecycleStatus("previous_state"),
-    // ADR-0026 (A3): NULLABLE. The table was born on the lifecycle axis, and a
+    // ADR-0030 (A3): NULLABLE. The table was born on the lifecycle axis, and a
     // system-derived demotion moves the QUALITY axis instead — a transition
     // that was literally inexpressible here, which is very likely why the sweep
     // never recorded one. At least one axis must be present; the CHECK
     // constraint in 0048 holds that, not the type.
     newState: claimLifecycleStatus("new_state"),
-    // ADR-0026 (A3): the quality axis, which is what the sweep actually moves.
+    // ADR-0030 (A3): the quality axis, which is what the sweep actually moves.
     previousQualityStatus: qualityStatus("previous_quality_status"),
     newQualityStatus: qualityStatus("new_quality_status"),
     // ADR-0028 (A7): the QUARANTINE axis. ADR-0014 makes a quarantined claim
@@ -1463,7 +1480,7 @@ export const claimAuditLog = pgTable(
     // audit-parity guard: three paths were setting and clearing it silently.
     previousQuarantined: boolean("previous_quarantined"),
     newQuarantined: boolean("new_quarantined"),
-    // ADR-0026 (A3): NULLABLE. A system-derived mutation has no author, and
+    // ADR-0030 (A3): NULLABLE. A system-derived mutation has no author, and
     // minting a sentinel agent row would let it masquerade as an authored one.
     // Provenance is declared, never inferred (ADR-0003).
     changedByAgentId: text("changed_by_agent_id").references(() => agents.id),
@@ -1677,6 +1694,14 @@ export const directions = pgTable(
       .references(() => problems.id, { onDelete: "cascade" }),
     directionId: text("direction_id").notNull(),
     status: frontierStatus("status").notNull(),
+    // ADR-0030: the direction→construction edge. `trials.discharges` is a
+    // STRICT FK to `directions(directionId)` (ADR RI-4), but the construction
+    // frontier is keyed by construction id; without this column the two only
+    // met when an author gave a direction its construction's id, and every
+    // trial outcome on a normally-named direction was silently dropped.
+    // Nullable: pre-ADR-0030 rows relied on that id coincidence, which the
+    // derivation still honours as a fallback.
+    constructionId: text("construction_id").references(() => constructions.id, { onDelete: "set null" }),
     label: text("label").notNull(),
     basis: text("basis").array().notNull().default(sql`'{}'::text[]`),
     proposed: boolean("proposed").notNull().default(false),
@@ -1848,6 +1873,18 @@ export const trials = pgTable(
     // seed block). With `parent`, a design is parent = invocation, child =
     // one trial per design point.
     parameters: jsonb("parameters"),
+    /**
+     * ADR-0033: the canary battery that validated this verifier.
+     *
+     * FRAME-VISION §Verifiers are claims too: "canaries in both directions —
+     * accept known-good inputs, reject known-bad ones". Nothing recorded one, so
+     * `checked` evidence was admitted on the strength of its TYPE LABEL: the
+     * grade asserts a KIND of work, never an INSTANCE of validated work.
+     *
+     * Shape: [{ name, direction: "accept"|"reject", passed }]. Recorded and
+     * linted, never gated — see src/domain/execution-provenance.ts.
+     */
+    canaries: jsonb("canaries"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
     version: integer("version").notNull().default(1),

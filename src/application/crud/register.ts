@@ -317,6 +317,20 @@ function entityComponentSchemas(entity: EntityDef): {
     ...((create.properties as Record<string, unknown>) ?? {}),
     ...(entity.serverReadFields ?? {}),
   };
+  // ADR-0032: every read serializes the whole row (`serializeRow`), so the
+  // service has always RETURNED tenant_id on every tenant-owned entity while
+  // declaring it on none. Generated consumer schemas are non-strict, so they
+  // dropped it silently — the caller got a clean object with the owning tenant
+  // missing, and nothing reported a thing. Declared centrally rather than 46
+  // times, because it comes from the column, not from any entity's decision.
+  if (colKeys.has("tenantId")) {
+    props.tenantId = {
+      type: "string",
+      description:
+        "The owning tenant. Server-set from the credential and never writable; returned on every read so "
+        + "an ops_admin cross-tenant query can tell rows apart.",
+    };
+  }
   for (const transient of entity.transientFields ?? []) delete props[transient];
   const readOptional = new Set(entity.readOptional ?? []);
   const excludedFromRequired = new Set([...readOptional, ...(entity.transientFields ?? [])]);

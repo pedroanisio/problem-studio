@@ -31,7 +31,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { LAW_IDS, LAW_REGISTRY } from "../../src/domain/laws.js";
 
-const realPostgresUrl = process.env.REAL_POSTGRES_DATABASE_URL;
+import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
 
 function databaseUrlFor(url: string, database: string): string {
   const parsed = new URL(url);
@@ -40,9 +40,7 @@ function databaseUrlFor(url: string, database: string): string {
 }
 const quoteIdentifier = (v: string) => `"${v.replaceAll('"', '""')}"`;
 
-const suite = realPostgresUrl ? describe : describe.skip;
-
-suite("A9 — database backstops", () => {
+describeRealPostgres("A9 — database backstops", () => {
   const baseUrl = realPostgresUrl as string;
   const databaseName = `problem_studio_backstop_${randomUUID().replaceAll("-", "")}`;
   let pool: Pool;

@@ -15,6 +15,20 @@ disclaimer:
 This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](./DISCLAIMER.md).
 > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
 
+## Start here
+
+| If you want | Read |
+|---|---|
+| Why this project exists | [PURPOSE.md](./PURPOSE.md) |
+| What the system must become — **governing**, not aspirational | [FRAME-VISION.md](./FRAME-VISION.md) |
+| How to build here: process, standards, enforcement | [CLAUDE.md](./CLAUDE.md) |
+| Every ADR, guide and plan | [docs/README.md](./docs/README.md) |
+| What changed, and why | [CHANGELOG.md](./CHANGELOG.md) |
+| Epistemic commitments binding all of the above | [DISCLAIMER.md](./DISCLAIMER.md) |
+
+Read [FRAME-VISION.md](./FRAME-VISION.md) before changing any derivation, read model,
+or write gate — it decides the questions the rest defer to.
+
 > This project is fully maintained by the operator. `src/generated/db/schema.ts`
 > is the source of truth for the domain model (the `frame_core` schema); its FRAME
 > convergence target is `static/refs/schemas/frame-schema.ts`. See
@@ -112,6 +126,30 @@ This work is subject to the methodological caveats and commitments described in 
   it. And a scheduled worker finally makes *"periodically revalidates broadly"*
   true: off by default, bounded, observable, and unable to enforce where a
   request could not.
+
+- [ADR-0030: Solved Directions on the Frontier](./docs/adr/0030-solved-directions-on-the-frontier.md)
+  (9.7.0) closes three defects that shared one signature: **an unhandled case
+  silently became a confident claim.** A reported session solved three
+  deliverables and read back a frontier saying nothing had been tried, because
+  `TO:SOL` had no case in the mapping and fell through to `FR:UNT` — the same
+  value as never having attempted it. The wider defect sat beside it: trial
+  outcomes were matched against *construction* ids while `discharges` is a
+  foreign key to *directions*, so outcomes only landed when an author happened
+  to give the two the same id, and **everywhere else dead routes read as
+  untried**. Adds `FR:SOL` — FRAME's only extension to the frozen TRAIL value
+  set, declared as such by the alignment generator rather than smuggled into the
+  reference — makes `trialToFrontierStatus` return `null` for "moves nothing" so
+  no outcome can ever again default into a lie, and derives the direction
+  frontier that the authored `directions.status` column had been shadowing,
+  reporting the disagreement as `drift` instead of hiding it.
+
+- [ADR-0033: Execution Provenance](./docs/adr/0033-execution-provenance.md)
+  (9.10.0) closes the one missing joint in the path FRAME-VISION promises to
+  preserve: **evidence had no link to the execution that produced it**, so many
+  rows behind one run and many rows behind nothing were indistinguishable.
+  `evidence.trialId` and `trials.canaries` make the question askable, and two
+  sweep lints report the answer. Both are report-only — a gate would refuse
+  citations and hand derivations, which the vision explicitly admits as evidence.
 
 **The agent contract, in one line:** *branch on `code`, dispatch on
 `remediation.action`, retry iff `retryable` — never parse `detail`.* Every

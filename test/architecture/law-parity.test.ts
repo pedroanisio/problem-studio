@@ -17,14 +17,13 @@
 // through the regression it was written to catch. So the parity rules are a PURE
 // FUNCTION over a registry, and this suite runs them against deliberately broken
 // registries to prove each rule bites.
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { LAW_IDS, LAW_REGISTRY, type Law } from "../../src/domain/laws.js";
 import {
   AUDIT_EXEMPT_MUTATORS,
-  EPISTEMIC_COLUMNS,
   UNDETECTED_LAWS,
   auditParityViolations,
   lawParityViolations,
@@ -174,17 +173,36 @@ describe("A7 — audit parity: no epistemic mutation outside the helper", () => 
     }
   });
 
-  it("declares no exemption for a file that does not mutate epistemic state", () => {
+  it("names a file that exists, in the tree the guard actually scans", () => {
+    // Coupling #12 of the drift-risk map: these keys are PATHS, mirrored by hand
+    // against the filesystem. A renamed or moved module leaves an exemption
+    // pointing at nothing — and an exemption that matches no scanned file is
+    // inert, so it protects nothing and reports nothing. Previously this
+    // surfaced, if at all, as an unexplained ENOENT from `readFileSync` two
+    // assertions further down.
+    const scanned = new Set(SRC.map((f) => f.replaceAll("\\", "/")));
+    for (const path of Object.keys(AUDIT_EXEMPT_MUTATORS)) {
+      expect(existsSync(path), `${path} is exempted but no such file exists`).toBe(true);
+      expect(
+        scanned.has(path),
+        `${path} is exempted but is not in the source set this guard scans, so the exemption covers nothing`,
+      ).toBe(true);
+    }
+  });
+
+  it("declares no exemption for a file the rule would not flag anyway", () => {
     // A stale exemption would silently license the next mutation added to that
-    // file. The exclusion list only works if it is kept honest in both
-    // directions.
+    // file. Checked by REMOVING the exemption and requiring the rule to bite:
+    // "mentions an epistemic column somewhere" is a weaker question than "would
+    // be reported without this entry", and only the second is what an exemption
+    // claims.
     for (const path of Object.keys(AUDIT_EXEMPT_MUTATORS)) {
       const text = readFileSync(path, "utf8");
-      // Built from the module's own column list, so the two cannot drift: a
-      // test with its own copy would keep passing after the definition of
-      // "epistemic" changed underneath it.
-      const mutates = new RegExp(String.raw`\.set\(\s*\{[^}]*\b(${EPISTEMIC_COLUMNS.join("|")})\b`, "s");
-      expect(mutates.test(text), `${path} is exempted but mutates no epistemic state`).toBe(true);
+      const withoutExemption = auditParityViolations([{ path: `${path}.unexempted`, text }]);
+      expect(
+        withoutExemption.length,
+        `${path} is exempted but the audit-parity rule would not flag it — the exemption is inert`,
+      ).toBeGreaterThan(0);
     }
   });
 

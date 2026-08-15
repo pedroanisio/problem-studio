@@ -335,10 +335,24 @@ These principles have zero exceptions:
 
 ## Document Relationships
 
+Read in this order. Each row links to the document, so the set is navigable from
+here — `npm run check:doc-graph` fails the build if any core document becomes
+unreachable from the others.
+
 | Document | Audience | Defines |
 |---|---|---|
-| `DISCLAIMER.md` | Everyone | Epistemic integrity commitments |
-| `CLAUDE.md` | AI agents + devs | HOW to build (process, standards, enforcement) |
+| [DISCLAIMER.md](./DISCLAIMER.md) | Everyone | Epistemic integrity commitments |
+| [PURPOSE.md](./PURPOSE.md) | Everyone | WHY the project exists (beliefs, principles) |
+| [FRAME-VISION.md](./FRAME-VISION.md) | Everyone | WHAT the system must become — the target state the design answers to |
+| [CLAUDE.md](./CLAUDE.md) | AI agents + devs | HOW to build (process, standards, enforcement) |
 | `AGENTS.md` | AI agents | Programmatic CLI/tooling reference (when present) |
-| `PURPOSE.md` | Everyone | WHY the project exists (beliefs, principles) |
-| `README.md` | Humans | WHAT the project does (usage, overview) |
+| [README.md](./README.md) | Humans | WHAT the project does (usage, overview) |
+| [CHANGELOG.md](./CHANGELOG.md) | Everyone | WHAT changed, and why |
+| [docs/README.md](./docs/README.md) | Contributors | The documentation index — ADRs, guides, plans |
+
+**[FRAME-VISION.md](./FRAME-VISION.md) is governing, not aspirational.** It decides
+design questions this file and [PURPOSE.md](./PURPOSE.md) defer to — what must be
+derived rather than authored, which layers may not be ungated, what a session may
+inherit. Read it before any change to a derivation, a read model, or a write gate.
+It was unreferenced by every other core document until 2026-08-15, and an agent
+consequently made a design decision without it.

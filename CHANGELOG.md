@@ -14,6 +14,316 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+Each entry names the decision behind it. The reasoning lives in the ADR it cites,
+indexed at [docs/README.md](./docs/README.md); the standards those decisions answer
+to are [PURPOSE.md](./PURPOSE.md) and [FRAME-VISION.md](./FRAME-VISION.md), and the
+process that produced them is [CLAUDE.md](./CLAUDE.md). Start at
+[README.md](./README.md) for what the system does today. Everything here is subject
+to [@DISCLAIMER.md](./DISCLAIMER.md).
+
+## [9.11.0] — 2026-08-15
+
+Three releases of guards that did not run, then ran too narrowly. These five
+ran, passed, and were pointed at half their subject. See
+[ADR-0034](./docs/adr/0034-shapes-numbers-and-surfaces.md).
+
+### Fixed
+
+- **Twelve operations described a response they did not send.** OpenAPI↔router
+  parity is bidirectional and self-checked — and compares **paths and methods**,
+  never shapes. Six operations (the whole `/admin/*` fleet surface) declared a
+  200 with no schema at all, so every generated client typed them `unknown`;
+  four returned undeclared fields; and `/frame/laws` dropped `fullBackstops` and
+  `unbacked` — the two numbers that say how thin the law coverage is, in a
+  report whose purpose is not overstating it.
+- **`next_cursor` never existed.** `ListClaimsForProblem` and
+  `ListStudiosForProblem` declared `next_cursor` and marked it **required**
+  while every handler returns `nextCursor`. A strict consumer rejected every
+  page; a lenient one silently lost pagination. `/problems/{problemId}/sources`
+  had it right the whole time, one declaration away.
+- **Half the SDK's public surface was unguarded.** `docs:api:check` named three
+  packages by hand while the workspace publishes six. `@problem-studio/sdk-types`,
+  `sdk-schemas` and `mcp` shipped with no API report at all — ~31,000 lines of
+  public surface, the entire generated type set among them. All six are now
+  filtered, configured and pinned.
+- **An ADR number is an identity, and nothing checked it.** The doc guard
+  asserted indexed-ness only. Two concurrent sessions each wrote an "ADR-0031"
+  during this work; every citation of it would have named two decisions.
+- **An audit exemption that could never fire.** `src/application/crud/factory.ts`
+  was exempted from file-level audit parity, but the rule skips any file that
+  mentions the audit helper — and factory.ts calls it. The entry was inert.
+  Removed; its reasoning is kept as prose, and its branches are covered by the
+  block-level rule instead.
+
+### Added
+
+- **`test/architecture/response-shape-parity.test.ts`** + `response-shape.ts` —
+  issues 27 non-CRUD reads and holds each answer against the published schema:
+  undeclared properties, missing required properties, and a declared media type
+  that matches what was served. Asserts its own reachability, because a
+  probe-based rule fails open when the probes stop landing. Adds the structural
+  invariants parity never asserted: unique and present `operationId`, and path
+  parameters declared exactly where they are used.
+- **`tools/pipeline-check/surface-coverage.test.ts`** (frame-sdk) — every
+  published package must be filtered by the surface gate, configured for
+  api-extractor, and carry a report that is not a stub. api-extractor *creates*
+  a missing report and warns, so absence read exactly like agreement.
+- **ADR number identity in `check:docs`** — number uniqueness, `title:` agreeing
+  with the filename, and every `ADR-NNNN` citation in docs **and `src/`**
+  resolving to a real file.
+- **A reverse-direction check that removes the exemption and requires the rule
+  to bite**, instead of asking the weaker question of whether the file still
+  mentions an epistemic column.
+
+## [9.10.0] — 2026-08-15
+
+Two commitments FRAME-VISION makes and the implementation did not keep. Both
+additions are **report-only** — they make a question askable that had no answer
+in the schema, and change no write path.
+
+### Added
+
+- **`evidence.trialId` — the execution that produced this evidence.** The vision
+  preserves *"the path that produced the conclusion"* and enumerates *"every
+  execution"*. `trial_artifacts` already bound an execution to its outputs and
+  claims bound to evidence; **nothing bound evidence to a run.** So thirteen
+  `E:CMP` rows behind one trial and thirteen hand-typed assertions were the same
+  shape in the database, and no query separated them.
+
+  Nullable (a hand derivation, an import or a citation has no execution),
+  STRICT and problem-scoped (naming a trial that does not exist, or one from
+  another problem, is worse than naming none), and **`ON DELETE SET NULL`, never
+  `CASCADE`** — evidence is the record that something was believed on a basis,
+  and deleting the basis must not erase the belief.
+
+- **`trials.canaries` — the battery that validated the verifier.** FRAME-VISION
+  §Verifiers are claims too requires *"canaries in both directions — accept
+  known-good inputs, reject known-bad ones"*. Nothing recorded one, so `checked`
+  evidence was admitted on the strength of its **type label**: the grade asserts
+  a *kind* of work, never an *instance* of validated work.
+
+  Typed (`[{ name, direction, passed }]`), not free jsonb — an untyped field
+  would accept anything and the lint would be reading noise.
+
+- **Two sweep lints**, beside the existing ADR-0011 pair:
+  `unlinkedExecutionEvidence` (execution-backed evidence naming no run) and
+  `canaryBatteries` (`absent` / `incomplete` / `failing`). A one-directional
+  battery is `incomplete` — accepting known-good proves only half; a battery with
+  a wrong answer is `failing`, which outranks `incomplete` because the wrong
+  answer is the louder fact.
+
+### Notes
+
+- **Neither gates, deliberately.** The vision's own rule is that *"the discipline
+  distinguishes what it can make unrepresentable from what it can only make
+  reviewable"*. A gate would refuse back-dated evidence, imports and citations;
+  and implementing the vision's inheritance rule (a battery-less verifier makes
+  everything it proved `open`) before the field is populated would retroactively
+  unsupport **every trial ever recorded** — a migration disguised as a principle.
+  Record, measure, then decide.
+- `EXECUTION_BACKED_EVIDENCE` is narrow on purpose: `E:CMP` and `E:ENM` only.
+  `E:PRF` may be a hand derivation and `E:REF`/`E:AUT` are citations — a wider set
+  would report legitimate evidence and train its reader to ignore the lint.
+- These are **not** new entries in `LAW_REGISTRY`. A law needs a gate (ADR-0028's
+  parity guard enforces that); these are lints, and `falsifierLint` /
+  `uncertifiedNegatives` are the precedent.
+
+### Migration
+
+`drizzle/0053_melted_firebrand.sql` — two nullable columns and one foreign key.
+Additive; no existing row is touched.
+
+**Expect existing data to appear in both lints, and do not backfill.** Evidence
+written before the link existed has `trial_id = NULL` and will be reported when
+its type is `E:CMP`/`E:ENM`; trials written before the field existed appear under
+`canaryBatteries.absent`. That is correct — the link genuinely is unknown for
+those rows. Guessing a value would fabricate exactly the provenance this release
+exists to make honest.
+
+## [9.9.0] — 2026-08-15
+
+ADR-0031 closed the guards that did not run. These are the ones that ran,
+passed, and checked less than their name said. See
+[ADR-0032](./docs/adr/0032-contracts-that-cannot-drift-quietly.md).
+
+### Fixed
+
+- **Ten fields the service returns were missing from its published contract.**
+  `serializeRow` emits every non-null column; the read schema declared the
+  create schema plus `serverReadFields`. Everything outside that union was sent
+  by the server and dropped — silently — by every generated consumer schema,
+  because they are non-strict. Now declared: `tenantId` (all 46 entities, from
+  the column rather than 46 hand-written copies), `canonicalForm`,
+  `canonicalHashValue`, `deduplicationConfidence` and `deduplicatedAt` on
+  `Claim` and `Fact`, `Work.externalId`, `Quotation.resolvedAt` /
+  `resolvedMatch` / `resolvedDigest`, and `FrameSession.revalidatedAt`.
+- **The SDK pin-lag tripwire no longer skips in the SDK's CI.** It read
+  `../problem-studio/.git`, which exists on a developer machine and never in
+  `frame-sdk`'s pipeline. It now resolves the server's latest release from a
+  sibling checkout OR the remote, and `REQUIRE_PIN_FRESHNESS=1` makes an answer
+  it could not obtain a failure instead of a pass. "Unreachable" and "no
+  releases published" are now different answers.
+- **A release signals the SDK.** Nothing here produced anything for `frame-sdk`
+  to read; re-pinning was a manual prompt. `v*` tags now publish the served
+  `openapi.json` and a `spec.meta.json` in the SDK's exact shape, and the
+  emitter refuses when the tag, `package.json` and `info.version` disagree.
+- **Audit parity is asked per branch, not per file.** The scan asked whether a
+  FILE ever mentions `recordSystemClaimMutation` — which is how A5's quarantine
+  action shipped unaudited while its sibling branch audited. The AST rule found
+  two epistemic writes in `reconcile.ts` that no line-oriented scan had seen,
+  because the `.set({ … })` spans several lines.
+
+### Added
+
+- **`test/architecture/read-contract-completeness.test.ts`** — every column a
+  read returns must be declared, or declared unpublished with a reason; and a
+  declared property that is neither a column nor a derived field is the contract
+  promising what no read can produce. The static rule's premise is verified
+  against a live request rather than assumed.
+- **`test/architecture/harness-binding-order.test.ts`** — no test that uses the
+  pg-mem harness may statically import its way to `src/generated/db.ts`, which
+  binds the drizzle singleton to a real localhost DSN before the harness can
+  inject pg-mem. Previously a memory note; now a failing test.
+- **`test/architecture/audit-parity-blocks.test.ts`** + `audit-parity-ast.ts` —
+  block-level audit parity over the TypeScript AST, using the compiler already
+  in `devDependencies` rather than adding ts-morph.
+- **`test/architecture/spec-release-signal.test.ts`** + `emit-spec-release.mjs`
+  + `.github/workflows/release.yml` — the release artifact the SDK pins against,
+  and the guard that keeps the workflow wired to it.
+- **`AUDIT_EXEMPT_BLOCKS`** in `src/domain/law-parity.ts`, keyed `path#function`
+  so an edit above a write cannot silently retarget an exemption.
+
+### Known
+
+- The remote pin tripwire is **in place and not yet load-bearing**: this repo's
+  release tags have never been pushed, so `git ls-remote --tags` reports none and
+  the check correctly reads "nothing to lag behind". It becomes a real comparison
+  on the first published release. ADR-0032 §5.
+
+## [9.8.0] — 2026-08-15
+
+A drift audit found this repository well guarded and the residual risk
+concentrated in one shape: **guards that exist, are correct, and do not run.**
+All three CRITICAL findings were of that kind — no missing test, three broken
+feedback paths. See
+[ADR-0031](./docs/adr/0031-guards-that-run.md).
+
+### Fixed
+
+- **55 real-Postgres assertions now run in CI.** The pipeline stood up a
+  Postgres 16 service and pointed **one file** at it, so the adversarial-bypass
+  suite, the A9 backstops, the S3 race proof and the A3 write-path proof never
+  executed there — and did not fail, because a gated suite reports as
+  *skipped*. The step now runs `npm run test:postgres` over every
+  `test/integration/*.postgres.test.ts`.
+- **A missing database is now a failure, not a skip.** All five proof suites
+  gate through one shared helper. With `REQUIRE_REAL_POSTGRES=1` — set by the CI
+  step that provides the service — an absent `REAL_POSTGRES_DATABASE_URL` fails
+  and names what is missing. Skipping stays the default for a developer without
+  a database.
+- **"Every tenant-owned table" now means every tenant-owned table.** The RLS
+  proof iterated a hand-written 54-entry array while the schema declared 62.
+  The list is derived from drizzle metadata; the eight tables outside the proof
+  are declared with a rationale and checked in both directions.
+- **Two tenant-owned tables nothing had ever checked.** `idempotency_keys` and
+  `tenant_deletion_certificates` map a `tenant_id` column through a differently
+  named drizzle property, so every property-name-based derivation — including
+  the previous guard in `saas-readiness-architecture.test.ts` — silently
+  excluded them.
+
+### Added
+
+- **`test/architecture/postgres-proofs-run-in-ci.test.ts`** — reads `ci.yml` and
+  `package.json` as data and fails if any proof file stops being selected by a
+  step that provides a database, or if a suite grows its own silent-skip gate.
+  Runs in the default suite; needs no database.
+- **`test/architecture/tenant-rls-completeness.test.ts`** — partitions the
+  tenant-owned tables into proven and exempt, requires a substantive rationale
+  per exemption, verifies each proven table's `ENABLE`/`FORCE`/policy in the
+  migrations, and fences each exempt table to the control-plane modules its
+  rationale covers.
+- **`test/architecture/plpgsql-column-refs.test.ts`** — folds `drizzle/*.sql`
+  into the triggers the database ends up running and resolves every `NEW.`/
+  `OLD.` reference, aliased column and trigger argument against `schema.ts`. A
+  column rename in a PL/pgSQL body previously type-checked, migrated, kept the
+  drizzle snapshot chain intact and passed the whole pg-mem suite.
+- **`make test-postgres`** — the full real-Postgres proof set; `make verify`
+  mirrors the widened CI step.
+
+### Known
+
+- The eight RLS-exempt tables have no policy *and* are granted to
+  `problem_studio_app` by `0025_grant_app_role_infra_tables.sql`. The fence
+  above is an application-layer argument, not a database one. ADR-0031 §5
+  records the hardening (non-FORCE `ENABLE ROW LEVEL SECURITY`) as **open**.
+
+## [9.7.0] — 2026-08-15
+
+A reported session solved three deliverables and read back a frontier saying
+**nothing had been tried**. Three defects, one signature: an unhandled case
+silently became a confident claim. See
+[ADR-0030](./docs/adr/0030-solved-directions-on-the-frontier.md).
+
+### Fixed
+
+- **A solved direction no longer reads as untried.** `trialToFrontierStatus`
+  had no case for `TO:SOL` and fell through to `FR:UNT`, so a solved trial and
+  a direction nobody ever attempted were the same value in the read model.
+  `TO:SOL` now derives the new `FR:SOL`.
+- **`TO:DEF` obeys TRAIL RULE TO-5.** "TO:DEF preserves the strategy as VIABLE
+  on the frontier" was spec-mandated and silently contradicted by the same
+  fallthrough; it now derives `FR:VIA`.
+- **Trial outcomes reach the frontier through their direction.** `trials.discharges`
+  is a STRICT FK to `directions(directionId)` (ADR RI-4), but `deriveFrontier`
+  matched it against **construction** ids and dropped every miss. Outcomes only
+  landed when an author happened to give a direction its construction's id — an
+  undocumented coincidence. **Everywhere else, every outcome vanished, `TO:EXC`
+  and `FM:SUN` included: dead routes read as untried.** A new
+  `directions.construction_id` closes the chain, with the direct-id match kept as
+  a fallback so existing instances are unaffected.
+- **Unhandled outcomes stop masquerading as `FR:UNT`.** `trialToFrontierStatus`
+  returns `FrontierStatus | null`; `null` means "moves nothing", which is a
+  different fact from "never attempted". `TO:SUP` and unrecognised codes return
+  it, and every member of `TRIAL_OUTCOMES` now has an explicit case.
+- **The frontier response enum is derived, not transcribed.** It was a
+  hand-copied six-value list in the OpenAPI injection — the exact mechanism by
+  which a new status could ship in the domain and not in the contract.
+
+### Added
+
+- **`FR:SOL`** — a seventh frontier status, the terminal state of a direction a
+  trial has discharged. FRAME's only extension to the frozen TRAIL v0.1.0 value
+  set, declared as such by `npm run gen:frame-trail-align`
+  (`trail:FrontierStatus rdfs:subClassOf frame:FrontierStatus  # FRAME-only: FR:SOL`)
+  and never backported into `trail.ttl`. Absorbing, and it dominates `FR:DED`:
+  `TO:SOL` requires EPCL `V:SOL` on every targeted clause while `TO:EXC` only
+  claims inapplicability, so a verified solution is the counterexample to its own
+  exclusion. Both trial ids stay in `basis`, so the contradiction is inspectable.
+- **`deriveDirectionFrontier` + `directionFrontier` on `GET /problems/{id}/frontier`.**
+  `directions.status` is an authored column moved only by the watch-delta path,
+  shadowing a frontier the records already imply — the ungated mirror layer
+  `FRAME-VISION.md` forbids. The derived value is now returned beside it as
+  `status`, with `storedStatus` echoing the column and `drift` flagging
+  disagreement. The disagreement is **named, not eliminated**; eliminating it
+  means removing the authored column, which is a breaking change left to the
+  operator.
+- **`directions.constructionId`** on the write surface — STRICT and
+  problem-scoped, so a direction cannot name a construction from another problem.
+
+### Migration
+
+`drizzle/0052_late_logan.sql` adds the `FR:SOL` enum value and the nullable
+`directions.construction_id` FK (`ON DELETE SET NULL`). **No backfill runs.**
+Existing rows keep `construction_id` NULL and continue to resolve through the
+direct-id fallback; a NULL is the truthful record of "nobody has stated which
+construction this direction attacks", and inferring it from an id coincidence
+would be an asserted value dressed as a derived one. Set it explicitly with
+`PATCH /directions/{id}` where the edge matters.
+
+Consumers that exhaustively switch on the six old `frontier_status` values need
+a `FR:SOL` case; typed consumers get a compile error, untyped ones do not.
+`GET /problems/{id}/frontier` gains a required `directionFrontier` key.
+
 ## [9.6.0] — 2026-08-15
 
 Ledger-integrity plan steps A9–A10 — **the last two**. Catching becomes

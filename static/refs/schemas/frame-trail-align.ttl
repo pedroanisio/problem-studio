@@ -92,8 +92,8 @@ frame:AR_RED owl:sameAs trail:AR_RED .
 frame:AR_DAT owl:sameAs trail:AR_DAT .
 frame:AR_FRM owl:sameAs trail:AR_FRM .
 
-# FrontierStatus (TRAIL 6) ↔ FrontierStatus (FRAME 6)
-trail:FrontierStatus owl:equivalentClass frame:FrontierStatus .
+# FrontierStatus (TRAIL 6) ↔ FrontierStatus (FRAME 7)
+trail:FrontierStatus rdfs:subClassOf frame:FrontierStatus .  # FRAME-only: FR:SOL
 frame:FR_UNT owl:sameAs trail:FR_UNT .
 frame:FR_VIA owl:sameAs trail:FR_VIA .
 frame:FR_PRM owl:sameAs trail:FR_PRM .

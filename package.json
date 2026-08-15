@@ -1,6 +1,6 @@
 {
   "name": "problem_studio",
-  "version": "9.6.0",
+  "version": "9.11.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "lint": "biome lint .",
+    "test:postgres": "REQUIRE_REAL_POSTGRES=1 REAL_POSTGRES_DATABASE_URL=${REAL_POSTGRES_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/problem_studio} vitest run test/integration",
     "test:postgres-rls": "REAL_POSTGRES_DATABASE_URL=${REAL_POSTGRES_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/problem_studio} vitest run test/integration/tenant-rls.postgres.test.ts",
     "test:phase2-services": "vitest run test/external-services/canonical-extractor-service.test.ts test/external-services/provider-adapters.test.ts test/external-services/owl-reasoner-service.test.ts test/external-services/provider-fixtures.test.ts",
     "check:env": "node scripts/check-environment.mjs",
@@ -22,6 +23,7 @@
     "db:migrate": "drizzle-kit migrate",
     "validate:academic-paper": "tsx scripts/validate-academic-paper.ts",
     "check:docs": "node scripts/check-doc-drift.mjs",
+    "check:doc-graph": "node scripts/check-core-doc-graph.mjs",
     "gen:frame-owl": "tsx scripts/generate-frame-owl.ts",
     "check:frame-owl": "tsx scripts/generate-frame-owl.ts --check",
     "gen:frame-epcl-align": "tsx scripts/generate-frame-epcl-align.ts",

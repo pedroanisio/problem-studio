@@ -94,7 +94,8 @@ POST /session-assessments
 POST /problems/{id}/sweep
   { "frameSessionId": "…", "weakestLink": false, "budget": 500 }
 → { demotions, contested, staleDefeats, falsifiers, uncertifiedNegatives,
-    unreadCitations, potentialConflicts, coverage: "full" | "partial",
+    unreadCitations, unlinkedExecutionEvidence, canaryBatteries,
+    potentialConflicts, coverage: "full" | "partial",
     frontier: { quotationsRemaining }, quotations: { … }, sweptAt }
 ```
 
@@ -303,6 +304,18 @@ These are not style preferences. Violating them corrupts the ledger.
   evidence is voided or a dependency stops holding. That is the ledger working,
   not an error. Voiding evidence demotes to `open` — **never** to `refuted`: a
   bad harness does not make true mathematics false, it makes it unsupported.
+- **Name the run behind your evidence.** `E:CMP` and `E:ENM` assert that a
+  machine ran. Pass `trialId` on the evidence so the ledger can say *which*
+  execution produced it — otherwise the sweep reports it under
+  `unlinkedExecutionEvidence`, and the record cannot distinguish your computation
+  from an assertion. Optional by design: a hand derivation or a pinned citation
+  has no run behind it, and neither is reported.
+- **Record your canaries on the trial.** A verifier earns trust the way a claim
+  does: `canaries: [{ name, direction: "accept" | "reject", passed }]`, in **both
+  directions** — one known-good input it must admit, one known-bad it must refuse.
+  A one-directional battery is reported `incomplete`: accepting known-good proves
+  only that the verifier says yes, never that it can say no. Five accept-canaries
+  are still one direction.
 - **Never report partial coverage as full.** If a sweep returns
   `coverage: "partial"`, say so and resume from the frontier.
 
@@ -399,6 +412,52 @@ again**: your disposition is now older than the claim.
 | Is this deployment healthy? | `GET /system/state` |
 | Error class reference | `GET /errors/{error_class}` |
 | RDF projection / SPARQL | `GET /problems/{problemId}/export` · `POST /problems/{problemId}/rdf/query` |
+
+## Reading the frontier
+
+`GET /problems/{id}/frontier` returns **two** derived views. Read both; they
+answer different questions.
+
+```jsonc
+{ "problemId": "…",
+  "frontier": [                 // per CONSTRUCTION — from obstructions + trials
+    { "strategy": "<constructionId>", "status": "FR:SOL",
+      "basis": ["<obstruction/trial ids that set it>"], "priority": null, "note": "…" }],
+  "directionFrontier": [        // per DIRECTION — from the trials that discharged it
+    { "directionId": "D-reduction", "status": "FR:SOL",
+      "storedStatus": "FR:UNT", "drift": true, "basis": ["<trial ids>"], "label": "…" }]}
+```
+
+**Statuses.** `FR:UNT` untried · `FR:VIA` viable · `FR:PRM` promising ·
+`FR:RTY` retry · `FR:BLK` blocked · `FR:DED` dead · `FR:SOL` solved.
+Pursue in the order `FR:PRM > FR:RTY > FR:VIA > FR:UNT`; never re-attempt an
+`FR:DED` route without new information; `FR:SOL` is discharged — it is done, not
+available. `FR:SOL` is FRAME's extension to the TRAIL value set, so a client
+that switches exhaustively on the six TRAIL statuses needs a case for it.
+
+**`FR:UNT` means untried, and only that.** Before v9.7.0 it was also what an
+outcome with no mapping fell through to, so a solved direction was reported
+identically to one nobody had attempted. If you are reading an older instance,
+`FR:UNT` alongside a non-empty `basis` is the tell: something was tried.
+
+**`drift: true` is a finding, not noise.** `status` is derived from the trials
+and is authoritative. `storedStatus` is the authored `directions.status` column,
+which only a watch delta moves. When they disagree the stored plan has fallen
+behind what was actually executed — report it, and trust `status`.
+
+**A trial reaches the construction frontier through its direction.** `discharges`
+names a `directionId`, and that direction's `constructionId` names the
+construction it attacks. If you author a direction without a `constructionId`,
+its trials move `directionFrontier` but reach `frontier` only when the direction
+id happens to equal a construction id. Set `constructionId` when you create the
+direction:
+
+```jsonc
+POST /directions
+{ "problemId": "…", "directionId": "D-reduction",
+  "constructionId": "<the construction this direction attacks>",
+  "status": "FR:UNT", "label": "reduction to a Turyn-type object" }
+```
 
 ## When the system changes a claim underneath you
 

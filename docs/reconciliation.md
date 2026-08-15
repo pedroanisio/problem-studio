@@ -241,7 +241,42 @@ const summary = await reconcileTick({ budget: 50 });
 
 ---
 
-## 6. What the database now refuses outright (ADR-0029)
+## 6. What the sweep reports about provenance (ADR-0033)
+
+Reconciliation asks whether stored state matches the record. Two sweep lints ask
+a question one step earlier: **is there a record of the work at all?**
+
+```jsonc
+"unlinkedExecutionEvidence": ["ev-1", "ev-7"],
+"canaryBatteries": { "absent": ["t-3"], "incomplete": ["t-9"], "failing": [] }
+```
+
+- **`unlinkedExecutionEvidence`** — `E:CMP`/`E:ENM` evidence naming no `trialId`.
+  Those types assert a machine ran; without the link the ledger cannot say which
+  run, and many rows behind one execution look identical to many rows behind
+  none. Pass `trialId` when you file the evidence. Hand derivations (`E:PRF`),
+  witnesses (`E:WIT`) and citations (`E:REF`, `E:RCL`, `E:AUT`) are **never**
+  reported — they legitimately have no execution.
+
+- **`canaryBatteries`** — trials whose verifier battery is `absent`,
+  `incomplete` (one-directional) or `failing`. FRAME-VISION requires canaries in
+  **both** directions: one known-good input the verifier must admit, one
+  known-bad it must refuse. Accepting known-good alone proves the verifier says
+  yes, never that it can say no.
+
+**Both report only.** Nothing is demoted, nothing is voided. A gate would refuse
+back-dated evidence, imports and citations; and the vision's inheritance rule —
+a battery-less verifier making everything it proved `open` — would retroactively
+unsupport every trial ever recorded. Record, measure, then decide.
+
+**Expect your existing data in both lists.** Rows written before these fields
+existed have no link and no battery, and that is the honest answer. Do not
+backfill: a guessed link fabricates exactly the provenance the fields exist to
+make truthful.
+
+---
+
+## 7. What the database now refuses outright (ADR-0029)
 
 Reconciliation *detects*. For the evidence-existence half of C2, Postgres now
 *prevents*: a deferred constraint trigger refuses a `VRF`/`DRV` claim with no
@@ -272,7 +307,7 @@ and a correction (`→ OPN`) is never blocked.
 
 ---
 
-## 7. Operating it
+## 8. Operating it
 
 | | |
 |---|---|

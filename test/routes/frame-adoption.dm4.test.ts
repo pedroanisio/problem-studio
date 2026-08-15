@@ -63,6 +63,10 @@ describe("FRAME DM-4 structural frontier", () => {
         { strategy: blocked.id, status: "FR:DED", basis: [obstruction.id], priority: null, note: "Williamson lift" },
         { strategy: untried.id, status: "FR:UNT", basis: [], priority: null, note: "Search extension" },
       ]),
+      // ADR-0030: the derived direction frontier travels with the construction
+      // frontier. This problem authored no directions, so it is empty — and
+      // empty is the honest answer, not an omitted key.
+      directionFrontier: [],
     });
   });
 });

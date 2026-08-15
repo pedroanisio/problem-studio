@@ -1,0 +1,76 @@
+# problem-studio — Cloudflare Tunnel ingress overlay.
+#
+# Same shape as doc-ray's docker-compose.cloudflared.yml, so both stacks on this
+# box are operated the same way: cloudflared dials OUTBOUND to Cloudflare's edge
+# and proxies inbound requests to the app over the compose network. TLS
+# terminates at Cloudflare; nothing new is published on a host interface.
+#
+# WHY THIS IS AN OVERLAY, NOT PART OF THE BASE
+# --------------------------------------------
+# Compose interpolates `${VAR:?...}` for the whole file at load time, so folding
+# the token into docker-compose.yml would break a token-less `make docker-up`.
+# The same reasoning doc-ray records in its overlay applies here.
+#
+# ONE-TIME SETUP (Cloudflare Zero Trust -> Networks -> Tunnels)
+# -------------------------------------------------------------
+#   1. Create a tunnel, e.g. `problem-studio-prod`; copy its TOKEN.
+#   2. Put it in .env:  CLOUDFLARE_TUNNEL_TOKEN=<token>
+#   3. Add Public Hostnames on the tunnel. Routing is dashboard-side so this
+#      overlay stays hostname-agnostic:
+#
+#        api.<your-zone>      -> Service  http://problem_studio:8080
+#
+#      Note the INTERNAL port 8080, not the published 8086 — cloudflared reaches
+#      the container over the compose network, not through the host mapping.
+#
+#   4. Put Cloudflare Access in front of any hostname that reaches an
+#      administrative surface. See the ingress policy below.
+#
+# WHAT IS DELIBERATELY NOT ROUTED
+# --------------------------------
+#   * scrapper (web:5006) — its API declares NO securitySchemes across 31
+#     endpoints; it is unauthenticated by design for in-network use. A public
+#     hostname would hand the internet a crawl/capture engine (an SSRF relay).
+#     If it must be reachable, it goes behind Cloudflare Access, never bare.
+#   * fuseki (:3030) — the SPARQL endpoint is an unauthenticated admin surface.
+#   * postgres (:5432) — never tunnel a database; use `cloudflared access tcp`
+#     with a client-side cloudflared and an Access policy if you need it.
+#
+# The tunnel therefore fronts exactly ONE service: the API, which authenticates
+# every business route (bearer JWT or x-api-key) and whose public routes are
+# limited to health, the OpenAPI document, the docs UIs, the error registry,
+# the FRAME vocabulary, and self-service register/login.
+#
+# BEFORE YOU EXPOSE ANYTHING
+# ---------------------------
+# `make tunnel-up` runs scripts/check-tunnel-safety.mjs first. It refuses to
+# start while the API would be trivially takeover-able — most importantly while
+# AUTH_ACCESS_TOKEN_SECRET is unset or still the compose default, because that
+# secret mints ops_admin bearers and the default is public in this repo.
+#
+# Run:
+#   make tunnel-up      # guard, then: up -d cloudflared
+#   make tunnel-down
+#   make tunnel-logs
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest # pin a digest for reproducibility if desired
+    container_name: problem-studio-cloudflared
+    restart: unless-stopped
+    depends_on:
+      - problem_studio
+    # Outbound-only: no `ports:`. Reaches problem_studio:8080 over the compose
+    # network, so the tunnel works even if the 8086 host mapping is removed.
+    command:
+      - tunnel
+      - --no-autoupdate
+      - run
+      - --token
+      - ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN (Cloudflare Zero Trust -> Tunnels) in .env}
+    healthcheck:
+      test: ["CMD", "cloudflared", "--version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

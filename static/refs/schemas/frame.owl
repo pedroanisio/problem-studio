@@ -116,7 +116,7 @@ frame:WatchEffect a owl:Class ; rdfs:subClassOf frame:ControlledCode ; rdfs:labe
 frame:WatchStatus a owl:Class ; rdfs:subClassOf frame:ControlledCode ; rdfs:label "WatchStatus" .
 
 #################################################################
-# Controlled-vocabulary individuals (237)
+# Controlled-vocabulary individuals (238)
 #################################################################
 
 frame:ACT a owl:NamedIndividual, frame:LifecyclePhase ; rdfs:label "ACT" .
@@ -202,6 +202,7 @@ frame:FR_BLK a owl:NamedIndividual, frame:FrontierStatus ; rdfs:label "FR:BLK" .
 frame:FR_DED a owl:NamedIndividual, frame:FrontierStatus ; rdfs:label "FR:DED" .
 frame:FR_PRM a owl:NamedIndividual, frame:FrontierStatus ; rdfs:label "FR:PRM" .
 frame:FR_RTY a owl:NamedIndividual, frame:FrontierStatus ; rdfs:label "FR:RTY" .
+frame:FR_SOL a owl:NamedIndividual, frame:FrontierStatus ; rdfs:label "FR:SOL" .
 frame:FR_UNT a owl:NamedIndividual, frame:FrontierStatus ; rdfs:label "FR:UNT" .
 frame:FR_VIA a owl:NamedIndividual, frame:FrontierStatus ; rdfs:label "FR:VIA" .
 frame:Framework a owl:NamedIndividual, frame:FormalModelStatus ; rdfs:label "Framework" .
@@ -372,7 +373,7 @@ frame:WatchTriggerKind_other a owl:NamedIndividual, frame:WatchTriggerKind ; rdf
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:Sufficient frame:Necessary frame:Equivalent ) . # ReductionDirection
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:presheaf frame:spectral_sheaf frame:cohomology frame:galois_arithmetic frame:variance_collapse frame:solution_profile frame:FormalModelType_other ) . # FormalModelType
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:Proved frame:Framework frame:Speculative ) . # FormalModelStatus
-[] a owl:AllDifferent ; owl:distinctMembers ( frame:FR_UNT frame:FR_VIA frame:FR_PRM frame:FR_DED frame:FR_BLK frame:FR_RTY ) . # FrontierStatus
+[] a owl:AllDifferent ; owl:distinctMembers ( frame:FR_UNT frame:FR_VIA frame:FR_PRM frame:FR_DED frame:FR_BLK frame:FR_RTY frame:FR_SOL ) . # FrontierStatus
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:ST_CON frame:ST_RED frame:ST_DEC frame:ST_SEA frame:ST_PRB frame:ST_ALG frame:ST_OBS frame:ST_BND frame:ST_ANA frame:ST_DEL frame:ST_VER ) . # StrategyType
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:SBO_1 frame:SBO_2 frame:SBO_3 frame:SBO_4 frame:SBO_5 frame:SBO_6 frame:SBO_7 frame:GBO_1 frame:GBO_2 ) . # BreakthroughOperator
 [] a owl:AllDifferent ; owl:distinctMembers ( frame:LDR_1 frame:LDR_2 frame:LDR_3 frame:LDR_4 frame:LDR_5 frame:LDR_6 frame:LDR_7 frame:GEN_1 frame:GEN_2 ) . # DecompositionRule

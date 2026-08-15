@@ -3,7 +3,7 @@ export const openapi = {
   "openapi": "3.1.0",
   "info": {
     "title": "Problem Studio Backend Specification",
-    "version": "9.6.0",
+    "version": "9.11.0",
     "description": "Six-axis backend spec for the Problem Studio epistemic reasoning service.",
     "x-evolution-policy": {
       "policy": "versioned-hard-cutover",
@@ -1423,7 +1423,7 @@ export const openapi = {
                         "$ref": "#/components/schemas/Claim"
                       }
                     },
-                    "next_cursor": {
+                    "nextCursor": {
                       "type": [
                         "string",
                         "null"
@@ -1431,8 +1431,7 @@ export const openapi = {
                     }
                   },
                   "required": [
-                    "items",
-                    "next_cursor"
+                    "items"
                   ]
                 }
               }
@@ -1525,7 +1524,7 @@ export const openapi = {
                         "$ref": "#/components/schemas/Studio"
                       }
                     },
-                    "next_cursor": {
+                    "nextCursor": {
                       "type": [
                         "string",
                         "null"
@@ -1533,8 +1532,7 @@ export const openapi = {
                     }
                   },
                   "required": [
-                    "items",
-                    "next_cursor"
+                    "items"
                   ]
                 }
               }
@@ -2108,6 +2106,10 @@ export const openapi = {
             "type": "string",
             "description": "Server-generated surrogate identifier."
           },
+          "tenantId": {
+            "type": "string",
+            "description": "ADR-0034: the owning tenant. Server-set from the credential and never writable; the query handler serializes the whole row, so this was returned and undeclared — and a non-strict consumer schema dropped it without a word."
+          },
           "problemId": {
             "type": "string",
             "format": "ProblemId"
@@ -2530,8 +2532,12 @@ adminPaths["/admin/tenants/{id}/usage"] = {
                 "totals": {
                   "type": "object",
                   "additionalProperties": false,
-                  "properties": { "apiCalls": { "type": "integer", "minimum": 0 } },
-                  "required": ["apiCalls"],
+                  "properties": {
+                    "apiCalls": { "type": "integer", "minimum": 0 },
+                    "externalReasoningCalls": { "type": "integer", "minimum": 0 },
+                    "externalReasoningCostCents": { "type": "integer", "minimum": 0 },
+                  },
+                  "required": ["apiCalls", "externalReasoningCalls", "externalReasoningCostCents"],
                 },
                 "byStatus": {
                   "type": "object",
@@ -2553,8 +2559,29 @@ adminPaths["/admin/tenants/{id}/usage"] = {
                     "required": ["operation", "count", "statuses"],
                   },
                 },
+                "externalReasoning": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "byService": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "service": { "type": "string" },
+                          "count": { "type": "integer", "minimum": 0 },
+                          "estimatedCostCents": { "type": "integer", "minimum": 0 },
+                          "statuses": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+                        },
+                        "required": ["service", "count", "estimatedCostCents", "statuses"],
+                      },
+                    },
+                  },
+                  "required": ["byService"],
+                },
               },
-              "required": ["tenantId", "totals", "byStatus", "operations"],
+              "required": ["tenantId", "totals", "byStatus", "operations", "externalReasoning"],
             },
           },
         },
@@ -2812,6 +2839,77 @@ adminPaths["/admin/tenants/{id}/offboard"] = {
   },
 };
 
+// ADR-0034: the admin control-plane operations declared `"200": { description }`
+// and NO schema, so every consumer generated from this document typed the entire
+// fleet surface as `unknown`. Path/method parity passed the whole time — it
+// compares paths and methods, never shapes. These are the shapes the handlers in
+// `src/application/tenancy/routes.ts` actually return.
+const paginationBlock = {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "limit": { "type": "integer", "minimum": 1 },
+    "offset": { "type": "integer", "minimum": 0 },
+    "total": { "type": "integer", "minimum": 0 },
+  },
+  "required": ["limit", "offset", "total"],
+};
+const tenantBlock = {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "status": { "type": "string", "enum": ["active", "suspended", "offboarding"] },
+    "plan": { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+  },
+  "required": ["id", "name", "status", "plan", "createdAt", "updatedAt"],
+};
+/** Mirrors `serializeApiKey` — the raw `key` appears at mint only, never in a list. */
+const apiKeyBlock = {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "tenantId": { "type": "string" },
+    "label": { "type": ["string", "null"] },
+    "prefix": { "type": "string" },
+    "createdAt": { "type": ["string", "null"], "format": "date-time" },
+    "expiresAt": { "type": ["string", "null"], "format": "date-time" },
+    "lastUsedAt": { "type": ["string", "null"], "format": "date-time" },
+    "revokedAt": { "type": ["string", "null"], "format": "date-time" },
+    "active": { "type": "boolean" },
+  },
+  "required": ["id", "tenantId", "label", "prefix", "active"],
+};
+/** Mirrors `serializeMembership`. */
+const membershipBlock = {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "tenantId": { "type": "string" },
+    "userId": { "type": "string" },
+    "role": { "type": "string", "enum": ["admin", "researcher", "viewer"] },
+    "createdAt": { "type": ["string", "null"], "format": "date-time" },
+    "updatedAt": { "type": ["string", "null"], "format": "date-time" },
+  },
+  "required": ["id", "tenantId", "userId", "role"],
+};
+const jsonResponse = (description: string, schema: Record<string, unknown>) => ({
+  "description": description,
+  "content": { "application/json": { "schema": schema } },
+});
+const pagedResponse = (description: string, itemSchema: Record<string, unknown>) =>
+  jsonResponse(description, {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": { "data": { "type": "array", "items": itemSchema }, "pagination": paginationBlock },
+    "required": ["data", "pagination"],
+  });
+
 const idPathParam = { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } };
 const keyIdPathParam = { "name": "keyId", "in": "path", "required": true, "schema": { "type": "string" } };
 const membershipIdPathParam = { "name": "membershipId", "in": "path", "required": true, "schema": { "type": "string" } };
@@ -2829,7 +2927,7 @@ const roleEnum = { "type": "string", "enum": ["admin", "researcher", "viewer"] }
     { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
     { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
   ],
-  "responses": { "200": { "description": "Paginated tenant list" }, "401": problemResponse, "403": problemResponse, "422": problemResponse },
+  "responses": { "200": pagedResponse("Paginated tenant list", tenantBlock), "401": problemResponse, "403": problemResponse, "422": problemResponse },
 };
 
 adminPaths["/admin/tenants/{id}"] = {
@@ -2839,7 +2937,27 @@ adminPaths["/admin/tenants/{id}"] = {
     "tags": ["tenant-admin"],
     "security": [{ "bearerAuth": [] }],
     "parameters": [idPathParam],
-    "responses": { "200": { "description": "Tenant detail" }, "401": problemResponse, "403": problemResponse, "404": problemResponse },
+    "responses": {
+      "200": jsonResponse("Tenant detail", {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tenant": tenantBlock,
+          "summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "memberships": { "type": "integer", "minimum": 0 },
+              "activeApiKeys": { "type": "integer", "minimum": 0 },
+              "modelConfigs": { "type": "integer", "minimum": 0 },
+            },
+            "required": ["memberships", "activeApiKeys", "modelConfigs"],
+          },
+        },
+        "required": ["tenant", "summary"],
+      }),
+      "401": problemResponse, "403": problemResponse, "404": problemResponse,
+    },
   },
 };
 
@@ -2867,7 +2985,50 @@ adminPaths["/admin/usage"] = {
       { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
       { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
     ],
-    "responses": { "200": { "description": "Fleet usage (carries source + incomplete flags)" }, "401": problemResponse, "403": problemResponse, "422": problemResponse },
+    "responses": {
+      "200": jsonResponse("Fleet usage (carries source + incomplete flags)", {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "window": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "from": { "type": "string", "format": "date" }, "to": { "type": "string", "format": "date" } },
+            "required": ["from", "to"],
+          },
+          "totals": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "apiCalls": { "type": "integer", "minimum": 0 },
+              "externalReasoningCalls": { "type": "integer", "minimum": 0 },
+              "externalReasoningCostCents": { "type": "integer", "minimum": 0 },
+            },
+            "required": ["apiCalls", "externalReasoningCalls", "externalReasoningCostCents"],
+          },
+          "groupBy": { "type": "string", "enum": ["tenant", "plan", "operation", "service"] },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "key": { "type": "string" },
+                "apiCalls": { "type": "integer", "minimum": 0 },
+                "externalReasoningCalls": { "type": "integer", "minimum": 0 },
+                "costCents": { "type": "integer", "minimum": 0 },
+              },
+              "required": ["key", "apiCalls", "externalReasoningCalls", "costCents"],
+            },
+          },
+          "pagination": paginationBlock,
+          "source": { "type": "string", "description": "Where the rollup was read FROM. 'outbox' is prunable, not durable (spec §E1)." },
+          "incomplete": { "type": "boolean", "description": "True while the source can lose rows — the honesty flag, not an error." },
+        },
+        "required": ["window", "totals", "groupBy", "data", "pagination", "source", "incomplete"],
+      }),
+      "401": problemResponse, "403": problemResponse, "422": problemResponse,
+    },
   },
 };
 
@@ -2902,7 +3063,7 @@ adminPaths["/admin/tenants/{id}/api-keys"] = {
       { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
       { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
     ],
-    "responses": { "200": { "description": "Paginated API keys" }, "401": problemResponse, "403": problemResponse, "404": problemResponse },
+    "responses": { "200": pagedResponse("Paginated API keys (never the secret)", apiKeyBlock), "401": problemResponse, "403": problemResponse, "404": problemResponse },
   },
 };
 
@@ -2955,7 +3116,7 @@ adminPaths["/admin/tenants/{id}/memberships"] = {
       { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
       { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
     ],
-    "responses": { "200": { "description": "Paginated memberships" }, "401": problemResponse, "403": problemResponse, "404": problemResponse },
+    "responses": { "200": pagedResponse("Paginated memberships", membershipBlock), "401": problemResponse, "403": problemResponse, "404": problemResponse },
   },
   "post": {
     "operationId": "AddTenantMembership",

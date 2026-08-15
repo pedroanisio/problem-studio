@@ -13,11 +13,12 @@ import { createHmac, randomUUID } from "node:crypto";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
-const realPostgresUrl = process.env.REAL_POSTGRES_DATABASE_URL;
+import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+
 const TEST_AUTH_SECRET = "problem-studio-route-harness-secret";
 
 function databaseUrlFor(url: string, database: string): string {
@@ -34,7 +35,7 @@ function signLocalBearer(payload: Record<string, unknown>): string {
   return `local.${body}.${signature}`;
 }
 
-describe.runIf(realPostgresUrl)("A3 — a row written outside the API is identifiable", () => {
+describeRealPostgres("A3 — a row written outside the API is identifiable", () => {
   const baseUrl = realPostgresUrl as string;
   const databaseName = `problem_studio_wpath_${randomUUID().replaceAll("-", "")}`;
   let databaseUrl: string;

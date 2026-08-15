@@ -53,12 +53,25 @@ jobs:
         run: npm run check:db-generate
       - name: NLP/LLM architecture guard
         run: npm run check:nlp-architecture
-      - name: Real Postgres RLS proof
-        run: npm run test:postgres-rls
+      # Every *.postgres.test.ts, not just the RLS one. These suites gate on
+      # REAL_POSTGRES_DATABASE_URL and report as SKIPPED without it, so scoping
+      # this step to one file left 55 assertions — the adversarial bypass proofs,
+      # the A9 backstops, the S3 race, the A3 write-path stamp — inert AND green.
+      # REQUIRE_REAL_POSTGRES turns a missing URL here into a failure instead of
+      # a skip; test/architecture/postgres-proofs-run-in-ci.test.ts asserts this
+      # step still selects every proof file.
+      - name: Real Postgres proofs (RLS, gates, backstops, bypasses)
+        run: npm run test:postgres
         env:
+          REQUIRE_REAL_POSTGRES: "1"
           REAL_POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/problem_studio
       - name: Doc-drift guard
         run: npm run check:docs
+      # check:docs validates links that EXIST; it is blind to the link nobody
+      # wrote. This guard asserts the governing documents still reach each other,
+      # which is how FRAME-VISION.md sat unreferenced while CI stayed green.
+      - name: Core-document graph guard
+        run: npm run check:doc-graph
       # The four generators below derive static/refs/schemas/* from the registries
       # in src/. Each has a --check mode that regenerates and diffs. They existed
       # unwired for weeks: passing, but with nothing to catch the first divergence.

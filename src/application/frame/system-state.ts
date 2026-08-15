@@ -242,6 +242,14 @@ function injectOpenApi(): void {
                         id: { type: "string" },
                         title: { type: "string" },
                         source: { type: "string" },
+                        // ADR-0034: the law's own rule identifiers — the values a
+                        // refusal carries — were served and undeclared, so a
+                        // schema-faithful consumer saw a law with no rules in it.
+                        rules: {
+                          type: "array",
+                          items: { type: "string" },
+                          description: "The rule ids this law decomposes into; a refusal names one of them.",
+                        },
                         enforcedBy: { type: "string" },
                         detector: { type: ["string", "null"] },
                         backstop: { type: ["object", "null"] },

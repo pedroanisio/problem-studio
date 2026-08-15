@@ -11,12 +11,14 @@ import {
   CLASSIFICATION_LABELS,
   claimStateErrors,
   defaultVerdictCritical,
+  deriveDirectionFrontier,
   deriveFrontier,
   deriveProblemVerdictFromClauses,
   EVIDENCE_TYPES,
   frameConfidenceFromClauses,
   frameConfidenceLevel,
   frameLifecycleLabel,
+  FRONTIER_STATUSES,
   GENERATIVE_OPERATORS,
   isJudgmentVerdict,
   MBC_CONDITIONS,
@@ -139,6 +141,235 @@ describe("FRAME structural frontier derivation", () => {
     expect(trialToFrontierStatus("TO:FAL", "FM:KNG")).toBe("FR:BLK");
     expect(trialToFrontierStatus("TO:FAL", "FM:EXE")).toBe("FR:RTY");
     expect(trialToFrontierStatus("TO:FAL", "FM:CPX")).toBe("FR:VIA");
+  });
+});
+
+// ADR-0030. Three defects in one derivation, all with the same signature: an
+// outcome the mapping has no case for silently became "never attempted", so the
+// ledger reported a history that never happened (FRAME-VISION "a dropped write
+// is a ledger reporting a history which never happened").
+describe("FRAME frontier: every trial outcome has a case (ADR-0030)", () => {
+  it("carries a terminal SOLVED status, extending the frozen TRAIL value set", () => {
+    // TRAIL v0.1.0 §10.2 has six statuses and no member for a discharged
+    // direction, because a TO:SOL trial ends its analysis (EPCL V:SOL) and the
+    // frontier stops being the interesting object. FRAME keeps the frontier
+    // readable after a solve, so it declares the seventh as an EXTENSION —
+    // surfaced by the trail-align generator, never backported into trail.ttl.
+    expect(FRONTIER_STATUSES).toContain("FR:SOL");
+    expect(FRONTIER_STATUSES).toHaveLength(7);
+  });
+
+  it("maps a solved trial to FR:SOL rather than falling through to untried", () => {
+    expect(trialToFrontierStatus("TO:SOL")).toBe("FR:SOL");
+  });
+
+  it("keeps a deferred trial viable, as TRAIL RULE TO-5 requires", () => {
+    // "TO:DEF preserves the strategy as VIABLE on the frontier (§10)" — a
+    // spec-mandated mapping that the fallthrough silently violated.
+    expect(trialToFrontierStatus("TO:DEF")).toBe("FR:VIA");
+  });
+
+  it("reports no movement — not FR:UNT — for outcomes that do not move the frontier", () => {
+    // A superseded trial is governed by the trial that superseded it, so it
+    // moves nothing. That is a DIFFERENT fact from "untried", and conflating
+    // them is what made TO:SOL read as never-attempted. null says it plainly.
+    expect(trialToFrontierStatus("TO:SUP")).toBeNull();
+    expect(trialToFrontierStatus("TO:NOPE" as string)).toBeNull();
+  });
+
+  it("treats a solve as decisive regardless of any recorded failure mode", () => {
+    // Failure-mode dispatch runs before outcome dispatch for TO:FAL's sake; a
+    // solved trial must not be re-read as blocked because a mode was recorded.
+    expect(trialToFrontierStatus("TO:SOL", "FM:CPX")).toBe("FR:SOL");
+    expect(trialToFrontierStatus("TO:SOL", "FM:SUN")).toBe("FR:SOL");
+  });
+});
+
+describe("FRAME frontier: FR:SOL precedence in the derivation (ADR-0030)", () => {
+  it("marks a construction solved when a trial discharges it", () => {
+    expect(
+      deriveFrontier({
+        constructions: [{ id: "CONS-A", name: "A" }],
+        obstructions: [],
+        trials: [{ id: "TR-1", outcome: "TO:SOL", discharges: "CONS-A" }],
+      }),
+    ).toEqual([{ strategy: "CONS-A", status: "FR:SOL", basis: ["TR-1"], priority: null, note: "A" }]);
+  });
+
+  it("lets a verified solution override a blocking obstruction", () => {
+    // A construction that demonstrably produced a solution is not blocked by a
+    // barrier that says it cannot: the solution is the counterexample. Both ids
+    // stay in `basis`, so the disagreement is inspectable rather than erased.
+    expect(
+      deriveFrontier({
+        constructions: [{ id: "CONS-A", name: "A" }],
+        obstructions: [{ id: "OBST-1", severity: "Blocking", blocks: ["CONS-A"] }],
+        trials: [{ id: "TR-1", outcome: "TO:SOL", discharges: "CONS-A" }],
+      }),
+    ).toEqual([{ strategy: "CONS-A", status: "FR:SOL", basis: ["OBST-1", "TR-1"], priority: null, note: "A" }]);
+  });
+
+  it("keeps FR:SOL terminal against a later exclusion, and records both trials", () => {
+    // TO:SOL requires EPCL V:SOL on every targeted clause (TRAIL RULE TO-1);
+    // TO:EXC only claims inapplicability. A constructed, verified solution wins
+    // — and the contradiction stays visible in the basis for a reviewer.
+    const [entry] = deriveFrontier({
+      constructions: [{ id: "CONS-A", name: "A" }],
+      obstructions: [],
+      trials: [
+        { id: "TR-1", outcome: "TO:SOL", discharges: "CONS-A" },
+        { id: "TR-2", outcome: "TO:EXC", discharges: "CONS-A" },
+      ],
+    });
+    expect(entry.status).toBe("FR:SOL");
+    expect(entry.basis).toEqual(["TR-1", "TR-2"]);
+  });
+
+  it("is order-independent: an exclusion recorded before the solve still yields FR:SOL", () => {
+    const [entry] = deriveFrontier({
+      constructions: [{ id: "CONS-A", name: "A" }],
+      obstructions: [],
+      trials: [
+        { id: "TR-2", outcome: "TO:EXC", discharges: "CONS-A" },
+        { id: "TR-1", outcome: "TO:SOL", discharges: "CONS-A" },
+      ],
+    });
+    expect(entry.status).toBe("FR:SOL");
+  });
+
+  it("records a no-movement trial in the basis without changing the status", () => {
+    // The path is preserved even when it moves nothing (FRAME-VISION
+    // "preserve not merely the conclusion, but the path that produced it").
+    expect(
+      deriveFrontier({
+        constructions: [{ id: "CONS-A", name: "A" }],
+        obstructions: [],
+        trials: [{ id: "TR-1", outcome: "TO:SUP", discharges: "CONS-A" }],
+      }),
+    ).toEqual([{ strategy: "CONS-A", status: "FR:UNT", basis: ["TR-1"], priority: null, note: "A" }]);
+  });
+});
+
+// ADR-0030 part 2. `trials.discharges` is a STRICT FK to directions(directionId)
+// (ADR RI-4), but the derivation matched it against CONSTRUCTION ids and dropped
+// anything that missed. Sessions only worked when an author happened to give a
+// direction the same id as its construction — an undocumented coincidence, not a
+// discipline. Where the ids differed, EVERY outcome vanished, dead ones included.
+describe("FRAME frontier: trials reach constructions through their direction (ADR-0030)", () => {
+  it("resolves a trial through the direction it discharges to that direction's construction", () => {
+    expect(
+      deriveFrontier({
+        constructions: [{ id: "CONS-A", name: "A" }],
+        obstructions: [],
+        directions: [{ directionId: "D-reduction", constructionId: "CONS-A" }],
+        trials: [{ id: "TR-1", outcome: "TO:SOL", discharges: "D-reduction" }],
+      }),
+    ).toEqual([{ strategy: "CONS-A", status: "FR:SOL", basis: ["TR-1"], priority: null, note: "A" }]);
+  });
+
+  it("no longer silently drops an exclusion whose direction id differs from the construction id", () => {
+    // The regression that mattered most: a dead route reading as untried.
+    const [entry] = deriveFrontier({
+      constructions: [{ id: "CONS-A", name: "A" }],
+      obstructions: [],
+      directions: [{ directionId: "D-1", constructionId: "CONS-A" }],
+      trials: [{ id: "TR-1", outcome: "TO:EXC", discharges: "D-1" }],
+    });
+    expect(entry.status).toBe("FR:DED");
+    expect(entry.basis).toEqual(["TR-1"]);
+  });
+
+  it("still honours the legacy convention of a direction id equal to a construction id", () => {
+    // Existing instances (the H(668) fixture included) author them equal. The
+    // resolution is additive: direction link first, direct id match as fallback.
+    expect(
+      deriveFrontier({
+        constructions: [{ id: "CONS-A", name: "A" }],
+        obstructions: [],
+        directions: [{ directionId: "CONS-A", constructionId: null }],
+        trials: [{ id: "TR-1", outcome: "TO:PAR", discharges: "CONS-A" }],
+      })[0].status,
+    ).toBe("FR:PRM");
+  });
+
+  it("ignores a trial whose direction resolves to no known construction", () => {
+    // Nothing to move, so nothing moves — but the entry must not be invented.
+    expect(
+      deriveFrontier({
+        constructions: [{ id: "CONS-A", name: "A" }],
+        obstructions: [],
+        directions: [{ directionId: "D-9", constructionId: "CONS-GONE" }],
+        trials: [{ id: "TR-1", outcome: "TO:SOL", discharges: "D-9" }],
+      }),
+    ).toEqual([{ strategy: "CONS-A", status: "FR:UNT", basis: [], priority: null, note: "A" }]);
+  });
+});
+
+// ADR-0030 part 3. `directions.status` is an authored column moved only by the
+// watch-delta path, shadowing a frontier that FRAME-VISION says must be derived
+// ("No Ungated Layers": a lightweight layer's entries are VIEWS, derived and
+// disposable, never claims themselves). The derivation is the authority; the
+// stored column is reported beside it, and any disagreement is named.
+describe("FRAME direction frontier is derived, and drift against the stored column is reported", () => {
+  it("moves a planned direction by the outcome of the trial that discharged it", () => {
+    expect(
+      deriveDirectionFrontier({
+        directions: [{ directionId: "D-1", status: "FR:UNT", label: "SAT encoding" }],
+        trials: [{ id: "TR-1", outcome: "TO:SOL", discharges: "D-1" }],
+      }),
+    ).toEqual([
+      { directionId: "D-1", status: "FR:SOL", storedStatus: "FR:UNT", drift: true, basis: ["TR-1"], label: "SAT encoding" },
+    ]);
+  });
+
+  it("reports no drift when the stored column already agrees with the derivation", () => {
+    const [entry] = deriveDirectionFrontier({
+      directions: [{ directionId: "D-1", status: "FR:DED", label: "greedy" }],
+      trials: [{ id: "TR-1", outcome: "TO:EXC", discharges: "D-1" }],
+    });
+    expect(entry).toMatchObject({ status: "FR:DED", storedStatus: "FR:DED", drift: false });
+  });
+
+  it("keeps the most decisive outcome when several trials discharge one direction", () => {
+    // Order-independent: the ranking decides, not arrival order.
+    const ranked = (outcomes: Array<{ id: string; outcome: string }>) =>
+      deriveDirectionFrontier({
+        directions: [{ directionId: "D-1", status: "FR:UNT", label: "" }],
+        trials: outcomes.map((o) => ({ ...o, discharges: "D-1" })),
+      })[0].status;
+    expect(ranked([{ id: "T1", outcome: "TO:PAR" }, { id: "T2", outcome: "TO:EXC" }])).toBe("FR:DED");
+    expect(ranked([{ id: "T2", outcome: "TO:EXC" }, { id: "T1", outcome: "TO:PAR" }])).toBe("FR:DED");
+    expect(ranked([{ id: "T2", outcome: "TO:EXC" }, { id: "T3", outcome: "TO:SOL" }])).toBe("FR:SOL");
+  });
+
+  it("falls back to the authored status for a direction no trial has discharged", () => {
+    // A plan-time guess is all there is until a trial runs; it is reported as
+    // the derived value with no drift, not overwritten with FR:UNT.
+    expect(
+      deriveDirectionFrontier({
+        directions: [{ directionId: "D-2", status: "FR:PRM", label: "planned" }],
+        trials: [],
+      }),
+    ).toEqual([
+      { directionId: "D-2", status: "FR:PRM", storedStatus: "FR:PRM", drift: false, basis: [], label: "planned" },
+    ]);
+  });
+
+  it("records a no-movement trial without letting it disturb the derived status", () => {
+    const [entry] = deriveDirectionFrontier({
+      directions: [{ directionId: "D-1", status: "FR:PRM", label: "" }],
+      trials: [{ id: "TR-1", outcome: "TO:SUP", discharges: "D-1" }],
+    });
+    expect(entry).toMatchObject({ status: "FR:PRM", basis: ["TR-1"], drift: false });
+  });
+
+  it("ignores a trial that discharges an unknown direction", () => {
+    expect(
+      deriveDirectionFrontier({
+        directions: [{ directionId: "D-1", status: "FR:UNT", label: "" }],
+        trials: [{ id: "TR-1", outcome: "TO:SOL", discharges: "D-GONE" }],
+      })[0],
+    ).toMatchObject({ status: "FR:UNT", basis: [] });
   });
 });
 

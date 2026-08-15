@@ -49,7 +49,7 @@ frame:FrontierStatus skos:relatedMatch recrt:OpenNode .
 frame:FR_BLK skos:broadMatch recrt:BlockedOpen .
 frame:FR_UNT skos:broadMatch recrt:UnblockedOpen .
 frame:FR_RTY skos:closeMatch recrt:BlockedButBypassed .
-frame:FrontierStatus rdfs:comment "FRAME's derived frontier (FR:UNT, FR:VIA, FR:PRM, FR:DED, FR:BLK, FR:RTY) realizes RE-CRT's grounded open-leaf classification since ADR-0008: FR:RTY ≅ BlockedButBypassed with UNIVERSAL, barrier-tethered reinstatement (every active barrier on the target must be defeated by a VALIDATED bypass — the RE-CRT 6.0 correction); an undefeated barrier governs (FR:DED/FR:BLK ≅ BlockedNoBypass). recrt:UndecidedOpen stays empty by construction (bipartite defeat). Both frontiers obey the same meta-rule: DERIVED, never authored." .
+frame:FrontierStatus rdfs:comment "FRAME's derived frontier (FR:UNT, FR:VIA, FR:PRM, FR:DED, FR:BLK, FR:RTY, FR:SOL) realizes RE-CRT's grounded open-leaf classification since ADR-0008: FR:RTY ≅ BlockedButBypassed with UNIVERSAL, barrier-tethered reinstatement (every active barrier on the target must be defeated by a VALIDATED bypass — the RE-CRT 6.0 correction); an undefeated barrier governs (FR:DED/FR:BLK ≅ BlockedNoBypass). recrt:UndecidedOpen stays empty by construction (bipartite defeat). Both frontiers obey the same meta-rule: DERIVED, never authored." .
 
 # ── 6. Recomputation loop ──
 frame:WatchCondition rdfs:seeAlso recrt:Thm3 .

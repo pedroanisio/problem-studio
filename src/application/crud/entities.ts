@@ -138,6 +138,40 @@ const iso639 = z
   .optional();
 const jsonOpt = z.record(z.string(), z.unknown()).optional();
 const strArrayOpt = z.array(z.string()).optional();
+/**
+ * The Phase-0 deduplication outputs, shared by Claim and Fact — ADR-0032.
+ *
+ * The server COMPUTES these (src/domain/dedup.ts) and returns them on every
+ * read, and until now the published read schema declared none of them. A Zod
+ * consumer generated from that schema is non-strict, so it dropped all four
+ * silently: the caller saw a clean object with the dedup verdict missing, and
+ * nothing anywhere reported a problem. Declared here so the contract admits
+ * what the service actually sends.
+ */
+const dedupReadFields = {
+  canonicalForm: {
+    type: "string",
+    description:
+      "DERIVED (Phase-0 dedup): the normalized statement the duplicate check hashes. Server-computed; "
+      + "never accepted from the request body.",
+  },
+  canonicalHashValue: {
+    type: "string",
+    description: "DERIVED: SHA-256 of `canonicalForm`. Unique per problem where present — the database backstop for exact duplicates.",
+  },
+  deduplicationConfidence: {
+    type: "number",
+    minimum: 0,
+    maximum: 1,
+    description: "DERIVED: confidence of the duplicate verdict recorded at `deduplicatedAt`.",
+  },
+  deduplicatedAt: {
+    type: "string",
+    format: "date-time",
+    description: "DERIVED: when the duplicate check last ran for this row. Absent means it has not run.",
+  },
+} as const;
+
 const strategyBasis = z.enum(["SB:TXT", "SB:LIT", "SB:DRV", "SB:HEU", "SB:ELM", "SB:CNT", "SB:EXT"]);
 const anyOperator = z.enum(ANY_OPERATORS);
 const failureModeSchema = z
@@ -382,11 +416,12 @@ export const ENTITIES: EntityDef[] = [
       writePath: {
         type: "string",
         description:
-          "System-set (ADR-0026): how this row reached the database. 'api' means it came through "
+          "System-set (ADR-0030): how this row reached the database. 'api' means it came through "
           + "this service; 'direct' means it did not. Stamped by a database trigger from the "
           + "transaction's `app.write_path`, so a client-supplied value is refused — a writer that "
           + "can set its own provenance provides none. Diagnosis, not prevention.",
       },
+      ...dedupReadFields,
     },
     lifecycleAudit: { stateField: "lifecycleStatus", auditTable: claimAuditLog, refField: "claimId" },
     semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
@@ -446,6 +481,14 @@ export const ENTITIES: EntityDef[] = [
     name: "Work",
     resource: "works",
     table: works,
+    serverReadFields: {
+      externalId: {
+        type: "string",
+        description:
+          "Stable external identifier (\"arxiv:2401.00001\", \"pubmed:38000000\") set by bulk import to make "
+          + "re-import idempotent. Returned on every read; not writable through CRUD.",
+      },
+    },
     ...schemas({
       kind: enumOf(workKind),
       title: reqText,
@@ -471,6 +514,25 @@ export const ENTITIES: EntityDef[] = [
     name: "Quotation",
     resource: "quotations",
     table: quotations,
+    // Server-set by POST /quotations/{id}/resolve and re-stamped by the sweep's
+    // GT-4 re-verification (src/application/frame/sweep.ts). ADR-0005 makes a
+    // quotation's resolvability part of what the evidence IS, so a consumer that
+    // silently drops these cannot tell a verified span from an unchecked one.
+    serverReadFields: {
+      resolvedAt: {
+        type: "string",
+        format: "date-time",
+        description: "When this quotation was last resolved against its source. Absent means never resolved.",
+      },
+      resolvedMatch: {
+        type: "boolean",
+        description: "Whether the stored body matched the source span at `resolvedAt`. False is a live mismatch, not an error.",
+      },
+      resolvedDigest: {
+        type: "string",
+        description: "SHA-256 of the source span seen at `resolvedAt`, so a later drift is provable rather than asserted.",
+      },
+    },
     references: [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "workId", target: "works", policy: "STRICT" },
@@ -503,6 +565,11 @@ export const ENTITIES: EntityDef[] = [
       { field: "claimId", target: "claims", policy: "STRICT" },
       { field: "workId", target: "works", policy: "ADVISORY" },
       { field: "quotationId", target: "quotations", policy: "STRICT" },
+      // ADR-0033: the execution that produced this evidence. STRICT and
+      // problem-scoped — naming a trial that does not exist, or one belonging to
+      // another problem, is worse than naming none, because it reads as
+      // provenance while pointing somewhere else.
+      { field: "trialId", target: "trials", scopeField: "problemId", policy: "STRICT" },
       { field: "addedByAgentId", target: "agents", policy: "STRICT" },
     ],
     ...schemas(
@@ -521,6 +588,10 @@ export const ENTITIES: EntityDef[] = [
         extractedText: optText,
         addedByAgentId: reqText,
         addedAt: tsReq,
+        // ADR-0033. OPTIONAL: a hand derivation, an import or a pinned citation
+        // legitimately has no execution behind it, so this is a link, never a
+        // requirement. The sweep lints execution-backed evidence that omits it.
+        trialId: optText,
         note: optText,
         // ADR-0011 (VISION v2): strength tier (defaulted from evidenceType in
         // the factory), environment binding, lifecycle, certificates.
@@ -628,6 +699,7 @@ export const ENTITIES: EntityDef[] = [
     name: "Fact",
     resource: "facts",
     table: facts,
+    serverReadFields: { ...dedupReadFields },
     dedup: { textField: "statement", scopeField: "problemId" },
     semanticDedup: { subjectField: "subject", predicateField: "predicate", scopeField: "problemId" },
     references: [
@@ -886,6 +958,16 @@ export const ENTITIES: EntityDef[] = [
     name: "FrameSession",
     resource: "frame-sessions",
     table: frameSessions,
+    serverReadFields: {
+      revalidatedAt: {
+        type: "string",
+        format: "date-time",
+        description:
+          "ADR-0022 (S5): this session's revalidation watermark — a claim is dirty FOR THIS SESSION when it "
+          + "changed after this timestamp. Server-set by the sweep; absent until this session sweeps, where "
+          + "`startedAt` is the fallback. A consumer that drops it cannot compute its own review queue.",
+      },
+    },
     references: [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "agentId", target: "agents", policy: "STRICT" },
@@ -1024,11 +1106,18 @@ export const ENTITIES: EntityDef[] = [
     name: "Direction",
     resource: "directions",
     table: directions,
-    references: [{ field: "problemId", target: "problems", policy: "STRICT" }],
+    references: [
+      { field: "problemId", target: "problems", policy: "STRICT" },
+      // ADR-0030: the direction→construction edge that lets a trial's outcome
+      // reach the construction frontier. STRICT and problem-scoped — a
+      // direction may not name a construction from another problem.
+      { field: "constructionId", target: "constructions", scopeField: "problemId", policy: "STRICT" },
+    ],
     ...schemas({
       problemId: reqText,
       directionId: reqText,
       status: enumOf(frontierStatus),
+      constructionId: optText,
       label: reqText,
       basis: strArrayOpt,
       proposed: z.boolean().optional(),
@@ -1200,6 +1289,23 @@ export const ENTITIES: EntityDef[] = [
           })
           .strict(),
         outcome: enumOf(trialOutcome),
+        // ADR-0033 — FRAME-VISION §Verifiers are claims too: "canaries in both
+        // directions — accept known-good inputs, reject known-bad ones". Typed
+        // rather than free jsonb: an untyped field would accept anything and the
+        // lint would be reading noise. Optional, so existing trials stay writable.
+        canaries: z
+          .array(
+            z
+              .object({
+                name: z.string().min(1),
+                /** `accept` = a known-GOOD input the verifier must admit;
+                 *  `reject` = a known-BAD one it must refuse. */
+                direction: z.enum(["accept", "reject"]),
+                passed: z.boolean(),
+              })
+              .strict(),
+          )
+          .optional(),
         failureMode: failureModeSchema.optional(),
         insights: z.array(insightSchema).optional(),
         residue: residueSchema.optional(),
@@ -1416,17 +1522,17 @@ export const ENTITIES: EntityDef[] = [
       { field: "claimId", target: "claims", policy: "STRICT" },
       { field: "changedByAgentId", target: "agents", policy: "STRICT" },
     ],
-    // ADR-0026 (A3): the quality axis and the system-actor columns are written
+    // ADR-0030 (A3): the quality axis and the system-actor columns are written
     // by the SYSTEM, never by a client — a caller that could author its own
     // audit row could author a false one. They are read-only surface.
     serverReadFields: {
       previousQualityStatus: {
         type: "string",
-        description: "Quality axis before a system-derived mutation (ADR-0026). Null for authored lifecycle transitions.",
+        description: "Quality axis before a system-derived mutation (ADR-0030). Null for authored lifecycle transitions.",
       },
       newQualityStatus: {
         type: "string",
-        description: "Quality axis after a system-derived mutation, e.g. the sweep's VRF→OPN demotion (ADR-0026).",
+        description: "Quality axis after a system-derived mutation, e.g. the sweep's VRF→OPN demotion (ADR-0030).",
       },
       previousQuarantined: {
         type: "boolean",
@@ -1450,7 +1556,7 @@ export const ENTITIES: EntityDef[] = [
     ...schemas({
       claimId: reqText,
       previousState: enumOf(claimLifecycleStatus).optional(),
-      // ADR-0026: optional on the write surface because a system-derived
+      // ADR-0030: optional on the write surface because a system-derived
       // mutation records the QUALITY axis instead. The database CHECK
       // (`claim_audit_log_records_a_transition`) holds that at least one axis
       // is present.

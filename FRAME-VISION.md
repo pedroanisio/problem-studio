@@ -1,5 +1,15 @@
 # A Map Through the Maze
 
+> **Where this sits.** [PURPOSE.md](./PURPOSE.md) says why the project exists and
+> [CLAUDE.md](./CLAUDE.md) says how to build it; this document says **what the system
+> must become**, and the other two defer to it. When a design question is about what
+> gets derived rather than authored, which layers may not be ungated, or what a
+> session may inherit, the answer is here. [README.md](./README.md) is the entry point
+> for humans, [CHANGELOG.md](./CHANGELOG.md) records how far the implementation has
+> actually come, and [docs/README.md](./docs/README.md) indexes the ADRs that carry
+> each decision out. Everything below is subject to
+> [@DISCLAIMER.md](./DISCLAIMER.md) — nothing here should be taken for granted.
+
 This exists so that we don't get trapped in circles or unnecessary complexity.
 
 It should act like a **map drawn while we are trying to escape from a maze**.

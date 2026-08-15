@@ -5,66 +5,17 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool, type PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-const tenantOwnedTables = [
-  "problems",
-  "session_assessments",
-  "justification_sets",
-  "leases",
-  "conformance_findings",
-  "agents",
-  "works",
-  "claims",
-  "facts",
-  "evidence",
-  "citations",
-  "quotations",
-  "findings",
-  "limitations",
-  "claim_relationships",
-  "clauses",
-  "constructions",
-  "obstructions",
-  "reductions",
-  "formal_models",
-  "watch_conditions",
-  "observations",
-  "claim_corrections",
-  "frame_sessions",
-  "proposed_trials",
-  "status_corrections",
-  "directions",
-  "resumptions",
-  "attack_plans",
-  "review_patches",
-  "tooling_updates",
-  "archived_records",
-  "trials",
-  "trial_artifacts",
-  "gate_records",
-  "structural_scans",
-  "breakthrough_classifications",
-  "entity_equivalences",
-  "property_equivalences",
-  "ontology_axioms",
-  "canonical_triple_candidates",
-  "reasoning_inferences",
-  "studios",
-  "questions",
-  "sources",
-  "problem_fragments",
-  "sessions",
-  "verifications",
-  "disputes",
-  "claim_resolutions",
-  "claim_audit_log",
-  "fact_relationships",
-  "deduplication_results",
-  "clause_status_updates",
-] as const;
+import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+// DERIVED, not restated. This list used to be 54 hand-written entries while the
+// schema declared 62 tables with a tenant_id column, so two tests titled "every
+// tenant-owned table" quietly meant "every entry in the array above" — the
+// mirror-image of the ADR-0023 §5 defect where three tables were listed and
+// never seeded. Adding a tenant-owned table now extends this list on the next
+// run, and the suite fails until the table is seeded below or declared in
+// RLS_EXEMPT_TABLES with a reason. That failure is the guard.
+import { tenantOwnedTables } from "../_helpers/tenant-owned-tables.js";
 
-const realPostgresUrl = process.env.REAL_POSTGRES_DATABASE_URL;
-
-type TenantOwnedTable = typeof tenantOwnedTables[number];
+type TenantOwnedTable = string;
 
 interface TableIsolationCase {
   table: TenantOwnedTable;
@@ -598,7 +549,7 @@ async function seedTenantOwnedRows(pool: Pool): Promise<void> {
   await seedOneTenant(pool, "tenant_b", "b");
 }
 
-describe.runIf(realPostgresUrl)("real Postgres tenant RLS proof", () => {
+describeRealPostgres("real Postgres tenant RLS proof", () => {
   let databaseName: string;
   let databaseUrl: string;
   let pool: Pool;
