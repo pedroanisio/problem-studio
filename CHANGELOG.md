@@ -14,6 +14,83 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [9.4.0] — 2026-08-15
+
+Ledger-integrity plan steps A5–A6. Additive: the detector built in 9.3.0 can now
+**run**, and one call finally answers "is this deployment healthy?".
+
+### Added
+
+- **`POST /problems/{id}/reconcile`.** 9.3.0 shipped `deriveConformance` as a
+  pure function with nothing calling it — a detector nobody runs is a detector
+  that does not exist. This runs it against a live problem, records every
+  divergence as a conformance finding, and (enforcing posture only) acts.
+
+  **Report-only by default** (decision I1), and enforcement is *not a client's
+  decision*: `posture: "enforce"` additionally requires the operator to have set
+  `RECONCILE_ENFORCE_ENABLED`. Asking for it otherwise is **refused with a 422**,
+  never downgraded — a 200 reading `acted: 0` would look exactly like a clean
+  ledger, which is the lie this plan exists to remove.
+
+  Under enforcement: an unsupported claim is demoted to `OPN` — **never `RFT`,
+  because unsupported is not false**; a claim whose *support* is inadmissible is
+  quarantined rather than demoted; and a cycle is reported and acted on by
+  nothing, since every member is equally implicated and demoting all of them
+  could empty a problem over one bad edge. Every action writes an audit row with
+  `systemActor: "reconcile"` and increments
+  `frame_conformance_findings_total{law, rule, action}`.
+
+- **`GET /problems/{id}/conformance-findings`.** What reconciliation has found,
+  with `observedAt` (first seen, **never bumped** — the age is what separates a
+  fresh bug from rot) and `resolvedAt` (closed when a later run no longer derives
+  it). Findings are **closed, never deleted**: the record that it happened is the
+  point.
+
+- **`GET /system/state`** — the rules, the ledger, the divergence and the
+  coverage in one authenticated, tenant-scoped call. Previously this needed three
+  surfaces and a manual join, so nobody did it.
+
+  The coverage section is what keeps the rest honest: a clean ledger and an
+  unchecked law both produce zero findings, so `coverage.undetected` and
+  `divergence.uncheckedLaws` are published beside the counts. **Read a law's
+  absence from the findings as _unchecked_, never as _clean_.** Also reports how
+  often each law has refused a write in this process, so a gate that has rotted
+  into a no-op is visible.
+
+- **`conformance_findings` table**, with full RLS, **seeded in the RLS proof**
+  rather than merely listed (ADR-0023 found three tables that were listed and
+  never seeded, so their isolation was *unproven*). Deliberately **not** a CRUD
+  entity: the generic factory would give it `POST`/`PATCH`/`DELETE`, and a client
+  able to delete a finding could erase the evidence of its own divergence. The
+  reconciliation run is the only writer.
+
+### Configuration
+
+- **`RECONCILE_ENFORCE_ENABLED`** (default: unset/off). Documented in
+  `.env.example`. With it unset, reconciliation reports and mutates nothing.
+
+### Migration
+
+`drizzle/0049_brown_earthquake.sql`. Creates `conformance_findings` with a
+partial unique index on `(problem, law, rule, subject)` **where `resolved_at IS
+NULL`**, so re-running cannot duplicate an open finding while the same divergence
+recurring later is a new event with its own age. Adds the tenant-stamp trigger,
+RLS policy and grants. Nothing existing is touched.
+
+### Notes
+
+- **The read model is scoped by an explicit tenant predicate, not by RLS alone.**
+  Every other route reaches a problem row and calls `enforceTenant`; a
+  tenant-wide aggregate has no such row, so RLS would be the only thing between
+  one tenant's counts and another's. Found by a test, not by review — the pg-mem
+  harness has no RLS, so the route showed another tenant's claims.
+- **Unreviewed is counted per session against that session's own watermark.**
+  Aggregating problem-wide is the exact bug ADR-0022 fixed.
+- **What this does not do:** it still enforces nothing on the write path, and it
+  acts only on the six laws the derivation can decide — the other nine remain
+  unchecked and say so. A8 proves the detector against real bypasses; A9 adds
+  database backstops.
+
 ## [9.3.0] — 2026-08-15
 
 Ledger-integrity plan steps A3–A4. Additive. Closes a hole that existed in every

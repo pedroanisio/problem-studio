@@ -114,6 +114,23 @@ export interface ConformanceFinding {
   readonly rule: string;
   readonly subjectType: "claim" | "justificationSet" | "claimRelationship";
   readonly subjectId: string;
+  /**
+   * The claim a reconciliation run can ACT on, which is not always the subject.
+   *
+   * For a claim-subject finding it is the subject itself. For a structural one
+   * it is the claim the broken structure holds UP — a justification set's
+   * `claimId`, or a `depends_on` edge's `fromClaimId`, because the edge
+   * `from -> to` makes `to` a premise OF `from` and it is `from` whose support
+   * is defective.
+   *
+   * `null` for a CYCLE, deliberately: every member is equally implicated.
+   * Picking one to demote would be arbitrary, and demoting all of them could
+   * empty a problem over one bad edge. A cycle is reported and repaired by hand.
+   *
+   * Computed here rather than by the consumer so reconciliation cannot disagree
+   * with the derivation that produced the finding.
+   */
+  readonly affectedClaimId: string | null;
   /** Human-readable, and specific enough to act on without re-deriving. */
   readonly detail: string;
   /**
@@ -191,6 +208,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
         rule: "claim-evidence-law",
         subjectType: "claim",
         subjectId: claim.id,
+        affectedClaimId: claim.id,
         detail: `stored ${claim.qualityStatus}, but the record does not support it: ${evidenceErrors.join("; ")}`,
         observed: claim.qualityStatus,
       });
@@ -207,6 +225,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
         rule: "claim-verification-record",
         subjectType: "claim",
         subjectId: claim.id,
+        affectedClaimId: claim.id,
         detail: `stored ${claim.qualityStatus}, but ${verificationErrors.join("; ")}`,
         observed: claim.qualityStatus,
       });
@@ -227,6 +246,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
           rule: "evidence-void-terminal",
           subjectType: "claim",
           subjectId: claim.id,
+          affectedClaimId: claim.id,
           detail:
             `stored ${claim.qualityStatus}, but every supporting evidence row is voided ` +
             `(${voided.map((e) => e.id).sort().join(", ")}) — voiding is terminal, so this claim has no admissible support left`,
@@ -241,6 +261,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
         rule: "min-strength-not-met",
         subjectType: "claim",
         subjectId: claim.id,
+        affectedClaimId: claim.id,
         detail:
           `this claim declares minStrength '${claim.minStrength}' and its best valid supporting ` +
           `evidence does not meet it`,
@@ -268,6 +289,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
       rule: "claim-dag-acyclic",
       subjectType: "claimRelationship",
       subjectId: cycle.replace(/^cycle through /, ""),
+      affectedClaimId: null,
       detail: `support is circular: ${cycle}`,
       observed: null,
     });
@@ -288,6 +310,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
       rule: "justification-acyclic",
       subjectType: "justificationSet",
       subjectId: cycle.replace(/^cycle through /, ""),
+      affectedClaimId: null,
       detail: `justification is circular: ${cycle}`,
       observed: null,
     });
@@ -305,6 +328,8 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
     members: readonly string[];
     frameSessionId: string | null | undefined;
     sessionKnown: boolean;
+    /** The claim this structure holds up — what A5 acts on. */
+    holds: string;
   }> = [
     ...record.justificationSets.map((set) => ({
       subjectType: "justificationSet" as const,
@@ -312,6 +337,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
       members: set.members,
       frameSessionId: set.frameSessionId,
       sessionKnown: true,
+      holds: set.claimId,
     })),
     ...record.relationships
       .filter((rel) => rel.type === "depends_on")
@@ -321,6 +347,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
         members: [rel.toClaimId],
         frameSessionId: rel.frameSessionId,
         sessionKnown: rel.frameSessionId !== undefined,
+        holds: rel.fromClaimId,
       })),
   ];
 
@@ -332,6 +359,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
         rule: "conflict-quarantine",
         subjectType: holder.subjectType,
         subjectId: holder.id,
+        affectedClaimId: holder.holds,
         detail:
           `these premises are quarantined by an unresolved conflict and cannot hold anything up: ` +
           `${quarantined.join(", ")}`,
@@ -346,6 +374,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
         rule: "session-required",
         subjectType: holder.subjectType,
         subjectId: holder.id,
+        affectedClaimId: holder.holds,
         detail:
           "this row leans on a premise without naming the acting session — an undeclared session " +
           "is an undisposed premise (ADR-0021; the column was added nullable with no backfill, so " +
@@ -365,6 +394,7 @@ export function deriveConformance(record: ConformanceRecord): ConformanceFinding
         rule: "use-forces-disposition",
         subjectType: holder.subjectType,
         subjectId: holder.id,
+        affectedClaimId: holder.holds,
         detail:
           `these premises are not 'accepted' in session ${holder.frameSessionId} and may not be ` +
           `leaned on: ${undisposed.join(", ")}`,

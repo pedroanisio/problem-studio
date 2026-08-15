@@ -98,6 +98,17 @@ export class Counter {
   get(labels: Labels = {}): number {
     return this.values.get(labelKey(labels))?.value || 0;
   }
+  /**
+   * Every series, for callers that need to aggregate rather than look one up.
+   *
+   * A6's state view sums refusals per LAW across all its rules, which cannot be
+   * done with `get()` without enumerating rule names — and a hand-kept list of
+   * rule names beside the registry is exactly the drift this project removes.
+   * Returns copies: a reader must not be able to mutate the counter.
+   */
+  series(): Array<{ labels: Labels; value: number }> {
+    return [...this.values.values()].map((v) => ({ labels: { ...v.labels }, value: v.value }));
+  }
   toText(): string {
     const lines: string[] = [];
     lines.push("# HELP " + this.name + " " + this.help);

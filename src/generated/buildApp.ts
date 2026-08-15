@@ -36,6 +36,8 @@ import { registerShaclRoutes } from "../application/rdf/shacl.js";
 import { registerReasoningRoutes } from "../application/reasoning/routes.js";
 import { registerFrontierRoutes } from "../application/frontier.js";
 import { registerVocabularyRoutes } from "../application/frame/vocabulary.js";
+import { registerReconcileRoutes } from "../application/frame/reconcile.js";
+import { registerSystemStateRoutes } from "../application/frame/system-state.js";
 import { registerQuotationResolveRoute } from "../application/quotations/resolve-route.js";
 import { registerDossierRoutes } from "../application/frame/dossier.js";
 import { registerSlateRoutes } from "../application/frame/slate.js";
@@ -184,6 +186,17 @@ export async function buildApp(deps: BuildAppDeps = {}) {
   // GET /frame/vocabulary — mechanized FRAME vocabulary + rules (live enums +
   // canonical docs). Public reference data; cannot drift from the enforced schema.
   registerVocabularyRoutes(app);
+
+  // POST /problems/:id/reconcile — ADR-0027 (A5): derive where stored state
+  // disagrees with what the record supports, record each divergence as a
+  // conformance finding, and (enforcing posture only, gated on the operator's
+  // RECONCILE_ENFORCE_ENABLED) act on it. Report-only by default.
+  registerReconcileRoutes(app);
+
+  // GET /system/state — ADR-0027 (A6): the rules, the ledger, the divergence and
+  // the COVERAGE in one call, so "no divergence" and "not checked" are
+  // distinguishable without visiting three surfaces and joining by hand.
+  registerSystemStateRoutes(app);
 
   // POST /quotations/:id/resolve — ADR-0005 resolvable evidence: check the
   // quotation against the doc-ray/scrapper span its sourceLocator cites and

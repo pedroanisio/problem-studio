@@ -394,6 +394,9 @@ again**: your disposition is now older than the claim.
 | Live enums + transition matrix | `GET /frame/vocabulary` |
 | Every enforced law + coverage gap | `GET /frame/laws` |
 | Who changed a claim (and whether it was the system) | `GET /claim-audit-log?limit=200` |
+| Does the record still support what is stored? | `POST /problems/{id}/reconcile` |
+| What has diverged, and for how long | `GET /problems/{id}/conformance-findings?state=open` |
+| Is this deployment healthy? | `GET /system/state` |
 | Error class reference | `GET /errors/{error_class}` |
 | RDF projection / SPARQL | `GET /problems/{problemId}/export` · `POST /problems/{problemId}/rdf/query` |
 
@@ -419,6 +422,23 @@ Claims also carry `writePath`: `'api'` if the row came through this service,
 ledger you are reasoning over means something wrote around the gates, and none
 of the laws below were checked for it. Guide:
 [docs/ledger-provenance.md](../../../docs/ledger-provenance.md).
+
+## Checking your own work
+
+`POST /problems/{id}/reconcile` asks the question the write gates never do: given
+what is stored **right now**, does the record still support it? Run it after a
+session that voided evidence, resolved a contradiction, or superseded a claim —
+the gates check writes going in, not the state they leave behind.
+
+It is **report-only** unless the operator enabled enforcement, so it is safe to
+run: nothing is mutated and you get a list of divergences keyed by law. Asking
+for `posture: "enforce"` on a server that has not enabled it is refused rather
+than quietly downgraded, so a 200 always means what it says.
+
+**Read a small `divergent` count carefully.** `GET /system/state` reports
+`divergence.uncheckedLaws` — the laws no detector decides. Zero findings for
+those means *unchecked*, not *clean*. Nine of the fifteen laws are in that list
+today.
 
 ## Transport
 

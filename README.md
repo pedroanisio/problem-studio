@@ -85,6 +85,16 @@ This work is subject to the methodological caveats and commitments described in 
   write gates' own predicates, because a detector that disagrees with its gate is
   worse than no detector.
 
+- [ADR-0027: The Reconciliation Run and the System-State Read Model](./docs/adr/0027-reconciliation-and-system-state.md)
+  (9.4.0) gives the detector a way to **run**. `POST /problems/{id}/reconcile`
+  records every divergence as a persisted finding and — only when the operator
+  has enabled it — demotes an unsupported claim to `OPN` (never `RFT`:
+  unsupported is not false) or quarantines one whose *support* is inadmissible.
+  Asking to enforce when the server has not enabled it is **refused**, never
+  quietly downgraded. `GET /system/state` answers "is this deployment healthy?"
+  in one call, and publishes **which laws are not checked at all** beside the
+  counts — so zero findings is never mistaken for a clean ledger.
+
 **The agent contract, in one line:** *branch on `code`, dispatch on
 `remediation.action`, retry iff `retryable` — never parse `detail`.* Every
 rejected write carries the FRAME invariant it violated in `law`, a stable
@@ -431,6 +441,7 @@ Beyond the CRUD surface above, these routes are registered from
 | RDF / triple store (Phase 1) | `POST /sparql`, `POST /problems/{id}/sync`, `POST /problems/{id}/rdf/query`, `GET /problems/{id}/export`, `GET /problems/{id}/validate` | [rdf/](./src/application/rdf/) |
 | Evaluation | `GET /problems/{id}/metrics`, `GET /problems/{id}/brief`, `GET /problems/{id}/generativeness` | [evaluation/](./src/application/evaluation/) |
 | FRAME | `GET /frame/vocabulary`, `GET /frame/laws`, `GET /problems/{id}/dossier`, `GET /problems/{id}/frontier` | [frame/](./src/application/frame/) |
+| Reconciliation (ADR-0027) | `POST /problems/{id}/reconcile`, `GET /problems/{id}/conformance-findings`, `GET /system/state` — run the detector, read what it found, and see which laws nothing checks | [frame/reconcile.ts](./src/application/frame/reconcile.ts), [frame/system-state.ts](./src/application/frame/system-state.ts) |
 | Provenance (ADR-0026) | `GET /claim-audit-log` — authored **and** system-derived mutations; `claims.writePath` says whether a row came through this API | [audit/](./src/application/audit/), [conformance.ts](./src/domain/conformance.ts) |
 | Resolvable evidence (ADR-0005) | `POST /quotations/{id}/resolve` — check a quotation against the doc-ray/scrapper span its `sourceLocator` cites; mints a GT-4 gate record (`DOC_RAY_URL`/`SCRAPPER_URL` hooks) | [quotations/](./src/application/quotations/) |
 | Dedup review | `GET /dedup-reviews`, `POST /dedup-reviews/{id}/resolve` | [dedup-review.ts](./src/application/dedup-review.ts) |

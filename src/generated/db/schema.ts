@@ -2356,6 +2356,67 @@ export const questions = pgTable(
 // and a re-acquire by the holder is idempotent rather than a second row.
 export const leaseSubjectType = pgEnum("lease_subject_type", ["claim", "direction"]);
 
+/**
+ * Conformance findings — ADR-0027 (A5).
+ *
+ * A finding is "this row's stored state is not supported by the record". That
+ * belongs in neither of the two tables it superficially resembles:
+ * `gateRecords` is clause/trial-scoped and describes a VERIFICATION act, and
+ * `findings` means an empirical finding ABOUT THE PROBLEM. Recording a
+ * self-audit result in either would be a category error that quietly corrupts
+ * both — a reader counting empirical findings would start counting our bugs.
+ *
+ * NOT registered as a CRUD entity, deliberately. The generic factory would give
+ * it POST/PATCH/DELETE, and a client able to delete a conformance finding could
+ * erase the evidence of its own divergence. The only writer is the
+ * reconciliation run.
+ */
+export const conformanceFindings = pgTable(
+  "conformance_findings",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+    problemId: text("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    /** A1's registry id, so a finding, a refusal and a metric name one rule. */
+    law: text("law").notNull(),
+    rule: text("rule").notNull(),
+    /** The row that is wrong (a claim, a justification set, a relationship). */
+    subjectType: text("subject_type").notNull(),
+    subjectId: text("subject_id").notNull(),
+    /** The claim a run can ACT on — null for a cycle, where no member is more
+     *  guilty than any other. Not a foreign key: a finding must survive the
+     *  claim's deletion, or the audit trail loses exactly the interesting rows. */
+    affectedClaimId: text("affected_claim_id"),
+    detail: text("detail").notNull(),
+    /** The stored value that disagreed with the record. */
+    observed: text("observed"),
+    /** reported | demoted | quarantined — what the run actually did. */
+    action: text("action").notNull(),
+    /** First seen. NOT bumped on re-observation: "how long has this been wrong"
+     *  is the question that distinguishes a fresh bug from rot. */
+    observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
+    /** Set when a later run no longer derives it. Closed, never deleted. */
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => ({
+    byTenant: index("conformance_findings_tenant_idx").on(t.tenantId),
+    byProblem: index("conformance_findings_problem_idx").on(t.problemId),
+    byLaw: index("conformance_findings_law_idx").on(t.law),
+    byResolved: index("conformance_findings_resolved_at_idx").on(t.resolvedAt),
+    /** One OPEN finding per (problem, law, rule, subject): re-running must not
+     *  duplicate. Resolved rows are excluded so the same divergence recurring
+     *  later is a NEW event with its own age, not a resurrection of the old. */
+    oneOpenPerSubject: uniqueIndex("conformance_findings_open_uq")
+      .on(t.problemId, t.law, t.rule, t.subjectType, t.subjectId)
+      .where(sql`resolved_at IS NULL`),
+  }),
+);
+
 export const leases = pgTable(
   "leases",
   {

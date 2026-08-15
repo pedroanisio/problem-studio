@@ -1,0 +1,230 @@
+---
+disclaimer:
+  notice: >-
+    No information within this document should be taken for granted.
+    Any statement or premise not backed by a real logical definition
+    or verifiable reference may be invalid, erroneous, or a hallucination.
+  generated_by: "Claude Opus 5 (1M context) via Claude Code"
+  date: "2026-08-15"
+---
+
+# Reconciliation: running the detector, and reading the result
+
+This work is subject to the methodological caveats and commitments described in
+[@DISCLAIMER.md](../DISCLAIMER.md).
+> No statement or premise not backed by a real logical definition or verifiable
+> reference should be taken for granted.
+
+Back to [docs/README.md](./README.md) · [root README](../README.md) ·
+ADR: [0027](./adr/0027-reconciliation-and-system-state.md) ·
+See also: [ledger-provenance.md](./ledger-provenance.md)
+
+---
+
+## What this is for
+
+The FRAME laws are enforced **on the way in**, at a gate in the HTTP write path.
+Reconciliation asks the opposite question: *given what is stored right now, does
+the record still support what the rows claim?*
+
+Four things produce a ledger that no gate would admit today:
+
+- a gate added after a row was written (ADR-0021's mandatory session was
+  deliberately not backfilled);
+- a bug since fixed, whose rows survived the fix;
+- a sweep that demoted a premise while a dependent claim was never re-derived;
+- **a writer with a direct database connection**, against which the HTTP gates
+  are not a control at all (see `writePath` in
+  [ledger-provenance.md](./ledger-provenance.md)).
+
+---
+
+## 1. Running it
+
+```bash
+curl -sX POST "$API/problems/$PROBLEM_ID/reconcile" \
+  -H "authorization: Bearer $JWT" -H 'content-type: application/json' -d '{}'
+```
+
+```jsonc
+{
+  "problemId": "…",
+  "posture": "report",
+  "ranAt": "2026-08-15T…",
+  "checked": 15,          // laws in the registry
+  "divergent": 1,
+  "acted": 0,             // always 0 under "report"
+  "resolved": 0,          // open findings this run no longer derives
+  "findings": [{
+    "law": "ADR-0011:evidence-lifecycle",
+    "rule": "evidence-void-terminal",
+    "subjectType": "claim",
+    "subjectId": "…",
+    "affectedClaimId": "…",
+    "detail": "stored VRF, but every supporting evidence row is voided …",
+    "observed": "VRF",
+    "action": "reported"
+  }]
+}
+```
+
+`checked: 15` counts the laws in the **registry**, not the laws this run could
+decide. Six have detectors; the other nine are reported as unchecked by
+[`GET /system/state`](#3-the-system-state-view). Never read a small `divergent`
+as a clean ledger without looking at `uncheckedLaws`.
+
+### Report-only is the default, and enforcement is not yours to enable
+
+```bash
+# Refused (422) unless the OPERATOR set RECONCILE_ENFORCE_ENABLED:
+curl -sX POST "$API/problems/$PROBLEM_ID/reconcile" \
+  -H "authorization: Bearer $JWT" -H 'content-type: application/json' \
+  -d '{"posture":"enforce"}'
+```
+
+Two gates, deliberately: the request parameter **and** the server-side flag.
+
+The refusal matters as much as the feature. A helpful implementation would
+downgrade to report-only and return `200 { "acted": 0 }` — which a caller would
+reasonably read as *the ledger was clean*. It is refused instead, and the
+refusal names the environment variable.
+
+---
+
+## 2. What enforcement actually does
+
+| Divergence | Action | Why |
+|---|---|---|
+| The claim's own record does not support its status (`C2`, `ADR-0011:*`) | **demote to `OPN`** | Unsupported is not false |
+| The claim's *support* is inadmissible (`VISION:methodic-doubt`, `VISION:contradiction`) | **quarantine** | The claim may be true; its justification is not usable |
+| A cycle (`C5`) | **report only** | Every member is equally implicated |
+| A law with no declared policy | **report only** | A detector can arrive before a decision does |
+
+Three rules worth stating plainly, because each is a way this could damage a
+ledger:
+
+1. **`OPN`, never `RFT`.** A claim whose evidence was voided has lost its
+   standing, not acquired a refutation. Writing `RFT` would assert something the
+   record does not support — the same defect this machinery exists to remove,
+   pointing the other way.
+2. **Quarantine says only what is true.** ADR-0014's quarantine means *unusable
+   as a premise until resolved*. Demoting instead would make a claim about the
+   claim that its record does not make.
+3. **No action without a target.** Picking one claim out of a cycle is
+   arbitrary; demoting all of them could empty a problem over a single bad edge.
+
+A claim is acted on **once**, however many findings name it. Demotion wins over
+quarantine, because it subsumes it.
+
+Every action writes an audit row with `systemActor: "reconcile"` and the causing
+law (see [ledger-provenance.md](./ledger-provenance.md)), and increments
+`frame_conformance_findings_total{law, rule, action}`.
+
+---
+
+## 3. Reading what it found
+
+```bash
+curl -s "$API/problems/$PROBLEM_ID/conformance-findings?state=open" \
+  -H "authorization: Bearer $JWT"
+```
+
+`state` is `open`, `resolved`, or `all` (default). The query schema is strict —
+a parameter the handler cannot honour is refused, not ignored.
+
+Two fields carry the weight:
+
+- **`observedAt` — first seen, and never bumped on re-observation.** "How long
+  has this been wrong" is the question that separates a fresh bug from rot, and
+  the only reason findings are persisted rather than returned and forgotten.
+- **`resolvedAt` — set when a later run no longer derives the divergence.**
+  Findings are **closed, never deleted**: the record that it happened is the
+  point. Without closing, the open count only grows and stops meaning anything.
+
+Re-running does not duplicate an open finding. The same divergence recurring
+*after* it was resolved is a **new** finding with its own age, not a resurrection
+of the old one.
+
+> There is **no route that creates or deletes a finding.** The reconciliation run
+> is the only writer, and `conformance_findings` is deliberately not a CRUD
+> entity — a client able to delete a finding could erase the evidence of its own
+> divergence.
+
+---
+
+## 4. The system-state view
+
+```bash
+curl -s "$API/system/state" -H "authorization: Bearer $JWT"
+```
+
+Four sections in one authenticated, tenant-scoped call:
+
+```jsonc
+{
+  "rules": [{ "id": "C2", "enforcedBy": "…", "detector": "…", "backstop": null,
+              "refusals": 12, "openFindings": 1 }],
+  "coverage": { "total": 15, "withDetector": 6, "withBackstop": 3,
+                "fullBackstops": 0, "undetected": [...], "unbacked": [...] },
+  "ledger": { "claims": { "ASR": 40, "VRF": 3 }, "quarantined": 0, "dirty": 2,
+              "openSessions": [{ "frameSessionId": "…", "unreviewed": 5 }] },
+  "divergence": { "openFindings": 1, "resolvedFindings": 4,
+                  "byLaw": { "ADR-0011:evidence-lifecycle": 1 },
+                  "oldestObservedAt": "…", "oldestAgeSeconds": 91240,
+                  "uncheckedLaws": [...] }
+}
+```
+
+### Read zero findings correctly
+
+**A clean ledger and an unchecked law both produce zero findings.** That is why
+`coverage.undetected` and `divergence.uncheckedLaws` are published beside the
+counts. A view that could not tell them apart would report a system as healthy
+when most of its rules are unenforced outside the write path — "no divergence
+found" over a law nothing checks is the same lie as a green test that asserts
+nothing.
+
+So: **absence from `byLaw` means _unchecked_ for any law in `uncheckedLaws`, and
+_clean_ only for the rest.**
+
+Likewise `fullBackstops: 0` is the honest headline for backstops: three laws have
+a database constraint and **not one is held completely**, so `withBackstop: 3`
+alone would read as more coverage than exists.
+
+### Other things it tells you
+
+- **`rules[].refusals`** — how often each law has refused a write **in this
+  process** (a restart resets it; that is what a counter means). A law whose
+  refusals sit at flat zero over a long window is either genuinely unreachable or
+  has rotted into a no-op, and until detectors cover everything this is the only
+  signal that separates the two.
+- **`ledger.openSessions[].unreviewed`** — counted **per session against that
+  session's own watermark** (ADR-0022). Aggregating problem-wide is exactly the
+  bug ADR-0022 fixed: one agent's sweep silently emptying another's queue. A
+  session is *open* when it has neither a verdict nor a termination reason — the
+  same test the session-boundary law uses.
+
+---
+
+## 5. Operating it
+
+| | |
+|---|---|
+| **Enable enforcement** | `RECONCILE_ENFORCE_ENABLED=1` (default: off) |
+| **Metrics** | `frame_conformance_findings_total{law, rule, action}` |
+| **Log event** | `conformance.finding` |
+| **Audit rows** | `claim-audit-log`, `systemActor: "reconcile"` |
+
+The plan recommends leaving enforcement **off** until A8's adversarial suite has
+proved the detector against real bypasses. Turning it on earlier is possible and
+is the operator's call; the flag exists so that it is a decision rather than a
+default.
+
+A useful rate, once reconciliation runs on a schedule:
+
+```promql
+sum by (law) (rate(frame_conformance_findings_total{action!="reported"}[24h]))
+```
+
+Rising divergence with a flat refusal rate means writes are getting in around the
+gates — check `claims.write_path` for `'direct'`.

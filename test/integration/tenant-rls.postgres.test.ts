@@ -10,6 +10,7 @@ const tenantOwnedTables = [
   "session_assessments",
   "justification_sets",
   "leases",
+  "conformance_findings",
   "agents",
   "works",
   "claims",
@@ -359,6 +360,22 @@ async function seedOneTenant(client: Pool, tenantId: "tenant_a" | "tenant_b", su
       VALUES ($1, $2, $3, 'claim', $4, $5, now(), now() + interval '1 hour', now(), now())
     `,
     [rowId("leases", suffix), tenantId, problemId, claimId, frameSessionId],
+  );
+  // ADR-0027: a conformance finding names WHICH tenant's ledger diverged and
+  // where. That makes it MORE sensitive than ordinary problem data, not less —
+  // a leak tells another tenant exactly where your ledger is weak. Seeded here
+  // rather than merely listed: ADR-0023 found three tables that were listed and
+  // never seeded, so their isolation was UNPROVEN rather than broken.
+  await client.query(
+    `
+      INSERT INTO conformance_findings (
+        id, tenant_id, problem_id, law, rule, subject_type, subject_id, affected_claim_id,
+        detail, observed, action, observed_at, created_at, updated_at
+      )
+      VALUES ($1, $2, $3, 'C2', 'claim-evidence-law', 'claim', $4, $4,
+              'stored VRF, but the record does not support it', 'VRF', 'reported', now(), now(), now())
+    `,
+    [rowId("conformance_findings", suffix), tenantId, problemId, claimId],
   );
   await client.query(
     `

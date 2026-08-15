@@ -440,6 +440,63 @@ describe("A4 — the conformance derivation", () => {
       }
     });
 
+    it("names the CLAIM a finding is actionable against, which is not always the subject", () => {
+      // A5 has to act on a claim. For a claim-subject finding that is the subject
+      // itself; for a structural one it is the claim the broken structure holds
+      // UP — the set's `claimId`, or a depends_on edge's `fromClaimId`. Without
+      // this, reconciliation would have to re-derive the mapping and could
+      // disagree with the derivation that produced the finding.
+      const record: ConformanceRecord = {
+        ...EMPTY,
+        claims: [claim({ id: "holder" }), claim({ id: "premise" })],
+        justificationSets: [{ id: "j1", claimId: "holder", members: ["premise"], frameSessionId: null }],
+      };
+      const finding = deriveConformance(record).find((f) => f.law === "VISION:methodic-doubt")!;
+      expect(finding.subjectId, "the subject is the row that is wrong").toBe("j1");
+      expect(finding.affectedClaimId, "the claim to act on is the one it holds up").toBe("holder");
+    });
+
+    it("names the depends_on SOURCE as the affected claim, not the premise", () => {
+      // The edge `from -> to` makes `to` a premise OF `from`. It is `from` whose
+      // support is defective, so quarantining `to` would punish the wrong claim.
+      const record: ConformanceRecord = {
+        ...EMPTY,
+        claims: [claim({ id: "dependent" }), claim({ id: "bad-premise", quarantined: true })],
+        relationships: [
+          { id: "r1", fromClaimId: "dependent", toClaimId: "bad-premise", type: "depends_on" },
+        ],
+      };
+      const finding = deriveConformance(record).find((f) => f.law === "VISION:contradiction")!;
+      expect(finding.affectedClaimId).toBe("dependent");
+    });
+
+    it("leaves a CYCLE with no affected claim — every member is equally implicated", () => {
+      // Deliberately null. Picking one claim out of a cycle to demote would be
+      // arbitrary, and demoting all of them could empty a problem over one bad
+      // edge. A cycle is reported and repaired by hand.
+      const record: ConformanceRecord = {
+        ...EMPTY,
+        claims: [claim({ id: "c1" }), claim({ id: "c2" })],
+        relationships: [
+          { id: "r1", fromClaimId: "c1", toClaimId: "c2", type: "depends_on", frameSessionId: "s1" },
+          { id: "r2", fromClaimId: "c2", toClaimId: "c1", type: "depends_on", frameSessionId: "s1" },
+        ],
+        sessionAssessments: [
+          { id: "a1", frameSessionId: "s1", claimId: "c1", disposition: "accepted" },
+          { id: "a2", frameSessionId: "s1", claimId: "c2", disposition: "accepted" },
+        ],
+      };
+      for (const finding of deriveConformance(record).filter((f) => f.law === "C5")) {
+        expect(finding.affectedClaimId).toBeNull();
+      }
+    });
+
+    it("a claim-subject finding is actionable against itself", () => {
+      const findings = deriveConformance({ ...EMPTY, claims: [claim({ qualityStatus: "VRF" })] });
+      expect(findings[0].affectedClaimId).toBe("c1");
+      expect(findings[0].affectedClaimId).toBe(findings[0].subjectId);
+    });
+
     it("is deterministic — the same record derives the same findings in the same order", () => {
       // A reconciliation run diffs against the previous run. Nondeterministic
       // ordering would make every run look like it found something new.

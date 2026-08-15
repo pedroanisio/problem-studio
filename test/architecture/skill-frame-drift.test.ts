@@ -119,7 +119,11 @@ describe("the FRAME skill names only identifiers the server emits", () => {
     );
     // `leases` is a frame SERVICE route (ADR-0023), not a CRUD entity: acquire,
     // renew and release carry contention semantics a uniform PATCH cannot express.
-    const NON_CRUD = new Set(["problems", "errors", "frame", "openapi", "healthz", "docs", "redoc", "leases"]);
+    // `system` is the A6 state view (ADR-0027): a read model over the registry,
+    // the ledger and the findings — deliberately not an entity.
+    const NON_CRUD = new Set([
+      "problems", "errors", "frame", "openapi", "healthz", "docs", "redoc", "leases", "system",
+    ]);
 
     const unknown = [...called].filter((r) => !resources.has(r) && !NON_CRUD.has(r));
     expect(unknown, `not a CRUD resource or known route: ${unknown.join(", ")}`).toEqual([]);

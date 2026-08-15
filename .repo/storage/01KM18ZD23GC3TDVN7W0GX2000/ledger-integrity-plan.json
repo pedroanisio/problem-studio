@@ -2,7 +2,7 @@
   "schemaVersion": "0.3.0",
   "metadata": {
     "planId": "ledger-integrity",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "createdAt": "2026-08-15T03:00:00+00:00",
     "updatedAt": "2026-08-15T04:00:00+00:00",
     "authorId": "operator",
@@ -1191,7 +1191,7 @@
       "commitTemplate": "feat(integrity): reconciliation run over the conformance derivation",
       "validationBudget": {
         "valReq": 4,
-        "valDone": 0
+        "valDone": 4
       }
     },
     {
@@ -1276,7 +1276,7 @@
       "commitTemplate": "feat(integrity): one view of the rules, the ledger and what is not checked",
       "validationBudget": {
         "valReq": 3,
-        "valDone": 0
+        "valDone": 3
       },
       "resourceRequirements": {
         "simultaneousResources": [
