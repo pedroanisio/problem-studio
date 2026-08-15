@@ -42,6 +42,28 @@ export const log = pino({
   redact: LOGGER_REDACT_PATHS.length > 0 ? { paths: [...LOGGER_REDACT_PATHS], censor: "[REDACTED]" } : undefined,
 });
 
+/**
+ * ADR-0024 (A2): the DENOMINATOR for enforcement.
+ *
+ * A refusal count alone cannot say whether a gate is load-bearing or vestigial —
+ * ten refusals mean one thing against a hundred writes and another against ten.
+ * This counts writes SUBJECT to a gate, by outcome.
+ *
+ * Deliberately per-entity, not per-law: a write that passes five gates cannot
+ * say which one "would have" fired, so a per-law denominator would be invented
+ * rather than measured. `frame_law_refusals_total` carries the per-law signal;
+ * this carries the volume it happened against.
+ */
+export function countGatedWrite(entity: string, outcome: "allowed" | "refused"): void {
+  try {
+    metrics
+      .counter("frame_gated_writes_total", "Writes subject to a FRAME gate, by entity and outcome (ADR-0024).")
+      .inc({ entity, outcome });
+  } catch {
+    // Telemetry observes the contract; it never shapes it.
+  }
+}
+
 export function spanName(opKind: string, op: string) {
   return opKind + "." + op;
 }

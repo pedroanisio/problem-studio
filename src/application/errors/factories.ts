@@ -1,4 +1,5 @@
 import { DomainError, type Remediation, type Violation } from "../../generated/errors.js";
+import type { LawId } from "../../domain/laws.js";
 
 export const Errors = {
   /**
@@ -7,7 +8,7 @@ export const Errors = {
    * satisfy them — a circular justification has no value to fix, so telling an
    * agent to correct one is a wrong instruction, not just an unhelpful one.
    */
-  validationFailed(message: string, violations: Violation[] = [], law?: string, remediation?: Remediation) {
+  validationFailed(message: string, violations: Violation[] = [], law?: LawId, remediation?: Remediation) {
     return new DomainError("validation_failed", message, {
       violations,
       remediation: remediation ?? { action: "correct_field" },

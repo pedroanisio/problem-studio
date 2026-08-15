@@ -21,6 +21,7 @@ import { z } from "zod";
 
 import { currentDb, withCurrentTransaction } from "../../generated/db.js";
 import { ensureMatch, readIfMatch, writeETag } from "../../generated/middleware/concurrency.js";
+import { countGatedWrite } from "../../generated/middleware/observability.js";
 import {
   clauses,
   claims,
@@ -1673,7 +1674,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       if (entity.name === "Problem" && data.problemVerdict !== undefined) await enforceProblemVerdictLaw(id, data);
       // ADR-0021: hold the problem before any gate READS it, so a concurrent
       // writer cannot slip a conflicting row in between the check and the write.
-      if (GATE_BEARING_ENTITIES.has(entity.name)) await lockProblemForGate(data.problemId);
+      // ADR-0024: mark the attempt so the error boundary can count the refused
+      // side; the allowed side is counted below, once persistence succeeds.
+      if (GATE_BEARING_ENTITIES.has(entity.name)) {
+        (req as { __gatedEntity?: string }).__gatedEntity = entity.name;
+        await lockProblemForGate(data.problemId);
+      }
       if (entity.name === "ClaimRelationship") {
         await enforcePremiseGateForRelationship(data);
         // ADR-0021: the acting session is now RECORDED on a depends_on edge.
@@ -1842,6 +1848,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await emitDanglingAdvisoryReferences(entity, advisoryReferences, req.tenant?.tenantId);
       await enqueueEvent(`${entity.name}Created`, payload, req.tenant?.tenantId ?? null);
       if (cols.hasVersion) writeETag(reply, rowVersion(inserted[0] as Record<string, unknown>));
+      if (GATE_BEARING_ENTITIES.has(entity.name)) countGatedWrite(entity.name, "allowed");
       reply.code(201);
       await recordApiCallUsage(req, entity, "Create", 201, pre.idemScope);
       if (pre.idem) {
@@ -1971,6 +1978,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       // ADR-0021: same lock as the create path. The row itself is guarded by
       // OCC; this guards the problem-scoped GRAPH the gates are about to read.
       if (GATE_BEARING_ENTITIES.has(entity.name)) {
+        (req as { __gatedEntity?: string }).__gatedEntity = entity.name;
         await lockProblemForGate((existingRows[0] as Record<string, unknown>).problemId);
       }
       const mergedForChecks = { ...(existingRows[0] as Record<string, unknown>), ...patch };
@@ -2020,6 +2028,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       await enqueueEvent(`${entity.name}Updated`, payload, req.tenant?.tenantId ?? null);
       // The NEW version — the ETag the caller must hold for its next write.
       if (cols.hasVersion) writeETag(reply, rowVersion(updatedRow));
+      if (GATE_BEARING_ENTITIES.has(entity.name)) countGatedWrite(entity.name, "allowed");
       reply.code(200);
       await recordApiCallUsage(req, entity, "Update", 200, pre.idemScope);
       if (pre.idem) {

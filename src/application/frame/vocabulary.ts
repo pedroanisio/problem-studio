@@ -18,6 +18,7 @@
 // Public (no auth): reference data an agent fetches to self-orient before it
 // writes anything.
 
+import { LAW_IDS, LAW_REGISTRY, lawCoverage } from "../../domain/laws.js";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -190,6 +191,93 @@ function injectOpenApi(): void {
       },
     },
   };
+  paths["/frame/laws"] = {
+    get: {
+      operationId: "GetFrameLaws",
+      summary: "Every epistemic law this API enforces, and what checks it",
+      description:
+        "ADR-0024. The enforced law set, served from the SAME registry the gates are typed against — "
+        + "`ErrorExtra.law` is `LawId`, so a law emitted by a gate but absent here is a build failure. "
+        + "A refusal names a law in its `law` field; this is where that name resolves. "
+        + "Each entry states whether anything DETECTS a violation written around the gate (`detector`) and "
+        + "whether a database constraint holds it independently of the application (`backstop`). Today every "
+        + "answer is negative, and `coverage` says so at the top level: a view that omitted those fields would "
+        + "imply a coverage the system does not have, and 'no divergence found' over an unchecked law is the "
+        + "same lie in a nicer format. Public and unauthenticated, like the vocabulary — resolving the name of "
+        + "a refusal must not itself need a credential.",
+      tags: ["FRAME"],
+      responses: {
+        "200": {
+          description: "The enforced law set, with coverage",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["laws", "coverage"],
+                properties: {
+                  laws: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      required: ["id", "title", "source", "rules", "enforcedBy", "detector", "backstop", "metric"],
+                      properties: {
+                        id: { type: "string", description: "The value a refusal carries in its `law` field." },
+                        title: { type: "string" },
+                        source: { type: "string", description: "The ADR or vision section that introduced it." },
+                        rules: {
+                          type: "array",
+                          items: { type: "string" },
+                          description: "The `violations[].rule` values a refusal under this law can carry — what an agent branches on.",
+                        },
+                        enforcedBy: { type: "string", description: "The gate(s) that enforce it on the write path." },
+                        detector: {
+                          type: ["string", "null"],
+                          description: "The conformance check that detects a violation written AROUND the gate. Null means nothing does.",
+                        },
+                        backstop: {
+                          type: "boolean",
+                          description: "Whether a database constraint holds this law independently of the application.",
+                        },
+                        metric: { type: "string", description: "Prometheus label value used by frame_law_refusals_total." },
+                      },
+                    },
+                  },
+                  coverage: {
+                    type: "object",
+                    required: ["total", "withDetector", "withBackstop", "undetected"],
+                    description: "Stated rather than implied, so 'not checked' is never mistaken for 'clean'.",
+                    properties: {
+                      total: { type: "integer" },
+                      withDetector: { type: "integer" },
+                      withBackstop: { type: "integer" },
+                      undetected: { type: "array", items: { type: "string" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
+/**
+ * ADR-0024: the enforced law set, served from the SAME registry the gates are
+ * typed against — so it cannot drift from what the API actually refuses.
+ *
+ * `detector` and `backstop` are reported honestly: today every law answers "no
+ * detector, no backstop", which is the gap the ledger-integrity plan exists to
+ * close. A view that omitted those fields would imply a coverage the system
+ * does not have, and "no divergence found" over an unchecked law is the same
+ * lie this project exists to remove.
+ */
+export function buildFrameLaws(): Record<string, unknown> {
+  return {
+    laws: LAW_IDS.map((id) => ({ id, ...LAW_REGISTRY[id] })),
+    coverage: lawCoverage(),
+  };
 }
 
 /** Register GET /frame/vocabulary (public — no auth). */
@@ -200,5 +288,10 @@ export function registerVocabularyRoutes(app: FastifyInstance<any, any, any, any
   // in the service when it rebuilt ~50 KB of JSON per request.
   const body = JSON.stringify(buildFrameVocabulary());
   app.get("/frame/vocabulary", async (_req, reply) => reply.type("application/json").send(body));
+  // Same posture as the vocabulary: frozen after module load, so build once.
+  // A refusal names a law; resolving that name must not itself need a
+  // credential, or the envelope is only half-actionable.
+  const laws = JSON.stringify(buildFrameLaws());
+  app.get("/frame/laws", async (_req, reply) => reply.type("application/json").send(laws));
   injectOpenApi();
 }

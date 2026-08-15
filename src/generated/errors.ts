@@ -74,6 +74,8 @@ export type Remediation =
   /** Trusted knowledge falls only to counter-evidence or supersession — never a rewrite. */
   | { action: "supersede_instead"; claimId: string };
 
+import type { LawId } from "../domain/laws.js";
+
 export interface Violation {
   path: string;
   value?: unknown;
@@ -92,7 +94,12 @@ export interface Violation {
 export interface ErrorExtra {
   violations?: Violation[];
   remediation?: Remediation;
-  law?: string | null;
+  /**
+   * ADR-0024: typed against the law registry, so a gate emitting a law outside
+   * it is a BUILD failure rather than an envelope the agent cannot resolve.
+   * The runtime half is the drift test that scans src in both directions.
+   */
+  law?: LawId | null;
   retryAfter?: number;
 }
 

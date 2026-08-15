@@ -63,6 +63,16 @@ This work is subject to the methodological caveats and commitments described in 
   **authorizes nothing** — an architecture test fails the build if any write path
   ever consults one. Usage: [docs/coordinating-agents.md](./docs/coordinating-agents.md).
 
+- [ADR-0024: The Law Registry and Enforcement Telemetry](./docs/adr/0024-law-registry-and-enforcement-telemetry.md)
+  (9.2.0) makes the fifteen enforced laws **data** rather than behaviour scattered
+  across thirteen gate functions. `GET /frame/laws` serves each law's title,
+  source, and the `violations[].rule` values it emits, so an agent that receives
+  `law: "VISION:methodic-doubt"` in a refusal can resolve it — and publishes the
+  coverage gap (15 laws, **0 detectors, 0 database backstops**) rather than
+  implying a completeness the system does not have. `frame_law_refusals_total`
+  and `frame_gated_writes_total` make enforcement countable: previously a 422 said
+  something was refused and never which law fired.
+
 **The agent contract, in one line:** *branch on `code`, dispatch on
 `remediation.action`, retry iff `retryable` — never parse `detail`.* Every
 rejected write carries the FRAME invariant it violated in `law`, a stable

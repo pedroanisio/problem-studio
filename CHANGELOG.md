@@ -14,6 +14,70 @@ All notable changes to problem-studio are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow the repository's semantic-versioning convention. Dates are UTC.
 
+## [9.2.0] — 2026-08-15
+
+Opens the ledger-integrity plan (steps A1–A2). Purely additive: it makes the
+system's own rules **legible and countable**. It does not yet make them
+enforceable outside the HTTP write path — see "What this does not do" below.
+
+### Added
+
+- **The law registry — `GET /frame/laws`.** Every epistemic law this API
+  enforces, as data, in one place. Before this, fifteen laws existed only as
+  thirteen gate functions and fifteen scattered `law:` string literals: an agent
+  that received `law: "VISION:methodic-doubt"` in a 422 had **nowhere to resolve
+  it**. The route is public — resolving a refusal must not itself require a
+  credential — and serves each law's title, the ADR or vision section that
+  introduced it, the `violations[].rule` values it can emit, and the gate that
+  enforces it. Derived from the same constants the write path uses, so it cannot
+  drift; a unit test scans `src/**` in **both** directions and fails on a law
+  emitted-but-unregistered *or* registered-but-emitted-nowhere.
+  ADR: [docs/adr/0024-law-registry-and-enforcement-telemetry.md](./docs/adr/0024-law-registry-and-enforcement-telemetry.md).
+
+- **Published coverage, including the gap.** `GET /frame/laws` returns
+  `coverage: { total, withDetector, withBackstop, undetected }`. Today that reads
+  **15 / 0 / 0** — nothing detects a violation written *around* a gate and no
+  database constraint holds one. That is stated rather than left to be inferred
+  from silence: a registry implying coverage it does not have would be the defect
+  this plan exists to remove. Steps A4 and A9 fill those fields.
+
+- **Enforcement telemetry.** Two Prometheus series on the existing `/metrics`
+  endpoint:
+  - `frame_law_refusals_total{law, rule}` — which law fired and which of its
+    rules. Previously a 422 said *something* was refused and never *what*.
+  - `frame_gated_writes_total{entity, outcome}` — the denominator, so a refusal
+    count can become a **rate**. A gate whose refusal rate is flat zero is either
+    unreachable or vestigial, and until detectors exist this is the only signal
+    that tells them apart.
+
+  Emitted from `handleError`, the one function every refusal passes through, so a
+  future gate cannot be un-instrumented without bypassing the error handler. Each
+  refusal also emits one structured `enforcement.refused` log record carrying
+  `law`, `rule`, `code`, `remediation`, `status` and `requestId`, so a refusal in
+  the logs joins to the request that caused it.
+
+### Changed
+
+- **`ErrorExtra.law` is typed `LawId | null`** (was `string | null`). A gate that
+  emits a law outside the registry is now a **build failure** rather than an
+  envelope an agent cannot resolve. Source-compatible for all fifteen existing
+  emitters; a compile-time break for out-of-tree code constructing a `DomainError`
+  with an unregistered law, which is the intended effect.
+
+### Notes
+
+- **The denominator is per-entity, not per-law**, and deliberately so: a write
+  that passes five gates cannot say which one *would have* fired, so a per-law
+  denominator would be invented rather than measured. An OCC refusal
+  (`412`/`409` from a stale `If-Match`) does **not** move it — that write never
+  reached a gate — though it is still counted under `law="none"`.
+- **Label cardinality is bounded to the registry.** Never a claim id, never a
+  tenant id; a counter is not a database.
+- **What this does not do:** it enforces nothing new. A writer with a direct
+  database connection can still produce states no gate would allow, and nothing
+  yet detects it. A1/A2 make the laws legible and countable; A4–A9 make them
+  checkable and held.
+
 ## [9.1.0] — 2026-08-15
 
 Completes S1–S8 of the multi-agent readiness plan. Purely additive.

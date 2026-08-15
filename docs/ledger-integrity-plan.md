@@ -429,6 +429,7 @@ rewrite history — a step that regressed gets a new row, not an edited one.
 |---|---|---|---|---|---|
 | 2026-08-15 | plan-open | — | Plan authored at `7b9751e` (API v9.1.0). No code changed. | — | Gap found by reading the enforcement surface: 50/50 triggers are tenancy, 0 enforce a FRAME law. |
 | 2026-08-15 | plan-refine | — | Refined: observability made structural. No code changed. | — | Operator direction: the machinery needs an analytical/log layer embedded in the core, not bolted on. Restructured around a single LAW_REGISTRY driving enforcement, detection, telemetry, audit, docs and the parity guard — the `TOOL_REGISTRY` idiom ("one source drives three consumers"). Two verified findings drove it: refusals are invisible by law (`http_requests_total` knows routes and statuses, not laws), and **system-derived mutations bypass `claimAuditLog` entirely** — the sweep demotes with no audit row, a hole that exists today. Steps reordered so A1–A3 pay off against the current system before any detector exists. |
+| 2026-08-15 | A1-A2 | A1, A2 | `done` — 33 new tests, API v9.2.0 | (this commit) | LAW_REGISTRY landed with all 15 laws and a BIDIRECTIONAL drift scan: a law emitted-but-unregistered fails, and so does one registered-but-emitted-nowhere (the second direction is the one that catches advertised surface that does not exist). `ErrorExtra.law` narrowed to `LawId`, so an unregistered law is now a build error. **Design change against the plan:** the telemetry hook went to `handleError`, NOT to each DomainError construction site as written in A2 — the boundary counts what actually reached the client, has law/rule/remediation/status/requestId in scope together, and cannot be skipped by a future gate that forgets to opt in. **Denominator is per-ENTITY, not per-law:** a write passing five gates cannot say which one would have fired, so a per-law denominator would be invented rather than measured; an OCC refusal never reaches a gate and so does not move it (still counted under `law="none"`). Coverage published honestly: 15 laws, 0 detectors, 0 backstops. |
 
 **Status vocabulary:** `not-started` · `in-progress` · `blocked` · `done` · `regressed`
 
@@ -436,9 +437,9 @@ rewrite history — a step that regressed gets a new row, not an edited one.
 
 | Step | Size | Depends on | Status |
 |---|---|---|---|
-| A1 Law registry | S | — | `not-started` ← **next** |
-| A2 Enforcement telemetry | M | A1 | `not-started` |
-| A3 Audit completeness + provenance | M | A1 | `not-started` |
+| A1 Law registry | S | — | `done` |
+| A2 Enforcement telemetry | M | A1 | `done` |
+| A3 Audit completeness + provenance | M | A1 | `not-started` ← **next** |
 | A4 Conformance derivation | M | A1 | `not-started` |
 | A5 Reconciliation run | L | A3, A4 | `not-started` |
 | A6 System-state read model | M | A1, A5 | `not-started` |

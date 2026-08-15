@@ -1,6 +1,7 @@
 import type { ZodError } from "zod";
 
 import type { Remediation, Violation } from "../../generated/errors.js";
+import type { LawId } from "../../domain/laws.js";
 import { Errors } from "./factories.js";
 
 function escapeJsonPointerSegment(segment: string): string {
@@ -83,7 +84,7 @@ export function validationErrorFromRules(
   options: {
     path?: string;
     rule: string;
-    law?: string;
+    law?: LawId;
     value?: unknown;
     allowed?: string[];
     remediation?: Remediation;
