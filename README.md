@@ -340,7 +340,7 @@ imply "disposable" — several gitignored paths exist only on disk:
 **Never deleted by any target** (gitignored *and* unrecoverable): the real
 `.env`, `backups/`, `.agent-tasks/`, `.claude/settings*.json`, and two working
 scripts that are ignored yet have no copy in git — `doc-quarantine.sh` and
-[scripts/generate_erd.py](./scripts/generate_erd.py).
+`scripts/generate_erd.py`.
 
 Since "core" is defined as *git-tracked*, that classification is a hand-mirror of
 `.gitignore` and would rot the first time a new artifact appears.

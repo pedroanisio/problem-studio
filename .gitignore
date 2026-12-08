@@ -13,11 +13,8 @@ quarantine-summaries.md
 backups/
 drift-risk-map.md
 drift-risk-map.svg
-_tmp/dossier-test/
-_tmp/full-png/
-_tmp/assets/
+_tmp/
 .venv*
-_tmp/ds/assets/
 docs/erd.svg
 scripts/generate_erd.py
 # host-local compose wiring (cross-stack networks for the source resolver)

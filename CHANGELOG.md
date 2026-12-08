@@ -21,6 +21,23 @@ process that produced them is [CLAUDE.md](./CLAUDE.md). Start at
 [README.md](./README.md) for what the system does today. Everything here is subject
 to [@DISCLAIMER.md](./DISCLAIMER.md).
 
+## [Unreleased]
+
+### Removed
+
+- **Data that no code, test, build step or document reads.** The tree had
+  accumulated session data next to the code it describes:
+  - `_tmp/` — a Heesch-problem export (`problem-e7508b4b-2026-08-14*.json`) and
+    its one-off analysis script, swept into an unrelated demo fix (7b9751e).
+    Untracked, kept on disk; `_tmp/` is now ignored as a whole rather than by
+    four hand-listed subdirectories.
+  - `frame-skill.tar` — a stale copy of
+    `.claude/skills/frame-problem-solving/SKILL.md`, which is tracked and newer.
+  - `static/fixture/AE-relativity.pdf` (1.1 MB) — no fixture, test or script
+    referenced it; `relativity-instance.json` is the fixture tests load.
+  - `scripts/fonts/` (1.1 MB) — orphaned when the dossier generator and its
+    `build:dossier-fonts` script were deleted.
+
 ## [9.11.0] — 2026-08-15
 
 Three releases of guards that did not run, then ran too narrowly. These five
