@@ -84,11 +84,11 @@ identically is wrong in both directions. Hence the first decision is a taxonomy.
 
 > **Numbering.** These are **document-scoped** decisions, labelled `RI-1…RI-5` to
 > avoid collision with the repository ADR registry under
-> [`docs/adr/`](./adr/) (`ADR-0001`, `ADR-0002`, …). The `reference_not_found`
+> [`docs/adr/`](../adr/) (`ADR-0001`, `ADR-0002`, …). The `reference_not_found`
 > error introduced by RI-3 is the same wire class as **`ER:REF`** in
-> [`docs/adr/0001-agent-actionable-error-envelope.md`](./adr/0001-agent-actionable-error-envelope.md);
+> [`docs/adr/0001-agent-actionable-error-envelope.md`](../adr/0001-agent-actionable-error-envelope.md);
 > the operator-ownership premise is established by
-> [`docs/adr/0002-operator-owned-codebase.md`](./adr/0002-operator-owned-codebase.md).
+> [`docs/adr/0002-operator-owned-codebase.md`](../adr/0002-operator-owned-codebase.md).
 
 ### RI-1: Classify every reference by an explicit enforcement policy
 
@@ -187,7 +187,7 @@ sole existence check (`ClauseStatusUpdate`) is bespoke.
    prefer "conflict with current state" — 422 chosen: the *request body* names a
    non-existent referent, which is invalid input). This is wire class **`ER:REF`**
    in the error registry — see
-   [`docs/adr/0001-agent-actionable-error-envelope.md`](./adr/0001-agent-actionable-error-envelope.md)
+   [`docs/adr/0001-agent-actionable-error-envelope.md`](../adr/0001-agent-actionable-error-envelope.md)
    §2.2 and Appendix A.2, which is the single source of truth for the class,
    `retryable`, and the `create_referent` remediation. RI-3 supplies the
    domain-layer *gate* that raises it.

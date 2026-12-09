@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 import { getRouteHarness } from "../_helpers/httpHarness.js";
 
-// Admin control-plane endpoints (docs/admin-control-plane-api-spec.md §A–§F).
+// Admin control-plane endpoints (docs/architecture/admin-control-plane-api-spec.md §A–§F).
 // Every `opsJwt()` mints a fresh subject, so each admin request is a distinct
 // rate-limit principal — matching test/routes/tenant-admin.test.ts.
 

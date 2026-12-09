@@ -25,7 +25,7 @@ disclaimer:
 > **Data model.** The schema described here is **`frame_core`** — the *current*
 > implementation. Its formal convergence target is the FRAME data model
 > (`static/refs/schemas/frame-schema.ts` + `frame-vocabulary.md`); the roadmap that grows
-> `frame_core` onto it is [frame-adoption-plan.md](./frame-adoption-plan.md)
+> `frame_core` onto it is [frame-adoption-plan.md](../history/frame-adoption-plan.md)
 > (milestones DM-1…DM-7). The **Phase 0–4** numbering in §7 below is the
 > *capability* axis (dedup → reasoning), which is orthogonal to those DM
 > milestones — do not conflate the two "Phase 2"s.
@@ -292,7 +292,7 @@ limitations {
 ### 3.1 SQL (Storage / Operational)
 
 > **Authoritative model.** `frame_core` has adopted the FRAME data model
-> (DM-1…DM-7; see [frame-adoption-plan.md](./frame-adoption-plan.md) and
+> (DM-1…DM-7; see [frame-adoption-plan.md](../history/frame-adoption-plan.md) and
 > `static/refs/schemas/frame-schema.ts`). In particular **a claim's state is now the 2-D
 > pair `(quality_status, lifecycle_phase)`** — the single `lifecycleStatus` and
 > the `confidence` band shown in the §2 examples are *derived views*
@@ -938,7 +938,7 @@ The frame is symmetric with how researchers work with papers: they **read** pape
 into structured knowledge and **write** structured knowledge back into papers. The
 backend makes both first-class as deterministic projections between the frame_core
 storage shape and the academic-paper document model
-([static/refs/schemas/academic-paper.ts](../static/refs/schemas/academic-paper.ts)) — which share
+([static/refs/schemas/academic-paper.ts](../../static/refs/schemas/academic-paper.ts)) — which share
 their claim / work / citation / evidence vocabularies by design (the enum sets are
 identical except for two extra evidence kinds in frame_core). No LLM; pure data
 reshaping, verified against the schema.
@@ -946,7 +946,7 @@ reshaping, verified against the schema.
 ### 9.1 Write path — "Writing Papers" — **BUILT**
 
 `composeAcademicPaper(bundle)`
-([src/application/papers/compose.ts](../src/application/papers/compose.ts))
+([src/application/papers/compose.ts](../../src/application/papers/compose.ts))
 projects a problem's claims / works / evidence / citations / quotations / findings
 into an academic-paper document, and is verified against `RefinedAcademicPaperSchema`
 (the projection checks its own output — PALS's Law). Lossy boundaries are returned
@@ -954,19 +954,19 @@ in `dropped`, never hidden: claims/findings attach to a synthetic `section-body`
 `epistemicMethod` and authorship are synthesized placeholders (frame_core has none);
 a finding may only test a `hypothesis`-kind claim; references to ids absent from the
 bundle are pruned. Covered by
-[test/application/papers/compose.test.ts](../test/application/papers/compose.test.ts).
+[test/application/papers/compose.test.ts](../../test/application/papers/compose.test.ts).
 
 ### 9.2 Read path — "Loading Papers" — **PARTIAL**
 
 `ingestAcademicPaper(doc)`
-([src/application/papers/ingest.ts](../src/application/papers/ingest.ts)) projects an
+([src/application/papers/ingest.ts](../../src/application/papers/ingest.ts)) projects an
 **already-structured** academic-paper document into persistable frame_core rows,
 reporting every synthesized field and skipped row in `skipped` (a synthetic
 agent/domain/confidence is supplied where frame_core requires one; work-less evidence
 and claim-less citations are skipped because frame_core mandates those foreign keys).
 Verified by ingesting the real
-[relativity fixture](../static/fixture/relativity-instance.json) in
-[test/application/papers/fixture.roundtrip.test.ts](../test/application/papers/fixture.roundtrip.test.ts),
+[relativity fixture](../../static/fixture/relativity-instance.json) in
+[test/application/papers/fixture.roundtrip.test.ts](../../test/application/papers/fixture.roundtrip.test.ts),
 which also asserts the round trip `ingest → compose → re-validate`.
 
 > **Phase 2 boundary:** turning raw prose into reviewed canonical-triple candidates

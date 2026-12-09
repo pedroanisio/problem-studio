@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted — additive |
 | **Date** | 2026-08-15 |
 | **Scope** | New `leases` table + 4 routes; `GET /frame-sessions/{id}/feed`; one new error class |
-| **Plan** | [multi-agent-readiness-plan.md](../multi-agent-readiness-plan.md) steps S7–S8 (the last two) |
+| **Plan** | [multi-agent-readiness-plan.md](../history/multi-agent-readiness-plan.md) steps S7–S8 (the last two) |
 | **Builds on** | [ADR-0020](./0020-optimistic-concurrency-contract.md), [ADR-0021](./0021-gate-serialization-and-mandatory-session.md), [ADR-0022](./0022-per-session-revalidation-and-derived-trust.md) |
 
 ## 1. Two gaps
@@ -143,7 +143,7 @@ what.
 
 ## 6. The plan is complete
 
-S1–S8 of [multi-agent-readiness-plan.md](../multi-agent-readiness-plan.md) have
+S1–S8 of [multi-agent-readiness-plan.md](../history/multi-agent-readiness-plan.md) have
 shipped. One sub-item remains deliberately unbuilt: `trustScore` awaits the
 operator's weighting policy (ADR-0022 §3, decision D5). Two decisions stay open —
 D4 (gate ordering) and D5 — and neither blocks the concurrency work.

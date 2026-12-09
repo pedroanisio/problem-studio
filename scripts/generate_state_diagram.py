@@ -45,7 +45,7 @@ Every transition declares HOW it is held, and the diagram draws that difference:
 The dotted edges are not decoration. They are the current gaps.
 
 Usage:
-    python scripts/generate_state_diagram.py                     # docs/frame-state-machine.svg
+    python scripts/generate_state_diagram.py                     # docs/reference/frame-state-machine.svg
     python scripts/generate_state_diagram.py --format mermaid    # .mmd
     python scripts/generate_state_diagram.py --format md         # transition tables
     python scripts/generate_state_diagram.py --format json       # machine-readable model
@@ -1800,7 +1800,7 @@ def render_markdown(machines: List[Machine], relations: List[Relation], today: s
         "## Disclaimer",
         "",
         "This work is subject to the methodological caveats and commitments described in "
-        "[@DISCLAIMER.md](../DISCLAIMER.md).",
+        "[@DISCLAIMER.md](../../DISCLAIMER.md).",
         "> No statement or premise not backed by a real logical definition or verifiable "
         "reference should be taken for granted.",
         "",
@@ -1909,7 +1909,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         default="svg",
         help="Output format (default: svg).",
     )
-    parser.add_argument("--out", type=Path, default=None, help="Output path (default: docs/frame-state-machine.<ext>).")
+    parser.add_argument("--out", type=Path, default=None, help="Output path (default: docs/reference/frame-state-machine.<ext>).")
     parser.add_argument(
         "--machine",
         action="append",
@@ -1994,7 +1994,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.out and len(formats) == 1:
             out_path = args.out
         else:
-            out_path = args.repo_root / "docs" / f"frame-state-machine.{ext[fmt]}"
+            out_path = args.repo_root / "docs" / "reference" / f"frame-state-machine.{ext[fmt]}"
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(content, encoding="utf-8")
         print(

@@ -22,7 +22,7 @@ disclaimer:
 | **Status** | Accepted — additive |
 | **Date** | 2026-08-15 |
 | **Scope** | `claim_audit_log` widened; `claims.write_path` + trigger; `src/domain/conformance.ts`; two CHECK constraints; **corrects ADR-0024's `backstop` field** |
-| **Plan** | [ledger-integrity-plan.md](../ledger-integrity-plan.md) steps A3–A4 |
+| **Plan** | [ledger-integrity-plan.md](../history/ledger-integrity-plan.md) steps A3–A4 |
 | **Builds on** | [ADR-0024](./0024-law-registry-and-enforcement-telemetry.md) (the law registry these findings are keyed by), [ADR-0021](./0021-gate-serialization-and-mandatory-session.md), [ADR-0003](./0003-claim-transition-matrix.md) (provenance is declared, never inferred) |
 
 ## 1. Three gaps

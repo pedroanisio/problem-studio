@@ -39,32 +39,32 @@ status: critical-path-implemented
 >
 > **The Appendix A.6 gate is closed.** The real-Postgres QAS-1 / pool-bleed
 > proof now exists and runs in CI:
-> [`test/integration/tenant-rls.postgres.test.ts`](../test/integration/tenant-rls.postgres.test.ts)
+> [`test/integration/tenant-rls.postgres.test.ts`](../../test/integration/tenant-rls.postgres.test.ts)
 > asserts FORCE RLS + a `tenant_id` policy on *every* tenant-owned table
 > (`:568`), zero cross-tenant reads/writes **with the app-layer guard absent**
 > (`:606`), transaction-scoped `app.tenant_id` under concurrency on a
 > **one-connection pool** — the pool-bleed probe (`:643`) — and an explicit
 > `ops_admin` *policy predicate* rather than `BYPASSRLS` (`:584`/`:602`). CI runs
 > it in the "Real Postgres proofs" step
-> ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml), `npm run
+> ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), `npm run
 > test:postgres`), together with every other `*.postgres.test.ts` suite — that
 > step used to run this file alone, which left 55 assertions reporting as
 > *skipped* in the pipeline. pg-mem still cannot prove RLS — that is why this
 > suite is a separate real-Postgres job, not why the boundary is unproven.
 >
 > The table list is **derived** from `schema.ts`
-> ([`test/_helpers/tenant-owned-tables.ts`](../test/_helpers/tenant-owned-tables.ts)),
+> ([`test/_helpers/tenant-owned-tables.ts`](../../test/_helpers/tenant-owned-tables.ts)),
 > not hand-written: "every tenant-owned table" once meant "every entry in the
 > array above" and missed eight. Tables outside the proof are declared with a
 > reason and checked in both directions by
-> [`test/architecture/tenant-rls-completeness.test.ts`](../test/architecture/tenant-rls-completeness.test.ts).
+> [`test/architecture/tenant-rls-completeness.test.ts`](../../test/architecture/tenant-rls-completeness.test.ts).
 >
 > **Still open (§10):** step 4 (Fuseki) and step 6 (compliance/ops) are partial,
 > and **step 5 (metering & quotas) is mostly — not fully — done**: usage events,
 > the per-tenant token bucket (`TENANT_RATE_LIMIT_RPS`) and an
 > external-reasoning spend ceiling all exist, but they read **global env vars**;
 > the **per-plan dimension is genuinely missing** (`tenants.plan` gates nothing
-> in code — see [`docs/product-features-and-tiering.md`](./product-features-and-tiering.md) §5).
+> in code — see [`docs/product/product-features-and-tiering.md`](../product/product-features-and-tiering.md) §5).
 
 ## 0. Baseline finding
 
@@ -95,8 +95,8 @@ ops hardening) hangs off those two.
 > property, not a feature. Current implementation status is summarized at the top
 > of this document; that gap is now closed and *proven*: the real-Postgres RLS
 > proof exists and gates CI
-> ([`test/integration/tenant-rls.postgres.test.ts:568`/`:606`/`:643`](../test/integration/tenant-rls.postgres.test.ts),
-> run by [`.github/workflows/ci.yml:46`](../.github/workflows/ci.yml)). The
+> ([`test/integration/tenant-rls.postgres.test.ts:568`/`:606`/`:643`](../../test/integration/tenant-rls.postgres.test.ts),
+> run by [`.github/workflows/ci.yml:46`](../../.github/workflows/ci.yml)). The
 > remaining stakeholder gap is the **business owner**'s: metering exists, but
 > plan-tier enforcement does not (§10 step 5).
 
@@ -315,7 +315,7 @@ Response measure: verifiable zero residual rows for tenant_id; documented backup
 ## 7. Architecture Decision Records
 
 > **Numbering.** Document-scoped decisions, labelled `SAAS-1…SAAS-4` to avoid
-> collision with the repository ADR registry under [`docs/adr/`](./adr/)
+> collision with the repository ADR registry under [`docs/adr/`](../adr/)
 > (`ADR-0001` = error envelope, `ADR-0002` = operator ownership).
 
 ### SAAS-1: Tenant isolation model
@@ -620,17 +620,17 @@ are an unbounded per-tenant cost and the clearest near-term margin risk.
   control-plane tables, the `attachTenant` single-tenant default, the unused
   `enforceTenant` — are *historical*; each has since been retrofitted
   (`tenants`/`memberships`/`api_keys` and the tenant admin routes exist in
-  [`src/application/tenancy/routes.ts`](../src/application/tenancy/routes.ts)).
+  [`src/application/tenancy/routes.ts`](../../src/application/tenancy/routes.ts)).
   Still current: advisory human-gated reasoning, the existing
   outbox/idempotency/RBAC/profile machinery, and the **§4.1 tenancy taxonomy**
   (52 tables total; 33 with a direct `problemId`; `agents`/`works` unscoped;
   `idempotency_keys`/`events_outbox` already carry `tenant_id`). pg-mem still
   models **neither FK nor RLS**, so the isolation boundary is untestable *in the
   pg-mem harness* — which is why it is proven in a separate real-Postgres suite
-  ([`test/integration/tenant-rls.postgres.test.ts`](../test/integration/tenant-rls.postgres.test.ts),
+  ([`test/integration/tenant-rls.postgres.test.ts`](../../test/integration/tenant-rls.postgres.test.ts),
   `:568` FORCE-RLS coverage, `:606` guard-off cross-tenant denial, `:643`
   pool-bleed, `:584`/`:602` explicit `ops_admin` policy) that CI runs on every
-  build ([`.github/workflows/ci.yml:46`](../.github/workflows/ci.yml)). The
+  build ([`.github/workflows/ci.yml:46`](../../.github/workflows/ci.yml)). The
   boundary is **tested and green**, not untestable.
 - **Standard practice (verify):** control-plane/application-plane split and
   silo/pool/bridge terminology (AWS SaaS guidance); Postgres RLS as a tenancy
@@ -803,7 +803,7 @@ RLS (A.3) is the boundary.
 
 ### A.6 Test strategy — RLS is NOT testable on the current harness
 
-**Critical constraint:** the pg-mem harness ([`test/_helpers/httpHarness.ts`](../test/_helpers/httpHarness.ts))
+**Critical constraint:** the pg-mem harness ([`test/_helpers/httpHarness.ts`](../../test/_helpers/httpHarness.ts))
 models **neither FK nor RLS** (explicit comment). The SAAS-1 boundary therefore
 **cannot** be proven in pg-mem — a green pg-mem suite says nothing about isolation.
 QAS-1/QAS-3 isolation tests **must run against real PostgreSQL** (the compose `db`

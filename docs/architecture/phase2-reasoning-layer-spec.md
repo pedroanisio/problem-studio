@@ -28,9 +28,9 @@ Last updated: 2026-06-05
 
 > **Numbering note.** "Phase 2" here is the **capability roadmap's** Phase 2 — the
 > advisory reasoning engine — per
-> [product-definition-frame-backend.md](./product-definition-frame-backend.md) §7.
+> [product-definition-frame-backend.md](../product/product-definition-frame-backend.md) §7.
 > It is a *different axis* from the FRAME **data-model** adoption milestones
-> (`DM-1…DM-7`) in [frame-adoption-plan.md](./frame-adoption-plan.md). This spec
+> (`DM-1…DM-7`) in [frame-adoption-plan.md](../history/frame-adoption-plan.md). This spec
 > owns the reasoning pipeline; the DM milestones own the schema underneath it.
 
 Primary implementation paths:

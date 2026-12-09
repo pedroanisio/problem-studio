@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted — additive |
 | **Date** | 2026-08-15 |
 | **Scope** | `src/domain/laws.ts`; `GET /frame/laws`; two Prometheus series; `ErrorExtra.law` narrowed to `LawId` |
-| **Plan** | [ledger-integrity-plan.md](../ledger-integrity-plan.md) steps A1–A2 |
+| **Plan** | [ledger-integrity-plan.md](../history/ledger-integrity-plan.md) steps A1–A2 |
 | **Builds on** | [ADR-0016](./0016-epistemic-remediation-vocabulary.md) (the refusal envelope), [ADR-0021](./0021-gate-serialization-and-mandatory-session.md) (the gate serialization these counters observe) |
 
 ## 1. Two gaps, one root
@@ -42,7 +42,7 @@ as it stood — which meant a gate could rot into a no-op and nothing would say 
 
 The root is the same in both: **enforcement was expressed as behaviour, never as
 data.** A rule you cannot enumerate is a rule you cannot check, serve, count, or
-prove. Everything downstream in [the ledger-integrity plan](../ledger-integrity-plan.md)
+prove. Everything downstream in [the ledger-integrity plan](../history/ledger-integrity-plan.md)
 — detectors (A4), reconciliation (A5), database backstops (A9), the gate↔detector
 parity guard (A7) — needs a list to iterate. This ADR builds the list.
 
@@ -115,7 +115,7 @@ frame_gated_writes_total{entity, outcome}    # denominator: what reached the gat
 **The hook lives in `handleError`** ([src/generated/problem.ts:32](../../src/generated/problem.ts#L32)),
 the single function every refusal passes through on its way to becoming a
 response — *not* at each site where a `DomainError` carrying a `law` is
-constructed, which is where [the plan](../ledger-integrity-plan.md) originally put it.
+constructed, which is where [the plan](../history/ledger-integrity-plan.md) originally put it.
 
 Three reasons the boundary is the better place:
 

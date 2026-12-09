@@ -12,7 +12,7 @@ disclaimer:
 
 ## Disclaimer
 
-This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../DISCLAIMER.md).
+This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../../DISCLAIMER.md).
 > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
 
 state sets and the claim / frontier transition relations extracted from src/domain/frame-core.ts and src/generated/db/schema.ts · lanes: db 5, gate 25, system 13, derived 24, documented 20

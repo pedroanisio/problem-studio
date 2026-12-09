@@ -228,7 +228,7 @@ export const LAW_REGISTRY = {
   },
   "reference-policy:STRICT": {
     title: "A STRICT reference must resolve — a write may not point at a row that does not exist",
-    source: "docs/referential-integrity-architecture.md",
+    source: "docs/architecture/referential-integrity-architecture.md",
     rules: ["reference-exists"],
     enforcedBy: "assertReferencesExist",
     detector: null,

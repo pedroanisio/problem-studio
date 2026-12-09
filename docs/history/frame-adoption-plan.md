@@ -38,8 +38,8 @@ both, confusingly, called "Phase N". They are not the same axis:
 
 | Axis | Owned by | Unit | Measures |
 |---|---|---|---|
-| **Capability roadmap** | [product-definition-frame-backend.md](./product-definition-frame-backend.md) §7 | **Phase 0–4** | dedup → curated-semantic dedup → RDF/SPARQL/SHACL → reasoning engine → scoring |
-| **Reasoning-layer detail** | [phase2-reasoning-layer-spec.md](./phase2-reasoning-layer-spec.md) | that roadmap's **Phase 2** | the advisory extract/infer/review pipeline |
+| **Capability roadmap** | [product-definition-frame-backend.md](../product/product-definition-frame-backend.md) §7 | **Phase 0–4** | dedup → curated-semantic dedup → RDF/SPARQL/SHACL → reasoning engine → scoring |
+| **Reasoning-layer detail** | [phase2-reasoning-layer-spec.md](../architecture/phase2-reasoning-layer-spec.md) | that roadmap's **Phase 2** | the advisory extract/infer/review pipeline |
 | **Data-model convergence** | **this plan** | **DM-1 … DM-7** | growing `frame_core`'s schema onto the FRAME formal model |
 
 To kill the collision, **this plan numbers its steps `DM-1 … DM-7`, never "Phase N".**
@@ -54,7 +54,7 @@ Three facts reconcile the set:
    elsewhere*, not future.
 2. **"FRAME" is one system with two canonical artifacts.** The **product** (FRAME =
    Formulate · Research · Attack · Merge · Evaluate;
-   [product-definition-frame.md](./product-definition-frame.md)) and its **data
+   [product-definition-frame.md](../product/product-definition-frame.md)) and its **data
    model / ubiquitous language** (`static/refs/schemas/frame-schema.ts` +
    `frame-vocabulary.md`). `frame_core` is the *current implementation* of that
    model; the DM milestones converge it onto the canonical one. The backend doc
@@ -215,7 +215,7 @@ canonical mapping, and that quality/lifecycle are the only stored state.
 
 ## 6. Out of scope for this plan (owned elsewhere)
 - **The reasoning engine and RDF/SPARQL/SHACL layer are already shipped**
-  (backend §7 Phases 1–2; [phase2-reasoning-layer-spec.md](./phase2-reasoning-layer-spec.md)).
+  (backend §7 Phases 1–2; [phase2-reasoning-layer-spec.md](../architecture/phase2-reasoning-layer-spec.md)).
   They are out of scope here because they are *done and owned by another spec*, not
   future. The P0 gaps in that spec (candidate idempotency, materialization
   OCC+history, behavioral tests) belong to it, not to the DM milestones.
@@ -225,5 +225,5 @@ canonical mapping, and that quality/lifecycle are the only stored state.
 ### References — verify independently
 - `static/refs/schemas/frame-schema.ts`, `frame-vocabulary.md`, `frame-derive.ts` (the FRAME data model, 2026-06-04).
 - `src/generated/db/schema.ts` (the `frame_core` implementation).
-- [product-definition-frame-backend.md](./product-definition-frame-backend.md) §7 (capability roadmap); [phase2-reasoning-layer-spec.md](./phase2-reasoning-layer-spec.md) (reasoning layer).
+- [product-definition-frame-backend.md](../product/product-definition-frame-backend.md) §7 (capability roadmap); [phase2-reasoning-layer-spec.md](../architecture/phase2-reasoning-layer-spec.md) (reasoning layer).
 - ISO/IEC/IEEE 42010 (views/concerns); Nygard ADR format.

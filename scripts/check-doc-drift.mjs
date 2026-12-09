@@ -138,7 +138,7 @@ const DOC_URL_PORT_RE = /https?:\/\/(?:localhost|127\.0\.0\.1):(\d+)/g;
  */
 export const EXTERNAL_SERVICE_PORTS = {
   // KTree Studio's Vite dev server (sibling repo obsidian-zirconium-octagon-dagger),
-  // referenced by docs/howto-run-open-problem-session.md.
+  // referenced by docs/guides/howto-run-open-problem-session.md.
   5173: "Vite dev server — sibling repo KTree Studio",
 };
 
@@ -198,7 +198,7 @@ const CITATION_PREFIXES = ["", "src/", "src/application/", "src/generated/"];
  * A `file.ts:NNN` citation must point inside the file it names.
  *
  * `src/application/tenancy/routes.ts` grew 455 -> 1060 lines in 7074064 and
- * silently invalidated four citations in docs/product-features-and-tiering.md.
+ * silently invalidated four citations in docs/product/product-features-and-tiering.md.
  * Line numbers cannot be verified for *meaning*, but they can be verified for
  * *existence* — a citation past EOF is unambiguously stale.
  *
@@ -244,32 +244,35 @@ function sameOrderedList(left, right) {
   return left.length === right.length && left.every((item, index) => item === right[index]);
 }
 
-export function checkCrudResourceDocs({ readmeText, reconciliationText, resources }) {
+/** Where the public CRUD resource inventory is documented (moved out of README.md, 2026-12-09). */
+export const CRUD_INVENTORY_DOC = "docs/reference/http-api.md";
+
+export function checkCrudResourceDocs({ inventoryText, reconciliationText, resources }) {
   const problems = [];
-  const readmeBlock = readmeText.match(README_RESOURCE_BLOCK_RE);
+  const readmeBlock = inventoryText.match(README_RESOURCE_BLOCK_RE);
   if (!readmeBlock) {
-    problems.push("README.md: missing CRUD resource inventory block");
+    problems.push(`${CRUD_INVENTORY_DOC}: missing CRUD resource inventory block`);
   } else {
     const documentedCount = Number(readmeBlock[1]);
     const documentedResources = [...readmeBlock[2].matchAll(BACKTICKED_VALUE_RE)].map((match) => match[1]);
     if (documentedCount !== resources.length) {
-      problems.push(`README.md: CRUD resource count is ${documentedCount}, expected ${resources.length}`);
+      problems.push(`${CRUD_INVENTORY_DOC}: CRUD resource count is ${documentedCount}, expected ${resources.length}`);
     }
     if (!sameOrderedList(documentedResources, resources)) {
       problems.push(
-        `README.md: CRUD resource list does not match src/application/crud/entities.ts (${documentedResources.length} documented, ${resources.length} expected)`,
+        `${CRUD_INVENTORY_DOC}: CRUD resource list does not match src/application/crud/entities.ts (${documentedResources.length} documented, ${resources.length} expected)`,
       );
     }
   }
 
   const registryPhrase = `registry for all ${resources.length} entities`;
   if (!reconciliationText.includes(registryPhrase)) {
-    problems.push(`docs/frame-core-reconciliation.md: missing '${registryPhrase}'`);
+    problems.push(`docs/history/frame-core-reconciliation.md: missing '${registryPhrase}'`);
   }
 
   const routeCoveragePhrase = `5 verbs × ${resources.length} entities`;
   if (!reconciliationText.includes(routeCoveragePhrase)) {
-    problems.push(`docs/frame-core-reconciliation.md: missing '${routeCoveragePhrase}'`);
+    problems.push(`docs/history/frame-core-reconciliation.md: missing '${routeCoveragePhrase}'`);
   }
 
   return problems;
@@ -409,8 +412,8 @@ export function checkDocDrift(root = ROOT) {
   const resources = extractCrudResources(readFileSync(path.join(root, "src/application/crud/entities.ts"), "utf8"));
   problems.push(
     ...checkCrudResourceDocs({
-      readmeText: readFileSync(path.join(root, "README.md"), "utf8"),
-      reconciliationText: readFileSync(path.join(root, "docs/frame-core-reconciliation.md"), "utf8"),
+      inventoryText: readFileSync(path.join(root, CRUD_INVENTORY_DOC), "utf8"),
+      reconciliationText: readFileSync(path.join(root, "docs/history/frame-core-reconciliation.md"), "utf8"),
       resources,
     }),
   );

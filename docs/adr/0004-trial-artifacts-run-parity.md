@@ -27,7 +27,7 @@ disclaimer:
 | **Date** | 2026-08-13 |
 | **Vocabulary** | TRAIL §9 (`trail:Artifact`), §A5 (`progressMetric`); `AR:*` artifact types |
 | **Design sources** | `static/refs/schemas/trail.ttl` §9.2; RE-CRT 6.2 `recrt:EvidenceBundle` (evidence-gate receipts); W3C PROV (`prov:Entity`), SPDX `Checksum` |
-| **Related** | ADR-0001 (`ER:*` envelope), `docs/frame-core-reconciliation.md` |
+| **Related** | ADR-0001 (`ER:*` envelope), `docs/history/frame-core-reconciliation.md` |
 | **Scope** | frame_core schema + CRUD API; consumed by the MOSAIC publisher (business-simulator) and any TL:CAS/TL:SAT gate computation |
 
 ---

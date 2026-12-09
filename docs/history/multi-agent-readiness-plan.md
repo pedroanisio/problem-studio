@@ -19,7 +19,7 @@ disclaimer:
 
 ## Disclaimer
 
-This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../DISCLAIMER.md).
+This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../../DISCLAIMER.md).
 > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
 
 ---
@@ -66,7 +66,7 @@ agent's sweep degrading another's review queue.
 **Not in scope**, and why:
 
 - **Shared/multi-agent sessions.** A session is one agent's epistemic frame
-  ([schema.ts:1462](../src/generated/db/schema.ts#L1462) — `frameSessions.agentId`
+  ([schema.ts:1462](../../src/generated/db/schema.ts#L1462) — `frameSessions.agentId`
   is a non-null single FK). Multi-agent means *N concurrent single-agent sessions
   over one problem*. Collapsing agents into one session would destroy the
   clean-slate property that `FRAME-VISION.md` is built on. Not a gap — a boundary.
@@ -81,12 +81,12 @@ Verified at `7b9751e`. These are the reasons the remaining work is small.
 
 | Capability | Evidence |
 |---|---|
-| Agent is first-class (identity, model, type, status) | [schema.ts:558](../src/generated/db/schema.ts#L558) |
-| ~20 agent-attribution columns across epistemic tables | `claims.agentId` [621](../src/generated/db/schema.ts#L621), `evidence.addedByAgentId` [841](../src/generated/db/schema.ts#L841), `verifications.verifiedByAgentId` [1121](../src/generated/db/schema.ts#L1121), `claimAuditLog.changedByAgentId` [1439](../src/generated/db/schema.ts#L1439) |
-| Disposition is **per-session**, unique on `(session, claim)`, default `unreviewed` | [schema.ts:1496](../src/generated/db/schema.ts#L1496) |
-| Slate joins live epistemic state with *this session's* disposition | [slate.ts](../src/application/frame/slate.ts) |
+| Agent is first-class (identity, model, type, status) | [schema.ts:558](../../src/generated/db/schema.ts#L558) |
+| ~20 agent-attribution columns across epistemic tables | `claims.agentId` [621](../../src/generated/db/schema.ts#L621), `evidence.addedByAgentId` [841](../../src/generated/db/schema.ts#L841), `verifications.verifiedByAgentId` [1121](../../src/generated/db/schema.ts#L1121), `claimAuditLog.changedByAgentId` [1439](../../src/generated/db/schema.ts#L1439) |
+| Disposition is **per-session**, unique on `(session, claim)`, default `unreviewed` | [schema.ts:1496](../../src/generated/db/schema.ts#L1496) |
+| Slate joins live epistemic state with *this session's* disposition | [slate.ts](../../src/application/frame/slate.ts) |
 | Contradiction quarantines both parties and cascades dirty | `raiseConflict`, `src/application/crud/factory.ts` |
-| Conflict resolution is an explicit act, recorded on the edge | [conflicts.ts](../src/application/frame/conflicts.ts) |
+| Conflict resolution is an explicit act, recorded on the edge | [conflicts.ts](../../src/application/frame/conflicts.ts) |
 | Event outbox + webhook delivery exist (38 `enqueueEvent` sites) | `src/generated/outbox.ts` |
 | Tenancy, RBAC, per-agent API keys, idempotency | `src/generated/middleware/` |
 
@@ -102,7 +102,7 @@ the failure modes that leave no trace. S7–S8 are only meaningful once S1–S3 
 
 ### S1 — Wire optimistic concurrency into the CRUD factory · **M** · ✅ DONE (v7.5.0)
 
-**The defect.** [concurrency.ts](../src/generated/middleware/concurrency.ts)
+**The defect.** [concurrency.ts](../../src/generated/middleware/concurrency.ts)
 exported `readIfMatch`, `ensureMatch`, `writeETag` with **full unit coverage**
 and **zero call sites**. Tested dead code — the most expensive kind, because it
 reads in review exactly like a working guard. The generic PATCH therefore could
@@ -113,14 +113,14 @@ patching one row got two `200`s and one lost write.
 adjudicated against the fetched row **before any gate runs**; `ETag` is emitted
 on create, get and update; `DELETE` takes the same precondition. A resource with
 no `version` column answers `412` rather than ignoring a precondition it cannot
-evaluate. See [ADR-0020](./adr/0020-optimistic-concurrency-contract.md) for the
+evaluate. See [ADR-0020](../adr/0020-optimistic-concurrency-contract.md) for the
 two ordering constraints and why each is load-bearing.
 
 **Correction to this plan, recorded rather than quietly edited.** The plan
 claimed a body-supplied `version` was "silently discarded". It was not. Entity
 update schemas are `z.object(shape).strict().partial()` and `version` is not in
 the shape, so a body-supplied `version` was already refused with `422`
-([entities.ts:293](../src/application/crud/entities.ts#L293)). The first red test
+([entities.ts:293](../../src/application/crud/entities.ts#L293)). The first red test
 run proved it — that assertion passed before any code changed. Only the
 *header* path was broken. The plan overstated the defect; the code was right.
 
@@ -152,7 +152,7 @@ against the pre-fix source to confirm they actually catch it.
 ### S3 — Mutual exclusion around read-then-write gates · **M** · ✅ DONE (v8.0.0)
 
 **The defect.** No `SERIALIZABLE`, no `SELECT … FOR UPDATE` anywhere in `src`;
-only two default-isolation wrappers in [db.ts:25](../src/generated/db.ts#L25).
+only two default-isolation wrappers in [db.ts:25](../../src/generated/db.ts#L25).
 `enforceUseGate`, `enforceMinStrength`, and `enforceJustificationAcyclicity` all
 read state, decide, then write.
 
@@ -175,7 +175,7 @@ where the lock makes the loser wait and then receive a refusal that names the
 actual problem (`justification-acyclic`, `law: C5`). An epistemic ledger should
 refuse for a reason it can state. Serialization failures are still mapped
 (40001/40P01 → `version_conflict`, retryable) for deployments that raise
-isolation or hit a deadlock. Full reasoning: [ADR-0021 §2](./adr/0021-gate-serialization-and-mandatory-session.md).
+isolation or hit a deadlock. Full reasoning: [ADR-0021 §2](../adr/0021-gate-serialization-and-mandatory-session.md).
 
 **Proved against real Postgres, not pg-mem** (which parses `FOR UPDATE` and
 implements no locking, so a pg-mem proof would be theatre). Before the fix, two
@@ -194,8 +194,8 @@ after S3+S4. None were latent ordering bugs; all were the S4 contract change.
 **The defect.** The comment above `enforceUseGate` states it plainly:
 *"Session-less writes are ungated: the rule is session-relative."*
 `frameSessionId` appears on exactly **two** tables — `session_assessments`
-([1501](../src/generated/db/schema.ts#L1501)) and `trials`
-([1783](../src/generated/db/schema.ts#L1783)). Claims, evidence, verifications
+([1501](../../src/generated/db/schema.ts#L1501)) and `trials`
+([1783](../../src/generated/db/schema.ts#L1783)). Claims, evidence, verifications
 and justification sets carry `agentId` but no session FK.
 
 So `use forces disposition` — the rule that stops continuity of memory becoming
@@ -239,10 +239,10 @@ work.
 
 ### S5 — Make `dirty` per-session · **M** · ✅ DONE (v9.0.0)
 
-**The defect.** [sweep.ts:305-308](../src/application/frame/sweep.ts#L305-L308)
+**The defect.** [sweep.ts:305-308](../../src/application/frame/sweep.ts#L305-L308)
 clears dirty `WHERE problem_id = ?` — for **everyone**. Agent A's sweep erases the
 flags that would have put those claims into agent B's bounded review queue
-([slate.ts:93](../src/application/frame/slate.ts#L93)).
+([slate.ts:93](../../src/application/frame/slate.ts#L93)).
 
 Safety survives: B's disposition is still `unreviewed`, so the use gate still
 blocks premise use. What degrades is the *proactive* queue. The vision's
@@ -268,7 +268,7 @@ resolution makes a same-instant change ambiguous and the errors are asymmetric
 **without milliseconds** — the first cut compared `String(...)` values, silently
 truncated both sides to whole seconds, and every test that did not race the
 clock still passed. Both are recorded in
-[ADR-0022 §2](./adr/0022-per-session-revalidation-and-derived-trust.md).
+[ADR-0022 §2](../adr/0022-per-session-revalidation-and-derived-trust.md).
 
 **Accepted bound:** a session's queue is the changes since it opened. Older
 claims are not hidden — they load `unreviewed` and the premise gate refuses
@@ -281,7 +281,7 @@ property.
 
 **The defect.** `trustScore`, `totalAssertions`, `confirmedAssertions`,
 `refutedAssertions` are **writable inputs**
-([entities.ts:344-347](../src/application/crud/entities.ts#L344-L347)) and nothing
+([entities.ts:344-347](../../src/application/crud/entities.ts#L344-L347)) and nothing
 in the codebase ever computes them. Outside the schema, the only occurrence is the
 optional input validator.
 
@@ -427,7 +427,7 @@ rewrite history — a step that regressed gets a new row, not an edited one.
 | 2026-08-15 | sdk-sync + polish | — | SDK re-pinned to API **9.1.0**; polish pass. | *(uncommitted)* | Served 9.1.0 from the working tree on a free local port and ran `spec-sync --origin=… --source-ref=uncommitted-working-tree`, then `pnpm gen` (189 schemas + types). The regenerated contract confirms the API-side work end to end: `AgentCreate` no longer accepts `trustScore`, `Agent` (read) carries the derived counters, `JustificationSet`/`ClaimRelationship` carry `frameSessionId`, and `Lease`/`FrameSessionFeed` exist. Two SDK acceptance assertions encoded the superseded 7.4.1 contract and were inverted with rationale. `drift-check`: manifest 46 ⊇ spec CRUD 46; MCP covers 263 + excludes 37 of 300 operations. **A wrong deletion condition of mine was caught:** the MCP `SERVER_DERIVED_FIELDS` guard was marked "delete once re-pinned" — removing it showed the generated schemas are NON-STRICT, so `trustScore` is silently STRIPPED rather than refused, which would let an agent believe it recorded a score it did not. Guard restored; its real deletion condition is "once those schemas become `.strict()`". Prettier/eslint clean, 396/397 SDK tests. **ONE red by design:** the freshness tripwire requires `sourceRef` to name a real problem-studio release tag, and 9.1.0 is neither committed nor tagged — see below. |
 | 2026-08-15 | s7-s8-tdd | S7, S8 | `done` — v9.1.0 (additive). **PLAN COMPLETE.** | *(uncommitted at time of writing)* | Strict TDD: 17 failing tests first; the three "a lease blocks nothing" tests passed from the start by construction and now guard the invariant. Six registry-drift guards fired on the new error class and events (remediation triple, factory-name map, event catalog, OpenAPI code enum, frame-vocabulary §12, RLS table list) — each registered rather than suppressed. **Coverage gate caught a real gap** (branches fell to 89.72): fixed by unit-testing the exported extractor and by extracting the duplicated `String(date)` coercion into `src/domain/time.ts` — the ADR-0022 millisecond bug had been copy-pasted into four modules. **Corrected an earlier wrong diagnosis** (see Surfaced, below): the RLS failure was three unseeded tables, not a restrictive policy; the real-Postgres suite now passes in full for the first time. **MCP exposure deliberately withheld** — its own drift guard forbids advertising operations absent from the pinned 7.4.1 spec, and the tenant surface is capped at 20 tools (QA-1); both are right, so the capability ships on the SDK facade and waits for the re-pin. Final gate: 1420 tests / 210 files, coverage 98.18 / **90.06** / 98.85 / 98.18, doc-drift + skill-drift + db-generate clean, lint unchanged from baseline. |
 | 2026-08-15 | s5-s6-tdd | S5, S6 | `done` — v9.0.0 (**breaking**), S6 partial | *(uncommitted at time of writing)* | Strict TDD: 14 failing tests first. D1 resolved to a watermark. Two bugs my own tests caught mid-implementation: `String(dateObject)` drops milliseconds (silently collapsed the watermark comparison to whole seconds), and the sweep needed its watermark offset one ms past the newest change it revalidated. Blast radius was ONE test — `piiRegistry`'s allowlist guard correctly flagged the five removed fields as stale entries. **S6's stop condition fired as designed:** `trustScore` was not invented; it is removed from the write surface and reported null pending operator decision D5. MCP gained a local guard so the pinned-schema skew cannot leak a known-refused field past its "validated before any API call" promise. Final gate: 1362 tests / 204 files, coverage 98.13 / **90.05** / 98.82 / 98.13 (branches within 0.05 of the floor), doc-drift + skill-drift + db-generate clean, lint unchanged from baseline. Also corrected stale pre-S4 text still in the skill guide (`frameSessionId` described as "optional, transient — never stored"). |
-| 2026-08-14 | s3-s4-tdd | S3, S4 | `done` — v8.0.0 (**breaking**) | *(uncommitted at time of writing)* | Strict TDD: the S3 race was REPRODUCED against real Postgres (`[201, 201]`, cycle committed) before any fix. Chose a per-problem `FOR UPDATE` lock over SERIALIZABLE (see S3) and dropped the `NOT NULL` tightening (see S4) — both departures argued in [ADR-0021](./adr/0021-gate-serialization-and-mandatory-session.md). Blast radius: **27 tests failed** on the first full run; 3 encoded the superseded contract and were INVERTED with rationale in-file (`use-forces-disposition`, `premise-gate-completeness` E1/E2, `crud/registration`), the rest were fixtures updated via a new `test/_helpers/premiseSession.ts`. Final gate: 1334 tests / 201 files, coverage 98.12 / **90.1** / 98.81 / 98.12 (branches within 0.1 of the floor), doc-drift + skill-drift clean, build clean, lint unchanged from baseline. **Pre-existing failure found, not caused here and not fixed:** `tenant-rls.postgres.test.ts` fails identically at HEAD — `session_assessments` rows are invisible to their own tenant under RLS. |
+| 2026-08-14 | s3-s4-tdd | S3, S4 | `done` — v8.0.0 (**breaking**) | *(uncommitted at time of writing)* | Strict TDD: the S3 race was REPRODUCED against real Postgres (`[201, 201]`, cycle committed) before any fix. Chose a per-problem `FOR UPDATE` lock over SERIALIZABLE (see S3) and dropped the `NOT NULL` tightening (see S4) — both departures argued in [ADR-0021](../adr/0021-gate-serialization-and-mandatory-session.md). Blast radius: **27 tests failed** on the first full run; 3 encoded the superseded contract and were INVERTED with rationale in-file (`use-forces-disposition`, `premise-gate-completeness` E1/E2, `crud/registration`), the rest were fixtures updated via a new `test/_helpers/premiseSession.ts`. Final gate: 1334 tests / 201 files, coverage 98.12 / **90.1** / 98.81 / 98.12 (branches within 0.1 of the floor), doc-drift + skill-drift clean, build clean, lint unchanged from baseline. **Pre-existing failure found, not caused here and not fixed:** `tenant-rls.postgres.test.ts` fails identically at HEAD — `session_assessments` rows are invisible to their own tenant under RLS. |
 | 2026-08-14 | s1-s2-tdd | S1, S2 | `done` — v7.5.0 | *(uncommitted at time of writing)* | Strict TDD: 12 failing tests written first, then the minimum wiring. Full gate green — 1318 tests / 198 files, coverage 98.13 / **90.12** / 98.81 / 98.13, doc-drift clean, build clean, lint unchanged from HEAD baseline (3 pre-existing errors, none in touched files). `concurrency.ts` 0 → 100 % covered. **One regression found and fixed:** `test/unit/generated-handlers.test.ts` had a fake `reply` with no `.header()`; the double was completed rather than making production code defensive against a fake. **One plan error corrected** — a body-supplied `version` was already refused by `.strict()`, not silently discarded (see S1). SDK + MCP shipped alongside: `ifMatch` on `update`/`delete`, `VersionConflictError` / `PreconditionFailedError`, no auto-retry of a stale precondition; changeset `conditional-writes-if-match`. |
 
 **Status vocabulary:** `not-started` · `in-progress` · `blocked` · `done` · `regressed`
@@ -524,8 +524,8 @@ For any agent picking this up cold:
   console.log(M.validateWellFormedness(r.data))"
   ```
 
-- [`PURPOSE.md`](../PURPOSE.md) — "derived, not asserted"; PALS's Law
-- [`FRAME-VISION.md`](../FRAME-VISION.md) — clean-slate session start; "use forces disposition"
-- [ADR-0013](./adr/0013-attention-and-scale.md) — bounded review / "use forces disposition" (S4 and S5 both act on it)
-- [ADR-0012](./adr/0012-justification-sets.md) — justification sets (S3 makes its acyclicity check race-free)
-- [`README.md`](../README.md) — repository overview
+- [`PURPOSE.md`](../../PURPOSE.md) — "derived, not asserted"; PALS's Law
+- [`FRAME-VISION.md`](../../FRAME-VISION.md) — clean-slate session start; "use forces disposition"
+- [ADR-0013](../adr/0013-attention-and-scale.md) — bounded review / "use forces disposition" (S4 and S5 both act on it)
+- [ADR-0012](../adr/0012-justification-sets.md) — justification sets (S3 makes its acyclicity check race-free)
+- [`README.md`](../../README.md) — repository overview

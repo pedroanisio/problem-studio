@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted — **BREAKING** |
 | **Date** | 2026-08-14 |
 | **Scope** | Every gated write on the CRUD surface; `justification_sets` and `claim_relationships` gain `frame_session_id`. |
-| **Plan** | [multi-agent-readiness-plan.md](../multi-agent-readiness-plan.md) steps S3–S4 |
+| **Plan** | [multi-agent-readiness-plan.md](../history/multi-agent-readiness-plan.md) steps S3–S4 |
 | **Builds on** | [ADR-0020](./0020-optimistic-concurrency-contract.md) (row-level OCC), [ADR-0012](./0012-justification-sets.md), [ADR-0013](./0013-attention-and-scale.md), [ADR-0017](./0017-premise-gate-completeness.md) |
 
 ## 1. Two defects, both invisible

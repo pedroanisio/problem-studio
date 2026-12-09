@@ -21,7 +21,7 @@ disclaimer:
 
 > **Disclaimer**
 >
-> This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../DISCLAIMER.md).
+> This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../../DISCLAIMER.md).
 > > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
 
 ARCHITECTURAL REQUIREMENT (PALS's LAW): LLMs will always produce some form of error.
@@ -77,9 +77,9 @@ New layer in the `src/application` extension zone:
 
 | File | Role |
 |------|------|
-| [entities.ts](../src/application/crud/entities.ts) | Zod create/update schemas + registry for all 46 entities. Enum values read from the Drizzle `pgEnum.enumValues` (no drift). |
-| [factory.ts](../src/application/crud/factory.ts) | Generic CRUD handlers with **real Drizzle persistence**, reusing the production middleware chain (authenticate → rateLimit → attachTenant → idempotency → validate → authorize → persist). |
-| [register.ts](../src/application/crud/register.ts) | Registers `POST /{r}`, `GET /{r}`, `GET /{r}/:id`, `PATCH /{r}/:id`, `DELETE /{r}/:id` for every entity; registers RBAC policies (writers researcher\|admin, readers also viewer); injects OpenAPI paths. |
+| [entities.ts](../../src/application/crud/entities.ts) | Zod create/update schemas + registry for all 46 entities. Enum values read from the Drizzle `pgEnum.enumValues` (no drift). |
+| [factory.ts](../../src/application/crud/factory.ts) | Generic CRUD handlers with **real Drizzle persistence**, reusing the production middleware chain (authenticate → rateLimit → attachTenant → idempotency → validate → authorize → persist). |
+| [register.ts](../../src/application/crud/register.ts) | Registers `POST /{r}`, `GET /{r}`, `GET /{r}/:id`, `PATCH /{r}/:id`, `DELETE /{r}/:id` for every entity; registers RBAC policies (writers researcher\|admin, readers also viewer); injects OpenAPI paths. |
 
 Wired into `buildApp()` after `registerRoutes()`. The plain create/get for
 `problems`/`claims`/`facts` moved **from the echo handlers to the CRUD layer**
@@ -165,7 +165,7 @@ replaced the former generic `{type:object}` placeholders. Registration also
 **prunes the removed claim-transition operations** (`/claims/{id}/{submit,verify,
 contest,refute,supersede,retract}` + their command schemas) so the served
 document advertises no phantom endpoints. Asserted in
-[test/crud/registration.test.ts](../test/crud/registration.test.ts).
+[test/crud/registration.test.ts](../../test/crud/registration.test.ts).
 
 ### Event relay (no stubs)
 
@@ -174,11 +174,11 @@ The former logger-only outbox and no-op webhook worker are now fully implemented
 `enqueueEvent` persists; the worker signs + POSTs to matching subscriptions with
 retry and per-attempt delivery records; CRUD writes emit
 `<Entity>Created/Updated/Deleted`; boot seeds subscriptions and starts the relay.
-Verified end-to-end in [test/routes/eventRelay.test.ts](../test/routes/eventRelay.test.ts).
+Verified end-to-end in [test/routes/eventRelay.test.ts](../../test/routes/eventRelay.test.ts).
 
 ### FRAME Phase 0 deduplication (hash-only) — NEW
 
-Implements the Phase 0 item of [product-definition-frame-backend.md](./product-definition-frame-backend.md)
+Implements the Phase 0 item of [product-definition-frame-backend.md](../product/product-definition-frame-backend.md)
 (§2.1, §6.1, §7). Scope is deliberately **hash-only** — no OWL/SHACL/RDF/SPARQL,
 no NLP triple extraction (those are Phase 1+ and are absent, not stubbed).
 
@@ -186,17 +186,17 @@ no NLP triple extraction (those are Phase 1+ and are absent, not stubbed).
   `deduplication_confidence`, `deduplicated_at` (all server-computed) + a partial
   unique index on `(problem_id, canonical_hash_value)`. New `deduplication_results`
   audit table + `dedup_match_type` enum (`no_match` | `exact_hash`).
-- **Logic:** [src/domain/dedup.ts](../src/domain/dedup.ts) — pure, deterministic
+- **Logic:** [src/domain/dedup.ts](../../src/domain/dedup.ts) — pure, deterministic
   `canonicalize` (NFKC → lowercase → whitespace-collapse → strip trailing `.!?`)
   and SHA-256 `semanticHash`. Zero model calls; fully unit-tested.
-- **Gate:** the CRUD factory ([factory.ts](../src/application/crud/factory.ts))
+- **Gate:** the CRUD factory ([factory.ts](../../src/application/crud/factory.ts))
   computes the key on create, rejects an exact match within the same problem with
-  `409 duplicate_resource` (new error class in [errors.ts](../src/generated/errors.ts))
+  `409 duplicate_resource` (new error class in [errors.ts](../../src/generated/errors.ts))
   naming the existing row, writes a `deduplication_results` row on every
   accept/reject, and re-canonicalizes on a `PATCH` that edits the statement.
-- **Tests:** [test/unit/dedup.test.ts](../test/unit/dedup.test.ts),
-  [test/routes/dedup.roundtrip.test.ts](../test/routes/dedup.roundtrip.test.ts),
-  [test/routes/crud.lifecycle.test.ts](../test/routes/crud.lifecycle.test.ts).
+- **Tests:** [test/unit/dedup.test.ts](../../test/unit/dedup.test.ts),
+  [test/routes/dedup.roundtrip.test.ts](../../test/routes/dedup.roundtrip.test.ts),
+  [test/routes/crud.lifecycle.test.ts](../../test/routes/crud.lifecycle.test.ts).
 
 ### FRAME Phase 2 reasoning engine — NEW
 
@@ -228,10 +228,10 @@ gate passes (~97 / 83 / 99 / 97).
 
 ## Tests
 
-- [test/crud/entities.zod.test.ts](../test/crud/entities.zod.test.ts) — validation
+- [test/crud/entities.zod.test.ts](../../test/crud/entities.zod.test.ts) — validation
   contracts: closed enums, confidence/supersession invariants, evidence anchor,
   no self-relationship, bibliographic ranges, partial updates.
-- [test/crud/registration.test.ts](../test/crud/registration.test.ts) — asserts all
+- [test/crud/registration.test.ts](../../test/crud/registration.test.ts) — asserts all
   5 verbs × 46 entities are routed, RBAC-gated, and present in the OpenAPI document.
 
 Run: `npm install && npm test` (264 passing) and `npm run test:coverage`
@@ -239,7 +239,7 @@ Run: `npm install && npm test` (264 passing) and `npm run test:coverage`
 
 ## ADR-0004 convergence — trial artifacts & run parity (2026-08-13)
 
-[ADR-0004](./adr/0004-trial-artifacts-run-parity.md) added the computational-run
+[ADR-0004](../adr/0004-trial-artifacts-run-parity.md) added the computational-run
 parity surface: the `trial_artifacts` entity (converging `trail.ttl` §9.2's
 first-class `trail:Artifact`, which frame_core had flattened to inline
 `{type, description}` strings in `residue`), plural `execution.progressMetrics`

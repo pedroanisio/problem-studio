@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted — additive |
 | **Date** | 2026-08-15 |
 | **Scope** | `claims_evidence_backstop` deferred constraint trigger; `src/application/frame/reconcile-worker.ts`; `runReconciliation` extracted from the route |
-| **Plan** | [ledger-integrity-plan.md](../ledger-integrity-plan.md) steps A9–A10 — **the last two** |
+| **Plan** | [ledger-integrity-plan.md](../history/ledger-integrity-plan.md) steps A9–A10 — **the last two** |
 | **Builds on** | [ADR-0027](./0027-reconciliation-and-system-state.md), [ADR-0028](./0028-parity-guard-and-adversarial-bypass.md) |
 | **Resolves** | Decision **I2** (backstops on existing deployments); addresses **I5** (retention) |
 

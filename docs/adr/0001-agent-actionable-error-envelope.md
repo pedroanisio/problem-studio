@@ -28,7 +28,7 @@ disclaimer:
 | **Date** | 2026-06-05 |
 | **Invariant** | C7 (FRAME vocabulary §10 *Roots & enforced invariants*) |
 | **Vocabulary** | [`static/refs/human-readable/frame-vocabulary.md`](../../static/refs/human-readable/frame-vocabulary.md) §12 (`ER:*`, currently *proposed*) |
-| **Related** | [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md) (the `STRICT`/`ADVISORY` reference policy that raises `ER:REF`); [ADR-0015](0015-agent-navigable-error-envelope.md) **refines this envelope** — it populates `law`, makes `violations[].rule` a compiler-enforced stable id, adds `violations[].allowed[]`, and fixes the classification of upstream failures. No class defined here changed status. |
+| **Related** | [`docs/architecture/referential-integrity-architecture.md`](../architecture/referential-integrity-architecture.md) (the `STRICT`/`ADVISORY` reference policy that raises `ER:REF`); [ADR-0015](0015-agent-navigable-error-envelope.md) **refines this envelope** — it populates `law`, makes `violations[].rule` a compiler-enforced stable id, adds `violations[].allowed[]`, and fixes the classification of upstream failures. No class defined here changed status. |
 | **Scope** | Every rejected write on the FRAME CRUD/command API |
 
 ---
@@ -55,7 +55,7 @@ The current error path does not do this. `DomainError(errorClass, message)`
 The only field that distinguishes one failure from another in a machine-stable
 way is `title`, and the *actionable* information lives entirely in `detail` —
 free prose. Two concrete failure modes surfaced this gap during the unified-fixture
-load (see [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md) §1):
+load (see [`docs/architecture/referential-integrity-architecture.md`](../architecture/referential-integrity-architecture.md) §1):
 
 1. **Opaque `500` on a broken hard FK.** A bad `*Id` fires only at the database
    and surfaces as `500 internal_error "Failed query"` — indistinguishable from a
@@ -344,7 +344,7 @@ Each phase is independently shippable; write the failing test first.
 
 **Phase 2 — `ER:REF` at the domain layer.**
 - Add a reference-existence gate helper (per
-  [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md))
+  [`docs/architecture/referential-integrity-architecture.md`](../architecture/referential-integrity-architecture.md))
   that, on a STRICT reference miss, throws
   `DomainError("reference_not_found", …)` with a populated `violations[]` and a
   `create_referent` remediation.
@@ -419,7 +419,7 @@ after** the additions above land. Audited boundaries:
   the referential-integrity plan, not this envelope ADR. Flagged so it is not
   mistaken for covered.
 - **Dependency:** `ER:REF` cannot be raised without the STRICT/ADVISORY reference
-  gate from [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md);
+  gate from [`docs/architecture/referential-integrity-architecture.md`](../architecture/referential-integrity-architecture.md);
   this ADR lands with or after that work.
 
 > **Note — ADR numbering.** This file is the registry ADR `docs/adr/0001`
@@ -449,7 +449,7 @@ after** the additions above land. Audited boundaries:
 - FRAME vocabulary §12 (`ER:*`, invariant C7) —
   [`static/refs/human-readable/frame-vocabulary.md`](../../static/refs/human-readable/frame-vocabulary.md).
 - Referential-integrity phased plan (STRICT/ADVISORY policy, `ER:REF` source) —
-  [`docs/referential-integrity-architecture.md`](../referential-integrity-architecture.md).
+  [`docs/architecture/referential-integrity-architecture.md`](../architecture/referential-integrity-architecture.md).
 - EPCL — *Epistemic Problem Classification Language* —
   [`static/refs/human-readable/EPCL.md`](../../static/refs/human-readable/EPCL.md) (the controlled-vocabulary
   precedent: one term, one meaning; stable codes over prose).

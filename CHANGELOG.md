@@ -23,6 +23,38 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation reorganized by purpose** — see [docs/README.md](./docs/README.md).
+  `docs/` held 30 loose files and the README duplicated most of them:
+  - The README repeated every ADR as a paragraph, and the index repeated each
+    one again as an essay. Both are gone; the index has one line per ADR, the
+    ADR is the authority, and this changelog keeps the per-release detail.
+  - The README is now an entry point (what it is, start here, quick start,
+    where to go). Its reference material moved to
+    [docs/reference/http-api.md](./docs/reference/http-api.md) and its build and
+    task-runner material to [docs/guides/development.md](./docs/guides/development.md).
+    The CRUD-inventory drift check follows the inventory
+    (`CRUD_INVENTORY_DOC` in `scripts/check-doc-drift.mjs`).
+  - Five multi-agent guides (optimistic-concurrency, premise-sessions,
+    session-review-queue, coordinating-agents, derived-agent-trust) merged into
+    [docs/guides/multi-agent.md](./docs/guides/multi-agent.md), which opens
+    with the one "which mechanism guards what" table three of them half-restated.
+  - `reconciliation.md` and `ledger-provenance.md` merged into
+    [docs/guides/ledger-integrity.md](./docs/guides/ledger-integrity.md). They
+    explained the backstop coverage twice, and both still described as future
+    what had shipped: "no route in front of it yet" (A5 shipped in 9.4.0) and
+    "preventing the write is A9's problem" (A9 shipped in 9.6.0). Both quoted
+    `withBackstop: 3`; it has been 4 since C2's ADR-0029 trigger.
+  - Folders: `guides/`, `reference/`, `product/`, `architecture/`, and, for
+    records kept verbatim apart from link maintenance, `adr/`, `history/` and
+    `audits/`. Every link, source comment, test path and the state-diagram
+    generator's output path were rewritten to match. `LAW_REGISTRY` C5's
+    `source`, served by `GET /frame/laws`, now names the architecture doc's new
+    path.
+  - CLAUDE.md's Project Overview was still the template placeholder ("Project
+    Name — brief description"); it now describes this repository.
+
 ### Removed
 
 - **Data that no code, test, build step or document reads.** The tree had
@@ -50,6 +82,18 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
 
 ### Fixed
 
+- **The documentation index was wrong.** It said every document under `docs/`
+  was listed, but eight were not. It listed `erd.svg`, a gitignored file. It
+  labelled ADR-0025 as "ADR-0026". And it left
+  `ledger-integrity-plan.md` dangling below its footer as "NOT STARTED".
+- **The ledger-integrity plan's own banner said NOT STARTED** while its execution
+  ledger read "PLAN COMPLETE (A1-A10)". The banner is corrected and says so.
+- **Route tests timed out under load.** The route harness builds pg-mem and
+  replays every migration inside the first test of each file, which takes about
+  4.4 s in isolation against vitest's 5 s default. Full runs lost 4–18 of those
+  tests to timeouts, a different set each run, and every one passed in
+  isolation. `testTimeout` is now 20 s, with the reason recorded in
+  `vitest.config.ts`.
 - **CI was red at HEAD** on four gates. `npm run lint` had three errors: an
   assignment inside an expression in `crud/register.ts`, and a duplicated
   `falsifier` key in two test helpers. In both helpers the later value had
@@ -784,7 +828,7 @@ Completes S1–S8 of the multi-agent readiness plan. Purely additive.
   `retryAfter` = seconds until it frees — so the agent can wait, work elsewhere,
   or proceed anyway. Also `POST /leases/{id}/renew`, `POST /leases/{id}/release`
   (holder only), and `GET /problems/{id}/leases` (live leases only).
-  Guide: [docs/coordinating-agents.md](./docs/coordinating-agents.md).
+  Guide: [docs/guides/multi-agent.md](./docs/guides/multi-agent.md#leases-and-the-session-feed).
 - **A session-scoped event feed.** `GET /frame-sessions/{id}/feed` is a pull feed
   over the **existing** outbox, scoped to the claims that session has disposed —
   so an agent learns that a premise it accepted moved without re-reading a whole
@@ -827,7 +871,7 @@ Completes S1–S8 of the multi-agent readiness plan. Purely additive.
   working on what.
 - **Still open, and unrelated to concurrency:** `trustScore` awaits the operator's
   weighting policy (decision D5), and D4 (gate ordering) is undecided. See
-  [docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+  [docs/history/multi-agent-readiness-plan.md](./docs/history/multi-agent-readiness-plan.md).
 
 ## [9.0.0] — 2026-08-15
 
@@ -839,7 +883,7 @@ Completes S1–S8 of the multi-agent readiness plan. Purely additive.
   They were writable inputs that **nothing in the codebase ever computed** —
   outside the schema their only occurrence was the optional input validator — so
   any value they held was whatever someone last typed. Migration:
-  [docs/derived-agent-trust.md](./docs/derived-agent-trust.md).
+  [docs/guides/multi-agent.md](./docs/guides/multi-agent.md#an-agents-record-is-derived-not-declared).
 - **`trustScore` now reads `null`, always.** A count is a computation; a score is
   a *policy* (how much does a refutation weigh against a confirmation?). That is
   an operator decision, and inventing a weighting here would re-create the exact
@@ -891,7 +935,7 @@ Completes S1–S8 of the multi-agent readiness plan. Purely additive.
   claims than before. That is the over-report direction, and it settles on that
   session's first sweep.
 - **Still open:** S7 (claim leases) and S8 (agent-facing event feed). See
-  [docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+  [docs/history/multi-agent-readiness-plan.md](./docs/history/multi-agent-readiness-plan.md).
 
 ## [8.0.0] — 2026-08-14
 
@@ -907,7 +951,7 @@ Completes S1–S8 of the multi-agent readiness plan. Purely additive.
   agents on one ledger, one agent doing that lifted the guarantee for all of
   them. `contradicts` / `implies` / `supports` stay ungated (gating `contradicts`
   would make quarantine inescapable — ADR-0017).
-  Migration: [docs/premise-sessions.md](./docs/premise-sessions.md).
+  Migration: [docs/guides/multi-agent.md](./docs/guides/multi-agent.md#premise-bearing-writes-the-acting-session).
 - **`frameSessionId` is persisted, not consumed.** It was accepted for gating
   then dropped, so the ledger could not say which session had leaned on what. It
   is now a column on `justification_sets` and `claim_relationships` and appears
@@ -956,7 +1000,7 @@ Completes S1–S8 of the multi-agent readiness plan. Purely additive.
   ([ADR-0021 §4](./docs/adr/0021-gate-serialization-and-mandatory-session.md)).
 - **Not fixed, still open:** per-session `dirty` (S5) — a sweep still clears
   revalidation state problem-wide, so one session's sweep shrinks another's
-  review queue. See [docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+  review queue. See [docs/history/multi-agent-readiness-plan.md](./docs/history/multi-agent-readiness-plan.md).
 
 ## [7.5.0] — 2026-08-14
 
@@ -972,7 +1016,7 @@ Completes S1–S8 of the multi-agent readiness plan. Purely additive.
   the same contract. OpenAPI declares the parameter, the response header, and
   both refusal codes; `ClaimAuditLog` carries no `version` and so advertises no
   `If-Match` it could not honour. ([ADR-0020](./docs/adr/0020-optimistic-concurrency-contract.md),
-  usage: [docs/optimistic-concurrency.md](./docs/optimistic-concurrency.md))
+  usage: [docs/guides/multi-agent.md](./docs/guides/multi-agent.md#conditional-writes-if-match--etag))
 
 ### Fixed
 
@@ -1003,7 +1047,7 @@ Completes S1–S8 of the multi-agent readiness plan. Purely additive.
   acyclic alone and jointly form a cycle — they touch different rows, so no ETag
   is stale and both succeed. Row-level OCC cannot see that. Serializable gate
   transactions are step S3 of
-  [docs/multi-agent-readiness-plan.md](./docs/multi-agent-readiness-plan.md).
+  [docs/history/multi-agent-readiness-plan.md](./docs/history/multi-agent-readiness-plan.md).
 - **No schema change, no migration.** Callers that never sent `If-Match` are
   unaffected. The one behaviour change is that a *malformed* header now fails
   loudly instead of being ignored.
@@ -1290,7 +1334,7 @@ No error class changed status. Every refusal below is still `422 ER:VAL`, and
 | `"detail": "Claim not found"` | `"detail": "Claim 'claim:abc' not found"` | Re-pin any assertion matching 404 `detail` strings. Matching `code`/`remediation` is unaffected. |
 | unrouted 404: `"detail":"GET /x"`, remediation `create_or_fix_id` | `"detail":"GET /x not found"`, remediation `abandon` | Re-pin. There is no resource to create for an unrouted path, so naming one was a wrong instruction. |
 
-**SDK guidance** ([frame-sdk-spec §5.2](./docs/frame-sdk-spec.md)): only
+**SDK guidance** ([frame-sdk-spec §5.2](./docs/architecture/frame-sdk-spec.md)): only
 `add_evidence`, `record_verification` and `dispose_claim` are candidates for the
 bounded auto-remediation loop. `resolve_conflict`, `raise_strength` and
 `supersede_instead` are **terminal for the engine** and must be surfaced to the
@@ -1396,7 +1440,7 @@ instructions were wrong. No error class changed status.
 - **Two 404 conditions returned 500**: a missing problem in `importBundle` and in
   `exportFrameArchive` raised a bare `Error`.
 - **501/503 documentation drift**: `.env.example` and
-  `docs/product-features-and-tiering.md` both promised 503 for an unconfigured
+  `docs/product/product-features-and-tiering.md` both promised 503 for an unconfigured
   triple store while the code returned 501.
 
 ### Changed
@@ -1412,7 +1456,7 @@ instructions were wrong. No error class changed status.
   `remediation.action`, retry iff `retryable`) are unaffected — except that
   `ER:VAL` and `ER:NIMP` now each carry two possible actions, so an engine must
   dispatch on `remediation.action` rather than on `code` alone
-  ([frame-sdk-spec §5.2](./docs/frame-sdk-spec.md)).
+  ([frame-sdk-spec §5.2](./docs/architecture/frame-sdk-spec.md)).
 
 ### Known residual
 

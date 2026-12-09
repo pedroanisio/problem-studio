@@ -197,7 +197,7 @@
     },
     {
       "id": "r-plan-doc",
-      "path": "docs/ledger-integrity-plan.md",
+      "path": "docs/history/ledger-integrity-plan.md",
       "estimatedTokens": 5000,
       "kind": "documentation"
     },
@@ -1725,11 +1725,11 @@
       },
       "handoffTemplate": {
         "completedSummary": "A1-A9 have landed: the laws are enumerable and served, every gate decision is counted, every system mutation is audited, divergence is derivable and detectable, proved against real out-of-band writes and visible in all three instruments, guarded against drift, and prevented at the database for the locally-expressible laws.",
-        "resumptionContext": "R6 makes detection unattended. Read docs/ledger-integrity-plan.md and decision I1 before starting: whether the run MUTATES is an operator decision, and this step must ship with the posture the operator chose, off by default either way.",
+        "resumptionContext": "R6 makes detection unattended. Read docs/history/ledger-integrity-plan.md and decision I1 before starting: whether the run MUTATES is an operator decision, and this step must ship with the posture the operator chose, off by default either way.",
         "filesOfInterest": [
           "src/application/frame/reconcile-worker.ts",
           "src/generated/webhooks/worker.ts",
-          "docs/ledger-integrity-plan.md"
+          "docs/history/ledger-integrity-plan.md"
         ],
         "openQuestions": [
           "What interval is defensible per problem size?",

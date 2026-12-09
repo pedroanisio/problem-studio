@@ -42,16 +42,32 @@ Replace `<RELATIVE_PATH_TO_DISCLAIMER>` with the correct path for the file's dep
 
 ## Project Overview
 
-<!-- [PROJECT] Replace this block with a 1–3 sentence description and a directory tree. -->
-
-**Project Name** — brief description of purpose and scope.
+**Problem Studio (FRAME backend)** — the data model, write gates, derivations,
+RDF/SPARQL layer and HTTP API for a research ledger in which a claim earns a
+proved status only through admissible evidence. Backend only; no frontend.
 
 ```
 .
 ├── CLAUDE.md          # This file — project guidelines for AI agents
 ├── DISCLAIMER.md      # Methodological caveats (all READMEs must reference)
-├── README.md
-└── ...
+├── PURPOSE.md         # Why the project exists
+├── FRAME-VISION.md    # The governing target state
+├── README.md          # Overview and entry points
+├── CHANGELOG.md       # Every release, and the decision behind it
+├── docs/
+│   ├── README.md      # Index of everything below
+│   ├── guides/        # How to use and run it (development, multi-agent, ledger integrity)
+│   ├── reference/     # HTTP API reference; generated FRAME state machine
+│   ├── product/       # Product definitions and the FRAME guide
+│   ├── architecture/  # Specifications and architecture plans
+│   ├── adr/           # Decision records (verbatim)
+│   ├── history/       # Executed plans (verbatim)
+│   └── audits/        # Point-in-time assessments (verbatim)
+├── src/               # domain/ · application/ · infrastructure/ · generated/ (historical name)
+├── drizzle/           # Migrations generated from src/generated/db/schema.ts
+├── static/refs/       # Vendored upstream specs (frozen) + generated FRAME ontology
+├── scripts/           # CI guards, generators, Python CLIs
+└── test/              # Unit, route, architecture-guard and real-Postgres suites
 ```
 
 ---

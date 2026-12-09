@@ -18,8 +18,8 @@ status: proposal
 
 > **Refresh log (2026-06-06).** Updated against the working tree at `364b67d`:
 > (a) the SDK-internal decision records were re-scoped `ADR-000N → SDK-ADR-N` to
-> stop colliding with the repo's `docs/adr/` registry ([0001](adr/0001-agent-actionable-error-envelope.md),
-> [0002](adr/0002-operator-owned-codebase.md)); (b) corrected F4 — `/openapi.json`
+> stop colliding with the repo's `docs/adr/` registry ([0001](../adr/0001-agent-actionable-error-envelope.md),
+> [0002](../adr/0002-operator-owned-codebase.md)); (b) corrected F4 — `/openapi.json`
 > is a **static literal mutated at boot**, not codegen-from-Zod (new F7); (c) added
 > F7 (`static/refs/schemas/frame-schema.ts` is imported by nothing in `src/`) and F8
 > (controlled-vocabulary code families are jsonb + app-validated, invisible to
@@ -29,7 +29,7 @@ status: proposal
 
 ## Disclaimer
 
-This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../DISCLAIMER.md).
+This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../../DISCLAIMER.md).
 > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
 
 ---
@@ -54,14 +54,14 @@ needs more than most.
 
 | # | Finding | Evidence | Consequence |
 |---|---|---|---|
-| F1 | The canonical derivations the server **runs** live in `src/domain/frame-core.ts` (`deriveFrontier`, `frameConfidenceFromClauses`, `monitorWatches`). | [src/domain/frame-core.ts:289,484,569](../src/domain/frame-core.ts); imported by [src/application/frontier.ts:12](../src/application/frontier.ts#L12) | The SDK's reference derivation source is `frame-core.ts`, **not** the ref doc. |
-| F2 | `static/refs/schemas/frame-derive.ts` is a **second copy** of the same derivation logic. | [static/refs/schemas/frame-derive.ts](../static/refs/schemas/frame-derive.ts) vs F1 | A drift seam **exists today** (S2). The SDK must not add a third copy. |
-| F3 | The Python migrator **refuses to re-implement** derivation/validation; it replays through CRUD and lets the server's domain laws derive, citing PALS's Law. | [scripts/load_unified_fixture.py:1-40](../scripts/load_unified_fixture.py) | The project has already chosen *delegate, never port* for Python. SDK-ADR-2 follows that precedent. |
-| F4 | OpenAPI 3.1 is served at `GET /openapi.json`, but `src/generated/openapi.ts` is a **static checked-in object literal** that `register.ts` **mutates at boot** — CRUD entity paths + component schemas are *injected at runtime* (`injectOpenApi`/`registerComponentSchemas`), not codegen'd from Zod. | [src/application/crud/register.ts:232-309](../src/application/crud/register.ts#L232); `npm run build` = `tsc` only (no generator) | The contract snapshot for SDK codegen **must be captured from the running server** (after boot injection), not from the static `openapi.ts` file, which is incomplete by design. Corrects the earlier "generated from Zod" framing. |
-| F5 | The error envelope is a **machine contract** (RFC 9457 + FRAME extensions): branch on `code`, act on `remediation.action`, retry iff `retryable`. The taxonomy is registry-projected (`ERROR_REGISTRY`) with drift tests. | [frame-vocabulary.md §12](../static/refs/human-readable/frame-vocabulary.md); [src/generated/errors.ts](../src/generated/errors.ts); [docs/adr/0001](adr/0001-agent-actionable-error-envelope.md) | A typed **remediation engine** is the SDK's highest-value layer (§5.2). |
-| F6 | Server package is `problem_studio@1.0.0`, ESM, no `exports` map. | [package.json](../package.json) | To publish a shared core, an `exports` entry and an extracted package are prerequisites (SDK-ADR-4). |
-| F7 | `static/refs/schemas/frame-schema.ts` (the declared "convergence target") is **imported by nothing in `src/`** — it is a reference contract, not the runtime. The Zod the server actually validates against lives in [src/application/crud/entities.ts](../src/application/crud/entities.ts), built from Drizzle `pgEnum.enumValues` ([ADR-0002, operator-owned](adr/0002-operator-owned-codebase.md)). | grep: `frame-schema` appears only in comments under `src/`; `db/schema.ts` is canonical (repo ADR-0002) | The `@frame/core` extraction target is `db/schema.ts` + `entities.ts` + `frame-core.ts` — **not** `frame-schema.ts`. `frame-schema.ts` is itself an unguarded copy (drift-risk-map #2, CRITICAL) and must not be treated as the SDK's source. |
-| F8 | The controlled-vocabulary **code families** — breakthrough operators (`SBO`/`GBO`), decomposition rules (`LDR`/`GEN`), and the new BCP-VOCAB families (`CL:*`, `NQ:*`, assignment statuses, `MBC-*`) — are **stored as jsonb and validated only at the app layer** (`z.enum` over `frame-core.ts` constants), *not* as Postgres `pgEnum`s. | [src/domain/frame-core.ts:73-99](../src/domain/frame-core.ts#L73); jsonb columns in [src/generated/db/schema.ts](../src/generated/db/schema.ts) | OpenAPI codegen types these as **free strings** (no enum component) → the SDK loses them unless it sources them from `@frame/core`. New drift seam **S9**; also unguarded server-side (drift-risk-map #1, CRITICAL). |
+| F1 | The canonical derivations the server **runs** live in `src/domain/frame-core.ts` (`deriveFrontier`, `frameConfidenceFromClauses`, `monitorWatches`). | [src/domain/frame-core.ts:289,484,569](../../src/domain/frame-core.ts); imported by [src/application/frontier.ts:12](../../src/application/frontier.ts#L12) | The SDK's reference derivation source is `frame-core.ts`, **not** the ref doc. |
+| F2 | `static/refs/schemas/frame-derive.ts` is a **second copy** of the same derivation logic. | [static/refs/schemas/frame-derive.ts](../../static/refs/schemas/frame-derive.ts) vs F1 | A drift seam **exists today** (S2). The SDK must not add a third copy. |
+| F3 | The Python migrator **refuses to re-implement** derivation/validation; it replays through CRUD and lets the server's domain laws derive, citing PALS's Law. | [scripts/load_unified_fixture.py:1-40](../../scripts/load_unified_fixture.py) | The project has already chosen *delegate, never port* for Python. SDK-ADR-2 follows that precedent. |
+| F4 | OpenAPI 3.1 is served at `GET /openapi.json`, but `src/generated/openapi.ts` is a **static checked-in object literal** that `register.ts` **mutates at boot** — CRUD entity paths + component schemas are *injected at runtime* (`injectOpenApi`/`registerComponentSchemas`), not codegen'd from Zod. | [src/application/crud/register.ts:232-309](../../src/application/crud/register.ts#L232); `npm run build` = `tsc` only (no generator) | The contract snapshot for SDK codegen **must be captured from the running server** (after boot injection), not from the static `openapi.ts` file, which is incomplete by design. Corrects the earlier "generated from Zod" framing. |
+| F5 | The error envelope is a **machine contract** (RFC 9457 + FRAME extensions): branch on `code`, act on `remediation.action`, retry iff `retryable`. The taxonomy is registry-projected (`ERROR_REGISTRY`) with drift tests. | [frame-vocabulary.md §12](../../static/refs/human-readable/frame-vocabulary.md); [src/generated/errors.ts](../../src/generated/errors.ts); [docs/adr/0001](../adr/0001-agent-actionable-error-envelope.md) | A typed **remediation engine** is the SDK's highest-value layer (§5.2). |
+| F6 | Server package is `problem_studio@1.0.0`, ESM, no `exports` map. | [package.json](../../package.json) | To publish a shared core, an `exports` entry and an extracted package are prerequisites (SDK-ADR-4). |
+| F7 | `static/refs/schemas/frame-schema.ts` (the declared "convergence target") is **imported by nothing in `src/`** — it is a reference contract, not the runtime. The Zod the server actually validates against lives in [src/application/crud/entities.ts](../../src/application/crud/entities.ts), built from Drizzle `pgEnum.enumValues` ([ADR-0002, operator-owned](../adr/0002-operator-owned-codebase.md)). | grep: `frame-schema` appears only in comments under `src/`; `db/schema.ts` is canonical (repo ADR-0002) | The `@frame/core` extraction target is `db/schema.ts` + `entities.ts` + `frame-core.ts` — **not** `frame-schema.ts`. `frame-schema.ts` is itself an unguarded copy (drift-risk-map #2, CRITICAL) and must not be treated as the SDK's source. |
+| F8 | The controlled-vocabulary **code families** — breakthrough operators (`SBO`/`GBO`), decomposition rules (`LDR`/`GEN`), and the new BCP-VOCAB families (`CL:*`, `NQ:*`, assignment statuses, `MBC-*`) — are **stored as jsonb and validated only at the app layer** (`z.enum` over `frame-core.ts` constants), *not* as Postgres `pgEnum`s. | [src/domain/frame-core.ts:73-99](../../src/domain/frame-core.ts#L73); jsonb columns in [src/generated/db/schema.ts](../../src/generated/db/schema.ts) | OpenAPI codegen types these as **free strings** (no enum component) → the SDK loses them unless it sources them from `@frame/core`. New drift seam **S9**; also unguarded server-side (drift-risk-map #1, CRITICAL). |
 
 > RFC 9457 = *Problem Details for HTTP APIs* (IETF, 2023). ISO/IEC/IEEE 42010 = *Systems and software engineering — Architecture description* (2011/2022). Both should be verified by the reader.
 
@@ -376,8 +376,8 @@ flagged as ownerless. S1/S7 are owned by release engineering. S5/S6/S8 by each S
 
 > **Scope note.** These decisions are **SDK-internal** and numbered `SDK-ADR-N` to avoid
 > collision with the repository's accepted ADR registry under `docs/adr/`
-> ([0001 error envelope](adr/0001-agent-actionable-error-envelope.md),
-> [0002 operator-owned](adr/0002-operator-owned-codebase.md)) — per the convention that
+> ([0001 error envelope](../adr/0001-agent-actionable-error-envelope.md),
+> [0002 operator-owned](../adr/0002-operator-owned-codebase.md)) — per the convention that
 > registry promotion takes the next free `docs/adr/` number. They were `ADR-000N` in the
 > 2026-06-05 draft; the renumbering is cosmetic (no decision changed).
 
@@ -498,6 +498,6 @@ the deliverable.
 - M. Nygard, *Documenting Architecture Decisions*, 2011 (ADR format).
 - SEI, *quality-attribute scenario* and *ATAM* — Bass, Clements, Kazman, *Software Architecture in Practice*, 4th ed., Addison-Wesley, 2021.
 - M. Conway, "How Do Committees Invent?", *Datamation*, 1968 (Conway's Law).
-- Project-internal (this repo, verify against the cited paths): [frame-method.md](../static/refs/human-readable/frame-method.md), [frame-vocabulary.md](../static/refs/human-readable/frame-vocabulary.md) (incl. §6.3 BCP-VOCAB), [frame-schema.ts](../static/refs/schemas/frame-schema.ts) *(reference copy — unimported, F7)*, [src/domain/frame-core.ts](../src/domain/frame-core.ts), [src/application/crud/entities.ts](../src/application/crud/entities.ts), [src/application/crud/register.ts](../src/application/crud/register.ts), [scripts/load_unified_fixture.py](../scripts/load_unified_fixture.py).
-- Repo decision registry (distinct from this doc's SDK-ADRs): [docs/adr/0001 — error envelope](adr/0001-agent-actionable-error-envelope.md), [docs/adr/0002 — operator-owned codebase](adr/0002-operator-owned-codebase.md).
+- Project-internal (this repo, verify against the cited paths): [frame-method.md](../../static/refs/human-readable/frame-method.md), [frame-vocabulary.md](../../static/refs/human-readable/frame-vocabulary.md) (incl. §6.3 BCP-VOCAB), [frame-schema.ts](../../static/refs/schemas/frame-schema.ts) *(reference copy — unimported, F7)*, [src/domain/frame-core.ts](../../src/domain/frame-core.ts), [src/application/crud/entities.ts](../../src/application/crud/entities.ts), [src/application/crud/register.ts](../../src/application/crud/register.ts), [scripts/load_unified_fixture.py](../../scripts/load_unified_fixture.py).
+- Repo decision registry (distinct from this doc's SDK-ADRs): [docs/adr/0001 — error envelope](../adr/0001-agent-actionable-error-envelope.md), [docs/adr/0002 — operator-owned codebase](../adr/0002-operator-owned-codebase.md).
 - Companion drift analysis (this refresh draws on it): `drift-risk-map.md` / `drift-risk-map.svg` (generated artifacts, not committed).

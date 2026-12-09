@@ -22,7 +22,7 @@ disclaimer:
 | **Date** | 2026-08-15 |
 | **Scope** | `FRONTIER_STATUSES`, `trialToFrontierStatus`, `deriveFrontier`, new `deriveDirectionFrontier` in `src/domain/frame-core.ts`; `directions.construction_id`; `GET /problems/{id}/frontier` |
 | **Reported by** | An external agent session against a live instance: three constructions, three directions, three trials, every outcome `TO:SOL` — and a frontier reporting all three as `FR:UNT` |
-| **Builds on** | [ADR-0008](./0008-grounded-obstruction-triage.md) (grounded triage), RI-4 in [referential-integrity-architecture.md](../referential-integrity-architecture.md) |
+| **Builds on** | [ADR-0008](./0008-grounded-obstruction-triage.md) (grounded triage), RI-4 in [referential-integrity-architecture.md](../architecture/referential-integrity-architecture.md) |
 
 ## 1. Three defects with one signature
 

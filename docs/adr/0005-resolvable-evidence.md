@@ -111,5 +111,5 @@ token; empty row set → `not-found`), so `resolve-route` and its 502 contract a
 untouched. Scrapper is unchanged — its REST API has no managed deployment.
 
 Verified end to end by `scripts/e2e-live-resolve.ts` (see
-`docs/resolvable-evidence-e2e.md`): live doc-ray MCP + scrapper REST, match,
+`docs/guides/resolvable-evidence-e2e.md`): live doc-ray MCP + scrapper REST, match,
 mismatch, and gate-record assertions against a deployed studio.

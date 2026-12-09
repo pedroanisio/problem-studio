@@ -4,8 +4,8 @@ disclaimer:
     No information within this document should be taken for granted.
     Any statement or premise not backed by a real logical definition
     or verifiable reference may be invalid, erroneous, or a hallucination.
-  generated_by: "Claude Opus 4.8 (1M context) via Claude Code"
-  date: "2026-07-23"
+  generated_by: "Claude Opus 4.8 (1M context) via Claude Code; reorganized by Claude Opus 5.5 via Claude Code"
+  date: "2026-12-09"
 ---
 
 # Documentation Index
@@ -17,161 +17,148 @@ This work is subject to the methodological caveats and commitments described in 
 
 ---
 
-↑ Back to the [root README](../README.md) · Project purpose: [PURPOSE.md](../PURPOSE.md) · Target state: [FRAME-VISION.md](../FRAME-VISION.md) · Build rules: [CLAUDE.md](../CLAUDE.md) · Release history: [CHANGELOG.md](../CHANGELOG.md)
+↑ [Root README](../README.md) · Why: [PURPOSE.md](../PURPOSE.md) · Target state: [FRAME-VISION.md](../FRAME-VISION.md) · Build rules: [CLAUDE.md](../CLAUDE.md) · History: [CHANGELOG.md](../CHANGELOG.md)
 
-Every ADR below carries out a decision that [FRAME-VISION.md](../FRAME-VISION.md)
-governs. When an ADR and the vision disagree, the vision is the standard and the ADR
-is the defect.
+Every document under `docs/` is listed here, one line each — the document is the
+authority on its own content. **Status** reproduces the file's `status:`
+frontmatter verbatim; `—` means it declares none. Everything here answers to
+[FRAME-VISION.md](../FRAME-VISION.md): where a document and the vision disagree,
+the vision is the standard and the document is the defect.
 
-Every Markdown document under `docs/` is listed below. The **Status** column
-reproduces the `status:` value from each file's YAML frontmatter *verbatim*;
-`—` means the file declares no `status:` field. Statuses were read from the
-files at the time this index was written — the file itself remains the
-authority.
+| Folder | Holds | Kept current? |
+|---|---|---|
+| [guides/](#guides) | How to use and run the system | yes |
+| [reference/](#reference) | What the system is, exhaustively | yes |
+| [product/](#product) | What FRAME is for | yes |
+| [architecture/](#architecture) | Specifications and architecture plans | per its `status:` |
+| [adr/](#architecture-decision-records) | Decisions, one per file | no — records |
+| [history/](#history) | Executed plans and one-time records | no — records |
+| [audits/](#audits) | Point-in-time assessments | no — records |
 
----
+Records are kept verbatim apart from link maintenance: a decision or a plan is
+evidence of *why* the code is the way it is, and rewriting it to match the
+present would erase that.
 
-## Start here
-
-New to FRAME? Read in this order:
+## New here?
 
 1. [PURPOSE.md](../PURPOSE.md) — why the project exists.
-2. [frame-guide.md](./frame-guide.md) — the narrative explanation, written to be read start to finish.
-3. [product-definition-frame.md](./product-definition-frame.md) — the product-level vision.
-4. [product-definition-frame-backend.md](./product-definition-frame-backend.md) — the spec this repository is measured against.
+2. [frame-guide.md](./product/frame-guide.md) — the narrative explanation, written to be read start to finish.
+3. [http-api.md](./reference/http-api.md) — what the backend serves, and the one contract every client follows.
+4. [development.md](./guides/development.md) — running it, testing it, and the CI gates.
 
 ---
 
-## Product & vision
+## Guides
+
+| Document | Description |
+|---|---|
+| [development.md](./guides/development.md) | Running the stack, schema and migrations, the CI gates and `make` targets, generated artifacts, cleanup tiers. |
+| [multi-agent.md](./guides/multi-agent.md) | Many agents on one ledger: `If-Match`/`ETag`, the acting session on premise-bearing writes, per-session review queues, derived agent records, leases and the session feed. |
+| [ledger-integrity.md](./guides/ledger-integrity.md) | After the write: the audit log, `writePath`, the conformance derivation, reconciliation, `GET /system/state`, database backstops, provenance lints. |
+| [howto-run-open-problem-session.md](./guides/howto-run-open-problem-session.md) | End-to-end: one open mathematics problem from zero to a persisted, reportable record with the KTree toolchain. Declares `last_verified: 2026-07-22`. |
+| [resolvable-evidence-e2e.md](./guides/resolvable-evidence-e2e.md) | Live runbook for resolving quotations against doc-ray/scrapper ([ADR-0005](./adr/0005-resolvable-evidence.md)). |
+
+The agent-facing operating guide is the
+[frame-problem-solving skill](../.claude/skills/frame-problem-solving/SKILL.md).
+
+## Reference
+
+| Document | Description |
+|---|---|
+| [http-api.md](./reference/http-api.md) | The HTTP surface: the agent contract, the 46 CRUD resources, every other route group, profiles, events, auth. `GET /openapi.json` remains the complete inventory. |
+| [frame-state-machine.md](./reference/frame-state-machine.md) | Every FRAME state set and transition relation, with its enforcement lane. **Generated** by `scripts/generate_state_diagram.py` alongside `.svg`, `.mmd`, `.dot` and `.json` renderings — regenerate, do not edit. |
+
+## Product
 
 | Document | Description | Status |
 |---|---|---|
-| [frame-guide.md](./frame-guide.md) | Narrative guide: what FRAME is, the problem it solves, the hypothesis spine, the two laws, and what FRAME explicitly is *not*. Written to be read end to end. | — |
-| [product-definition-frame.md](./product-definition-frame.md) | Product-level overview — vision and philosophy. The problem, the solution, the five-phase hypothesis spine, and the product philosophy ("make the invisible visible"). | — |
-| [product-definition-frame-backend.md](./product-definition-frame-backend.md) | Backend definition: data model, dedup/semantic engine, RDF/SPARQL, lifecycle and generativeness computation, governance, HTTP API. **The spec this repo is measured against.** | — |
-| [product-definition-frame-frontend.md](./product-definition-frame-frontend.md) | Frontend definition: North-Star UX, UI surfaces, dashboards, visualizations, user journeys. **Out of scope for this repository** — kept for reference. | — |
-| [product-features-and-tiering.md](./product-features-and-tiering.md) | Capability inventory of what exists today plus a proposed tier matrix. Its own frontmatter warns the tier matrix is a product proposal, not an implemented fact. | `proposal` |
+| [frame-guide.md](./product/frame-guide.md) | Narrative guide: the problem FRAME solves, the hypothesis spine, the two laws, and what FRAME is *not*. | — |
+| [product-definition-frame.md](./product/product-definition-frame.md) | Product overview: problem, solution, the five-phase spine, product philosophy. | — |
+| [product-definition-frame-backend.md](./product/product-definition-frame-backend.md) | Backend definition — **the spec this repository is measured against.** | — |
+| [product-definition-frame-frontend.md](./product/product-definition-frame-frontend.md) | Frontend definition. **Out of scope for this repository**; kept for reference. | — |
+| [product-features-and-tiering.md](./product/product-features-and-tiering.md) | Capability inventory plus a proposed tier matrix — the matrix is a proposal, not an implemented fact. | `proposal` |
 
-## Architecture & specs
+## Architecture
 
 | Document | Description | Status |
 |---|---|---|
-| [admin-control-plane-api-spec.md](./admin-control-plane-api-spec.md) | Implementation spec for the admin control-plane (tenant) API. Carries an implementation-status section citing the shipping commit and the registered admin routes. | `implemented` |
-| [saas-readiness-architecture.md](./saas-readiness-architecture.md) | SaaS operation readiness across the data, deployment, security, and operations views. Began as an architecture deliverable; now the implementation contract for backend SaaS-readiness work. | `critical-path-implemented` |
-| [referential-integrity-architecture.md](./referential-integrity-architecture.md) | Phased plan for referential integrity across the FRAME CRUD API — the graph of `*Id` references between entities and how it is enforced. | `accepted` |
-| [phase2-reasoning-layer-spec.md](./phase2-reasoning-layer-spec.md) | Phase 2 reasoning layer: turning unstructured research text and curated ontology assertions into *reviewable* reasoning artifacts (candidates and inferences requiring explicit acceptance). | — |
-| [frame-sdk-spec.md](./frame-sdk-spec.md) | FRAME SDK architecture specification and drift-guard register. A design proposal — not an implemented surface. | `proposal` |
-| [frame-gap-closure-plan.md](./frame-gap-closure-plan.md) | Unified-fixture gap-closure plan: classifies the fixture sections into buckets and addresses the identified gaps. | — |
+| [admin-control-plane-api-spec.md](./architecture/admin-control-plane-api-spec.md) | The `ops_admin` tenant control plane. | `implemented` |
+| [saas-readiness-architecture.md](./architecture/saas-readiness-architecture.md) | SaaS operation readiness across data, deployment, security and operations; the implementation contract for SaaS work. | `critical-path-implemented` |
+| [referential-integrity-architecture.md](./architecture/referential-integrity-architecture.md) | How the graph of `*Id` references between entities is enforced. | `accepted` |
+| [phase2-reasoning-layer-spec.md](./architecture/phase2-reasoning-layer-spec.md) | The advisory reasoning layer: extraction candidates and OWL inferences that need explicit acceptance. | — |
+| [frame-sdk-spec.md](./architecture/frame-sdk-spec.md) | FRAME SDK architecture and drift-guard register. A design proposal, not an implemented surface. | `proposal` |
 
 ## Architecture Decision Records
 
-| Document | Description | Status |
-|---|---|---|
-| [adr/0001-agent-actionable-error-envelope.md](./adr/0001-agent-actionable-error-envelope.md) | ADR-0001 — the agent-actionable error envelope (`ER:*` codes / Invariant C7). | `accepted` |
-| [adr/0002-operator-owned-codebase.md](./adr/0002-operator-owned-codebase.md) | ADR-0002 — the repository is **fully operator-owned**; `src/generated` is a historical path name, not a generator-ownership boundary. Also fixes the ownership language all repo docs must use. | `accepted` |
-| [adr/0003-claim-transition-matrix.md](./adr/0003-claim-transition-matrix.md) | ADR-0003 — the explicit claim transition relation (v1): `VRF` exits only via refutation/supersession, `RFT` is terminal, all other statuses open; enforced at the write path and served at `GET /frame/vocabulary`. | `accepted` |
-| [adr/0004-trial-artifacts-run-parity.md](./adr/0004-trial-artifacts-run-parity.md) | ADR-0004 — computational-run parity: first-class `trial_artifacts` (TRAIL §9.2 + RE-CRT 6.2 receipts), plural `progressMetrics` with confidence intervals, `simulation` model type, agent kinds `tool`/`system`, `trials.parameters`. | `accepted` |
-| [adr/0005-resolvable-evidence.md](./adr/0005-resolvable-evidence.md) | ADR-0005 — resolvable evidence: `Quotation.sourceLocator` (doc-ray sentence slices / scrapper captures), `DOC_RAY_URL`/`SCRAPPER_URL` hooks, and `POST /quotations/{id}/resolve` minting GT-4 gate records. | `accepted` |
-| [adr/0006-api-evolution-policy.md](./adr/0006-api-evolution-policy.md) | ADR-0006 — API evolution policy: versioned hard cutover for pinned consumers (one version in production, whole-API semver, every break changelogged, ER:* rejection of removed shapes), with the revisit trigger that mandates Version Identifier + Two in Production before any unpinned external integration. | `accepted` |
-| [adr/0007-frame-recrt-one-flow.md](./adr/0007-frame-recrt-one-flow.md) | ADR-0007 — FRAME × RE-CRT one flow (FRAME-VISION unification): FRAME is the single method, RE-CRT its structural layer; machine-checked frame-recrt-align bridge; Phase 1 ships clean-slate session dispositions (session-assessments + slate read-model); Phase 2 grounded obstruction triage; Phase 3 enumeration sweep. | `accepted` |
-| [adr/0008-grounded-obstruction-triage.md](./adr/0008-grounded-obstruction-triage.md) | ADR-0008 — grounded obstruction triage (ADR-0007 Phase 2): Bypass/OpenBypass severities with the type↔β invariant, bipartite defeats[] edges, and universal barrier-tethered reinstatement (FR:RTY ≅ BlockedButBypassed) in deriveFrontier. | `accepted` |
-| [adr/0009-enumeration-sweep.md](./adr/0009-enumeration-sweep.md) | ADR-0009 — the enumeration sweep (ADR-0007 Phase 3): POST /problems/{id}/sweep re-verifies resolvable citations, traverses depends_on, demotes VRF/DRV claims whose justification reaches a refuted/superseded node (system derivation, GT-3-gated, ClaimDemoted events), and records reopenings as contested session dispositions. | `accepted` |
-| [adr/0010-vision-fidelity-residuals.md](./adr/0010-vision-fidelity-residuals.md) | ADR-0010 — vision-fidelity residuals: claim validity context (assumptions/validFrom/validUntil), verifier pinning on verifications (RE-CRT manifest-root), opt-in weakest-link sweep cap (fixpoint), stale-defeat flagging, and the brief's contestation block. Closes every deferral recorded in ADRs 0007–0009. | `accepted` |
-| [adr/0011-evidence-discipline.md](./adr/0011-evidence-discipline.md) | ADR-0011 — evidence discipline (VISION v2 parity, Batch 1): claim falsifiers with a syntactic anti-restatement gate + sweep lint, evidence strength tiers (witnessed/checked/measured/cited, measured binds environment), the valid→voided evidence lifecycle (voiding demotes to OPN never RFT), negative-result certificates, and citation reading receipts. | `accepted` |
-| [adr/0012-justification-sets.md](./adr/0012-justification-sets.md) | ADR-0012 — justification sets (VISION v2 parity, Batch 2): AND-within/OR-across disjunctive justification (46th resource), explicit-overrides-implicit depends_on semantics, set-aware sweep planner with root-traced causes, per-set weakest link, acyclicity through sets, and strengthNow propagation in the slate. | `accepted` |
-| [adr/0013-attention-and-scale.md](./adr/0013-attention-and-scale.md) | ADR-0013 — attention & scale (VISION v2 parity, Batch 3): claim criticality + system-set dirty propagation through sets ∪ depends_on, the bounded slate reviewQueue (critical ∪ dirty), the use-forces-disposition gate on justification-set writes, and budgeted resumable sweeps (coverage/frontier; partial never reported as full). | `accepted` |
-| [adr/0014-contradiction-merge-and-the-flips.md](./adr/0014-contradiction-merge-and-the-flips.md) | ADR-0014 — Batch 4, v5.0.0: contradiction as an event (contradicts quarantines both parties; scope-repair-first resolution recorded on the edge), problem merge (union by content hash, provenance, conflict checks), and the strictness flips (falsifier required at admission; minStrength gates VRF). The VISION v2 parity program completes. | `accepted` |
-| [adr/0015-agent-navigable-error-envelope.md](./adr/0015-agent-navigable-error-envelope.md) | ADR-0015 — the error envelope's machine fields: `law` populated from a published vocabulary, `violations[].rule` as a compiler-enforced stable id, `violations[].allowed[]` for closed target sets (empty = terminal), remediation that tells the truth (`abandon` where no field correction exists, `escalate` for config-gated capabilities), and honest classification of upstream failures as `ER:EXT` with no upstream body in `detail`. Fills the envelope without renumbering it: ADR-0003's 422 is preserved. | `accepted` |
-| [adr/0016-epistemic-remediation-vocabulary.md](./adr/0016-epistemic-remediation-vocabulary.md) | ADR-0016 — **breaking (6.0.0)**: six epistemic remediations (`add_evidence`, `record_verification`, `dispose_claim`, `resolve_conflict`, `raise_strength`, `supersede_instead`), each shipped only with a gate that emits it; `create_or_fix_id` gains `resource`/`id`; `Errors.notFound` takes a structured input enforced by the compiler across all 57 sites; an unrouted path returns `abandon`, not a resource to create. Replaces `correct_field` on refusals no field edit can satisfy — the instruction an SDK engine would have looped on. | `accepted` |
-| [adr/0017-premise-gate-completeness.md](./adr/0017-premise-gate-completeness.md) | ADR-0017 — **breaking (7.0.0)**: the premise gates cover every path by which a claim becomes a premise. Quarantine becomes unconditional (it sat behind the `frameSessionId != null` guard, so omitting one optional field lifted it) and `depends_on` claim-relationship writes are gated (ADR-0012 already treats those edges as justification, so they were the same act through an ungated endpoint). `contradicts` stays open by design — recording a contradiction is how a quarantine is resolved. | `accepted` |
-| [adr/0018-self-service-identity.md](./adr/0018-self-service-identity.md) | ADR-0018 — self-service identity (7.3.0): /auth/register provisions user + personal tenant and mints the standard local bearer; login failures are enumeration-proof; the bearer-only /tenant/* surface manages the acting tenant's model-configs and API keys (secrets stay env-var NAMES; raw key shown once). users is global with a recorded RLS exemption. | `accepted` |
-| [adr/0019-guided-demo-sessions.md](./adr/0019-guided-demo-sessions.md) | ADR-0019 — ephemeral demo sessions (7.4.0): POST /demo/sessions clones a seeded template into an isolated, expiring `demo-*` tenant so a guided demo can let visitors WRITE and watch the laws refuse them. Gated by DEMO_MODE (404 when off), capped, rate-limited, key expires. Cloning is FK-ordered with declared-FK identity remapping; event history and integration config never travel. | `accepted` |
-| [adr/0020-optimistic-concurrency-contract.md](./adr/0020-optimistic-concurrency-contract.md) | ADR-0020 — optimistic concurrency (7.5.0): the row's `version` IS its ETag. Every read/write returns `ETag`; `PATCH`/`DELETE` accept `If-Match` and apply only at that version (stale -> 409 version_conflict, retryable `reread_retry`; malformed -> 412 precondition_failed; absent -> unconditional, unchanged). Closes two silent defects: the concurrency helpers were fully unit-tested with ZERO call sites, and ResolveQuestion's hand-rolled parser guarded on `Number.isInteger(NaN)` so a malformed header skipped the check entirely. One implementation of the grammar, pinned by an architecture test. Row-scoped only — cross-row gate races are S3. | `accepted` |
-| [adr/0021-gate-serialization-and-mandatory-session.md](./adr/0021-gate-serialization-and-mandatory-session.md) | ADR-0021 — **breaking (8.0.0)**: gate serialization + mandatory acting session. A gated write locks its PROBLEM (`SELECT ... FOR UPDATE`) before the gate reads, so two concurrent writes can no longer jointly close a cycle neither closes alone — reproduced against real Postgres, where both previously returned 201. Chose a per-problem lock over SERIALIZABLE: the loser waits and is refused for a nameable reason instead of being aborted into a retry loop. 40001/40P01 now map to version_conflict. `frameSessionId` becomes REQUIRED and PERSISTED on justification sets and depends_on edges (`contradicts` stays ungated); the null-session bypass of use-forces-disposition is gone. Migration is additive+nullable with NO backfill — a NOT NULL would mean inventing provenance for historical rows. | `accepted` |
-| [adr/0022-per-session-revalidation-and-derived-trust.md](./adr/0022-per-session-revalidation-and-derived-trust.md) | ADR-0022 — **breaking (9.0.0)**: per-session revalidation + derived agent trust. The sweep cleared dirty problem-wide, so agent A's sweep emptied agent B's review queue with nothing reporting it; each session now carries its own `revalidatedAt` watermark and `claims.dirtiedAt` became monotonic (`claims.dirty` keeps its old meaning, so no other reader changed). Decision D1 resolved: watermark, not per-session rows. The agent assertion counters are DERIVED on read from the agent's claims and refused on write; `trustScore` is reported ABSENT rather than invented, because a score needs a weighting policy and fabricating one would re-create the very defect being removed. | `accepted` |
-| [adr/0023-advisory-leases-and-session-feed.md](./adr/0023-advisory-leases-and-session-feed.md) | ADR-0023 — advisory leases + session feed (9.1.0), completing S1-S8. A lease says a session is working on a claim or direction so two agents do not duplicate an expensive search; it is NEVER an authorization boundary — no write path consults it, an expired one is freely reclaimable, and an architecture test fails the build if that negative invariant is ever broken. Refusal (409 ER:LSE) names holder + expiry with retryAfter. The feed is a PULL over the EXISTING outbox, scoped to claims the session disposed, with a keyset cursor that cannot skip same-millisecond events. Adding leases to the RLS proof revealed three tenant-owned tables listed but never seeded — the earlier 'policy too restrictive' reading was wrong; isolation was UNPROVEN, not broken. | `accepted` |
+All 34 are `status: accepted`. Versions are the release that shipped the decision;
+[CHANGELOG.md](../CHANGELOG.md) has the per-release detail.
 
-| [adr/0024-law-registry-and-enforcement-telemetry.md](./adr/0024-law-registry-and-enforcement-telemetry.md) | ADR-0024 — law registry + enforcement telemetry (9.2.0), opening the ledger-integrity plan (A1-A2). Fifteen laws existed only as gate functions and scattered `law:` literals, so an agent that received `law: "VISION:methodic-doubt"` had nowhere to resolve it and a 422 never said WHICH law fired. `LAW_REGISTRY` makes them data driving six consumers; `ErrorExtra.law` is typed `LawId`, so an unregistered law is a BUILD error. Served public at GET /frame/laws WITH its coverage gap stated (15 laws, 0 detectors, 0 backstops) — a registry implying coverage it lacks would be the defect this plan removes. `frame_law_refusals_total{law,rule}` + `frame_gated_writes_total{entity,outcome}` are emitted from handleError, the one choke point every refusal crosses. The denominator is per-ENTITY because a write passing five gates cannot say which would have fired; an OCC refusal never reached a gate, so it does not move it. Enforces nothing new — A4-A9 do that. | `accepted` |
-| [adr/0025-cloudflare-tunnel-ingress.md](./adr/0025-cloudflare-tunnel-ingress.md) | ADR-0026 — Cloudflare Tunnel ingress for the API, adopting doc-ray's overlay pattern verbatim (token-based `cloudflared` in the compose project, outbound-only, reaching `problem_studio:8080` over the network, routing dashboard-side). Replaces an ad-hoc quick tunnel that had been publishing an anonymous `*.trycloudflare.com` URL for 33 hours in front of an instance still signing bearers with the committed default `AUTH_ACCESS_TOKEN_SECRET` — which mints `ops_admin`, so any caller could drive the whole control plane. Fronts exactly ONE service: scrapper (no `securitySchemes` across 31 endpoints), Fuseki and Postgres are excluded with reasons recorded. `make tunnel-up` gates on `scripts/check-tunnel-safety.mjs`, which refuses on a default/short/unset signing secret or any non-API service published off-loopback, and only WARNS on the API's own port because every business route authenticates — a preflight that grades everything fatal gets disabled. Changes no running service and no runtime behaviour. | `accepted` |
-
-| [adr/0026-audit-completeness-and-conformance-derivation.md](./adr/0026-audit-completeness-and-conformance-derivation.md) | ADR-0026 — audit completeness + conformance derivation (9.3.0), plan steps A3-A4. THE HOLE: the sweep demoted claims VRF->OPN and wrote NOTHING to claim_audit_log — the trail was complete for every change an agent made and empty for every change the system made to itself. Partly structural: the table was born on the LIFECYCLE axis and the sweep moves QUALITY, so VRF->OPN was inexpressible. A sentinel `system` agent was rejected — a derived change indistinguishable from an authored one is an audit trail that is confidently WRONG; `system_actor` is a separate column and a CHECK holds that exactly one actor is named. `claims.write_path` is stamped by a TRIGGER, not a default: an app-level stamp is advisory because a writer that sets its own provenance provides none — a direct INSERT reads 'direct' and cannot launder 'api' (proved on real Postgres). A4's `deriveConformance` is pure and CALLS THE GATES' OWN PREDICATES rather than restating them, because a detector that disagrees with its gate is worse than no detector. **Corrects ADR-0024**: `backstop: false` for all 15 laws was FALSE — three constraints already existed in drizzle/; the field is now `{constraint, scope, note}` and coverage publishes `fullBackstops` (still 0) beside `withBackstop` (3). | `accepted` |
-
-| [adr/0027-reconciliation-and-system-state.md](./adr/0027-reconciliation-and-system-state.md) | ADR-0027 — the reconciliation run + the system-state read model (9.4.0), plan steps A5-A6. 9.3.0 shipped `deriveConformance` with NOTHING CALLING IT — a detector nobody runs is a detector that does not exist. POST /problems/{id}/reconcile runs it, persists each divergence to `conformance_findings`, and acts only under an enforcing posture that requires BOTH a request parameter and the operator's RECONCILE_ENFORCE_ENABLED. An unauthorised `enforce` is REFUSED (422), never downgraded — a 200 reading `acted: 0` would look exactly like a clean ledger. Policy is a pure planner because some states it reasons about cannot be BUILT through the API (the write gate refuses a cycle, which is why a detector exists): demote to OPN never RFT (unsupported is not false), quarantine when the SUPPORT is inadmissible rather than the claim, report a cycle since every member is equally implicated. Findings are CLOSED never deleted and `observedAt` is never bumped — the age is what separates a fresh bug from rot. `conformance_findings` is deliberately NOT a CRUD entity: a client able to delete a finding could erase the evidence of its own divergence. GET /system/state joins rules + ledger + divergence + COVERAGE, so 'no divergence' and 'NOT CHECKED' are distinguishable in one call. Scoped by an explicit tenant predicate, not RLS alone — caught by a test, since pg-mem has no RLS. | `accepted` |
-
-| [adr/0028-parity-guard-and-adversarial-bypass.md](./adr/0028-parity-guard-and-adversarial-bypass.md) | ADR-0028 — the three-way parity guard + the adversarial bypass suite (9.5.0), plan steps A7-A8. The parity rules are PURE FUNCTIONS over a registry, and the suite runs them against TEN deliberately broken registries to prove each rule bites — a static check that cannot fail is the characteristic failure mode of static checks. Nine undetected laws are DECLARED with reasons, checked in both directions so a stale exclusion cannot mask the next gap (that reverse check immediately caught an over-broad exemption written during the step). **The guard found three unaudited epistemic mutations**, one of them introduced by THIS PLAN two releases earlier: reconciliation's quarantine action, added three steps after ADR-0026 closed the identical hole for the sweep. Quarantine gets its own audit axis rather than being squeezed onto lifecycle or quality. A8 writes ELEVEN illegal states in raw SQL against real Postgres — several that no request can produce, since the gate refuses a cycle outright — and asserts each is visible in the finding, the state view, the counter and the audit row; plus the negative, a lawful problem reporting zero while still naming what it cannot check. Known limitation stated: the audit scan is FILE-level, which is how the reconciliation hole slipped past it. | `accepted` |
-
-| [adr/0029-database-backstops-and-scheduled-reconciliation.md](./adr/0029-database-backstops-and-scheduled-reconciliation.md) | ADR-0029 — database backstops + scheduled reconciliation (9.6.0), plan steps A9-A10, THE LAST TWO. Catching is not preventing: a deferred constraint trigger now makes Postgres itself refuse a VRF/DRV claim with no non-voided support and an RFT with nothing contrary, closing three of A8's eleven bypasses outright (those tests are INVERTED, not deleted — a bypass that stopped being possible is the most valuable thing that suite can record). STRICTLY WEAKER than the gate by design: existence only, never grade/strength/verification, because a second authority on evidence written in PL/pgSQL would drift invisibly to TypeScript. DEFERRABLE INITIALLY DEFERRED because every legitimate writer creates the claim before its evidence. **I2 resolved without a toggle**: the check fires only when the status is BECOMING gated, so legacy rows stay writable and a correction is never blocked. A10's worker is off by default, bounded with `skipped` reported, observable, never throws, and CANNOT escalate — it reads the same enforcement switch the route does. `runReconciliation` was extracted so the worker runs exactly what a caller does. Rotation is an in-memory cursor: a `reconciled_at` column was built and REMOVED, and the cost (a restart resumes from the start of the cycle) is stated rather than hidden. | `accepted` |
-
-| [adr/0030-solved-directions-on-the-frontier.md](./adr/0030-solved-directions-on-the-frontier.md) | ADR-0030 — solved directions on the frontier (9.7.0). An external session solved three deliverables and read back a frontier saying NOTHING HAD BEEN TRIED. Three defects, one signature — an unhandled case silently became a confident claim. **D1**: `trialToFrontierStatus` had no case for `TO:SOL`, so a solve and a never-attempted direction were THE SAME VALUE; `TO:DEF` fell through too, silently violating TRAIL RULE TO-5. **D2, the wider one**: `trials.discharges` is a STRICT FK to `directions(directionId)`, but the derivation keyed by CONSTRUCTION id and dropped every miss — so outcomes only landed when an author gave a direction its construction's id, an undocumented coincidence, and everywhere else DEAD ROUTES READ AS UNTRIED. **D3**: `directions.status` is an authored column shadowing a derived frontier — the ungated mirror FRAME-VISION forbids. Adds `FR:SOL` as FRAME's ONLY extension to the frozen TRAIL value set, declared by the align generator (`# FRAME-only: FR:SOL`) rather than smuggled into `trail.ttl`; dropping solved entries instead was rejected because absence reads as not-loaded. `trialToFrontierStatus` now returns `FrontierStatus | null` — `null` is 'moves nothing', which is NOT `FR:UNT`, and every outcome has an explicit case. `FR:SOL` is absorbing and beats `FR:DED` (a verified solution refutes its own exclusion) with both trials kept in `basis` so the contradiction stays inspectable. Adds `directions.construction_id`, finally making RI-4's trial→avenue→frontier chain real. The direction frontier is DERIVED and reported beside the stored column with an explicit `drift` flag — the disagreement is named, not eliminated, and that limit is stated. NO BACKFILL: a NULL is the truthful record of an unstated edge. | `accepted` |
-| [adr/0031-guards-that-run.md](./adr/0031-guards-that-run.md) | ADR-0031 — guards that run (9.8.0). A drift audit found the residual risk concentrated in ONE shape: **guards that exist, are correct, and do not run** — or run against a substitute that cannot express what they check. No CRITICAL finding was a missing test; all three were broken feedback paths, which is harder, because the dashboard reads green. **D1**: CI stood up a Postgres service and pointed ONE file at it, so 55 assertions — the adversarial bypasses, the A9 backstops, the S3 race, the A3 write-path stamp — never ran, and reported as *skipped* rather than failed (the same behaviour ADR-0028 §3.1 recorded costing two thirds of a suite). **D2**: the RLS proof said "every tenant-owned table" and iterated a hand-written 54-entry array against a schema declaring 62 — the mirror image of the ADR-0023 §5 listed-but-never-seeded defect, in the same idiom, one release later. **D3**: PL/pgSQL trigger bodies name columns as string literals, so a rename type-checks, migrates, keeps the drizzle snapshot chain intact and passes the entire pg-mem suite (which models no triggers at all) — first signal, production. Fixes: `npm run test:postgres` runs every `*.postgres.test.ts`; `REQUIRE_REAL_POSTGRES=1` turns an absent database from a skip into a failure; the table list is DERIVED from drizzle metadata with eight exemptions declared, rationale-checked and verified in both directions; three new `test/architecture/` guards — over the CI wiring, the RLS partition, and the effective triggers — run in the default suite with no database. Derivation by DB COLUMN rather than drizzle PROPERTY found two more uncovered tables (`idempotency_keys`, `tenant_deletion_certificates`) than the audit's own grep reported. Residual risk RECORDED, not closed: those exempt tables have no policy and are granted to `problem_studio_app`; the application-layer fence is named as the weaker artifact it is. | `accepted` |
-| [adr/0032-contracts-that-cannot-drift-quietly.md](./adr/0032-contracts-that-cannot-drift-quietly.md) | ADR-0032 — contracts that cannot drift quietly (9.9.0). Where ADR-0031 closed guards that DID NOT RUN, these four ran, passed, and checked LESS THAN THEIR NAME SAID. **D1**: the SDK's pin-lag tripwire read `../problem-studio/.git` — present on a developer machine, never in the SDK's own CI, so the guard was absent exactly where an unattended lag happens; and nothing in this repo's release path signalled the SDK at all. **D2**: `db.ts` reads `__SPECFORGE_POOL__` ONCE at module load, so a test that statically imports its way there binds the drizzle singleton to the fallback localhost DSN before the pg-mem harness can inject anything — and on a developer machine that DSN RESOLVES, so every query succeeds against the wrong database. **D3**: `serializeRow` returns every non-null column while the read schema declares only create-props plus `serverReadFields`; generated consumer schemas are NON-STRICT, so the difference is not rejected, it DISAPPEARS. Ten fields were in that gap, not the one or two expected — `tenantId` on all 46 entities, the Phase-0 dedup outputs on Claim and Fact, `Work.externalId`, the three Quotation resolution fields, `FrameSession.revalidatedAt`. **D4**: audit parity asked whether a FILE ever audits, which is how A5's quarantine action shipped unaudited while its sibling branch audited. Fixes: `v*` tags publish the served spec + a manifest in the SDK's exact shape (refusing to emit when tag, package.json and info.version disagree); the SDK resolves the latest release from a checkout OR the remote, with `unreachable` kept distinct from `no releases` and `REQUIRE_PIN_FRESHNESS=1` making an unobtainable answer a FAILURE; the binding order becomes a static import-graph guard instead of a memory note; the read contract closes the CLASS (returned ⊆ declared ∪ declared-unpublished) with its premise verified against a live request; and audit parity is re-asked per BLOCK over the TypeScript AST — which found two writes in `reconcile.ts` that no line-oriented scan had ever seen. Precondition RECORDED, not assumed: the remote tripwire is honest and vacuous until the first release tag is pushed. | `accepted` |
-
-| [adr/0033-execution-provenance.md](./adr/0033-execution-provenance.md) | ADR-0033 — execution provenance (9.10.0). FRAME-VISION preserves "the PATH that produced the conclusion" and enumerates "every execution"; `trial_artifacts` bound a run to its outputs and claims bound to evidence, but NOTHING bound evidence to a run — so thirteen E:CMP rows behind one trial and thirteen hand-typed assertions were the same shape in the database. `evidence.trialId` is nullable (citations and hand derivations have no run), STRICT and problem-scoped (a dangling or foreign link reads as provenance while pointing elsewhere), and ON DELETE SET NULL never CASCADE (deleting the basis must not erase the belief). `trials.canaries` implements §Verifiers are claims too: `checked` evidence had been admitted on its TYPE LABEL, asserting a KIND of work rather than an INSTANCE of validated work. Both are LINTS on the sweep, never gates: a gate would refuse back-dated evidence and imports, and the vision's inheritance rule would retroactively unsupport every trial ever recorded. Existing rows appear in both lints and MUST NOT be backfilled — a guessed link fabricates the provenance this ADR exists to make honest. | `accepted` |
-| [adr/0034-shapes-numbers-and-surfaces.md](./adr/0034-shapes-numbers-and-surfaces.md) | ADR-0034 — shapes, numbers and surfaces (9.11.0). ADR-0031 closed guards that DID NOT RUN and ADR-0032 guards that CHECKED LESS THAN THEIR NAME SAID; these five are quieter — real, wired, passing guards pointed at HALF THEIR SUBJECT. **D1**: OpenAPI↔router parity is bidirectional and self-checked and compares PATHS AND METHODS, so twelve operations drifted behind it — six declared a 200 with NO schema (the whole `/admin/*` fleet surface generated as `unknown`), four returned undeclared fields, and two list envelopes declared `next_cursor` **required** while every handler returns `nextCursor` (strict consumers rejected every page; lenient ones silently lost pagination — and `/problems/{problemId}/sources` had it right the whole time). `/frame/laws` was dropping `fullBackstops` and `unbacked`: the two numbers that say how THIN the coverage is, in a report whose entire purpose is not overstating it. **D2**: the SDK's api-extractor gate named three packages by hand while the workspace publishes six — `sdk-types`, `sdk-schemas` and `mcp` shipped with NO report, ~31k lines of public surface free to move unannounced. **D3**: an ADR number is an IDENTITY and nothing checked it; two concurrent sessions each wrote an "ADR-0031" during this work. **D4**: `crud/factory.ts`'s audit exemption was INERT — the rule skips files mentioning the audit helper, and factory.ts calls it. Fixes: responses are VALIDATED against the published document (27 non-CRUD reads, undeclared/required/media-type, with reachability itself asserted so the probe cannot fail open); all six packages filtered, configured and pinned; ADR number uniqueness, title↔filename agreement and citation resolution across docs AND `src/`; and a reverse-direction check that REMOVES the exemption and requires the rule to bite. | `accepted` |
-
-## Guides & how-tos
-
-| Document | Description | Status |
-|---|---|---|
-| [reconciliation.md](./reconciliation.md) | Running the detector and reading the result. POST /problems/{id}/reconcile and its two-gate posture (report by default; enforcement needs the OPERATOR's RECONCILE_ENFORCE_ENABLED, and an unauthorised request is REFUSED rather than downgraded), what enforcement does and does not do (OPN never RFT; quarantine when the SUPPORT is inadmissible; a cycle is reported), why findings are closed and never deleted with `observedAt` never bumped, and how to read GET /system/state — in particular how to tell "no divergence" from "NOT CHECKED". | — |
-| [ledger-provenance.md](./ledger-provenance.md) | Who changed a claim, and did the row come through the API at all. Reading the two shapes of `claim-audit-log` row (authored = lifecycle axis + agent; system-derived = quality axis + `systemActor` + the causing `law`), the exactly-one-actor invariant held by a database CHECK, `claims.writePath` and why it is a trigger rather than a default, the pure conformance derivation and the nine laws it does NOT decide, and what the three partial database backstops actually hold. | — |
-| [howto-run-open-problem-session.md](./howto-run-open-problem-session.md) | End-to-end walkthrough: take one open mathematics problem from zero to a persisted, reportable epistemic record using the full KTree toolchain. Declares `last_verified: 2026-07-22` and pins the tool versions it was verified against. | — |
-
-## Historical
-
-These documents describe work that has already happened. They are kept for
-provenance — read them as *history*, not as instructions.
-
-| Document | Description | Status |
-|---|---|---|
-| [frame-adoption-plan.md](./frame-adoption-plan.md) | The plan for converging `frame_core` onto the FRAME data model (milestones DM-1…DM-7). Self-declared **executed**. Still linked from the root [README](../README.md) as the reference for the FRAME model. | `executed` |
-| [frame-core-reconciliation.md](./frame-core-reconciliation.md) | The one-time `frame_core` reconciliation (v2.0.0). Self-declared **"⏳ HISTORICAL (superseded 2026-06-04)"**. **Still load-bearing:** it is linked from the root [README](../README.md) *and* actively enforced by `scripts/check-doc-drift.mjs`, which fails `npm run check:docs` if required phrases go missing. Do not delete or rewrite it casually. | — |
-| [audits/SURFACE_GAP_AUDIT.md](./audits/SURFACE_GAP_AUDIT.md) | Surface-gap audit at commit `6af8fde` (2026-08-13), with its remediation record. **Load-bearing provenance:** its findings §4.1–§4.5 are cited by name from source comments, tests and ADR-0003. Moved here from the repository root. | — |
-| [audits/BEST_PRACTICES_ALIGNMENT.md](./audits/BEST_PRACTICES_ALIGNMENT.md) | Best-practices alignment assessment (2026-08-13), with its remediation record. **Load-bearing provenance:** its findings M1–M3 and D1–D2 are cited by name from source comments, tests, CI and ADR-0006. Moved here from the repository root. | — |
-
----
-
-## Vendored upstream specifications
-
-The ADRs above cite these constantly. They live outside `docs/` because they are
-**mirrors of external specifications, not project documentation** — they are
-supposed to be frozen, and editing one to match this repository would fabricate a
-citation (CLAUDE.md rank-2). FRAME extends them additively instead, and the
-`gen:frame-*-align` bridges declare every divergence.
-
-| Index | Contents |
+| ADR | Decision |
 |---|---|
-| [static/refs/human-readable/README.md](../static/refs/human-readable/README.md) | Index of the vendored TRAIL, EPCL, BCP-VOCAB and RE-CRT specifications, plus the FRAME vocabulary and method documents the ADRs cite by section. |
+| [0001](./adr/0001-agent-actionable-error-envelope.md) | Agent-actionable error envelope (`ER:*`, invariant C7) |
+| [0002](./adr/0002-operator-owned-codebase.md) | The codebase is operator-owned; `src/generated` is a historical name |
+| [0003](./adr/0003-claim-transition-matrix.md) | Explicit claim transition relation |
+| [0004](./adr/0004-trial-artifacts-run-parity.md) | Trial artifacts and computational-run parity |
+| [0005](./adr/0005-resolvable-evidence.md) | Resolvable evidence — doc-ray / scrapper source locators |
+| [0006](./adr/0006-api-evolution-policy.md) | API evolution — versioned hard cutover for pinned consumers |
+| [0007](./adr/0007-frame-recrt-one-flow.md) | FRAME × RE-CRT — one flow |
+| [0008](./adr/0008-grounded-obstruction-triage.md) | Grounded obstruction triage |
+| [0009](./adr/0009-enumeration-sweep.md) | The enumeration sweep |
+| [0010](./adr/0010-vision-fidelity-residuals.md) | Vision-fidelity residuals |
+| [0011](./adr/0011-evidence-discipline.md) | Evidence discipline — falsifiers, strength tiers, voiding |
+| [0012](./adr/0012-justification-sets.md) | Justification sets |
+| [0013](./adr/0013-attention-and-scale.md) | Attention and scale — bounded review, use forces disposition |
+| [0014](./adr/0014-contradiction-merge-and-the-flips.md) | Contradiction, merge, and the strictness flips (5.0.0) |
+| [0015](./adr/0015-agent-navigable-error-envelope.md) | Agent-navigable error envelope — `law`, rule ids, allowed targets |
+| [0016](./adr/0016-epistemic-remediation-vocabulary.md) | Epistemic remediation vocabulary (**breaking**, 6.0.0) |
+| [0017](./adr/0017-premise-gate-completeness.md) | Premise gate completeness (**breaking**, 7.0.0) |
+| [0018](./adr/0018-self-service-identity.md) | Self-service identity and tenant settings (7.3.0) |
+| [0019](./adr/0019-guided-demo-sessions.md) | Ephemeral demo sessions (7.4.0) |
+| [0020](./adr/0020-optimistic-concurrency-contract.md) | Optimistic concurrency — the row version is the ETag (7.5.0) |
+| [0021](./adr/0021-gate-serialization-and-mandatory-session.md) | Gate serialization and the mandatory acting session (**breaking**, 8.0.0) |
+| [0022](./adr/0022-per-session-revalidation-and-derived-trust.md) | Per-session revalidation and derived agent trust (**breaking**, 9.0.0) |
+| [0023](./adr/0023-advisory-leases-and-session-feed.md) | Advisory work leases and the session feed (9.1.0) |
+| [0024](./adr/0024-law-registry-and-enforcement-telemetry.md) | The law registry and enforcement telemetry (9.2.0) |
+| [0025](./adr/0025-cloudflare-tunnel-ingress.md) | Cloudflare Tunnel ingress and the exposure preflight |
+| [0026](./adr/0026-audit-completeness-and-conformance-derivation.md) | Audit completeness, write-path provenance, the conformance derivation (9.3.0) |
+| [0027](./adr/0027-reconciliation-and-system-state.md) | The reconciliation run and the system-state read model (9.4.0) |
+| [0028](./adr/0028-parity-guard-and-adversarial-bypass.md) | The three-way parity guard and the adversarial bypass suite (9.5.0) |
+| [0029](./adr/0029-database-backstops-and-scheduled-reconciliation.md) | Database backstops and scheduled reconciliation (9.6.0) |
+| [0030](./adr/0030-solved-directions-on-the-frontier.md) | Solved directions on the frontier (9.7.0) |
+| [0031](./adr/0031-guards-that-run.md) | Guards that run (9.8.0) |
+| [0032](./adr/0032-contracts-that-cannot-drift-quietly.md) | Contracts that cannot drift quietly (9.9.0) |
+| [0033](./adr/0033-execution-provenance.md) | Execution provenance — linking evidence to the run that produced it (9.10.0) |
+| [0034](./adr/0034-shapes-numbers-and-surfaces.md) | Shapes, numbers and surfaces (9.11.0) |
 
-> **Unverified against upstream.** No source URL or content hash is pinned for
-> these mirrors, so whether they still match their published originals is not
-> checked by anything. Treat a citation into them as "as vendored", not "as
-> published".
+`npm run check:docs` fails if an ADR file is missing from this table, if two
+files claim one number, or if any document or source file cites an ADR number no
+file carries.
 
-## Other assets in this directory
+## History
 
-| File | Description |
+Executed plans and one-time records. Read them as history, not instructions.
+
+| Document | Description | Status |
+|---|---|---|
+| [frame-adoption-plan.md](./history/frame-adoption-plan.md) | Converging `frame_core` onto the FRAME data model (DM-1…DM-7); still the best description of the 2-D claim state. | `executed` |
+| [frame-core-reconciliation.md](./history/frame-core-reconciliation.md) | The one-time `frame_core` reconciliation (v2.0.0). **Load-bearing:** `npm run check:docs` requires phrases in it, and it holds the migration-baseline reset instructions. | — |
+| [frame-gap-closure-plan.md](./history/frame-gap-closure-plan.md) | Unified-fixture gap closure; banner: executed 2026-06-08. | — |
+| [multi-agent-readiness-plan.md](./history/multi-agent-readiness-plan.md) | S1–S8: concurrency, sessions, review queues, leases (ADRs 0020–0023); banner: complete. | — |
+| [ledger-integrity-plan.md](./history/ledger-integrity-plan.md) | A1–A10: law registry through database backstops (ADRs 0024, 0026–0029); banner: complete. | — |
+
+## Audits
+
+| Document | Description |
 |---|---|
-| `erd.svg` | Rendered entity-relationship diagram of the `frame_core` schema. Not a Markdown document; not covered by the table above. |
+| [SURFACE_GAP_AUDIT.md](./audits/SURFACE_GAP_AUDIT.md) | Surface-gap audit at `6af8fde` (2026-08-13) with its remediation record. Findings §4.1–§4.5 are cited from source, tests and ADR-0003. |
+| [BEST_PRACTICES_ALIGNMENT.md](./audits/BEST_PRACTICES_ALIGNMENT.md) | Best-practices alignment (2026-08-13) with its remediation record. Findings M1–M3, D1–D2 are cited from source, tests, CI and ADR-0006. |
 
 ---
 
-## Notes for maintainers
+## Outside `docs/`
 
-- **Status values are not a controlled vocabulary.** The `status:` strings above
-  (`implemented`, `executed`, `proposal`, `accepted`, `critical-path-implemented`)
-  are whatever each document declares. No schema constrains them and no check
-  validates them.
-- **Not every document carries a `status:` field.** A `—` in the Status column
-  means the field is absent, not that the document is inactive.
-- **`frame-guide.md` has no YAML frontmatter at all.** It opens directly with its
-  title and carries its epistemic caveat in the opening prose instead.
-- **Link integrity is checked.** `npm run check:docs`
-  (`scripts/check-doc-drift.mjs`) validates relative links across `README.md`
-  and `docs/**/*.md`, among other drift guards. Run it after editing this index.
-
----
-
-↑ [Root README](../README.md)
-
-- [ledger-integrity-plan.md](./ledger-integrity-plan.md) — enforcement that survives an untrusted writer (NOT STARTED).
+| Where | What |
+|---|---|
+| [static/refs/human-readable/README.md](../static/refs/human-readable/README.md) | Vendored TRAIL, EPCL, BCP-VOCAB and RE-CRT specifications, plus the FRAME vocabulary and method the ADRs cite by section. **Frozen mirrors** — editing one to match this repository would fabricate a citation; FRAME extends them additively, and the `gen:frame-*-align` bridges declare every divergence. No upstream URL or hash is pinned, so treat a citation into them as "as vendored". |
+| [scripts/README.md](../scripts/README.md) | The Python problem-authoring and seeding CLIs. |
+| [.claude/skills/frame-problem-solving/SKILL.md](../.claude/skills/frame-problem-solving/SKILL.md) | The agent operating guide, drift-checked against the server. |

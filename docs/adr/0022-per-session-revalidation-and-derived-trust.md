@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted — **BREAKING** (S6 removes writable fields) |
 | **Date** | 2026-08-15 |
 | **Scope** | `frame_sessions.revalidated_at`; the slate's review queue; the `Agent` write surface |
-| **Plan** | [multi-agent-readiness-plan.md](../multi-agent-readiness-plan.md) steps S5–S6 |
+| **Plan** | [multi-agent-readiness-plan.md](../history/multi-agent-readiness-plan.md) steps S5–S6 |
 | **Builds on** | [ADR-0013](./0013-attention-and-scale.md) (bounded review), [ADR-0014](./0014-contradiction-merge-and-the-flips.md), [ADR-0021](./0021-gate-serialization-and-mandatory-session.md) |
 
 ## 1. Two defects

@@ -153,7 +153,7 @@ preserved without forwarding another system's payload to our client.
   `remediation.action`, retry iff `retryable`) are unaffected.
 - The doc-drift guard now checks documented HTTP status codes against
   `ERROR_REGISTRY`. This closed a live drift: `.env.example` and
-  `docs/product-features-and-tiering.md` both promised 503 for an unconfigured
+  `docs/product/product-features-and-tiering.md` both promised 503 for an unconfigured
   triple store while the code returned 501.
 
 ## 5. Residual (recorded, not fixed)

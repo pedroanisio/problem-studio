@@ -10,8 +10,8 @@ disclaimer:
 
 # Resolvable evidence — live E2E runbook
 
-Back to the repository [README](../README.md) · design record:
-[ADR-0005](adr/0005-resolvable-evidence.md) (incl. §6 MCP transport).
+Back to the repository [README](../../README.md) · design record:
+[ADR-0005](../adr/0005-resolvable-evidence.md) (incl. §6 MCP transport).
 
 `scripts/e2e-live-resolve.ts` proves the ADR-0005 loop against a **deployed**
 studio and **live** source systems — no mocks, no fixtures. It provisions a

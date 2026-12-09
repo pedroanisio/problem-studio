@@ -264,7 +264,7 @@ describe("SaaS readiness architecture", () => {
     const config = readFileSync("src/generated/config.ts", "utf8");
     const tenancyRoutes = readFileSync("src/application/tenancy/routes.ts", "utf8");
     const openapi = readFileSync("src/generated/openapi.ts", "utf8");
-    const docs = readFileSync("docs/saas-readiness-architecture.md", "utf8");
+    const docs = readFileSync("docs/architecture/saas-readiness-architecture.md", "utf8");
 
     for (const envName of [
       "TENANT_BACKUP_EXPIRY_WINDOW_DAYS",
@@ -284,7 +284,7 @@ describe("SaaS readiness architecture", () => {
 
   it("makes db:generate idempotency and Drizzle snapshot hygiene a checked release gate", () => {
     const packageJson = readFileSync("package.json", "utf8");
-    const docs = readFileSync("docs/saas-readiness-architecture.md", "utf8");
+    const docs = readFileSync("docs/architecture/saas-readiness-architecture.md", "utf8");
     const checkerPath = "scripts/check-db-generate-idempotent.mjs";
     const journal = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")) as {
       entries: Array<{ idx: number }>;

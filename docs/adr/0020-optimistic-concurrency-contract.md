@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted |
 | **Date** | 2026-08-14 |
 | **Scope** | Every `PATCH`/`DELETE` on the uniform CRUD surface, `POST /questions/{id}/resolve`. No schema change. |
-| **Plan** | [multi-agent-readiness-plan.md](../multi-agent-readiness-plan.md) steps S1–S2 |
+| **Plan** | [multi-agent-readiness-plan.md](../history/multi-agent-readiness-plan.md) steps S1–S2 |
 
 ## 1. The defect this closes
 
@@ -131,4 +131,4 @@ overclaim the ledger exists to prevent.
 
 To adopt conditional writes: read the `ETag`, echo it in `If-Match`, and handle
 `409` by re-reading and retrying. See
-[docs/optimistic-concurrency.md](../optimistic-concurrency.md).
+[docs/guides/multi-agent.md](../guides/multi-agent.md#conditional-writes-if-match--etag).

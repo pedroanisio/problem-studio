@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
  *      defaults kept saying 8080. CI was green.
  *   2. checkLineCitations — src/application/tenancy/routes.ts grew 455 -> 1060
  *      lines in commit 7074064, silently invalidating all four
- *      `tenancy/routes.ts:NNN` citations in docs/product-features-and-tiering.md.
+ *      `tenancy/routes.ts:NNN` citations in docs/product/product-features-and-tiering.md.
  *   3. projectDocs breadth — the guard read README.md + docs/** only, so
  *      scripts/README.md (273 lines of copy-pasteable CLI) was unguarded, which
  *      is precisely why its drift survived.

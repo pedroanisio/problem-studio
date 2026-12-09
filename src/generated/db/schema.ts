@@ -356,7 +356,7 @@ export const tenantStatus = pgEnum("tenant_status", ["active", "suspended", "off
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SAAS CONTROL PLANE — tenant lifecycle and tenant-scoped identity bindings.
-// Additive foundation for docs/saas-readiness-architecture.md Appendix A.1.
+// Additive foundation for docs/architecture/saas-readiness-architecture.md Appendix A.1.
 // ═══════════════════════════════════════════════════════════════════════════
 export const tenants = pgTable(
   "tenants",
@@ -443,7 +443,7 @@ export const users = pgTable(
 // Per-tenant disaster-recovery TARGETS. Control-plane (not RLS-scoped); managed
 // only by ops_admin. `enforcement` is 'advisory' until the platform differentiates
 // DR per tenant — the API records the target without manufacturing an SLA it cannot
-// honor (see docs/admin-control-plane-api-spec.md §F).
+// honor (see docs/architecture/admin-control-plane-api-spec.md §F).
 export const tenantRecoveryPolicies = pgTable(
   "tenant_recovery_policies",
   {

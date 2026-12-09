@@ -11,7 +11,7 @@ import type { FastifyInstance } from "fastify";
 //     claim.verifications column do not exist under frame_core. Claim state is
 //     now the `claim_lifecycle_status` column (asserted/assumed/proven/refuted/
 //     superseded), changed via PATCH /claims/:id, with history in
-//     `claim_audit_log`. See docs/frame-core-reconciliation.md.
+//     `claim_audit_log`. See docs/history/frame-core-reconciliation.md.
 //   • Studio/session/question/source workflow endpoints are KEPT ALONGSIDE.
 import { handleCreateStudio } from "./handlers/commands/CreateStudio.js";
 import { handleCommitSession } from "./handlers/commands/CommitSession.js";

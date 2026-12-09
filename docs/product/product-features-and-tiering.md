@@ -30,7 +30,7 @@ tracked strategies (trials), and optionally enrich it with AI-assisted semantic
 extraction and a knowledge-graph surface — all under per-tenant isolation,
 metering, and governance.
 
-Two planes (`docs/saas-readiness-architecture.md`):
+Two planes (`docs/architecture/saas-readiness-architecture.md`):
 - **Control plane** — `tenants`, `memberships`, `api_keys`, `tenant_model_configs`, `tenant_deletion_certificates`, usage events, recovery policy.
 - **Application plane** — 43 `frame_core` entities (CRUD), FRAME workflows, the reasoning engine, RDF/SPARQL, bibliographic import — all tenant-scoped and enforced by Postgres **RLS** (`drizzle/0022_tenant_rls_enforce.sql`).
 
@@ -268,8 +268,8 @@ already flagged the stale references).
 ---
 
 ### Companion specs
-- Admin control-plane endpoints (tenant CRUD, keys, memberships, usage rollup, recovery): `docs/admin-control-plane-api-spec.md`
-- SaaS isolation/RLS model: `docs/saas-readiness-architecture.md`
+- Admin control-plane endpoints (tenant CRUD, keys, memberships, usage rollup, recovery): `docs/architecture/admin-control-plane-api-spec.md`
+- SaaS isolation/RLS model: `docs/architecture/saas-readiness-architecture.md`
 
 > **One-line summary:** the product is feature-rich and already metered; tiering
 > is blocked not by missing features but by a missing **entitlement layer** (§6)

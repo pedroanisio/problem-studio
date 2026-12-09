@@ -480,7 +480,7 @@ Claims also carry `writePath`: `'api'` if the row came through this service,
 `'direct'` if it did not, `null` if it predates v9.3.0. A `'direct'` row on a
 ledger you are reasoning over means something wrote around the gates, and none
 of the laws below were checked for it. Guide:
-[docs/ledger-provenance.md](../../../docs/ledger-provenance.md).
+[docs/guides/ledger-integrity.md](../../../docs/guides/ledger-integrity.md#who-changed-a-claim-the-audit-log).
 
 ## Checking your own work
 

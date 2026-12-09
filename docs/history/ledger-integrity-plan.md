@@ -10,14 +10,16 @@ disclaimer:
 
 # Ledger Integrity Plan — enforcement that survives an untrusted writer, and can be seen
 
-> **Status: NOT STARTED (opened 2026-08-15 at `7b9751e`, API v9.1.0; refined the
-> same day to make observability structural rather than additive).** Nothing here
-> has been executed. Every finding carries a `file:line`. The **Execution Ledger**
-> at the bottom is the source of truth for progress, not this banner.
+> **Status: COMPLETE — A1–A2 (v9.2.0), A3–A4 (v9.3.0), A5–A6 (v9.4.0),
+> A7–A8 (v9.5.0), A9–A10 (v9.6.0).** All ten steps have shipped (ADRs 0024 and
+> 0026–0029). Opened 2026-08-15 at `7b9751e`, API v9.1.0. Every finding carries a
+> `file:line` as of that commit. The **Execution Ledger** at the bottom is the
+> source of truth for progress, not this banner. *(Banner corrected 2026-12-09; it
+> had read "NOT STARTED" after the plan completed.)*
 
 ## Disclaimer
 
-This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../DISCLAIMER.md).
+This work is subject to the methodological caveats and commitments described in [@DISCLAIMER.md](../../DISCLAIMER.md).
 > No statement or premise not backed by a real logical definition or verifiable reference should be taken for granted.
 
 ---
@@ -30,7 +32,7 @@ path — and none of it is visible.** Two failures, one root.
 **Enforcement has one door.** Tenancy is defended three times: an application
 check, one of **50 `*_stamp_tenant_id` triggers**, and `ENABLE`+`FORCE ROW LEVEL
 SECURITY` on **53 tables**. Epistemics is defended once, by the **13 `enforce*`
-functions** in [factory.ts](../src/application/crud/factory.ts). Zero of the 50
+functions** in [factory.ts](../../src/application/crud/factory.ts). Zero of the 50
 triggers enforce a FRAME law. So `UPDATE claims SET quality_status='VRF'` on a
 claim with no evidence succeeds, persists, and is **indistinguishable from an
 earned VRF** — and `planSweepDemotions` will not catch it, because it traverses
@@ -43,7 +45,7 @@ dependencies is unreachable by that traversal.
   functions and scattered `law:` string literals. Nothing serves *"here is every
   rule this system enforces."*
 * **Refusals are invisible by law.** The metrics registry
-  ([observability.ts:151](../src/generated/middleware/observability.ts#L151))
+  ([observability.ts:151](../../src/generated/middleware/observability.ts#L151))
   counts `http_requests_total` by route and status. A `422` tells you *something*
   was refused, never *which law fired*. "How often does the premise gate stop
   someone, and whom?" is unanswerable today.
@@ -51,7 +53,7 @@ dependencies is unreachable by that traversal.
   `previousState → newState` with `changedByAgentId` — but only for *authored*
   transitions through the factory's `lifecycleAudit`. The sweep demotes VRF
   claims to OPN with a direct `.set()` and writes **no audit row**
-  ([sweep.ts](../src/application/frame/sweep.ts)). The ledger changes and the
+  ([sweep.ts](../../src/application/frame/sweep.ts)). The ledger changes and the
   audit trail is silent precisely where the system acted on its own.
 
 That third one is a hole **today**, not a consequence of this plan.
@@ -184,7 +186,7 @@ and **allowed gated writes counted too** — a refusal count without a denominat
 cannot answer "is this gate load-bearing or vestigial?"
 
 The hook lives where the `DomainError` carrying `law` is constructed
-([factories.ts](../src/application/errors/factories.ts)), not at the thirteen
+([factories.ts](../../src/application/errors/factories.ts)), not at the thirteen
 call sites. That placement is the point: a future gate cannot be
 un-instrumented without deliberately bypassing the error factory.
 
@@ -208,7 +210,7 @@ actor, the law that caused it, and the prior value. The sweep's demotions and th
 merge's dirty-marking are retrofitted through it.
 
 Same step: **write-path provenance.** `withTenant` already sets `app.tenant_id`
-and `app.role` via `set_config` ([db.ts:39](../src/generated/db.ts#L39)); adding
+and `app.role` via `set_config` ([db.ts:39](../../src/generated/db.ts#L39)); adding
 `app.write_path` and stamping it turns *"this row is wrong"* into *"this row is
 wrong and did not come through the API"* — the difference between a mystery and
 a diagnosis.
@@ -316,7 +318,7 @@ illegal states with **raw SQL** — around every gate — and assert reconciliat
 catches each one. Real Postgres, not pg-mem, which models no triggers, no RLS and
 no constraint behaviour; a pg-mem proof here would be theatre of the kind this
 plan exists to remove. Pattern established by
-[tenant-rls.postgres.test.ts](../test/integration/tenant-rls.postgres.test.ts).
+[tenant-rls.postgres.test.ts](../../test/integration/tenant-rls.postgres.test.ts).
 
 Extended by this refinement: a bypass must also be **observable**. Each case
 asserts the finding *and* that the state view (A6) reports it, the counter (A2)
@@ -362,7 +364,7 @@ That gap is why detection alone would still leave an unbounded window.
 A scheduled worker runs reconciliation per problem under the sweep's existing
 budget-and-frontier discipline, emitting its own telemetry (runs, duration,
 findings) so an unattended process is not an unobservable one. Precedent:
-[worker.ts:129](../src/generated/webhooks/worker.ts#L129). **Off by default**;
+[worker.ts:129](../../src/generated/webhooks/worker.ts#L129). **Off by default**;
 interval, budget and enable flag are configuration.
 
 **Done when.** With the worker enabled, an illegal state is found with no caller,
@@ -471,8 +473,8 @@ everything after A1.
 ## Related
 
 - Machine-readable plan: `.repo/storage/01KM18ZD23GC3TDVN7W0GX2000/ledger-integrity-plan.json`
-- [`FRAME-VISION.md`](../FRAME-VISION.md) — "No Ungated Layers", which this applies to instrumentation as well as to claims
+- [`FRAME-VISION.md`](../../FRAME-VISION.md) — "No Ungated Layers", which this applies to instrumentation as well as to claims
 - [multi-agent-readiness-plan.md](./multi-agent-readiness-plan.md) — S1–S8, complete; same threat model, other half
-- [ADR-0015](./adr/0015-agent-navigable-error-envelope.md) / [ADR-0016](./adr/0016-epistemic-remediation-vocabulary.md) — why the laws cannot simply move into the database
-- [ADR-0020](./adr/0020-optimistic-concurrency-contract.md) — one implementation of a grammar
-- [README.md](../README.md) — repository overview
+- [ADR-0015](../adr/0015-agent-navigable-error-envelope.md) / [ADR-0016](../adr/0016-epistemic-remediation-vocabulary.md) — why the laws cannot simply move into the database
+- [ADR-0020](../adr/0020-optimistic-concurrency-contract.md) — one implementation of a grammar
+- [README.md](../../README.md) — repository overview

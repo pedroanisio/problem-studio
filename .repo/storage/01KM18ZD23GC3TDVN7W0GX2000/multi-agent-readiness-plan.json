@@ -149,7 +149,7 @@
     },
     {
       "id": "r-plan-doc",
-      "path": "docs/multi-agent-readiness-plan.md",
+      "path": "docs/history/multi-agent-readiness-plan.md",
       "estimatedTokens": 4500,
       "kind": "documentation"
     }
@@ -321,7 +321,7 @@
         "to": "impl-agent",
         "channelType": "peer-artifact",
         "carries": [
-          "docs/multi-agent-readiness-plan.md Execution Ledger",
+          "docs/history/multi-agent-readiness-plan.md Execution Ledger",
           "step status board"
         ],
         "bandwidth": {
@@ -1263,11 +1263,11 @@
       },
       "handoffTemplate": {
         "completedSummary": "S1-S4 have landed: OCC is enforced on the CRUD factory, FRAME gates run inside serializable transactions, premise-bearing writes require a declared session, and revalidation state is per-session. The write path is now safe for concurrent agents; S7 adds coordination on top of that safety.",
-        "resumptionContext": "Leases are advisory coordination, never authorization. Read docs/multi-agent-readiness-plan.md S7 and the Execution Ledger before starting. Confirm S1, S3 and S4 are marked done in the status board \u2014 S7 is unsound without them.",
+        "resumptionContext": "Leases are advisory coordination, never authorization. Read docs/history/multi-agent-readiness-plan.md S7 and the Execution Ledger before starting. Confirm S1, S3 and S4 are marked done in the status board \u2014 S7 is unsound without them.",
         "filesOfInterest": [
           "src/application/frame/leases.ts",
           "src/generated/db/schema.ts",
-          "docs/multi-agent-readiness-plan.md",
+          "docs/history/multi-agent-readiness-plan.md",
           ".claude/skills/frame-problem-solving/SKILL.md"
         ],
         "openQuestions": [

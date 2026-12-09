@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted — additive |
 | **Date** | 2026-08-15 |
 | **Scope** | `conformance_findings` table + RLS; `POST /problems/{id}/reconcile`; `GET /problems/{id}/conformance-findings`; `GET /system/state`; `src/domain/reconcile.ts` |
-| **Plan** | [ledger-integrity-plan.md](../ledger-integrity-plan.md) steps A5–A6 |
+| **Plan** | [ledger-integrity-plan.md](../history/ledger-integrity-plan.md) steps A5–A6 |
 | **Builds on** | [ADR-0024](./0024-law-registry-and-enforcement-telemetry.md) (law ids, counters), [ADR-0026](./0026-audit-completeness-and-conformance-derivation.md) (the derivation, the audit helper), [ADR-0022](./0022-per-session-revalidation-and-derived-trust.md) (per-session review) |
 
 ## 1. Two gaps

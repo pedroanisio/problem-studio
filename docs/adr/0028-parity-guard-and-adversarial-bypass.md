@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted — additive |
 | **Date** | 2026-08-15 |
 | **Scope** | `src/domain/law-parity.ts`; quarantine axis on `claim_audit_log`; three unaudited mutation paths closed; the raw-SQL bypass suite |
-| **Plan** | [ledger-integrity-plan.md](../ledger-integrity-plan.md) steps A7–A8 |
+| **Plan** | [ledger-integrity-plan.md](../history/ledger-integrity-plan.md) steps A7–A8 |
 | **Builds on** | [ADR-0024](./0024-law-registry-and-enforcement-telemetry.md), [ADR-0026](./0026-audit-completeness-and-conformance-derivation.md), [ADR-0027](./0027-reconciliation-and-system-state.md) |
 
 ## 1. Two gaps
