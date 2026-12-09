@@ -134,15 +134,33 @@ describe("generic CRUD factory branch behavior", () => {
     expect(missingUpdate.statusCode, missingUpdate.body).toBe(422);
     expect(missingUpdate.json()).toMatchObject({ title: "reference_not_found", code: "ER:REF" });
 
-    const update = await post("/clause-status-updates", {
+    // ADR-0035: a verdict-critical clause cannot be satisfied without a claim
+    // that establishes it, so the unbound CL:UNV is refused…
+    const unbacked = await post("/clause-status-updates", {
       clauseId: clause.json().id,
+      status: "CS:SAT",
+      evidence: "E:PRF",
+      at: "2026-01-01T00:00:00.000Z",
+    });
+    expect(unbacked.statusCode, unbacked.body).toBe(422);
+    expect(unbacked.json().violations[0].rule).toBe("clause-satisfaction-unbacked");
+
+    // …while a non-critical precondition still moves through the audit row.
+    const precondition = await post("/clauses", {
+      problemId: problem.id,
+      type: "CL:PRE",
+      statement: "The input is well-formed.",
+    });
+    expect(precondition.json()).toMatchObject({ status: "CS:UCK", verdictCritical: false });
+    const update = await post("/clause-status-updates", {
+      clauseId: precondition.json().id,
       status: "CS:SAT",
       evidence: "E:PRF",
       at: "2026-01-01T00:00:00.000Z",
     });
     expect(update.statusCode, update.body).toBe(201);
     expect(update.json().previousStatus).toBe("CS:UCK");
-    expect((await get(`/clauses/${clause.json().id}`)).json()).toMatchObject({ status: "CS:SAT", evidence: "E:PRF" });
+    expect((await get(`/clauses/${precondition.json().id}`)).json()).toMatchObject({ status: "CS:SAT", evidence: "E:PRF" });
   });
 
   it("remembers idempotent updates and deletes", async () => {

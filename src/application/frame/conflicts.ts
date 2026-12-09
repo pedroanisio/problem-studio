@@ -15,6 +15,7 @@ import { enqueueEvent } from "../../generated/outbox.js";
 import { withRequestTenant, enforceTenant } from "../../generated/middleware/tenant.js";
 import { openapi } from "../../generated/openapi.js";
 import { recordSystemClaimMutation } from "../audit/system-audit.js";
+import { recomputeVerdictsForClaims } from "./verdict.js";
 import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod, validationErrorFromRules } from "../errors/validation.js";
 import { ANY, WRITE_ROLES, registerPolicies, routePreamble, serializeRow } from "../route-helpers.js";
@@ -103,6 +104,9 @@ async function resolveConflict(req: FastifyRequest, reply: FastifyReply): Promis
         );
       }
     }
+
+    // ADR-0035: a released claim may back a clause again; the verdict follows.
+    await recomputeVerdictsForClaims(parties, db);
 
     await enqueueEvent(
       "ClaimConflictResolved",

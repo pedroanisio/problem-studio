@@ -16,6 +16,7 @@ async function ctx(sub: string) {
   const headers = { authorization: `Bearer ${jwt}` };
   const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, headers, payload });
   const get = (url: string) => app.inject({ method: "GET", url, headers });
+  const patch = (url: string, payload?: unknown) => app.inject({ method: "PATCH", url, headers, payload });
   const problem = (await post("/problems", { title: `Strength ${sub}`, domain: "meta", target: "t" })).json();
   const agent = (await post("/agents", { name: `s-agent-${sub}`, type: "ai_model" })).json();
   const claim = (
@@ -32,7 +33,7 @@ async function ctx(sub: string) {
       note: "substantiation",
       ...body,
     });
-  return { get, evidence };
+  return { get, patch, evidence };
 }
 
 describe("evidence strength (ADR-0011)", () => {
@@ -53,10 +54,31 @@ describe("evidence strength (ADR-0011)", () => {
     expect("strength" in fetched).toBe(false);
   });
 
-  it("an authored strength overrides the derived default", async () => {
+  it("an authored strength may LOWER the derived default", async () => {
     const { get, evidence } = await ctx("authored");
-    const row = (await evidence({ evidenceType: "E:CMP", strength: "witnessed" })).json();
-    expect((await get(`/evidence/${row.id}`)).json().strength).toBe("witnessed");
+    const row = (await evidence({ evidenceType: "E:CMP", strength: "cited" })).json();
+    expect((await get(`/evidence/${row.id}`)).json().strength).toBe("cited");
+  });
+
+  // ADR-0035: strength is how the evidence was obtained, and the type says how.
+  it("an authored strength may not RAISE it above the type's tier", async () => {
+    const { evidence } = await ctx("authored-raise");
+    const upgraded = await evidence({ evidenceType: "E:REF", strength: "checked" });
+    expect(upgraded.statusCode, upgraded.body).toBe(422);
+    expect(upgraded.json()).toMatchObject({
+      law: "ADR-0011:evidence-strength",
+      violations: [expect.objectContaining({ rule: "evidence-strength-cap", path: "/strength", allowed: ["cited"] })],
+      remediation: { action: "correct_field" },
+    });
+    const heuristic = await evidence({ evidenceType: "E:HEU", strength: "cited" });
+    expect(heuristic.statusCode, heuristic.body).toBe(422);
+  });
+
+  it("a PATCH may not raise a row's strength past its type either", async () => {
+    const { evidence, patch } = await ctx("authored-patch");
+    const row = (await evidence({ evidenceType: "E:REF" })).json();
+    const raised = await patch(`/evidence/${row.id}`, { strength: "witnessed" });
+    expect(raised.statusCode, raised.body).toBe(422);
   });
 
   it("measured requires an environment binding; the binding round-trips", async () => {

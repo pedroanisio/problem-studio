@@ -19,3 +19,5 @@ docs/erd.svg
 scripts/generate_erd.py
 # host-local compose wiring (cross-stack networks for the source resolver)
 docker-compose.override.yml
+.vscode/settings.json
+exports/

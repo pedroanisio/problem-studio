@@ -30,6 +30,7 @@ import { authorize } from "../generated/middleware/rbac.js";
 import { registerPolicies } from "./route-helpers.js";
 import { openapi } from "../generated/openapi.js";
 import { claimAuditLog, claims, deduplicationResults } from "../generated/db/schema.js";
+import { recomputeVerdictsForClaims } from "./frame/verdict.js";
 
 const ANY = (x: unknown) => x as any;
 const WRITE_ROLES = ["researcher", "admin"];
@@ -139,6 +140,8 @@ async function resolve(req: FastifyRequest, reply: FastifyReply): Promise<unknow
             reason,
             metadata: { dedupResultId: id, targetId: dr.targetId },
           });
+          // ADR-0035: a superseded claim cannot back a clause; the verdict follows.
+          await recomputeVerdictsForClaims([String(dr.sourceId)], tx);
         }
       }
 

@@ -194,14 +194,15 @@ export function frameLifecycleLabel(
 }
 
 // Confidence band is DERIVED from quality (vocabulary §1.3); never assigned.
+// Bounded by the evidence gate (ADR-0035): RCL and ASR are admitted with no
+// evidence the gate checks, so they sit below DRV; no status earns "high".
 export function frameConfidenceLevel(
   q: z.infer<typeof QualityStatus>,
 ): z.infer<typeof ConfidenceLevel> {
   switch (q) {
     case "VRF": return "verified";
-    case "RCL": case "ASR": return "high";
     case "DRV": return "moderate";
-    case "CNJ": return "low";
+    case "RCL": case "ASR": case "CNJ": return "low";
     default: return "speculative"; // UNK, OPN, RFT
   }
 }

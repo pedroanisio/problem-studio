@@ -110,3 +110,14 @@ An MCP server for this API ships from the frame-sdk monorepo
 | `static/refs/` | Vendored upstream specifications (frozen) and the generated FRAME ontology |
 | `scripts/` | Guards, generators and the Python problem-authoring CLIs ([scripts/README.md](./scripts/README.md)) |
 | `test/` | Unit, route, architecture-guard and real-Postgres suites |
+
+## License
+
+[MIT](./LICENSE), © 2026 Pedro Anisio Silva.
+
+The MIT license does not cover the external specifications reproduced
+verbatim under `static/refs/`
+([why they are there](./static/refs/human-readable/README.md)); they keep
+their sources' terms. A file that states its own license keeps it:
+[`static/refs/schemas/idea-lineage-v2.ttl`](./static/refs/schemas/idea-lineage-v2.ttl)
+is [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).

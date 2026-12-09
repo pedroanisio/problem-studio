@@ -236,6 +236,46 @@ describe("referential integrity gate", () => {
     });
   });
 
+  // drizzle-orm (≥0.44) never lets a driver error through bare: it wraps it in a
+  // DrizzleQueryError and keeps the pg error on `cause`. The cases above pass
+  // bare objects, which is why a translator reading only `error.code` passed
+  // here while every real FK violation and serialization failure was a 500.
+  it("translates driver errors through drizzle's DrizzleQueryError wrapper", async () => {
+    await getRouteHarness();
+    const { DrizzleQueryError } = await import("drizzle-orm");
+    const { toReferenceNotFoundError, translatePersistenceError } = await import(
+      "../../src/application/crud/factory.js"
+    );
+    const wrap = (cause: Record<string, unknown>) =>
+      new DrizzleQueryError('update "frame_sessions" set "resumption_id" = $1', ["missing-resumption"], cause as never);
+
+    expect(
+      toReferenceNotFoundError(
+        wrap({
+          code: "23503",
+          constraint: "frame_sessions_resumption_id_resumptions_id_fk",
+          detail: 'Key (resumption_id)=(missing-resumption) is not present in table "resumptions".',
+        }),
+      ),
+    ).toMatchObject({
+      errorClass: "reference_not_found",
+      code: "ER:REF",
+      status: 422,
+      extra: { violations: [{ path: "/resumptionId", value: "missing-resumption" }] },
+    });
+
+    for (const code of ["40001", "40P01"]) {
+      expect(translatePersistenceError(wrap({ code }))).toMatchObject({
+        errorClass: "version_conflict",
+        retryable: true,
+      });
+    }
+
+    // Anything else is not ours to reinterpret: the original error comes back.
+    const unique = wrap({ code: "23505" });
+    expect(translatePersistenceError(unique)).toBe(unique);
+  });
+
   it("models the Direction composite FK in the pg-mem referential harness", async () => {
     const { pool } = createPgMemHarness({ modelForeignKeys: true, seed: false });
     const now = new Date("2026-01-01T00:00:00.000Z").toISOString();

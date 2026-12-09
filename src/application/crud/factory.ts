@@ -19,7 +19,7 @@ import { getTableColumns } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { currentDb, withCurrentTransaction } from "../../generated/db.js";
+import { currentDb, withCurrentTransaction, withTenant } from "../../generated/db.js";
 import { ensureMatch, readIfMatch, writeETag } from "../../generated/middleware/concurrency.js";
 import { countGatedWrite } from "../../generated/middleware/observability.js";
 import {
@@ -32,7 +32,6 @@ import {
   evidence,
   facts,
   formalModels,
-  gateRecords,
   justificationSets,
   obstructions,
   sessionAssessments,
@@ -55,12 +54,14 @@ import {
   assertClaimVerificationConsistency,
   assertStableAtSessionBoundary,
   acceptableEvidenceTypesFor,
+  allowedStrengthsFor,
   CLAIM_QUALITY_TRANSITIONS,
+  clauseBackingProblem,
   claimStateErrors,
   claimTransitionErrors,
   defaultVerdictCritical,
   deriveEvidenceStrength,
-  deriveProblemVerdictFromClauses,
+  evidenceStrengthCapErrors,
   falsifierErrors,
   obstructionTriageErrors,
   frameConfidenceLevel,
@@ -97,6 +98,13 @@ import { RUNTIME_CONFIG } from "../../generated/config.js";
 import { decryptEntityPiiForResponse, encryptEntityPiiForStorage } from "../compliance/piiEncryption.js";
 import { ENTITIES, type EntityDef } from "./entities.js";
 import { recordSystemClaimMutation } from "../audit/system-audit.js";
+import {
+  backingClaims,
+  deriveVerdictForProblem,
+  recomputeProblemVerdict,
+  recomputeVerdictsForClaims,
+  solutionGatePresent,
+} from "../frame/verdict.js";
 import { assertReferencesExist } from "./references.js";
 import type { DanglingAdvisoryReference } from "./references.js";
 
@@ -104,8 +112,29 @@ const ANY = (x: unknown) => x as any;
 const FRAME_CHECKED = Symbol("frameChecked");
 const DAG_CHECKED = Symbol("dagChecked");
 
+type DriverError = { code: string; constraint?: unknown; detail?: unknown };
+
+/**
+ * The driver error carrying a Postgres SQLSTATE, wherever it sits in the
+ * `cause` chain. drizzle-orm (≥0.44) wraps every driver error in a
+ * DrizzleQueryError and keeps the original on `cause`, so reading `code` off
+ * the thrown error never matched on real Postgres: every FK violation and
+ * serialization failure the translators below exist for surfaced as a 500.
+ * A SQLSTATE is five characters of [0-9A-Z], which no DomainError code
+ * ("ER:REF") can be mistaken for.
+ */
+function driverErrorOf(error: unknown): DriverError | null {
+  let current: unknown = error;
+  for (let depth = 0; depth < 8 && current !== null && typeof current === "object"; depth++) {
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) return current as DriverError;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return null;
+}
+
 function isForeignKeyViolation(error: unknown): boolean {
-  return !!error && typeof error === "object" && (error as { code?: unknown }).code === "23503";
+  return driverErrorOf(error)?.code === "23503";
 }
 
 function parseForeignKeyDetail(detail: unknown): { field: string; value: string } | null {
@@ -122,8 +151,9 @@ function parseForeignKeyDetail(detail: unknown): { field: string; value: string 
 
 export function toReferenceNotFoundError(error: unknown): DomainError | null {
   if (!isForeignKeyViolation(error)) return null;
-  const constraint = String((error as { constraint?: unknown }).constraint ?? "");
-  const detail = parseForeignKeyDetail((error as { detail?: unknown }).detail);
+  const driverError = driverErrorOf(error) as DriverError;
+  const constraint = String(driverError.constraint ?? "");
+  const detail = parseForeignKeyDetail(driverError.detail);
   if (constraint.includes("direction")) {
     return Errors.referenceNotFound({
       field: detail?.field ?? "directionId",
@@ -150,16 +180,22 @@ export function toReferenceNotFoundError(error: unknown): DomainError | null {
 const SERIALIZATION_CODES = new Set(["40001", "40P01"]);
 
 function toSerializationConflict(error: unknown): DomainError | null {
-  const code = (error as { code?: unknown } | null)?.code;
-  if (typeof code !== "string" || !SERIALIZATION_CODES.has(code)) return null;
+  const code = driverErrorOf(error)?.code;
+  if (code === undefined || !SERIALIZATION_CODES.has(code)) return null;
   return Errors.versionConflict(
     "this write lost a concurrency race inside the database (Postgres " + code + ") — "
       + "no change was applied; re-read the affected rows and retry",
   );
 }
 
+/** The refusal a persistence error stands for, or the error itself when it is
+ *  not one this layer can name. */
+export function translatePersistenceError(error: unknown): unknown {
+  return toSerializationConflict(error) ?? toReferenceNotFoundError(error) ?? error;
+}
+
 function rethrowPersistenceError(error: unknown): never {
-  throw toSerializationConflict(error) ?? toReferenceNotFoundError(error) ?? error;
+  throw translatePersistenceError(error);
 }
 
 /**
@@ -381,22 +417,8 @@ function enforceRowTenant(
 }
 
 /** Persist one row to the deduplication audit trail (product-definition §7.1).
- *  Best-effort relative to the request outcome: the verdict has already been
- *  decided; this records *why*. */
-async function writeDedupAudit(fields: {
-  sourceTable: string;
-  sourceId: string;
-  targetId: string | null;
-  matchType: "no_match" | "exact_hash" | "entity_equivalence";
-  humanReviewRequired: boolean;
-  metadata: Record<string, unknown>;
-  /** Defaults to 1.00 (exact hash / no match). Semantic matches pass the link confidence. */
-  confidence?: string;
-  /** Defaults to the hash method. Semantic matches identify their own method. */
-  checkedByMethod?: string;
-  violationMessage?: string | null;
-  tenantId?: string | null;
-}): Promise<void> {
+ *  The verdict has already been decided; this records *why*. */
+async function writeDedupAudit(fields: DedupAuditFields): Promise<void> {
   await ANY(currentDb().insert(deduplicationResults)).values({
     id: randomUUID(),
     tenantId: fields.tenantId ?? null,
@@ -413,6 +435,53 @@ async function writeDedupAudit(fields: {
     metadata: fields.metadata,
   });
 }
+
+/**
+ * Audit rows that record why a write was REFUSED. They cannot be written in the
+ * request transaction: the refusal rolls that transaction back and takes the
+ * record with it. The gate registers the row against the error it throws, and
+ * `withRefusalAudit` writes it after the rollback in a transaction of its own.
+ *
+ * A WeakMap, not a field on the error: the error is serialized to the client,
+ * and the audit payload is not part of the refusal's contract.
+ */
+const refusalAudits = new WeakMap<object, DedupAuditFields>();
+
+async function withRefusalAudit<T>(req: FastifyRequest, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    const fields = typeof error === "object" && error !== null ? refusalAudits.get(error) : undefined;
+    if (fields && req.tenant) {
+      try {
+        await withTenant(req.tenant.tenantId, req.tenant.role, () => writeDedupAudit(fields));
+      } catch (auditError) {
+        // The refusal is the outcome. Failing to record it must not replace it
+        // (e.g. a target created in the same, now rolled-back, transaction).
+        req.log.warn(
+          { err: auditError, sourceTable: fields.sourceTable, targetId: fields.targetId },
+          "dedup.refusal_audit_failed",
+        );
+      }
+    }
+    throw error;
+  }
+}
+
+type DedupAuditFields = {
+  sourceTable: string;
+  sourceId: string;
+  targetId: string | null;
+  matchType: "no_match" | "exact_hash" | "entity_equivalence";
+  humanReviewRequired: boolean;
+  metadata: Record<string, unknown>;
+  /** Defaults to 1.00 (exact hash / no match). Semantic matches pass the link confidence. */
+  confidence?: string;
+  /** Defaults to the hash method. Semantic matches identify their own method. */
+  checkedByMethod?: string;
+  violationMessage?: string | null;
+  tenantId?: string | null;
+};
 
 async function emitDanglingAdvisoryReferences(
   entity: EntityDef,
@@ -610,14 +679,6 @@ async function enforceClaimEvidenceLaw(
   }
 }
 
-/** frame-method §3.1: does an auditable GT-3 gate record exist for the problem? */
-async function gt3GatePresent(problemId: string, tx: any = currentDb()): Promise<boolean> {
-  const rows = await ANY(tx.select({ id: gateRecords.id }).from(gateRecords))
-    .where(and(eq(gateRecords.problemId, problemId), eq(gateRecords.gate, "GT-3")))
-    .limit(1);
-  return (rows as unknown[]).length > 0;
-}
-
 async function enforceClaimRelationshipDag(
   data: Record<string, unknown>,
   id: string,
@@ -654,49 +715,69 @@ function applyClauseDefaults(data: Record<string, unknown>): void {
   if (data.verdictCritical == null) data.verdictCritical = defaultVerdictCritical(data.type as ClauseType);
 }
 
-async function clauseRowsForProblem(problemId: string, tx: any = currentDb()): Promise<Array<{ status: ClauseStatus; verdictCritical: boolean }>> {
-  const rows = await ANY(
-    tx.select({ status: clauses.status, verdictCritical: clauses.verdictCritical }).from(clauses),
-  ).where(eq(clauses.problemId, problemId));
-  return rows as Array<{ status: ClauseStatus; verdictCritical: boolean }>;
-}
-
-async function recomputeProblemVerdict(problemId: string, tx: any = currentDb()): Promise<void> {
-  // Read the current verdict so an asserted judgment verdict (V:IMP/V:ENC/V:OPN)
-  // is preserved rather than clobbered to V:UNA by the clause-driven recompute —
-  // clauses do not speak to impossibility/existence/openness. A complete verified
-  // solution still dominates (see deriveProblemVerdictFromClauses).
-  const current = await ANY(tx.select({ verdict: problems.problemVerdict, tenantId: problems.tenantId }).from(problems))
-    .where(eq(problems.id, problemId))
-    .limit(1);
-  const currentVerdict = (current[0]?.verdict ?? null) as ProblemVerdict | null;
-  const derived = deriveProblemVerdictFromClauses(
-    await clauseRowsForProblem(problemId, tx),
-    currentVerdict,
-    await gt3GatePresent(problemId, tx),
-  );
-  await ANY(tx.update(problems))
-    .set({
-      problemVerdict: derived.problemVerdict,
-      verdictConfidence: derived.verdictConfidence.toFixed(2),
-      verdictBasis: derived.verdictBasis,
-      updatedAt: new Date(),
-      version: sql`${problems.version} + 1`,
-    })
-    .where(eq(problems.id, problemId));
-  if (derived.problemVerdict !== currentVerdict) {
-    await enqueueEvent(
-      "ProblemVerdictChanged",
-      {
-        problemId,
-        previousVerdict: currentVerdict,
-        problemVerdict: derived.problemVerdict,
-        verdictBasis: derived.verdictBasis,
-        trigger: "clause-recompute",
-      },
-      (current[0]?.tenantId ?? null) as string | null,
-      tx,
-    );
+/**
+ * ADR-0035 write gate: a verdict-critical clause may be recorded CS:SAT only
+ * while the claim it names is established.
+ *
+ * The verdict derivation already refuses to COUNT an unbacked CS:SAT
+ * (`bindClausesToClaims`); this refuses to STORE one, so an agent learns at
+ * write time what is missing instead of finding the verdict unmoved. The
+ * derivation stays the authority: a claim demoted after this write still takes
+ * the clause out of the count, because nothing here is cached.
+ */
+async function enforceClauseSatisfaction(clause: Record<string, unknown>, tx: any = currentDb()): Promise<void> {
+  if (clause.status !== "CS:SAT" || clause.verdictCritical !== true) return;
+  const claimId = clause.claimId == null || clause.claimId === "" ? null : String(clause.claimId);
+  const [claim] = claimId ? await backingClaims([claimId], tx) : [];
+  const reason = clauseBackingProblem({ claimId }, claim);
+  if (reason === null) return;
+  const options = {
+    rule: "clause-satisfaction-unbacked",
+    law: "FRAME:problem-verdict" as const,
+    value: claimId ?? undefined,
+  };
+  switch (reason) {
+    case "unbound":
+      throw validationErrorFromRules(
+        "a verdict-critical clause can be CS:SAT only when it names the claim that establishes it (claimId) — "
+          + "an unbound status is authored, and the verdict would rest on nothing in the ledger (ADR-0035)",
+        ["verdict-critical CS:SAT requires a bound claim"],
+        { ...options, path: "/claimId", remediation: { action: "correct_field" } },
+      );
+    case "claim-missing":
+      throw validationErrorFromRules(
+        `the clause names claim ${claimId}, which does not exist — bind it to the claim that establishes it (ADR-0035)`,
+        ["the bound claim must exist"],
+        { ...options, path: "/claimId", remediation: { action: "correct_field" } },
+      );
+    case "claim-invalid":
+      throw validationErrorFromRules(
+        `claim ${claimId} is refuted or superseded and cannot establish this clause — bind the claim that replaced it, `
+          + "or record the clause CS:VIO if it fails (ADR-0035)",
+        ["the bound claim must not be refuted or superseded"],
+        { ...options, path: "/claimId", remediation: { action: "correct_field" } },
+      );
+    case "claim-quarantined":
+      throw validationErrorFromRules(
+        `claim ${claimId} is quarantined by an unresolved contradiction and cannot establish this clause until it is resolved (ADR-0035)`,
+        ["the bound claim must not be quarantined"],
+        { ...options, path: "/status", remediation: { action: "resolve_conflict", claimIds: [String(claimId)] } },
+      );
+    case "claim-not-established":
+      throw validationErrorFromRules(
+        `claim ${claimId} is ${claim?.qualityStatus ?? "?"}x${claim?.lifecyclePhase ?? "?"}: a verdict-critical clause can be `
+          + "CS:SAT only once its claim is VRF or DRV and active — establish the claim first (ADR-0035)",
+        ["the bound claim must be VRF or DRV, phase ACT"],
+        {
+          ...options,
+          path: "/status",
+          remediation: {
+            action: "add_evidence",
+            claimId: String(claimId),
+            acceptableEvidenceTypes: acceptableEvidenceTypesFor("VRF"),
+          },
+        },
+      );
   }
 }
 
@@ -838,6 +919,26 @@ function enforceEvidenceDiscipline(
     const derived = deriveEvidenceStrength(String(merged.evidenceType));
     if (derived) merged.strength = derived;
   }
+  const capErrors = merged.evidenceType == null
+    ? []
+    : evidenceStrengthCapErrors(String(merged.evidenceType), merged.strength as string | null | undefined);
+  if (capErrors.length) {
+    throw validationErrorFromRules(
+      `${capErrors.join("; ")} — strength is a property of how the evidence was obtained, and the type is what says how. `
+        + "Record the evidence under the type that matches how it was obtained, or omit strength to take the type's tier (ADR-0035)",
+      capErrors,
+      {
+        path: "/strength",
+        rule: "evidence-strength-cap",
+        law: "ADR-0011:evidence-strength",
+        value: merged.strength,
+        ...(deriveEvidenceStrength(String(merged.evidenceType)) == null
+          ? {}
+          : { allowed: allowedStrengthsFor(String(merged.evidenceType)) }),
+        remediation: { action: "correct_field" },
+      },
+    );
+  }
   if (merged.strength === "measured" && merged.environment == null) {
     throw validationErrorFromRules(
       "strength 'measured' requires an environment binding — a measurement is a fact about a host and a budget (VISION v2)",
@@ -966,6 +1067,8 @@ async function raiseConflict(
     { problemId, relationshipId, claimIds: [fromClaimId, toClaimId] },
     tenantId,
   );
+  // ADR-0035: a quarantined claim cannot back a clause; the verdict follows.
+  await recomputeVerdictsForClaims([fromClaimId, toClaimId]);
 }
 
 /**
@@ -1179,14 +1282,22 @@ async function enforceProblemVerdictLaw(
 ): Promise<void> {
   const verdict = data.problemVerdict as ProblemVerdict | undefined;
   if (verdict === "V:SOL") {
-    const gt3Present = await gt3GatePresent(problemId, tx);
-    const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx), null, gt3Present);
+    // ADR-0035: the same derivation the recompute uses — clauses bound to their
+    // claims, and only a canaried trial's GT-3 record counted.
+    const gt3Present = await solutionGatePresent(problemId, tx);
+    const derived = await deriveVerdictForProblem(problemId, null, tx);
     const errors = problemVerdictErrors({
       problemVerdict: "V:SOL",
       verdictConfidence: derived.verdictConfidence,
       solInvalidated: derived.solInvalidated,
       gt3Present,
     });
+    if (derived.unbacked.length) {
+      errors.push(
+        `${derived.unbacked.length} verdict-critical CS:SAT clause(s) are not backed by an established claim: `
+          + derived.unbacked.map((u) => `${u.clauseId} (${u.reason})`).join(", "),
+      );
+    }
     if (errors.length) {
       throw validationErrorFromRules(errors.join("; "), errors, {
         path: "/problemVerdict",
@@ -1225,8 +1336,9 @@ async function enforceProblemVerdictLaw(
 /**
  * FRAME Phase 0 dedup gate for create. Computes the canonical form + hash of the
  * entity's text field and looks for an existing row with the same hash in the
- * same scope (e.g. problemId). On a hit it writes an `exact_hash` audit row and
- * throws `duplicate_resource` (409) naming the existing row. On a miss it
+ * same scope (e.g. problemId). On a hit it throws `duplicate_resource` (409)
+ * naming the existing row, with an `exact_hash` audit row registered for
+ * `withRefusalAudit` to write after the rollback. On a miss it
  * returns the dedup columns to stamp onto the new row; the caller writes the
  * `no_match` audit row after the insert (so sourceId references a real row).
  *
@@ -1251,7 +1363,16 @@ async function dedupCreateGate(
 
   if (existing.length) {
     const targetId = String(existing[0].id);
-    await writeDedupAudit({
+    const refusal = Errors.duplicateResource(
+      `duplicate of ${entity.name} ${targetId}: identical canonical form within ${cfg.scopeField} '${String(
+        scopeVal,
+      )}' (canonical hash ${canonicalHashValue.slice(0, 12)}...)`,
+      targetId,
+    );
+    // sourceId is the REFUSED candidate, which is never inserted; the tenant
+    // stamp falls back to the target row (drizzle/0054). Written after the
+    // request rolls back — see withRefusalAudit.
+    refusalAudits.set(refusal, {
       sourceTable: entity.resource,
       sourceId: candidateId,
       targetId,
@@ -1260,12 +1381,7 @@ async function dedupCreateGate(
       metadata: { canonicalHashValue, [cfg.scopeField]: scopeVal },
       tenantId: tenantId ?? null,
     });
-    throw Errors.duplicateResource(
-      `duplicate of ${entity.name} ${targetId}: identical canonical form within ${cfg.scopeField} '${String(
-        scopeVal,
-      )}' (canonical hash ${canonicalHashValue.slice(0, 12)}...)`,
-      targetId,
-    );
+    throw refusal;
   }
 
   return {
@@ -1540,7 +1656,7 @@ async function fireWatch(
       const prev = await ANY(tx.select({ verdict: problems.problemVerdict, tenantId: problems.tenantId }).from(problems))
         .where(eq(problems.id, problemId))
         .limit(1);
-      const derived = deriveProblemVerdictFromClauses(await clauseRowsForProblem(problemId, tx), null, await gt3GatePresent(problemId, tx));
+      const derived = await deriveVerdictForProblem(problemId, null, tx);
       await ANY(tx.update(problems))
         .set({
           problemVerdict: delta.verdict,
@@ -1699,7 +1815,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
   return {
     async create(req, reply) {
       await requestPreamble(req, reply);
-      return withRequestTenant(req, async () => {
+      return withRefusalAudit(req, () => withRequestTenant(req, async () => {
       const pre = await writePreamble(req, reply, `Create${entity.name}`);
       if (pre.replay !== undefined) {
         await recordApiCallUsage(req, entity, "Create", reply.statusCode, pre.idemScope);
@@ -1714,7 +1830,10 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const id = randomUUID();
       const data = parsed.data as Record<string, unknown>;
       if (entity.name === "Claim") applyFrameClaimState(data);
-      if (entity.name === "Clause") applyClauseDefaults(data);
+      if (entity.name === "Clause") {
+        applyClauseDefaults(data);
+        await enforceClauseSatisfaction(data);
+      }
       if (entity.name === "Problem" && data.problemVerdict !== undefined) await enforceProblemVerdictLaw(id, data);
       // ADR-0021: hold the problem before any gate READS it, so a concurrent
       // writer cannot slip a conflicting row in between the check and the write.
@@ -1799,6 +1918,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
           inserted = await withCurrentTransaction(async (tx) => {
             const existing = await ANY(tx.select().from(clauses)).where(eq(clauses.id, data.clauseId as string)).limit(1);
             if (!existing.length) throw Errors.notFound({ resource: "Clause", id: data.clauseId as string, path: "/clauseId" });
+            await enforceClauseSatisfaction({ ...(existing[0] as Record<string, unknown>), status: data.status }, tx);
             data.previousStatus = (existing[0] as Record<string, unknown>).status;
             row.previousStatus = data.previousStatus;
             const rows = await ANY(tx.insert(table)).values(row).returning();
@@ -1908,7 +2028,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         );
       }
       return responseBody;
-      });
+      }));
     },
 
     async list(req, reply) {
@@ -2029,6 +2149,12 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       }
       const mergedForChecks = { ...(existingRows[0] as Record<string, unknown>), ...patch };
       if (entity.name === "Obstruction") await enforceObstructionTriage(mergedForChecks);
+      if (
+        entity.name === "Clause" &&
+        (patch.status !== undefined || patch.claimId !== undefined || patch.verdictCritical !== undefined)
+      ) {
+        await enforceClauseSatisfaction(mergedForChecks);
+      }
       if (entity.name === "JustificationSet") {
         await enforceUseGate(mergedForChecks);
         await enforceJustificationAcyclicity(mergedForChecks, String((existingRows[0] as Record<string, unknown>).id));
@@ -2064,6 +2190,9 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
         rethrowPersistenceError(error);
       }
       if (entity.name === "Clause") await recomputeProblemVerdict(updatedRow.problemId as string);
+      // ADR-0035: a clause's satisfaction is read through its claim, so a claim
+      // that moves can move a verdict. A no-op unless some clause names it.
+      if (entity.name === "Claim") await recomputeVerdictsForClaims([String(updatedRow.id)]);
       if (entity.name === "Evidence" || entity.name === "JustificationSet") {
         await cascadeDirty(String(updatedRow.problemId), [String(updatedRow.claimId)]);
       } else if (entity.name === "Claim") {
@@ -2115,6 +2244,7 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       const deleted = await ANY(currentDb().delete(table)).where(eq(idCol, id)).returning();
       if (!deleted.length) throw Errors.notFound({ resource: entity.name, id });
       if (entity.name === "Clause") await recomputeProblemVerdict(deleted[0].problemId as string);
+      if (entity.name === "Claim") await recomputeVerdictsForClaims([String(deleted[0].id)]);
       await enqueueEvent(`${entity.name}Deleted`, { id }, req.tenant?.tenantId ?? null);
       await recordApiCallUsage(req, entity, "Delete", 204, pre.idemScope);
       if (pre.idem) {

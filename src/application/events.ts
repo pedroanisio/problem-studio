@@ -27,7 +27,7 @@ export const STATIC_EVENTS: Readonly<Record<string, string>> = {
   DanglingAdvisoryReference:
     "Integrity: a write carried an ADVISORY reference to a row that does not exist; the write succeeded and the dangling link is reported for review.",
   ProblemVerdictChanged:
-    "Domain: a problem's verdict moved (payload: problemId, previousVerdict, problemVerdict, verdictBasis, trigger ∈ clause-recompute | patch | watch).",
+    "Domain: a problem's verdict moved (payload: problemId, previousVerdict, problemVerdict, verdictBasis, trigger ∈ clause-recompute | claim-recompute | sweep | patch | watch).",
   QuotationResolved:
     "Domain: a quotation was checked against the source its sourceLocator cites — doc-ray or scrapper (ADR-0005; payload: quotationId, problemId, system, ref, match, digest, gateRecordId).",
   LeaseAcquired:

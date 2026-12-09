@@ -32,6 +32,7 @@ unfamiliar `law` there rather than guessing from its name.
 | `ADR-0011:falsifier-admission` | `falsifier-admission` | `correct_field` | Restate the falsifier as what would show the claim false, not as the claim |
 | `ADR-0011:evidence-strength` | `min-strength-not-met` | `raise_strength` | Add evidence at or above `minStrength` |
 | `ADR-0011:evidence-strength` | `evidence-strength-environment` | `correct_field` | `measured` evidence must carry an `environment` object |
+| `ADR-0011:evidence-strength` | `evidence-strength-cap` | `correct_field` | The `strength` you sent exceeds what the evidence type supports. Send one from `allowed`, or omit it to take the type's tier |
 | `ADR-0011:evidence-lifecycle` | `evidence-void-note-required` | `correct_field` | Resend with `voidNote`: what failed, when, found how |
 | `ADR-0011:evidence-lifecycle` | `evidence-void-terminal` | `abandon` | A voided harness never returns. Record new evidence |
 | `VISION:contradiction` | `conflict-quarantine` | `resolve_conflict` | Resolve the `contradicts` edge holding `claimIds`, then replay |
@@ -40,6 +41,7 @@ unfamiliar `law` there rather than guessing from its name.
 | `VISION:methodic-doubt` | `session-required` | `dispose_claim` | Your write named **no** session. Open or name your own, dispose `claimIds` in it, resend with `frameSessionId` |
 | `FRAME:session-boundary` | `session-boundary-stability` | `correct_field` | A claim of this problem is `VRF` with phase `CTD`. Settle that contest, then close |
 | `FRAME:problem-verdict` | `problem-verdict-law` | `correct_field` | The problem verdict you sent is not yet earned; each violation names a missing requirement |
+| `FRAME:problem-verdict` | `clause-satisfaction-unbacked` | `correct_field` · `add_evidence` · `resolve_conflict` | A verdict-critical clause may be `CS:SAT` only while bound to an established claim. Fix `claimId`, or establish the named claim (VRF/DRV), or resolve its quarantine |
 | `ADR-0008:grounded-obstruction-triage` | `obstruction-triage` | — | An obstruction is a barrier (`blocks`) or a bypass (`defeats`), never both |
 | `reference-policy:STRICT` | `reference-exists` | `create_referent` | Create the referent the envelope names (`resource`, `businessKey`), then retry |
 

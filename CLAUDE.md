@@ -55,6 +55,7 @@ proved status only through admissible evidence. Backend only; no frontend.
 ├── README.md          # Overview and entry points
 ├── CHANGELOG.md       # Every release, and the decision behind it
 ├── CONTRIBUTING.md    # Contributor entry point; which rules bind people
+├── LICENSE            # MIT
 ├── SECURITY.md        # Disclosure channel; deployment defaults
 ├── docs/
 │   ├── README.md      # Index of everything below

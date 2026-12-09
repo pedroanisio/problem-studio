@@ -971,7 +971,7 @@ export const ENTITIES: EntityDef[] = [
     references: [
       { field: "problemId", target: "problems", policy: "STRICT" },
       { field: "agentId", target: "agents", policy: "STRICT" },
-      { field: "resumptionId", target: "resumptions", policy: "ADVISORY" },
+      { field: "resumptionId", target: "resumptions", policy: "STRICT" },
     ],
     ...schemas({
       problemId: reqText,

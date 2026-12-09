@@ -15,9 +15,8 @@ proved status only through admissible evidence. The bar for a change is the
 same as the bar for a claim: it is accepted on what the tests and gates show,
 not on what the description says.
 
-> **License.** This repository does not declare a license yet. Until it does,
-> open an issue before investing in a pull request: there is no stated basis
-> on which a contribution could be accepted and redistributed.
+> **License.** The project is [MIT-licensed](./LICENSE). By opening a pull
+> request you agree that your contribution is licensed under the same terms.
 
 Security problems go through [SECURITY.md](./SECURITY.md), never a public issue.
 

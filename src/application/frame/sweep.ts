@@ -43,6 +43,7 @@ import { Errors } from "../errors/factories.js";
 import { validationErrorFromZod } from "../errors/validation.js";
 import { planSweepDemotions, type SweepDemotion } from "../../domain/sweep.js";
 import { recordSystemClaimMutation } from "../audit/system-audit.js";
+import { recomputeProblemVerdict } from "./verdict.js";
 import { millis } from "../../domain/time.js";
 import { canaryLint, unlinkedExecutionEvidence } from "../../domain/execution-provenance.js";
 import { falsifierErrors, findPotentialConflicts } from "../../domain/frame-core.js";
@@ -394,6 +395,13 @@ async function sweepProblem(req: FastifyRequest, reply: FastifyReply): Promise<u
         .set({ revalidatedAt: new Date(newest + 1), updatedAt: sweptAt })
         .where(eq(frameSessions.id, frameSessionId));
     }
+
+    // ADR-0035: the verdict reads its clauses through their claims, so a sweep
+    // that demoted a bound claim has moved it. Re-deriving here unconditionally
+    // (it writes nothing when nothing changed) is also how a problem whose
+    // verdict predates the binding rule converges on it: the sweep is the
+    // revalidation.
+    await recomputeProblemVerdict(problemId, db, { trigger: "sweep", onlyIfChanged: true });
 
     await enqueueEvent(
       "SweepCompleted",

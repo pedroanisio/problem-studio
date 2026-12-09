@@ -23,7 +23,11 @@ stored as the source of truth.
 
 ### 1.1 Quality axis — `qualityStatus`
 Evidential strength, ordered `UNK ≺ OPN ≺ CNJ ≺ DRV ≺ ASR ≺ RCL ≺ VRF`; `RFT`
-is a separate terminal.
+is a separate terminal. That order is inherited from EPCL and kept as
+provenance. It is **not** the confidence order: only `VRF` and `DRV` are admitted
+through an evidence gate, while `ASR` and `RCL` are admitted with no evidence the
+gate checks. The confidence band (§1.3) and clause backing (§4.2) rank them
+below `DRV` (ADR-0035).
 
 | Code | Name | Meaning | Required field |
 |---|---|---|---|
@@ -71,8 +75,9 @@ rejected (422) while any claim of its problem is transient.
 | `quality = CNJ`, or claim used as a premise | `assumed` |
 | otherwise (`ASR`/`DRV`/`RCL`/`UNK`/`OPN`, `ACT`/`CTD`) | `asserted` |
 
-`confidenceLevel` (derived): `VRF→verified`, `RCL/ASR→high`, `DRV→moderate`,
-`CNJ→low`, `UNK/OPN/RFT→speculative`. This band is a **per-claim display** only.
+`confidenceLevel` (derived): `VRF→verified`, `DRV→moderate`,
+`RCL/ASR/CNJ→low`, `UNK/OPN/RFT→speculative`. No quality status maps to `high`,
+because none records what would earn it (ADR-0035). This band is a **per-claim display** only.
 It is distinct from, and never overrides, the **problem-level numeric
 confidence** (§4.3) that governs the verdict: a claim may read "verified" while
 the problem confidence is below 1 because verdict-critical clauses are still
@@ -94,7 +99,7 @@ Strength of support attached to a claim or step. (EPCL `E:*`, with `CTR` and
 | `E:WIT` | Constructive witness / example | medium |
 | `E:RCL` | Recall from memory | weak |
 | `E:HEU` | Heuristic / pattern | weak |
-| `E:AUT` | Authority without proof | weak |
+| `E:AUT` | Authority without proof (strength tier `cited`) | weak |
 | `E:CTR` | Counter-evidence (supports `RFT`) | — |
 | `E:NIL` | No evidence | none |
 
@@ -121,7 +126,7 @@ The Evaluate-phase determination for a whole problem.
 
 | Code | Meaning |
 |---|---|
-| `V:SOL` | Solved — all verdict-critical clauses `CS:SAT` |
+| `V:SOL` | Solved — all verdict-critical clauses `CS:SAT`, each backed by an established claim, and a `GT-3` record naming a trial whose canary battery passes in both directions |
 | `V:RUV` | Recalled-unverified — ≥1 verdict-critical clause unchecked |
 | `V:IMP` | Impossible — proved by cited theorem (provenance required) |
 | `V:ENC` | Exists, no construction — existence proof covers the parameters |
@@ -143,9 +148,17 @@ verdict-critical leaves `PROVED` ⇒ problem `V:SOL`.
 ### 4.2 Status — `clauseStatus`
 `CS:SAT` satisfied · `CS:VIO` violated · `CS:UCK` unchecked · `CS:UPV` unprovable.
 
+A verdict-critical `CS:SAT` is read through the claim its `claimId` names. It
+counts only while that claim is `VRF` or `DRV`, in phase `ACT`, not quarantined,
+and not refuted or superseded. Otherwise it counts as `CS:UCK`, and the problem's
+`verdictBasis` says how many were discounted. A write that would store an
+unbacked verdict-critical `CS:SAT` is refused (`clause-satisfaction-unbacked`,
+ADR-0035).
+
 ### 4.3 Confidence derivation
 `confidence = N_sat / N_crit` over verdict-critical clauses, computed by
-`frameConfidenceFromClauses()` over the first-class `Clause` set (§10). `V:SOL` requires
+`frameConfidenceFromClauses()` over the first-class `Clause` set (§10), after
+the claim binding of §4.2. `V:SOL` requires
 `1.0`. Any `CS:VIO` ⇒ `V:SOL` invalid.
 
 ## 5. Strategy types — `strategyType` (TRAIL `ST:*`)
@@ -328,7 +341,7 @@ The Substrate side records what is *known*; these record how it is *attacked*.
 - **Clause** + **ClauseStatusUpdate** (B2) — clauses become first-class data: `type` (§4.1), `statement`, `status` (§4.2), `verdictCritical`. Confidence (§4.3) is now *computed* over them. A `ClauseStatusUpdate` is the audit event when a status moves (e.g. `CS:UCK → CS:SAT`), carrying the `toolRef` that moved it.
 - **GateRecord** (B3) — the Verification Law as an audit trail: `gate` ∈ `GT-1..5`, `tool` ∈ **ToolClass** {`TL:CAS` CAS, `TL:FV` formal-verify, `TL:LIT` literature, `TL:SAT` SAT/SMT, `TL:STO` storage}, `query`, `result`, `producesEvidence`, and an optional `trialId` — the ontology's `Trial → hasGateRecord` edge — linking the gate to the execution record it guarded (nullable, since gates fire before the Trial row exists).
   - **`gate` and `tool` are orthogonal axes — not a mapping of one onto the other.** `gate` names *which protocol checkpoint* the verification fires at; `tool` names *which instrument* produced the evidence. (Evidence: the H(668) consolidated instance records both `GT-1` **and** `GT-4` via the **same** `TL:LIT` tool — surveying the literature frontier vs. verifying specific claims against it. Same tool, different gate.) The 5-value gate set and 5-value ToolClass set are equinumerous **by coincidence**; there is no bijection — e.g. the computation gate `GT-2` fires via `TL:CAS` *or* `TL:SAT`. Never derive `gate` from `tool`.
-  - **Gate-code meanings** (`GT-1` literature · `GT-2` computation · `GT-3` verification · `GT-4` reference · `GT-5` persistence). `GT-1`/`GT-2`/`GT-4` are corroborated by real `GateRecord`s in `frame-hadamard-consolidated.json` (`GT-1`→`TL:LIT`/`E:REF` frontier survey; `GT-2`→`TL:CAS`/`E:CMP`; `GT-4`→`TL:LIT`/`E:REF` claim-verification). `GT-5` (record/store on completion) follows the FRAME method spec §3.1 and is not exercised by current fixtures. **`GT-3` before `V:SOL` is ENFORCED:** the verdict machinery (clause-driven recompute, direct `PATCH`, and watch effects alike) refuses `V:SOL` unless ≥1 `GT-3` GateRecord exists for the problem — full clause satisfaction without the verification gate derives `V:RUV` with the missing gate named in `verdictBasis`. Firing order (method spec §3.1): `GT-1`/`GT-4` before asserting prior results; `GT-2` before any `E:CMP`; `GT-4` before any `E:REF`; `GT-3` before `V:SOL` (enforced); `GT-5` on completion.
+  - **Gate-code meanings** (`GT-1` literature · `GT-2` computation · `GT-3` verification · `GT-4` reference · `GT-5` persistence). `GT-1`/`GT-2`/`GT-4` are corroborated by real `GateRecord`s in `frame-hadamard-consolidated.json` (`GT-1`→`TL:LIT`/`E:REF` frontier survey; `GT-2`→`TL:CAS`/`E:CMP`; `GT-4`→`TL:LIT`/`E:REF` claim-verification). `GT-5` (record/store on completion) follows the FRAME method spec §3.1 and is not exercised by current fixtures. **`GT-3` before `V:SOL` is ENFORCED:** the verdict machinery (clause-driven recompute, direct `PATCH`, and watch effects alike) refuses `V:SOL` unless a `GT-3` GateRecord of the problem names a `trialId` of that problem whose canary battery passes in both directions (ADR-0035). A `GT-3` with no trial, such as those the sweep writes for its demotions, is a valid record but does not count. Full clause satisfaction without such a gate derives `V:RUV` with the missing gate named in `verdictBasis`. Firing order (method spec §3.1): `GT-1`/`GT-4` before asserting prior results; `GT-2` before any `E:CMP`; `GT-4` before any `E:REF`; `GT-3` before `V:SOL` (enforced); `GT-5` on completion.
   - **Plan layer vs. record layer.** `attackPlan.plannedGates` carry *descriptive* ids (`gate:GT-LIT-001`, `gate:GT-CMP-001`, `gate:GT-SAT-001`, `gate:GT-FV-001`) — these are plan annotations, **not** `GateRecord` rows, and the label is **not** the `gate` enum value. Materializing a planned gate into a `GateRecord` splits the label into `(gate, tool)`, keeping the descriptive label in the record `id`: `GT-LIT`→(`GT-1`,`TL:LIT`), `GT-CMP`→(`GT-2`,`TL:CAS`), `GT-SAT`→(`GT-2`,`TL:SAT`), `GT-FV`→(`GT-3`,`TL:FV`). (`GT-CMP` and `GT-SAT` are both the computation gate `GT-2`, differing only in `tool`.)
 - **StructuralScan** (B4) — the BCP operator scan, persisted: `sTuple` (the system layers `S:O/A/R/C/I/M` with an epistemic status each), `operatorAssessments` (per `SBO/GBO`: diagnostics, `affirmativeCount`, `rank` ∈ {HIGH, MEDIUM, LOW}), and `rankedCandidates` (the ranked attack directions, with `primaryOperator`, `supportingOperators`, and a `compositionPattern` ∈ `CP-1..6`).
 - **Session** (B5) — one attack run: `formalizationLevel` ∈ `FL-0..4`, `toolsAvailable`/`toolsUnavailable`, `resourceLimits`, and the Loop-4 outputs (`verdict`, `confidence`, `changeCondition`, `terminationReason` ∈ `TM-1..6`). Boundary facts carry a `kind` ∈ {KNOWN, OPEN, MISCONCEPTION, THEOREM} when mapped to claims/facts.

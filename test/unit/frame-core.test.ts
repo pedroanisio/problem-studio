@@ -74,8 +74,9 @@ describe("FRAME claim-state derivations", () => {
 
   it("derives confidence bands from quality only", () => {
     expect(frameConfidenceLevel("VRF")).toBe("verified");
-    expect(frameConfidenceLevel("RCL")).toBe("high");
-    expect(frameConfidenceLevel("ASR")).toBe("high");
+    // ADR-0035: no ungated status outranks DRV.
+    expect(frameConfidenceLevel("RCL")).toBe("low");
+    expect(frameConfidenceLevel("ASR")).toBe("low");
     expect(frameConfidenceLevel("DRV")).toBe("moderate");
     expect(frameConfidenceLevel("CNJ")).toBe("low");
     expect(frameConfidenceLevel("UNK")).toBe("speculative");

@@ -184,9 +184,10 @@ export const LAW_REGISTRY = {
     metric: "evidence_lifecycle",
   },
   "ADR-0011:evidence-strength": {
-    title: "Evidence carries strength; `measured` binds its environment, and a claim's declared floor gates its verification",
-    source: "ADR-0011 §evidence strength; FRAME-VISION §Evidence has strength",
-    rules: ["evidence-strength-environment", "min-strength-not-met"],
+    title:
+      "Evidence carries strength no higher than its type supports; `measured` binds its environment, and a claim's declared floor gates its verification",
+    source: "ADR-0011 §evidence strength; ADR-0035 §strength cap; FRAME-VISION §Evidence has strength",
+    rules: ["evidence-strength-environment", "evidence-strength-cap", "min-strength-not-met"],
     enforcedBy: "enforceMinStrength, enforceEvidenceDiscipline",
     detector: "deriveConformance (min-strength-not-met)",
     backstop: null,
@@ -202,17 +203,19 @@ export const LAW_REGISTRY = {
     metric: "falsifier_admission",
   },
   "FRAME:problem-verdict": {
-    title: "A problem's verdict is derived from its clauses, not asserted independently",
-    source: "FRAME-VISION §Structural Interpretation (derived, not asserted)",
-    rules: ["problem-verdict-law"],
-    enforcedBy: "enforceProblemVerdictLaw",
+    title:
+      "A problem's verdict is derived from its clauses, each verdict-critical one read through the claim that establishes it, and V:SOL needs a canaried GT-3",
+    source: "FRAME-VISION §Structural Interpretation (derived, not asserted); ADR-0035",
+    rules: ["problem-verdict-law", "clause-satisfaction-unbacked"],
+    enforcedBy: "enforceProblemVerdictLaw, enforceClauseSatisfaction",
     detector: null,
     backstop: {
       constraint: "problems_solved_requires_full_confidence",
       scope: "partial",
       note:
-        "Holds ONE clause of ONE verdict: V:SOL requires verdictConfidence 1. V:SOL's other two "
-        + "clauses (no violated verdict-critical clause; a GT-3 gate record must exist) and every "
+        "Holds ONE clause of ONE verdict: V:SOL requires verdictConfidence 1. V:SOL's other "
+        + "clauses (no violated verdict-critical clause; every satisfied critical clause backed by an "
+        + "established claim; a GT-3 gate record naming a canaried trial) and every "
         + "V:OPN / V:IMP / V:ENC requirement are unheld.",
     },
     metric: "problem_verdict",

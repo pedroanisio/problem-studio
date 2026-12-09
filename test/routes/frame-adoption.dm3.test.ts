@@ -39,6 +39,34 @@ describe("FRAME DM-3 clauses and problem verdict derivation", () => {
   it("recomputes problem confidence/verdict from clause status changes", async () => {
     const { app, jwt } = await ctx();
     const problem = await createProblem(app, jwt);
+    const post = (url: string, payload: unknown) => app.inject({ method: "POST", url, headers: auth(jwt), payload });
+    const agent = (await post("/agents", { name: "dm3-agent", type: "ai_model" })).json();
+
+    // ADR-0035: a verdict-critical CS:SAT counts only while the claim it names
+    // is established, so the orthogonality claim is taken to VRF first.
+    const orthogonal = (
+      await post("/claims", {
+        problemId: problem.id,
+        agentId: agent.id,
+        statement: "The candidate matrix H satisfies H H^T = 668 I.",
+        domainContext: "combinatorics",
+        kind: "empirical",
+        falsifier: "two distinct rows of H whose inner product is nonzero",
+      })
+    ).json();
+    await post("/evidence", {
+      problemId: problem.id, claimId: orthogonal.id, supports: true, kind: "computation", evidenceType: "E:CMP",
+      addedByAgentId: agent.id, addedAt: iso, note: "Gram matrix computed",
+    });
+    await post("/verifications", {
+      claimId: orthogonal.id, verifiedByAgentId: agent.id, verifiedAt: iso, verificationMethod: "Gram matrix recomputed",
+      result: true, confidenceFromVerification: "verified",
+    });
+    const proved = await app.inject({
+      method: "PATCH", url: `/claims/${orthogonal.id}`, headers: auth(jwt),
+      payload: { qualityStatus: "VRF", changedByAgentId: agent.id },
+    });
+    expect(proved.statusCode, proved.body).toBe(200);
 
     const clauseRes = await app.inject({
       method: "POST",
@@ -46,6 +74,8 @@ describe("FRAME DM-3 clauses and problem verdict derivation", () => {
       headers: auth(jwt),
       payload: {
         problemId: problem.id,
+        // ADR-0035: the clause names the claim that establishes it.
+        claimId: orthogonal.id,
         type: "CL:UNV",
         statement: "Every row is orthogonal to every other row.",
       },
@@ -62,12 +92,33 @@ describe("FRAME DM-3 clauses and problem verdict derivation", () => {
 
     // frame-method §3.1: V:SOL is unreachable without an auditable GT-3 gate
     // record, so fire the verification gate before satisfying the clause.
+    // ADR-0035: the record names the run that verified, with its canaries.
+    const verifier = (
+      await post("/trials", {
+        problemId: problem.id,
+        agentId: agent.id,
+        timestamp: iso,
+        strategy: { type: "ST:CON", description: "check the orthogonality certificate", basis: "SB:TXT", novelty: "NV:NEW" },
+        execution: {
+          stepsCompleted: 1,
+          stepsTotal: 1,
+          haltedReason: "HR:CMP",
+          steps: [{ index: 0, action: "recompute H H^T", status: "VRF", evidence: "E:CMP" }],
+        },
+        outcome: "TO:PAR",
+        canaries: [
+          { name: "accepts the Sylvester H(4)", direction: "accept", passed: true },
+          { name: "rejects H(4) with one entry flipped", direction: "reject", passed: true },
+        ],
+      })
+    ).json();
     const gateRes = await app.inject({
       method: "POST",
       url: "/gate-records",
       headers: auth(jwt),
       payload: {
         problemId: problem.id,
+        trialId: verifier.id,
         gate: "GT-3",
         tool: "TL:FV",
         query: "verify the orthogonality certificate",

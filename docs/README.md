@@ -129,6 +129,7 @@ All 34 are `status: accepted`. Versions are the release that shipped the decisio
 | [0032](./adr/0032-contracts-that-cannot-drift-quietly.md) | Contracts that cannot drift quietly (9.9.0) |
 | [0033](./adr/0033-execution-provenance.md) | Execution provenance — linking evidence to the run that produced it (9.10.0) |
 | [0034](./adr/0034-shapes-numbers-and-surfaces.md) | Shapes, numbers and surfaces (9.11.0) |
+| [0035](./adr/0035-verdict-bound-to-the-evidence-graph.md) | The verdict is bound to the evidence graph: clauses read through their claims, a canaried GT-3, a gate-bounded confidence band, and strength capped at its evidence type (Unreleased) |
 
 `npm run check:docs` fails if an ADR file is missing from this table, if two
 files claim one number, or if any document or source file cites an ADR number no

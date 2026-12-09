@@ -57,8 +57,11 @@ export const UNDETECTED_LAWS: Readonly<Partial<Record<LawId, string>>> = {
     + "so. A detector would re-run the same syntactic check over rows that already passed it, which "
     + "reports nothing new, or attempt the undecidable half, which invents findings.",
   "FRAME:problem-verdict":
-    "Derived on read by recomputeProblemVerdict rather than stored independently, so stored state "
-    + "cannot disagree with the record — the read IS the derivation. Partially held by "
+    "Re-derived by recomputeProblemVerdict on every write that can move it — a clause write, and "
+    + "(ADR-0035) any change to a claim a clause is bound to, quarantine and its release, and every "
+    + "sweep — rather than stored independently. A row written AROUND those paths can leave the stored "
+    + "verdict stale until the next sweep re-derives it; a detector would need clause, gate and trial "
+    + "rows the conformance derivation does not load. Partially held by "
     + "problems_solved_requires_full_confidence besides.",
   "FRAME:session-boundary":
     "Governs an EVENT — closing a session — not a resting state. A transient VRF×CTD claim is legal "

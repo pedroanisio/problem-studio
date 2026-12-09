@@ -25,6 +25,13 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
 
 ### Added
 
+- **The repository is licensed under [MIT](./LICENSE).** It had been public with
+  no license. Beyond what GitHub's Terms of Service allow on GitHub itself
+  (viewing and forking), that grants no right to use, modify or redistribute
+  it. `package.json` declares `"license": "MIT"`. The external specifications
+  reproduced under `static/refs/` keep their sources' terms, and a file that
+  states its own license keeps it (`idea-lineage-v2.ttl` is CC-BY-4.0).
+
 - **[SECURITY.md](./SECURITY.md), [CONTRIBUTING.md](./CONTRIBUTING.md) and issue
   forms** (`.github/ISSUE_TEMPLATE/`). The repository is public, but it had no
   disclosure channel, no contributor entry point, and no statement of which
@@ -51,6 +58,32 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
   that `SKILL.md` never links.
 
 ### Changed
+
+- **BREAKING — the problem verdict is bound to the evidence graph
+  ([ADR-0035](./docs/adr/0035-verdict-bound-to-the-evidence-graph.md)).**
+  An audit of the RH-artifact ledger found V:SOL reachable from authored rows
+  alone: a clause flipped to `CS:SAT` by hand and a free-text GT-3 record.
+  - A verdict-critical `CS:SAT` now counts only while the claim the clause names
+    is VRF or DRV, active and not quarantined. Otherwise it counts as `CS:UCK`
+    and the basis says so. Storing an unbacked one is refused
+    (`clause-satisfaction-unbacked`, law `FRAME:problem-verdict`), with a
+    remediation that names what is missing.
+  - Only a GT-3 record naming a trial of the problem whose canary battery passes
+    in both directions can carry V:SOL. The sweep's own per-demotion GT-3
+    records used to satisfy the gate and no longer do.
+  - The verdict is re-derived when a bound claim moves (PATCH, delete,
+    quarantine and release, dedup supersession) and on every sweep, without
+    writing when nothing changed. `ProblemVerdictChanged.trigger` gains
+    `claim-recompute` and `sweep`. Stored verdicts from before this change
+    converge on the next sweep of the problem.
+- **BREAKING — the per-claim confidence band no longer ranks ungated statuses
+  above DRV.** RCL and ASR move from `high` to `low`; no status maps to `high`.
+  Neither is admitted through an evidence gate, and DRV is.
+- **BREAKING — an authored evidence strength may not exceed its type's tier**
+  (`evidence-strength-cap`, law `ADR-0011:evidence-strength`), and `E:AUT`
+  ("authority without proof") defaults to `cited` instead of `checked`.
+- Migration `0055` (data only) re-derives stored confidence bands and lowers
+  over-tier strengths. Claims' `write_path` is preserved.
 
 - **The `frame-problem-solving` skill was rewritten from what the API
   actually does.** Every identifier in it was real, so the drift guard passed,
@@ -154,6 +187,34 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
   already disposed. That broke methodic doubt: each session must form its own
   disposition. The gate now ANDs every field in one `where()`
   (`test/routes/unique-by-composite.test.ts`).
+- **An exact-hash duplicate create returned 500, not 409.** This only happened
+  on real Postgres. The `exact_hash` audit row names the refused candidate as
+  its `source_id`, and that candidate is never inserted, so
+  `stamp_deduplication_result_tenant_id` (migration 0022) found no source row
+  and raised. Migration **0054** lets an `exact_hash` row take its tenant from
+  the target row: the existing duplicate the refusal names. A caller-supplied
+  tenant is still never trusted, and under RLS the lookup sees only the
+  writer's own tenant. Separately, the audit row was written inside the request
+  transaction, which the 409 rolls back, so the record of *why* a write was
+  refused was always lost. It is now written after the rollback, in its own
+  tenant transaction, on a best-effort basis: a failure to record it is logged
+  and never replaces the 409.
+- **Every database FK violation and serialization failure was a 500.**
+  drizzle-orm 0.44 wraps driver errors in `DrizzleQueryError` and keeps the
+  Postgres error on `cause`. The translators that map SQLSTATE `23503` to
+  `reference_not_found` (RI-2) and `40001`/`40P01` to `version_conflict`
+  (ADR-0021) read `code` off the wrapper, so they never fired against a real
+  database. They now find the SQLSTATE anywhere in the `cause` chain. Their
+  tests had passed bare error objects, a shape the driver never produces.
+- **`FrameSession.resumptionId` is now a `STRICT` reference** (it was
+  `ADVISORY`). The column has always had an FK to `resumptions`, so a dangling
+  value could never be stored. ADVISORY ("may dangle; accept and warn") let it
+  through the gate to the FK, which surfaced as a 500. An unknown
+  `resumptionId` on `POST` or `PATCH /frame-sessions` is now a 422 `ER:REF`
+  naming `resumptions` (`remediation.action: create_referent`). A resumption is
+  written when the prior session closes, so there is no forward reference to
+  allow for. Proved on real Postgres by
+  `test/integration/refusal-envelopes.postgres.test.ts`.
 
 ### Security
 

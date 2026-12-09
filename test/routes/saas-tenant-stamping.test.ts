@@ -344,7 +344,9 @@ describe("SaaS tenant stamping expand phase", () => {
       method: "POST",
       url: "/clauses",
       headers: auth(jwt2),
-      payload: { problemId: problem.id, type: "CL:UNV", statement: `Tenant clause ${s}` },
+      // CL:PRE is not verdict-critical, so CS:SAT needs no bound claim (ADR-0035);
+      // tenant stamping, not the verdict, is the subject here.
+      payload: { problemId: problem.id, type: "CL:PRE", statement: `Tenant clause ${s}` },
     });
     expect(clause.statusCode, clause.body).toBe(201);
 

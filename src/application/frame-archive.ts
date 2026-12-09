@@ -157,7 +157,8 @@ function mapClaim(claim: Record<string, any>): Record<string, unknown> {
     qualityStatus,
     lifecyclePhase,
     lifecycleStatus: frameLifecycleLabel({ qualityStatus, lifecyclePhase }),
-    confidenceLevel: claim.confidenceLevel ?? frameConfidenceLevel(qualityStatus),
+    // ADR-0035: derived, never read back — a stored band can predate the mapping.
+    confidenceLevel: frameConfidenceLevel(qualityStatus),
     claimedAt: date(claim.createdAt),
     createdAt: date(claim.createdAt),
     updatedAt: date(claim.updatedAt ?? claim.createdAt),

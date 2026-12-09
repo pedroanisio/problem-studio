@@ -17,13 +17,14 @@ describe("deriveEvidenceStrength", () => {
   });
 
   it("maps machine-rerunnable types to checked", () => {
-    for (const t of ["E:CMP", "E:ENM", "E:AUT", "E:COD"]) {
+    for (const t of ["E:CMP", "E:ENM", "E:COD"]) {
       expect(deriveEvidenceStrength(t), t).toBe("checked");
     }
   });
 
-  it("maps external-source types to cited", () => {
-    for (const t of ["E:REF", "E:RCL"]) {
+  // ADR-0035: E:AUT is "authority without proof" — a citation, not a rerun.
+  it("maps external-source and authority types to cited", () => {
+    for (const t of ["E:REF", "E:RCL", "E:AUT"]) {
       expect(deriveEvidenceStrength(t), t).toBe("cited");
     }
   });

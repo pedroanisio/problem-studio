@@ -1,3 +1,5 @@
+import { canaryBatteryStatus } from "./execution-provenance.js";
+
 export const QUALITY_STATUSES = ["VRF", "RCL", "ASR", "DRV", "CNJ", "UNK", "OPN", "RFT"] as const;
 export const LIFECYCLE_PHASES = ["ACT", "CTD", "SUP", "VAC"] as const;
 export const FRAME_LIFECYCLE_LABELS = ["asserted", "assumed", "proven", "refuted", "superseded"] as const;
@@ -207,15 +209,31 @@ export function frameLifecycleLabel(state: ClaimState, usedAsPremise = false): F
   return "asserted";
 }
 
+/**
+ * The per-claim confidence band, derived from the quality status alone.
+ *
+ * ADR-0035: the band is bounded by what the WRITE GATE guarantees about the
+ * status, never by the status's name. Only VRF (qualifying evidence and a
+ * passing verification record) and DRV (derivation evidence) are admitted
+ * through an evidence gate (C2). RCL, ASR and CNJ name a kind of basis — a
+ * source, an asserter, a heuristic — that no gate checks, so they share the
+ * lowest band that still says "something was offered". The inherited mapping
+ * put RCL/ASR at `high`, above DRV: a claim with no evidence at all read as more
+ * confident than one carrying a derivation, which is confidence-as-evidence in
+ * the one field labelled confidence.
+ *
+ * `high` is deliberately reached by no status. Earning it would need something
+ * the status does not record (strength, independent methods); until that is
+ * derived, nothing claims it.
+ */
 export function frameConfidenceLevel(qualityStatus: QualityStatus): FrameConfidenceLevel {
   switch (qualityStatus) {
     case "VRF":
       return "verified";
-    case "RCL":
-    case "ASR":
-      return "high";
     case "DRV":
       return "moderate";
+    case "RCL":
+    case "ASR":
     case "CNJ":
       return "low";
     default:
@@ -426,13 +444,114 @@ export function isJudgmentVerdict(verdict: ProblemVerdict | null | undefined): b
   return verdict != null && JUDGMENT_VERDICTS.has(verdict);
 }
 
+/**
+ * ADR-0035: why a verdict-critical clause's CS:SAT is not backed, or `null`.
+ *
+ *   unbound               the clause names no claim, so its status is authored
+ *   claim-missing         it names a claim that does not exist
+ *   claim-invalid         the claim is refuted or superseded
+ *   claim-quarantined     an unresolved contradiction holds the claim
+ *   claim-not-established the claim is not VRF/DRV, or not in phase ACT
+ */
+export type ClauseBackingProblem =
+  | "unbound"
+  | "claim-missing"
+  | "claim-invalid"
+  | "claim-quarantined"
+  | "claim-not-established";
+
+export interface ClauseBackingClaim {
+  id: string;
+  qualityStatus: string;
+  lifecyclePhase: string;
+  lifecycleStatus?: string | null;
+  quarantined?: boolean | null;
+}
+
+/** The statuses an evidence gate admits (C2) — the only ones that can back a clause. */
+const ESTABLISHED_QUALITY = new Set(["VRF", "DRV"]);
+
+export function clauseBackingProblem(
+  clause: { claimId?: string | null },
+  claim: ClauseBackingClaim | undefined,
+): ClauseBackingProblem | null {
+  if (clause.claimId == null || clause.claimId === "") return "unbound";
+  if (claim === undefined) return "claim-missing";
+  if (
+    claim.qualityStatus === "RFT" ||
+    claim.lifecyclePhase === "SUP" ||
+    claim.lifecyclePhase === "VAC" ||
+    claim.lifecycleStatus === "superseded" ||
+    claim.lifecycleStatus === "refuted"
+  ) {
+    return "claim-invalid";
+  }
+  if (claim.quarantined === true) return "claim-quarantined";
+  if (!ESTABLISHED_QUALITY.has(claim.qualityStatus) || claim.lifecyclePhase !== "ACT") return "claim-not-established";
+  return null;
+}
+
+/**
+ * ADR-0035: the clause statuses the verdict derivation may count.
+ *
+ * A clause's `status` is authored; what a verdict-critical CS:SAT asserts is that
+ * the bound claim holds. So the derivation reads the claim: a satisfied critical
+ * clause whose claim is not (or no longer) established counts as CS:UCK —
+ * unchecked, not violated, because a claim falling back to open says nothing
+ * against the clause. Every other clause passes through unchanged: CS:VIO and
+ * CS:UCK can only lower a verdict, and a non-critical clause does not reach it.
+ *
+ * Pure, and the single definition the write gate, the recompute and the direct
+ * PATCH path share.
+ */
+export function bindClausesToClaims<C extends { id?: string; status: ClauseStatus; verdictCritical: boolean; claimId?: string | null }>(
+  clauses: readonly C[],
+  claims: readonly ClauseBackingClaim[],
+): { clauses: C[]; unbacked: Array<{ clauseId: string; reason: ClauseBackingProblem }> } {
+  const byId = new Map(claims.map((c) => [c.id, c]));
+  const unbacked: Array<{ clauseId: string; reason: ClauseBackingProblem }> = [];
+  const bound = clauses.map((clause) => {
+    if (clause.status !== "CS:SAT" || !clause.verdictCritical) return clause;
+    const reason = clauseBackingProblem(clause, clause.claimId ? byId.get(clause.claimId) : undefined);
+    if (reason === null) return clause;
+    unbacked.push({ clauseId: String(clause.id ?? ""), reason });
+    return { ...clause, status: "CS:UCK" as ClauseStatus };
+  });
+  return { clauses: bound, unbacked };
+}
+
+/**
+ * ADR-0035: can this gate record carry a V:SOL verdict?
+ *
+ * frame-method §3.1 makes GT-3 the verification that gates V:SOL, and the vision
+ * says a verifier without a canary battery is itself an open claim. A GT-3 row
+ * is free text; on its own it records that someone SAID they verified. It
+ * qualifies only when it names a trial of the same problem whose battery passes
+ * in both directions — the run that did the verifying, checked to accept a
+ * known-good input and reject a known-bad one. The sweep's own GT-3 rows (one
+ * per demotion) name no trial and so can never carry a solution, which is right:
+ * demoting a claim is not verifying one. The trial's outcome is not inspected.
+ */
+export function isSolutionGate(
+  gate: { gate: string; problemId: string; trialId?: string | null },
+  trial: { id: string; problemId: string; canaries?: unknown } | undefined,
+): boolean {
+  if (gate.gate !== "GT-3" || gate.trialId == null) return false;
+  if (trial === undefined || trial.id !== gate.trialId || trial.problemId !== gate.problemId) return false;
+  return canaryBatteryStatus(trial.canaries) === "complete";
+}
+
 export function deriveProblemVerdictFromClauses(
   clauses: Array<{ status: ClauseStatus; verdictCritical: boolean }>,
   currentVerdict?: ProblemVerdict | null,
   // frame-method §3.1: "GT-3 verification (for V:SOL)" — a V:SOL verdict is
   // unreachable without an auditable GT-3 gate record. Defaults to false so the
-  // gate fails closed; callers must prove the gate fired.
+  // gate fails closed; callers must prove the gate fired. ADR-0035: callers pass
+  // `isSolutionGate` over the problem's gate records, not mere GT-3 presence.
   gt3Present = false,
+  // ADR-0035: how many CS:SAT clauses `bindClausesToClaims` demoted to CS:UCK.
+  // Reported in the basis so a verdict that fell for that reason says so.
+  unbackedCount = 0,
 ): {
   problemVerdict: ProblemVerdict;
   verdictConfidence: number;
@@ -453,11 +572,12 @@ export function deriveProblemVerdictFromClauses(
     problemVerdict = "V:RUV";
     verdictBasis =
       `clauses:${confidence.satisfied}/${confidence.critical} critical satisfied; ` +
-      "V:SOL requires a GT-3 gate record (frame-method §3.1)";
+      "V:SOL requires a GT-3 gate record naming a trial whose canary battery passes in both directions " +
+      "(frame-method §3.1; ADR-0035)";
     return {
       problemVerdict,
       verdictConfidence: confidence.confidence,
-      verdictBasis,
+      verdictBasis: withUnbackedNote(verdictBasis, unbackedCount),
       solInvalidated: confidence.solInvalidated,
       critical: confidence.critical,
       satisfied: confidence.satisfied,
@@ -488,11 +608,18 @@ export function deriveProblemVerdictFromClauses(
   return {
     problemVerdict,
     verdictConfidence: confidence.confidence,
-    verdictBasis,
+    verdictBasis: withUnbackedNote(verdictBasis, unbackedCount),
     solInvalidated: confidence.solInvalidated,
     critical: confidence.critical,
     satisfied: confidence.satisfied,
   };
+}
+
+/** ADR-0035: name the satisfied clauses the derivation did not count, and why. */
+function withUnbackedNote(basis: string, unbackedCount: number): string {
+  if (unbackedCount <= 0) return basis;
+  const noun = unbackedCount === 1 ? "clause" : "clauses";
+  return `${basis}; ${unbackedCount} CS:SAT ${noun} not backed by an established claim (counted as CS:UCK, ADR-0035)`;
 }
 
 /** A cited impossibility theorem's provenance fields (EPCL §7.1 / RULE V-3). */
@@ -558,7 +685,10 @@ export function problemVerdictErrors(input: ProblemVerdictInput): string[] {
       if (confidence !== 1) errors.push("V:SOL requires verdictConfidence 1.0");
       if (input.solInvalidated) errors.push("V:SOL is invalid when any verdict-critical clause is CS:VIO");
       if (input.gt3Present !== true) {
-        errors.push("V:SOL requires a GT-3 gate record (frame-method §3.1: verification gates the solution verdict)");
+        errors.push(
+          "V:SOL requires a GT-3 gate record naming a trial of this problem whose canary battery passes in both "
+            + "directions (frame-method §3.1: verification gates the solution verdict; ADR-0035)",
+        );
       }
       return errors;
     }
@@ -810,10 +940,13 @@ const STRENGTH_BY_EVIDENCE_TYPE: Readonly<Record<string, EvidenceStrength | null
   "E:CTR": "witnessed",
   "E:CMP": "checked",
   "E:ENM": "checked",
-  "E:AUT": "checked",
   "E:COD": "checked",
   "E:REF": "cited",
   "E:RCL": "cited",
+  // ADR-0035: "authority without proof" (vocabulary §2, strength weak) is a
+  // citation of someone's say-so. ADR-0011 filed it under `checked`, a tier that
+  // means a machine reran it — the same rank as E:CMP.
+  "E:AUT": "cited",
   "E:HEU": null,
   "E:NIL": null,
 };
@@ -860,6 +993,36 @@ export function bestSupportingStrength(
       .filter((row) => isAdmissibleSupport(row) && row.strength != null)
       .map((row) => EVIDENCE_STRENGTH_RANK[String(row.strength)] ?? 0),
   );
+}
+
+/**
+ * ADR-0035: an authored strength may not exceed the tier its evidence type
+ * supports.
+ *
+ * Strength is a property of HOW the evidence was obtained, and the type is the
+ * only part of the row that says how. Without this cap the tier was whatever the
+ * author typed: a citation recorded as `checked` raised the claim's strength,
+ * and every floor downstream, with nothing on the row to show it. Lowering is
+ * always allowed (`measured` E:CMP binds a computation to its host). A type with
+ * no tier (E:HEU, E:NIL) carries no admissible strength at all.
+ */
+export function evidenceStrengthCapErrors(evidenceType: string, strength: string | null | undefined): string[] {
+  if (strength == null) return [];
+  const tier = deriveEvidenceStrength(evidenceType);
+  if (tier === null) {
+    return [`${evidenceType} carries no admissible strength; '${strength}' cannot be recorded on it`];
+  }
+  if ((EVIDENCE_STRENGTH_RANK[strength] ?? 0) > EVIDENCE_STRENGTH_RANK[tier]) {
+    return [`strength '${strength}' exceeds what ${evidenceType} supports (at most '${tier}')`];
+  }
+  return [];
+}
+
+/** ADR-0035: the strengths an evidence type may carry — its own tier and every weaker one. */
+export function allowedStrengthsFor(evidenceType: string): EvidenceStrength[] {
+  const tier = deriveEvidenceStrength(evidenceType);
+  if (tier === null) return [];
+  return EVIDENCE_STRENGTHS.filter((s) => EVIDENCE_STRENGTH_RANK[s] <= EVIDENCE_STRENGTH_RANK[tier]);
 }
 
 /** ADR-0011: does this claim's support meet the floor it declares? */
