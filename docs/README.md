@@ -126,6 +126,8 @@ provenance — read them as *history*, not as instructions.
 |---|---|---|
 | [frame-adoption-plan.md](./frame-adoption-plan.md) | The plan for converging `frame_core` onto the FRAME data model (milestones DM-1…DM-7). Self-declared **executed**. Still linked from the root [README](../README.md) as the reference for the FRAME model. | `executed` |
 | [frame-core-reconciliation.md](./frame-core-reconciliation.md) | The one-time `frame_core` reconciliation (v2.0.0). Self-declared **"⏳ HISTORICAL (superseded 2026-06-04)"**. **Still load-bearing:** it is linked from the root [README](../README.md) *and* actively enforced by `scripts/check-doc-drift.mjs`, which fails `npm run check:docs` if required phrases go missing. Do not delete or rewrite it casually. | — |
+| [audits/SURFACE_GAP_AUDIT.md](./audits/SURFACE_GAP_AUDIT.md) | Surface-gap audit at commit `6af8fde` (2026-08-13), with its remediation record. **Load-bearing provenance:** its findings §4.1–§4.5 are cited by name from source comments, tests and ADR-0003. Moved here from the repository root. | — |
+| [audits/BEST_PRACTICES_ALIGNMENT.md](./audits/BEST_PRACTICES_ALIGNMENT.md) | Best-practices alignment assessment (2026-08-13), with its remediation record. **Load-bearing provenance:** its findings M1–M3 and D1–D2 are cited by name from source comments, tests, CI and ADR-0006. Moved here from the repository root. | — |
 
 ---
 

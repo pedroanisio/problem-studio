@@ -20,7 +20,7 @@ disclaimer:
 |---|---|
 | **Status** | Accepted (2026-08-13) |
 | **Scope** | Every breaking change to the HTTP API surface (paths, methods, message shapes, error contract) |
-| **Related** | `CHANGELOG.md` (the per-version record this policy governs); `BEST_PRACTICES_ALIGNMENT.md` finding M3 |
+| **Related** | `CHANGELOG.md` (the per-version record this policy governs); [`BEST_PRACTICES_ALIGNMENT.md`](../audits/BEST_PRACTICES_ALIGNMENT.md) finding M3 |
 
 ## 1. Context
 

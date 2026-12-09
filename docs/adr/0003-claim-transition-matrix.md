@@ -21,7 +21,7 @@ disclaimer:
 | **Status** | Accepted |
 | **Date** | 2026-08-13 |
 | **Deciders** | FRAME maintainers, operator |
-| **Related** | [`SURFACE_GAP_AUDIT.md`](../../SURFACE_GAP_AUDIT.md) (§4.5), [`static/refs/human-readable/frame-vocabulary.md`](../../static/refs/human-readable/frame-vocabulary.md) (§1.2), `src/domain/frame-core.ts` (`CLAIM_QUALITY_TRANSITIONS`, `claimTransitionErrors`) |
+| **Related** | [`SURFACE_GAP_AUDIT.md`](../audits/SURFACE_GAP_AUDIT.md) (§4.5), [`static/refs/human-readable/frame-vocabulary.md`](../../static/refs/human-readable/frame-vocabulary.md) (§1.2), `src/domain/frame-core.ts` (`CLAIM_QUALITY_TRANSITIONS`, `claimTransitionErrors`) |
 | **Scope** | Which claim state transitions the write path accepts; how the matrix is published |
 
 ## 1. Context

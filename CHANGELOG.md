@@ -37,6 +37,51 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
     referenced it; `relativity-instance.json` is the fixture tests load.
   - `scripts/fonts/` (1.1 MB) — orphaned when the dossier generator and its
     `build:dossier-fonts` script were deleted.
+- **Zod schemas for the twelve removed operations** in `src/generated/types.ts`:
+  the six claim-transition commands, `CreateProblem`, `ProposeClaim`,
+  `CreateFact`, and `GetProblem`/`GetClaim`/`GetFact`. Nothing imported them. The
+  only callers were eight tests (`test/{CreateProblem,ProposeClaim,…}.test.ts`)
+  that checked the schemas parse, which kept unreachable code covered. Both are
+  gone, along with the spec-era `Problem`/`Claim`/`Fact` entity schemas and the
+  enums only they used. `Claim` carried the
+  `proposed`/`verified`/`retracted` vocabulary that README says no longer exists
+  under frame_core. The served OpenAPI document is unchanged: `register.ts`
+  already pruned these operations at registration.
+
+### Fixed
+
+- **CI was red at HEAD** on four gates. `npm run lint` had three errors: an
+  assignment inside an expression in `crud/register.ts`, and a duplicated
+  `falsifier` key in two test helpers. In both helpers the later value had
+  always won, so that is the one kept.
+  `check:docs`, `check:doc-graph` and their two architecture tests failed on
+  links to `SURFACE_GAP_AUDIT.md` and `BEST_PRACTICES_ALIGNMENT.md`, which
+  4c87868 deleted from the root while source comments, tests, CI and ADRs
+  0003/0006 still cite them by finding number.
+- **The real-Postgres proof step could not pass on a fresh cluster**, which is
+  the only kind CI provides. Each suite migrates its own database, but
+  migration 0022 creates the cluster-global role `problem_studio_app` with a
+  check-then-act. Vitest runs the suites in parallel, so on a fresh cluster all
+  six saw "no role" and tried to create it; five failed on
+  `pg_authid_rolname_index`. A long-lived local database already has the role,
+  so the race never opened there. That is how 81a28d5 could record "All 6
+  Postgres suites green" for a step that fails in CI. The suites now migrate
+  through
+  [`migrateFreshDatabase`](./test/_helpers/migrate-fresh-database.ts), which
+  holds a Postgres advisory lock so only one suite migrates at a time per
+  cluster. 0022 is left untouched: deployed databases have already recorded it
+  as applied, and production runs it once.
+  `test/architecture/postgres-proofs-migrate-serialized.test.ts` runs in the
+  default suite, with no database, and fails if a proof suite calls drizzle's
+  `migrate()` directly. Verified on a fresh `postgres:16`: 59 passed and 5
+  skipped. Three of the skips need `FUSEKI_URL`; the other two are
+  `skipIf(realPostgresUrl)` placeholders that only run when no database is
+  configured.
+- **Those two audits are restored under [docs/audits/](./docs/audits/)** and
+  indexed in [docs/README.md](./docs/README.md). Deleting the document a
+  `// SURFACE_GAP_AUDIT §4.1` comment points to leaves the reason for the code
+  unreadable. `drift-risk-map.{md,svg}` stay deleted, because they are
+  gitignored generated output that the drift-risk-map skill regenerates.
 
 ## [9.11.0] — 2026-08-15
 
@@ -1672,7 +1717,7 @@ instructions were wrong. No error class changed status.
 
 ## [3.1.0] — 2026-08-13
 
-Best-practices remediation ([BEST_PRACTICES_ALIGNMENT.md](./BEST_PRACTICES_ALIGNMENT.md)
+Best-practices remediation ([BEST_PRACTICES_ALIGNMENT.md](./docs/audits/BEST_PRACTICES_ALIGNMENT.md)
 findings M1–M3, D1–D2), executed test-first with regression guards for each fix.
 
 ### Added
@@ -1817,7 +1862,7 @@ shape are rejected with the usual `ER:*` envelope.
 
 ## [2.0.0] — 2026-08-13
 
-Closes the five findings of [SURFACE_GAP_AUDIT.md](./SURFACE_GAP_AUDIT.md)
+Closes the five findings of [SURFACE_GAP_AUDIT.md](./docs/audits/SURFACE_GAP_AUDIT.md)
 (behavioral mapping to the FRAME ontology reconstruction).
 
 **Major bump.** The write path now rejects requests v1.0.0 accepted: claim
