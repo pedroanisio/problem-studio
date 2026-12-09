@@ -24,14 +24,13 @@
 //   REAL_POSTGRES_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres \
 //     npx vitest run test/integration/database-backstops.postgres.test.ts
 import { randomUUID } from "node:crypto";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { LAW_IDS, LAW_REGISTRY } from "../../src/domain/laws.js";
 
 import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+import { migrateFreshDatabase } from "../_helpers/migrate-fresh-database.js";
 
 function databaseUrlFor(url: string, database: string): string {
   const parsed = new URL(url);
@@ -53,11 +52,9 @@ describeRealPostgres("A9 — database backstops", () => {
     await adminPool.end();
     const databaseUrl = databaseUrlFor(baseUrl, databaseName);
 
-    const migrationPool = new Pool({ connectionString: databaseUrl, max: 1 });
     // The acceptance criterion "every legitimate write path still runs" starts
     // here: a migration chain that cannot apply is a backstop nobody can deploy.
-    await migrate(drizzle(migrationPool), { migrationsFolder: "./drizzle" });
-    await migrationPool.end();
+    await migrateFreshDatabase(databaseUrl);
 
     pool = new Pool({ connectionString: databaseUrl, max: 5 });
     problemId = randomUUID();

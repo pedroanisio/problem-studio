@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool, type PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+import { migrateFreshDatabase } from "../_helpers/migrate-fresh-database.js";
 // DERIVED, not restated. This list used to be 54 hand-written entries while the
 // schema declared 62 tables with a tenant_id column, so two tests titled "every
 // tenant-owned table" quietly meant "every entry in the array above" — the
@@ -44,17 +43,11 @@ async function createMigratedDatabase(baseUrl: string): Promise<{ databaseUrl: s
   await adminPool.end();
 
   const databaseUrl = databaseUrlFor(baseUrl, databaseName);
-  const migrationPool = new Pool({ connectionString: databaseUrl, max: 1 });
   try {
-    await migrate(drizzle(migrationPool), { migrationsFolder: "./drizzle" });
+    await migrateFreshDatabase(databaseUrl);
   } catch (error) {
-    await migrationPool.end();
     await dropDatabase(baseUrl, databaseName);
     throw error;
-  } finally {
-    if (!migrationPool.ended) {
-      await migrationPool.end();
-    }
   }
 
   return { databaseUrl, databaseName };

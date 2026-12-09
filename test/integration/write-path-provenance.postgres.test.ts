@@ -10,14 +10,13 @@
 //   REAL_POSTGRES_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres \
 //     npx vitest run test/integration/write-path-provenance.postgres.test.ts
 import { createHmac, randomUUID } from "node:crypto";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+import { migrateFreshDatabase } from "../_helpers/migrate-fresh-database.js";
 
 const TEST_AUTH_SECRET = "problem-studio-route-harness-secret";
 
@@ -52,9 +51,7 @@ describeRealPostgres("A3 — a row written outside the API is identifiable", () 
     await adminPool.end();
     databaseUrl = databaseUrlFor(baseUrl, databaseName);
 
-    const migrationPool = new Pool({ connectionString: databaseUrl, max: 1 });
-    await migrate(drizzle(migrationPool), { migrationsFolder: "./drizzle" });
-    await migrationPool.end();
+    await migrateFreshDatabase(databaseUrl);
 
     priorSkipAppRole = process.env.SPECFORGE_SKIP_APP_ROLE;
     process.env.SPECFORGE_SKIP_APP_ROLE = "1";

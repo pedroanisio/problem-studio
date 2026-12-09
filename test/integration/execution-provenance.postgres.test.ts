@@ -14,12 +14,11 @@
 // claim's support silently, which is the failure mode ADR-0011 already rejected
 // for voided evidence ("a bad harness does not make true mathematics false").
 import { randomUUID } from "node:crypto";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+import { migrateFreshDatabase } from "../_helpers/migrate-fresh-database.js";
 
 function databaseUrlFor(url: string, database: string): string {
   const parsed = new URL(url);
@@ -42,9 +41,7 @@ describeRealPostgres("ADR-0033 — evidence outlives the execution it names", ()
     await adminPool.end();
     const databaseUrl = databaseUrlFor(baseUrl, databaseName);
 
-    const migrationPool = new Pool({ connectionString: databaseUrl, max: 1 });
-    await migrate(drizzle(migrationPool), { migrationsFolder: "./drizzle" });
-    await migrationPool.end();
+    await migrateFreshDatabase(databaseUrl);
 
     pool = new Pool({ connectionString: databaseUrl, max: 5 });
     problemId = randomUUID();

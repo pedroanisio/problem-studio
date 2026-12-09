@@ -14,14 +14,13 @@
 //   REAL_POSTGRES_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres \
 //     npx vitest run test/integration/gate-serialization.postgres.test.ts
 import { randomUUID, createHmac } from "node:crypto";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { __resetRateLimit } from "../../src/generated/middleware/rateLimit.js";
 
 import { describeRealPostgres, realPostgresUrl } from "../_helpers/real-postgres.js";
+import { migrateFreshDatabase } from "../_helpers/migrate-fresh-database.js";
 
 const TEST_AUTH_SECRET = "problem-studio-route-harness-secret";
 
@@ -58,9 +57,7 @@ describeRealPostgres("S3 — concurrent gated writes cannot both pass", () => {
     await adminPool.end();
     databaseUrl = databaseUrlFor(baseUrl, databaseName);
 
-    const migrationPool = new Pool({ connectionString: databaseUrl, max: 1 });
-    await migrate(drizzle(migrationPool), { migrationsFolder: "./drizzle" });
-    await migrationPool.end();
+    await migrateFreshDatabase(databaseUrl);
 
     // The app must not try to SET ROLE (that role exists only in the RLS suite).
     // Captured and restored in afterAll: leaving it set would silently disable
