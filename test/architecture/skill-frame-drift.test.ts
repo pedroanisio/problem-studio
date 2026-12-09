@@ -7,7 +7,8 @@ import { ERROR_REGISTRY, REMEDIATION_ACTIONS } from "../../src/generated/errors.
 
 /**
  * Drift guard for the agent-facing skill
- * (`.claude/skills/frame-problem-solving/SKILL.md`).
+ * (`.claude/skills/frame-problem-solving/` — `SKILL.md` and the `references/`
+ * files it loads on demand).
  *
  * The skill tells an AI agent which remediation to dispatch on, which `law` and
  * `rule` identify each refusal, and which endpoints to call. Every one of those
@@ -20,9 +21,26 @@ import { ERROR_REGISTRY, REMEDIATION_ACTIONS } from "../../src/generated/errors.
  * name identifiers the code actually emits. This does NOT check that the code's
  * identifiers all appear in the skill — a skill is allowed to be a curated
  * subset — only that nothing it names is fictional.
+ *
+ * The guard reads the WHOLE skill directory. A reference file is loaded into an
+ * agent's context exactly like SKILL.md is, so a table moved into `references/`
+ * to keep the main file short must not thereby leave the guard.
+ *
+ * Names are half of it. Whether the calls the skill shows actually work is held
+ * by `test/routes/skill-frame-walkthrough.test.ts`, which needs the write path.
  */
 
-const SKILL = ".claude/skills/frame-problem-solving/SKILL.md";
+const SKILL_DIR = ".claude/skills/frame-problem-solving";
+const SKILL = path.join(SKILL_DIR, "SKILL.md");
+const REFERENCES = path.join(SKILL_DIR, "references");
+
+/** Reference files, as paths relative to the skill directory. */
+function referenceFiles(): string[] {
+  return readdirSync(REFERENCES)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => `references/${name}`);
+}
 
 function sourceText(): string {
   const parts: string[] = [];
@@ -41,16 +59,49 @@ function backticked(skill: string): string[] {
   return [...skill.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
 }
 
-describe("the FRAME skill names only identifiers the server emits", () => {
-  const skill = readFileSync(SKILL, "utf8");
-  const src = sourceText();
-  const tokens = backticked(skill);
+describe("the FRAME skill is one navigable document", () => {
+  const main = readFileSync(SKILL, "utf8");
 
   it("declares the frontmatter a skill loader needs", () => {
-    expect(skill.startsWith("---\n")).toBe(true);
-    expect(skill).toMatch(/^name: frame-problem-solving$/m);
-    expect(skill).toMatch(/^description: .{40,}/m);
+    expect(main.startsWith("---\n")).toBe(true);
+    expect(main).toMatch(/^name: frame-problem-solving$/m);
+    expect(main).toMatch(/^description: .{40,}/m);
   });
+
+  it("keeps the always-loaded file short enough to be read whole", () => {
+    // SKILL.md enters an agent's context on every trigger; the reference files
+    // only when the task reaches for them. Past this length the main file stops
+    // being a loop an agent holds in mind and becomes a manual it skims — and a
+    // skimmed gate is a skipped gate. Move detail to `references/`, not here.
+    expect(main.split("\n").length).toBeLessThanOrEqual(500);
+  });
+
+  it("links every reference file, and links none that does not exist", () => {
+    const linked = new Set([...main.matchAll(/\]\((references\/[a-z-]+\.md)(?:#[a-z0-9-]*)?\)/g)].map((m) => m[1]));
+    const present = referenceFiles();
+    expect(present.length, "the skill is expected to carry reference files").toBeGreaterThan(0);
+    // An unlinked reference is never loaded: it is documentation nobody reads,
+    // drifting where no agent will notice.
+    expect(present.filter((file) => !linked.has(file)), "reference files SKILL.md never points to").toEqual([]);
+    expect([...linked].filter((file) => !present.includes(file)), "links to reference files that do not exist").toEqual([]);
+  });
+
+  it("stamps every file with the disclaimer", () => {
+    for (const file of ["SKILL.md", ...referenceFiles()]) {
+      const text = readFileSync(path.join(SKILL_DIR, file), "utf8");
+      expect(text.startsWith("---\n"), `${file} has no frontmatter`).toBe(true);
+      expect(text, `${file} lacks the disclaimer`).toMatch(/^disclaimer:\n {2}notice: >-/m);
+      expect(text, `${file} does not say what generated it`).toMatch(/^ {2}generated_by: ".+"$/m);
+    }
+  });
+});
+
+describe("the FRAME skill names only identifiers the server emits", () => {
+  const skill = ["SKILL.md", ...referenceFiles()]
+    .map((file) => readFileSync(path.join(SKILL_DIR, file), "utf8"))
+    .join("\n");
+  const src = sourceText();
+  const tokens = backticked(skill);
 
   it("dispatches only on published remediation actions", () => {
     const published = new Set<string>(REMEDIATION_ACTIONS);
@@ -99,7 +150,10 @@ describe("the FRAME skill names only identifiers the server emits", () => {
       "x-tenant", // an HTTP header, not a rule id
       "claim-audit-log", // a CRUD resource path (ADR-0026), not a rule id
     ]);
-    const unknown = ruleish.filter((t) => !emitted.has(t) && !PROSE.has(t));
+    // A kebab-case schema enum value (an evidence `kind`, say) is a real name
+    // the server owns, just not a rule.
+    const schema = readFileSync("src/generated/db/schema.ts", "utf8");
+    const unknown = ruleish.filter((t) => !emitted.has(t) && !PROSE.has(t) && !schema.includes(`"${t}"`));
     expect(unknown, `no gate emits rule: ${unknown.join(", ")}`).toEqual([]);
   });
 
@@ -123,6 +177,7 @@ describe("the FRAME skill names only identifiers the server emits", () => {
     // the ledger and the findings — deliberately not an entity.
     const NON_CRUD = new Set([
       "problems", "errors", "frame", "openapi", "healthz", "docs", "redoc", "leases", "system",
+      "auth", // self-service identity (ADR-0018): register and login, not an entity
     ]);
 
     const unknown = [...called].filter((r) => !resources.has(r) && !NON_CRUD.has(r));
@@ -156,14 +211,34 @@ describe("the FRAME skill names only identifiers the server emits", () => {
     expect(evidenceTypes.length + qualityStatuses.length).toBeGreaterThan(5);
   });
 
+  it("names only FRAME codes a code family defines", () => {
+    // `V:SOL`, `TM-5`, `TO:FAL`, `FR:DED`, `ST:SEA`, `HR:CMP`, `GT-3`… The skill
+    // used to tell an agent to "record a verdict or terminationReason" and name
+    // no value of either; now that it names them, each one is a claim about an
+    // enum. `ER:*` is excluded here — the registry check above owns it.
+    const families = readFileSync("src/generated/db/schema.ts", "utf8") + readFileSync("src/domain/frame-core.ts", "utf8");
+    const codes = [...new Set(tokens.filter((t) => /^(?:[A-Z]{1,3}:[A-Z]{2,4}|[A-Z]{2,3}-\d)$/.test(t) && !t.startsWith("ER:")))];
+
+    expect(codes.length, "the skill must name the codes it tells an agent to send").toBeGreaterThan(20);
+    const unknown = codes.filter((code) => !families.includes(`"${code}"`));
+    expect(unknown, `not a FRAME code: ${unknown.join(", ")}`).toEqual([]);
+
+    const phases = [...skill.matchAll(/`(ACT|CTD|SUP|VAC)`/g)].map((m) => m[1]);
+    expect(phases.length, "the skill must name the lifecycle phases").toBeGreaterThan(2);
+    for (const phase of new Set(phases)) expect(families).toContain(`"${phase}"`);
+  });
+
   it("keeps the prime directive and the honest MCP statement intact", () => {
     // These two are load-bearing: the first is the whole operating contract, the
     // second routes an MCP host to the real server — @problem-studio/mcp in the
     // frame-sdk monorepo (released against this API; its drift gate covers every
     // spec operation) — instead of denying it exists. The original "no MCP
     // server" claim was factually wrong the day it was written.
-    expect(skill).toContain("NEVER parse `detail`");
-    expect(skill).toMatch(/@problem-studio\/mcp/);
+    // Both belong in SKILL.md itself: a contract an agent only meets if it
+    // happens to open a reference file is not the operating contract.
+    const main = readFileSync(SKILL, "utf8");
+    expect(main).toContain("NEVER parse `detail`");
+    expect(main).toMatch(/@problem-studio\/mcp/);
     expect(skill).not.toMatch(/no MCP server for problem-studio/i);
   });
 });

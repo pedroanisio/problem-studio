@@ -39,7 +39,49 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
   the current one. Before this, changing the key silently omitted every PII
   field written under the old one.
 
+- **`test/routes/skill-frame-walkthrough.test.ts`** checks the skill's
+  calls, not just the names in it. Every ```http request in the skill is checked
+  against the served OpenAPI document: the route exists, each field is accepted,
+  required fields are present, enum values are legal. Every recipe and refusal
+  sequence is run against the write path and asserted on `code`, `law`,
+  `violations[].rule` and `remediation.action`.
+  `test/architecture/skill-frame-drift.test.ts` now reads the `references/`
+  files too, checks the FRAME codes the skill names (`V:*`, `TM-*`, `TO:*`,
+  `FR:*`…), keeps `SKILL.md` within 500 lines, and fails on a reference file
+  that `SKILL.md` never links.
+
 ### Changed
+
+- **The `frame-problem-solving` skill was rewritten from what the API
+  actually does.** Every identifier in it was real, so the drift guard passed,
+  and an agent following it still could not finish a session. Running each
+  documented call against the write path found:
+  - **Refuting a claim was impossible as described.** `RFT` alone is an illegal
+    state; the server requires `lifecyclePhase: "SUP"` in the same write. The
+    skill named neither.
+  - **Deriving a claim was missing.** A justification set promotes nothing:
+    `DRV` needs the claim's own `E:DRV` evidence. The skill implied the set was
+    enough.
+  - **Closing a session was impossible as described.** It said to record a
+    `verdict` or `terminationReason` and named no value of either; the
+    resumption handoff was never mentioned.
+  - **Resolving a contradiction was overstated.** `resolve-conflict` lifts the
+    quarantine and records the outcome. It refutes and supersedes nothing.
+  - **A new claim arrives `ASR`**, the server grades evidence strength from its
+    type, a second assessment of the same claim is `ER:DUP` (re-disposing is a
+    `PATCH`), and a status change without `changedByAgentId` is refused. None
+    of this was in the skill.
+  - **"The API enforces the discipline" was not true of every rule.** A
+    cited-only claim reaches `VRF`, `RCL` needs no citation, a session's
+    verdict is unchecked, a quarantine does not block a close, and a closed
+    session still accepts writes. The skill now lists these as rules the agent
+    keeps, and a test pins each one, so the list is corrected when a gate
+    closes a gap.
+
+  `SKILL.md` keeps the session loop and one recipe per move (prove, derive,
+  refute, supersede, cite, void, contradict, attempt, sweep, close). Detail moved
+  to four files it links and an agent loads only when needed: `refusals.md`,
+  `attempts-and-frontier.md`, `multi-agent.md` and `ledger-integrity.md`.
 
 - **Documentation reorganized by purpose** — see [docs/README.md](./docs/README.md).
   `docs/` held 30 loose files and the README duplicated most of them:

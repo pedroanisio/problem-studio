@@ -1,26 +1,31 @@
 ---
 name: frame-problem-solving
-description: Operate a FRAME problem-solving session against the problem-studio API — a continuously recomputed proof ledger where claims earn truth status only through admissible evidence. Use when investigating a mathematical problem, research question, engineering problem, puzzle or case where the reasoning must be cumulative, inspectable, rerunnable and non-circular; when recording claims, evidence, verifications, justifications or contradictions; when starting or closing a research session; when running a sweep; or when a problem-studio write is refused and you must recover. Trigger on "start a FRAME session", "record this claim", "prove/refute this claim", "add evidence", "run a sweep", "review the slate", "resolve a contradiction", "what's the frontier", "problem studio", or any request to reason about a problem in a way that survives the session that produced it.
+description: Operate a FRAME problem-solving session against the problem-studio API — a continuously recomputed proof ledger where claims earn truth status only through admissible evidence. Use when investigating a mathematical problem, research question, engineering problem, puzzle or case where the reasoning must be cumulative, inspectable, rerunnable and non-circular; when recording claims, evidence, verifications, justifications, attempts or contradictions; when proving, deriving, refuting or superseding a claim; when starting, resuming, closing or handing off a research session; when running a sweep; or when a problem-studio write is refused and you must recover. Trigger on "start a FRAME session", "record this claim", "prove/refute this claim", "add evidence", "log this attempt", "run a sweep", "review the slate", "resolve a contradiction", "what's the frontier", "close the session", "problem studio", or any request to reason about a problem in a way that survives the session that produced it.
 disclaimer:
   notice: >-
     No information within this document should be taken for granted.
     Any statement or premise not backed by a real logical definition
     or verifiable reference may be invalid, erroneous, or a hallucination.
-  generated_by: "Claude Opus 5 (1M context) via Claude Code"
-  date: "2026-08-14"
+  generated_by: "Claude Fable 5.2 via Claude Code"
+  date: "2026-12-09"
 ---
 
 # Operating FRAME
 
 FRAME is a **proof ledger**, not a note store. Every claim carries a truth status
 that is *derived from currently valid evidence*, and the ledger recomputes it.
-`proved` is not a badge you assign — it is a conclusion the API lets you reach
-only after the evidence exists.
+`VRF` is not a badge you assign — it is a conclusion the API lets you reach only
+after the evidence exists.
 
-**You do not need to memorise the discipline. The API enforces it.** Every rule
-in [`FRAME-VISION.md`](../../../FRAME-VISION.md) that can be mechanised is a gate
-on a write, and every refusal tells you the exact move that clears it. Your job
-is to listen to the refusals rather than argue with them.
+**The API enforces every rule of [`FRAME-VISION.md`](../../../FRAME-VISION.md)
+that has been mechanised, and each refusal names the move that clears it.** Listen
+to the refusals rather than argue with them. But not every rule is mechanised:
+[what the gates do not check](#what-the-gates-do-not-check) is short, and inside
+it the discipline is yours alone.
+
+Every request below is shown as it is sent. Each request block is checked
+against the served OpenAPI contract, and each recipe and refusal sequence is run
+against the write path, by `test/routes/skill-frame-walkthrough.test.ts`.
 
 ## The prime directive
 
@@ -42,498 +47,453 @@ Every rejected write returns RFC 9457 `application/problem+json`:
   "detail": "VRF requires evidence of strength ≥ medium (…)",
   "violations": [{ "path": "/qualityStatus", "rule": "claim-evidence-law", "expected": "…" }],
   "remediation": { "action": "add_evidence", "claimId": "…",
-                   "acceptableEvidenceTypes": ["E:PRF", "E:CMP", "E:ENM", "E:REF", "E:DRV", "E:WIT"] }
+                   "acceptableEvidenceTypes": ["E:PRF", "E:CMP", "E:ENM", "E:REF", "E:DRV", "E:WIT"] },
+  "retryable": false
 }
 ```
 
-`GET /errors/{error_class}` dereferences any envelope's `type`.
-`GET /frame/vocabulary` serves the live enums, the claim transition matrix and
-the event catalogue — read from the same constants the write path enforces, so
-it cannot drift from what the API actually does.
-`GET /frame/laws` dereferences the `law` field: every rule the API enforces,
-with its title, the ADR or vision section that introduced it, and the
-`violations[].rule` values it can emit. Both routes are public, so a refusal is
-resolvable before you authenticate.
+Three public routes resolve an envelope before you authenticate:
+`GET /errors/{error_class}` (its `type`), `GET /frame/laws` (its `law` and the
+rules each law emits) and `GET /frame/vocabulary` (live enums and the transition
+matrix). The common refusals, with the move for each, are in
+[references/refusals.md](references/refusals.md).
+
+## Before the first write
+
+HTTP + JSON. Send `Authorization: Bearer <jwt>` or `x-api-key: <key>`;
+multi-tenant deployments also take `x-tenant`. `POST /auth/register` and
+`POST /auth/login` return a `token` where self-service identity is enabled.
+`GET /openapi.json` is the full contract (`/docs` and `/redoc` render it). Dev
+server `:8080`, composed stack `:8086`.
+
+A session needs a `problemId` and your `agentId`. Look before you create — a
+second problem for the same question splits the ledger:
+
+```http
+GET /problems?limit=200
+
+GET /agents?limit=200
+
+POST /problems
+{ "title": "Hadamard matrix of order 668", "domain": "combinatorics",
+  "target": "construct H(668) or prove none exists" }
+
+POST /agents
+{ "type": "ai_model", "name": "<a stable name for you>" }
+```
+
+Lists return `{ items }`; filter problem-scoped ones with `?problem_id=<id>`.
+
+**An MCP server for problem-studio exists in the frame-sdk monorepo**
+(`@problem-studio/mcp`, tenant tools over this API — create/read records, sweep,
+merge, resolve_conflict; tool errors render Law/rule/allowed). Use it when
+operating through an MCP host; otherwise drive the HTTP API as this skill
+describes. The backend is itself an MCP *client* of doc-ray for citation
+resolution (`POST /quotations/{id}/resolve`, ADR-0005), which turns a pinned
+citation into a read receipt with a match result.
 
 ## The session loop
 
 **1 — Open a session.** Every session starts from a clean epistemic slate.
 
-```
+```http
 POST /frame-sessions
-  { "problemId", "agentId", "formalizationLevel": "FL-2", "startedAt": "<ISO>" }
+{ "problemId": "<problemId>", "agentId": "<agentId>", "formalizationLevel": "FL-2",
+  "startedAt": "<ISO-8601>" }
 ```
 
-**2 — Read the slate.** This is the Memento moment: what is known, what is
-contested, what you must look at before leaning on anything.
+If the last session left a handoff (`GET /resumptions?problem_id=<id>`), read it
+first and add `"resumptionId"` with its id — reading it is how you avoid
+repeating a dead route. The id must be a real `resumptions` row.
 
-```
+**2 — Read the slate.** What is known, what is contested, what you must look at
+before leaning on anything.
+
+```http
 GET /frame-sessions/{id}/slate
-→ { frameSessionId, problemId,
-    claims:      [{ claimId, statement, qualityStatus, sessionDisposition, … }],
-    reviewQueue: [ … ] }
+```
+
+```text
+{ frameSessionId, problemId,
+  claims: [{ claimId, statement, qualityStatus, lifecyclePhase, lifecycleStatus,
+             sessionDisposition, dispositionRationale?, assessmentId?, strengthNow? }],
+  reviewQueue: [ … ] }
 ```
 
 `sessionDisposition` ∈ `unreviewed | accepted | contested` and is **orthogonal**
-to `qualityStatus`. A claim `proved` in a prior session loads `unreviewed` here:
+to `qualityStatus`. A claim proved in a prior session loads `unreviewed` here:
 inheriting the record is not inheriting belief.
 
 **3 — Dispose the review queue.** `reviewQueue` is bounded on purpose — critical
-∪ dirty ∪ quarantined claims. You are not asked to re-review the whole ledger.
+∪ quarantined ∪ changed since this session last revalidated. It is a priority
+hint, not the safety net: a claim outside it is still `unreviewed`, and the
+premise gate is what stops you leaning on it.
 
-```
+```http
 POST /session-assessments
-  { "frameSessionId", "claimId", "disposition": "accepted" | "contested", "rationale": "…" }
+{ "frameSessionId": "<sessionId>", "claimId": "<claimId>",
+  "disposition": "accepted", "rationale": "re-read the proof; steps 1–4 hold" }
 ```
 
-**4 — Do the work** (next section).
+`accepted` means *this session accepts the existing evidence and proof path
+without reopening it*; `contested` reopens the claim. There is one assessment per
+(session, claim): a second `POST` returns `ER:DUP` with `use_existing` and the
+row's `id`, and changing your mind is `PATCH /session-assessments/{id}`.
 
-**5 — Sweep.** Revalidate broadly, under a budget, before you close.
+**4 — Do the work** — [Recording work](#recording-work).
 
-```
-POST /problems/{id}/sweep
-  { "frameSessionId": "…", "weakestLink": false, "budget": 500 }
-→ { demotions, contested, staleDefeats, falsifiers, uncertifiedNegatives,
-    unreadCitations, unlinkedExecutionEvidence, canaryBatteries,
-    potentialConflicts, coverage: "full" | "partial",
-    frontier: { quotationsRemaining }, quotations: { … }, sweptAt }
-```
+**5 — Sweep** before you close — [Sweeping](#sweeping).
 
-**`coverage: "partial"` is not a failure and must never be reported as full.**
-It means the budget ran out and the frontier was recorded; resume from it.
+**6 — Close and hand off** — [Closing](#closing-and-handing-off).
 
-**6 — Close.** Record a `verdict` or `terminationReason` on the session. This is
-refused (422) while any claim sits in the transient `VRF×CTD` state — a session
-boundary is exactly where transient states must not survive.
+## Reading a claim's state
+
+Two axes are stored, and they are what you branch on:
+
+| `qualityStatus` | | `lifecyclePhase` | |
+|---|---|---|---|
+| `VRF` | verified: evidence **and** a recorded verification | `ACT` | active |
+| `DRV` | derived from other claims | `CTD` | contested |
+| `RCL` | recalled from a source, not re-checked | `SUP` | superseded (terminal) |
+| `ASR` | asserted — recorded, not established | `VAC` | vacuous (terminal) |
+| `CNJ` · `OPN` · `UNK` | conjecture · open · unknown | | |
+| `RFT` | refuted (terminal; always with `SUP`) | | |
+
+A new claim comes back `ASR`: admitted, proved of nothing. Only `VRF` and `DRV`
+are established. `lifecycleStatus` and `confidenceLevel` are display views
+computed from the two axes — never send them, never branch on them. `quarantined: true` means an unresolved contradiction holds the
+claim; `dirty: true` means something under it changed and the next sweep will
+re-examine it.
 
 ## Recording work
 
-### The canonical path to a proved claim
+Every status change names its author: a `PATCH` that moves `qualityStatus` or
+`lifecyclePhase` without `changedByAgentId` is refused
+(`transition-provenance-required`).
 
-Four writes, in this order. Skipping one is refused with the instruction to do it.
+### Prove — `VRF`
 
+Four writes, in this order. Skipping one is refused with the instruction to do it
+(`add_evidence`, then `record_verification`).
+
+```http
+POST /claims
+{ "problemId": "<problemId>", "agentId": "<agentId>", "statement": "17 is prime",
+  "domainContext": "number theory", "kind": "empirical",
+  "falsifier": "a divisor d of 17 with 1 < d < 17" }
+
+POST /evidence
+{ "problemId": "<problemId>", "claimId": "<claimId>", "supports": true,
+  "kind": "computation", "evidenceType": "E:CMP",
+  "addedByAgentId": "<agentId>", "addedAt": "<ISO-8601>", "note": "trial division 2..4, none divides" }
+
+POST /verifications
+{ "claimId": "<claimId>", "verifiedByAgentId": "<agentId>", "verifiedAt": "<ISO-8601>",
+  "verificationMethod": "independent recheck in a second CAS", "result": true,
+  "confidenceFromVerification": "verified" }
+
+PATCH /claims/{id}
+{ "qualityStatus": "VRF", "changedByAgentId": "<agentId>" }
 ```
-1  POST /claims
-     { "problemId", "agentId", "statement", "domainContext", "kind": "empirical",
-       "falsifier": "<what would show this false — NOT a restatement>" }
 
-2  POST /evidence
-     { "problemId", "claimId", "supports": true, "kind": "derivation",
-       "evidenceType": "E:PRF", "addedByAgentId", "addedAt": "<ISO>", "note" }
+Evidence proves the claim *can* be verified; the verification proves someone
+*did*. When a recorded trial produced the evidence, add `"trialId"` with the
+trial's id ([Record the attempt](#record-the-attempt)): `E:CMP`/`E:ENM` evidence
+that names no run is admitted, and the sweep reports it. `falsifier` is required and must say what would show the claim false — one
+that restates the claim is refused (`falsifier-admission`). Recording a statement
+the problem already holds returns `ER:DUP` / `use_existing` with the existing
+claim's `id`: use that claim, do not rephrase around the refusal.
 
-3  POST /verifications
-     { "claimId", "verifiedByAgentId", "verifiedAt": "<ISO>",
-       "verificationMethod": "CAS recheck", "result": true,
-       "confidenceFromVerification": "verified" }
+The server grades each evidence row from its type — `E:PRF`/`E:DRV`/`E:WIT`
+`witnessed`, `E:CMP`/`E:ENM` `checked`, `E:REF` `cited`. A claim created with
+`minStrength` refuses `VRF` on weaker support (`raise_strength`). Evidence sent
+with `"strength": "measured"` must carry an `environment` object: a timing is a
+fact about a host and a budget.
 
-4  PATCH /claims/{id}
-     { "qualityStatus": "VRF", "changedByAgentId": "<agent>" }
-```
+### Derive — `DRV`
 
-Step 2 proves the claim *can* be verified; step 3 proves someone *did*. If you
-try step 4 early you get `add_evidence`, then `record_verification` — follow them
-in order and you arrive deterministically.
+A claim that follows from other claims needs **both** a recorded structure and
+its own evidence. The justification set records *why*; it promotes nothing.
 
-### Justification (Division + Order)
-
-A claim is proved when **at least one** of its justification sets is fully
-proved. Within a set: AND. Across sets: OR — a goal reachable five ways is
-settled by any one of them.
-
-```
+```http
 POST /justification-sets
-  { "problemId", "claimId", "members": ["<claimId>", …], "frameSessionId": "<REQUIRED>" }
+{ "problemId": "<problemId>", "claimId": "<goalClaimId>",
+  "members": ["<premiseClaimId>"], "frameSessionId": "<sessionId>" }
+
+POST /evidence
+{ "problemId": "<problemId>", "claimId": "<goalClaimId>", "supports": true,
+  "kind": "derivation", "evidenceType": "E:DRV", "addedByAgentId": "<agentId>",
+  "addedAt": "<ISO-8601>", "note": "from the premise, by the definition of prime" }
+
+PATCH /claims/{id}
+{ "qualityStatus": "DRV", "changedByAgentId": "<agentId>" }
 ```
 
-`depends_on` claim-relationships are an **implicit** justification set and carry
-the same gates:
+Within a set: AND. Across sets of the same claim: OR — a goal reachable five ways
+is settled by any one. `depends_on` claim-relationships form one implicit set
+when a claim has no explicit ones. The set and the edge **lean** on their members
+(the evidence and the `PATCH` do not): each needs `frameSessionId`, and every
+member must be `accepted` in that session first; otherwise the refusal is `dispose_claim` (`session-required` when you named no
+session, `use-forces-disposition` when you named one that has not accepted the
+premise). Cycles are refused outright (`abandon`): restructure the proof.
 
+What the set buys is the sweep: when a member is later refuted or superseded,
+every claim whose sets all reach it is demoted for you.
+
+### Refute — `RFT`
+
+Counter-evidence first, then status **and** phase in one write. `RFT` alone is an
+illegal state (`claim-state-legality`): a refuted claim is always `SUP`.
+
+```http
+POST /evidence
+{ "problemId": "<problemId>", "claimId": "<claimId>", "supports": false,
+  "kind": "witness", "evidenceType": "E:CTR", "addedByAgentId": "<agentId>",
+  "addedAt": "<ISO-8601>", "note": "7 × 13 = 91" }
+
+PATCH /claims/{id}
+{ "qualityStatus": "RFT", "lifecyclePhase": "SUP", "changedByAgentId": "<agentId>" }
 ```
-POST /claim-relationships
-  { "problemId", "fromClaimId", "toClaimId", "type": "depends_on",
-    "frameSessionId": "<REQUIRED — recorded on the row>" }
+
+`RFT` is terminal — its correction is a *new* claim. Refute only a claim false
+**within its own stated scope**; if it was true of an earlier commit, dataset or
+bound, supersede it instead. A negative reached by exhausting a search should
+carry its certificate (an UNSAT proof, a covering log) on the evidence:
+`"certificateRef"` says where it lives and `"certificateManifestRoot"` is its
+SHA-256 as 64 lowercase hex characters. Without one the sweep lists the evidence
+under `uncertifiedNegatives`, because it can only be rechecked at full original
+cost.
+
+### Supersede
+
+A `VRF` claim is never rewritten downward (`supersede_instead`). Record the claim
+that replaces it, then retire the old one. It keeps its proof — it was never
+false about its own context.
+
+```http
+PATCH /claims/{id}
+{ "lifecyclePhase": "SUP", "supersededBy": "<newClaimId>",
+  "supersessionReason": "context replaced: commit def456", "changedByAgentId": "<agentId>" }
 ```
 
-`frameSessionId` is **required** on both, and every member must be `accepted` in
-that session (see "Leaning on a claim" below). It is stored, not consumed: the
-ledger can say which session leaned on which premise. Omitting it does not lift
-a quarantine either — that gate is unconditional and fires first.
+A restatement that **widens** scope is the same move: a new claim with its own
+falsifier, never an edit to a settled one.
 
-Cycles are structurally rejected. There is no field to correct: the edge cannot
-exist, so the remediation is `abandon`. Restructure the proof.
+### Cite — `RCL`
+
+A source you have not opened is a pointer, not evidence. Record the work, the
+citation, and — once you have actually read the passage — the receipt.
+
+```http
+POST /works
+{ "kind": "book", "title": "An Introduction to the Theory of Numbers", "language": "en" }
+
+POST /citations
+{ "problemId": "<problemId>", "citingClaimId": "<claimId>", "citedWorkId": "<workId>", "kind": "supports" }
+
+PATCH /citations/{id}
+{ "readAt": "<ISO-8601 of when you read it>" }
+
+POST /evidence
+{ "problemId": "<problemId>", "claimId": "<claimId>", "supports": true, "kind": "citation",
+  "evidenceType": "E:REF", "workId": "<workId>", "locator": "Theorem 71",
+  "addedByAgentId": "<agentId>", "addedAt": "<ISO-8601>", "note": "statement matches verbatim" }
+
+PATCH /claims/{id}
+{ "qualityStatus": "RCL", "changedByAgentId": "<agentId>" }
+```
+
+A cited result is `RCL`. It becomes `VRF` only when you re-derive or recompute it
+in session — and that is a rule you keep, not one the gate keeps for you.
+
+### Void evidence
+
+When a harness turns out to be wrong, void what it produced. The note is
+required and the act is terminal.
+
+```http
+PATCH /evidence/{id}
+{ "lifecycle": "voided", "voidNote": "off-by-one in the divisor loop; found on rerun 2026-12-09" }
+```
+
+Voiding marks the claim `dirty`; **the next sweep demotes it to `OPN`** — never to
+`RFT`. A bad harness does not make true mathematics false, it makes it
+unsupported. Record new evidence to restore it.
 
 ### Contradiction is an event, not a failure
 
-Asserting `type: "contradicts"` quarantines **both** claims — neither can serve
-as a premise until resolved. Resolve by **scope repair first**: usually one side
-was true of its source, time or environment.
+```http
+POST /claim-relationships
+{ "problemId": "<problemId>", "fromClaimId": "<claimId>", "toClaimId": "<otherClaimId>",
+  "type": "contradicts" }
 
-```
 POST /claim-relationships/{id}/resolve-conflict
-  { "resolution": "scope-repair" | "supersession" | "refutation", "note": "…" }
+{ "resolution": "scope-repair", "note": "the bound was established for the first 100 terms only" }
 ```
 
-Refutation is reserved for a claim false *within its own stated scope*. Reaching
-for it first is the most common modelling error in this system.
+Asserting `contradicts` quarantines **both** claims: neither can be a premise
+until resolved (`resolve_conflict`). `resolution` ∈ `scope-repair | supersession |
+refutation` — reach for scope repair first; usually one side was true of its
+source, time or environment.
 
-## The refusals you will meet
+**Resolving lifts the quarantine and records the outcome. It changes no claim.**
+The supersession or refutation you decided on is your next write, by the recipes
+above. A resolved edge cannot be resolved again; a recurrence is a new edge.
 
-Each row is a real gate. Dispatch on `remediation.action`; `law` tells you which
-rule of the method stopped you. The table below is the common set; `GET
-/frame/laws` is the complete, authoritative one, so resolve an unfamiliar `law`
-there rather than guessing from its name.
+### Record the attempt
 
-That route also reports `coverage`. Read `undetected` as **unchecked, never
-clean**: those laws are enforced on the HTTP write path and nowhere else, so a
-row that got in another way is not reported by anything. `fullBackstops` is
-**0** — three laws have a database constraint and not one of them is fully held
-by it, so do not read `withBackstop` as protection.
+The map is made of attempts, including the ones that failed. Record each as a
+trial: it is what the frontier is derived from, and what `trialId` on your
+computed evidence points to.
 
-| `law` | `violations[].rule` | `remediation.action` | Your move |
+```http
+POST /trials
+{ "problemId": "<problemId>", "agentId": "<agentId>", "frameSessionId": "<sessionId>",
+  "timestamp": "<ISO-8601>",
+  "strategy": { "type": "ST:SEA", "description": "exhaustive search over circulant cores",
+                "basis": "SB:HEU", "novelty": "NV:NEW" },
+  "execution": { "stepsCompleted": 2, "stepsTotal": 5, "haltedReason": "HR:CPX",
+                 "steps": [{ "index": 0, "action": "enumerate orbits", "status": "DRV", "evidence": "E:CMP" }] },
+  "outcome": "TO:FAL",
+  "failureMode": { "code": "FM:CPX", "fault": "Strategy", "detail": "orbit count grows as n^4" },
+  "insights": [{ "id": "I-1", "type": "IN:BND", "scope": "IS:FAM", "confidence": "E:CMP",
+                 "statement": "no circulant core exists below order 100", "actionable": true }],
+  "canaries": [{ "name": "accepts the known H(12)", "direction": "accept", "passed": true },
+               { "name": "rejects a row-swapped non-Hadamard", "direction": "reject", "passed": true }] }
+```
+
+When the trial attacks a recorded direction, add `"discharges"` with its
+`directionId` — that is how the attempt reaches the frontier.
+A `TO:FAL` trial without a `failureMode` and at least one insight is refused:
+failure is information, and an attempt that taught nothing was not recorded
+honestly. `canaries` are how the verifier behind the run earns trust — one
+known-good input it must admit **and** one known-bad it must refuse. Directions,
+constructions, obstructions and the full code tables are in
+[references/attempts-and-frontier.md](references/attempts-and-frontier.md).
+
+## Sweeping
+
+```http
+POST /problems/{id}/sweep
+{ "frameSessionId": "<sessionId>", "weakestLink": false, "budget": 500 }
+```
+
+Name your session: the sweep then advances *your* review watermark and records
+each demotion as `contested` in it. Each field of the report is a question put to
+you:
+
+| Field | What it reports | Your move |
+|---|---|---|
+| `demotions` | claims moved to `OPN`, with `causes` | re-establish with new evidence, or leave open and say so |
+| `contested` | the demoted claims, now `contested` in your session | they cannot be premises until you re-review them |
+| `falsifiers` | claims with a `missing` or `vacuous` falsifier | restate the falsifier |
+| `uncertifiedNegatives` | negative evidence with no certificate | record the certificate, or flag the result as expensive to recheck |
+| `unreadCitations` | citations with no read receipt | read the source, then set `readAt` |
+| `unlinkedExecutionEvidence` | `E:CMP`/`E:ENM` evidence naming no run | record the trial and set `trialId` |
+| `canaryBatteries` | trials whose canary battery is `absent`, `incomplete` or `failing` | record canaries in both directions |
+| `potentialConflicts` | same subject and predicate, different object, no edge | inspect; assert `contradicts` if real |
+| `staleDefeats` | bypasses whose barrier no longer stands | review the obstruction |
+| `coverage` · `frontier` | `partial` when `budget` ended first | **never report partial as full**; sweep again to resume |
+
+The default pass demotes a claim whose evidence is all voided, and a `VRF`/`DRV`
+claim whose every justification set reaches a refuted or superseded claim. It
+does **not** cap a claim whose premise merely lost its support: `weakestLink:
+true` does (a `VRF` needs every member of some set `VRF`; a `DRV` needs `VRF` or
+`DRV`). It is opt-in because it is retroactive. `budget` bounds only external
+re-verification (quotation rechecks); the structural pass always runs in full.
+
+## Closing and handing off
+
+Sweep, write the handoff, then close.
+
+```http
+POST /resumptions
+{ "problemId": "<problemId>", "nextAction": "extend the search to order 200 with the orbit bound",
+  "promising": ["D-reduction"], "dead": ["D-circulant"], "untried": ["D-williamson"],
+  "doNotRepeat": ["exhaustive search without the orbit bound"] }
+
+PATCH /frame-sessions/{id}
+{ "verdict": "V:UNA", "terminationReason": "TM-4",
+  "changeCondition": "a certificate for the order-100 negative would change this" }
+```
+
+| `verdict` | | `terminationReason` | |
 |---|---|---|---|
-| `C2` | `claim-evidence-law` | `add_evidence` | POST evidence with a type from `acceptableEvidenceTypes` |
-| `C2` | `claim-verification-record` | `record_verification` | POST a verification with `result: true` |
-| `C5` | `claim-dag-acyclic` · `justification-acyclic` | `abandon` | The edge cannot exist. Restructure. |
-| `ADR-0003:claim-transition-matrix` | `claim-transition-matrix` | `supersede_instead` | Do not rewrite the claim — supersede it (or refute with `E:CTR`) |
-| `ADR-0003:claim-state-legality` | `claim-state-legality` | `correct_field` | Pick a state from `violations[].allowed[]` |
-| `ADR-0011:falsifier-admission` | `falsifier-admission` | `correct_field` | Restate the falsifier so it does not echo the claim |
-| `ADR-0011:evidence-strength` | `min-strength-not-met` | `raise_strength` | Add evidence at or above `minStrength` |
-| `ADR-0011:evidence-strength` | `evidence-strength-environment` | `correct_field` | `measured` evidence must bind its `environment` |
-| `ADR-0011:evidence-lifecycle` | `evidence-void-terminal` | `abandon` | A voided harness never returns. Record new evidence. |
-| `VISION:contradiction` | `conflict-quarantine` | `resolve_conflict` | Resolve the `contradicts` edge, then replay |
-| `VISION:methodic-doubt` | `use-forces-disposition` | `dispose_claim` | POST session-assessments for `claimIds` in the named `frameSessionId`, then replay |
-| — | `lease-held` (`ER:LSE`, 409) | `wait_retry` | Another session is already working on this subject. The envelope names the holder and `retryAfter`. Wait, work elsewhere — or proceed anyway: **a lease blocks nothing** |
-| `VISION:methodic-doubt` | `session-required` | `dispose_claim` | Your write named NO session. Declare your own, dispose `claimIds` in it, resend with `frameSessionId` |
-| `reference-policy:STRICT` | `reference-exists` | `create_referent` | Create the named referent, then retry |
+| `V:SOL` | solved, every critical clause checked | `TM-1` | solution found and verified |
+| `V:RUV` | recalled, not verified | `TM-2` | impossibility proved |
+| `V:IMP` | impossible, by a cited theorem | `TM-3` | every frontier strategy exhausted |
+| `V:ENC` | exists, no construction | `TM-4` | resource limit reached |
+| `V:OPN` | open in the field | `TM-5` | interrupted by the user |
+| `V:UNA` | unable to determine — always valid | `TM-6` | shown to be a recognised open problem |
 
-`violations[].allowed[]` carries the legal target values when a rule defines a
-closed set. **An empty `allowed[]` means terminal** — no target is reachable, so
-do not retry with a different value.
+`TM-3` says *you* ran out of strategies; `TM-6` says the *field* has not solved
+it. On `TM-4` or `TM-5` the handoff is not optional in the method: the next
+agent must be able to continue without loss.
 
-### Two refusals that are about the write, not the epistemics
+The close is refused (`session-boundary-stability`) while any claim of the
+problem is `VRF` with phase `CTD` — settle the contest first. The **problem's**
+verdict is a separate, gated field (`problem-verdict-law`): `V:SOL` needs confidence 1, every
+critical clause bound to a `VRF`/`DRV` claim, and a `GT-3` naming a two-way-canaried `trialId`.
 
-| `code` | `remediation.action` | `retryable` | Your move |
-|---|---|---|---|
-| `ER:VER` | `reread_retry` | yes | Another writer moved the row. Re-read it, re-apply your change on top of what is there now, retry with the new `ETag`. |
-| `ER:PRE` | `reread_retry` | **no** | Your `If-Match` was malformed, or you sent one for a row that has no version. Retrying sends the same bad header — fix the call. |
+**Then report what the ledger now says, not what you believe:** claims that
+reached `VRF`/`DRV`/`RFT` (by id), what stayed open and why, every demotion and
+its cause, whether sweep coverage was full, and the handoff's next action.
 
-## Writing safely when you are not alone
+## What the gates do not check
 
-**The row's `version` is its `ETag`.** Every read and every successful write
-returns `ETag: "<version>"`. Echo it in `If-Match` and your write applies only
-while the row is still where you left it.
+Each of these was accepted by the API when tried. Nothing will stop you; the
+record is only as honest as you are here.
 
-```text
-GET  /claims/{id}                 → 200, ETag: "7"
-PATCH /claims/{id}  If-Match: "7" → 200, ETag: "8"   (applied)
-PATCH /claims/{id}  If-Match: "7" → 409 ER:VER       (someone else got there)
-```
-
-Omitting `If-Match` writes unconditionally. That is legal, and for a lone
-operator it is harmless. **If another agent may touch the same row, omitting it
-is the difference between a refusal and a silent loss** — the lost write still
-returns `200`, still increments `version`, and leaves an audit trail that looks
-intact. Nothing downstream will ever tell you.
-
-Send the header. Handle `ER:VER` by re-reading, not by retrying the same body
-against a row you have not looked at.
-
-**It guards one row, not an invariant.** A problem's graph is guarded separately:
-a gated write locks its problem before reading, so two concurrent writes can no
-longer jointly close a cycle neither closes alone. The loser waits and is then
-refused on the merits (`justification-acyclic`), not aborted. Writes to different
-problems still run concurrently.
-
-## Leaning on a claim: declare your session
-
-**A write that leans on a claim must name the session doing the leaning, and that
-session must have reviewed the claim.**
-
-| Write | Needs `frameSessionId` |
-|---|---|
-| `POST`/`PATCH /justification-sets` | **yes** |
-| `POST`/`PATCH /claim-relationships` with `type: depends_on` | **yes** |
-| `contradicts` · `implies` · `supports` | no — and none is stored |
-| `POST /claims` · `/evidence` · `/verifications` | no |
-
-The order is always: **open a session → dispose each premise `accepted` → write.**
-
-```text
-POST /frame-sessions                                    → fs-7
-POST /session-assessments {frameSessionId: fs-7,
-                           claimId: C, disposition: accepted}
-POST /justification-sets  {claimId: GOAL, members: [C],
-                           frameSessionId: fs-7}         → 201
-```
-
-Two refusals, both `dispose_claim`, distinguished by whether a session came back:
-
-- **`frameSessionId` present** (`use-forces-disposition`) — dispose those claims
-  in that session, replay the identical write.
-- **`frameSessionId` ABSENT** (`session-required`) — you named no session at all.
-  Declare your own, dispose the claims there, resend with the field.
-
-`accepted` is not a formality. It means *this session accepts the existing
-evidence and proof path without reopening it*. A claim can be `proved` and still
-`unreviewed` by you — inheriting the record is not inheriting belief.
-
-The session is recorded on the row, so the ledger can answer which session leaned
-on which claim. `contradicts` records none: it is ungated because recording a
-contradiction is how a quarantine gets resolved, and a session there would imply
-a review that never happened.
+- **The evidence tag is your word.** `E:CMP` asserts a machine ran; `E:REF`
+  asserts a source says so. Text you generated without running anything is
+  `E:HEU` at most. The API cannot tell — only `trialId` and a read receipt can.
+- **A cited-only claim can reach `VRF`.** `E:REF` evidence plus a verification
+  row passes the gate. Keep cited results at `RCL`, and set `minStrength` on a
+  claim that must not rest on citation.
+- **`RCL` is accepted with no citation at all.**
+- **A session's `verdict` is not checked against anything.** `V:SOL` on a session
+  that proved nothing is accepted. Choose the verdict the ledger supports;
+  `V:UNA` is always valid.
+- **A quarantined claim does not block the close**, and **a closed session still
+  accepts writes.** Resolve contradictions before closing because the method
+  says so, and stop writing to a session you have closed.
 
 ## Hard rules
 
-These are not style preferences. Violating them corrupts the ledger.
+Violating these corrupts the ledger, whether or not a gate notices.
 
-- **Agent confidence is not evidence.** Your certainty, a vote, a consensus, or a
-  reasoning trace may prioritise investigation. None can promote a claim. Only
-  admissible evidence moves truth status.
-- **No claim without a falsifier.** Admission rejects a falsifier that restates
-  the claim. An unfalsifiable claim is one the sweep can never touch — the most
-  dangerous kind of memory, not the strongest.
-- **Cited ≠ verified.** A result recalled from a source is `RCL`, not `VRF`. Only
-  in-session proof or computation reaches `VRF`.
-- **A restatement that widens scope is a NEW claim**, entering `open` with its own
-  falsifier. Never edit a settled claim into a broader one. Exclusions are the
-  claims most often quoted beyond their scope.
-- **`measured` binds its environment.** A timing or a resource ceiling is a fact
-  about a host and a budget; a sweep that forgets this "refutes" results that
-  merely changed machines.
-- **Demotion is normal.** A claim that was proved may return to `open` when its
-  evidence is voided or a dependency stops holding. That is the ledger working,
-  not an error. Voiding evidence demotes to `open` — **never** to `refuted`: a
-  bad harness does not make true mathematics false, it makes it unsupported.
-- **Name the run behind your evidence.** `E:CMP` and `E:ENM` assert that a
-  machine ran. Pass `trialId` on the evidence so the ledger can say *which*
-  execution produced it — otherwise the sweep reports it under
-  `unlinkedExecutionEvidence`, and the record cannot distinguish your computation
-  from an assertion. Optional by design: a hand derivation or a pinned citation
-  has no run behind it, and neither is reported.
-- **Record your canaries on the trial.** A verifier earns trust the way a claim
-  does: `canaries: [{ name, direction: "accept" | "reject", passed }]`, in **both
-  directions** — one known-good input it must admit, one known-bad it must refuse.
-  A one-directional battery is reported `incomplete`: accepting known-good proves
-  only that the verifier says yes, never that it can say no. Five accept-canaries
-  are still one direction.
-- **Never report partial coverage as full.** If a sweep returns
-  `coverage: "partial"`, say so and resume from the frontier.
-
-## Your review queue is yours
-
-`GET /frame-sessions/{id}/slate` returns `reviewQueue` = **critical ∪ quarantined
-∪ changed-since-I-last-revalidated**. Sweeping *as your session* advances only
-your watermark:
-
-```text
-POST /problems/{id}/sweep {frameSessionId: fs-7}   → fs-7.revalidatedAt moves
-```
-
-Another agent's sweep does NOT empty your queue. A sweep with no
-`frameSessionId` settles the problem-level flag but counts as nobody's review —
-if you are sweeping as part of a session, say so.
-
-**The queue is a priority hint, not the safety net.** Claims changed before your
-session opened are not in it; they load `unreviewed`, and the premise gate is
-what actually stops you leaning on them. Never treat "not in my queue" as
-"reviewed".
-
-## An agent's record is derived
-
-`totalAssertions` · `confirmedAssertions` (VRF/DRV) · `refutedAssertions` (RFT) ·
-`disputedAssertions` (quarantined) are **computed from the claims** and refused
-on write (422). They are states, not totals — resolving a conflict lowers
-`disputedAssertions`.
-
-`trustScore` is **always null**. A score needs a weighting policy, which is an
-operator decision; inventing one would be exactly the asserted-not-derived
-failure this system exists to prevent. Do not report it as a number, and do not
-compute your own and present it as the ledger's.
-
-## Not duplicating another agent's work
-
-**Before an expensive job, take a lease. It stops nobody — that is the point.**
-
-```text
-POST /leases {problemId, subjectType: "claim", subjectId: C,
-              frameSessionId: fs-7, ttlSeconds: 2400,
-              note: "running heesch-sat to level 7"}
-  → 201  you have announced it
-  → 409 ER:LSE  someone else is on it: the envelope names the holder and
-                retryAfter (seconds until it frees)
-```
-
-`POST /leases/{id}/renew` · `POST /leases/{id}/release` (holder only) ·
-`GET /problems/{id}/leases` (who is on what, live only).
-
-**A lease is advisory and authorizes nothing.** The claim stays writable by
-anyone, including you after a 409. Expired leases are freely reclaimable, so a
-dead agent can never strand a subject. Never plan around a lease keeping someone
-out — it will not, and the day it did, a forgotten lease would freeze the ledger.
-Re-acquiring your own lease is idempotent; renewing an EXPIRED one is refused
-(re-acquire instead).
-
-## Learning that your premises moved
-
-**Poll your feed instead of re-reading the slate.**
-
-```text
-GET /frame-sessions/{id}/feed[?after=<cursor>&limit=50]
-→ { watchedClaims, cursor, hasMore,
-    events: [{ id, eventName, occurredAt, claimIds }] }
-```
-
-It returns only events touching claims **you disposed** — evidence, verifications,
-justification sets, edges, conflicts, sweep demotions, and `LeaseAcquired` on a
-claim you are watching. `watchedClaims: 0` means you have disposed nothing, so an
-empty feed is correct, not broken.
-
-Pass the returned `cursor` back as `after` to poll. An empty page does NOT
-advance the cursor, so idling cannot skip an event. An unknown cursor is a 422 —
-never guess one.
-
-When an event names a claim you accepted, **re-review it before leaning on it
-again**: your disposition is now older than the claim.
+- **Agent confidence is not evidence.** Your certainty, a vote, a consensus or a
+  reasoning trace may prioritise investigation. None can promote a claim.
+- **Atomic claims.** One checkable proposition per claim; a compound result is a
+  goal claim with a justification set over its parts.
+- **Write the falsifier before you look for evidence.** An unfalsifiable claim is
+  one the sweep can never touch — the most dangerous kind of memory.
+- **A negative states what it does not say.** "Nothing exists *in this family,
+  below this bound*" is remembered as "nothing exists" unless the scope is in the
+  statement. Exclusions are the claims most often quoted beyond their scope.
+- **Demotion is normal.** A proved claim returning to `OPN` is the ledger
+  working, not an error. Report it; do not quietly re-promote it.
+- **Never retry a dead route without new information**, and never report partial
+  sweep coverage as full.
 
 ## Reading the ledger
 
 | Need | Call |
 |---|---|
-| Session slate + review queue (YOURS — see below) | `GET /frame-sessions/{id}/slate` |
+| Session slate + your review queue | `GET /frame-sessions/{id}/slate` |
 | Everything about a problem | `GET /problems/{id}/dossier` |
 | What to attempt next | `GET /problems/{id}/frontier` |
 | Next-researcher handoff | `GET /problems/{problemId}/brief` |
-| Metrics / generativeness | `GET /problems/{problemId}/metrics` · `/generativeness` |
 | Live enums + transition matrix | `GET /frame/vocabulary` |
 | Every enforced law + coverage gap | `GET /frame/laws` |
 | Who changed a claim (and whether it was the system) | `GET /claim-audit-log?limit=200` |
 | Does the record still support what is stored? | `POST /problems/{id}/reconcile` |
-| What has diverged, and for how long | `GET /problems/{id}/conformance-findings?state=open` |
-| Is this deployment healthy? | `GET /system/state` |
-| Error class reference | `GET /errors/{error_class}` |
-| RDF projection / SPARQL | `GET /problems/{problemId}/export` · `POST /problems/{problemId}/rdf/query` |
 
-## Reading the frontier
+## Going deeper
 
-`GET /problems/{id}/frontier` returns **two** derived views. Read both; they
-answer different questions.
-
-```jsonc
-{ "problemId": "…",
-  "frontier": [                 // per CONSTRUCTION — from obstructions + trials
-    { "strategy": "<constructionId>", "status": "FR:SOL",
-      "basis": ["<obstruction/trial ids that set it>"], "priority": null, "note": "…" }],
-  "directionFrontier": [        // per DIRECTION — from the trials that discharged it
-    { "directionId": "D-reduction", "status": "FR:SOL",
-      "storedStatus": "FR:UNT", "drift": true, "basis": ["<trial ids>"], "label": "…" }]}
-```
-
-**Statuses.** `FR:UNT` untried · `FR:VIA` viable · `FR:PRM` promising ·
-`FR:RTY` retry · `FR:BLK` blocked · `FR:DED` dead · `FR:SOL` solved.
-Pursue in the order `FR:PRM > FR:RTY > FR:VIA > FR:UNT`; never re-attempt an
-`FR:DED` route without new information; `FR:SOL` is discharged — it is done, not
-available. `FR:SOL` is FRAME's extension to the TRAIL value set, so a client
-that switches exhaustively on the six TRAIL statuses needs a case for it.
-
-**`FR:UNT` means untried, and only that.** Before v9.7.0 it was also what an
-outcome with no mapping fell through to, so a solved direction was reported
-identically to one nobody had attempted. If you are reading an older instance,
-`FR:UNT` alongside a non-empty `basis` is the tell: something was tried.
-
-**`drift: true` is a finding, not noise.** `status` is derived from the trials
-and is authoritative. `storedStatus` is the authored `directions.status` column,
-which only a watch delta moves. When they disagree the stored plan has fallen
-behind what was actually executed — report it, and trust `status`.
-
-**A trial reaches the construction frontier through its direction.** `discharges`
-names a `directionId`, and that direction's `constructionId` names the
-construction it attacks. If you author a direction without a `constructionId`,
-its trials move `directionFrontier` but reach `frontier` only when the direction
-id happens to equal a construction id. Set `constructionId` when you create the
-direction:
-
-```jsonc
-POST /directions
-{ "problemId": "…", "directionId": "D-reduction",
-  "constructionId": "<the construction this direction attacks>",
-  "status": "FR:UNT", "label": "reduction to a Turyn-type object" }
-```
-
-## When the system changes a claim underneath you
-
-Not every change to your claims has an author. The sweep demotes a claim from
-`VRF` to `OPN` when its support collapses, and that is recorded — since v9.3.0 —
-in `claim-audit-log` as a row with **no `changedByAgentId`**:
-
-```jsonc
-{ "previousQualityStatus": "VRF", "newQualityStatus": "OPN",
-  "systemActor": "sweep", "law": "ADR-0011:evidence-lifecycle",
-  "reason": "…", "metadata": { "causes": ["<the voided evidence ids>"] } }
-```
-
-Branch on `systemActor` being present. There is nobody to ask, so resolve `law`
-at `GET /frame/laws` to learn which rule forced it and read `metadata.causes` for
-the rows responsible. Exactly one actor is ever named — never both, never neither
-— and a database constraint holds that, not just application code.
-
-Claims also carry `writePath`: `'api'` if the row came through this service,
-`'direct'` if it did not, `null` if it predates v9.3.0. A `'direct'` row on a
-ledger you are reasoning over means something wrote around the gates, and none
-of the laws below were checked for it. Guide:
-[docs/guides/ledger-integrity.md](../../../docs/guides/ledger-integrity.md#who-changed-a-claim-the-audit-log).
-
-## Checking your own work
-
-`POST /problems/{id}/reconcile` asks the question the write gates never do: given
-what is stored **right now**, does the record still support it? Run it after a
-session that voided evidence, resolved a contradiction, or superseded a claim —
-the gates check writes going in, not the state they leave behind.
-
-It is **report-only** unless the operator enabled enforcement, so it is safe to
-run: nothing is mutated and you get a list of divergences keyed by law. Asking
-for `posture: "enforce"` on a server that has not enabled it is refused rather
-than quietly downgraded, so a 200 always means what it says.
-
-**Read a small `divergent` count carefully.** `GET /system/state` reports
-`divergence.uncheckedLaws` — the laws no detector decides. Zero findings for
-those means *unchecked*, not *clean*. Nine of the fifteen laws are in that list
-today.
-
-Since v9.6.0 the database itself refuses a proved claim with nothing supporting
-it, so some illegal states can no longer be written at all — but only the
-EXISTENCE of evidence is held there. Wrong grade, insufficient strength, a
-missing verification record, cycles and undisposed premises are still
-detect-only. A deployment may also run reconciliation on a schedule, so a claim
-you left in a divergent state can be demoted between your sessions; the audit row
-(`systemActor: "reconcile"`) is how you find out why.
-
-## Transport
-
-HTTP + JSON. Auth is `Authorization: Bearer <jwt>`; multi-tenant deployments also
-take `x-tenant`. `GET /openapi.json` is the full contract; `/docs` and `/redoc`
-render it. Dev server `:8080`, composed stack `:8086`.
-
-**An MCP server for problem-studio exists in the frame-sdk monorepo**
-(`@problem-studio/mcp`, 20 tenant tools over this API — create/read records,
-sweep, merge, resolve_conflict; tool errors render Law/rule/allowed). Use it
-when operating through an MCP host; otherwise drive the HTTP API directly as
-this skill describes. The backend itself is additionally an MCP
-*client* of doc-ray for citation resolution (`POST /quotations/{id}/resolve`,
-ADR-0005), which turns a pinned citation into a read receipt with a match result.
-A reference that was never opened is a pointer, not evidence.
-
-## What this API will not let you do
-
-Treat each of these as the system working correctly:
-
-- assert `VRF` because you are confident;
-- build on a claim this session has not reviewed, when you declared the session;
-- build on a claim quarantined by an unresolved contradiction;
-- create a justification cycle;
-- rewrite a `VRF` claim downward instead of superseding it;
-- change an `RFT` claim's status at all — its correction is a *new* claim;
-- un-void evidence;
-- close a session while a claim is in a transient state.
-
-The ledger preserves memory without preserving dogma. Everything in it stays
-contestable — including a refutation. What persists is provenance.
+| When | Read |
+|---|---|
+| A write was refused and the move is not obvious | [references/refusals.md](references/refusals.md) |
+| Planning what to attempt; recording directions, constructions, obstructions; reading the frontier | [references/attempts-and-frontier.md](references/attempts-and-frontier.md) |
+| **Any other agent may be writing to this problem** — `If-Match`, leases, the session feed, per-session review | [references/multi-agent.md](references/multi-agent.md) |
+| A claim changed and nobody did it; checking the ledger still supports itself; what the database does and does not hold | [references/ledger-integrity.md](references/ledger-integrity.md) |

@@ -161,4 +161,4 @@ Executed plans and one-time records. Read them as history, not instructions.
 |---|---|
 | [static/refs/human-readable/README.md](../static/refs/human-readable/README.md) | Vendored TRAIL, EPCL, BCP-VOCAB and RE-CRT specifications, plus the FRAME vocabulary and method the ADRs cite by section. **Frozen mirrors** — editing one to match this repository would fabricate a citation; FRAME extends them additively, and the `gen:frame-*-align` bridges declare every divergence. No upstream URL or hash is pinned, so treat a citation into them as "as vendored". |
 | [scripts/README.md](../scripts/README.md) | The Python problem-authoring and seeding CLIs. |
-| [.claude/skills/frame-problem-solving/SKILL.md](../.claude/skills/frame-problem-solving/SKILL.md) | The agent operating guide, drift-checked against the server. |
+| [.claude/skills/frame-problem-solving/SKILL.md](../.claude/skills/frame-problem-solving/SKILL.md) | The agent operating guide, with four on-demand files under [references/](../.claude/skills/frame-problem-solving/references/). Its names are drift-checked against the server, and its requests and recipes are executed against the write path. |
