@@ -7,6 +7,15 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
+    // The route harness (test/_helpers/httpHarness.ts) is built lazily inside the
+    // FIRST test of each file — pg-mem plus every migration — and vitest isolates
+    // modules per file, so every route file pays that bootstrap once, inside one
+    // test's budget. It measures ~4.4 s in isolation against vitest's 5 s default,
+    // so under full parallel load 4–18 route tests timed out per run, varying run
+    // to run, while passing in isolation. The timeout is a hang detector, not a
+    // correctness assertion; 20 s keeps it one while leaving the fixed bootstrap
+    // cost ~4x headroom. Real-Postgres suites set their own beforeAll budgets.
+    testTimeout: 20_000,
     coverage: {
       provider: "v8",
       reporter: ["text", "text-summary", "html", "json-summary"],
