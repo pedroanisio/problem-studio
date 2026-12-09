@@ -296,7 +296,8 @@ function entityComponentSchemas(entity: EntityDef): {
     // the audit table, not the row) and REQUIRES changedByAgentId for any
     // state transition — provenance is declared, never inferred. They must be
     // declared here or a spec-faithful consumer cannot author a transition.
-    const updateProps = ((update.properties as Record<string, unknown>) ??= {});
+    update.properties ??= {};
+    const updateProps = update.properties as Record<string, unknown>;
     updateProps.changedByAgentId = {
       type: "string",
       description:

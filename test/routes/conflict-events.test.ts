@@ -22,7 +22,7 @@ async function ctx(sub: string) {
   const claim = async (statement: string, extra: Record<string, unknown> = {}) =>
     (
       await post("/claims", {
-        problemId: problem.id, agentId: agent.id, statement, domainContext: "meta", kind: "empirical", falsifier: "a concrete counterexample would refute this",
+        problemId: problem.id, agentId: agent.id, statement, domainContext: "meta", kind: "empirical",
         falsifier: "exhibit a concrete counterexample input", ...extra,
       })
     ).json();
