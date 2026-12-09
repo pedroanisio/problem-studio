@@ -104,6 +104,14 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
   `ledger-integrity-plan.md` dangling below its footer as "NOT STARTED".
 - **The ledger-integrity plan's own banner said NOT STARTED** while its execution
   ledger read "PLAN COMPLETE (A1-A10)". The banner is corrected and says so.
+- **`uniqueBy` compared only the last key field.** The create gate chained one
+  `.where()` per field, and Drizzle replaces the previous condition on each
+  call. A composite key such as SessionAssessment's
+  `(frameSessionId, claimId)` therefore became `claimId` alone, so a second
+  session was refused (409) when it disposed a claim another session had
+  already disposed. That broke methodic doubt: each session must form its own
+  disposition. The gate now ANDs every field in one `where()`
+  (`test/routes/unique-by-composite.test.ts`).
 
 ### Security
 

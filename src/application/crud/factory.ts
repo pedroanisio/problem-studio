@@ -1761,11 +1761,11 @@ export function makeCrudHandlers(entity: EntityDef): CrudHandlers {
       // a proper duplicate envelope instead of a raw 23505.
       if (entity.uniqueBy) {
         const t = ANY(table);
-        let q = ANY(currentDb().select({ id: t.id }).from(table));
-        for (const field of entity.uniqueBy) {
-          q = q.where(eq(t[field], data[field]));
-        }
-        const clash = await q.limit(1);
+        // ONE where() over and(...): a second .where() call replaces the first,
+        // which once reduced this composite key to its last field.
+        const clash = await ANY(currentDb().select({ id: t.id }).from(table))
+          .where(and(...entity.uniqueBy.map((field) => eq(t[field], data[field]))))
+          .limit(1);
         if (clash.length) {
           throw Errors.duplicateResource(
             `${entity.name} already exists for (${entity.uniqueBy.map((f) => `${f}=${String(data[f])}`).join(", ")})`,
