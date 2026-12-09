@@ -34,7 +34,13 @@
 import { createHmac } from "node:crypto";
 
 const STUDIO_URL = (process.env["STUDIO_URL"] ?? "http://127.0.0.1:8086").replace(/\/$/, "");
-const AUTH_SECRET = process.env["AUTH_ACCESS_TOKEN_SECRET"] ?? "local-dev-secret-change-me";
+// No fallback: a committed default is public, and the server refuses to boot
+// with one. Load the secret `make env` generated:  set -a; . ./.env; set +a
+const AUTH_SECRET = process.env["AUTH_ACCESS_TOKEN_SECRET"] ?? "";
+if (!AUTH_SECRET) {
+  console.error("AUTH_ACCESS_TOKEN_SECRET is not set. Load it from .env first:  set -a; . ./.env; set +a");
+  process.exit(2);
+}
 
 const DOCRAY_DOCUMENT_ID = process.env["E2E_DOCRAY_DOCUMENT_ID"] ?? "1de98afd-8033-419a-8bb9-497118b8d0d3";
 const DOCRAY_FROM = Number(process.env["E2E_DOCRAY_FROM"] ?? 10);

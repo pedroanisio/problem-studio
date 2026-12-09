@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose a change to the API, a gate, a derivation, or the data model.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What can't be done today, and who needs it. Describe the need, not a solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The change you have in mind, and the alternatives you considered.
+  - type: textarea
+    id: vision
+    attributes:
+      label: Fit with FRAME-VISION.md
+      description: Which part of FRAME-VISION.md or PURPOSE.md this serves. A proposal that would let a claim reach a proved status without admissible evidence is out of scope.
+    validations:
+      required: true

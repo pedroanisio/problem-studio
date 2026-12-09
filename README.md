@@ -35,8 +35,10 @@ is in [FRAME-VISION.md](./FRAME-VISION.md).
 |---|---|
 | Why this project exists | [PURPOSE.md](./PURPOSE.md) |
 | What the system must become — **governing**, not aspirational | [FRAME-VISION.md](./FRAME-VISION.md) |
-| How to build here: process, standards, enforcement | [CLAUDE.md](./CLAUDE.md) |
+| Operating rules for AI coding agents | [CLAUDE.md](./CLAUDE.md) |
 | Every guide, spec, ADR and plan | [docs/README.md](./docs/README.md) |
+| Contributing: setup, gates, conventions | [CONTRIBUTING.md](./CONTRIBUTING.md) |
+| Reporting a vulnerability; deployment defaults | [SECURITY.md](./SECURITY.md) |
 | What changed, and why | [CHANGELOG.md](./CHANGELOG.md) |
 | Epistemic commitments binding all of the above | [DISCLAIMER.md](./DISCLAIMER.md) |
 
@@ -46,14 +48,19 @@ model, or write gate — it decides the questions the rest defer to.
 ## Quick start
 
 ```bash
-cp .env.example .env
+make env                      # creates .env with freshly generated secrets
 docker compose up -d --build
 curl -s http://localhost:8086/healthz   # -> {"ok":true}
 ```
 
 That starts the API (host port `8086`), Postgres and Fuseki, with migrations
-applied on boot. For a host-run dev server on `:8080`, the test and CI gates,
-and the task runner, see the [development guide](./docs/guides/development.md).
+applied on boot. Every port binds to `127.0.0.1`; nothing is reachable from
+another machine until you expose it deliberately. The server refuses to boot
+with a signing secret or PII key this repository has published, and, in
+production, with a short or malformed one; see [SECURITY.md](./SECURITY.md).
+
+For a host-run dev server on `:8080`, the test and CI gates, and the task
+runner, see the [development guide](./docs/guides/development.md).
 
 API documentation is served by the running server: `GET /openapi.json`,
 `GET /docs` (Swagger UI), `GET /redoc`.

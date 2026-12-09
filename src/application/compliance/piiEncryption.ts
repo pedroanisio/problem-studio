@@ -5,6 +5,13 @@ import { log } from "../../generated/middleware/observability.js";
 import { Errors } from "../errors/factories.js";
 
 export const PII_ENCRYPTION_KEY_ENV = "PII_ENCRYPTION_KEY_BASE64" as const;
+/**
+ * Decrypt-only keys, comma-separated base64. Rotation support: writes always
+ * use PII_ENCRYPTION_KEY_BASE64; reads try it first, then each previous key in
+ * order. Without this, changing the current key makes every envelope written
+ * under the old one unreadable (the field is omitted, see decryptEntityPiiForResponse).
+ */
+export const PII_ENCRYPTION_PREVIOUS_KEYS_ENV = "PII_ENCRYPTION_PREVIOUS_KEYS_BASE64" as const;
 
 const ALGORITHM = "aes-256-gcm" as const;
 const ENVELOPE_PREFIX = "enc:v1:";
@@ -37,6 +44,23 @@ function encryptionKey(): Buffer {
   const key = Buffer.from(raw, "base64");
   if (key.length !== 32) throw encryptionConfigError();
   return key;
+}
+
+/**
+ * The previous (decrypt-only) keys. A malformed entry is skipped rather than
+ * thrown on: the boot guard (deployment-secrets.ts) refuses to start with one,
+ * so reaching here with a bad entry means the guard was bypassed, and failing
+ * every read for it would turn a config typo into an outage.
+ */
+function previousEncryptionKeys(): Buffer[] {
+  const raw = process.env[PII_ENCRYPTION_PREVIOUS_KEYS_ENV];
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0)
+    .map((entry) => Buffer.from(entry, "base64"))
+    .filter((key) => key.length === 32);
 }
 
 function aadFor(field: string): Buffer {
@@ -80,10 +104,8 @@ function encryptValue(value: unknown, field: string): string {
   });
 }
 
-function decryptValue(value: string, field: string): unknown {
-  const envelope = decodeEnvelope(value);
-  if (!envelope) return value;
-  const decipher = createDecipheriv(ALGORITHM, encryptionKey(), Buffer.from(envelope.iv, "base64url"));
+function decryptWithKey(envelope: PiiEncryptionEnvelope, field: string, key: Buffer): unknown {
+  const decipher = createDecipheriv(ALGORITHM, key, Buffer.from(envelope.iv, "base64url"));
   decipher.setAAD(aadFor(field));
   decipher.setAuthTag(Buffer.from(envelope.tag, "base64url"));
   const plaintext = Buffer.concat([
@@ -91,6 +113,24 @@ function decryptValue(value: string, field: string): unknown {
     decipher.final(),
   ]).toString("utf8");
   return JSON.parse(plaintext) as unknown;
+}
+
+function decryptValue(value: string, field: string): unknown {
+  const envelope = decodeEnvelope(value);
+  if (!envelope) return value;
+  // Current key first, then each previous key. AES-GCM authenticates, so a
+  // wrong key fails loudly (never yields garbage); the first key that
+  // authenticates the envelope is the one it was written under.
+  const keys = [encryptionKey(), ...previousEncryptionKeys()];
+  let lastError: unknown;
+  for (const key of keys) {
+    try {
+      return decryptWithKey(envelope, field, key);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
 }
 
 export function isEncryptedPiiValue(value: unknown): boolean {

@@ -148,7 +148,9 @@ describe("Python CLI default base URL tracks the published Docker port", () => {
   // HOST port — not the container port, and not the `npm run dev` port.
   function publishedHostPort(): string {
     const compose = readFileSync("docker-compose.yml", "utf8");
-    const mapping = compose.match(/problem_studio:[\s\S]*?ports:\s*\n\s*-\s*"(\d+):(\d+)"/);
+    // The mapping may carry a bind address ("127.0.0.1:8086:8080"); the host
+    // port is the one before the container port either way.
+    const mapping = compose.match(/problem_studio:[\s\S]*?ports:\s*\n\s*-\s*"(?:\d{1,3}(?:\.\d{1,3}){3}:)?(\d+):(\d+)"/);
     expect(mapping, "docker-compose.yml must publish a host port for problem_studio").toBeTruthy();
     return (mapping as RegExpMatchArray)[1];
   }

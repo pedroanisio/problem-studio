@@ -124,8 +124,10 @@ export function checkScriptTargets(scripts, exists) {
   return problems;
 }
 
-// `- "8086:8080"` in a compose `ports:` list — capture the HOST port.
-const COMPOSE_PORT_RE = /^\s*-\s*["']?(\d+):(\d+)["']?\s*$/gm;
+// `- "8086:8080"` or `- "127.0.0.1:8086:8080"` in a compose `ports:` list —
+// capture the HOST port. The optional IPv4 bind address must not hide a port
+// from this check: every published port in docker-compose.yml is loopback-bound.
+const COMPOSE_PORT_RE = /^\s*-\s*["']?(?:\d{1,3}(?:\.\d{1,3}){3}:)?(\d+):(\d+)["']?\s*$/gm;
 // A `http://localhost:NNNN` / `127.0.0.1:NNNN` the doc tells the reader to hit.
 // Only URL form is *validated* — a bare number in prose is a mention, not an
 // instruction, and validating those would flag every version string and count.

@@ -50,7 +50,7 @@ single most common "connection refused":
 
 | How you started it | Host URL | Why |
 |---|---|---|
-| `docker compose up` | `http://localhost:8086` | [`docker-compose.yml`](../docker-compose.yml) publishes `"8086:8080"` — host `8086` → container `8080`. |
+| `docker compose up` | `http://localhost:8086` | [`docker-compose.yml`](../docker-compose.yml) publishes `"127.0.0.1:8086:8080"` — host `8086` (loopback only) → container `8080`. |
 | `npm run dev` | `http://localhost:8080` | [`src/generated/server.ts`](../src/generated/server.ts) binds `process.env.PORT || 8080` directly on the host. |
 
 **Both CLIs default to the Docker URL** (`DEFAULT_BASE_URL = "http://localhost:8086"`).

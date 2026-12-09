@@ -1,8 +1,12 @@
 services:
   problem_studio:
     build: .
+    # Every published port binds to loopback. A bare "8086:8080" publishes on all
+    # interfaces, which puts the API, Fuseki's SPARQL admin surface and Postgres
+    # on the LAN. Expose deliberately, through the tunnel overlay
+    # (docker-compose.cloudflared.yml) or a docker-compose.override.yml.
     ports:
-      - "8086:8080"
+      - "127.0.0.1:8086:8080"
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/problem_studio
       # ADR-0019 guided demo (kiosk). Each visitor gets an isolated, expiring
@@ -12,15 +16,16 @@ services:
       DEMO_TEMPLATE_TENANT: ${DEMO_TEMPLATE_TENANT:-}
       DEMO_SESSION_TTL_MINUTES: ${DEMO_SESSION_TTL_MINUTES:-120}
       DEMO_MAX_ACTIVE_SESSIONS: ${DEMO_MAX_ACTIVE_SESSIONS:-25}
-      # Local development credential secret. With no JWKS_URI configured, the
-      # auth middleware verifies HMAC "local.<payload>.<sig>" bearer tokens
-      # signed with this key. Override in any real deployment.
-      AUTH_ACCESS_TOKEN_SECRET: ${AUTH_ACCESS_TOKEN_SECRET:-local-dev-secret-change-me}
-      # Local development PII encryption key (AES-256-GCM: must decode to exactly
-      # 32 bytes). This default is the base64 of the ASCII placeholder
-      # "problem-studio-local-dev-pii-32B" — NOT a secret; override in any real
-      # deployment. Without it, /agents refuses all requests with a 422.
-      PII_ENCRYPTION_KEY_BASE64: ${PII_ENCRYPTION_KEY_BASE64:-cHJvYmxlbS1zdHVkaW8tbG9jYWwtZGV2LXBpaS0zMkI=}
+      # HMAC key for "local.<payload>.<sig>" bearers (used when no JWKS_URI is
+      # configured). It can mint ops_admin, so there is deliberately NO default:
+      # a committed fallback is public. `make env` generates one into .env, and
+      # the server refuses to boot with a published value (deployment-secrets.ts).
+      AUTH_ACCESS_TOKEN_SECRET: ${AUTH_ACCESS_TOKEN_SECRET:?run `make env` to generate .env, or set AUTH_ACCESS_TOKEN_SECRET}
+      # AES-256-GCM key for Agent PII (base64 of exactly 32 bytes); same rule —
+      # no default, `make env` generates it. PREVIOUS keys are decrypt-only and
+      # keep data written before a rotation readable.
+      PII_ENCRYPTION_KEY_BASE64: ${PII_ENCRYPTION_KEY_BASE64:?run `make env` to generate .env, or set PII_ENCRYPTION_KEY_BASE64}
+      PII_ENCRYPTION_PREVIOUS_KEYS_BASE64: ${PII_ENCRYPTION_PREVIOUS_KEYS_BASE64:-}
       # FRAME Phase 1 RDF triple store (Apache Jena Fuseki). When FUSEKI_URL is
       # set the backend mirrors each problem's RDF into a named graph and serves
       # SPARQL; unset it to run SQL-only (the triple-store routes return 503).
@@ -48,8 +53,9 @@ services:
       ADMIN_PASSWORD: ${FUSEKI_PASSWORD:-admin}
       # Auto-create a persistent TDB2 dataset named "frame" on first boot.
       FUSEKI_DATASET_1: frame
+    # Loopback only: the SPARQL endpoint is an unauthenticated admin surface.
     ports:
-      - "3030:3030"
+      - "127.0.0.1:3030:3030"
     volumes:
       - fuseki_data:/fuseki
     healthcheck:
@@ -63,8 +69,9 @@ services:
       POSTGRES_DB: problem_studio
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+    # Loopback only: the dev credentials above must never be reachable off-host.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d problem_studio"]
       interval: 5s

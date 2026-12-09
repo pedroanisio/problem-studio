@@ -24,7 +24,9 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 
-// The value docker-compose.yml falls back to. It is committed to this repo, so
+// The value docker-compose.yml used to fall back to (removed; the server now
+// also refuses it at boot — src/application/auth/deployment-secrets.ts). It is
+// still public in this repo's history, and an older .env may carry it, so
 // treating it as a secret is a category error: anyone with the source can mint
 // an ops_admin bearer and drive the entire control plane.
 const PUBLIC_DEV_SECRET = "local-dev-secret-change-me";
@@ -61,14 +63,14 @@ function effective(key) {
     fail(
       "SECRET-UNSET",
       "AUTH_ACCESS_TOKEN_SECRET is not set",
-      "docker-compose.yml then falls back to the committed default, which mints ops_admin bearers for anyone who has read this repo.",
-      "Generate one: openssl rand -base64 48   then put it in .env and recreate the app container.",
+      "docker-compose.yml has no fallback, so the stack will not start without it.",
+      "Run `make env` to generate one into .env, then recreate the app container.",
     );
   } else if (secret === PUBLIC_DEV_SECRET) {
     fail(
       "SECRET-DEFAULT",
       "AUTH_ACCESS_TOKEN_SECRET is still the committed development default",
-      "The value is public in docker-compose.yml. An anonymous caller can mint an ops_admin token and provision, read or offboard every tenant.",
+      "The value is public in this repository. An anonymous caller can mint an ops_admin token and provision, read or offboard every tenant.",
       "Generate one: openssl rand -base64 48   then put it in .env and recreate the app container.",
     );
   } else if (secret.length < MIN_SECRET_LENGTH) {

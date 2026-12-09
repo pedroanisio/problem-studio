@@ -23,6 +23,22 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
 
 ## [Unreleased]
 
+### Added
+
+- **[SECURITY.md](./SECURITY.md), [CONTRIBUTING.md](./CONTRIBUTING.md) and issue
+  forms** (`.github/ISSUE_TEMPLATE/`). The repository is public, but it had no
+  disclosure channel, no contributor entry point, and no statement of which
+  CLAUDE.md rules bind people rather than agents. SECURITY.md also lists what
+  the development defaults are and what to change before exposing the stack.
+- **`make env`** (`scripts/init-env.mjs`): creates `.env` from `.env.example`
+  and generates any missing signing secret or PII key. It never overwrites a
+  value the operator set and never prints one. `docker-build` and `docker-up`
+  depend on it.
+- **PII key rotation:** `PII_ENCRYPTION_PREVIOUS_KEYS_BASE64` lists decrypt-only
+  keys. Reads try the current key, then each previous key; writes always use
+  the current one. Before this, changing the key silently omitted every PII
+  field written under the old one.
+
 ### Changed
 
 - **Documentation reorganized by purpose** — see [docs/README.md](./docs/README.md).
@@ -88,6 +104,32 @@ to [@DISCLAIMER.md](./DISCLAIMER.md).
   `ledger-integrity-plan.md` dangling below its footer as "NOT STARTED".
 - **The ledger-integrity plan's own banner said NOT STARTED** while its execution
   ledger read "PLAN COMPLETE (A1-A10)". The banner is corrected and says so.
+
+### Security
+
+- **The default stack could be taken over by anyone who had read this
+  repository.** `docker-compose.yml` fell back to a committed
+  `AUTH_ACCESS_TOKEN_SECRET`, which signs `local.*` bearers including
+  `ops_admin` ones (ADR-0025), and to a committed PII key. It also published the
+  API, Fuseki (`admin/admin`) and Postgres (`postgres/postgres`) on every
+  interface. Only the tunnel preflight refused the default secret; the server
+  accepted any non-empty value. Now:
+  - every published port binds to `127.0.0.1`;
+  - compose has no fallback for either secret, and refuses to start until
+    `make env` (or the operator) provides them;
+  - the server refuses to boot with any value this repository has published,
+    and, with `NODE_ENV=production`, with a signing secret under 32 characters
+    or a PII key that does not decode to 32 bytes
+    (`src/application/auth/deployment-secrets.ts`, checked before migrations);
+  - `scripts/seed-hadamard-668.mjs` and `scripts/e2e-live-resolve.ts` no longer
+    fall back to the old secret.
+
+  **Upgrading an existing stack:** run `make env`, then
+  `docker compose up -d --force-recreate`. Tokens signed with the old secret stop
+  verifying, so log in again or mint new ones. `make env` lists the former PII
+  key in `PII_ENCRYPTION_PREVIOUS_KEYS_BASE64`, so Agent PII written under it
+  stays readable. Fuseki and Postgres keep their development passwords; they are
+  now reachable only from the host and the compose network.
 - **Route tests timed out under load.** The route harness builds pg-mem and
   replays every migration inside the first test of each file, which takes about
   4.4 s in isolation against vitest's 5 s default. Full runs lost 4–18 of those

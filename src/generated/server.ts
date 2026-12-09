@@ -8,6 +8,20 @@ import { log } from "./middleware/observability.js";
 import { seedWebhookSubscriptions } from "./webhooks/seed.js";
 import { startWebhookWorker } from "./webhooks/worker.js";
 import { startReconcileWorker } from "../application/frame/reconcile-worker.js";
+import { assertDeploymentSecrets, UnsafeDeploymentSecretsError } from "../application/auth/deployment-secrets.js";
+
+// Refuse to boot with a published or malformed secret, before anything touches
+// the database or opens a port. See deployment-secrets.ts for why this lives in
+// the server rather than only in the tunnel preflight.
+try {
+  assertDeploymentSecrets(process.env);
+} catch (err) {
+  if (err instanceof UnsafeDeploymentSecretsError) {
+    log.fatal({ problems: err.problems }, err.message);
+    process.exit(1);
+  }
+  throw err;
+}
 
 // Apply pending migrations before anything touches the schema. Uses the
 // drizzle-orm migrator (a production dependency) — NOT drizzle-kit, which is a

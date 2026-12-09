@@ -44,6 +44,22 @@ describe("documented port drift", () => {
     ]);
   });
 
+  it("reads the host port from a loopback-bound mapping (127.0.0.1:8086:8080)", async () => {
+    const { checkDocumentedPorts } = await import("../../scripts/check-doc-drift.mjs");
+
+    const problems = checkDocumentedPorts({
+      composeText: 'services:\n  api:\n    ports:\n      - "127.0.0.1:8086:8080"\n',
+      docs: [{ file: "README.md", text: "The service starts on http://localhost:9999." }],
+      devPort: "8080",
+      externalPorts: {},
+    });
+
+    expect(problems).toEqual([
+      "README.md: documents http://localhost:9999, which is neither a docker-compose published port (8086), the dev port (8080), nor a declared external service port (none)",
+      "docker-compose.yml publishes host port 8086 but no checked doc mentions it (stale port docs)",
+    ]);
+  });
+
   it("accepts a published port described in prose rather than linked as a URL", async () => {
     const { checkDocumentedPorts } = await import("../../scripts/check-doc-drift.mjs");
 

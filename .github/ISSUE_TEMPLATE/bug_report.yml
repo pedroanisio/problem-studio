@@ -1,0 +1,40 @@
+name: Bug report
+description: Something behaves differently from the documentation, an ADR, or a FRAME law.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems go through SECURITY.md (private vulnerability reporting), never a public issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The request, the response, and what you expected instead. For a refused write, paste the full error envelope (`code`, `law`, `remediation`).
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Minimal steps, ideally a curl sequence or a failing test.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`version` from package.json, or the commit SHA."
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: How it was run
+      options:
+        - docker compose (the bundled stack)
+        - npm run dev against Postgres
+        - tests only (pg-mem or real Postgres)
+        - other
+    validations:
+      required: true

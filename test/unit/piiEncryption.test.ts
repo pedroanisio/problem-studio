@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   PII_ENCRYPTION_KEY_ENV,
+  PII_ENCRYPTION_PREVIOUS_KEYS_ENV,
   decryptEntityPiiForResponse,
   encryptEntityPiiForStorage,
   isEncryptedPiiValue,
@@ -11,6 +12,7 @@ const TEST_KEY = Buffer.alloc(32, 7).toString("base64");
 
 afterEach(() => {
   delete process.env[PII_ENCRYPTION_KEY_ENV];
+  delete process.env[PII_ENCRYPTION_PREVIOUS_KEYS_ENV];
 });
 
 describe("PII encryption helper", () => {
@@ -55,5 +57,21 @@ describe("PII encryption helper", () => {
     expect(() => encryptEntityPiiForStorage("Agent", { email: "ada@example.com" })).toThrow(
       /PII encryption key/,
     );
+  });
+
+  it("reads envelopes written under a previous key after rotation, and writes under the new one", () => {
+    const oldKey = Buffer.alloc(32, 3).toString("base64");
+    process.env[PII_ENCRYPTION_KEY_ENV] = oldKey;
+    const stored = encryptEntityPiiForStorage("Agent", { email: "ada@example.com" });
+
+    process.env[PII_ENCRYPTION_KEY_ENV] = TEST_KEY;
+    expect(decryptEntityPiiForResponse("Agent", stored).email).toBeUndefined();
+
+    process.env[PII_ENCRYPTION_PREVIOUS_KEYS_ENV] = `not-a-key, ${oldKey}`;
+    expect(decryptEntityPiiForResponse("Agent", stored).email).toBe("ada@example.com");
+
+    const rewritten = encryptEntityPiiForStorage("Agent", { email: "ada@example.com" });
+    delete process.env[PII_ENCRYPTION_PREVIOUS_KEYS_ENV];
+    expect(decryptEntityPiiForResponse("Agent", rewritten).email).toBe("ada@example.com");
   });
 });

@@ -72,7 +72,7 @@ PRUNE := -path ./.git -prune -o -path ./node_modules -prune -o \
 DEL       ?= rm -rf
 DEL_LABEL ?= removed
 
-.PHONY: help install dev build start lint verify test test-coverage test-postgres test-postgres-rls \
+.PHONY: help env install dev build start lint verify test test-coverage test-postgres test-postgres-rls \
         test-phase2 check doctor check-docs check-doc-graph check-nlp check-db-generate check-frame \
         gen-frame db-generate db-migrate seed-hadamard validate-paper \
         changelog-draft \
@@ -93,6 +93,12 @@ help:
 # ---------------------------------------------------------------------------
 # Develop
 # ---------------------------------------------------------------------------
+
+## env: create or complete .env with generated secrets (idempotent; never prints them)
+# docker-compose.yml has no fallback for the token-signing secret or the PII key
+# (a committed default is public), so every compose target needs .env first.
+env:
+	node scripts/init-env.mjs
 
 ## install: install node dependencies from the lockfile
 install:
@@ -225,11 +231,11 @@ seed-hadamard:
 # ---------------------------------------------------------------------------
 
 ## docker-build: build the runtime image
-docker-build:
+docker-build: env
 	$(COMPOSE) build
 
-## docker-up: start the stack (app :8086, fuseki :3030, postgres :5432)
-docker-up:
+## docker-up: start the stack on loopback (app :8086, fuseki :3030, postgres :5432)
+docker-up: env
 	$(COMPOSE) up -d
 
 ## docker-down: stop the stack, keeping volumes

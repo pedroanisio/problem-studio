@@ -34,7 +34,14 @@ import { createHmac } from "node:crypto";
 // container's :8080 on HOST port 8086 (docker-compose.yml). `npm run dev` serves
 // on :8080 instead — set PS_BASE_URL=http://127.0.0.1:8080 when targeting it.
 const BASE = process.env.PS_BASE_URL || "http://127.0.0.1:8086";
-const SECRET = process.env.AUTH_ACCESS_TOKEN_SECRET || "local-dev-secret-change-me";
+// The secret the server was started with (`make env` writes it to .env). There
+// is deliberately no fallback: a committed default is public, and the server
+// refuses to boot with one.
+const SECRET = process.env.AUTH_ACCESS_TOKEN_SECRET;
+if (!SECRET) {
+  console.error("AUTH_ACCESS_TOKEN_SECRET is not set. Load it from .env first:  set -a; . ./.env; set +a");
+  process.exit(2);
+}
 const NOW = new Date().toISOString();
 
 function mintLocalBearer() {

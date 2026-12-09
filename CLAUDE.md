@@ -54,6 +54,8 @@ proved status only through admissible evidence. Backend only; no frontend.
 ├── FRAME-VISION.md    # The governing target state
 ├── README.md          # Overview and entry points
 ├── CHANGELOG.md       # Every release, and the decision behind it
+├── CONTRIBUTING.md    # Contributor entry point; which rules bind people
+├── SECURITY.md        # Disclosure channel; deployment defaults
 ├── docs/
 │   ├── README.md      # Index of everything below
 │   ├── guides/        # How to use and run it (development, multi-agent, ledger integrity)

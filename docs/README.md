@@ -17,7 +17,7 @@ This work is subject to the methodological caveats and commitments described in 
 
 ---
 
-↑ [Root README](../README.md) · Why: [PURPOSE.md](../PURPOSE.md) · Target state: [FRAME-VISION.md](../FRAME-VISION.md) · Build rules: [CLAUDE.md](../CLAUDE.md) · History: [CHANGELOG.md](../CHANGELOG.md)
+↑ [Root README](../README.md) · Why: [PURPOSE.md](../PURPOSE.md) · Target state: [FRAME-VISION.md](../FRAME-VISION.md) · Build rules: [CLAUDE.md](../CLAUDE.md) · Contributing: [CONTRIBUTING.md](../CONTRIBUTING.md) · Security: [SECURITY.md](../SECURITY.md) · History: [CHANGELOG.md](../CHANGELOG.md)
 
 Every document under `docs/` is listed here, one line each — the document is the
 authority on its own content. **Status** reproduces the file's `status:`

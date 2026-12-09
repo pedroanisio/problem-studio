@@ -23,7 +23,7 @@ Process and standards: [CLAUDE.md](../../CLAUDE.md)
 **Local development** — the API runs on the host, Postgres in Docker:
 
 ```bash
-cp .env.example .env
+make env                      # creates .env with freshly generated secrets
 docker compose up -d db
 npm install
 npm run db:generate && npm run db:migrate
@@ -35,12 +35,28 @@ The dev server listens on **`:8080`** (`PORT`, [server.ts](../../src/generated/s
 **Full stack in Docker** — API + Postgres + Fuseki, migrations applied on boot:
 
 ```bash
+make env
 docker compose up -d --build
 curl -s http://localhost:8086/healthz   # -> {"ok":true}
 ```
 
 Compose publishes the API on host port **`8086`** (container `8080`), Fuseki on
-`3030`, and Postgres on `5432` — see [docker-compose.yml](../../docker-compose.yml).
+`3030`, and Postgres on `5432`, **all bound to `127.0.0.1`** — see
+[docker-compose.yml](../../docker-compose.yml). To reach the stack from another
+machine, use the tunnel overlay (`make tunnel-up`, which runs the exposure
+preflight first) or a `docker-compose.override.yml`; never edit the bindings
+in place.
+
+**Secrets.** `docker-compose.yml` has no fallback for `AUTH_ACCESS_TOKEN_SECRET`
+or `PII_ENCRYPTION_KEY_BASE64`: a committed default is public, and the signing
+secret mints `ops_admin` bearers. `make env` generates both into `.env` (it
+never overwrites a value you set, and never prints one). The server refuses to
+boot when either is a value this repository has published, and — with
+`NODE_ENV=production`, as in the image — when the signing secret is shorter
+than 32 characters or the PII key does not decode to 32 bytes
+([deployment-secrets.ts](../../src/application/auth/deployment-secrets.ts)).
+To rotate the PII key, move the old value to
+`PII_ENCRYPTION_PREVIOUS_KEYS_BASE64` (decrypt-only) and set a new current key.
 The `problem_studio` service `depends_on` both `db` and `fuseki` being healthy,
 so a bare `docker compose up` starts all three; there is no API-only variant.
 
